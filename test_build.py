@@ -752,15 +752,15 @@ class ProfileHierarchyTest(unittest.TestCase):
             self.assertFalse(any(ancestor['attrs'].get('class') == 'contribution-record'
                                  for ancestor in phase['ancestors']))
 
-    def test_projects_heading_links_to_the_pinned_github_release(self):
-        release = 'https://github.com/1235357/agent-continue/releases/tag/v3.0.11'
+    def test_projects_heading_links_to_the_github_releases_index(self):
+        release = 'https://github.com/1235357/agent-continue/releases'
         matches = [element for element in self.dom.elements
                    if element['tag'] == 'a' and element['attrs'].get('href') == release]
         self.assertEqual(len(matches), 1)
         link = matches[0]
         self.assertEqual(''.join(link['text']),
-                         'AgentContinue v3.0.11 · GitHub release →')
-        self.assertNotIn('/releases/tag/v2.2.0', self.output)
+                         'Agent Continue · GitHub releases →')
+        self.assertNotIn('/releases/tag/v3.0.11', self.output)
         self.assertTrue(any(ancestor['attrs'].get('id') == 'projects'
                             for ancestor in link['ancestors']))
         self.assertTrue(any('section-heading' in ancestor['attrs'].get('class', '').split()
@@ -770,7 +770,7 @@ class ProfileHierarchyTest(unittest.TestCase):
     def test_link_decoration_uses_a_glyph_in_the_bundled_font(self):
         # Manrope includes U+2192 but not U+2197; avoid a fallback tofu mark.
         self.assertNotIn('↗', self.output)
-        self.assertIn('GitHub release →', self.output)
+        self.assertIn('GitHub releases →', self.output)
         self.assertIn('LinkedIn →', self.output)
 
     def test_forge_public_evidence_is_visible_and_evaluation_remains_pending(self):
