@@ -1,3 +1,4 @@
+import {createQueryInspectionBinding} from './query-inspection-binding.mjs';
 import {createRecordPaneLifecycle} from './record-pane-lifecycle.mjs';
 import {projectStatus} from './status-projection.mjs';
 import * as pdfjs from './vendor/build/pdf.mjs';
@@ -93,15 +94,16 @@ let contextInspectable=false;
 let lastGeneration=undefined,lastInspection=undefined,generationOwner=null,generationView;
 let generationReplay=null;
 let geometryView,lookupView,preparationView;
-let retrievalInspectionView,retrievalInspectionBinding=null;
+let retrievalInspectionView;
 const retrievalInspectionHost=byId('retrieval-calculation-view');
-function revokeRetrievalInspection(){retrievalInspectionBinding=null;retrievalInspectionView?.revoke();}
-function syncRetrievalInspection(){
-  const owner=queryOwner,canInspect=owner!==null&&owner.retrieval!==null&&ownsQuery(owner)&&session.snapshot().lifecycle.active===null;
-  if(!canInspect){revokeRetrievalInspection();return;}
-  if(retrievalInspectionBinding?.owner===owner&&retrievalInspectionBinding.nonce===uiActionNonce)return;
-  const binding={owner,nonce:uiActionNonce};retrievalInspectionBinding=binding;retrievalInspectionView?.render(binding);
-}
+const queryInspectionBinding=createQueryInspectionBinding({
+  readOwner:()=>queryOwner,readAction:()=>uiActionNonce,ownsOwner:ownsQuery,
+  isIdle:()=>session.snapshot().lifecycle.active===null,
+  onRender:binding=>retrievalInspectionView?.render(binding),
+  onRevoke:()=>retrievalInspectionView?.revoke()
+});
+function revokeRetrievalInspection(){queryInspectionBinding.revoke();}
+function syncRetrievalInspection(){queryInspectionBinding.sync();}
 function renderLookup(state){lookupView?.render({source:session.document(),documentEpoch:state.lifecycle.documentEpoch,active:Boolean(state.lifecycle.active),cancelled:state.status==='cancelled'});}
 const GENERATION_IDENTITY_KEYS=['protocolVersion','runtimeId','operationId','documentEpoch','operation'];
 const sameGenerationAttempt=(identity,event)=>event!==null&&event!==undefined
@@ -484,10 +486,8 @@ contextView=createContextView({document,root:byId('context-detail'),isCurrent:cu
 retrievalInspectionView=createRetrievalInspectionView({document,root:retrievalInspectionHost,
   read:binding=>({source:binding.owner.source,chunkArtifact:binding.owner.chunks,embeddingArtifact:binding.owner.embeddings,
     query:binding.owner.query,retrieval:binding.owner.retrieval}),
-  isCurrent:binding=>retrievalInspectionBinding===binding&&binding.nonce===uiActionNonce&&ownsQuery(binding.owner)
-    &&session.snapshot().lifecycle.active===null,
-  onInspect:(candidate,binding)=>{if(retrievalInspectionBinding===binding&&binding.nonce===uiActionNonce&&ownsQuery(binding.owner)
-    &&session.snapshot().lifecycle.active===null)inspectCandidate(candidate,binding.owner.source,binding.owner.chunks,binding.owner.retrieval);}});
+  isCurrent:binding=>queryInspectionBinding.isCurrent(binding),
+  onInspect:(candidate,binding)=>{if(queryInspectionBinding.isCurrent(binding))inspectCandidate(candidate,binding.owner.source,binding.owner.chunks,binding.owner.retrieval);}});
 generationView=createGenerationView({document,root:byId('generation-detail'),isCurrent:currentGeneration,
   onInspect:(binding,raw,inspection)=>{if(currentGeneration(raw,inspection))inspectCandidate(binding,generationOwner.source,generationOwner.chunks,generationOwner.retrieval);}});
 // Only the private entry owns geometry imports. The shared app forwards its
