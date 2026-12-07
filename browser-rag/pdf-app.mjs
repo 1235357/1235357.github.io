@@ -1,3 +1,4 @@
+import {projectStatus} from './status-projection.mjs';
 import * as pdfjs from './vendor/build/pdf.mjs';
 import {extractPdf} from './pdf-source.mjs';
 import {createPdfSession} from './pdf-session.mjs';
@@ -349,91 +350,33 @@ function render(state){
   const source=session.document(),chunks=session.chunks(),embeddings=session.embeddings();
   preparationView?.render({source,documentEpoch:state.lifecycle.documentEpoch,active:Boolean(state.lifecycle.active)});
   const raw=session.generation(),inspection=session.generationInspection();
-  const titles={idle:'Waiting for a PDF',parsing:'Reading selected bytes',chunking:'Building source-linked windows',embedding:'Embedding accepted chunks',querying:'Finding sourced candidates',generating:'Generating financial output','unverified-financial-draft':'UNVERIFIED financial draft','financial-output-refused':'Financial output refused','query-candidates-only':'Query candidates; not an answer','context-not-generated':'Context assembled; not generated',cancelled:'Commit rights revoked','runtime-error':'No new result committed','extracted-not-indexed':'Extracted; not indexed','chunked-not-embedded':'Chunked; not embedded','embedded-not-retrieved':'Embedded; not retrieved'};
-  byId('status-title').textContent=titles[state.status];
-  if(preparePdfWorker&&state.status==='parsing'&&state.lifecycle.active?.progress?.unit==='bytes')byId('status-title').textContent='Preparing pinned parser script';
-  const active=state.lifecycle.active,progress=active?.progress,bar=byId('operation-progress');
+  const active=state.lifecycle.active,bar=byId('operation-progress');
   if(generationReplay&&((!raw&&active?.operation!=='generate')
       ||!sameGenerationAttempt(generationReplay.identity,active??state.lifecycle.terminal)
       ||generationReplay.source!==source||generationReplay.chunks!==chunks
       ||generationReplay.embeddings!==embeddings||generationReplay.question!==session.question()
       ||generationReplay.query!==session.queryEmbedding()||generationReplay.retrieval!==session.retrieval()
       ||generationReplay.context!==session.context()))generationReplay=null;
-  const pipeline=byId('pipeline-steps');pipeline.replaceChildren();
-  for(const [index,[name,title,accepted,running]]of [
-    ['parse','Read PDF',Boolean(source),state.status==='parsing'],
-    ['chunk','Build chunks',Boolean(chunks),state.status==='chunking'],
-    ['embed','Embed passages',Boolean(embeddings),active?.operation==='embed'],
-    ['query','Retrieve candidates',Boolean(session.retrieval()),active?.operation==='query'],
-    ['context','Assemble evidence',Boolean(session.context()),false],
-    ['generate','Generate draft',Boolean(raw),active?.operation==='generate'],
-  ].entries()){
-    const step=element('li',undefined,`pipeline-step ${running?'running':accepted?'accepted':'pending'}`);
-    step.setAttribute('data-stage',name);
-    if(running)step.setAttribute('aria-current','step');
-    const label=running?'running':accepted?'accepted artifact':name==='generate'&&!generate?'private entry only':'pending';
-    step.append(element('span',String(index+1).padStart(2,'0'),'pipeline-number'),element('span',title,'pipeline-title'),element('span',label,'pipeline-state'));
-    pipeline.append(step);
-  }
   if(active)lastOperation=active.operation;
   else if(state.status==='cancelled'){cancelledOperation=lastOperation;lastOperation=null;}
   else{lastOperation=null;cancelledOperation=null;}
-  bar.hidden=!active;
-  if(progress?.total!==null&&progress?.total>0){bar.max=progress.total;bar.value=progress.completed;}
-  else bar.removeAttribute('value');
-  let progressText;
-  if(active?.operation==='generate'){
-    const packet=session.generationProgress(),event=packet?.event,detail=packet?.detail;
-    if(detail){
-      // Each byte event describes one prepare/consume read. SDK rereads never
-      // accumulate into a one-only download percentage.
-      progressText=`${event.stage} · ${detail.stage} · asset ${detail.assetIndex+1} of 8 (index ${detail.assetIndex}) · ${detail.receivedBytes.toLocaleString()} received body bytes · ${detail.verifiedBytes.toLocaleString()} verified body bytes · ${detail.totalBytes.toLocaleString()} total asset body bytes · ${detail.elapsedMs.toFixed(1)} ms elapsed. ${detail.stage==='consume'?'SDK read; repeated reads are counted separately.':'Asset preparation; received bytes are not yet verified bytes.'}`;
-    }else progressText=event?`${event.stage} · ${event.payload.completed.toFixed(1)} ms measured elapsed · indeterminate stage. No token streaming or time-to-first-token measurement.`:
-      'Waiting for the fresh financial worker. Adapter, assets, SDK, tokenizer, model, generation, reads and cleanup follow.';
-  }else if(active?.operation==='query'){
-    progressText=active.stage==='download'?`${progress.completed.toLocaleString()} / ${progress.total.toLocaleString()} verified asset body bytes for this query attempt.`:
-      active.stage==='initialize'?'Query encoder initialization · indeterminate. No reliable initialization percentage.':
-      active.stage==='encode'?`${progress.completed} / ${progress.total} actual query tokens encoded with the pinned WebGPU provider.`:
-      active.stage==='rank'?`${progress.completed} / ${progress.total} retained chunks ranked. Scores select candidates; they do not verify an answer.`:
-      'Waiting for the fresh query worker. Asset verification, initialization, question encoding and candidate ranking follow.';
-  }else if(active?.operation==='embed'){
-    progressText=active.stage==='download'?`${progress.completed.toLocaleString()} / ${progress.total.toLocaleString()} verified asset body bytes. Whole verified assets advance this bar; it is not a streamed network percentage.`:
-      active.stage==='initialize'?'Encoder initialization · indeterminate. No reliable initialization percentage.':
-      active.stage==='encode'?`${progress.completed} / ${progress.total} completed chunks · encoding with the pinned WebGPU provider.`:
-      'Waiting for the fresh embedding worker. Asset verification, initialization and encoding follow.';
-  }else if(preparePdfWorker&&state.status==='parsing'&&progress?.unit==='bytes'){
-    progressText=`Preparing pinned parser script · received ${progress.completed.toLocaleString()} / ${progress.total===null?'unknown':progress.total.toLocaleString()} decoded body bytes; integrity is checked at EOF. These are static-script bytes, not PDF pages or verified bytes.`;
-  }else if(preparePdfWorker&&state.status==='parsing'&&parserPreparation&&progress?.unit==='pages'&&progress.total===null){
-    progressText='Pinned parser script body verified. PDF hashing and native worker readiness follow with the unchanged 10-second readiness limit. HTTP cache reuse is advisory.';
-  }else if(progress){progressText=`${progress.completed} / ${progress.total??'unknown'} ${progress.unit} · ${active.stage==='index'?'chunking':active.stage==='parse'?'parsing':active.stage}.`;}
-  byId('status-detail').textContent=state.error?(ERROR_HELP[state.error.code]||'Work failed. No new artifact was committed.'):
-    progressText?progressText:
-    raw?`${raw.promptTokenIds.length} actual prompt tokens · ${raw.generatedTokenIds.length} generated token IDs · ${raw.inspection.termination} termination. Native execution is committed; output ${inspection.artifact?'shape and citation identity accepted, financial correctness unestablished':'inspection refused; complete raw output retained'}.`:
-    state.status==='context-not-generated'?`${session.context().evidenceUnits.length} evidence units with complete source provenance. No prompt was built and no answer was generated.`:
-    state.status==='query-candidates-only'?`${session.retrieval().returnedCount} sourced candidates · ${session.queryEmbedding().counts.totalTokens} actual query tokens · ${session.queryEmbedding().counts.dimensions} dimensions. Assemble their complete provenance context to inspect the evidence.${generate?' An explicit generation action then becomes available.':' Generation remains disabled in this entry.'}`:
-    state.status==='embedded-not-retrieved'?`${embeddings.counts.chunks} chunks · ${embeddings.counts.totalTokens} actual tokens · ${embeddings.counts.dimensions} dimensions. No retrieval or generated answer yet.`:
-    state.status==='chunked-not-embedded'?`${chunks.counts.chunks} chunks · ${chunks.counts.outputUtf16} output UTF-16 units · ${chunks.counts.fragments} mapping fragments. No vectors or generated answer.`:
-    state.status==='extracted-not-indexed'?'Inspect the actual parser records in the notebook. No embedding index or generated answer exists.':
-    state.status==='chunking'?'Waiting for the owned computation worker, then building page windows. No fabricated percentage.':
-    state.status==='parsing'?'Hashing/loading/parsing are separate from accepting a result.':
-    state.status==='cancelled'?(cancelledOperation==='generate'?'Late generation work cannot update this session. Source, accepted question, candidates and context retained for explicit retry.':cancelledOperation==='query'?'Late query work cannot update this session. Source, chunks and passage vectors retained for retry.':cancelledOperation==='embed'?'Late passage embedding work cannot update this session. Source and chunks retained for retry.':source?'Late chunk work cannot update this session. Source retained for retry.':'Late parsing work cannot update this session. Owned worker cleanup follows.'):'No source is stored. No embedding index or answer exists.';
-  byId('cancel').disabled=!state.lifecycle.active;
-  byId('build-chunks').disabled=!source||Boolean(state.lifecycle.active);
-  byId('embed-chunks').disabled=!chunks||Boolean(state.lifecycle.active);
-  byId('run-query').disabled=!embeddings||Boolean(active);
-  byId('assemble-context').disabled=!session.retrieval()||Boolean(active);
-  byId('generate-answer').disabled=!generate||!session.retrieval()||!session.context()||Boolean(active);
-  byId('clear-query').disabled=Boolean(active)&&!['query','generate'].includes(active.operation);
-  byId('question-input').disabled=active?.operation==='query';
-  byId('query-top-k').disabled=active?.operation==='query';
-  const questionGuidance=byId('question-guidance');
-  if(questionGuidance){
-    const questionOperation={parsing:'Reading your PDF.',chunking:'Building source-linked chunks.',embedding:'Embedding the passages.',querying:'Retrieving sources for your question.',generating:'Generating a draft from the assembled evidence.'};
-    questionGuidance.textContent=active?(questionOperation[state.status]??'Preparing your document.'):
-      embeddings?'Ask a question, then review the retrieved sources.':
-      chunks?'Embed the passages to enable your question.':
-      source?'Build source-linked chunks, then embed the passages.':'Choose a PDF to begin.';
+  const view=projectStatus({state,source,chunks,embeddings,raw,inspection,retrieval:session.retrieval(),context:session.context(),queryEmbedding:session.queryEmbedding(),generationProgress:active?.operation==='generate'?session.generationProgress():undefined,generate:Boolean(generate),preparePdfWorker:Boolean(preparePdfWorker),parserPreparation:Boolean(parserPreparation),cancelledOperation,errorHelp:ERROR_HELP});
+  byId('status-title').textContent=view.title;
+  byId('status-detail').textContent=view.detailText;
+  const pipeline=byId('pipeline-steps');pipeline.replaceChildren();
+  for(const {index,name,title,accepted,running,label} of view.steps){
+    const step=element('li',undefined,`pipeline-step ${running?'running':accepted?'accepted':'pending'}`);
+    step.setAttribute('data-stage',name);
+    if(running)step.setAttribute('aria-current','step');
+    step.append(element('span',String(index+1).padStart(2,'0'),'pipeline-number'),element('span',title,'pipeline-title'),element('span',label,'pipeline-state'));
+    pipeline.append(step);
   }
+  bar.hidden=view.progress.hidden;
+  if(view.progress.max!==null){bar.max=view.progress.max;bar.value=view.progress.value;}
+  else bar.removeAttribute('value');
+  for(const [id,disabled] of Object.entries(view.controls))byId(id).disabled=disabled;
+  const questionGuidance=byId('question-guidance');
+  if(questionGuidance)questionGuidance.textContent=view.guidance;
   byId('trace').textContent=JSON.stringify(state.lifecycle,null,2);
   if(source!==lastSource){
     const previous=itemOwner;itemOwner=null;disposeRecordPane(previous,items);
