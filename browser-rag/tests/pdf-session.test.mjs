@@ -1,3 +1,4 @@
+import {createRecordPaneLifecycle} from '../record-pane-lifecycle.mjs';
 import {projectStatus} from '../status-projection.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -626,7 +627,7 @@ function appHarness(harnessOptions={}){
   const context={document:{getElementById:byId,querySelector:selector=>byId(selector.slice(1)),createElement:tag=>new AppElement(tag)},window:{addEventListener(type,listener){
       if(!windowListeners.has(type))windowListeners.set(type,new Set());windowListeners.get(type).add(listener);}},
     URL,Worker:class{},pdfjs:{},extractPdf(){},chunkInWorker(){},embedInWorker(){},queryInWorker(){},getItemWindow,EMBEDDING_SPEC,
-    createContextView,createGenerationView,createCompleteRecordDisclosure,createRetrievalInspectionView,ContextError,projectStatus,
+    createContextView,createGenerationView,createCompleteRecordDisclosure,createRetrievalInspectionView,ContextError,projectStatus,createRecordPaneLifecycle,
     createPdfSession:options=>{session=createPdfSession({...options,runtimeId:'ui-parser',runtimeIdFactory:()=>`ui-${++incarnation}`,
       extract:(file,options)=>{extracts.push({file,options});return (harnessOptions.extract??(async selected=>extracted(selected.name)))(file,options);},compute:async(record,options)=>{
         computes.push({record,options});

@@ -1,3 +1,4 @@
+import {createRecordPaneLifecycle} from './record-pane-lifecycle.mjs';
 import {projectStatus} from './status-projection.mjs';
 import * as pdfjs from './vendor/build/pdf.mjs';
 import {extractPdf} from './pdf-source.mjs';
@@ -108,9 +109,10 @@ const sameGenerationAttempt=(identity,event)=>event!==null&&event!==undefined
 let uiActionNonce=0,embeddingRefusal=false,queryRefusal=false,contextRefusal=false,generationRefusal=false;
 let failureDisclosureOwner=null;
 const failureHost=document.createElement('div');failureHost.id='runtime-failure-detail';failureHost.hidden=true;
+const paneLifecycle=createRecordPaneLifecycle({excluded:[failureHost,retrievalInspectionHost]});
 function revokeFailureDisclosure(){
   const previous=failureDisclosureOwner;failureDisclosureOwner=null;
-  failureHost.replaceChildren();failureHost.hidden=true;disposeOwnedRecords(previous);
+  failureHost.replaceChildren();failureHost.hidden=true;paneLifecycle.retire(previous);
 }
 function renderFailureDisclosure(){
   const revision=renderRevision;revokeFailureDisclosure();if(revision!==renderRevision)return;
@@ -143,32 +145,6 @@ function currentContext(artifact){
     &&session.snapshot().lifecycle.active===null;
 }
 function element(tag,text,className){const value=document.createElement(tag);if(text!==undefined)value.textContent=text;if(className)value.className=className;return value;}
-function scrubRecordNode(node){
-  if(node===failureHost)return;
-  for(const child of Array.from(node.children??[]))scrubRecordNode(child);
-  if(['button','input','select'].includes(node.tagName?.toLowerCase()))node.disabled=true;
-  if(node.tagName?.toLowerCase()==='a'){node.removeAttribute('href');node.removeAttribute('download');}
-  node.textContent='';
-}
-function disposeRecordPane(previous,host){
-  if(!previous)return;
-  previous.alive=false;const oldNodes=Array.from(host.children??[]),entries=previous.entries;previous.entries=[];
-  for(const entry of entries)entry.dispose();for(const node of oldNodes)scrubRecordNode(node);
-}
-function disposeOwnedRecords(previous){
-  if(!previous)return;
-  previous.alive=false;
-  // Capture every old descendant before a viewer disposer can synchronously
-  // render a newer presentation into any of these shared hosts.
-  const capture=node=>node===failureHost||node===retrievalInspectionHost?[]:[node,...Array.from(node.childNodes??node.children??[]).flatMap(capture)];
-  const oldNodes=previous.nodes.flatMap(capture),entries=previous.entries;previous.nodes=[];previous.entries=[];
-  for(const entry of entries)entry.dispose();
-  for(const node of oldNodes){
-    if(['button','input','select'].includes(node.tagName?.toLowerCase()))node.disabled=true;
-    if(node.tagName?.toLowerCase()==='a'){node.removeAttribute('href');node.removeAttribute('download');}
-    node.textContent='';
-  }
-}
 function ownsEmbedding(owner){return owner.alive&&embeddingOwner===owner&&owner.source===session.document()
   &&owner.epoch===session.snapshot().lifecycle.documentEpoch&&owner.chunks===session.chunks()
   &&owner.artifact===session.embeddings()&&owner.ordinal===Number(byId('chunk-select').value);}
@@ -213,7 +189,7 @@ function showQuery(){
   const hosts=[...questionHosts,detail,list,results,queryMeta,candidateMeta];
   const previous=queryOwner,owner={source:session.document(),epoch:session.snapshot().lifecycle.documentEpoch,chunks:session.chunks(),embeddings:session.embeddings(),
     question,query,retrieval,inputQuestion:byId('question-input').value,inputTopK:byId('query-top-k').value,entries:[],nodes:[],alive:true};
-  queryOwner=owner;disposeOwnedRecords(previous);if(!ownsQuery(owner))return;
+  queryOwner=owner;paneLifecycle.retire(previous);if(!ownsQuery(owner))return;
   for(const host of hosts)host.replaceChildren();
   for(const host of questionHosts)host.append(element('span',question??''));
   queryMeta.append(element('span',query?`${query.counts.totalTokens} actual query token IDs · ${query.counts.dimensions} dimensions.`:
@@ -248,7 +224,7 @@ function showEmbedding(){
   const target=byId('embedding-detail'),meta=byId('embedding-meta');
   const artifact=session.embeddings(),index=Number(byId('chunk-select').value);
   const previous=embeddingOwner,owner={source:session.document(),epoch:session.snapshot().lifecycle.documentEpoch,chunks:session.chunks(),artifact,ordinal:index,entries:[],nodes:[],alive:true};
-  embeddingOwner=owner;disposeOwnedRecords(previous);if(!ownsEmbedding(owner))return;
+  embeddingOwner=owner;paneLifecycle.retire(previous);if(!ownsEmbedding(owner))return;
   target.replaceChildren(failureHost);meta.replaceChildren();
   if(!artifact){meta.append(element('span','No vectors committed. Embed accepted chunks to inspect actual encoder output.'));owner.nodes=Array.from(meta.children??[]);return;}
   const vector=artifact.vectors[index],ids=artifact.tokenIds[index];if(!vector)return;
@@ -272,7 +248,7 @@ function showPage(){
   const source=session.document(),pageIndex=Number(pageSelect.value),page=source?.pages[pageIndex];
   const range=getItemWindow(page?.textItems.length??0,itemWindowIndex);itemWindowIndex=range.windowIndex;
   const previous=itemOwner,owner={source,pageIndex,page,windowIndex:itemWindowIndex,epoch:session.snapshot().lifecycle.documentEpoch,entries:[],alive:true};
-  itemOwner=owner;disposeRecordPane(previous,items);if(itemOwner!==owner)return;
+  itemOwner=owner;paneLifecycle.retire(previous,{host:items});if(itemOwner!==owner)return;
   items.replaceChildren();items.scrollTop=0;showItemRange(range);if(!source||!page)return;
   byId('page-meta').textContent=`Physical page ${page.physicalPageNumber} · PDF label ${page.pageLabel===null?'not supplied':JSON.stringify(page.pageLabel)} · ${page.textItems.length} items · rotation ${page.geometry.rotation}°`;
   if(range.total===0){items.append(element('p','No selectable text on this page. No OCR was invented.','empty'));return;}
@@ -292,7 +268,7 @@ function showPage(){
 function showChunk(){
   const target=byId('chunk-detail'),artifact=session.chunks(),ordinal=Number(byId('chunk-select').value),chunk=artifact?.chunks[ordinal];
   const previous=chunkOwner,owner={source:session.document(),epoch:session.snapshot().lifecycle.documentEpoch,artifact,ordinal,chunk,entries:[],alive:true,segmentOwner:null};
-  chunkOwner=owner;disposeRecordPane(previous,target);if(chunkOwner!==owner)return;target.replaceChildren();showEmbedding();if(chunkOwner!==owner)return;
+  chunkOwner=owner;paneLifecycle.retire(previous,{host:target});if(chunkOwner!==owner)return;target.replaceChildren();showEmbedding();if(chunkOwner!==owner)return;
   if(!artifact){
     byId('chunk-meta').textContent='No chunk artifact. Build from an accepted source.';return;
   }
@@ -309,7 +285,7 @@ function showChunk(){
   function showSegments(requested){
     if(!ownsChunk(owner))return;
     const range=getItemWindow(chunk.segments.length,requested),windowToken={};owner.segmentOwner=windowToken;
-    const oldNodes=[...Array.from(body.children??[]),...Array.from(navigation.children??[])];for(const node of oldNodes)scrubRecordNode(node);
+    const oldNodes=[...Array.from(body.children??[]),...Array.from(navigation.children??[])];paneLifecycle.scrub(oldNodes);
     if(!ownsChunk(owner)||owner.segmentOwner!==windowToken)return;
     body.replaceChildren();navigation.replaceChildren();scroll.scrollTop=0;
     const label=element('p',`Showing mapping segments ${range.total?range.start+1:0}–${range.end} of ${range.total} · window ${range.windowIndex+1} of ${range.windowCount}`,'hint');
@@ -379,7 +355,7 @@ function render(state){
   if(questionGuidance)questionGuidance.textContent=view.guidance;
   byId('trace').textContent=JSON.stringify(state.lifecycle,null,2);
   if(source!==lastSource){
-    const previous=itemOwner;itemOwner=null;disposeRecordPane(previous,items);
+    const previous=itemOwner;itemOwner=null;paneLifecycle.retire(previous,{host:items});
     if(revision!==renderRevision||source!==session.document()||state.lifecycle.documentEpoch!==session.snapshot().lifecycle.documentEpoch)return;
     lastSource=source;itemWindowIndex=0;pageSelect.replaceChildren();pageSelect.disabled=!source;
     if(!source){pageSelect.append(element('option','No document'));items.replaceChildren(element('p','Choose a PDF to inspect actual parser records.','empty'));byId('page-meta').textContent='No source committed.';showItemRange(getItemWindow(0));receipt([]);}
