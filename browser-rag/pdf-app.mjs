@@ -1,3 +1,6 @@
+import {createQueryInspectionBinding} from './query-inspection-binding.mjs';
+import {createRecordPaneLifecycle} from './record-pane-lifecycle.mjs';
+import {projectStatus} from './status-projection.mjs';
 import * as pdfjs from './vendor/build/pdf.mjs';
 import {extractPdf} from './pdf-source.mjs';
 import {createPdfSession} from './pdf-session.mjs';
@@ -91,15 +94,16 @@ let contextInspectable=false;
 let lastGeneration=undefined,lastInspection=undefined,generationOwner=null,generationView;
 let generationReplay=null;
 let geometryView,lookupView,preparationView;
-let retrievalInspectionView,retrievalInspectionBinding=null;
+let retrievalInspectionView;
 const retrievalInspectionHost=byId('retrieval-calculation-view');
-function revokeRetrievalInspection(){retrievalInspectionBinding=null;retrievalInspectionView?.revoke();}
-function syncRetrievalInspection(){
-  const owner=queryOwner,canInspect=owner!==null&&owner.retrieval!==null&&ownsQuery(owner)&&session.snapshot().lifecycle.active===null;
-  if(!canInspect){revokeRetrievalInspection();return;}
-  if(retrievalInspectionBinding?.owner===owner&&retrievalInspectionBinding.nonce===uiActionNonce)return;
-  const binding={owner,nonce:uiActionNonce};retrievalInspectionBinding=binding;retrievalInspectionView?.render(binding);
-}
+const queryInspectionBinding=createQueryInspectionBinding({
+  readOwner:()=>queryOwner,readAction:()=>uiActionNonce,ownsOwner:ownsQuery,
+  isIdle:()=>session.snapshot().lifecycle.active===null,
+  onRender:binding=>retrievalInspectionView?.render(binding),
+  onRevoke:()=>retrievalInspectionView?.revoke()
+});
+function revokeRetrievalInspection(){queryInspectionBinding.revoke();}
+function syncRetrievalInspection(){queryInspectionBinding.sync();}
 function renderLookup(state){lookupView?.render({source:session.document(),documentEpoch:state.lifecycle.documentEpoch,active:Boolean(state.lifecycle.active),cancelled:state.status==='cancelled'});}
 const GENERATION_IDENTITY_KEYS=['protocolVersion','runtimeId','operationId','documentEpoch','operation'];
 const sameGenerationAttempt=(identity,event)=>event!==null&&event!==undefined
@@ -107,9 +111,10 @@ const sameGenerationAttempt=(identity,event)=>event!==null&&event!==undefined
 let uiActionNonce=0,embeddingRefusal=false,queryRefusal=false,contextRefusal=false,generationRefusal=false;
 let failureDisclosureOwner=null;
 const failureHost=document.createElement('div');failureHost.id='runtime-failure-detail';failureHost.hidden=true;
+const paneLifecycle=createRecordPaneLifecycle({excluded:[failureHost,retrievalInspectionHost]});
 function revokeFailureDisclosure(){
   const previous=failureDisclosureOwner;failureDisclosureOwner=null;
-  failureHost.replaceChildren();failureHost.hidden=true;disposeOwnedRecords(previous);
+  failureHost.replaceChildren();failureHost.hidden=true;paneLifecycle.retire(previous);
 }
 function renderFailureDisclosure(){
   const revision=renderRevision;revokeFailureDisclosure();if(revision!==renderRevision)return;
@@ -142,32 +147,6 @@ function currentContext(artifact){
     &&session.snapshot().lifecycle.active===null;
 }
 function element(tag,text,className){const value=document.createElement(tag);if(text!==undefined)value.textContent=text;if(className)value.className=className;return value;}
-function scrubRecordNode(node){
-  if(node===failureHost)return;
-  for(const child of Array.from(node.children??[]))scrubRecordNode(child);
-  if(['button','input','select'].includes(node.tagName?.toLowerCase()))node.disabled=true;
-  if(node.tagName?.toLowerCase()==='a'){node.removeAttribute('href');node.removeAttribute('download');}
-  node.textContent='';
-}
-function disposeRecordPane(previous,host){
-  if(!previous)return;
-  previous.alive=false;const oldNodes=Array.from(host.children??[]),entries=previous.entries;previous.entries=[];
-  for(const entry of entries)entry.dispose();for(const node of oldNodes)scrubRecordNode(node);
-}
-function disposeOwnedRecords(previous){
-  if(!previous)return;
-  previous.alive=false;
-  // Capture every old descendant before a viewer disposer can synchronously
-  // render a newer presentation into any of these shared hosts.
-  const capture=node=>node===failureHost||node===retrievalInspectionHost?[]:[node,...Array.from(node.childNodes??node.children??[]).flatMap(capture)];
-  const oldNodes=previous.nodes.flatMap(capture),entries=previous.entries;previous.nodes=[];previous.entries=[];
-  for(const entry of entries)entry.dispose();
-  for(const node of oldNodes){
-    if(['button','input','select'].includes(node.tagName?.toLowerCase()))node.disabled=true;
-    if(node.tagName?.toLowerCase()==='a'){node.removeAttribute('href');node.removeAttribute('download');}
-    node.textContent='';
-  }
-}
 function ownsEmbedding(owner){return owner.alive&&embeddingOwner===owner&&owner.source===session.document()
   &&owner.epoch===session.snapshot().lifecycle.documentEpoch&&owner.chunks===session.chunks()
   &&owner.artifact===session.embeddings()&&owner.ordinal===Number(byId('chunk-select').value);}
@@ -212,7 +191,7 @@ function showQuery(){
   const hosts=[...questionHosts,detail,list,results,queryMeta,candidateMeta];
   const previous=queryOwner,owner={source:session.document(),epoch:session.snapshot().lifecycle.documentEpoch,chunks:session.chunks(),embeddings:session.embeddings(),
     question,query,retrieval,inputQuestion:byId('question-input').value,inputTopK:byId('query-top-k').value,entries:[],nodes:[],alive:true};
-  queryOwner=owner;disposeOwnedRecords(previous);if(!ownsQuery(owner))return;
+  queryOwner=owner;paneLifecycle.retire(previous);if(!ownsQuery(owner))return;
   for(const host of hosts)host.replaceChildren();
   for(const host of questionHosts)host.append(element('span',question??''));
   queryMeta.append(element('span',query?`${query.counts.totalTokens} actual query token IDs · ${query.counts.dimensions} dimensions.`:
@@ -247,7 +226,7 @@ function showEmbedding(){
   const target=byId('embedding-detail'),meta=byId('embedding-meta');
   const artifact=session.embeddings(),index=Number(byId('chunk-select').value);
   const previous=embeddingOwner,owner={source:session.document(),epoch:session.snapshot().lifecycle.documentEpoch,chunks:session.chunks(),artifact,ordinal:index,entries:[],nodes:[],alive:true};
-  embeddingOwner=owner;disposeOwnedRecords(previous);if(!ownsEmbedding(owner))return;
+  embeddingOwner=owner;paneLifecycle.retire(previous);if(!ownsEmbedding(owner))return;
   target.replaceChildren(failureHost);meta.replaceChildren();
   if(!artifact){meta.append(element('span','No vectors committed. Embed accepted chunks to inspect actual encoder output.'));owner.nodes=Array.from(meta.children??[]);return;}
   const vector=artifact.vectors[index],ids=artifact.tokenIds[index];if(!vector)return;
@@ -271,7 +250,7 @@ function showPage(){
   const source=session.document(),pageIndex=Number(pageSelect.value),page=source?.pages[pageIndex];
   const range=getItemWindow(page?.textItems.length??0,itemWindowIndex);itemWindowIndex=range.windowIndex;
   const previous=itemOwner,owner={source,pageIndex,page,windowIndex:itemWindowIndex,epoch:session.snapshot().lifecycle.documentEpoch,entries:[],alive:true};
-  itemOwner=owner;disposeRecordPane(previous,items);if(itemOwner!==owner)return;
+  itemOwner=owner;paneLifecycle.retire(previous,{host:items});if(itemOwner!==owner)return;
   items.replaceChildren();items.scrollTop=0;showItemRange(range);if(!source||!page)return;
   byId('page-meta').textContent=`Physical page ${page.physicalPageNumber} · PDF label ${page.pageLabel===null?'not supplied':JSON.stringify(page.pageLabel)} · ${page.textItems.length} items · rotation ${page.geometry.rotation}°`;
   if(range.total===0){items.append(element('p','No selectable text on this page. No OCR was invented.','empty'));return;}
@@ -291,7 +270,7 @@ function showPage(){
 function showChunk(){
   const target=byId('chunk-detail'),artifact=session.chunks(),ordinal=Number(byId('chunk-select').value),chunk=artifact?.chunks[ordinal];
   const previous=chunkOwner,owner={source:session.document(),epoch:session.snapshot().lifecycle.documentEpoch,artifact,ordinal,chunk,entries:[],alive:true,segmentOwner:null};
-  chunkOwner=owner;disposeRecordPane(previous,target);if(chunkOwner!==owner)return;target.replaceChildren();showEmbedding();if(chunkOwner!==owner)return;
+  chunkOwner=owner;paneLifecycle.retire(previous,{host:target});if(chunkOwner!==owner)return;target.replaceChildren();showEmbedding();if(chunkOwner!==owner)return;
   if(!artifact){
     byId('chunk-meta').textContent='No chunk artifact. Build from an accepted source.';return;
   }
@@ -308,7 +287,7 @@ function showChunk(){
   function showSegments(requested){
     if(!ownsChunk(owner))return;
     const range=getItemWindow(chunk.segments.length,requested),windowToken={};owner.segmentOwner=windowToken;
-    const oldNodes=[...Array.from(body.children??[]),...Array.from(navigation.children??[])];for(const node of oldNodes)scrubRecordNode(node);
+    const oldNodes=[...Array.from(body.children??[]),...Array.from(navigation.children??[])];paneLifecycle.scrub(oldNodes);
     if(!ownsChunk(owner)||owner.segmentOwner!==windowToken)return;
     body.replaceChildren();navigation.replaceChildren();scroll.scrollTop=0;
     const label=element('p',`Showing mapping segments ${range.total?range.start+1:0}–${range.end} of ${range.total} · window ${range.windowIndex+1} of ${range.windowCount}`,'hint');
@@ -349,94 +328,36 @@ function render(state){
   const source=session.document(),chunks=session.chunks(),embeddings=session.embeddings();
   preparationView?.render({source,documentEpoch:state.lifecycle.documentEpoch,active:Boolean(state.lifecycle.active)});
   const raw=session.generation(),inspection=session.generationInspection();
-  const titles={idle:'Waiting for a PDF',parsing:'Reading selected bytes',chunking:'Building source-linked windows',embedding:'Embedding accepted chunks',querying:'Finding sourced candidates',generating:'Generating financial output','unverified-financial-draft':'UNVERIFIED financial draft','financial-output-refused':'Financial output refused','query-candidates-only':'Query candidates; not an answer','context-not-generated':'Context assembled; not generated',cancelled:'Commit rights revoked','runtime-error':'No new result committed','extracted-not-indexed':'Extracted; not indexed','chunked-not-embedded':'Chunked; not embedded','embedded-not-retrieved':'Embedded; not retrieved'};
-  byId('status-title').textContent=titles[state.status];
-  if(preparePdfWorker&&state.status==='parsing'&&state.lifecycle.active?.progress?.unit==='bytes')byId('status-title').textContent='Preparing pinned parser script';
-  const active=state.lifecycle.active,progress=active?.progress,bar=byId('operation-progress');
+  const active=state.lifecycle.active,bar=byId('operation-progress');
   if(generationReplay&&((!raw&&active?.operation!=='generate')
       ||!sameGenerationAttempt(generationReplay.identity,active??state.lifecycle.terminal)
       ||generationReplay.source!==source||generationReplay.chunks!==chunks
       ||generationReplay.embeddings!==embeddings||generationReplay.question!==session.question()
       ||generationReplay.query!==session.queryEmbedding()||generationReplay.retrieval!==session.retrieval()
       ||generationReplay.context!==session.context()))generationReplay=null;
-  const pipeline=byId('pipeline-steps');pipeline.replaceChildren();
-  for(const [index,[name,title,accepted,running]]of [
-    ['parse','Read PDF',Boolean(source),state.status==='parsing'],
-    ['chunk','Build chunks',Boolean(chunks),state.status==='chunking'],
-    ['embed','Embed passages',Boolean(embeddings),active?.operation==='embed'],
-    ['query','Retrieve candidates',Boolean(session.retrieval()),active?.operation==='query'],
-    ['context','Assemble evidence',Boolean(session.context()),false],
-    ['generate','Generate draft',Boolean(raw),active?.operation==='generate'],
-  ].entries()){
-    const step=element('li',undefined,`pipeline-step ${running?'running':accepted?'accepted':'pending'}`);
-    step.setAttribute('data-stage',name);
-    if(running)step.setAttribute('aria-current','step');
-    const label=running?'running':accepted?'accepted artifact':name==='generate'&&!generate?'private entry only':'pending';
-    step.append(element('span',String(index+1).padStart(2,'0'),'pipeline-number'),element('span',title,'pipeline-title'),element('span',label,'pipeline-state'));
-    pipeline.append(step);
-  }
   if(active)lastOperation=active.operation;
   else if(state.status==='cancelled'){cancelledOperation=lastOperation;lastOperation=null;}
   else{lastOperation=null;cancelledOperation=null;}
-  bar.hidden=!active;
-  if(progress?.total!==null&&progress?.total>0){bar.max=progress.total;bar.value=progress.completed;}
-  else bar.removeAttribute('value');
-  let progressText;
-  if(active?.operation==='generate'){
-    const packet=session.generationProgress(),event=packet?.event,detail=packet?.detail;
-    if(detail){
-      // Each byte event describes one prepare/consume read. SDK rereads never
-      // accumulate into a one-only download percentage.
-      progressText=`${event.stage} · ${detail.stage} · asset ${detail.assetIndex+1} of 8 (index ${detail.assetIndex}) · ${detail.receivedBytes.toLocaleString()} received body bytes · ${detail.verifiedBytes.toLocaleString()} verified body bytes · ${detail.totalBytes.toLocaleString()} total asset body bytes · ${detail.elapsedMs.toFixed(1)} ms elapsed. ${detail.stage==='consume'?'SDK read; repeated reads are counted separately.':'Asset preparation; received bytes are not yet verified bytes.'}`;
-    }else progressText=event?`${event.stage} · ${event.payload.completed.toFixed(1)} ms measured elapsed · indeterminate stage. No token streaming or time-to-first-token measurement.`:
-      'Waiting for the fresh financial worker. Adapter, assets, SDK, tokenizer, model, generation, reads and cleanup follow.';
-  }else if(active?.operation==='query'){
-    progressText=active.stage==='download'?`${progress.completed.toLocaleString()} / ${progress.total.toLocaleString()} verified asset body bytes for this query attempt.`:
-      active.stage==='initialize'?'Query encoder initialization · indeterminate. No reliable initialization percentage.':
-      active.stage==='encode'?`${progress.completed} / ${progress.total} actual query tokens encoded with the pinned WebGPU provider.`:
-      active.stage==='rank'?`${progress.completed} / ${progress.total} retained chunks ranked. Scores select candidates; they do not verify an answer.`:
-      'Waiting for the fresh query worker. Asset verification, initialization, question encoding and candidate ranking follow.';
-  }else if(active?.operation==='embed'){
-    progressText=active.stage==='download'?`${progress.completed.toLocaleString()} / ${progress.total.toLocaleString()} verified asset body bytes. Whole verified assets advance this bar; it is not a streamed network percentage.`:
-      active.stage==='initialize'?'Encoder initialization · indeterminate. No reliable initialization percentage.':
-      active.stage==='encode'?`${progress.completed} / ${progress.total} completed chunks · encoding with the pinned WebGPU provider.`:
-      'Waiting for the fresh embedding worker. Asset verification, initialization and encoding follow.';
-  }else if(preparePdfWorker&&state.status==='parsing'&&progress?.unit==='bytes'){
-    progressText=`Preparing pinned parser script · received ${progress.completed.toLocaleString()} / ${progress.total===null?'unknown':progress.total.toLocaleString()} decoded body bytes; integrity is checked at EOF. These are static-script bytes, not PDF pages or verified bytes.`;
-  }else if(preparePdfWorker&&state.status==='parsing'&&parserPreparation&&progress?.unit==='pages'&&progress.total===null){
-    progressText='Pinned parser script body verified. PDF hashing and native worker readiness follow with the unchanged 10-second readiness limit. HTTP cache reuse is advisory.';
-  }else if(progress){progressText=`${progress.completed} / ${progress.total??'unknown'} ${progress.unit} · ${active.stage==='index'?'chunking':active.stage==='parse'?'parsing':active.stage}.`;}
-  byId('status-detail').textContent=state.error?(ERROR_HELP[state.error.code]||'Work failed. No new artifact was committed.'):
-    progressText?progressText:
-    raw?`${raw.promptTokenIds.length} actual prompt tokens · ${raw.generatedTokenIds.length} generated token IDs · ${raw.inspection.termination} termination. Native execution is committed; output ${inspection.artifact?'shape and citation identity accepted, financial correctness unestablished':'inspection refused; complete raw output retained'}.`:
-    state.status==='context-not-generated'?`${session.context().evidenceUnits.length} evidence units with complete source provenance. No prompt was built and no answer was generated.`:
-    state.status==='query-candidates-only'?`${session.retrieval().returnedCount} sourced candidates · ${session.queryEmbedding().counts.totalTokens} actual query tokens · ${session.queryEmbedding().counts.dimensions} dimensions. Assemble their complete provenance context to inspect the evidence.${generate?' An explicit generation action then becomes available.':' Generation remains disabled in this entry.'}`:
-    state.status==='embedded-not-retrieved'?`${embeddings.counts.chunks} chunks · ${embeddings.counts.totalTokens} actual tokens · ${embeddings.counts.dimensions} dimensions. No retrieval or generated answer yet.`:
-    state.status==='chunked-not-embedded'?`${chunks.counts.chunks} chunks · ${chunks.counts.outputUtf16} output UTF-16 units · ${chunks.counts.fragments} mapping fragments. No vectors or generated answer.`:
-    state.status==='extracted-not-indexed'?'Inspect the actual parser records in the notebook. No embedding index or generated answer exists.':
-    state.status==='chunking'?'Waiting for the owned computation worker, then building page windows. No fabricated percentage.':
-    state.status==='parsing'?'Hashing/loading/parsing are separate from accepting a result.':
-    state.status==='cancelled'?(cancelledOperation==='generate'?'Late generation work cannot update this session. Source, accepted question, candidates and context retained for explicit retry.':cancelledOperation==='query'?'Late query work cannot update this session. Source, chunks and passage vectors retained for retry.':cancelledOperation==='embed'?'Late passage embedding work cannot update this session. Source and chunks retained for retry.':source?'Late chunk work cannot update this session. Source retained for retry.':'Late parsing work cannot update this session. Owned worker cleanup follows.'):'No source is stored. No embedding index or answer exists.';
-  byId('cancel').disabled=!state.lifecycle.active;
-  byId('build-chunks').disabled=!source||Boolean(state.lifecycle.active);
-  byId('embed-chunks').disabled=!chunks||Boolean(state.lifecycle.active);
-  byId('run-query').disabled=!embeddings||Boolean(active);
-  byId('assemble-context').disabled=!session.retrieval()||Boolean(active);
-  byId('generate-answer').disabled=!generate||!session.retrieval()||!session.context()||Boolean(active);
-  byId('clear-query').disabled=Boolean(active)&&!['query','generate'].includes(active.operation);
-  byId('question-input').disabled=active?.operation==='query';
-  byId('query-top-k').disabled=active?.operation==='query';
-  const questionGuidance=byId('question-guidance');
-  if(questionGuidance){
-    const questionOperation={parsing:'Reading your PDF.',chunking:'Building source-linked chunks.',embedding:'Embedding the passages.',querying:'Retrieving sources for your question.',generating:'Generating a draft from the assembled evidence.'};
-    questionGuidance.textContent=active?(questionOperation[state.status]??'Preparing your document.'):
-      embeddings?'Ask a question, then review the retrieved sources.':
-      chunks?'Embed the passages to enable your question.':
-      source?'Build source-linked chunks, then embed the passages.':'Choose a PDF to begin.';
+  const view=projectStatus({state,source,chunks,embeddings,raw,inspection,retrieval:session.retrieval(),context:session.context(),queryEmbedding:session.queryEmbedding(),generationProgress:active?.operation==='generate'?session.generationProgress():undefined,generate:Boolean(generate),preparePdfWorker:Boolean(preparePdfWorker),parserPreparation:Boolean(parserPreparation),cancelledOperation,errorHelp:ERROR_HELP});
+  byId('status-title').textContent=view.title;
+  byId('status-detail').textContent=view.detailText;
+  const pipeline=byId('pipeline-steps');pipeline.replaceChildren();
+  for(const {index,name,title,accepted,running,label} of view.steps){
+    const step=element('li',undefined,`pipeline-step ${running?'running':accepted?'accepted':'pending'}`);
+    step.setAttribute('data-stage',name);
+    if(running)step.setAttribute('aria-current','step');
+    step.append(element('span',String(index+1).padStart(2,'0'),'pipeline-number'),element('span',title,'pipeline-title'),element('span',label,'pipeline-state'));
+    pipeline.append(step);
   }
+  bar.hidden=view.progress.hidden;
+  if(view.progress.max!==null){bar.max=view.progress.max;bar.value=view.progress.value;}
+  else bar.removeAttribute('value');
+  for(const [id,disabled] of Object.entries(view.controls))byId(id).disabled=disabled;
+  const questionGuidance=byId('question-guidance');
+  if(questionGuidance)questionGuidance.textContent=view.guidance;
   byId('trace').textContent=JSON.stringify(state.lifecycle,null,2);
   if(source!==lastSource){
-    const previous=itemOwner;itemOwner=null;disposeRecordPane(previous,items);
+    const previous=itemOwner;itemOwner=null;paneLifecycle.retire(previous,{host:items});
     if(revision!==renderRevision||source!==session.document()||state.lifecycle.documentEpoch!==session.snapshot().lifecycle.documentEpoch)return;
     lastSource=source;itemWindowIndex=0;pageSelect.replaceChildren();pageSelect.disabled=!source;
     if(!source){pageSelect.append(element('option','No document'));items.replaceChildren(element('p','Choose a PDF to inspect actual parser records.','empty'));byId('page-meta').textContent='No source committed.';showItemRange(getItemWindow(0));receipt([]);}
@@ -565,10 +486,8 @@ contextView=createContextView({document,root:byId('context-detail'),isCurrent:cu
 retrievalInspectionView=createRetrievalInspectionView({document,root:retrievalInspectionHost,
   read:binding=>({source:binding.owner.source,chunkArtifact:binding.owner.chunks,embeddingArtifact:binding.owner.embeddings,
     query:binding.owner.query,retrieval:binding.owner.retrieval}),
-  isCurrent:binding=>retrievalInspectionBinding===binding&&binding.nonce===uiActionNonce&&ownsQuery(binding.owner)
-    &&session.snapshot().lifecycle.active===null,
-  onInspect:(candidate,binding)=>{if(retrievalInspectionBinding===binding&&binding.nonce===uiActionNonce&&ownsQuery(binding.owner)
-    &&session.snapshot().lifecycle.active===null)inspectCandidate(candidate,binding.owner.source,binding.owner.chunks,binding.owner.retrieval);}});
+  isCurrent:binding=>queryInspectionBinding.isCurrent(binding),
+  onInspect:(candidate,binding)=>{if(queryInspectionBinding.isCurrent(binding))inspectCandidate(candidate,binding.owner.source,binding.owner.chunks,binding.owner.retrieval);}});
 generationView=createGenerationView({document,root:byId('generation-detail'),isCurrent:currentGeneration,
   onInspect:(binding,raw,inspection)=>{if(currentGeneration(raw,inspection))inspectCandidate(binding,generationOwner.source,generationOwner.chunks,generationOwner.retrieval);}});
 // Only the private entry owns geometry imports. The shared app forwards its

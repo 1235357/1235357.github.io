@@ -71,7 +71,7 @@ class ProbeFixture(unittest.TestCase):
         for name in SOURCE_MODULES:
             self.write(self.browser / name, b'authored module')
         self.write(self.browser / 'pdf-private-entry.mjs', b'authored private entry')
-        for name in ('inspector.html', 'inspector.css', 'lab-presentation.js', 'pdf-entry.mjs', 'pdf-app.mjs', 'pdf-session.mjs',
+        for name in ('inspector.html', 'inspector.css', 'lab-presentation.js', 'pdf-entry.mjs', 'pdf-app.mjs', 'pdf-session.mjs', 'status-projection.mjs', 'record-pane-lifecycle.mjs', 'query-inspection-binding.mjs',
                      'pdf-source.mjs', 'protocol.mjs', 'runtime-failure-contract.mjs', 'item-window.mjs', 'chunking.mjs', 'compute-source.mjs',
                      'compute.worker.mjs', 'embedding-contract.mjs', 'embedding-runtime.mjs', 'embedding-source.mjs',
                      'embedding.worker.mjs', 'retrieval.mjs', 'retrieval-inspection.mjs', 'retrieval-inspection-view.mjs',
