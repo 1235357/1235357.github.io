@@ -177,7 +177,7 @@ class BrowserAssetsTest(unittest.TestCase):
         fixtures.FreshBuildTest.setUp(self)
         self.browser = self.root / 'browser-rag'
         self.browser.mkdir()
-        for name in ('inspector.html', 'inspector.css', 'lab-presentation.js', 'pdf-entry.mjs', 'notebook-navigation.mjs', 'pdf-app.mjs', 'pdf-session.mjs', 'pdf-source.mjs', 'protocol.mjs', 'runtime-failure-contract.mjs', 'item-window.mjs', 'chunking.mjs', 'compute-source.mjs', 'compute.worker.mjs', 'embedding-contract.mjs', 'embedding-runtime.mjs', 'embedding-source.mjs', 'embedding.worker.mjs', 'context-contract.mjs', 'context-view.mjs', 'generation-view.mjs', 'bounded-text-view.mjs', 'complete-record-disclosure.mjs'):
+        for name in ('inspector.html', 'inspector.css', 'lab-presentation.js', 'pdf-entry.mjs', 'notebook-navigation.mjs', 'pdf-app.mjs', 'pdf-session.mjs', 'status-projection.mjs', 'record-pane-lifecycle.mjs', 'query-inspection-binding.mjs', 'pdf-source.mjs', 'protocol.mjs', 'runtime-failure-contract.mjs', 'item-window.mjs', 'chunking.mjs', 'compute-source.mjs', 'compute.worker.mjs', 'embedding-contract.mjs', 'embedding-runtime.mjs', 'embedding-source.mjs', 'embedding.worker.mjs', 'context-contract.mjs', 'context-view.mjs', 'generation-view.mjs', 'bounded-text-view.mjs', 'complete-record-disclosure.mjs'):
             if name.endswith(('.mjs', '.js')):
                 (self.browser / name).write_bytes((REPOSITORY_BROWSER / name).read_bytes())
             else:
@@ -273,6 +273,10 @@ class BrowserAssetsTest(unittest.TestCase):
         self.assertEqual((output/'complete-record-disclosure.mjs').read_bytes(), (self.browser/'complete-record-disclosure.mjs').read_bytes())
         self.assertEqual((output/'bounded-text-view.mjs').read_bytes(), (self.browser/'bounded-text-view.mjs').read_bytes())
         self.assertIn('./pdf-session.mjs', graph['pdf-app.mjs'])
+        for name in ('status-projection.mjs', 'record-pane-lifecycle.mjs', 'query-inspection-binding.mjs'):
+            self.assertIn('./' + name, graph['pdf-app.mjs'])
+            self.assertEqual(graph[name], set())
+            self.assertEqual((output / name).read_bytes(), (self.browser / name).read_bytes())
         self.assertIn('./context-view.mjs', graph['pdf-app.mjs'])
         self.assertEqual(graph['context-view.mjs'], {'./item-window.mjs', './complete-record-disclosure.mjs'})
         self.assertRegex((output / 'context-view.mjs').read_text(encoding='utf-8'),
