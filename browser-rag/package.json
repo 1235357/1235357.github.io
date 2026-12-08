@@ -10,5 +10,9 @@
     "@huggingface/transformers": "3.8.1",
     "@noble/hashes": "2.4.0",
     "pdfjs-dist": "6.4.299"
+  },
+  "overrides": {
+    "sharp": "0.35.6",
+    "tar": "8.1.5"
   }
 }
