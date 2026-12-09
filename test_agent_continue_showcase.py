@@ -1,6 +1,5 @@
-"""Contract tests for the Agent Continue showcase routes, diagrams, and dark/light CSS."""
+"""Contract tests for the Agent Continue showcase, unified Porcelain Light UI, and Draw.io/SVG assets."""
 import base64
-import json
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -25,6 +24,8 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             'figures/forge-docs-workflow.drawio',
             'figures/forge-docs-workflow.svg',
             'figures/forge-docs-workflow.html',
+            'figures/03-ranking-vs-threshold.drawio',
+            'figures/03-ranking-vs-threshold.svg',
         ):
             self.assertTrue((dist / rel).is_file(), f'Missing built deliverable: {rel}')
 
@@ -32,14 +33,20 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         portal = (dist / 'agent-continue' / 'index.html').read_text(encoding='utf-8')
         privacy = (dist / 'agent-continue' / 'privacy.html').read_text(encoding='utf-8')
         home = (dist / 'index.html').read_text(encoding='utf-8')
+        journal = (dist / 'journal.html').read_text(encoding='utf-8')
+        ch03 = (dist / '03-ranking-is-not-confidence.html').read_text(encoding='utf-8')
 
-        for page_name, html in (('showcase', showcase), ('portal', portal), ('privacy', privacy), ('index', home)):
+        for page_name, html in (('showcase', showcase), ('portal', portal), ('privacy', privacy),
+                                ('index', home), ('journal', journal), ('ch03', ch03)):
             with self.subTest(page=page_name):
                 self.assertNotIn('\u2197', html, 'Manrope lacks U+2197 northeast arrow')
-                self.assertIn('data-theme-toggle', html)
+                self.assertNotIn('data-theme-toggle', html, 'Unified light policy forbids dark-mode toggle')
+                self.assertIn('<meta name="color-scheme" content="light">', html)
                 self.assertIn('data-accent-pick="cobalt"', html)
 
         self.assertIn('id="agent-continue"', home)
+        self.assertIn('class="demo-switcher"', home)
+        self.assertIn('>Financial RAG Lab</button>', home)
         self.assertIn('data-demo-src="figures/agent-continue-architecture.html?theme=light&amp;embed=1"', home)
         self.assertIn('data-demo-src="figures/forge-docs-workflow.html?theme=light&amp;embed=1"', home)
         self.assertIn('href="agent-continue/privacy.html"', home)
@@ -48,12 +55,14 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         self.assertIn('href="../agent-continue.html"', portal)
         self.assertIn('href="privacy.html"', portal)
         self.assertIn('127.0.0.1:39140', privacy)
+        self.assertIn('src="figures/03-ranking-vs-threshold.svg"', ch03)
+        self.assertIn('href="figures/03-ranking-vs-threshold.drawio"', ch03)
 
     def test_new_static_svgs_embed_pinned_manrope_font_and_valid_drawio_xml(self):
         expected_font = (ROOT / 'assets/typography/Manrope-Variable.ttf').read_bytes()
         expected_ofl = (ROOT / 'assets/typography/Manrope-OFL.txt').read_text(encoding='utf-8')
         pin = TYPOGRAPHY_FILES['Manrope-Variable.ttf']
-        for name in ('agent-continue-architecture', 'forge-docs-workflow'):
+        for name in ('agent-continue-architecture', 'forge-docs-workflow', '03-ranking-vs-threshold'):
             drawio_xml = (ROOT / 'figures' / f'{name}.drawio').read_text(encoding='utf-8')
             ET.fromstring(drawio_xml)
             svg_text = (ROOT / 'figures' / f'{name}.svg').read_text(encoding='utf-8')
@@ -67,14 +76,20 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             self.assertIsNotNone(meta)
             self.assertEqual(''.join(meta.itertext()), expected_ofl)
 
-    def test_stylesheets_support_light_dark_and_vibrant_accents(self):
+    def test_stylesheets_enforce_light_only_accents_and_print_rules(self):
         style = (ROOT / 'style.css').read_text(encoding='utf-8')
         inspector = (ROOT / 'browser-rag' / 'inspector.css').read_text(encoding='utf-8')
         for css in (style, inspector):
-            self.assertIn('html[data-theme="dark"]', css)
+            self.assertNotIn('html[data-theme="dark"]', css)
             self.assertIn('html[data-accent="emerald"]', css)
             self.assertIn('html[data-accent="coral"]', css)
             self.assertIn('html[data-accent="violet"]', css)
+            self.assertIn('@media print', css)
+        for fig_name in ('agent-continue-architecture.html', 'forge-docs-workflow.html'):
+            fig_html = (ROOT / 'figures' / fig_name).read_text(encoding='utf-8')
+            self.assertNotIn('[data-theme="dark"]', fig_html)
+            self.assertNotIn('prefers-color-scheme: dark', fig_html)
+            self.assertIn('color-scheme: light', fig_html)
 
 
 if __name__ == '__main__':

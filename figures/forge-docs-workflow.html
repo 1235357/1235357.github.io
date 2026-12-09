@@ -7,11 +7,10 @@
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
-      var reqTheme = params.get('theme');
-      if (reqTheme === 'dark' || reqTheme === 'light') {
-        document.documentElement.setAttribute('data-theme', reqTheme);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-theme', 'light');
+      var accent = params.get('accent');
+      if (accent && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(accent) !== -1) {
+        document.documentElement.setAttribute('data-accent', accent);
       }
       if (params.get('embed') === '1') {
         document.documentElement.setAttribute('data-embed', 'true');
@@ -27,32 +26,22 @@
       font-display: swap;
     }
     :root {
-      color-scheme: light dark;
-      --bg: #F8F7F4;
+      color-scheme: light;
+      --bg: #F7F8FA;
       --surface: #FFFFFF;
-      --surface-soft: #F2F0EA;
-      --ink: #111827;
-      --muted: #475569;
-      --hairline: #E2E0D8;
-      --cobalt: #002FA7;
+      --surface-soft: #EEF2F8;
+      --ink: #172033;
+      --muted: #46536B;
+      --hairline: #D8DFEB;
+      --cobalt: #234CCF;
       --violet: #6366F1;
       --emerald: #059669;
       --coral: #EA580C;
       --amber: #D97706;
     }
-    [data-theme="dark"] {
-      --bg: #0B1020;
-      --surface: #12192E;
-      --surface-soft: #18213B;
-      --ink: #F1F5F9;
-      --muted: #94A3B8;
-      --hairline: #273252;
-      --cobalt: #60A5FA;
-      --violet: #A78BFA;
-      --emerald: #34D399;
-      --coral: #FB923C;
-      --amber: #FBBF24;
-    }
+    [data-accent="emerald"] { --cobalt: #059669; }
+    [data-accent="coral"] { --cobalt: #EA580C; }
+    [data-accent="violet"] { --cobalt: #6366F1; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -65,7 +54,8 @@
       color: var(--ink);
       line-height: 1.55;
     }
-    [data-embed="true"] .standalone-bar { display: none; }
+    [data-embed="true"] .standalone-bar,
+    [data-embed="true"] .header-card { display: none; }
     .shell { max-width: 1020px; margin: 0 auto; display: grid; gap: 1rem; }
     .standalone-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;

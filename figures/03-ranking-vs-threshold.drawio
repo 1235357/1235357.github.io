@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="ranking-vs-threshold" name="Ranking vs Threshold and Source Verification">
+    <mxGraphModel dx="960" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="960" pageHeight="660" background="#F7F8FA">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Ranking is not confidence: retrieval arithmetic vs. source verification" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#172033;fontSize=19;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="32" y="18" width="896" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Chapter 03 worked example (q=(3,4), A=(6,8), B=(4,-3)) and retained Oct 4 Python BGE trace — ranking orders inspection; the source verifies claims." style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#46536B;fontSize=12;align=left;" vertex="1" parent="1">
+          <mxGeometry x="32" y="46" width="896" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="scope" value="1. Candidate Scope (Pre-Rank Filter)&#xa;trusted_doc_ids + fiscal-year predicate&#xa;Retains original indices; selecting FY2025 report cannot isolate a comparative column" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#234CCF;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#172033;fontSize=13;align=left;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="32" y="86" width="432" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="cosine" value="2. L2 Norm &amp; Exact Cosine Similarity&#xa;cos(q,d) = sum(q[i]*d[i]) / (||q||2 * ||d||2)&#xa;q=(3,4)-&gt;(0.6,0.8) | A=(6,8)-&gt;cos=1 | B=(4,-3)-&gt;cos=0&#xa;Geometry is scale-free, not fiscal-year truth" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#172033;fontSize=13;align=left;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="496" y="86" width="432" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="threshold" value="3. Top-K Budget vs. Python 0.78 Threshold (Separate Scale Rules)&#xa;Oct 4 BGE trace (nvidia-fy2025-annual): #1 p.18=0.807257 (&gt;=0.78), #2 p.170=0.797554, #3 p.162=0.788096, #4 p.144=0.784264, #5 p.149=0.765803 (&lt;0.78)&#xa;Browser MiniLM does NOT inherit Python BGE 0.78; RRF sum(1/(60+rank)) cannot reuse cosine thresholds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#172033;fontSize=13;align=left;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="32" y="282" width="896" height="176" as="geometry"/>
+        </mxCell>
+        <mxCell id="verify" value="4. Separate Responsibility: Source Truth Verification (Not Established by Cosine or Top-K)&#xa;Trace p18:50cdb6ce95041a87 -&gt; physical p.18 (printed p.4) -&gt; check Period (FY2025) + Consolidated Metric + Amount ($130.5 billion) + Unit ($/billion)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFFBF5;strokeColor=#6A481D;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#172033;fontSize=13;align=left;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="32" y="488" width="896" height="136" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#234CCF;strokeWidth=2;" edge="1" parent="1" source="scope" target="cosine"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="cosine" target="threshold"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;strokeColor=#6A481D;strokeWidth=2;" edge="1" parent="1" source="threshold" target="verify"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="legend" value="Solid arrows: implemented retrieval stages (src/nvidia_rag/retrieval.py) · Dashed arrow: separate human/downstream source check." style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#46536B;fontSize=11;align=left;" vertex="1" parent="1">
+          <mxGeometry x="32" y="632" width="896" height="22" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

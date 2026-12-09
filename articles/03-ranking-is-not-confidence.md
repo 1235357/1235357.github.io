@@ -24,7 +24,7 @@ The browser lab below is a separate exercise. It uses your PDF and browser MiniL
 <figure class="architecture-figure" id="browser-ranking-lab" aria-label="Browser lab for the similarity walkthrough">
 <div class="figure-heading"><span class="figure-status">TRY IT / COMPUTATION NOTEBOOK</span><h2>Inspect one passage, coordinate by coordinate.</h2></div>
 <iframe src="browser-rag/inspector.html" title="Browser RAG lab — inspect actual query and passage similarity" loading="lazy"></iframe>
-<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Choose your own PDF and explicitly build, embed and query its passages. Then open Notebook → Inspect how similarity selects passages to compare the complete ranking and one passage's component products.</p></details><figcaption>The lab uses the reader's device and the host's build profile. Model preparation starts through your actions; no worked-example vectors are inserted into an empty session. <a href="browser-rag/inspector.html">Open the lab full-size ↗</a> · <a href="07-operational-receipts.html">Follow the execution walkthrough ↗</a>. A retrieved passage or generated draft still needs checking against the original source.</figcaption>
+<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Choose your own PDF and explicitly build, embed and query its passages. Then open Notebook → Inspect how similarity selects passages to compare the complete ranking and one passage's component products.</p></details><figcaption>The lab uses the reader's device and the host's build profile. Model preparation starts through your actions; no worked-example vectors are inserted into an empty session. <a href="browser-rag/inspector.html">Open the lab full-size →</a> · <a href="07-operational-receipts.html">Follow the execution walkthrough →</a>. A retrieved passage or generated draft still needs checking against the original source.</figcaption>
 </figure>
 
 **The learning goal:** calculate a score, trace which passages are eligible,
@@ -131,6 +131,11 @@ For the opening question, follow four decisions in order:
 | Cosine ranking | The order induced by this encoder's vectors | Whether the leading passage supports the financial claim |
 | Top K | How many ranked candidates are returned | An accuracy probability or a minimum score |
 | Python evidence threshold | Which returned candidates pass the configured score gate | Correct period, metric, amount or unit |
+
+<figure class="diagram-figure" id="ranking-vs-threshold-figure">
+<img src="figures/03-ranking-vs-threshold.svg" alt="Stage diagram showing candidate scope filtering, L2 normalization and cosine arithmetic, Top-K ranking versus the Python 0.78 threshold on the October 4 BGE trace, and the dashed boundary to independent physical-page source verification." loading="lazy">
+<figcaption>Figure 1 · Implemented retrieval stages versus independent source verification. Uses the worked synthetic vectors and retained October 4 Python BGE CUDA trace (<code>0.807257</code> down to <code>0.765803</code>); browser MiniLM and RRF operate on separate scales. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 The browser MiniLM path has its own representation and no inherited Python
 `0.78` gate. A number displayed in the same interface is not automatically
