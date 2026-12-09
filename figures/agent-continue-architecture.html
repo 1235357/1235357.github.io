@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Continue — 6-Layer Windows–Linux Bridge Explorer</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var reqTheme = params.get('theme');
+      if (reqTheme === 'dark' || reqTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', reqTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      if (params.get('embed') === '1') {
+        document.documentElement.setAttribute('data-embed', 'true');
+      }
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: "Manrope";
+      src: url("../assets/typography/Manrope-Variable.ttf") format("truetype");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F2F0EA;
+      --ink: #111827;
+      --muted: #475569;
+      --hairline: #E2E0D8;
+      --cobalt: #002FA7;
+      --emerald: #059669;
+      --violet: #6366F1;
+      --coral: #EA580C;
+      --cyan: #0891B2;
+      --focus: 2px solid #002FA7;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1020;
+      --surface: #12192E;
+      --surface-soft: #18213B;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --hairline: #273252;
+      --cobalt: #60A5FA;
+      --emerald: #34D399;
+      --violet: #A78BFA;
+      --coral: #FB923C;
+      --cyan: #22D3EE;
+      --focus: 2px solid #60A5FA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, color-mix(in oklch, var(--cobalt) 9%, transparent), transparent 42%),
+        radial-gradient(circle at 88% 8%, color-mix(in oklch, var(--emerald) 8%, transparent), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    [data-embed="true"] .standalone-bar { display: none; }
+    .shell { max-width: 1080px; margin: 0 auto; display: grid; gap: 0.75rem; }
+    .standalone-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+      padding-bottom: 0.65rem; border-bottom: 1px solid var(--hairline);
+    }
+    .standalone-bar a {
+      color: var(--cobalt); font-weight: 600; text-decoration: none; font-size: 0.92rem;
+    }
+    .standalone-bar a:hover { text-decoration: underline; }
+    .header-card {
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
+      padding: 0.85rem 1.15rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; align-items: center;
+    }
+    .header-card h1 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -0.02em; }
+    .header-card p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .badge {
+      padding: 0.26rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--hairline); background: var(--surface-soft); color: var(--ink);
+    }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 0.85rem; align-items: start; }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+    .stack { display: grid; gap: 0.48rem; }
+    .dual-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.48rem; }
+    .triple-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.48rem; }
+    @media (max-width: 640px) { .dual-row, .triple-row { grid-template-columns: 1fr; } }
+    button.layer-node {
+      text-align: left; width: 100%; cursor: pointer; font: inherit; color: var(--ink);
+      background: var(--surface); border: 1.5px solid var(--hairline); border-left: 5px solid var(--node-color, var(--cobalt));
+      border-radius: 12px; padding: 0.62rem 0.9rem; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    @media (prefers-reduced-motion: reduce) { button.layer-node { transition: none; } }
+    button.layer-node:hover { transform: translateY(-1px); border-color: var(--node-color, var(--cobalt)); }
+    button.layer-node[aria-pressed="true"] {
+      border-color: var(--node-color, var(--cobalt));
+      background: color-mix(in oklch, var(--node-color, var(--cobalt)) 8%, var(--surface));
+      box-shadow: 0 6px 20px -12px color-mix(in oklch, var(--node-color, var(--cobalt)) 55%, transparent);
+    }
+    button.layer-node:focus-visible { outline: var(--focus); outline-offset: 2px; }
+    .layer-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--node-color, var(--cobalt)); margin-bottom: 0.2rem;
+    }
+    .layer-title { display: block; font-size: 0.96rem; font-weight: 700; }
+    .layer-sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+    .connector-arrow { text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; user-select: none; }
+    .detail-panel {
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
+      padding: 1.15rem 1.25rem; position: sticky; top: 1rem; display: grid; gap: 0.75rem;
+    }
+    .detail-panel h2 { margin: 0; font-size: 1.05rem; }
+    .detail-panel p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .detail-list { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.35rem; font-size: 0.86rem; }
+    .boundary-note {
+      padding: 0.75rem 0.9rem; border-radius: 10px;
+      background: color-mix(in oklch, var(--coral) 9%, var(--surface));
+      border: 1px solid color-mix(in oklch, var(--coral) 32%, var(--hairline));
+      font-size: 0.84rem;
+    }
+    .asset-links { display: flex; flex-wrap: wrap; gap: 0.55rem; padding-top: 0.35rem; border-top: 1px solid var(--hairline); }
+    .asset-links a {
+      font-size: 0.82rem; font-weight: 600; color: var(--cobalt); text-decoration: none;
+      padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid var(--hairline); background: var(--surface-soft);
+    }
+    .asset-links a:hover { border-color: var(--cobalt); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="standalone-bar" aria-label="Architecture navigation">
+      <a href="../agent-continue.html">← Agent Continue showcase</a>
+      <a href="../index.html">Portfolio home</a>
+      <div class="pill-row">
+        <a href="agent-continue-architecture.svg">Static SVG</a>
+        <a href="agent-continue-architecture.drawio">Draw.io XML</a>
+      </div>
+    </nav>
+
+    <header class="header-card">
+      <div>
+        <h1>Agent Continue · 6-Layer Windows–Linux Execution Architecture</h1>
+        <p>Select any layer to inspect authentication, restart resilience, and trust boundaries.</p>
+      </div>
+      <div class="pill-row" aria-label="Key architectural metrics">
+        <span class="badge">26 MCP tools</span>
+        <span class="badge">Loopback 127.0.0.1:39140</span>
+        <span class="badge">Zero open GPU ports</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="stack" role="group" aria-label="6-layer stack diagram">
+        <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l1" aria-pressed="true">
+          <span class="layer-tag">Layer 1 · Browser &amp; Cloud Assistants</span>
+          <span class="layer-title">Chrome / Edge / Firefox Extension (MV3) + AI Clients</span>
+          <span class="layer-sub">ChatGPT / Your Dot · Google Gemini Ultra · Anthropic Claude · DeepSeek / Kimi / GLM CLI</span>
+        </button>
+
+        <div class="connector-arrow" aria-hidden="true">↓ Paired connector handshake &amp; smart status probe ↓</div>
+
+        <div class="dual-row">
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l2a" aria-pressed="false">
+            <span class="layer-tag">Layer 2A · Official Path</span>
+            <span class="layer-title">OpenAI Hosted Tunnel</span>
+            <span class="layer-sub">tunnel-client.exe · Zero public URL · ChatGPT Connectors</span>
+          </button>
+          <button type="button" class="layer-node" style="--node-color: var(--violet);" data-layer="l2b" aria-pressed="false">
+            <span class="layer-tag">Layer 2B · Cross-Platform HTTPS</span>
+            <span class="layer-title">Workers Relay / Tailscale Funnel</span>
+            <span class="layer-sub">OAuth 2.1 DCR + Local Operator PIN · Gemini &amp; Claude</span>
+          </button>
+        </div>
+
+        <div class="connector-arrow" aria-hidden="true">↓ Localhost Bridge &amp; Watchdog Supervision ↓</div>
+
+        <button type="button" class="layer-node" style="--node-color: var(--coral);" data-layer="l3" aria-pressed="false">
+          <span class="layer-tag">Layer 3 · Windows Host Persistence</span>
+          <span class="layer-title">AgentContinueBridge Control Plane (127.0.0.1:39140)</span>
+          <span class="layer-sub">Task Scheduler boot auto-start · Browser-open self-heal · Single-owner tunnel supervisor</span>
+        </button>
+
+        <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l4" aria-pressed="false">
+          <span class="layer-tag">Layer 4 · Streamable HTTP MCP Runtime</span>
+          <span class="layer-title">26 Windows + SSH + Desktop Computer Use Tools</span>
+          <span class="layer-sub">PowerShell 7 · Whole-disk file edit · Long-running PTY jobs · Named OpenSSH dispatch · Optional UIA</span>
+        </button>
+
+        <button type="button" class="layer-node" style="--node-color: var(--cyan);" data-layer="l5" aria-pressed="false">
+          <span class="layer-tag">Layer 5 · Identity &amp; VPN Split Boundary</span>
+          <span class="layer-title">Windows OpenSSH Agent &amp; Split-Tunnel Campus VPN</span>
+          <span class="layer-sub">Private keys remain inside Windows ssh-agent · Named SSH aliases avoid exposing raw Linux ports</span>
+        </button>
+
+        <div class="triple-row">
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6" aria-pressed="false">
+            <span class="layer-tag">L6A · Jump Host</span>
+            <span class="layer-title">Lab Head (.18)</span>
+            <span class="layer-sub">Forge workbench &amp; ProxyJump</span>
+          </button>
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6" aria-pressed="false">
+            <span class="layer-tag">L6B · Compute</span>
+            <span class="layer-title">Cluster (.15)</span>
+            <span class="layer-sub">GPU training &amp; Slurm runs</span>
+          </button>
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6" aria-pressed="false">
+            <span class="layer-tag">L6C · Local LLM</span>
+            <span class="layer-title">A5000 Node (.141)</span>
+            <span class="layer-sub">vLLM / Qwen long-context jump</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="detail-panel" aria-live="polite" id="layer-inspector">
+        <h2 id="ins-title">Layer 1 · Browser Extension &amp; AI Frontends</h2>
+        <p id="ins-summary">Runs on Manifest V3 across Chrome, Edge, and Firefox without external scripts or third-party analytics.</p>
+        <ul class="detail-list" id="ins-bullets">
+          <li>Detects whether the local bridge is healthy on install, extension reload, or Chromium startup before opening onboarding.</li>
+          <li>Automates multi-turn continue prompts and safe confirmation allow-lists in ChatGPT / Your Dot tabs.</li>
+          <li>Separates full-page device onboarding (connect.html) from lightweight popup status controls.</li>
+        </ul>
+        <div class="boundary-note" id="ins-boundary">
+          <strong>Honest boundary:</strong> Extension storage never persists your OpenAI API keys or Operator PIN; credentials live strictly in local Windows user profile files owned by the bridge.
+        </div>
+        <div class="asset-links">
+          <a href="agent-continue-architecture.svg">Download SVG</a>
+          <a href="agent-continue-architecture.drawio">Download Draw.io</a>
+          <a href="../agent-continue/privacy.html">Privacy &amp; Security →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var DATA = {
+        l1: {
+          title: 'Layer 1 · Browser Extension & AI Frontends',
+          summary: 'Runs on Manifest V3 across Chrome, Edge, and Firefox without external scripts or third-party analytics.',
+          bullets: [
+            'Probes 127.0.0.1:39140 readiness on install and extension updates; opens connect.html automatically only when disconnected or unpaired.',
+            'Handles exception confirmation variants and multi-step continue automation on ChatGPT / Your Dot.',
+            'Routes DevTools-style setup and doctor diagnostics into one unified 3-step connect tab.'
+          ],
+          boundary: 'Extension storage never retains OpenAI API keys or Operator PINs; only opaque loopback pairing tokens are kept.'
+        },
+        l2a: {
+          title: 'Layer 2A · Official OpenAI Tunnel',
+          summary: 'Maintains an outbound encrypted session via OpenAI tunnel-client so ChatGPT & Your Dot reach your local Windows host without exposing a public URL.',
+          bullets: [
+            'Supports both existing sk-proj keys + Tunnel ID and sk-admin one-click automated tunnel provisioning.',
+            'Enforces single-owner tunnel process supervision to prevent duplicate ambiguous client conflicts.',
+            'Recovers automatically after reboot via scheduled task without requiring an open terminal.'
+          ],
+          boundary: 'Requires an active Windows logon session and valid OpenAI organization tunnel configuration.'
+        },
+        l2b: {
+          title: 'Layer 2B · Public HTTPS MCP + OAuth 2.1 DCR',
+          summary: 'Exposes the local MCP bridge to Google Gemini Connectors, Claude Desktop, and CLI agents over Cloudflare Workers or Tailscale Funnel.',
+          bullets: [
+            'Enforces OAuth 2.1 Dynamic Client Registration (DCR) and PKCE with Local Operator PIN approval on every new assistant binding.',
+            'Supports optional zero-quota failover via Tailscale Funnel or Cloudflare Named Tunnel so free Workers quota limits do not single-point-fail research runs.',
+            'Streams JSON-RPC tool calls cleanly over HTTPS back through the persistent WebSocket relay.'
+          ],
+          boundary: 'Free Cloudflare Workers / Durable Objects relays remain subject to platform daily quotas unless paired with Tailscale Funnel.'
+        },
+        l3: {
+          title: 'Layer 3 · AgentContinueBridge Loopback Control Plane',
+          summary: 'Windows user-mode Node supervisor listening solely on 127.0.0.1:39140, installed without global admin traps.',
+          bullets: [
+            'Bootstrapped cleanly via single Win+R command using bundled portable Node or Winget without Git prerequisites.',
+            'Provides `/ext/status`, `/ext/auto-heal`, and `/ui` diagnostics console with copyable Operator PIN.',
+            'Restarts automatically via Scheduled Task at Windows user logon plus Chrome-open extension health checks.'
+          ],
+          boundary: 'Runs in current user security context; cannot elevate past UAC prompts silently.'
+        },
+        l4: {
+          title: 'Layer 4 · 26-Tool Streamable HTTP MCP Server',
+          summary: 'Combines 19 core PowerShell/file/process/SSH tools with 7 optional Windows UIA/Computer Use tools.',
+          bullets: [
+            'Executes full PowerShell 7 scripts, incremental file patches, and persistent interactive shell sessions (tmux/venv friendly).',
+            'Runs named OpenSSH commands through host ~/.ssh/config rather than inventing ad-hoc firewall holes.',
+            'Optional 7 desktop tools inspect UIA trees, click/type, and capture screenshots when explicitly enabled.'
+          ],
+          boundary: 'Desktop UIA and screen capture work only when the Windows workstation session is unlocked and interactive; headless PowerShell & SSH keep working otherwise.'
+        },
+        l5: {
+          title: 'Layer 5 · Windows OpenSSH Agent & VPN Identity Boundary',
+          summary: 'Keeps private SSH keys inside Windows ssh-agent and relies on split-routing VPNs so internal lab IPs remain reachable locally.',
+          bullets: [
+            'No SSH private key ever crosses into cloud assistant context or browser extension storage.',
+            'Survives Windows reboot without re-entering passphrases once loaded in ssh-agent.',
+            'Coordinates local campus VPN routes cleanly with outbound Cloudflare / OpenAI tunnels.'
+          ],
+          boundary: 'If campus VPN disconnects after sleep/reboot without auto-reconnect, private subnet hops (.18/.15/.141) stay unreachable until VPN resumes.'
+        },
+        l6: {
+          title: 'Layer 6 · Private Linux GPU & Research Servers',
+          summary: 'Private workstations and GPU nodes reached via Windows-anchored SSH Agent Forwarding and ProxyJump.',
+          bullets: [
+            'Lab Head (.18): hosts Forge workbench, dataset pipelines, and ProxyJump entry.',
+            'Compute Cluster (.15): manages Slurm queues, multi-GPU training, and detached tmux monitors.',
+            'A5000 Node (.141): hosts quantized local models (vLLM / Qwen) without exposing unauthenticated endpoints externally.'
+          ],
+          boundary: 'Zero direct internet exposure: Linux servers never need public IP addresses or cloud reverse proxies.'
+        }
+      };
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-layer]'));
+      var titleEl = document.getElementById('ins-title');
+      var sumEl = document.getElementById('ins-summary');
+      var bulletsEl = document.getElementById('ins-bullets');
+      var boundEl = document.getElementById('ins-boundary');
+
+      function selectLayer(id) {
+        var info = DATA[id];
+        if (!info) return;
+        buttons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-layer') === id ? 'true' : 'false');
+        });
+        titleEl.textContent = info.title;
+        sumEl.textContent = info.summary;
+        bulletsEl.innerHTML = info.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
+        boundEl.innerHTML = '<strong>Honest boundary:</strong> ' + info.boundary;
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () { selectLayer(btn.getAttribute('data-layer')); });
+      });
+    })();
+  </script>
+</body>
+</html>

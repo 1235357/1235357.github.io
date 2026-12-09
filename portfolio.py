@@ -37,6 +37,22 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <div class="project-list more-project-list">{more_cards}</div></details>''' if more else ''
     release_highlight = profile.get('release_highlight')
     release_html = f'<p>Open-source release · {links([release_highlight])}</p>' if release_highlight else ''
+    flagship = profile.get('flagship_system')
+    flagship_html = ''
+    if flagship:
+        flagship_points = ''.join(f'<li>{text(point)}</li>' for point in flagship.get('highlights', []))
+        flagship_stack = ''.join(f'<span>{text(item)}</span>' for item in flagship.get('stack', []))
+        flagship_links = links(flagship.get('links', []))
+        flagship_html = f'''<section id="agent-continue" class="portfolio-section flagship-section" aria-labelledby="flagship-title">
+<div class="section-heading"><p class="eyebrow">{text(flagship.get('eyebrow', 'OPEN-SOURCE SYSTEM'))}</p>
+<h2 id="flagship-title">{text(flagship['title'])}</h2>
+<p>{text(flagship['summary'])}</p></div>
+<div class="flagship-card">
+<p class="project-phase flagship-phase">{text(flagship.get('phase', ''))}</p>
+<ul class="flagship-highlights">{flagship_points}</ul>
+<div class="technology-list" aria-label="Agent Continue stack">{flagship_stack}</div>
+<div class="project-links flagship-links">{flagship_links}</div>
+</div></section>'''
     education = ''.join(f'''<article><p class="eyebrow">{text(item['period'])}</p>
 <h3>{text(item['school'])}</h3><p>{text(item['degree'])}</p>
 <details class="academic-record"><summary aria-label="Coursework &amp; academic details — {text(item['school'])}">Coursework &amp; academic details</summary><p class="secondary">{text(item['detail'])}</p></details></article>'''
@@ -83,7 +99,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header"><a class="wordmark" href="index.html">ZHENTONG YE <span>/ {label}</span></a>
-<nav aria-label="Main navigation"><a href="#projects">Work</a>{methodology_navigation}<a href="#background">Background</a><a href="journal.html">Journal</a><a href="{text(portrait['profile'])}">LinkedIn →</a></nav></header>
+<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="agent-continue.html">Agent Continue</a>{methodology_navigation}<a href="#background">Background</a><a href="journal.html">Journal</a><a href="{text(portrait['profile'])}">LinkedIn →</a><div class="appearance-controls" aria-label="Theme and accent"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle color theme">Light / Dark</button><span class="accent-dots" role="group" aria-label="Accent color"><button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button><button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button><button type="button" class="accent-dot accent-dot-coral" data-accent-pick="coral" aria-pressed="false" aria-label="Coral accent" title="Coral"></button><button type="button" class="accent-dot accent-dot-violet" data-accent-pick="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button></span></div></nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
 <div><p class="eyebrow">NORTHWESTERN MSCS / {text(profile['location']).upper()}</p>
@@ -94,6 +110,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <img class="portrait-photo" src="{text(portrait['src'])}" width="2048" height="2048" alt="Portrait of Zhentong Ye" decoding="async"></a>
 <figcaption><span>Zhentong / Evanston</span><a href="{text(portrait['profile'])}">LinkedIn →</a></figcaption></figure></section>
 <section id="projects" class="portfolio-section selected-work" aria-labelledby="projects-title"><div class="section-heading"><p class="eyebrow">SELECTED WORK</p><h2 id="projects-title">Projects &amp; research</h2><p>Retrieval systems, multimodal research and applied AI.</p>{release_html}</div><div class="project-list selected-project-list">{selected_cards}</div>{more_projects}</section>
+{flagship_html}
 {methodology_html}
 <section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading"><p class="eyebrow">BACKGROUND</p><h2 id="background-title">Education &amp; practice</h2></div><div class="education-grid">{education}</div>
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>

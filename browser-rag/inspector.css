@@ -9,6 +9,9 @@
   --muted: #46536b;
   --line: #d8dfeb;
   --accent: #234ccf;
+  --accent-hover: #173aa9;
+  --accent-on: #ffffff;
+  --emerald: #059669;
   --warm: #6a481d;
   --code: #eef2f8;
   --tint: #eaf0ff;
@@ -20,6 +23,29 @@
   --gutter: clamp(22px, 4vw, 48px);
   --content-width: 1120px;
 }
+html[data-accent="emerald"] { --accent: #059669; --accent-hover: #047857; --accent-on: #ffffff; --tint: #ecfdf5; }
+html[data-accent="coral"] { --accent: #ea580c; --accent-hover: #c2410c; --accent-on: #ffffff; --tint: #fff7ed; }
+html[data-accent="violet"] { --accent: #6366f1; --accent-hover: #4f46e5; --accent-on: #ffffff; --tint: #f5f3ff; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #12192e;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #273252;
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-on: #061228;
+  --emerald: #34d399;
+  --warm: #fbbf24;
+  --code: #18213b;
+  --tint: #172554;
+  --warning: #451a03;
+  --control-line: #475569;
+}
+html[data-theme="dark"][data-accent="emerald"] { --accent: #34d399; --accent-hover: #10b981; --accent-on: #052e1e; --tint: #064e3b; }
+html[data-theme="dark"][data-accent="coral"] { --accent: #fb923c; --accent-hover: #f97316; --accent-on: #271002; --tint: #431407; }
+html[data-theme="dark"][data-accent="violet"] { --accent: #a78bfa; --accent-hover: #8b5cf6; --accent-on: #160c38; --tint: #2e1065; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.75 var(--ui); }
@@ -119,17 +145,17 @@ button, input::file-selector-button, select { min-height: 44px; border: 1px soli
 button { cursor: pointer; flex: 1 1 140px; overflow-wrap: anywhere; }
 input::file-selector-button { font-size: 16px; margin-right: 12px; cursor: pointer; }
 select { display: block; margin-top: 7px; max-width: 220px; font-size: 16px; }
-button:disabled, select:disabled, input:disabled, textarea:disabled { cursor: default; color: #687381; background: #eef1f6; border-color: #c5cacd; }
+button:disabled, select:disabled, input:disabled, textarea:disabled { cursor: default; color: var(--muted); background: var(--code); border-color: var(--line); }
 .buttons, .item-navigation-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
 .item-navigation-buttons { margin: 10px 0; }
 .item-navigation-buttons button { flex: 0 1 auto; font-size: 15px; }
 :is(.build-chunks, .embed-chunks) { display: block; width: 100%; margin: 18px 0 10px; }
-:is(#build-chunks, #embed-chunks, #run-query, #generate-answer):enabled { color: #fff; background: var(--accent); border-color: var(--accent); }
+:is(#build-chunks, #embed-chunks, #run-query, #generate-answer):enabled { color: var(--accent-on); background: var(--accent); border-color: var(--accent); }
 .query-controls label, .lookup-fields label, .asset-preparation label { display: block; font-size: 16px; margin: 16px 0 7px; font-weight: 650; color: var(--text); }
 .query-controls textarea, .query-controls input, .lookup-fields input, .lookup-fields select { display: block; width: 100%; min-width: 0; min-height: 44px; color: var(--text); background: var(--surface); border: 1px solid var(--control-line); border-radius: 8px; padding: 12px; font: 500 17px/1.75 var(--ui); }
 .query-controls textarea { resize: vertical; min-height: 126px; }
 .query-controls input { max-width: 130px; }
-.query-controls textarea:disabled, .query-controls input:disabled, .lookup-fields input:disabled, .lookup-fields select:disabled { color: #687381; background: #eef1f6; border-color: #c5cacd; }
+.query-controls textarea:disabled, .query-controls input:disabled, .lookup-fields input:disabled, .lookup-fields select:disabled { color: var(--muted); background: var(--code); border-color: var(--line); }
 .encoder-contract { margin: 14px 0 16px; }
 .model-contract { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 14px 0; }
 /* Expanded explanations keep a reading scale; compact stage labels stay separate. */
@@ -183,7 +209,7 @@ summary { min-height: 46px; padding: 12px 0; cursor: pointer; color: var(--text)
 details[open] > summary { color: var(--accent); }
 summary::marker { color: currentColor; }
 details p { font-size: 16px; color: var(--muted); }
-pre { max-width: 100%; max-height: 360px; margin: 14px 0; padding: 16px; overflow: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code); border: 1px solid #d1d8e4; color: var(--text); font: 500 14px/1.75 var(--mono); tab-size: 2; }
+pre { max-width: 100%; max-height: 360px; margin: 14px 0; padding: 16px; overflow: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code); border: 1px solid var(--line); color: var(--text); font: 500 14px/1.75 var(--mono); tab-size: 2; }
 /* Complete evidence uses consecutive text pages and an exact full download. */
 .bounded-text-view { min-width: 0; margin: 18px 0; }
 .bounded-text-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -253,7 +279,7 @@ pre { max-width: 100%; max-height: 360px; margin: 14px 0; padding: 16px; overflo
 .retrieval-score-positive { left: 50%; border-radius: 0 2px 2px 0; }
 .retrieval-score-negative { right: 50%; border-radius: 2px 0 0 2px; }
 .retrieval-score-scale { display: flex; justify-content: space-between; width: clamp(160px, 17vw, 240px); color: var(--muted); font: 500 14px/1.6 var(--mono); }
-.retrieval-selected { background: #f0f4ff; }
+.retrieval-selected { background: var(--tint); }
 .retrieval-boundary { border-top: 3px solid var(--accent); }
 .retrieval-table button { min-height: 46px; white-space: nowrap; }
 .retrieval-components { min-width: 850px; font: 500 17px/1.6 var(--mono); }
@@ -286,7 +312,7 @@ pre { max-width: 100%; max-height: 360px; margin: 14px 0; padding: 16px; overflo
 /* Hover never sticks on touch; frequent disclosures and keyboard stay immediate. */
 @media (hover: hover) and (pointer: fine) {
   a:hover { text-decoration: underline; }
-  .primary-link:hover { text-decoration: none; background: #173aa9; border-color: #173aa9; }
+  .primary-link:hover { text-decoration: none; background: var(--accent-hover); border-color: var(--accent-hover); }
   button:hover:enabled, input::file-selector-button:hover { border-color: var(--accent); }
   summary:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
   .lab-navigation a:hover { color: var(--accent); }

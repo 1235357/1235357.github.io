@@ -2,13 +2,38 @@
   "name": "Zhentong (Tony) Ye",
   "location": "Evanston, Illinois",
   "portrait": {"src": "assets/portrait/zhentong-ye.jpg", "profile": "https://www.linkedin.com/in/tony-zhentong-ye/"},
-  "demos": [{"id": "nvidia-rag", "title": "NVIDIA Financial RAG", "src": "browser-rag/inspector.html"}],
+  "demos": [
+    {"id": "nvidia-rag", "title": "NVIDIA Financial RAG", "src": "browser-rag/inspector.html"},
+    {"id": "agent-continue", "title": "Agent Continue · 6-Layer Bridge", "src": "figures/agent-continue-architecture.html?theme=light&embed=1"},
+    {"id": "forge-docs", "title": "Forge Docs · RAG Workflow", "src": "figures/forge-docs-workflow.html?theme=light&embed=1"}
+  ],
   "intro": "I build AI systems that make evidence and model behavior easier to inspect.",
   "availability": "Seeking Summer 2027 internships in applied AI and software engineering",
   "selected_projects": ["nvidia-rag", "forge-docs", "osef"],
   "release_highlight": {
     "label": "Agent Continue · GitHub releases",
     "href": "https://github.com/1235357/agent-continue/releases"
+  },
+  "flagship_system": {
+    "id": "agent-continue",
+    "eyebrow": "FLAGSHIP OPEN-SOURCE SYSTEM · WINDOWS–LINUX BRIDGE",
+    "title": "Agent Continue",
+    "summary": "Autonomous multi-turn background scheduler for ChatGPT, Your Dot, Gemini, and Claude — paired with a local Windows + OpenSSH MCP control plane that auto-recovers after reboot.",
+    "phase": "Chrome · Edge · Firefox MV3 + 26-tool Windows/OpenSSH MCP Bridge",
+    "highlights": [
+      "3-step Win+R onboarding with automatic disconnect detection on extension install or reload.",
+      "Dual transport: Official OpenAI Tunnel (zero public URL) + OAuth 2.1 HTTPS relay for Gemini & Claude.",
+      "26 MCP tools across PowerShell 7, whole-disk file editing, persistent PTY jobs, OpenSSH & optional desktop UIA.",
+      "Windows-anchored OpenSSH Agent Forwarding keeps private Linux GPU servers completely off the public internet."
+    ],
+    "stack": ["Chrome / Edge / Firefox MV3", "Windows Bridge", "OpenAI Tunnel", "OAuth 2.1 DCR", "26 MCP Tools", "OpenSSH Agent"],
+    "links": [
+      {"label": "Architecture, 26 tools & setup", "href": "agent-continue.html"},
+      {"label": "Public extension home", "href": "agent-continue/index.html"},
+      {"label": "Interactive 6-layer explorer", "href": "figures/agent-continue-architecture.html"},
+      {"label": "Privacy & security boundaries", "href": "agent-continue/privacy.html"},
+      {"label": "Latest release on GitHub", "href": "https://github.com/Spartina-Technology/agent-continue/releases/latest"}
+    ]
   },
   "methodology": {
     "title": "How I learn, then build",
