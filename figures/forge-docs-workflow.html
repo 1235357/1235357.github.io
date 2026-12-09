@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northwestern Forge × Zebra — Documentation RAG Pipeline</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var reqTheme = params.get('theme');
+      if (reqTheme === 'dark' || reqTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', reqTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      if (params.get('embed') === '1') {
+        document.documentElement.setAttribute('data-embed', 'true');
+      }
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: "Manrope";
+      src: url("../assets/typography/Manrope-Variable.ttf") format("truetype");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F2F0EA;
+      --ink: #111827;
+      --muted: #475569;
+      --hairline: #E2E0D8;
+      --cobalt: #002FA7;
+      --violet: #6366F1;
+      --emerald: #059669;
+      --coral: #EA580C;
+      --amber: #D97706;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1020;
+      --surface: #12192E;
+      --surface-soft: #18213B;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --hairline: #273252;
+      --cobalt: #60A5FA;
+      --violet: #A78BFA;
+      --emerald: #34D399;
+      --coral: #FB923C;
+      --amber: #FBBF24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, color-mix(in oklch, var(--violet) 9%, transparent), transparent 44%),
+        radial-gradient(circle at 90% 10%, color-mix(in oklch, var(--emerald) 8%, transparent), transparent 42%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    [data-embed="true"] .standalone-bar { display: none; }
+    .shell { max-width: 1020px; margin: 0 auto; display: grid; gap: 1rem; }
+    .standalone-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+      padding-bottom: 0.75rem; border-bottom: 1px solid var(--hairline);
+    }
+    .standalone-bar a { color: var(--cobalt); font-weight: 600; text-decoration: none; font-size: 0.92rem; }
+    .header-card, .detail-card {
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 1.15rem 1.35rem;
+    }
+    .header-card h1 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.35rem); }
+    .header-card p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    .pipeline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+    .gate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    @media (max-width: 820px) { .pipeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .pipeline-grid, .gate-grid { grid-template-columns: 1fr; } }
+    button.stage-card {
+      text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+      background: var(--surface); border: 1.5px solid var(--hairline); border-top: 4px solid var(--node-color, var(--cobalt));
+      border-radius: 12px; padding: 0.9rem; display: grid; gap: 0.35rem; align-content: start;
+    }
+    button.stage-card.dashed { border-style: dashed; border-top-style: solid; }
+    button.stage-card[aria-pressed="true"] {
+      border-color: var(--node-color, var(--cobalt));
+      background: color-mix(in oklch, var(--node-color, var(--cobalt)) 9%, var(--surface));
+    }
+    button.stage-card:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    .tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--node-color); }
+    .title { font-size: 0.95rem; font-weight: 700; }
+    .sub { font-size: 0.82rem; color: var(--muted); }
+    .detail-card h2 { margin: 0 0 0.4rem; font-size: 1.02rem; }
+    .detail-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .links { margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .links a {
+      font-size: 0.82rem; font-weight: 600; color: var(--cobalt); text-decoration: none;
+      padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid var(--hairline); background: var(--surface-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="standalone-bar" aria-label="Workflow navigation">
+      <a href="../index.html#projects">← Back to Portfolio Projects</a>
+      <div style="display:flex;gap:0.75rem;">
+        <a href="forge-docs-workflow.svg">Static SVG</a>
+        <a href="forge-docs-workflow.drawio">Draw.io XML</a>
+      </div>
+    </nav>
+
+    <header class="header-card">
+      <h1>Northwestern Forge × Zebra · Technical Documentation RAG Pipeline</h1>
+      <p>Click any stage or release gate to inspect what is published vs. what remains under evaluation.</p>
+    </header>
+
+    <div class="pipeline-grid" role="group" aria-label="Pipeline stages">
+      <button type="button" class="stage-card" style="--node-color: var(--cobalt);" data-stage="s1" aria-pressed="true">
+        <span class="tag">Step 1 · Corpus</span>
+        <span class="title">Public Docs Ingestion</span>
+        <span class="sub">Hardware guides, firmware releases, explicit URLs</span>
+      </button>
+      <button type="button" class="stage-card" style="--node-color: var(--violet);" data-stage="s2" aria-pressed="false">
+        <span class="tag">Step 2 · Structure</span>
+        <span class="title">Hierarchy-Preserving Chunks</span>
+        <span class="sub">Keeps CLI flags, tables &amp; warning blocks whole</span>
+      </button>
+      <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="s3" aria-pressed="false">
+        <span class="tag">Step 3 · Retrieval</span>
+        <span class="title">Model-Scoped Hybrid Rank</span>
+        <span class="sub">Filters product line + firmware before top-k</span>
+      </button>
+      <button type="button" class="stage-card" style="--node-color: var(--coral);" data-stage="s4" aria-pressed="false">
+        <span class="tag">Step 4 · UI</span>
+        <span class="title">Citation-First Answer View</span>
+        <span class="sub">Direct links back to archived public manuals</span>
+      </button>
+    </div>
+
+    <div class="gate-grid" role="group" aria-label="Release and evaluation boundaries">
+      <button type="button" class="stage-card dashed" style="--node-color: var(--amber);" data-stage="g1" aria-pressed="false">
+        <span class="tag">Gate A · Evaluation Pending</span>
+        <span class="title">Offline Rubric &amp; Abstention Check</span>
+        <span class="sub">Recall@k, citation precision &amp; cross-model leakage suite remain in progress</span>
+      </button>
+      <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="g2" aria-pressed="false">
+        <span class="tag">Gate B · Publicly Published</span>
+        <span class="title">Practicum Demo + Static Archive</span>
+        <span class="sub">Live Vercel practicum frontend &amp; clean public source archive repository</span>
+      </button>
+    </div>
+
+    <section class="detail-card" aria-live="polite">
+      <h2 id="fg-ins-title">Step 1 · Public Docs Ingestion</h2>
+      <p id="fg-ins-body">Collects public printer, scanner, and RFID technical documentation into a verifiable static archive with exact canonical source links so private internal enterprise assets are never leaked.</p>
+      <div class="links">
+        <a href="forge-docs-workflow.svg">Download SVG</a>
+        <a href="forge-docs-workflow.drawio">Download Draw.io</a>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var NOTES = {
+        s1: ['Step 1 · Public Docs Ingestion', 'Collects public printer, scanner, and RFID technical documentation into a verifiable static archive with exact canonical source links so private internal enterprise assets are never leaked.'],
+        s2: ['Step 2 · Hierarchy-Preserving Chunks', 'Splits manuals along section headings while keeping CLI option tables, ZPL command syntax, and caution banners intact alongside parent section titles.'],
+        s3: ['Step 3 · Model-Scoped Hybrid Retrieval', 'Combines semantic embeddings with metadata filtering on hardware family and firmware revision to block cross-device answer contamination.'],
+        s4: ['Step 4 · Citation-First Answer Interface', 'Surfaces inline source links pointing directly to the public archive section before showing synthesized troubleshooting steps.'],
+        g1: ['Gate A · Evaluation Pending Sign-Off', 'Quantitative evaluation (Recall@k, citation precision, and abstention under unanswerable queries) is in progress; public cards explicitly mark evaluation as pending rather than inventing proxy scores.'],
+        g2: ['Gate B · Published Static Practicum Evidence', 'Both the Vercel practicum interface and public archive repo are deployed and inspectable without claiming completed enterprise production benchmarking.']
+      };
+      var btns = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
+      var t = document.getElementById('fg-ins-title');
+      var b = document.getElementById('fg-ins-body');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-stage');
+          btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-stage') === key ? 'true' : 'false'); });
+          t.textContent = NOTES[key][0];
+          b.textContent = NOTES[key][1];
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

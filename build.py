@@ -14,6 +14,7 @@ import json
 import hashlib
 import browser_release_assets as release
 from portfolio import render_home
+from agent_continue_pages import render_agent_continue_showcase, render_agent_continue_home, render_agent_continue_privacy
 from readable_architecture import render_reading_map, render_calculation_reading
 from visual_architecture import render_owned_graph
 from visual_flows import render_flow, calculation_spec
@@ -28,7 +29,8 @@ PUBLIC_SITE_MAX_BYTES = 1_000_000_000
 
 
 def render_page(title, content, *, section='SERIES', outline='', public_release=False, has_portfolio=False,
-                stylesheet_href='style.css', path_prefix='', has_rag_guide=False, page_class=''):
+                stylesheet_href='style.css', path_prefix='', has_rag_guide=False, page_class='',
+                demo_script_href='', has_agent_continue=False):
     desktop_outline = f'<nav aria-label="Article sections">{outline}</nav>' if outline else ''
     if outline:
         mobile_outline = ('<details class="mobile-outline"><summary>On this page</summary>'
@@ -45,13 +47,25 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     publication_label = 'Documentation · browser lab' if public_release else 'Local draft · not published'
     series_url = path_prefix + ('journal.html' if has_portfolio else 'index.html')
     series_link = f'<a href="{series_url}">Series index →</a>' if section != 'SERIES' else ''
+    appearance_controls = (
+        '<div class="appearance-controls" aria-label="Theme and accent">'
+        '<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle color theme">Light / Dark</button>'
+        '<span class="accent-dots" role="group" aria-label="Accent color">'
+        '<button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button>'
+        '<button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button>'
+        '<button type="button" class="accent-dot accent-dot-coral" data-accent-pick="coral" aria-pressed="false" aria-label="Coral accent" title="Coral"></button>'
+        '<button type="button" class="accent-dot accent-dot-violet" data-accent-pick="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button>'
+        '</span></div>'
+        if demo_script_href else ''
+    )
     reading_navigation = (
         f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects">Work</a>'
-        f'<a href="{series_url}">Journal</a>'
+        + (f'<a href="{path_prefix}agent-continue.html">Agent Continue</a>' if has_agent_continue else '')
+        + f'<a href="{series_url}">Journal</a>'
         + (f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else '')
-        + f'<a href="{path_prefix}index.html#demo">RAG lab</a></nav>'
+        + f'<a href="{path_prefix}index.html#demo">RAG lab</a>{appearance_controls}</nav>'
         if has_portfolio else
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Journal</a></nav>'
+        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Journal</a>{appearance_controls}</nav>'
     )
     footer_html = (
         '© 2026 Zhentong Ye · '
@@ -61,6 +75,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         if public_release else
         'Implementation evidence ≠ financial accuracy ≠ personal mastery.'
     )
+    script_tag = f'<script type="module" src="{escape(path_prefix + demo_script_href, quote=True)}"></script>' if demo_script_href else ''
     return f'''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -71,7 +86,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 {reading_navigation}</header>
 <main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>Evidence, interfaces,<br>and engineering decisions.</p>
 {series_link}{desktop_outline}</aside>{article_layout}</main>
-<footer>{publication_label} · {footer_html}</footer></body></html>'''
+<footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
 
 class PageReferences(HTMLParser):
@@ -195,12 +210,22 @@ def render_site(root, output, *, public_release=False):
             'JetBrainsMono-OFL.txt',
         }
         archify_output = figure.name.endswith(('.archify.html', '.archify.json'))
+        interactive_figure = figure.name in {
+            'agent-continue-architecture.html',
+            'forge-docs-workflow.html',
+        }
         if figure.is_file() and (figure.suffix in {'.drawio', '.puml', '.svg', '.png'}
-                                 or archify_output or archify_notice):
+                                 or archify_output or archify_notice or interactive_figure):
             shutil.copyfile(figure, figure_output / figure.name)
     style_text = guard_path(root / 'style.css', root).read_text(encoding='utf-8')
     style_version = hashlib.sha256(style_text.encode('utf-8')).hexdigest()[:16]
     stylesheet_href = f'style.css?v={style_version}'
+    demo_script_href = ''
+    if has_portfolio and (root / 'portfolio-demo.mjs').is_file():
+        demo_script = guard_path(root / 'portfolio-demo.mjs', root)
+        script_version = hashlib.sha256(demo_script.read_text(encoding='utf-8').encode('utf-8')).hexdigest()[:16]
+        demo_script_href = f'portfolio-demo.mjs?v={script_version}'
+    has_agent_continue = has_portfolio
     links = []
     has_rag_guide = (all((root / 'articles' / (slug + '.md')).is_file() for slug in CHAPTERS)
                      and (output / 'browser-rag' / 'inspector.html').is_file())
@@ -264,7 +289,8 @@ def render_site(root, output, *, public_release=False):
         (output / name).write_text(render_page(title, html, section=source.stem.split('-', 1)[0],
                                               outline=renderer.toc, public_release=public_release,
                                               has_portfolio=has_portfolio, has_rag_guide=has_rag_guide,
-                                              stylesheet_href=stylesheet_href), encoding='utf-8')
+                                              stylesheet_href=stylesheet_href, demo_script_href=demo_script_href,
+                                              has_agent_continue=has_agent_continue), encoding='utf-8')
         question = reader_questions.get(source.stem)
         description = f'<p class="series-summary">{escape(question)}</p>' if question else ''
         links.append(f'<li><a href="{escape(name)}">{escape(title)}</a>{description}</li>')
@@ -315,13 +341,33 @@ def render_site(root, output, *, public_release=False):
         copy_portrait_assets(root, output)
         demo_script = guard_path(root / 'portfolio-demo.mjs', root)
         script_version = hashlib.sha256(demo_script.read_text(encoding='utf-8').encode('utf-8')).hexdigest()[:16]
+        demo_ref = demo_script_href or f'portfolio-demo.mjs?v={script_version}'
         (output / 'index.html').write_text(render_home(profile, public_release=public_release,
             stylesheet_href=stylesheet_href,
-            demo_script_href=f'portfolio-demo.mjs?v={script_version}'), encoding='utf-8')
+            demo_script_href=demo_ref), encoding='utf-8')
         shutil.copyfile(demo_script, output / 'portfolio-demo.mjs')
+        has_arch_figure = (output / 'figures' / 'agent-continue-architecture.html').is_file()
+        (output / 'agent-continue.html').write_text(
+            render_agent_continue_showcase(
+                public_release=public_release, stylesheet_href=stylesheet_href,
+                demo_script_href=demo_ref, has_rag_guide=has_rag_guide, has_arch_figure=has_arch_figure,
+            ), encoding='utf-8')
+        ac_dir = output / 'agent-continue'
+        ac_dir.mkdir(exist_ok=True)
+        (ac_dir / 'index.html').write_text(
+            render_agent_continue_home(
+                public_release=public_release, stylesheet_href='../' + stylesheet_href,
+                demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
+            ), encoding='utf-8')
+        (ac_dir / 'privacy.html').write_text(
+            render_agent_continue_privacy(
+                public_release=public_release, stylesheet_href='../' + stylesheet_href,
+                demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
+            ), encoding='utf-8')
         (output / 'journal.html').write_text(render_page('Engineering notes', intro,
             public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
-            stylesheet_href=stylesheet_href), encoding='utf-8')
+            stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
+            has_agent_continue=has_agent_continue), encoding='utf-8')
     else:
         (output / 'index.html').write_text(render_page('Engineering notes', intro, public_release=public_release,
             stylesheet_href=stylesheet_href), encoding='utf-8')
@@ -329,7 +375,8 @@ def render_site(root, output, *, public_release=False):
         (output / 'browser-rag' / 'index.html').write_text(render_page(
             'A field guide to retrieval-augmented generation', render_guide(public_release=public_release), section='RAG',
             public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
-            stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page'), encoding='utf-8')
+            stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',
+            has_agent_continue=has_agent_continue), encoding='utf-8')
         inspector = output / 'browser-rag' / 'inspector.html'
         inspector_html = inspector.read_text(encoding='utf-8')
         inspector_html = inspector_html.replace(

@@ -1,0 +1,42 @@
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="forge-docs-workflow" name="Forge Technical Docs RAG Workflow">
+    <mxGraphModel dx="1200" dy="680" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1200" pageHeight="680" background="#F8F7F4">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="NORTHWESTERN FORGE × ZEBRA · ENTERPRISE TECHNICAL DOCS RAG PIPELINE" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=22;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1120" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="sub" value="Citation-first technical support system · Public static evidence published; controlled evaluation benchmark remains pending sign-off" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#475569;fontSize=14;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="62" width="1120" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="s1" value="1 · Public Product Docs&#xa;Manuals, firmware notes &amp; specs&#xa;Explicit source URL + revision" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#002FA7;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="245" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="2 · Structure-Preserving Chunks&#xa;Headings, CLI flags &amp; error tables&#xa;Keep section hierarchy intact" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#6366F1;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="330" y="130" width="245" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="3 · Hybrid Retrieval &amp; Filter&#xa;Model family + firmware scoping&#xa;Prevent cross-device hallucination" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="620" y="130" width="245" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="4 · Grounded Answer UI&#xa;Inline source links to archive&#xa;Published Vercel practicum demo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="910" y="130" width="250" height="105" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g1" value="Offline Quality &amp; Honesty Gate (Evaluation in Progress)&#xa;Recall@k · Citation Precision · Unanswerable Abstention · Cross-Model Leak Check" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="310" width="540" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="g2" value="Public Release &amp; Archive Boundary (Published)&#xa;zebra-techdocs-practicum.vercel.app + zebra-public-site-archive&#xa;Public engineering artifacts separated from enterprise internal eval" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="620" y="310" width="540" height="96" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002FA7;strokeWidth=2;" edge="1" parent="1" source="s1" target="s2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#6366F1;strokeWidth=2;" edge="1" parent="1" source="s2" target="s3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="s3" target="s4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;strokeColor=#D97706;strokeWidth=2;" edge="1" parent="1" source="s3" target="g1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="s4" target="g2"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
