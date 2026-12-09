@@ -86,20 +86,22 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     portrait = profile['portrait']
     demos = profile['demos']
     demo_choices = ''.join(f'<button type="button" data-demo-src="{text(item["src"])}" '
-        f'data-demo-title="{text(item["title"])}" aria-pressed="{"true" if number == 0 else "false"}" '
-        f'aria-controls="project-demo">{text(item["title"])}</button>'
+        f'data-demo-title="{text(item["title"])}" '
+        f'data-demo-subtitle="{text(item.get("subtitle", ""))}" aria-pressed="{"true" if number == 0 else "false"}" '
+        f'aria-controls="project-demo">{text(item.get("tab_label", item["title"]))}</button>'
         for number, item in enumerate(demos))
     if len(demos) == 1:
         demo_choices = ''
+    switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#f7f8fa">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
 <meta name="description" content="Northwestern MSCS student. AI engineering, multimodal research, interactive financial RAG and a continuing project journal.">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header"><a class="wordmark" href="index.html">ZHENTONG YE <span>/ {label}</span></a>
-<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="agent-continue.html">Agent Continue</a>{methodology_navigation}<a href="#background">Background</a><a href="journal.html">Journal</a><a href="{text(portrait['profile'])}">LinkedIn →</a><div class="appearance-controls" aria-label="Theme and accent"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle color theme">Light / Dark</button><span class="accent-dots" role="group" aria-label="Accent color"><button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button><button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button><button type="button" class="accent-dot accent-dot-coral" data-accent-pick="coral" aria-pressed="false" aria-label="Coral accent" title="Coral"></button><button type="button" class="accent-dot accent-dot-violet" data-accent-pick="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button></span></div></nav></header>
+<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="agent-continue.html">Agent Continue</a>{methodology_navigation}<a href="#background">Background</a><a href="journal.html">Journal</a><a href="{text(portrait['profile'])}">LinkedIn →</a><div class="appearance-controls" aria-label="Accent color"><span class="accent-dots" role="group" aria-label="Accent color"><button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button><button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button><button type="button" class="accent-dot accent-dot-coral" data-accent-pick="coral" aria-pressed="false" aria-label="Coral accent" title="Coral"></button><button type="button" class="accent-dot accent-dot-violet" data-accent-pick="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button></span></div></nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
 <div><p class="eyebrow">NORTHWESTERN MSCS / {text(profile['location']).upper()}</p>
@@ -115,8 +117,8 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading"><p class="eyebrow">BACKGROUND</p><h2 id="background-title">Education &amp; practice</h2></div><div class="education-grid">{education}</div>
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>
 <p class="course-bridge">My RAG journal connects this work to language-model computation, agent workflows, scalable service boundaries and software design. Course connections describe what I am studying and applying as I build.</p></details></section>
-<section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head"><h2 id="demo-title">{text(demos[0]['title'])}</h2><p>Ask your PDF a question. Follow the evidence on your device.</p></div>
-<div class="demo-tabs" role="group" aria-label="Project workspace">{demo_choices}<button class="demo-expand-button" type="button" aria-controls="project-demo" aria-expanded="false" hidden>Expand workspace</button><a class="demo-fullscreen-link" href="{text(demos[0]['src'])}" target="_blank" rel="noopener">Open in a full page →</a><p class="demo-expand-status" role="status" aria-live="polite"></p></div>
+<section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head"><p class="eyebrow">INTERACTIVE WORKSPACES</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>
+<div class="demo-tabs" role="region" aria-label="Workspace controls">{switcher_html}<div class="demo-actions"><button class="demo-expand-button" type="button" aria-controls="project-demo" aria-expanded="false" hidden>Expand workspace</button><a class="demo-fullscreen-link" href="{text(demos[0]['src'])}" target="_blank" rel="noopener">Open in a full page →</a></div><p class="demo-expand-status" role="status" aria-live="polite"></p></div>
 <div class="demo-frame-shell"><iframe id="project-demo" title="{text(demos[0]['title'])} browser lab" src="{text(demos[0]['src'])}" loading="lazy" allow="webgpu; fullscreen"></iframe></div>
 </section>
 </main><footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="{text(portrait['profile'])}">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer><script type="module" src="{text(demo_script_href)}"></script></body></html>'''

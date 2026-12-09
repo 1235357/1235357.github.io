@@ -3,8 +3,7 @@ from html import escape
 
 
 def _appearance_controls():
-    return '''<div class="appearance-controls" aria-label="Theme and accent">
-<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle color theme">Light / Dark</button>
+    return '''<div class="appearance-controls" aria-label="Accent color">
 <span class="accent-dots" role="group" aria-label="Accent color">
 <button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button>
 <button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button>
@@ -19,8 +18,8 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
     license_link = f' · <a href="{path_prefix}SITE-LICENSE.txt">Site license</a>' if public_release else ''
     rag_guide_link = f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f4">
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#f7f8fa">
 <title>{escape(title)} — Zhentong Ye</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>

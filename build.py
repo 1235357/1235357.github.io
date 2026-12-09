@@ -48,8 +48,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     series_url = path_prefix + ('journal.html' if has_portfolio else 'index.html')
     series_link = f'<a href="{series_url}">Series index →</a>' if section != 'SERIES' else ''
     appearance_controls = (
-        '<div class="appearance-controls" aria-label="Theme and accent">'
-        '<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Toggle color theme">Light / Dark</button>'
+        '<div class="appearance-controls" aria-label="Accent color">'
         '<span class="accent-dots" role="group" aria-label="Accent color">'
         '<button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button>'
         '<button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button>'
@@ -76,7 +75,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         'Implementation evidence ≠ financial accuracy ≠ personal mastery.'
     )
     script_tag = f'<script type="module" src="{escape(path_prefix + demo_script_href, quote=True)}"></script>' if demo_script_href else ''
-    return f'''<!doctype html><html lang="en"><meta charset="utf-8">
+    return f'''<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f7f8fa">

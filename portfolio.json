@@ -3,9 +3,9 @@
   "location": "Evanston, Illinois",
   "portrait": {"src": "assets/portrait/zhentong-ye.jpg", "profile": "https://www.linkedin.com/in/tony-zhentong-ye/"},
   "demos": [
-    {"id": "nvidia-rag", "title": "NVIDIA Financial RAG", "src": "browser-rag/inspector.html"},
-    {"id": "agent-continue", "title": "Agent Continue · 6-Layer Bridge", "src": "figures/agent-continue-architecture.html?theme=light&embed=1"},
-    {"id": "forge-docs", "title": "Forge Docs · RAG Workflow", "src": "figures/forge-docs-workflow.html?theme=light&embed=1"}
+    {"id": "nvidia-rag", "title": "NVIDIA Financial RAG", "tab_label": "Financial RAG Lab", "subtitle": "Choose a local PDF, inspect exact source passages, and trace similarity on your device.", "src": "browser-rag/inspector.html"},
+    {"id": "agent-continue", "title": "Agent Continue · 6-Layer Bridge", "tab_label": "Agent Continue Bridge", "subtitle": "Select any layer to inspect authentication, reboot recovery, and privilege boundaries.", "src": "figures/agent-continue-architecture.html?theme=light&embed=1"},
+    {"id": "forge-docs", "title": "Forge Docs · RAG Workflow", "tab_label": "Forge Docs Pipeline", "subtitle": "Inspect each documentation evaluation stage and separate published evidence from pending gates.", "src": "figures/forge-docs-workflow.html?theme=light&embed=1"}
   ],
   "intro": "I build AI systems that make evidence and model behavior easier to inspect.",
   "availability": "Seeking Summer 2027 internships in applied AI and software engineering",
