@@ -131,20 +131,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <text x="52" y="410" font-size="15" font-weight="700" fill="#002FA7">L4 · 26-Tool Streamable HTTP MCP Server</text>
   <text x="52" y="433" font-size="13" fill="#334155">PowerShell 7 Execution · Whole-Disk Read/Write/Edit · Persistent Interactive Sessions · Desktop UIA &amp; Screen Capture (19 Core + 7 CU)</text>
 
-  <rect x="32" y="480" width="896" height="58" rx="12" fill="#ECFEFF" stroke="#0891B2" stroke-width="2"/>
+  <rect x="32" y="480" width="896" height="58" rx="12" fill="#ECFEFF" stroke="#0E7490" stroke-width="2"/>
   <text x="52" y="505" font-size="14.5" font-weight="700" fill="#0E7490">L5 · Windows OpenSSH Identity &amp; Split-VPN Boundary</text>
-  <text x="52" y="525" font-size="12.5" fill="#334155">ssh-agent private keys stay on Windows · Named SSH hosts (~/.ssh/config) · Campus EasyConnect split routing</text>
+  <text x="52" y="525" font-size="12.5" fill="#334155">ssh-agent private keys stay on Windows · Named SSH hosts (~/.ssh/config) · Split-tunnel campus VPN routing</text>
 
-  <rect x="32" y="558" width="282" height="58" rx="10" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
-  <text x="173" y="582" font-size="13.5" font-weight="700" text-anchor="middle" fill="#047857">L6A · Lab Head Node (.18)</text>
+  <rect x="32" y="558" width="282" height="58" rx="10" fill="#F0FDF4" stroke="#047857" stroke-width="1.8"/>
+  <text x="173" y="582" font-size="13.5" font-weight="700" text-anchor="middle" fill="#047857">L6A · SSH Jump Host</text>
   <text x="173" y="602" font-size="12" text-anchor="middle" fill="#334155">Forge Platform · ProxyJump Host</text>
 
-  <rect x="339" y="558" width="282" height="58" rx="10" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
-  <text x="480" y="582" font-size="13.5" font-weight="700" text-anchor="middle" fill="#047857">L6B · Compute Cluster (.15)</text>
+  <rect x="339" y="558" width="282" height="58" rx="10" fill="#F0FDF4" stroke="#047857" stroke-width="1.8"/>
+  <text x="480" y="582" font-size="13.5" font-weight="700" text-anchor="middle" fill="#047857">L6B · GPU Compute Cluster</text>
   <text x="480" y="602" font-size="12" text-anchor="middle" fill="#334155">GPU Training · Slurm · tmux Jobs</text>
 
-  <rect x="646" y="558" width="282" height="58" rx="10" fill="#F0FDF4" stroke="#059669" stroke-width="1.8"/>
-  <text x="787" y="582" font-size="13.5" font-weight="700" text-anchor="middle" fill="#047857">L6C · A5000 Node (.141)</text>
+  <rect x="646" y="558" width="282" height="58" rx="10" fill="#F0FDF4" stroke="#047857" stroke-width="1.8"/>
+  <text x="787" y="582" font-size="13.5" font-weight="700" text-anchor="middle" fill="#047857">L6C · Local LLM Workstation</text>
   <text x="787" y="602" font-size="12" text-anchor="middle" fill="#334155">Local vLLM / Qwen Inference</text>
 
   <g fill="none" stroke-width="2">

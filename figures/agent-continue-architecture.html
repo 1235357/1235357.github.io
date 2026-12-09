@@ -34,15 +34,16 @@
       --muted: #46536B;
       --hairline: #D8DFEB;
       --cobalt: #234CCF;
-      --emerald: #059669;
-      --violet: #6366F1;
-      --coral: #EA580C;
-      --cyan: #0891B2;
+      --emerald: #047857;
+      --violet: #4F46E5;
+      --coral: #C2410C;
+      --cyan: #0E7490;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
       --focus: 2px solid #234CCF;
     }
-    [data-accent="emerald"] { --cobalt: #059669; --focus: 2px solid #059669; }
-    [data-accent="coral"] { --cobalt: #EA580C; --focus: 2px solid #EA580C; }
-    [data-accent="violet"] { --cobalt: #6366F1; --focus: 2px solid #6366F1; }
+    [data-accent="emerald"] { --cobalt: #047857; --focus: 2px solid #047857; }
+    [data-accent="coral"] { --cobalt: #C2410C; --focus: 2px solid #C2410C; }
+    [data-accent="violet"] { --cobalt: #4F46E5; --focus: 2px solid #4F46E5; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -65,7 +66,11 @@
     .standalone-bar a {
       color: var(--cobalt); font-weight: 600; text-decoration: none; font-size: 0.92rem;
     }
-    .standalone-bar a:hover { text-decoration: underline; }
+    @media (hover: hover) and (pointer: fine) {
+      .standalone-bar a:hover { text-decoration: underline; }
+      button.layer-node:hover { transform: translateY(-1px); border-color: var(--node-color, var(--cobalt)); }
+      .asset-links a:hover { border-color: var(--cobalt); }
+    }
     .header-card {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
       padding: 0.85rem 1.15rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; align-items: center;
@@ -86,10 +91,13 @@
     button.layer-node {
       text-align: left; width: 100%; cursor: pointer; font: inherit; color: var(--ink);
       background: var(--surface); border: 1.5px solid var(--hairline); border-left: 5px solid var(--node-color, var(--cobalt));
-      border-radius: 12px; padding: 0.62rem 0.9rem; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      border-radius: 12px; padding: 0.62rem 0.9rem; touch-action: manipulation;
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out);
     }
-    @media (prefers-reduced-motion: reduce) { button.layer-node { transition: none; } }
-    button.layer-node:hover { transform: translateY(-1px); border-color: var(--node-color, var(--cobalt)); }
+    button.layer-node:active:not(:focus-visible), .asset-links a:active:not(:focus-visible) { transform: scale(0.97); }
+    @media (prefers-reduced-motion: reduce) {
+      button.layer-node, .asset-links a { transition: none; transform: none; }
+    }
     button.layer-node[aria-pressed="true"] {
       border-color: var(--node-color, var(--cobalt));
       background: color-mix(in oklch, var(--node-color, var(--cobalt)) 8%, var(--surface));
@@ -120,18 +128,19 @@
     .asset-links a {
       font-size: 0.82rem; font-weight: 600; color: var(--cobalt); text-decoration: none;
       padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid var(--hairline); background: var(--surface-soft);
+      display: inline-flex; align-items: center; min-height: 36px; touch-action: manipulation;
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
     }
-    .asset-links a:hover { border-color: var(--cobalt); }
   </style>
 </head>
 <body>
   <div class="shell">
     <nav class="standalone-bar" aria-label="Architecture navigation">
-      <a href="../agent-continue.html">← Agent Continue showcase</a>
-      <a href="../index.html">Portfolio home</a>
+      <a href="../agent-continue.html" target="_top">← Agent Continue showcase</a>
+      <a href="../index.html" target="_top">Portfolio home</a>
       <div class="pill-row">
-        <a href="agent-continue-architecture.svg">Static SVG</a>
-        <a href="agent-continue-architecture.drawio">Draw.io XML</a>
+        <a href="agent-continue-architecture.svg" download="agent-continue-architecture.svg">Static SVG</a>
+        <a href="agent-continue-architecture.drawio" download="agent-continue-architecture.drawio">Draw.io XML</a>
       </div>
     </nav>
 
@@ -191,20 +200,20 @@
         </button>
 
         <div class="triple-row">
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6" aria-pressed="false">
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6a" aria-pressed="false">
             <span class="layer-tag">L6A · Jump Host</span>
-            <span class="layer-title">Lab Head (.18)</span>
-            <span class="layer-sub">Forge workbench &amp; ProxyJump</span>
+            <span class="layer-title">SSH Jump Host</span>
+            <span class="layer-sub">Forge workbench &amp; ProxyJump entry</span>
           </button>
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6" aria-pressed="false">
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6b" aria-pressed="false">
             <span class="layer-tag">L6B · Compute</span>
-            <span class="layer-title">Cluster (.15)</span>
-            <span class="layer-sub">GPU training &amp; Slurm runs</span>
+            <span class="layer-title">GPU Compute Cluster</span>
+            <span class="layer-sub">GPU training, Slurm &amp; tmux runs</span>
           </button>
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6" aria-pressed="false">
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6c" aria-pressed="false">
             <span class="layer-tag">L6C · Local LLM</span>
-            <span class="layer-title">A5000 Node (.141)</span>
-            <span class="layer-sub">vLLM / Qwen long-context jump</span>
+            <span class="layer-title">Local LLM Workstation</span>
+            <span class="layer-sub">Quantized vLLM / Qwen inference jump</span>
           </button>
         </div>
       </div>
@@ -221,9 +230,9 @@
           <strong>Honest boundary:</strong> Extension storage never persists your OpenAI API keys or Operator PIN; credentials live strictly in local Windows user profile files owned by the bridge.
         </div>
         <div class="asset-links">
-          <a href="agent-continue-architecture.svg">Download SVG</a>
-          <a href="agent-continue-architecture.drawio">Download Draw.io</a>
-          <a href="../agent-continue/privacy.html">Privacy &amp; Security →</a>
+          <a href="agent-continue-architecture.svg" download="agent-continue-architecture.svg">Download SVG</a>
+          <a href="agent-continue-architecture.drawio" download="agent-continue-architecture.drawio">Download Draw.io</a>
+          <a href="../agent-continue/privacy.html" target="_top">Privacy &amp; Security →</a>
         </div>
       </aside>
     </div>
@@ -290,17 +299,37 @@
             'Survives Windows reboot without re-entering passphrases once loaded in ssh-agent.',
             'Coordinates local campus VPN routes cleanly with outbound Cloudflare / OpenAI tunnels.'
           ],
-          boundary: 'If campus VPN disconnects after sleep/reboot without auto-reconnect, private subnet hops (.18/.15/.141) stay unreachable until VPN resumes.'
+          boundary: 'If campus VPN disconnects after sleep/reboot without auto-reconnect, private subnet hops (SSH Jump Host / GPU Compute Cluster / Local LLM Workstation) stay unreachable until VPN resumes.'
         },
-        l6: {
-          title: 'Layer 6 · Private Linux GPU & Research Servers',
-          summary: 'Private workstations and GPU nodes reached via Windows-anchored SSH Agent Forwarding and ProxyJump.',
+        l6a: {
+          title: 'Layer 6A · SSH Jump Host',
+          summary: 'Campus-subnet entry host reached via Windows OpenSSH Agent Forwarding without exposing SSH ports to the public internet.',
           bullets: [
-            'Lab Head (.18): hosts Forge workbench, dataset pipelines, and ProxyJump entry.',
-            'Compute Cluster (.15): manages Slurm queues, multi-GPU training, and detached tmux monitors.',
-            'A5000 Node (.141): hosts quantized local models (vLLM / Qwen) without exposing unauthenticated endpoints externally.'
+            'Acts as the ProxyJump bastion between the local Windows bridge and downstream private GPU nodes.',
+            'Hosts Forge research pipelines, dataset preparation scripts, and shared team workspaces.',
+            'Uses named ~/.ssh/config host aliases with ssh-agent forwarding so no private key ever leaves Windows.'
           ],
-          boundary: 'Zero direct internet exposure: Linux servers never need public IP addresses or cloud reverse proxies.'
+          boundary: 'Reachable only over split-tunnel campus VPN via Windows ssh-agent; zero public IP or inbound port.'
+        },
+        l6b: {
+          title: 'Layer 6B · GPU Compute Cluster',
+          summary: 'Multi-GPU Slurm cluster reached via ProxyJump for batch training, evaluation, and persistent detached tmux jobs.',
+          bullets: [
+            'Schedules multi-GPU training and evaluation workloads through Slurm queues and persistent tmux sessions.',
+            'Supports bounded non-interactive diagnostics and log inspection from the local Windows MCP SSH tools.',
+            'Keeps credentials off cloud assistants; only requested command output returns through the bridge.'
+          ],
+          boundary: 'Requires active ProxyJump reachability through the SSH Jump Host; long-running jobs stay in Slurm/tmux.'
+        },
+        l6c: {
+          title: 'Layer 6C · Local LLM Workstation',
+          summary: 'Dedicated GPU workstation serving quantized open-weight models (vLLM / Qwen) inside the private lab subnet.',
+          bullets: [
+            'Serves private vLLM / Qwen inference endpoints bound strictly to internal lab interfaces.',
+            'Supports long-context offline model runs and local evaluation without external API data egress.',
+            'Controlled through SSH-forwarded ports or remote CLI sessions launched by the Windows bridge.'
+          ],
+          boundary: 'Never exposed to the public internet; inference endpoints remain restricted to private lab routes.'
         }
       };
       var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-layer]'));
@@ -308,6 +337,19 @@
       var sumEl = document.getElementById('ins-summary');
       var bulletsEl = document.getElementById('ins-bullets');
       var boundEl = document.getElementById('ins-boundary');
+      var shell = document.querySelector('.shell');
+      var lastHeight = 0;
+
+      function reportHeight() {
+        if (window.self === window.top) return;
+        var cs = getComputedStyle(document.body);
+        var pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        var h = shell ? Math.ceil(shell.getBoundingClientRect().height + pad + 4) : document.documentElement.scrollHeight;
+        if (h > 0 && Math.abs(h - lastHeight) >= 2) {
+          lastHeight = h;
+          window.parent.postMessage({ type: 'portfolio-frame-height', height: h }, window.location.origin);
+        }
+      }
 
       function selectLayer(id) {
         var info = DATA[id];
@@ -319,11 +361,27 @@
         sumEl.textContent = info.summary;
         bulletsEl.innerHTML = info.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
         boundEl.innerHTML = '<strong>Honest boundary:</strong> ' + info.boundary;
+        requestAnimationFrame(reportHeight);
       }
 
       buttons.forEach(function (btn) {
         btn.addEventListener('click', function () { selectLayer(btn.getAttribute('data-layer')); });
       });
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== window.location.origin) return;
+        var data = event.data;
+        if (data && data.type === 'portfolio-accent' && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(data.accent) !== -1) {
+          document.documentElement.setAttribute('data-accent', data.accent);
+        }
+      });
+
+      if (typeof ResizeObserver === 'function' && shell) {
+        new ResizeObserver(reportHeight).observe(shell);
+      }
+      window.addEventListener('load', reportHeight);
+      window.addEventListener('resize', reportHeight);
+      reportHeight();
     })();
   </script>
 </body>

@@ -29,17 +29,16 @@ An execution contract is the set of conditions for starting work, accepting its
 messages, retaining its result and ending its ownership. It is more specific
 than a progress spinner or a promise that the model ran.
 
-This chapter describes a browser computation lab and a separately packaged
-Python API. They share engineering concerns and have distinct runtimes. The
-browser uses PDF.js, MiniLM and Qwen/WebGPU on the reader's device. The explicit
-public build serves pinned model assets from the same origin and enables
-generation, geometry capture and an explicit-field source-cell lookup. Each
-model action requires a reader action; the selected PDF stays in that browser
-session. The default development build keeps generation disabled, and the
-private loopback entry preserves the dated native acceptance path. The Python
-service accepts a retriever and generator behind an authenticated HTTP boundary.
-These execution contracts do not establish financial answer accuracy or an
-enterprise production service.
+> **Scope guardrail:** Execution receipts establish device-local runtime boundaries (PDF.js parsing, optional MiniLM/Qwen WebGPU, pure-JS BM25 preview, explicit lookup), not financial answer accuracy or a hosted enterprise SLA.
+
+<details>
+<summary>Environment overview: browser profile differences and UI references</summary>
+
+<p>This chapter describes a browser computation lab and a separately packaged Python API. They share engineering concerns and have distinct runtimes. The browser uses PDF.js, opt-in Lexical BM25, MiniLM, and Qwen/WebGPU on the reader's device. The explicit public build serves pinned model assets from the same origin and enables generation, geometry capture and an explicit-field source-cell lookup. Each model action requires a reader action; the selected PDF stays in that browser session. The default development build keeps generation disabled, and the private loopback entry preserves the dated native acceptance path. The Python service accepts a retriever and generator behind an authenticated HTTP boundary.</p>
+
+<p>The reader experience was also informed by the user's <a href="https://tool.hoothin.com/zh-CN/image-upscaler">browser image-upscaler example</a>. Its visible interface places input beside the result, exposes the selected model and backend, and explains that the first run loads model assets. Those affordances informed this lab's outcome-first view, explicit model actions and preparation guidance.</p>
+
+</details>
 
 Start with [the live workspace](browser-rag/inspector.html), or read the recorded
 case without downloading a model. The first half explains the mechanism; the
@@ -47,19 +46,12 @@ later sections retain the dated experiments and failures that changed it. The
 Python API has a separate integration path, explained in
 [the startup chapter](08-source-bound-startup.html).
 
-<details>
-<summary>Reader-interface reference and its scope</summary>
-
-<p>The reader experience was also informed by the user's <a href="https://tool.hoothin.com/zh-CN/image-upscaler">browser image-upscaler example</a>. Its visible interface places input beside the result, exposes the selected model and backend, and explains that the first run loads model assets. Those affordances informed this lab's outcome-first view, explicit model actions and preparation guidance. The example's local-processing statement is the publisher's claim; this chapter's acceptance records concern the RAG implementation's own observed behavior.</p>
-
-</details>
-
 ## The reader's browser owns the work
 
 <figure class="architecture-figure" aria-label="Current reader-owned browser RAG responsibilities">
 <div class="figure-heading"><span class="figure-status">IMPLEMENTED RESPONSIBILITIES / SOURCE 7C7A2C3</span><h3>One owned source. Separate computation and answer gates.</h3><p>Follow the selected PDF through parser records, retrieval, context, Qwen and raw-output inspection. The explicit-field lookup and static preparation have separate contracts.</p></div>
 <iframe src="figures/reader-owned-rag.archify.html?theme=light" title="Archify overview of implemented reader-owned RAG responsibilities" loading="lazy"></iframe>
-<figcaption>Current source architecture, pinned to commit 7c7a2c3. Arrows summarize owned relationships, including session-mediated data flow; they do not connect workers directly or establish native financial acceptance. Editable <a href="figures/reader-owned-rag.archify.json">JSON</a> · <a href="figures/reader-owned-rag.archify.html?theme=light">Open full-size ↗</a>. The Python API is a separate integration surface and is not called by this lab.</figcaption>
+<figcaption>Current source architecture, pinned to commit 7c7a2c3. Arrows summarize owned relationships, including session-mediated data flow; they do not connect workers directly or establish native financial acceptance. Editable <a href="figures/reader-owned-rag.archify.json">JSON</a> · <a href="figures/reader-owned-rag.archify.html?theme=light">Open full-size →</a>. The Python API is a separate integration surface and is not called by this lab.</figcaption>
 </figure>
 
 The current public entry composes responsibilities on the reader's device.
@@ -83,7 +75,7 @@ is correct merely because those stages completed.
 <figure class="architecture-figure" aria-label="Interactive reader-owned RAG computation lab">
 <div class="figure-heading"><span class="figure-status">BROWSER COMPUTATION LAB / SOURCE-OWNED SESSION</span><h3>Question → outcome → computation notebook</h3></div>
 <iframe src="browser-rag/inspector.html" title="Question, answer and expandable RAG computation notebook" loading="lazy"></iframe>
-<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Select a small local PDF, build chunks, explicitly encode passages, retrieve a question and inspect its context. The public build enables native generation and a separately labeled explicit-field Net income lookup after parsing. Inspect the device and download guidance before starting a model action.</p></details><figcaption>Figure 1 · The actual inspector. Model actions are explicit; a first Qwen run prepares approximately 816 MB of verified assets. A generated draft still needs source review. <a href="browser-rag/inspector.html">Open full-size ↗</a>. This iframe uses the build profile selected by its host.</figcaption>
+<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Select a small local PDF or click Try sample financial PDF, build chunks, run Lexical BM25 preview without WebGPU or explicitly encode passages, retrieve a question and inspect its context. The public build enables native generation and a separately labeled explicit-field Net income lookup after parsing. Inspect the device and download guidance before starting a model action.</p></details><figcaption>Figure 1 · The actual inspector. Model actions are explicit; a first Qwen run prepares approximately 816 MB of verified assets. A generated draft still needs source review. <a href="browser-rag/inspector.html">Open full-size →</a>. This iframe uses the build profile selected by its host.</figcaption>
 </figure>
 
 Use the main workspace for the next action and the notebook for the reason that
@@ -169,7 +161,7 @@ requesting an abort alone does not prove all GPU work has already ended.
 <figure class="architecture-figure" aria-label="Generation attempt ownership and cancellation sequence">
 <div class="figure-heading"><span class="figure-status">CODE-SOURCED CONTRACT / COMMITTED CORE 10F962E</span><h3>One attempt owns its messages and output</h3><p>Launch, execute, inspect and revoke across the session, worker transport, fresh worker, native runtime and output gate.</p></div>
 <iframe src="figures/owned-generation.archify.html?theme=light" title="Archify sequence of owned financial generation" loading="lazy"></iframe>
-<figcaption>Figure 2 · Original Archify figure traced to seven committed source files. Deterministic showcase validation and strict artifact provenance pass; Codex browser visual review is separate from Archify's external browser gate. This is a code-sourced contract illustration, not repository-provenance or runtime acceptance. <a href="figures/owned-generation.archify.html?theme=light">Open full-size ↗</a> · <a href="figures/owned-generation.archify.json">Editable JSON</a>.</figcaption>
+<figcaption>Figure 2 · Original Archify figure traced to seven committed source files. Deterministic showcase validation and strict artifact provenance pass; Codex browser visual review is separate from Archify's external browser gate. This is a code-sourced contract illustration, not repository-provenance or runtime acceptance. <a href="figures/owned-generation.archify.html?theme=light">Open full-size →</a> · <a href="figures/owned-generation.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
 The committed implementation at `10f962e` separates these responsibilities:
@@ -408,7 +400,7 @@ natural-language retrieval score.</p>
 <figure class="architecture-figure" aria-label="Source-bound Net income cells and explicit field selection">
 <div class="figure-heading"><span class="figure-status">EXECUTED LOCAL EXPERIMENT / ARTIFACT DIGEST AUDIT</span><h3>Bind the column before selecting the value</h3><p>The bounded Python experiment separates raw lexical coverage, source-cell geometry and exact metric/period/date/unit selection. The Net income sidecar explicitly leaves Revenue uncovered.</p></div>
 <iframe src="figures/table-cell-selection.archify.html?theme=light" title="Archify sequence of source cells and explicit field selection" loading="lazy"></iframe>
-<figcaption>Figure 3 · Original Archify illustration of the two executed Python increments. Its creation-stage audit bound local scripts and immutable receipts by SHA-256; the source was uncommitted at that delivery, so native Archify repository-source verification was unsupported. The experiment scripts are now published in <a href="https://github.com/1235357/nvidia-financial-rag/tree/082c208a120a54090a186f16b530fe45859e056f/acceptance">API source commit 082c208</a>. The separate browser PDF.js lookup is implemented below; these PyMuPDF cells are not fed into browser retrieval or generation. <a href="figures/table-cell-selection.archify.html?theme=light">Open full-size ↗</a> · <a href="figures/table-cell-selection.archify.json">Editable JSON</a>.</figcaption>
+<figcaption>Figure 3 · Original Archify illustration of the two executed Python increments. Its creation-stage audit bound local scripts and immutable receipts by SHA-256; the source was uncommitted at that delivery, so native Archify repository-source verification was unsupported. The experiment scripts are now published in <a href="https://github.com/1235357/nvidia-financial-rag/tree/082c208a120a54090a186f16b530fe45859e056f/acceptance">API source commit 082c208</a>. The separate browser PDF.js lookup is implemented below; these PyMuPDF cells are not fed into browser retrieval or generation. <a href="figures/table-cell-selection.archify.html?theme=light">Open full-size →</a> · <a href="figures/table-cell-selection.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
 The [official ingestion guide](https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies)
@@ -632,28 +624,19 @@ it a newly authored Fall slide deck.
 
 ## The next experiment follows the failure
 
-The private October 11 sequence first exposed a format problem, then a
-financial one. Prompt versions v1–v3 produced truncated, non-JSON or incomplete
-responses; the unchanged output gate refused all four format diagnostics. V4
-passed structure and citation identity, yet both six-month questions reused the
-three-month amount:
+The private October 11 sequence first exposed a format problem (v1–v3 refused), then a duration-selection bug in v4 where six-month questions returned three-month values despite passing schema/citation checks:
 
 | Requested duration | Revenue candidate / decoded output | Net income candidate / decoded output |
 | --- | --- | --- |
 | Three months ended July 28, 2024 | `30,040` / `30,040` | `16,599` / `16,599` |
 | Six months ended July 28, 2024 | `56,084` / `30,040` | `31,480` / `16,599` |
 
-Candidates were assistant-reviewed, not independent gold. All four outputs passed
-the actual shape/citation-identity inspection; that result did not validate the
-chosen duration or an extra irrelevant citation. This exposed positive-only
-diagnostic supplies no financial accuracy, false-accept or refusal-rate estimate.
+<details>
+<summary>Why v4 passed format checks yet failed duration, and why eight-field inputs stay paired</summary>
 
-It also showed why a native receipt and the original eight-field input must be
-retained together. Replaying citation identity requires reconstructing the exact
-context from that original input. Fresh paired archives supplied that boundary;
-the older incomplete archives remain incomplete. An actual cancellation covered
-asset preparation, not demonstrated cancellation during GPU execution. The full
-prompt, token, timing, replica and release records remain below.
+<p>Candidates were assistant-reviewed, not independent gold. All four outputs passed the actual shape and citation-identity inspection, yet failed to distinguish six-month vs. three-month periods or reject an extra irrelevant citation. It also showed why a native receipt and the original eight-field input must be retained together: replaying citation identity requires reconstructing the exact context from that original input. Fresh paired archives supplied that boundary while older incomplete archives remain marked incomplete; cancellation covered asset preparation rather than active GPU decode.</p>
+
+</details>
 
 <details>
 <summary>October 11 prompt versions, four-question runs and archive repair</summary>
@@ -831,25 +814,14 @@ a separate gate from local native receipts and successful deployment.</p>
 
 ## What the HTTPS release exposed
 
-Moving the same workflow to HTTPS exposed two different boundaries. First,
-the host served a 364-byte compressed representation of a 650-byte pinned config.
-Fetch returned the decoded body; comparing a wire-length header to its decoded
-pin wrongly refused a correct file. The repair kept decoded length and SHA
-verification and treated supported wire encoding separately.
+Moving the same workflow to HTTPS exposed compressed `Content-Length` header mismatches against decoded file pins and showed why static asset preparation needed its own 30-minute operation separate from model initialization.
 
-Next, two embedding attempts exhausted their 120-second whole-operation budget
-before committing vectors. Static preparation became an explicit operation with
-its own fixed 30-minute deadline, verified-file progress and cancellation. That
-separation lets a reader prepare files without sending a PDF or question to the
-preparation worker; it does not declare a model loaded.
+<details>
+<summary>Summary of HTTPS wire-encoding fix, 120s timeout isolation, and layout overlap repair</summary>
 
-Early encoder evidence included a DOM-only metadata view, which was not a
-complete passage terminal archive. A later generator preparation ended with
-`ASSET_PREPARATION_TIMEOUT` and no complete receipt. Neither a source-cell
-candidate nor a successful cache preparation could fill those evidence gaps.
-The notebook's sticky-panel overlap was also repaired; the current site uses
-the shared light theme. Detailed successes, failures and historical UI checks
-remain together below; the later completed public run has its own section.
+<p>The host served a 364-byte compressed representation of a 650-byte pinned config; comparing wire-length headers against decoded pins wrongly refused a valid file. The repair checks decoded length plus SHA-256 while handling wire encoding separately. Next, two embedding attempts hit their 120-second whole-operation cap before committing vectors, prompting explicit static preparation with a 30-minute budget, verified-file progress, and cancellation without sending PDF/question data to the worker. Earlier DOM-only encoder views, timed-out generator preparation runs, and notebook sticky-panel overlaps were resolved before the completed public run recorded below.</p>
+
+</details>
 
 <details>
 <summary>Early HTTPS attempts: body encoding, preparation, metadata and timeouts</summary>
@@ -964,25 +936,14 @@ preserved alongside this new public encoder evidence.</p>
 
 ## Prepare exact bytes before runtime initialization
 
-The loader has to bind a file it verifies to the file its runtime consumes.
-Preparation can use the site or an explicitly selected, pinned Hugging Face
-transport. Five model/tokenizer files have immutable external mappings; runtime
-files and SDK imports stay on the site. Logical cache keys, lengths and hashes
-remain fixed, with no automatic transport fallback.
+The loader verifies decoded bytes and SHA-256 pins before passing an owned `21,596,019`-byte WASM buffer or verifying `2,229,713` bytes of PDF worker script, keeping five immutable external Hugging Face model mappings strictly separated from site-hosted runtime modules.
 
-The verified WASM body is handed to the runtime as an owned 21,596,019-byte
-ArrayBuffer. That extra object has a lifetime and memory cost; it is not a
-zero-copy or performance claim. The public PDF worker preflight separately
-verifies 2,229,713 decoded script bytes under a 120-second static budget, before
-the extractor's unchanged 10-second native readiness limit. Script verification
-does not prove executable readiness or which later HTTP-cache response a Worker
-will use.
+<details>
+<summary>Details on buffer handoff cost, 120s static script preflight, and localhost Qwen trace</summary>
 
-At this checkpoint, a public query ended with `QUERY_TIMEOUT` while preserving
-its accepted passage vectors, and two explicit HF preparations refused without
-complete receipts. A separate localhost Qwen run produced a replayable unverified
-`16,599` draft. That localhost result did not turn the failed public attempts into
-successes. The later completed HTTPS attempt is recorded separately below.
+<p>Preparation supports the site or an explicitly selected pinned Hugging Face transport with immutable cache keys, lengths, and hashes and zero automatic fallback. The verified WASM body is copied as an owned 21,596,019-byte <code>ArrayBuffer</code> (memory/lifetime cost, not zero-copy). Public PDF worker preflight checks 2,229,713 script bytes under a 120-second static cap before the extractor's 10-second readiness limit. At that checkpoint a public query hit <code>QUERY_TIMEOUT</code> while keeping accepted vectors, two explicit HF preparations stopped incomplete, and a separate localhost Qwen run produced a replayable <code>16,599</code> unverified draft.</p>
+
+</details>
 
 <details>
 <summary>7c7a2c3 transport, WASM handoff, PDF preflight and separate localhost run</summary>
@@ -1051,31 +1012,14 @@ successes and failures retain their original scope.</p>
 
 ## Make a failure boundary inspectable
 
-The next diagnostic increment keeps every readiness and inference clock. A
-client-side readiness timeout says the expected fresh Worker announcement was
-not accepted; a work timeout says its separate work timer won after readiness.
-Neither identifies a network cause. A native Worker error and a validated worker
-error packet are different observations. The latter can carry a finite loader
-or initializer phase; a client cannot infer that phase from a progress label or
-missing response. Query failure records remain client-only.
+Diagnostic records preserve exact Worker state (readiness vs. work timer, last accepted sequence, nullable elapsed time) while scrubbing raw exception text, signed URLs, PDF contents, and model payloads — allowing CDN origin/path mismatches (`us.aws.cdn.hf.co`) to be pinpointed without guessing.
 
-The inspectable record captures the current identity, ready/command flags, last
-accepted sequence and nullable elapsed observation. It excludes raw exception
-messages, signed URLs, PDF text, questions, context and model data. A session
-retains it beside the committed terminal, rather than altering the existing
-code/message lifecycle error. Opening its lazy disclosure after an edit, retry,
-Clear or replacement cannot recover stale authority.
+<details>
+<summary>Readiness vs. work timeouts, scrubbed diagnostic fields, and CDN origin narrowing</summary>
 
-A later diagnostic captured an HF response with HTTP 200/CORS, followed by a
-local origin/path policy refusal during `asset-fetch`. The body had not earned a
-complete verification receipt. This was a concrete observed boundary, unlike a
-generic timeout: the correction admitted that exact observed HTTPS CDN origin
-under the existing narrow path grammar, retaining full body pins.
+<p>A client-side readiness timeout reports that the expected fresh Worker announcement was skipped; a work timeout reports that the work timer won after readiness. Neither guesses a network cause. The inspectable record captures current identity, ready/command flags, last sequence, and nullable duration while omitting exception messages, URLs, PDF text, questions, context, and vectors. Opening its lazy disclosure after an edit, retry, or Clear cannot recover stale authority. A later HTTP 200/CORS response from <code>us.aws.cdn.hf.co</code> triggered an explicit origin/path refusal during <code>asset-fetch</code>, enabling targeted narrow admission under existing body pins (historical PDF preflight timeouts and network latency diagnostics remain separate).</p>
 
-The successful retry below does not establish the causes of older failures.
-Another PDF script preparation also exceeded its separate 120-second static
-budget. These records locate the next engineering action; they are not network
-diagnoses, financial scores or latency distributions.
+</details>
 
 <details>
 <summary>dad0b72 diagnostics and the observed CDN policy refusal</summary>

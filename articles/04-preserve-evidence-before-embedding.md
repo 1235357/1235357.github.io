@@ -13,6 +13,8 @@ metadata_version: 1
 
 # Preserve evidence before embedding
 
+> **Scope guardrail:** Surrogate-safe UTF-16 chunk provenance (`chunking.mjs`) anchors quotes back to exact PDF.js text items; replayable offsets establish text origin, not financial statement accuracy.
+
 **Question.** What is Net income for the year ended January 31, 2025?
 
 Start with an **authored, fictional teaching table**, not an NVIDIA report or
@@ -141,7 +143,22 @@ units. With maximum 2 and overlap 0, safe windows are `[0, 1)` → `A`,
 `[1, 3)` → `😀`, and `[3, 4)` → `B`; blindly slicing at offset 2 would
 split a valid surrogate pair. The chunker adjusts the boundary and guarantees
 forward progress. It can reduce effective overlap to avoid splitting a pair.
-It does not normalize accents, repair lone surrogate units, or infer words.
+
+<figure class="diagram-figure" id="utf16-span-chunking-figure">
+<img src="figures/04-utf16-span-chunking.svg" alt="Vertical diagram of UTF-16 span chunking: PDF.js item extraction, presentation newline tracking, surrogate-safe insidePair sliding window with size 512 and overlap 64, and clipped provenance segments." loading="lazy">
+<figcaption>Figure 2 · UTF-16 sliding window and surrogate-pair preservation in <code>browser-rag/chunking.mjs</code>. <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+Executing `chunkSource` directly on `['A😀B', 'FY2025 $14,820']` with `{ maxChunkUtf16: 2, overlapUtf16: 0 }` traces exact surrogate-safe boundaries and presentation separators (`kind: "presentation"` carries `itemIndex: null` so synthetic `\n` joins are never mistaken for PDF source cells):
+
+```text
+p1/u16-0-1  text="A"   segs=[{"kind":"source","itemIndex":0,"startUtf16":0,"endUtf16":1}]
+p1/u16-1-3  text="😀"  segs=[{"kind":"source","itemIndex":0,"startUtf16":1,"endUtf16":3}]
+p1/u16-3-5  text="B\n" segs=[{"kind":"source","itemIndex":0,"startUtf16":3,"endUtf16":4},{"kind":"presentation","itemIndex":null,"text":"\n"}]
+p1/u16-5-7  text="FY"  segs=[{"kind":"source","itemIndex":1,"startUtf16":0,"endUtf16":2}]
+```
+
+The guard itself (`insidePair`) refuses any candidate cut between a high surrogate (`0xD800–0xDBFF`) and its paired low surrogate (`0xDC00–0xDFFF`). It does not normalize accents, repair lone surrogate units, or infer words.
 The separately accepted embedding adapter now uses the **actual model tokenizer**
 and refuses oversized input without silent truncation. The UTF-16 budget still
 cannot substitute for that step; a window can pass chunking and fail encoding.

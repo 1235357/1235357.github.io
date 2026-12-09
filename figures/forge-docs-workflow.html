@@ -34,14 +34,15 @@
       --muted: #46536B;
       --hairline: #D8DFEB;
       --cobalt: #234CCF;
-      --violet: #6366F1;
-      --emerald: #059669;
-      --coral: #EA580C;
-      --amber: #D97706;
+      --violet: #4F46E5;
+      --emerald: #047857;
+      --coral: #C2410C;
+      --amber: #B45309;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
-    [data-accent="emerald"] { --cobalt: #059669; }
-    [data-accent="coral"] { --cobalt: #EA580C; }
-    [data-accent="violet"] { --cobalt: #6366F1; }
+    [data-accent="emerald"] { --cobalt: #047857; }
+    [data-accent="coral"] { --cobalt: #C2410C; }
+    [data-accent="violet"] { --cobalt: #4F46E5; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -75,6 +76,17 @@
       text-align: left; cursor: pointer; font: inherit; color: var(--ink);
       background: var(--surface); border: 1.5px solid var(--hairline); border-top: 4px solid var(--node-color, var(--cobalt));
       border-radius: 12px; padding: 0.9rem; display: grid; gap: 0.35rem; align-content: start;
+      touch-action: manipulation;
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+    button.stage-card:active:not(:focus-visible), .links a:active:not(:focus-visible) { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .standalone-bar a:hover { text-decoration: underline; }
+      button.stage-card:hover { transform: translateY(-1px); border-color: var(--node-color, var(--cobalt)); }
+      .links a:hover { border-color: var(--cobalt); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button.stage-card, .links a { transition: none; transform: none; }
     }
     button.stage-card.dashed { border-style: dashed; border-top-style: solid; }
     button.stage-card[aria-pressed="true"] {
@@ -91,16 +103,18 @@
     .links a {
       font-size: 0.82rem; font-weight: 600; color: var(--cobalt); text-decoration: none;
       padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid var(--hairline); background: var(--surface-soft);
+      display: inline-flex; align-items: center; min-height: 36px; touch-action: manipulation;
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
     }
   </style>
 </head>
 <body>
   <div class="shell">
     <nav class="standalone-bar" aria-label="Workflow navigation">
-      <a href="../index.html#projects">← Back to Portfolio Projects</a>
+      <a href="../index.html#projects" target="_top">← Back to Portfolio Projects</a>
       <div style="display:flex;gap:0.75rem;">
-        <a href="forge-docs-workflow.svg">Static SVG</a>
-        <a href="forge-docs-workflow.drawio">Draw.io XML</a>
+        <a href="forge-docs-workflow.svg" download="forge-docs-workflow.svg">Static SVG</a>
+        <a href="forge-docs-workflow.drawio" download="forge-docs-workflow.drawio">Draw.io XML</a>
       </div>
     </nav>
 
@@ -149,8 +163,9 @@
       <h2 id="fg-ins-title">Step 1 · Public Docs Ingestion</h2>
       <p id="fg-ins-body">Collects public printer, scanner, and RFID technical documentation into a verifiable static archive with exact canonical source links so private internal enterprise assets are never leaked.</p>
       <div class="links">
-        <a href="forge-docs-workflow.svg">Download SVG</a>
-        <a href="forge-docs-workflow.drawio">Download Draw.io</a>
+        <a href="forge-docs-workflow.svg" download="forge-docs-workflow.svg">Download SVG</a>
+        <a href="forge-docs-workflow.drawio" download="forge-docs-workflow.drawio">Download Draw.io</a>
+        <a href="https://zebra-techdocs-practicum.vercel.app/" target="_top" rel="noopener">Explore Case-Study Site →</a>
       </div>
     </section>
   </div>
@@ -167,14 +182,44 @@
       var btns = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
       var t = document.getElementById('fg-ins-title');
       var b = document.getElementById('fg-ins-body');
+      var shell = document.querySelector('.shell');
+      var lastHeight = 0;
+
+      function reportHeight() {
+        if (window.self === window.top) return;
+        var cs = getComputedStyle(document.body);
+        var pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        var h = shell ? Math.ceil(shell.getBoundingClientRect().height + pad + 4) : document.documentElement.scrollHeight;
+        if (h > 0 && Math.abs(h - lastHeight) >= 2) {
+          lastHeight = h;
+          window.parent.postMessage({ type: 'portfolio-frame-height', height: h }, window.location.origin);
+        }
+      }
+
       btns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           var key = btn.getAttribute('data-stage');
           btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-stage') === key ? 'true' : 'false'); });
           t.textContent = NOTES[key][0];
           b.textContent = NOTES[key][1];
+          requestAnimationFrame(reportHeight);
         });
       });
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== window.location.origin) return;
+        var data = event.data;
+        if (data && data.type === 'portfolio-accent' && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(data.accent) !== -1) {
+          document.documentElement.setAttribute('data-accent', data.accent);
+        }
+      });
+
+      if (typeof ResizeObserver === 'function' && shell) {
+        new ResizeObserver(reportHeight).observe(shell);
+      }
+      window.addEventListener('load', reportHeight);
+      window.addEventListener('resize', reportHeight);
+      reportHeight();
     })();
   </script>
 </body>

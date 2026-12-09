@@ -12,7 +12,7 @@
   "selected_projects": ["nvidia-rag", "forge-docs", "osef"],
   "release_highlight": {
     "label": "Agent Continue · GitHub releases",
-    "href": "https://github.com/1235357/agent-continue/releases"
+    "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "flagship_system": {
     "id": "agent-continue",
@@ -31,8 +31,7 @@
       {"label": "Architecture, 26 tools & setup", "href": "agent-continue.html"},
       {"label": "Public extension home", "href": "agent-continue/index.html"},
       {"label": "Interactive 6-layer explorer", "href": "figures/agent-continue-architecture.html"},
-      {"label": "Privacy & security boundaries", "href": "agent-continue/privacy.html"},
-      {"label": "Latest release on GitHub", "href": "https://github.com/Spartina-Technology/agent-continue/releases/latest"}
+      {"label": "Privacy & security boundaries", "href": "agent-continue/privacy.html"}
     ]
   },
   "methodology": {
@@ -109,15 +108,15 @@
       "featured_links": [{"label": "Inspect an archived run", "href": "07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved"}, {"label": "Try the RAG lab", "href": "#demo"}]
     },
     {
-      "id": "forge-docs", "category": "HUMAN–AI / DOCUMENTATION EVALUATION", "title": "Developer Documentation & AI Evaluation",
+      "id": "forge-docs", "category": "HUMAN–AI / DOCUMENTATION EVALUATION", "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
       "role": "Team contributor · Northwestern The Forge", "period": "Fall 2026", "phase": "Public case-study site · evaluation pending",
-      "summary": "Reviewing AI answers against public technical documentation, with source-linked case studies and proposals to improve the docs.",
-      "description": "Contributing to a Northwestern team project evaluating AI-assisted answers to developer questions. I helped clarify the evaluation scope, presented a preliminary prototype and am developing reports that connect each question to its source evidence.",
+      "summary": "Evaluating AI-assisted developer answers against public Zebra Technologies technical documentation, with source-linked case studies and documentation proposals.",
+      "description": "Contributing to the Northwestern Forge × Zebra practicum project evaluating AI answers to hardware and SDK developer questions. I helped clarify the evaluation scope, presented a preliminary prototype, and am developing reports connecting each question to its public documentation evidence.",
       "details": [
         "Helped distinguish unresolved questions within the documentation's scope from out-of-domain questions, while keeping previously answered cases as references.",
         "Reported progress on question–document mapping, with preliminary examples and an early case-report format for team discussion.",
         "Developing case reports that separate source-supported answers, conflicting evidence and potential documentation improvements, with human review of version- and device-dependent claims.",
-        "The read-only project site presents source-linked cases and documentation proposals. Model comparisons remain pending."
+        "The public Northwestern Forge × Zebra practicum site (`zebra-techdocs-practicum.vercel.app`) and source archive present source-linked cases and documentation proposals. Model comparisons remain pending."
       ],
       "stack": ["LLM evaluation", "Source verification", "Question–document mapping", "Human review"],
       "links": [{"label": "Explore the case-study site", "href": "https://zebra-techdocs-practicum.vercel.app/"}, {"label": "Course project on GitHub", "href": "https://github.com/1235357/zebra-public-site-archive"}]
@@ -152,41 +151,81 @@
       "featured_links": [{"label": "arXiv preprint", "href": "https://arxiv.org/abs/2607.29401"}]
     },
     {
-      "id": "artisk", "category": "AGENTS / PRODUCT INTERFACE", "title": "Artisk AI-Agent Product Project",
-      "role": "Unpaid, collaborative, AI-assisted project · Artisk Inc.", "period": "June–August 2026", "phase": "Implemented interface and grounding contract",
-      "summary": "A four-view React agent interface with shared context, explicit tool handoffs and source-grounding checks.",
-      "description": "Contributed to a React/TypeScript tool-using agent interface with four expert views, shared context and explicit prompt/tool handoffs.",
+      "id": "cs496-evidence-agent", "category": "COURSE PROJECT / VERSION-AWARE RAG", "title": "CS496 Evidence-Oriented Documentation Agent",
+      "role": "Course research prototype · Northwestern CS 496", "period": "Fall 2026", "phase": "Public repository · version-scoped review & handoff",
+      "summary": "Separating documentation-supported answers from version-ambiguous questions that require prerequisite checks, clarification, or editorial review.",
+      "description": "Version-aware documentation evidence agent and reproducible evaluation for Northwestern CS 496, pairing version-scoped passage inspection with explicit reviewer judgment before optional model calls.",
       "details": [
-        "Implemented the four-view product interface and shared context so expert workflows could pass information through explicit handoffs.",
-        "Modeled a knowledge graph spanning 68 concepts, with 180 nodes, 571 edges and 21 relation types; linked sources through graph expansion and alias matching.",
-        "Wrote citation-grounding tests for cases with missing source evidence."
+        "Separates read-only case inspection (`case_workbench.py`) from explicit reviewer judgment handoff (`review`) before calling any configured OpenAI-compatible provider (`api_workbench.py`).",
+        "Enforces typed numeric and hardware precondition comparisons (`TYPED_PRECONDITIONS.md`) so blocked or unknown-scope cases stop before inference.",
+        "Keeps writer feedback intake strictly separate and reversible without automatically editing vendor documentation."
       ],
-      "stack": ["React", "TypeScript", "Knowledge graphs", "Tool handoffs", "Citation grounding"], "links": []
+      "stack": ["Python", "Version-scoped RAG", "Typed preconditions", "Evaluation", "Unit tests"],
+      "links": [{"label": "Repository on GitHub", "href": "https://github.com/1235357/cs496-evidence-agent"}]
     },
     {
-      "id": "ecommerce-agents", "category": "UNIVERSITY–INDUSTRY / WORKFLOW DESIGN", "title": "E-Commerce LLM Agent Platform",
-      "role": "Agent Engineer / AI Technical Lead · university–industry project", "period": "August 2026–present", "phase": "Requirements, data audit and system design",
-      "summary": "Designing a shared agent platform for customer support, inventory and content workflows for an anonymous e-commerce client.",
-      "description": "Translating an anonymous cross-border e-commerce client's customer support, inventory and content needs into a proposed shared agent platform.",
+      "id": "debate-engine", "category": "MULTI-AGENT / STRUCTURED EVALUATION", "title": "DebateEngine",
+      "role": "Open-source author · Python package & GitHub Action", "period": "2026", "phase": "Published PyPI package (v0.2.0) & live demo",
+      "summary": "Structured multi-agent critique and consensus engine using Pydantic v2 schemas, mandatory Devil's Advocate rotation, and minority-opinion preservation.",
+      "description": "Upgrades free-text AI polling into a typed cross-critique loop with Pydantic v2 `CritiqueSchema`, identity-stripped cross-critique, Conformity Impact Score (CIS), DebateEval metrics, and SARIF export.",
       "details": [
-        "Designing retrieval, policy checks, order/logistics tools, human handoff and auditable customer-support responses, alongside scenarios for citation, privacy and unsafe-action checks.",
-        "Identified nine SKUs repeated across sales channels and a replenishment-rule ambiguity that needs resolution before forecasting.",
-        "Designing SKU × channel × fulfillment-node P50/P80/P90 forecasts and rolling backtests that account for stockouts and promotions.",
-        "Defining product- and brand-grounded image, video-script and social-content workflows with human approval and traceable versions. These workflows remain in design."
+        "Replaces unparsed free-text model councils with typed Pydantic v2 critique contracts and an explicit Devil's Advocate role.",
+        "Strips model identity during cross-critique and preserves dissenting minority opinions in the Judge synthesis output.",
+        "Ships as a pip-installable Python 3.11+ package (`debate-engine` v0.2.0) with SARIF reporting, GitHub Action integration, and an interactive GitHub Pages demo."
       ],
-      "stack": ["Agent architecture", "Requirements analysis", "SKU reconciliation", "Forecast evaluation"], "links": []
+      "stack": ["Python", "Pydantic v2", "Multi-agent critique", "SARIF", "GitHub Pages"],
+      "links": [{"label": "Live GitHub Pages demo", "href": "https://1235357.github.io/debate-engine/"}, {"label": "Repository on GitHub", "href": "https://github.com/1235357/debate-engine"}]
     },
     {
-      "id": "lead-qualification", "category": "UNIVERSITY–INDUSTRY / SOURCE-BACKED DATA", "title": "Overseas Lead Qualification",
-      "role": "Technical contributor · university–industry research", "period": "August 2026–present", "phase": "Provider comparison and prototype design",
-      "summary": "Comparing trade-data sources and prototyping a source-backed lead qualification workflow for an anonymous B2B manufacturer.",
-      "description": "Exploring source-backed prospect screening and an AI-assisted qualification workflow for an anonymous B2B manufacturing client.",
+      "id": "reviewreceipt-deepspace", "category": "HUMAN–AI / BLIND REVIEW", "title": "ReviewReceipt (DeepSpace)",
+      "role": "Builder · blind evaluation & review handoff", "period": "2026", "phase": "Public web app & authenticated /blind workspace",
+      "summary": "Independent blinded comparison and immutable ballot receipts for reviewing AI-generated candidate responses side by side.",
+      "description": "Built with React, TypeScript, Vite, Hono, and the DeepSpace SDK (`scopecheck-zye.app.space`) to freeze evaluation criteria, mask candidate ordering across reviewers, and export verifiable receipts.",
       "details": [
-        "Compared five trade-data providers and prepared source-linked samples and a weighted proof-of-concept scorecard, separating product relevance, buyer identity and contact verification.",
-        "Contributed dashboard work, CSV templates and CRM field mapping for a founder-delivered demo.",
-        "Designing lead scoring, multilingual product content, RFQ intake and human-reviewed outreach. Provider comparison and prototype work do not establish a deployed sales service."
+        "Supports both a no-account local comparison sample and an authenticated collaborative `/blind` workspace persisted with durable DeepSpace records and WebSocket progress updates.",
+        "Presents masked candidates in opposite order to paired reviewers until both lock judgments, then reveals canonical mappings and downloadable review receipts.",
+        "Explicitly distinguishes reviewer agreement as a preference signal rather than proof of factual correctness."
       ],
-      "stack": ["Source verification", "Data evaluation", "Dashboard prototyping", "CRM field mapping"], "links": []
+      "stack": ["TypeScript", "React", "Hono", "DeepSpace SDK", "Vitest"],
+      "links": [{"label": "Public web app", "href": "https://scopecheck-zye.app.space/"}, {"label": "Repository on GitHub", "href": "https://github.com/1235357/reviewreceipt-deepspace"}]
+    },
+    {
+      "id": "newspulse-cs310-demo", "category": "SYSTEMS / SERVERLESS DEMO", "title": "NewsPulse CS 310 Pipeline Demo",
+      "role": "Course architecture frontend · Northwestern CS 310", "period": "Fall 2026", "phase": "Educational frontend · synthetic & authorized modes",
+      "summary": "Interactive educational frontend illustrating a three-operation serverless news-analysis pipeline without exposing private backend infrastructure.",
+      "description": "Standalone HTML/JS console built for CS 310 Scalable Software Architectures to inspect a serverless news-to-signal pipeline using synthetic examples or an authorized API endpoint.",
+      "details": [
+        "Separates zero-backend synthetic mode from optional authorized AWS API endpoint inspection.",
+        "Keeps private backend code, credentials, and live market feeds out of the public educational repository.",
+        "Presents pipeline stages and baseline comparisons strictly as educational demonstrations rather than investment advice."
+      ],
+      "stack": ["HTML", "JavaScript", "Serverless pipeline", "AWS API contract"],
+      "links": [{"label": "Repository on GitHub", "href": "https://github.com/1235357/newspulse-cs310-demo"}]
+    },
+    {
+      "id": "universal-email-mcp", "category": "MCP INFRASTRUCTURE / OPEN SOURCE", "title": "Universal Email MCP",
+      "role": "Open-source contributor · Spartina Technology", "period": "2026", "phase": "Open-source MCP server (1 GitHub Star)",
+      "summary": "Provider-agnostic Model Context Protocol server enabling AI agents to read, search, draft, send, and manage emails across providers.",
+      "description": "Open-source JavaScript MCP server under Spartina Technology providing a unified multi-provider email tool surface with workflow and live-acceptance scripts.",
+      "details": [
+        "Standardizes email reading, search, drafting, sending, and management behind a provider-agnostic MCP interface.",
+        "Maintains automated workflow verification and live-acceptance harnesses (`scripts/live-acceptance.mjs`) in the public Spartina Technology repository."
+      ],
+      "stack": ["JavaScript", "MCP", "Multi-provider email", "Agent tools"],
+      "links": [{"label": "Repository on GitHub", "href": "https://github.com/Spartina-Technology/universal-email-mcp"}]
+    },
+    {
+      "id": "research-english-academic-paper-writing-guide", "category": "AGENT SKILLS / ACADEMIC WRITING", "title": "Research & English Academic Paper Writing Guide",
+      "role": "Author & maintainer · Open-source Agent Skill", "period": "2026", "phase": "Public release v4.7.5 (3 GitHub Stars)",
+      "summary": "Agent Skill and full 13-lecture Markdown course reconstruction translating Prof. Yu Jing's research and English paper-writing course into executable workflows.",
+      "description": "Packages Prof. Yu Jing's 13-lecture course (Institute of Information Engineering, CAS) with progressive-loading SKILL.md guidance and standard-library Python writing diagnostics.",
+      "details": [
+        "Combines dual-pass lecture reconstructions across all 13 course sessions with structured checklists for abstracts, figures, tables, citations, and evidence-backed revisions.",
+        "Ships zero-dependency Python helpers (`check_title.py`, `new_research_point_canvas.py`, `measure_prose_rhythm.py`) alongside the skill package.",
+        "Reached 3 GitHub Stars and release v4.7.5 with explicit anti-fabrication and figure/table integrity rules."
+      ],
+      "stack": ["Python", "Agent Skills", "Academic writing", "Markdown curriculum"],
+      "links": [{"label": "Repository on GitHub", "href": "https://github.com/1235357/research-english-academic-paper-writing-guide"}, {"label": "Latest release v4.7.5", "href": "https://github.com/1235357/research-english-academic-paper-writing-guide/releases/latest"}]
     }
   ],
   "skills": [

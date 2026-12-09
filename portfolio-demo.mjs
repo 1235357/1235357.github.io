@@ -1,16 +1,74 @@
 // Keep the selected project in one native frame; changing it releases that page.
 const stage = document.querySelector('.demo-stage');
 const frame = stage?.querySelector('#project-demo');
+const frameShell = frame?.closest?.('.demo-frame-shell') ?? null;
 const fullPage = stage?.querySelector('.demo-fullscreen-link');
 const demoTitle = stage?.querySelector('#demo-title');
 const demoSubtitle = stage?.querySelector('.demo-stage-subtitle');
-const choices = [...(stage?.querySelectorAll('[data-demo-src]') ?? [])];
+const choices = [...(stage?.querySelectorAll?.('[data-demo-src]') ?? [])];
 const expand = stage?.querySelector('.demo-expand-button');
 const expandStatus = stage?.querySelector('.demo-expand-status');
 
+const DEFAULT_SHELL_HEIGHTS = new Map([
+  ['nvidia-rag', 1480],
+  ['agent-continue', 720],
+  ['forge-docs', 480],
+]);
+const shellHeights = new WeakMap();
+const canInspectManagedFrames = typeof document.querySelectorAll === 'function'
+  && typeof window?.addEventListener === 'function';
+
+const calibratedHeightFor = (iframe, fallbackId = '') => {
+  const demoId = fallbackId || iframe?.closest?.('.demo-frame-shell')?.dataset?.demoId || '';
+  if (DEFAULT_SHELL_HEIGHTS.has(demoId)) return DEFAULT_SHELL_HEIGHTS.get(demoId);
+  try {
+    const pathname = new URL(iframe?.src || '', window.location.href).pathname;
+    if (pathname.endsWith('forge-docs-workflow.html')) return 480;
+    if (pathname.endsWith('agent-continue-architecture.html')) return 720;
+    if (pathname.endsWith('inspector.html')) return 1480;
+  } catch {}
+  return 720;
+};
+
+const applyShellHeight = (shell, height) => {
+  if (!shell || !Number.isFinite(height) || height <= 0) return;
+  const next = Math.max(320, Math.ceil(height));
+  shellHeights.set(shell, next);
+  if (stage && document.fullscreenElement === stage && shell === frameShell) return;
+  if (shell.style) shell.style.height = `${next}px`;
+};
+
+const measureSameOriginFrame = iframe => {
+  if (!canInspectManagedFrames) return;
+  const shell = iframe?.closest?.('.demo-frame-shell');
+  if (!shell || (stage && document.fullscreenElement === stage && shell === frameShell)) return;
+  try {
+    const doc = iframe.contentDocument;
+    if (!doc) return;
+    const innerShell = doc.querySelector('.shell');
+    if (innerShell) {
+      const cs = iframe.contentWindow?.getComputedStyle(doc.body);
+      const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 24;
+      applyShellHeight(shell, innerShell.getBoundingClientRect().height + pad + 4);
+      return;
+    }
+    const main = doc.querySelector('main');
+    const footer = doc.querySelector('footer');
+    if (main) {
+      const footerH = footer && iframe.contentWindow?.getComputedStyle(footer).display !== 'none'
+        ? footer.getBoundingClientRect().height + 16
+        : 0;
+      applyShellHeight(shell, main.getBoundingClientRect().bottom + footerH + 12);
+      return;
+    }
+    const bodyH = doc.body?.scrollHeight || doc.documentElement?.scrollHeight;
+    if (bodyH) applyShellHeight(shell, bodyH);
+  } catch {}
+};
+
 // Site-wide unified Porcelain Light policy + vibrant accent switcher.
 let currentAccent = 'cobalt';
-if (document.documentElement?.dataset && typeof document.querySelectorAll === 'function') {
+if (document.documentElement?.dataset && canInspectManagedFrames) {
   const THEME_KEY = 'portfolioTheme';
   const ACCENT_KEY = 'portfolioAccent';
   const VALID_ACCENTS = new Set(['cobalt', 'emerald', 'coral', 'violet']);
@@ -22,23 +80,28 @@ if (document.documentElement?.dataset && typeof document.querySelectorAll === 'f
 
   const resolveInitialAccent = () => {
     try {
+      const param = new URLSearchParams(window.location.search).get('accent');
+      if (param && VALID_ACCENTS.has(param)) return param;
+    } catch {}
+    try {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(ACCENT_KEY) : null;
       if (saved && VALID_ACCENTS.has(saved)) return saved;
     } catch {}
     return 'cobalt';
   };
 
-  const syncInteractiveFigureAccents = accent => {
+  const syncIframeAccents = (accent, { notifyLive = false } = {}) => {
     for (const iframe of document.querySelectorAll('iframe')) {
       try {
         const url = new URL(iframe.src, window.location.href);
-        if (url.origin === window.location.origin && url.pathname.includes('/figures/') && !url.pathname.endsWith('.archify.html')) {
+        if (url.origin !== window.location.origin || url.pathname.endsWith('.archify.html')) continue;
+        if (url.pathname.includes('/figures/')) {
           const curTheme = url.searchParams.get('theme');
           const curAccent = url.searchParams.get('accent') || 'cobalt';
           if (curTheme !== 'light' || curAccent !== accent) {
             url.searchParams.set('theme', 'light');
             url.searchParams.set('accent', accent);
-            iframe.src = url.href;
+            if (!notifyLive) iframe.src = url.href;
           }
           if (iframe === frame && fullPage) {
             const standaloneUrl = new URL(url.href);
@@ -48,33 +111,67 @@ if (document.documentElement?.dataset && typeof document.querySelectorAll === 'f
             fullPage.href = standaloneUrl.href;
           }
         }
+        if (notifyLive) {
+          iframe.contentWindow?.postMessage?.({ type: 'portfolio-accent', accent }, window.location.origin);
+        }
       } catch {}
     }
   };
 
-  const applyAccent = accent => {
+  const applyAccent = (accent, options) => {
     rootEl.dataset.theme = 'light';
     if (accent && VALID_ACCENTS.has(accent)) {
+      currentAccent = accent;
       rootEl.dataset.accent = accent;
       for (const btn of accentButtons) {
         btn.setAttribute('aria-pressed', String(btn.dataset.accentPick === accent));
       }
-      syncInteractiveFigureAccents(accent);
+      syncIframeAccents(accent, options);
     }
   };
 
-  currentAccent = resolveInitialAccent();
-  applyAccent(currentAccent);
+  applyAccent(resolveInitialAccent(), { notifyLive: false });
 
   for (const btn of accentButtons) {
     btn.addEventListener('click', () => {
       const next = btn.dataset.accentPick;
       if (!next || !VALID_ACCENTS.has(next)) return;
-      currentAccent = next;
-      try { if (typeof localStorage !== 'undefined') localStorage.setItem(ACCENT_KEY, currentAccent); } catch {}
-      applyAccent(currentAccent);
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(ACCENT_KEY, next); } catch {}
+      applyAccent(next, { notifyLive: true });
     });
   }
+
+  window.addEventListener('storage', event => {
+    if (event.key === ACCENT_KEY && event.newValue && VALID_ACCENTS.has(event.newValue)) {
+      applyAccent(event.newValue, { notifyLive: true });
+    }
+  });
+}
+
+// Smoothly resize same-origin demo/showcase shells via postMessage and load fallback.
+if (canInspectManagedFrames) {
+  const managedIframes = [...document.querySelectorAll('.demo-frame-shell iframe')];
+  for (const iframe of managedIframes) {
+    iframe.addEventListener('load', () => {
+      measureSameOriginFrame(iframe);
+      try {
+        iframe.contentWindow?.postMessage?.({ type: 'portfolio-accent', accent: currentAccent }, window.location.origin);
+      } catch {}
+    });
+    if (iframe.contentDocument?.readyState === 'complete') {
+      measureSameOriginFrame(iframe);
+    }
+  }
+
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (!data || data.type !== 'portfolio-frame-height') return;
+    if (!Number.isFinite(data.height) || data.height <= 0) return;
+    const target = managedIframes.find(iframe => iframe.contentWindow === event.source);
+    if (!target) return;
+    applyShellHeight(target.closest?.('.demo-frame-shell'), data.height);
+  });
 }
 
 // Expand the existing document, so its PDF, workers and accepted records stay
@@ -86,6 +183,11 @@ if (expand && typeof stage.requestFullscreen === 'function' && document.fullscre
     const expanded = document.fullscreenElement === stage;
     expand.textContent = expanded ? 'Exit expanded workspace' : 'Expand workspace';
     expand.setAttribute('aria-expanded', String(expanded));
+    if (frameShell?.style) {
+      if (expanded) frameShell.style.height = '';
+      else if (shellHeights.has(frameShell)) frameShell.style.height = `${shellHeights.get(frameShell)}px`;
+      else measureSameOriginFrame(frame);
+    }
   };
   document.addEventListener('fullscreenchange', updateExpansion);
   expand.addEventListener('click', async () => {
@@ -104,6 +206,7 @@ if (expand && typeof stage.requestFullscreen === 'function' && document.fullscre
   });
   updateExpansion();
 }
+
 for (const choice of choices) {
   choice.addEventListener('click', () => {
     const source = new URL(choice.dataset.demoSrc, window.location.href);
@@ -113,8 +216,13 @@ for (const choice of choices) {
       source.searchParams.set('theme', 'light');
       source.searchParams.set('accent', currentAccent);
     }
-    if (frame.src === source.href) return;
-    frame.src = source.href;
+    const demoId = choice.dataset.demoId || '';
+    if (frameShell) {
+      if (demoId && frameShell.dataset) frameShell.dataset.demoId = demoId;
+      applyShellHeight(frameShell, calibratedHeightFor(frame, demoId));
+    }
+    if (frame.src !== source.href) frame.src = source.href;
+    else measureSameOriginFrame(frame);
     frame.title = `${choice.dataset.demoTitle} browser lab`;
     if (demoTitle && choice.dataset.demoTitle) demoTitle.textContent = choice.dataset.demoTitle;
     if (demoSubtitle && choice.dataset.demoSubtitle) demoSubtitle.textContent = choice.dataset.demoSubtitle;

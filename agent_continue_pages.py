@@ -32,7 +32,7 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 <a href="{path_prefix}agent-continue.html"{' aria-current="page"' if active_nav == 'showcase' else ''}>Agent Continue</a>
 <a href="{path_prefix}journal.html">Journal</a>
 {rag_guide_link}
-<a href="{path_prefix}index.html#demo">Labs</a>
+<a href="{path_prefix}index.html#demo">RAG lab</a>
 {_appearance_controls()}
 </nav></header>
 <main class="portfolio-main" id="main-content">{main_html}</main>
@@ -55,8 +55,8 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 </div>
 <div class="project-links showcase-asset-links">
 <a href="figures/agent-continue-architecture.html">Open explorer in full page →</a>
-<a href="figures/agent-continue-architecture.svg">Download architecture SVG →</a>
-<a href="figures/agent-continue-architecture.drawio">Download editable Draw.io XML →</a>
+<a href="figures/agent-continue-architecture.svg" download="agent-continue-architecture.svg">Download architecture SVG →</a>
+<a href="figures/agent-continue-architecture.drawio" download="agent-continue-architecture.drawio">Download editable Draw.io XML →</a>
 </div>
 </section>''' if has_arch_figure else ''
     main_html = f'''
@@ -65,9 +65,9 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="eyebrow">OPEN-SOURCE SYSTEM · CHROME / EDGE / FIREFOX + WINDOWS BRIDGE</p>
 <h1 id="ac-hero-title">Agent Continue<span>.</span></h1>
 <p class="hero-intro">Autonomous multi-turn background scheduler for ChatGPT, Your Dot, Gemini, and Claude — paired with a local Windows + OpenSSH MCP control plane that auto-recovers after reboot.</p>
-<p class="availability">Design principle: Windows stays the sole public-egress host. Private Linux GPU servers (.18 / .15 / .141) stay completely off the public internet behind Windows OpenSSH Agent Forwarding.</p>
+<p class="availability">Design principle: Windows stays the sole public-egress host. Private Linux servers (SSH Jump Host, GPU Compute Cluster, Local LLM Workstation) stay completely off the public internet behind Windows OpenSSH Agent Forwarding.</p>
 <div class="hero-actions">
-<a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Download v5.5.0 Release <span>→</span></a>
+<a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Download Latest Release <span>→</span></a>
 <a href="agent-continue/index.html">Extension Portal →</a>
 <a href="agent-continue/privacy.html">Privacy &amp; Security →</a>
 {arch_action}
@@ -164,7 +164,7 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
 <h3>Chrome · Edge · Firefox</h3>
 <p>Unified Manifest V3 developer bundle and Chrome Web Store package with EN / 简体中文 switcher and automatic disconnect detection on install or reload.</p>
 <div class="methodology-links">
-<a href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest v5.5.0 Release →</a>
+<a href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest GitHub Release →</a>
 <a href="https://github.com/1235357/agent-continue">Upstream Origin Repo →</a>
 </div>
 </article>
@@ -235,5 +235,6 @@ def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../s
         stylesheet_href=stylesheet_href,
         demo_script_href=demo_script_href,
         public_release=public_release,
+        has_rag_guide=has_rag_guide,
         main_html=main_html,
     )

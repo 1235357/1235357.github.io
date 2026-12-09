@@ -35,8 +35,10 @@ implementations with distinct runtimes. Their generation settings stay explicit:
 | Entry, checked October 14 | Where the work runs | What its outcome means |
 | --- | --- | --- |
 | Python evidence-only baseline | Developer's Python service and cached BGE encoder | Generation is **OFF**; this path returns candidate evidence, not a generated revenue answer |
-| Public browser lab | Reader's device, with explicit MiniLM and Qwen actions | A generated result is an unverified draft or refusal |
-| Ordinary browser development entry | Reader's device, without an injected generator | Generation stays **OFF** in this profile |
+| Public browser lab | Reader's device, with explicit MiniLM, BM25 preview, and Qwen actions | A generated result is an unverified draft or refusal; pure-JS BM25 runs without WebGPU |
+| Ordinary browser development entry | Reader's device, without an injected generator | Generation stays **OFF** in this profile; lexical BM25 preview remains opt-in |
+
+> **Scope guardrail:** Execution receipts in this series establish software lifecycle boundaries, not financial accuracy or investment advice; always confirm fiscal period, metric, row, and unit against the original filing.
 
 **Diagnostic status — 2026-10-04.** A separate cached Qwen2.5-0.5B-Instruct CPU
 generation attempt omitted its document/page citation. Its citation-format gate
@@ -114,7 +116,7 @@ to arbitrarily changed text merely because its shape still fits.
 <figure class="architecture-figure" id="current-architecture" aria-label="Current Python-hosted retrieval architecture">
 <div class="figure-heading"><span class="figure-status">01 / CURRENT IMPLEMENTATION</span><h3>Build once. Inspect each request.</h3><p>Offline: chunks → passage encoder → index. Online: query encoding → ranking → evidence/context. The reusable index also feeds ranking.</p></div>
 <iframe src="figures/two-lifecycles.archify.html?theme=light" title="Interactive current retrieval architecture — generation is off" loading="lazy"></iframe>
-<figcaption>Figure 1 · Interactive Archify view, not a RAG runtime. Click a node for authored inputs/outputs; zoom for detail. <a href="figures/two-lifecycles.archify.html?theme=light">Open full-size ↗</a> · <a href="figures/two-lifecycles.archify.json">Editable JSON</a>. Boxes are responsibilities, not deployed microservices; default generation remains OFF.</figcaption>
+<figcaption>Figure 1 · Interactive Archify view, not a RAG runtime. Click a node for authored inputs/outputs; zoom for detail. <a href="figures/two-lifecycles.archify.html?theme=light">Open full-size →</a> · <a href="figures/two-lifecycles.archify.json">Editable JSON</a>. Boxes are responsibilities, not deployed microservices; default generation remains OFF.</figcaption>
 </figure>
 
 `build_bge_service` is the composition point. It receives the chunks, encoder,
@@ -433,7 +435,7 @@ explains result ownership; article 07 records the later implemented responsibili
 <figure class="architecture-figure" id="browser-architecture" aria-label="October 9 planned browser-native topology, preserved history">
 <div class="figure-heading"><span class="figure-status planned">02 / OCTOBER 9 DESIGN HISTORY</span><h3>The reader's device owns the computation.</h3><p>This preserved target diagram separates main-thread interaction, PDF parsing and model computation. Read the current implementation overview in article 07 before using it to describe today's entry.</p></div>
 <iframe src="figures/browser-native.archify.html?theme=light" title="Historical October 9 planned browser-native topology" loading="lazy"></iframe>
-<figcaption>Figure 2 · Historical approved topology, now rendered in the shared light palette; the original figure bytes are archived. <a href="figures/browser-native.archify.html?theme=light">Open full-size ↗</a> · <a href="figures/browser-native.archify.json">Editable JSON</a> · <a href="07-operational-receipts.html#the-readers-browser-owns-the-work">Current responsibilities ↗</a>. Local PDF selection and permission-reviewed samples are separate entrances; no NVIDIA sample mode is delivered. The parser-to-compute arrow is logical data lineage: page/spans return through PDF.js's main-thread proxy before being forwarded to the computation worker, not a direct worker channel.</figcaption>
+<figcaption>Figure 2 · Historical approved topology, now rendered in the shared light palette; the original figure bytes are archived. <a href="figures/browser-native.archify.html?theme=light">Open full-size →</a> · <a href="figures/browser-native.archify.json">Editable JSON</a> · <a href="07-operational-receipts.html#the-readers-browser-owns-the-work">Current responsibilities →</a>. Local PDF selection and the opt-in synthetic demo excerpt (not an official SEC filing) enter the same pipeline; no official NVIDIA sample mode is delivered. The parser-to-compute arrow is logical data lineage: page/spans return through PDF.js's main-thread proxy before being forwarded to the computation worker, not a direct worker channel.</figcaption>
 </figure>
 
 In CS381 terms, the parser, retriever and generator are replaceable interfaces
@@ -460,7 +462,7 @@ answer. The later encoder, query, context and generation retain their own gates.
 <figure class="architecture-figure" id="browser-source-lab" aria-label="Current embedded browser lab, capabilities selected by build profile">
 <div class="figure-heading"><span class="figure-status">03 / EMBEDDED LAB · BUILD PROFILE</span><h3>Choose bytes. Ask. Inspect the source.</h3></div>
 <iframe src="browser-rag/inspector.html" title="Browser RAG lab — sourced candidates, explicit generation and separate lookup" loading="lazy"></iframe>
-<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>This is the actual lab entry. Parse the selected file, build chunks, explicitly encode passages, retrieve your question and assemble its complete provenance context. The public build also enables explicit native generation and the separate six-field Net income lookup. Inspect the source, computation and complete receipt behind any outcome.</p></details><figcaption>Each pipeline action commits its own accepted artifact; context is not an answer. A native generation result is separately inspected as an unverified draft or refusal. <a href="browser-rag/inspector.html">Open the lab full-size ↗</a> · <a href="07-operational-receipts.html">Current execution contracts ↗</a>. This iframe inherits its host's build profile: public generation/lookup are configured, ordinary development generation remains OFF. File selection and model downloads are explicit; no selected-PDF upload endpoint or NVIDIA sample mode is implemented. Native public execution and financial correctness need their own acceptance evidence.</figcaption>
+<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Parse your own local PDF or click Try sample financial PDF (synthetic Horizon Photonics Corp. excerpt — not an official SEC filing), build chunks, test pure-JS Lexical BM25 preview without WebGPU or run MiniLM passage embeddings, retrieve your question and assemble its complete provenance context. The public build also enables explicit native generation and the separate six-field Net income lookup.</p></details><figcaption>Each pipeline action commits its own accepted artifact; context is not an answer. <a href="browser-rag/inspector.html">Open the lab full-size →</a> · <a href="07-operational-receipts.html">Current execution contracts →</a>. This iframe inherits its host's build profile (no official NVIDIA sample mode or upload endpoint is used).</figcaption>
 </figure>
 
 <details>

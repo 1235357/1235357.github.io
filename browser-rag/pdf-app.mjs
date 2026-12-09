@@ -13,6 +13,70 @@ import {ContextError} from './context-contract.mjs';
 import {createGenerationView} from './generation-view.mjs';
 import {createCompleteRecordDisclosure} from './complete-record-disclosure.mjs';
 import {createRetrievalInspectionView} from './retrieval-inspection-view.mjs';
+import {createSampleFinancialPdfFile} from './sample-financial-pdf.mjs';
+import {DEFAULT_RRF_K,computeReciprocalRankFusion,rankBm25Candidates} from './bm25-retrieval.mjs';
+
+const VALID_ACCENTS=new Set(['cobalt','emerald','coral','violet']);
+function applyAccent(document,accent){
+  const rootEl=document?.documentElement;
+  if(!rootEl||typeof rootEl.dataset!=='object'||!VALID_ACCENTS.has(accent))return;
+  rootEl.dataset.accent=accent;
+}
+function syncAccentFromHost(window,document){
+  let initial='cobalt';
+  try{
+    if(typeof window.location?.search==='string'){
+      const p=new URLSearchParams(window.location.search).get('accent');
+      if(VALID_ACCENTS.has(p))initial=p;
+    }
+  }catch{}
+  if(initial==='cobalt'){
+    try{
+      const saved=window.localStorage?.getItem('portfolioAccent');
+      if(VALID_ACCENTS.has(saved))initial=saved;
+    }catch{}
+  }
+  applyAccent(document,initial);
+  window.addEventListener('storage',event=>{
+    if(event?.key==='portfolioAccent'&&VALID_ACCENTS.has(event.newValue))applyAccent(document,event.newValue);
+  });
+  window.addEventListener('message',event=>{
+    const originOk=!window.location?.origin||window.location.origin==='null'||event?.origin===window.location.origin;
+    if(originOk&&event?.data?.type==='portfolio-accent'&&VALID_ACCENTS.has(event.data.accent)){
+      applyAccent(document,event.data.accent);
+    }
+  });
+}
+function installFrameAutoHeight(window,document){
+  let isEmbedded=false;
+  try{isEmbedded=window.self!==undefined&&window.top!==undefined&&window.self!==window.top;}catch{isEmbedded=true;}
+  if(!isEmbedded||!window.parent||typeof window.parent.postMessage!=='function')return()=>{};
+  let lastHeight=0,scheduled=false;
+  const targetOrigin=typeof window.location?.origin==='string'&&window.location.origin!=='null'?window.location.origin:'*';
+  const emit=()=>{
+    scheduled=false;
+    const h=Math.ceil(Math.max(document.documentElement?.scrollHeight??0,document.body?.scrollHeight??0));
+    if(h>0&&h!==lastHeight){
+      lastHeight=h;
+      try{window.parent.postMessage({type:'portfolio-frame-height',height:h},targetOrigin);}catch{}
+    }
+  };
+  const schedule=()=>{
+    if(scheduled)return;
+    scheduled=true;
+    if(typeof window.requestAnimationFrame==='function')window.requestAnimationFrame(emit);
+    else Promise.resolve().then(emit);
+  };
+  if(typeof window.ResizeObserver==='function'){
+    const observer=new window.ResizeObserver(schedule);
+    if(document.documentElement)observer.observe(document.documentElement);
+    if(document.body)observer.observe(document.body);
+  }
+  if(typeof document.addEventListener==='function')document.addEventListener('toggle',schedule,true);
+  window.addEventListener('resize',schedule);
+  window.addEventListener('load',schedule);
+  return schedule;
+}
 
 const mounts=new WeakMap();
 export function mountPdfApp(options={}) {
@@ -38,7 +102,12 @@ export function mountPdfApp(options={}) {
   const preparationHost=byId('asset-preparation');
 if([...required,'retrieval-calculation-view'].some(id=>byId(id)==null)||(createAssetPreparationView!==undefined&&preparationHost==null))throw new TypeError('Incomplete PDF mount template');
   mounts.set(root,true);
+  syncAccentFromHost(window,document);
+  const scheduleFrameHeight=installFrameAutoHeight(window,document);
 const fileInput=byId('pdf-file'),pageSelect=byId('page-select'),items=byId('items');
+const samplePdfButton=byId('load-sample-pdf'),bm25Button=byId('run-bm25-query'),bm25Host=byId('bm25-comparison');
+if(samplePdfButton)samplePdfButton.disabled=true;
+if(bm25Button)bm25Button.disabled=true;
 fileInput.disabled=true;
 const ERROR_HELP={FILE_TOO_LARGE:'The PDF exceeds the 32 MiB input budget.',
   INVALID_PDF_WORKER_PREPARATION:'The static parser preparation configuration was refused. No native parser was started.',
@@ -111,7 +180,90 @@ const sameGenerationAttempt=(identity,event)=>event!==null&&event!==undefined
 let uiActionNonce=0,embeddingRefusal=false,queryRefusal=false,contextRefusal=false,generationRefusal=false;
 let failureDisclosureOwner=null;
 const failureHost=document.createElement('div');failureHost.id='runtime-failure-detail';failureHost.hidden=true;
-const paneLifecycle=createRecordPaneLifecycle({excluded:[failureHost,retrievalInspectionHost]});
+const paneLifecycle=createRecordPaneLifecycle({excluded:[failureHost,retrievalInspectionHost,...(bm25Host?[bm25Host]:[])]});
+let bm25Result=null,bm25Notice='';
+function renderBm25Comparison(){
+  if(!bm25Host)return;
+  bm25Host.replaceChildren();
+  const chunks=session.chunks(),source=session.document();
+  if((!bm25Result&&!bm25Notice)||!chunks){bm25Host.hidden=true;scheduleFrameHeight();return;}
+  if(bm25Result&&bm25Result.sourceSha256&&chunks.source?.sha256&&bm25Result.sourceSha256!==chunks.source.sha256){
+    bm25Result=null;bm25Host.hidden=true;scheduleFrameHeight();return;
+  }
+  bm25Host.hidden=false;
+  if(bm25Notice){
+    bm25Host.append(element('p',bm25Notice,'bm25-guardrail'));
+    scheduleFrameHeight();
+    return;
+  }
+  bm25Host.append(
+    element('h3','Lexical Okapi BM25 preview (pure JS · zero WebGPU)'),
+    element('p',`${bm25Result.returnedCount} top candidate(s) from ${bm25Result.matchedChunkCount} matching chunk(s) across ${bm25Result.parameters.documentCount} chunks · k1=${bm25Result.parameters.k1}, b=${bm25Result.parameters.b}, avgdl=${bm25Result.parameters.averageDocumentLength.toFixed(1)} tokens.`,'bm25-summary'),
+  );
+  const qPills=element('div',undefined,'bm25-term-pills');
+  for(const stat of bm25Result.termDocumentFrequencies){
+    qPills.append(element('span',`${stat.term} · df=${stat.df} · idf=${stat.idf.toFixed(3)}`,'bm25-term-pill'));
+  }
+  bm25Host.append(qPills);
+  if(bm25Result.candidates.length===0){
+    bm25Host.append(element('p','No lexical token matches were found in any retained chunk.','bm25-guardrail'));
+  }else{
+    const list=element('div',undefined,'bm25-candidate-list');
+    for(const cand of bm25Result.candidates){
+      const card=element('article',undefined,'bm25-candidate');
+      card.append(element('p',`#${cand.rank} · chunk ${cand.ordinal+1} · physical page ${cand.physicalPageNumber} · BM25 ${cand.score.toFixed(4)} · dl=${cand.docLength}`,'identity'));
+      const termRow=element('div',undefined,'bm25-term-pills');
+      for(const m of cand.matchedTerms){
+        termRow.append(element('span',`${m.term} (tf=${m.tf}, +${m.termScore.toFixed(3)})`,'bm25-term-pill'));
+      }
+      const normalizedSnippet=cand.text.replace(/\s+/g,' ').trim();
+      const snippet=normalizedSnippet.length>220?`${normalizedSnippet.slice(0,220)}…`:normalizedSnippet;
+      card.append(termRow,element('p',snippet,'quote'));
+      const locateBtn=element('button',`Inspect BM25 #${cand.rank} in source`);
+      locateBtn.type='button';
+      locateBtn.addEventListener('click',()=>{
+        if(!source||chunks!==session.chunks())return;
+        const pageIndex=source.pages.findIndex(p=>p.physicalPageNumber===cand.physicalPageNumber);
+        if(pageIndex<0)return;
+        beginUiAction();chunkWindowIndex=Math.floor(cand.ordinal/100);showChunkWindow(cand.ordinal);
+        pageSelect.value=String(pageIndex);itemWindowIndex=0;showPage();
+        const nb=byId('computation-notebook');if(nb)nb.open=true;
+        pageSelect.focus();
+      });
+      card.append(locateBtn);
+      list.append(card);
+    }
+    bm25Host.append(list);
+  }
+  const dense=session.retrieval();
+  if(dense&&(!dense.sourceSha256||!bm25Result.sourceSha256||dense.sourceSha256===bm25Result.sourceSha256)){
+    try{
+      const rrf=computeReciprocalRankFusion(bm25Result,dense,DEFAULT_RRF_K);
+      bm25Host.append(element('h4',`BM25 vs. Dense vs. RRF (k=${rrf.k}) comparison`));
+      const wrap=element('div',undefined,'bm25-table-wrap');
+      const table=element('table',undefined,'bm25-table');
+      const thead=document.createElement('thead');
+      const headRow=document.createElement('tr');
+      for(const h of ['RRF #','Chunk / Page','BM25 (# / score)','Dense (# / cos)','RRF Sum (1/(k+r))'])headRow.append(element('th',h));
+      thead.append(headRow);table.append(thead);
+      const tbody=document.createElement('tbody');
+      for(const row of rrf.results){
+        const tr=document.createElement('tr');
+        const chunkMeta=chunks.chunks[row.ordinal];
+        const pageNum=row.physicalPageNumber??chunkMeta?.physicalPageNumber??'?';
+        const chunkLabel=Number.isInteger(row.ordinal)?`Chunk ${row.ordinal+1} (p.${pageNum})`:row.chunkId.slice(-18);
+        const bm25Cell=row.bm25Rank!==null?`#${row.bm25Rank} (${row.bm25Score.toFixed(3)})`:'—';
+        const denseCell=row.denseRank!==null?`#${row.denseRank} (${row.denseScore.toFixed(4)})`:'—';
+        const rrfCell=`${row.rrfScore.toFixed(6)} [${row.formulaBreakdown}]`;
+        for(const val of [String(row.rrfRank),chunkLabel,bm25Cell,denseCell,rrfCell])tr.append(element('td',val));
+        tbody.append(tr);
+      }
+      table.append(tbody);wrap.append(table);bm25Host.append(wrap);
+    }catch{}
+  }
+  bm25Host.append(element('p','Incompatible score scales: BM25 scores, dense MiniLM cosines, and RRF sums never measure financial truth and carry no 0.78 threshold.','bm25-guardrail'));
+  scheduleFrameHeight();
+}
 function revokeFailureDisclosure(){
   const previous=failureDisclosureOwner;failureDisclosureOwner=null;
   failureHost.replaceChildren();failureHost.hidden=true;paneLifecycle.retire(previous);
@@ -353,6 +505,8 @@ function render(state){
   if(view.progress.max!==null){bar.max=view.progress.max;bar.value=view.progress.value;}
   else bar.removeAttribute('value');
   for(const [id,disabled] of Object.entries(view.controls))byId(id).disabled=disabled;
+  if(samplePdfButton)samplePdfButton.disabled=Boolean(active);
+  if(bm25Button)bm25Button.disabled=!chunks||Boolean(active);
   const questionGuidance=byId('question-guidance');
   if(questionGuidance)questionGuidance.textContent=view.guidance;
   byId('trace').textContent=JSON.stringify(state.lifecycle,null,2);
@@ -375,7 +529,7 @@ function render(state){
     const value=element('dd','');value.append(element('pre',JSON.stringify(parserPreparation.receipt,null,2)));
     byId('receipt').append(element('dt','Static parser script receipt · HTTP cache advisory'),value);
   }
-  if(chunks!==lastChunks){lastChunks=chunks;chunkWindowIndex=0;showChunkWindow();if(revision!==renderRevision)return;}
+  if(chunks!==lastChunks){lastChunks=chunks;chunkWindowIndex=0;bm25Result=null;bm25Notice='';showChunkWindow();if(revision!==renderRevision)return;}
   if(embeddings!==lastEmbeddings){
     lastEmbeddings=embeddings;showEmbedding();
     if(revision!==renderRevision)return;
@@ -413,6 +567,8 @@ function render(state){
   geometryView?.render({source,documentEpoch:state.lifecycle.documentEpoch,active:Boolean(active),cancelled:state.status==='cancelled'});
   renderLookup(state);
   renderFailureDisclosure();
+  renderBm25Comparison();
+  scheduleFrameHeight();
 }
 function captureGenerationInput(input,settings,workerOptions){
   // The session supplies its detached, deeply frozen canonical eight-field
@@ -504,6 +660,7 @@ if(createLookupView!==undefined){
 byId('generation-contract').hidden=!generate;
 byId('generation-guidance').textContent=generate?'Review the retrieved passages, assemble context, then generate. Check the draft against its cited sources.':'Assemble context after an accepted retrieval to inspect every selected evidence unit. Generation remains disabled in this entry. Sourced candidates are not a verified answer.';
 fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(file){beginUiAction();void session.select(file);}});
+samplePdfButton?.addEventListener('click',()=>{beginUiAction();fileInput.value='';void session.select(createSampleFinancialPdfFile());});
 byId('cancel').addEventListener('click',()=>{beginUiAction();session.cancel();});
 byId('clear').addEventListener('click',()=>{beginUiAction();session.clear();fileInput.value='';});
 pageSelect.addEventListener('change',()=>{beginUiAction();itemWindowIndex=0;showPage();});
@@ -566,12 +723,29 @@ byId('generate-answer').addEventListener('click',()=>{
 });
 // clearQuery can be a no-op before any query exists; the private comparator
 // still revokes its independent request/digest on every main-question edit.
-for(const id of ['question-input','query-top-k'])byId(id).addEventListener('input',()=>{beginUiAction();session.clearQuery();renderLookup(session.snapshot());});
-byId('clear-query').addEventListener('click',()=>{beginUiAction();session.clearQuery();byId('question-input').value='';renderLookup(session.snapshot());});
+bm25Button?.addEventListener('click',()=>{
+  beginUiAction();
+  const chunks=session.chunks();
+  if(!chunks)return;
+  const rawQuestion=byId('question-input').value;
+  const parsedTopK=Number(byId('query-top-k').value);
+  const topK=Number.isInteger(parsedTopK)&&parsedTopK>=1&&parsedTopK<=512?parsedTopK:5;
+  try{
+    bm25Result=rankBm25Candidates(chunks,rawQuestion,{topK});
+    bm25Notice='';
+    const nb=byId('computation-notebook');if(nb)nb.open=true;
+  }catch{
+    bm25Result=null;
+    bm25Notice='Enter a non-empty question with searchable terms (for example: Consolidated net income FY2025) to run Lexical BM25 preview.';
+  }
+  renderBm25Comparison();
+});
+for(const id of ['question-input','query-top-k'])byId(id).addEventListener('input',()=>{beginUiAction();bm25Result=null;bm25Notice='';session.clearQuery();renderLookup(session.snapshot());renderBm25Comparison();});
+byId('clear-query').addEventListener('click',()=>{beginUiAction();bm25Result=null;bm25Notice='';session.clearQuery();byId('question-input').value='';renderLookup(session.snapshot());renderBm25Comparison();});
 byId('chunk-select').addEventListener('change',()=>{beginUiAction();showChunk();});
 byId('chunks-previous').addEventListener('click',()=>{beginUiAction();chunkWindowIndex--;showChunkWindow();});
 byId('chunks-next').addEventListener('click',()=>{beginUiAction();chunkWindowIndex++;showChunkWindow();});
-window.addEventListener('pagehide',()=>{beginUiAction();session.clear();fileInput.value='';});
+window.addEventListener('pagehide',()=>{beginUiAction();bm25Result=null;bm25Notice='';session.clear();fileInput.value='';});
 window.addEventListener('pageshow',()=>{
   if(session.document()===null&&session.snapshot().lifecycle.active===null)fileInput.value='';
 });
@@ -582,5 +756,7 @@ render(session.snapshot());
 showChunkWindow();
 // Allow selection only after this mount owns its listeners and initial view.
 fileInput.disabled=false;
+if(samplePdfButton)samplePdfButton.disabled=false;
+scheduleFrameHeight();
 return Object.freeze({root});
 }

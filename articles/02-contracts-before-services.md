@@ -22,13 +22,7 @@ dependency failure, identify which component owns the outcome and what a caller
 may safely conclude. Then apply the same ownership question to a late browser
 Worker reply.
 
-This chapter examines implementation contracts, not a promised production
-deployment. Source authority: `src/nvidia_rag/service.py` and `api.py` inspected on
-2026-10-04, with an installation/contract audit and pristine API-only dependency
-repair on 2026-10-07. The current repair is distinguished from dated historical
-receipts below. The October 14 correction also checks the current API failure
-mapping and public/development browser entries. Earlier execution receipts keep
-their dates and scope. None is a financial-answer evaluation or load benchmark.
+> **Scope guardrail:** This chapter documents inspected API and Worker interface contracts (`src/nvidia_rag/service.py`, `api.py`), not production SLA guarantees or financial accuracy proofs.
 
 ## The smallest reusable responsibility
 
@@ -67,6 +61,11 @@ POST /v1/query
     → response mapping: evidence-only OR generated response
     → response schema + request-id/timing headers
 ```
+
+<figure class="diagram-figure" id="contract-api-flow-figure">
+<img src="figures/02-contract-api-flow.svg" alt="Vertical flow showing POST /v1/query request schema validation, scoped retrieval index lookup, citation-bound candidate response, and the dashed abstention and source audit boundary." loading="lazy">
+<figcaption>Figure 1 · Request schema gate, scoped index lookup, ordered candidates, and explicit refusal boundary. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 `create_app()` receives a service and token; it does not load models at import time.
 The request schema forbids extra fields, limits question length to 500 characters
@@ -354,7 +353,7 @@ unchanged, including the last accepted sequence number.
 <figure class="architecture-figure" id="browser-operation-contract" aria-label="Pure operation lifecycle contract, not an executed browser RAG pipeline">
 <div class="figure-heading"><span class="figure-status">03 / TESTED CONTROLLER · CONTRACT ILLUSTRATION</span><h3>Finishing work is not permission to commit.</h3><p>One active operation. Validate before writing. Reject stale messages without changing state. Cancellation closes the commit boundary before replacement.</p></div>
 <iframe src="figures/browser-operation.archify.html?theme=light" title="Operation lifecycle contract — controller only" loading="lazy"></iframe>
-<figcaption>Figure 3 · Archify contract illustration, not repository-provenance validation or PDF/model execution. The validation gate and rejection boxes explain control flow; they are not additional stored states. A recorded terminal may be result, error or cancellation. <a href="figures/browser-operation.archify.html?theme=light">Open full-size ↗</a> · <a href="figures/browser-operation.archify.json">Editable JSON</a>.</figcaption>
+<figcaption>Figure 3 · Archify contract illustration, not repository-provenance validation or PDF/model execution. The validation gate and rejection boxes explain control flow; they are not additional stored states. A recorded terminal may be result, error or cancellation. <a href="figures/browser-operation.archify.html?theme=light">Open full-size →</a> · <a href="figures/browser-operation.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
 Work through this ordering on paper before reading code:

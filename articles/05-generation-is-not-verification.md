@@ -15,6 +15,8 @@ document/page citation. The interface refused the output. The fact that a model
 ran did not make its text releasable; adding the highest-ranked page afterward
 would not establish that the model used that page.
 
+> **Scope guardrail:** Output-shape and citation-identity checks (`prompt-contract.mjs`, schema verifiers) confirm JSON format and cited chunk IDs; they never establish financial period accuracy or accounting truth.
+
 **The learning goal:** trace one response through its exact evidence, full
 rendered prompt, token budget, termination and citation checks. Given a new
 output, explain which boundary can reject it and which financial-support
@@ -189,6 +191,11 @@ termination before decoding. A syntactically complete citation at the output
 budget is not enough to establish normal completion. Greedy decoding does not
 prove repeatability across model revisions, hardware or software versions, and
 it certainly does not prove correctness.
+
+<figure class="diagram-figure" id="prompt-budget-verifier-figure">
+<img src="figures/05-prompt-budget-verifier.svg" alt="Vertical flow showing assembled evidence units, full prompt counting within a 2,048 token ceiling reserving 128 output tokens, native WebGPU Qwen2.5-0.5B decode, and the dashed boundary between structural output verification and financial truth." loading="lazy">
+<figcaption>Figure 1 · Context provenance, full-prompt token ceiling, native decode, and why schema verification never establishes financial accuracy. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 ## Browser lesson: a context record is not yet a prompt
 

@@ -60,7 +60,11 @@ class RAGReadingTest(unittest.TestCase):
     def test_directory_route_is_built_with_no_automatic_model_or_iframe(self):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
         self.assertIn('No model runs on this page', html)
-        self.assertFalse(any(tag in ('script', 'iframe') for tag, _ in parsed(html).elements))
+        elements = parsed(html).elements
+        self.assertFalse(any(tag == 'iframe' for tag, _ in elements))
+        scripts = [attrs.get('src', '') for tag, attrs in elements if tag == 'script']
+        self.assertEqual(len(scripts), 1)
+        self.assertRegex(scripts[0], r'^\.\./portfolio-demo\.mjs\?v=[0-9a-f]{16}$')
         self.assertIn('MiniLM', html)
         self.assertIn('Qwen', html)
         self.assertIn('BGE', html)

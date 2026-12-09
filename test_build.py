@@ -2,7 +2,9 @@ import unittest
 import tempfile
 import hashlib
 import io
+import json
 import os
+import re
 import stat
 from contextlib import contextmanager
 from types import SimpleNamespace
@@ -617,7 +619,12 @@ class NavigationTest(unittest.TestCase):
         build.build()
         output = (build.ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('id="personal-title"', output)
-        for project in ('nvidia-rag', 'llava-gi', 'osef', 'artisk', 'ecommerce-agents', 'lead-qualification'):
+        for project in (
+            'nvidia-rag', 'forge-docs', 'osef', 'llava-gi',
+            'cs496-evidence-agent', 'debate-engine', 'reviewreceipt-deepspace',
+            'newspulse-cs310-demo', 'universal-email-mcp',
+            'research-english-academic-paper-writing-guide',
+        ):
             self.assertIn(f'id="{project}"', output)
         self.assertIn('href="browser-rag/inspector.html"', output)
         self.assertIn('href="journal.html"', output)
@@ -696,9 +703,8 @@ class ProfileHierarchyTest(unittest.TestCase):
     """Reader-facing hierarchy without discarding the complete CV project record."""
 
     def setUp(self):
-        import json
         self.profile = json.loads(Path(__file__).with_name('portfolio.json').read_text(encoding='utf-8'))
-        self.output = build.render_home(self.profile, public_release=True)
+        self.output = build.render_home(self.profile, public_release=True, has_rag_guide=True)
 
         class Structure(HTMLParser):
             def __init__(self):
@@ -741,8 +747,12 @@ class ProfileHierarchyTest(unittest.TestCase):
             if closed:
                 self.assertEqual(closed[0]['attrs'].get('class'), 'more-projects')
         self.assertEqual(visible, ['nvidia-rag', 'forge-docs', 'osef'])
-        self.assertEqual(folded, ['llava-gi', 'artisk', 'ecommerce-agents', 'lead-qualification'])
-        self.assertEqual(len(cards), 7)
+        self.assertEqual(folded, [
+            'llava-gi', 'cs496-evidence-agent', 'debate-engine',
+            'reviewreceipt-deepspace', 'newspulse-cs310-demo',
+            'universal-email-mcp', 'research-english-academic-paper-writing-guide',
+        ])
+        self.assertEqual(len(cards), 10)
         for element in self.dom.elements:
             if element['tag'] == 'details':
                 self.assertNotIn('open', element['attrs'])
@@ -765,18 +775,19 @@ class ProfileHierarchyTest(unittest.TestCase):
                                  for ancestor in phase['ancestors']))
 
     def test_projects_heading_links_to_the_github_releases_index(self):
-        release = 'https://github.com/1235357/agent-continue/releases'
+        release = 'https://github.com/Spartina-Technology/agent-continue/releases'
         matches = [element for element in self.dom.elements
                    if element['tag'] == 'a' and element['attrs'].get('href') == release]
         self.assertEqual(len(matches), 1)
         link = matches[0]
         self.assertEqual(''.join(link['text']),
                          'Agent Continue · GitHub releases →')
+        self.assertNotIn('https://github.com/1235357/agent-continue/releases', self.output)
         self.assertNotIn('/releases/tag/v3.0.11', self.output)
-        self.assertTrue(any(ancestor['attrs'].get('id') == 'projects'
+        self.assertTrue(any(ancestor['attrs'].get('id') == 'agent-continue'
                             for ancestor in link['ancestors']))
-        self.assertTrue(any('section-heading' in ancestor['attrs'].get('class', '').split()
-                            for ancestor in link['ancestors']))
+        self.assertFalse(any(ancestor['attrs'].get('id') == 'projects'
+                             for ancestor in link['ancestors']))
         self.assertFalse(any(ancestor['tag'] == 'details' for ancestor in link['ancestors']))
 
     def test_link_decoration_uses_a_glyph_in_the_bundled_font(self):
@@ -795,6 +806,7 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.assertEqual(links[1]['attrs']['href'], 'https://github.com/1235357/zebra-public-site-archive')
         self.assertFalse(any(ancestor['tag'] == 'details' for link in links for ancestor in link['ancestors']))
         content = ' '.join(card['text'])
+        self.assertIn('Northwestern Forge × Zebra', content)
         self.assertIn('Public case-study site · evaluation pending', content)
         self.assertIn('Model comparisons remain pending.', content)
         self.assertIn('Team contributor · Northwestern The Forge', content)
@@ -854,6 +866,130 @@ class ProfileHierarchyTest(unittest.TestCase):
             self.assertIn(item['period'], self.output)
             self.assertIn(item['school'], self.output)
         self.assertIn('June 2028 (expected)', self.output)
+
+
+def _wcag_luminance(hex_color):
+    r, g, b = [int(hex_color[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
+    def linear(channel):
+        return channel / 12.92 if channel <= 0.03928 else ((channel + 0.055) / 1.055) ** 2.4
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+
+
+def _contrast_ratio(fg, bg):
+    l1, l2 = _wcag_luminance(fg), _wcag_luminance(bg)
+    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+
+
+class MainNavExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_main_nav = False
+        self.in_link = False
+        self.labels = []
+        self.current = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == 'nav' and attributes.get('aria-label') == 'Main navigation':
+            self.in_main_nav = True
+        elif self.in_main_nav and tag == 'a':
+            self.in_link = True
+            self.current = []
+
+    def handle_endtag(self, tag):
+        if self.in_main_nav and tag == 'a' and self.in_link:
+            self.labels.append(' '.join(''.join(self.current).split()))
+            self.in_link = False
+        elif self.in_main_nav and tag == 'nav':
+            self.in_main_nav = False
+
+    def handle_data(self, data):
+        if self.in_link:
+            self.current.append(data)
+
+
+class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
+    def test_wcag_aa_accents_touch_targets_sticky_toc_and_motion(self):
+        css = (build.ROOT / 'style.css').read_text(encoding='utf-8')
+        cobalt = re.search(r':root\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
+        emerald = re.search(r'html\[data-accent="emerald"\]\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
+        coral = re.search(r'html\[data-accent="coral"\]\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
+        violet = re.search(r'html\[data-accent="violet"\]\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
+        flagship = re.search(r'\.flagship-phase\{[^}]*color:(#[0-9a-fA-F]{6})', css).group(1)
+        self.assertEqual(flagship.lower(), '#047857')
+        for name, hex_color in (
+            ('cobalt', cobalt), ('emerald', emerald), ('coral', coral),
+            ('violet', violet), ('flagship-phase', flagship),
+        ):
+            for surface in ('#f7f8fa', '#ffffff'):
+                with self.subTest(token=name, surface=surface):
+                    self.assertGreaterEqual(_contrast_ratio(hex_color, surface), 4.5)
+        self.assertIn('width:44px;height:44px;min-width:44px;min-height:44px', css)
+        self.assertIn('cubic-bezier(0.23,1,0.32,1)', css)
+        self.assertIn('transform:scale(0.97)', css)
+        self.assertIn('@media(hover:hover) and (pointer:fine)', css)
+        self.assertIn('@media(prefers-reduced-motion:reduce)', css)
+        css_no_comments = re.sub(r'/\*.*?\*/', '', css, flags=re.DOTALL)
+        self.assertNotIn('transition:all', css_no_comments.replace(' ', ''))
+        self.assertNotIn('main:has(>.architecture-figure)>aside{position:static}', css)
+        self.assertIn('aside{position:sticky;top:88px;align-self:start;z-index:1', css)
+        self.assertIn('main>.architecture-figure{grid-column:1/-1;position:relative;z-index:2', css)
+
+    def test_portfolio_repos_have_public_links_and_figures_prevent_iframe_hijack(self):
+        profile = json.loads((build.ROOT / 'portfolio.json').read_text(encoding='utf-8'))
+        self.assertEqual(profile['release_highlight']['href'],
+                         'https://github.com/Spartina-Technology/agent-continue/releases')
+        for project in profile['projects']:
+            with self.subTest(project=project['id']):
+                self.assertGreaterEqual(len(project['links']), 1)
+                self.assertNotIn(project['id'], ('artisk', 'ecommerce-agents', 'lead-qualification'))
+
+        ac_html = (build.ROOT / 'figures/agent-continue-architecture.html').read_text(encoding='utf-8')
+        for layer in ('l6a', 'l6b', 'l6c'):
+            self.assertIn(f'data-layer="{layer}"', ac_html)
+        self.assertNotIn('data-layer="l6"', ac_html)
+        self.assertIn('href="agent-continue-architecture.svg" download', ac_html)
+        self.assertIn('href="agent-continue-architecture.drawio" download', ac_html)
+        self.assertIn('href="../agent-continue/privacy.html" target="_top"', ac_html)
+
+        fg_html = (build.ROOT / 'figures/forge-docs-workflow.html').read_text(encoding='utf-8')
+        self.assertIn('href="forge-docs-workflow.svg" download', fg_html)
+        self.assertIn('href="forge-docs-workflow.drawio" download', fg_html)
+        self.assertIn('href="../index.html#projects" target="_top"', fg_html)
+
+    def test_dist_enforces_unified_nav_accent_script_zero_tofu_arrows_and_zero_ip_leaks(self):
+        build.build()
+        dist = build.ROOT / 'dist'
+        nav_pages = [
+            'index.html', 'agent-continue.html', 'agent-continue/index.html',
+            'agent-continue/privacy.html', 'journal.html', 'browser-rag/index.html',
+            *(p.name for p in sorted(dist.glob('0[1-8]-*.html'))),
+        ]
+        expected_nav = ['Work', 'Agent Continue', 'Journal', 'RAG guide', 'RAG lab']
+        for rel in nav_pages:
+            html = (dist / rel).read_text(encoding='utf-8')
+            with self.subTest(page=rel):
+                extractor = MainNavExtractor()
+                extractor.feed(html)
+                self.assertEqual(extractor.labels, expected_nav, f'Nav mismatch in {rel}')
+                self.assertNotIn('\u2197', html, f'Unexpected U+2197 in {rel}')
+
+        rag_index = (dist / 'browser-rag/index.html').read_text(encoding='utf-8')
+        self.assertRegex(rag_index, r'<script type="module" src="\.\./portfolio-demo\.mjs\?v=[0-9a-f]{16}"></script>')
+
+        for rel in ('figures/agent-continue-architecture.html', 'figures/forge-docs-workflow.html'):
+            self.assertNotIn('\u2197', (dist / rel).read_text(encoding='utf-8'), rel)
+
+        ip_pattern = re.compile(r'(?:\(\.(?:18|15|141)\)|(?<![p\d.])\.(?:18|15|141)(?:/|\b(?!rem|em|px|s|ms)))')
+        for path in dist.rglob('*'):
+            if not path.is_file():
+                continue
+            if path.suffix in {'.html', '.svg', '.drawio', '.py', '.mjs', '.js', '.json'}:
+                if path.name.endswith('.archify.html'):
+                    continue
+                content = path.read_text(encoding='utf-8', errors='ignore')
+                self.assertIsNone(ip_pattern.search(content), f'Internal IP leak in {path.relative_to(dist)}')
+                self.assertNotIn('EasyConnect', content, f'Internal VPN leak in {path.relative_to(dist)}')
 
 
 if __name__ == '__main__':

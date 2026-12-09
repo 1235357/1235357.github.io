@@ -26,10 +26,12 @@ left and the question on the right: they meet at a selector, while the dense
 retrieval comparison stays separate. This is a source-selection experiment,
 not a verified financial answer.
 
+> **Scope guardrail:** Separate evaluation metrics into location retrieval, passage support, numeric/unit correctness, and abstention precision; no benchmark count substitutes for human source verification.
+
 <figure class="architecture-figure" id="quarterly-source-selection" aria-label="Source-only quarterly income-statement index and literal query selection">
 <div class="figure-heading"><span class="figure-status">08 / SOURCE-PINNED PYTHON PATH · DEVELOPMENT CANDIDATES</span><h3>A value travels with its row and column.</h3><p>Build the source index first. Parse the original question and report scope. Select one candidate, or expose the reason it cannot be selected.</p></div>
 <iframe src="figures/structured-income-selection.archify.html?theme=light" title="Quarterly source index and literal selection architecture" loading="lazy"></iframe>
-<figcaption>Figure 8 · Quarterly checkpoint <code>224d02d</code>: logical responsibilities inside the opt-in Python source-selection path. Source locations are pinned to that reviewed implementation; the illustration is not a financial verdict, a deployment topology or a browser execution trace. <a href="figures/structured-income-selection.archify.html?theme=light">Open full-size ↗</a> · <a href="figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
+<figcaption>Figure 8 · Quarterly checkpoint <code>224d02d</code>: logical responsibilities inside the opt-in Python source-selection path. Source locations are pinned to that reviewed implementation; the illustration is not a financial verdict, a deployment topology or a browser execution trace. <a href="figures/structured-income-selection.archify.html?theme=light">Open full-size →</a> · <a href="figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
 By the end of this chapter, you should be able to take a saved ranking, name the
@@ -136,6 +138,11 @@ do not prove an exhaustive relevant-chunk set. Before reporting Precision@k,
 decide how duplicates and overlapping chunks count. Record retrieval candidates
 separately from post-threshold evidence so an evidence gate cannot silently change
 the evaluated population.
+
+<figure class="diagram-figure" id="evaluation-taxonomy-figure">
+<img src="figures/06-evaluation-taxonomy.svg" alt="Vertical diagram separating held-out question sets, four diagnostic failure buckets (Location miss, Support drift, Numeric/unit error, Refusal mismatch), Precision@K and Recall@K metrics, and the human sign-off gate." loading="lazy">
+<figcaption>Figure 1 · Held-out evaluation sets, failure taxonomy buckets, metric separation, and independent sign-off gate. <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 ## Work a retrieval metric by hand
 

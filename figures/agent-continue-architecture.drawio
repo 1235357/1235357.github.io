@@ -34,13 +34,13 @@
           <mxGeometry x="40" y="586" width="1200" height="84" as="geometry"/>
         </mxCell>
 
-        <mxCell id="l6_a" value="L6A · Lab GPU Head Node (.18)&#xa;Forge · Dataset Prep · ProxyJump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
+        <mxCell id="l6_a" value="L6A · SSH Jump Host&#xa;Forge · Dataset Prep · ProxyJump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#047857;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
           <mxGeometry x="40" y="702" width="376" height="82" as="geometry"/>
         </mxCell>
-        <mxCell id="l6_b" value="L6B · Compute Cluster (.15)&#xa;Training · Slurm · tmux Sessions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
+        <mxCell id="l6_b" value="L6B · GPU Compute Cluster&#xa;Training · Slurm · tmux Sessions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#047857;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
           <mxGeometry x="452" y="702" width="376" height="82" as="geometry"/>
         </mxCell>
-        <mxCell id="l6_c" value="L6C · A5000 Workstation (.141)&#xa;Local vLLM / Qwen Inference Jump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
+        <mxCell id="l6_c" value="L6C · Local LLM Workstation&#xa;Local vLLM / Qwen Inference Jump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#047857;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
           <mxGeometry x="864" y="702" width="376" height="82" as="geometry"/>
         </mxCell>
 
