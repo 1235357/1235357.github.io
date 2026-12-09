@@ -74,7 +74,10 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         if public_release else
         'Implementation evidence ≠ financial accuracy ≠ personal mastery.'
     )
-    script_tag = f'<script type="module" src="{escape(path_prefix + demo_script_href, quote=True)}"></script>' if demo_script_href else ''
+    resolved_script = ''
+    if demo_script_href:
+        resolved_script = demo_script_href if (not path_prefix or demo_script_href.startswith(path_prefix)) else path_prefix + demo_script_href
+    script_tag = f'<script type="module" src="{escape(resolved_script, quote=True)}"></script>' if resolved_script else ''
     return f'''<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -343,7 +346,7 @@ def render_site(root, output, *, public_release=False):
         demo_ref = demo_script_href or f'portfolio-demo.mjs?v={script_version}'
         (output / 'index.html').write_text(render_home(profile, public_release=public_release,
             stylesheet_href=stylesheet_href,
-            demo_script_href=demo_ref), encoding='utf-8')
+            demo_script_href=demo_ref, has_rag_guide=has_rag_guide), encoding='utf-8')
         shutil.copyfile(demo_script, output / 'portfolio-demo.mjs')
         has_arch_figure = (output / 'figures' / 'agent-continue-architecture.html').is_file()
         (output / 'agent-continue.html').write_text(
@@ -371,11 +374,12 @@ def render_site(root, output, *, public_release=False):
         (output / 'index.html').write_text(render_page('Engineering notes', intro, public_release=public_release,
             stylesheet_href=stylesheet_href), encoding='utf-8')
     if has_rag_guide:
+        guide_script = ('../' + demo_ref) if (has_portfolio and demo_ref) else ''
         (output / 'browser-rag' / 'index.html').write_text(render_page(
             'A field guide to retrieval-augmented generation', render_guide(public_release=public_release), section='RAG',
             public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
             stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',
-            has_agent_continue=has_agent_continue), encoding='utf-8')
+            demo_script_href=guide_script, has_agent_continue=has_agent_continue), encoding='utf-8')
         inspector = output / 'browser-rag' / 'inspector.html'
         inspector_html = inspector.read_text(encoding='utf-8')
         inspector_html = inspector_html.replace(
@@ -437,6 +441,7 @@ def copy_browser_assets(root, output, *, public_release=False):
                  'compute-source.mjs', 'compute.worker.mjs', 'embedding-contract.mjs',
                  'embedding-runtime.mjs', 'embedding-source.mjs', 'embedding.worker.mjs',
                  'retrieval.mjs', 'retrieval-inspection.mjs', 'retrieval-inspection-view.mjs',
+                 'bm25-retrieval.mjs', 'sample-financial-pdf.mjs',
                  'query-source.mjs', 'query.worker.mjs', 'worker-console.mjs',
                  'context-contract.mjs', 'context-view.mjs', 'generation-view.mjs', 'bounded-text-view.mjs', 'complete-record-disclosure.mjs',
                  'pdf-assets.json'):

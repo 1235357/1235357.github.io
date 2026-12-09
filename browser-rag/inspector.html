@@ -34,8 +34,11 @@
       <div class="document-grid">
         <div class="document-upload">
           <label class="file-label" for="pdf-file">Choose a local PDF <span>32 MiB maximum</span></label>
-          <input id="pdf-file" type="file" accept="application/pdf,.pdf" aria-describedby="pdf-privacy" disabled>
-          <p id="pdf-privacy" class="hint">Your PDF stays on this device. Choose a document with readable text.</p>
+          <div class="file-source-controls">
+            <input id="pdf-file" type="file" accept="application/pdf,.pdf" aria-describedby="pdf-privacy" disabled>
+            <button id="load-sample-pdf" type="button" disabled>Try sample financial PDF</button>
+          </div>
+          <p id="pdf-privacy" class="hint">Your PDF stays on this device. Choose a document with readable text. Or use the synthetic demo sample above (not an official SEC filing).</p>
           <div class="buttons source-actions"><button id="cancel" disabled>Cancel work</button><button id="clear">Clear source</button></div>
         </div>
         <div class="document-process">
@@ -70,7 +73,7 @@
         <textarea id="question-input" rows="3" maxlength="4096" placeholder="Ask about the selected PDF" aria-describedby="question-guidance"></textarea>
         <p id="question-guidance" class="hint">Choose a PDF to begin.</p>
         <nav class="evidence-links" aria-label="Question inspection"><a href="#notebook-retrieval">Retrieved sources</a></nav>
-        <div class="buttons"><button id="run-query" disabled>Run question</button><button id="clear-query">Clear question</button></div>
+        <div class="buttons"><button id="run-query" disabled>Run question</button><button id="run-bm25-query" type="button" disabled>Lexical BM25 preview (no WebGPU)</button><button id="clear-query">Clear question</button></div>
         <details class="question-contract"><summary>Question limits &amp; retrieval settings</summary>
         <label for="query-top-k">Passages to retrieve</label>
         <input id="query-top-k" type="number" min="1" max="512" step="1" value="5" inputmode="numeric">
@@ -134,6 +137,7 @@
         </details>
         <div id="retrieval-calculation-view" class="retrieval-inspection-host"></div>
         <div id="candidate-results" class="candidate-results"></div>
+        <div id="bm25-comparison" class="bm25-comparison" hidden></div>
         <details class="query-vector"><summary>Inspect accepted query encoding</summary>
           <p id="query-embedding-meta" class="hint" role="status" aria-live="polite">No query vector committed.</p>
           <div id="query-embedding-detail"></div>

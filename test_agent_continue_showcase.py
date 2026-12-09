@@ -55,6 +55,11 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         self.assertIn('href="../agent-continue.html"', portal)
         self.assertIn('href="privacy.html"', portal)
         self.assertIn('127.0.0.1:39140', privacy)
+        self.assertIn('href="../browser-rag/index.html">RAG guide</a>', privacy)
+        for page_name, html in (('showcase', showcase), ('portal', portal), ('privacy', privacy)):
+            with self.subTest(nav=page_name):
+                self.assertIn('>RAG lab</a>', html)
+                self.assertNotIn('>Labs</a>', html)
         self.assertIn('src="figures/03-ranking-vs-threshold.svg"', ch03)
         self.assertIn('href="figures/03-ranking-vs-threshold.drawio"', ch03)
 

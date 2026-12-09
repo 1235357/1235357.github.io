@@ -27,6 +27,8 @@ The browser lab below is a separate exercise. It uses your PDF and browser MiniL
 <details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Choose your own PDF and explicitly build, embed and query its passages. Then open Notebook → Inspect how similarity selects passages to compare the complete ranking and one passage's component products.</p></details><figcaption>The lab uses the reader's device and the host's build profile. Model preparation starts through your actions; no worked-example vectors are inserted into an empty session. <a href="browser-rag/inspector.html">Open the lab full-size →</a> · <a href="07-operational-receipts.html">Follow the execution walkthrough →</a>. A retrieved passage or generated draft still needs checking against the original source.</figcaption>
 </figure>
 
+> **Scope guardrail:** Similarity scores order passages within a fixed encoder and candidate pool. Neither cosine ranking nor Lexical BM25 nor RRF verifies financial dates, consolidated vs. segment scope, or monetary units.
+
 **The learning goal:** calculate a score, trace which passages are eligible,
 separate Top K from an evidence threshold, and follow a selected passage back
 to its period, metric and unit in the source. Then predict how changing the
@@ -137,10 +139,7 @@ For the opening question, follow four decisions in order:
 <figcaption>Figure 1 · Implemented retrieval stages versus independent source verification. Uses the worked synthetic vectors and retained October 4 Python BGE CUDA trace (<code>0.807257</code> down to <code>0.765803</code>); browser MiniLM and RRF operate on separate scales. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-The browser MiniLM path has its own representation and no inherited Python
-`0.78` gate. A number displayed in the same interface is not automatically
-measured on the same scale. Generation and financial source review come after
-these retrieval decisions; neither is supplied by this table.
+The browser MiniLM path uses its own representation and has no inherited Python `0.78` gate; the lab also exposes an explicit opt-in pure-JS **Lexical BM25 preview** (`k1=1.5, b=0.75`) and **RRF (`k=60`)** comparison in `browser-rag/bm25-retrieval.mjs` without any silent CPU/WebGPU fallback. Generation and physical-page source review stay separate after retrieval.
 
 The task-source wrapper also scopes before ranking, using separately validated
 source declarations. It does not infer licenses, classify arbitrary questions or

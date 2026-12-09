@@ -16,6 +16,8 @@ Its lexical route returns passages matched by TF-IDF, a word-based retrieval met
 
 **The learning goal:** given a configuration and request, predict whether startup stops, a feature is unavailable, or selection completes. Identify which input controls that outcome. We will follow one annual-report configuration through those decisions.
 
+> **Scope guardrail:** Verified corpus startup and SHA-256 manifest checks confirm input consistency before listening; even an accepted statement cell remains financially unadjudicated against external audited filings.
+
 Try the model workflow in [the browser lab](browser-rag/inspector.html), or look up request and response fields in [the execution-contract chapter](07-operational-receipts.html#inspect-a-source-candidate-through-its-own-http-contract).
 
 ## Decide what the service will serve
@@ -35,7 +37,7 @@ The caller's ID and date must match this configuration. Matching hashes establis
 <figure class="architecture-figure" aria-label="Installed corpus API startup and optional statement snapshot">
 <div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP / SOURCE B94C92F</span><p>Follow accepted settings through verified passage data, the optional statement snapshot and a final input check. The dashed branch leaves statement selection unconfigured.</p></div>
 <iframe src="figures/corpus-startup.archify.html?theme=light" title="Archify map of the installed corpus startup path" loading="lazy"></iframe>
-<figcaption>Startup composition, with each component linked to its pinned source. Only accepted inputs advance; a failed startup check prevents listening. Original PDFs can produce retained layout omissions without invalidating startup. Editable <a href="figures/corpus-startup.archify.json">JSON</a> · <a href="figures/corpus-startup.archify.html?theme=light">Open full-size ↗</a>. This diagram explains the installed corpus launcher; it does not depict a GPU model run.</figcaption>
+<figcaption>Startup composition, with each component linked to its pinned source. Only accepted inputs advance; a failed startup check prevents listening. Original PDFs can produce retained layout omissions without invalidating startup. Editable <a href="figures/corpus-startup.archify.json">JSON</a> · <a href="figures/corpus-startup.archify.html?theme=light">Open full-size →</a>. This diagram explains the installed corpus launcher; it does not depict a GPU model run.</figcaption>
 </figure>
 
 ## Build once, then select from the snapshot

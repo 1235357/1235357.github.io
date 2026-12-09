@@ -52,12 +52,12 @@ def render_flow(spec,name):
         a=node('chunks',55)+node('encoding',250)+node('index',445)
         a+=edge('chunks-to-encoding','M200 215 V237',200,215)+edge('encoding-to-index','M200 410 V432',200,410)
         # The I badge is attached to the actual index node, not a separate node.
-        b=node('query',55)+node('ranking',340)+node('context',535)
-        b+='<g data-reference="index"><rect class="vf-port" x="12" y="221" width="150" height="72" rx="30"/>'+tx(87,249,'I · shared index','vf-label',17)+'</g>'
-        b+=edge('query-to-ranking','M200 215 V327',248,213)
-        b+=edge('index-to-ranking','M87 293 V315 H145 V327',83,317,17)
-        b+=edge('ranking-to-context','M200 500 V522',200,500)
-        body=panel('prepare','Prepare corpus once',655,a)+panel('query','Each request',710,b)
+        b=node('query',55)+node('ranking',360)+node('context',555)
+        b+='<g data-reference="index"><rect class="vf-port" x="12" y="232" width="152" height="60" rx="28"/>'+tx(88,267,'I · shared index','vf-label',18)+'</g>'
+        b+=edge('query-to-ranking','M200 215 V347',248,213)
+        b+=edge('index-to-ranking','M88 292 V347',144,325,18)
+        b+=edge('ranking-to-context','M200 520 V542',200,520)
+        body=panel('prepare','Prepare corpus once',655,a)+panel('query','Each request',730,b)
     elif name=='corpus-startup':
         ys={'settings':55,'corpus':255,'snapshot':455,'application':680,'recheck':880,'listener':1080}
         body=''
