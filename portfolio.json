@@ -414,7 +414,7 @@
       "links": [
         {
           "label": "Project brief",
-          "href": "projects/zebra-techdocs.html#cs496-precondition-gate"
+          "href": "projects/cs496-support-evidence-gate.html"
         },
         {
           "label": "GitHub",
@@ -498,6 +498,10 @@
       ],
       "links": [
         {
+          "label": "Project brief",
+          "href": "projects/llava-gi.html"
+        },
+        {
           "label": "Training code",
           "href": "https://github.com/Lareina2441/LLaVA-GI"
         },
@@ -544,6 +548,10 @@
         "AWS API"
       ],
       "links": [
+        {
+          "label": "Project brief",
+          "href": "projects/newspulse-cs310.html"
+        },
         {
           "label": "GitHub",
           "href": "https://github.com/1235357/newspulse-cs310-demo"

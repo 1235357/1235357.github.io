@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 import build
 from project_pages import PROJECT_BRIEFS
+from resume_case_studies import RESUME_CASE_STUDIES
 from site_typography_assets import TYPOGRAPHY_FILES
 
 ROOT = Path(__file__).resolve().parent
@@ -41,6 +42,26 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertIn(f'href="../figures/{brief["figure"]["stem"]}.drawio"', html)
                 self.assertIn('class="gz-brand-mark"', html)
                 self.assertIn('class="gz-stats"', html)
+
+        resume_routes = {
+            'artisk-agent-product': '571 edges',
+            'browser-rag-evidence-inspector': 'Eight new lifecycle and ownership cases',
+            'cs496-support-evidence-gate': 'If a known prerequisite fails',
+            'llava-gi': 'Lareina2441',
+            'newspulse-cs310': 'walk-forward backtest',
+            'qwen-tool-call-controller': '7 / 7',
+            'wku-ecommerce-agent': 'planned forecast evaluation',
+            'wku-overseas-lead-qualification': 'weighted proof-of-concept scorecard',
+        }
+        self.assertEqual(set(resume_routes), {case['slug'] for case in RESUME_CASE_STUDIES})
+        for slug, evidence_text in resume_routes.items():
+            with self.subTest(resume_page=slug):
+                html = (dist / 'projects' / f'{slug}.html').read_text(encoding='utf-8')
+                self.assertIn('id="brief-title"', html)
+                self.assertIn(evidence_text, html)
+                self.assertIn('aria-label="Scope and attribution"', html)
+                self.assertIn('class="gz-brand-mark"', html)
+                self.assertIsNone(PRIVACY_LEAK_RE.search(html))
 
         zebra_html = (dist / 'projects' / 'zebra-techdocs.html').read_text(encoding='utf-8')
         self.assertIn('id="cs496-precondition-gate"', zebra_html)

@@ -2,6 +2,8 @@
 from html import escape
 from pathlib import Path
 
+from resume_case_studies import RESUME_CASE_STUDIES
+
 
 BRAND_MARK_HTML = (
     '<span class="gz-brand-mark" aria-hidden="true">'
@@ -555,9 +557,10 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         for val, desc, bar in brief['metrics']
     )
 
-    primary_fig = _render_figure_block(brief['figure'], output_dir=output_dir)
+    figure = brief.get('figure')
+    primary_fig = _render_figure_block(figure, output_dir=output_dir) if figure else ''
     archived_fig = ''
-    if brief['figure'].get('archived'):
+    if figure and figure.get('archived'):
         archived_fig, primary_fig = f'{primary_fig}\n', ''
     secondary_fig = (
         _render_figure_block(brief['secondary_figure'], output_dir=output_dir)
@@ -657,7 +660,7 @@ def write_project_pages(output_dir: Path, *, public_release=False, stylesheet_hr
     projects_dir = output_dir / 'projects'
     projects_dir.mkdir(exist_ok=True)
     written = []
-    for brief in PROJECT_BRIEFS:
+    for brief in (*PROJECT_BRIEFS, *RESUME_CASE_STUDIES):
         target = projects_dir / f'{brief["slug"]}.html'
         html = render_project_brief(
             brief,
