@@ -30,23 +30,27 @@ PUBLIC_SITE_MAX_BYTES = 1_000_000_000
 
 def render_page(title, content, *, section='SERIES', outline='', public_release=False, has_portfolio=False,
                 stylesheet_href='style.css', path_prefix='', has_rag_guide=False, page_class='',
-                demo_script_href='', has_agent_continue=False):
+                demo_script_href='', has_agent_continue=False,
+                sidebar_subtitle='Evidence, interfaces,<br>and engineering decisions.',
+                back_href=None, back_label='Series index →'):
     desktop_outline = f'<nav aria-label="Article sections">{outline}</nav>' if outline else ''
     if outline:
         mobile_outline = ('<details class="mobile-outline"><summary>On this page</summary>'
                           f'<nav aria-label="Article sections (mobile)">{outline}</nav></details>')
         content = content.replace('</h1>', '</h1>' + mobile_outline, 1)
-    # Wide authored figures are main-grid stages, not 780px text-column children.
+    # Wide authored figures (archify and Kunling 2-panel diagrams) are main-grid stages, not 780px text-column children.
     # Keep the prose before/after each stage in normal article columns.
-    parts = re.split(r'(<figure class="architecture-figure"(?=\s|>)[^>]*>.*?</figure>)',
+    parts = re.split(r'(<figure\b[^>]*\bclass="(?:[^"]*\b)?(?:architecture-figure|kunling-figure)(?:\b[^"]*)?"[^>]*>.*?</figure>)',
                      content, flags=re.DOTALL)
+    figure_pattern = re.compile(r'^<figure\b[^>]*\bclass="(?:[^"]*\b)?(?:architecture-figure|kunling-figure)(?:\b[^"]*)?"')
     article_layout = ''.join(
-        part if part.startswith('<figure class="architecture-figure"')
+        part if figure_pattern.match(part)
         else f'<article>{part}</article>' for part in parts if part.strip()
     )
     publication_label = 'Documentation · browser lab' if public_release else 'Local draft · not published'
     series_url = path_prefix + ('journal.html' if has_portfolio else 'index.html')
-    series_link = f'<a href="{series_url}">Series index →</a>' if section != 'SERIES' else ''
+    resolved_back = back_href if back_href is not None else series_url
+    series_link = f'<a href="{escape(resolved_back, quote=True)}">{escape(back_label)}</a>' if (section != 'SERIES' or back_href is not None) else ''
     appearance_controls = (
         '<div class="appearance-controls" aria-label="Accent color">'
         '<span class="accent-dots" role="group" aria-label="Accent color">'
@@ -86,7 +90,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 <body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">ZHENTONG YE <span>/ ENGINEERING NOTES</span></a>
 {reading_navigation}</header>
-<main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>Evidence, interfaces,<br>and engineering decisions.</p>
+<main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
 {series_link}{desktop_outline}</aside>{article_layout}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
@@ -332,12 +336,23 @@ def render_site(root, output, *, public_release=False):
         'To integrate an existing Python application, start with '
         '<a href="08-source-bound-startup.html">service startup</a>. '
         'The chapters below are also available by question.</p>')
+    blog_source = root / 'agent-continue-blog.md'
+    has_agent_continue_blog = has_portfolio and blog_source.is_file()
+    blog_teaser = (
+        '<section class="guide-teaser blog-crosslink" aria-label="Agent Continue engineering blog">'
+        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.6.0</p>'
+        '<h2>Windows–Linux MCP Bridge &amp; MV3 Scheduler</h2>'
+        '<p>Follow the 5-stage engineering walkthrough: Shadow DOM automation, Task Scheduler reboot recovery, '
+        'dual OpenAI Tunnel + OAuth 2.1 relay transport, DPAPI secrets, and <code>mcp-security.mjs</code> stdio parity.</p>'
+        '<a class="reading-button" href="agent-continue-blog.html">Read the Agent Continue blog</a></section>'
+        if has_agent_continue_blog else ''
+    )
     intro = ('<h1>Building systems.<br>Checking evidence.</h1>'
         '<p>Follow a financial PDF from source pages to retrieval, an answer draft and a service interface. '
         'Each chapter explains an engineering decision through concrete examples, code and retained development evidence.</p>'
         + (guide_teaser() if has_rag_guide else '')
         + '<h2>Choose a question to explore</h2>' + reading_path
-        + '<ol class="series-list">' + ''.join(links) + '</ol>' + featured)
+        + '<ol class="series-list">' + ''.join(links) + '</ol>' + featured + blog_teaser)
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
         copy_portrait_assets(root, output)
@@ -346,13 +361,15 @@ def render_site(root, output, *, public_release=False):
         demo_ref = demo_script_href or f'portfolio-demo.mjs?v={script_version}'
         (output / 'index.html').write_text(render_home(profile, public_release=public_release,
             stylesheet_href=stylesheet_href,
-            demo_script_href=demo_ref, has_rag_guide=has_rag_guide), encoding='utf-8')
+            demo_script_href=demo_ref, has_rag_guide=has_rag_guide,
+            has_agent_continue_blog=has_agent_continue_blog), encoding='utf-8')
         shutil.copyfile(demo_script, output / 'portfolio-demo.mjs')
         has_arch_figure = (output / 'figures' / 'agent-continue-architecture.html').is_file()
         (output / 'agent-continue.html').write_text(
             render_agent_continue_showcase(
                 public_release=public_release, stylesheet_href=stylesheet_href,
                 demo_script_href=demo_ref, has_rag_guide=has_rag_guide, has_arch_figure=has_arch_figure,
+                has_agent_continue_blog=has_agent_continue_blog,
             ), encoding='utf-8')
         ac_dir = output / 'agent-continue'
         ac_dir.mkdir(exist_ok=True)
@@ -360,12 +377,36 @@ def render_site(root, output, *, public_release=False):
             render_agent_continue_home(
                 public_release=public_release, stylesheet_href='../' + stylesheet_href,
                 demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
+                has_agent_continue_blog=has_agent_continue_blog,
             ), encoding='utf-8')
         (ac_dir / 'privacy.html').write_text(
             render_agent_continue_privacy(
                 public_release=public_release, stylesheet_href='../' + stylesheet_href,
                 demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
             ), encoding='utf-8')
+        if has_agent_continue_blog:
+            guard_path(blog_source, root)
+            blog_raw = blog_source.read_text(encoding='utf-8')
+            if blog_raw.startswith('---\n'):
+                blog_parts = blog_raw.split('---\n', 2)
+                if len(blog_parts) != 3:
+                    raise ValueError(f'Unclosed front matter in {blog_source.name}')
+                blog_raw = blog_parts[2]
+            blog_title = next((line[2:] for line in blog_raw.splitlines() if line.startswith('# ')), 'Agent Continue Engineering Blog')
+            blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
+                                        extension_configs={'toc': {'toc_depth': '2-3'}})
+            blog_html = blog_md.convert(blog_raw)
+            blog_html = blog_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable comparison table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
+            blog_html = blog_html.replace('</table>', '</table></div>')
+            (output / 'agent-continue-blog.html').write_text(
+                render_page(
+                    blog_title, blog_html, section='AGENT CONTINUE', outline=blog_md.toc,
+                    public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+                    stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
+                    has_agent_continue=has_agent_continue,
+                    sidebar_subtitle='MV3 scheduler, dual transport,<br>and OpenSSH security.',
+                    back_href='agent-continue.html', back_label='Agent Continue showcase →',
+                ), encoding='utf-8')
         (output / 'journal.html').write_text(render_page('Engineering notes', intro,
             public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,

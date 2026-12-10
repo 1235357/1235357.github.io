@@ -45,6 +45,20 @@ generation attempt omitted its document/page citation. Its citation-format gate
 returned **REFUSE**, with **no answer released**. This is a dated failure, not a
 current browser-model result; [inspect the failure and its limits](#a-real-failure-at-the-generation-boundary).
 
+<figure class="kunling-figure" id="rag-anyscale-architecture-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-panel Kunling Geng architecture diagram mapping Anyscale's three RAG pillars (Data Pipeline, Vector plus BM25 Index, Query plus Eval) onto Python CUDA and Browser WebGPU lifecycles, with a right-hand WebGPU versus explicit opt-in pure-JS BM25 decision tree." loading="lazy">
+</div>
+<figcaption>Figure 0 · Two-panel Anyscale RAG architecture mapped onto our Python and Browser WebGPU dual-lifecycle implementation (<a href="https://docs.anyscale.com/rag">Anyscale RAG docs</a> · <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">pipeline guide</a>). <a href="figures/01-rag-anyscale-architecture.svg">Open full-size SVG →</a> · <a href="figures/01-rag-anyscale-architecture.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+**Read the diagram first (`① → ② → ③ → ④`):**
+
+1. **`① offline prepare` (Data Pipeline):** PDF.js v6.4.299 or PyMuPDF extracts raw text into immutable, SHA-256-bound UTF-16 chunks (`512` code units, `64` overlap) once per document revision.
+2. **`② score & rank` (Vector + BM25 Index):** Passage vectors live in session RAM (`384d` BGE on Python CUDA or MiniLM L6 on WebGPU). When a user enters a question, dense cosine Top-K and opt-in pure-JS Okapi BM25 (`k1=1.5, b=0.75`) execute against that fixed snapshot — with explicit RRF (`k=60`) comparison and zero silent CPU fallback (right panel).
+3. **`③ inspect citations` (External Audit):** Every ranked chunk preserves its `physicalPageNumber` and `chunkId` so a reader can jump directly back to the original PDF table before treating any figure as evidence.
+4. **`④ valid cite ≠ truth → verify` (Query + Eval):** Even when Qwen2.5 q4 emits schema-valid JSON citing an existing chunk, period, row, metric, and unit accuracy still require physical-PDF verification.
+
 With the question and output status visible, inspect how that outcome is built.
 The interactive Archify figure below describes the inspected current path, with
 editable [JSON](figures/two-lifecycles.archify.json), [draw.io](figures/two-lifecycles.drawio)

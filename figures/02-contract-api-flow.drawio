@@ -1,17 +1,117 @@
-<mxfile host="app.diagrams.net" modified="2026-12-09T00:00:00.000Z" agent="portfolio-generator" version="24.0.0">
-  <diagram id="02-contract-api-flow" name="Contracts Before Services (/v1/query)">
-    <mxGraphModel dx="920" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="480" pageHeight="820" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00Z" agent="portfolio-kunling-compiler" version="24.7.17">
+  <diagram id="contract-api-flow" name="Contracts Before Services: HTTP /v1/query &amp; Worker Commit Boundary">
+    <mxGraphModel dx="1440" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="720" math="0" shadow="0" background="#ffffff">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr" value="Contracts Before Services (/v1/query)" style="text;html=1;fontStyle=1;fontSize=18;fontColor=#172033;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="24" y="16" width="440" height="32" as="geometry"/></mxCell>
-        <mxCell id="c0" value="&lt;b&gt;1 · REQUEST SCHEMA VALIDATION&lt;/b&gt;&lt;br/&gt;&lt;b&gt;POST /v1/query Input Gate&lt;/b&gt;&lt;br/&gt;Validates question, top_k (1..20), &amp;amp; doc scope.&lt;br/&gt;Bad JSON, zero top_k, or empty query -&amp;gt; 422.&lt;br/&gt;Fail closed before touching vectors" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#234CCF;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="64" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;2 · SCOPED CORPUS &amp;amp; INDEX&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Startup-Loaded Retrieval Store&lt;/b&gt;&lt;br/&gt;Applies trusted_doc_ids + fiscal filter first.&lt;br/&gt;Binds vector row index to exact chunk SHA-256.&lt;br/&gt;Missing index -&amp;gt; 503 Index Unavailable" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="248" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#4F46E5;endArrow=classic;" edge="1" parent="1" source="c0" target="c1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;3 · CITATION-BOUND RESPONSE&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Ordered Candidate Envelope&lt;/b&gt;&lt;br/&gt;Returns chunk_id, physical page, &amp;amp; raw quote.&lt;br/&gt;Scores sort candidates; never assert accuracy.&lt;br/&gt;Extractive fields preserve original units" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="432" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#047857;endArrow=classic;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;BOUNDARY · HTTP 200 != VERIFIED ADVICE&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Abstention &amp;amp; Source Audit Gate&lt;/b&gt;&lt;br/&gt;Empty filtered scope abstains explicitly.&lt;br/&gt;Reader verifies table column + period in PDF.&lt;br/&gt;Contracts define failure before tuning" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFBF5;strokeColor=#6A481D;strokeWidth=2;dashed=1;dashPattern=7 5;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="616" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6A481D;dashed=1;dashPattern=6 4;endArrow=classic;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;b&gt;Contracts Before Services: HTTP /v1/query &amp; Worker Commit Boundary&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="1368" x="36" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="170" width="828" x="36" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="1. Caller / Client" vertex="1">
+          <mxGeometry height="170" width="32" x="36" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="265" width="828" x="36" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="2. FastAPI + Auth" vertex="1">
+          <mxGeometry height="265" width="32" x="36" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="185" width="828" x="36" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="3. Response Contract" vertex="1">
+          <mxGeometry height="185" width="32" x="36" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="c_req" parent="1" style="rounded=1;arcSize=10;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;POST /v1/query Request&lt;/b&gt;&lt;br&gt;JSON {question (1..500 chars)}&lt;br&gt;&lt;i&gt;Bearer header token ≥ 32 chars&lt;/i&gt;" vertex="1">
+          <mxGeometry height="92" width="404" x="108" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="c_auth" parent="1" style="rounded=1;arcSize=10;fillColor=#edf5ff;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;FastAPI Schema + Auth Guard&lt;/b&gt;&lt;br&gt;Pydantic rejects extra fields; secrets.compare_digest&lt;br&gt;&lt;i&gt;Validates contract before loading vector index&lt;/i&gt;" vertex="1">
+          <mxGeometry height="88" width="404" x="108" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="c_svc" parent="1" style="rounded=1;arcSize=10;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;QueryService + Scoped Retriever&lt;/b&gt;&lt;br&gt;Strip question · filter trusted_doc_ids&lt;br&gt;&lt;i&gt;Select top-k candidates &amp;amp; ground quotes&lt;/i&gt;" vertex="1">
+          <mxGeometry height="86" width="404" x="108" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="c_resp" parent="1" style="rounded=1;arcSize=10;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;GroundedContext JSON Response&lt;/b&gt;&lt;br&gt;HTTP 200 · can_answer · ordered citations&lt;br&gt;&lt;i&gt;answer=&quot;&quot; when generator stays intentionally OFF&lt;/i&gt;" vertex="1">
+          <mxGeometry height="94" width="404" x="108" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="c_err" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Fail-Closed Status&lt;br&gt;401 / 422 / 503&lt;/b&gt;&lt;br&gt;Missing token, bad shape,&lt;br&gt;or missing index" vertex="1">
+          <mxGeometry height="94" width="216" x="622" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="ce1" edge="1" parent="1" source="c_req" target="c_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;① HTTP POST&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ce2" edge="1" parent="1" source="c_auth" target="c_svc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;② query(question)&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ce3" edge="1" parent="1" source="c_svc" target="c_resp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;③ map response&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ce4" edge="1" parent="1" source="c_auth" target="c_err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#b85450;strokeWidth=2.5;dashed=1;dashPattern=8 4;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" value="&lt;b&gt;④ schema / auth reject&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="730" y="284" />
+              <mxPoint x="730" y="384" />
+            </Array>
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" parent="1" style="text;html=1;fontSize=13;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;font color=&quot;#333333&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt; primary path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;┅┅&lt;/b&gt;&lt;/font&gt; fallback / reject path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#d6b656&quot;&gt;&lt;b&gt;■&lt;/b&gt;&lt;/font&gt; audit / external boundary" vertex="1">
+          <mxGeometry height="28" width="760" x="104" y="682" as="geometry" />
+        </mxCell>
+        <mxCell id="panel" parent="1" style="rounded=1;arcSize=4;dashed=1;dashPattern=8 8;fillColor=#ffffff;strokeColor=#666666;html=1;verticalAlign=top;fontSize=14;fontStyle=1;whiteSpace=wrap;spacingTop=8;fontColor=#172033;" value="Request Validation &amp; Worker Commit Ownership" vertex="1">
+          <mxGeometry height="620" width="516" x="892" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p_start" parent="1" style="rounded=1;arcSize=20;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=13;fontColor=#172033;" value="Incoming request or Worker reply packet" vertex="1">
+          <mxGeometry height="42" width="332" x="978" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="p_d1" parent="1" style="rhombus;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Payload valid &amp;amp; epoch matches?&lt;/b&gt;&lt;br&gt;Forbid extra keys, empty text, stale worker ID,&lt;br&gt;or revoked document epoch" vertex="1">
+          <mxGeometry height="128" width="396" x="942" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="p_scope" parent="1" style="rounded=1;arcSize=10;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Apply Scoped Retrieval Contract&lt;/b&gt;&lt;br&gt;Evaluate evidence_passed gate independently;&lt;br&gt;never hide disabled generator as missing evidence" vertex="1">
+          <mxGeometry height="90" width="388" x="946" y="332" as="geometry" />
+        </mxCell>
+        <mxCell id="p_tiers" parent="1" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#666666;strokeWidth=1.5;html=1;verticalAlign=top;fontSize=12.5;fontStyle=1;whiteSpace=wrap;spacingTop=4;fontColor=#172033;" value="caller interpretation → permitted claim" vertex="1">
+          <mxGeometry height="118" width="404" x="942" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="p_t1" parent="1" style="rounded=0;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="can_answer=true, answer=&quot;&quot; → &lt;b&gt;Generator OFF&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="372" x="958" y="484" as="geometry" />
+        </mxCell>
+        <mxCell id="p_t2" parent="1" style="rounded=0;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="HTTP 200 OK → &lt;b&gt;Format OK, Truth Unchecked&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="372" x="958" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="p_fb" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="Bad token / stale epoch / cancelled? &lt;b&gt;401 · 422 · Discard&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="404" x="942" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="pe1" edge="1" parent="1" source="p_start" target="p_d1" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe2" edge="1" parent="1" source="p_d1" target="p_scope" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="yes — owned">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe3" edge="1" parent="1" source="p_scope" target="p_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe4" edge="1" parent="1" source="p_d1" target="p_fb" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" value="no — stale/bad">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="222" />
+              <mxPoint x="1370" y="618" />
+            </Array>
+            <mxPoint x="-44" y="-80" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe5" edge="1" parent="1" source="p_tiers" target="p_fb" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

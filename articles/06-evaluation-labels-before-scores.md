@@ -26,6 +26,20 @@ left and the question on the right: they meet at a selector, while the dense
 retrieval comparison stays separate. This is a source-selection experiment,
 not a verified financial answer.
 
+<figure class="kunling-figure" id="evaluation-taxonomy-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/06-evaluation-taxonomy.svg" alt="Two-panel Kunling Geng diagram separating frozen held-out benchmark sets, fixed-snapshot dense and lexical evaluation runs, layer-separated Recall@K and Precision@K metrics, independent human claim audit (separating 8,531 contract checks from financial gold), and the 4-bucket failure taxonomy decision tree." loading="lazy">
+</div>
+<figcaption>Figure 1 · Evaluation separation: held-out splits, metric separation, human audit gate, and the 4-bucket failure taxonomy. <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+**Read the diagram first (`① → ② → ③ → ④`):**
+
+1. **`① freeze unseen split` (Held-Out Gold):** Lock an unseen evaluation question set with expected document, physical page, period, metric, and unit before running system comparisons.
+2. **`② compute metrics` (Metric Execution):** Score Dense and Lexical (TF-IDF / BM25) controls over the identical corpus snapshot, keeping candidate `Recall@K` and `Precision@K` separated from downstream generation scores.
+3. **`③ human label review` (Failure Audit):** Independently grade output claims against source PDFs — noting `8,531` automated software checks verify implementation invariants, not held-out financial gold.
+4. **`④ leakage / unjudged gap` (Failure Taxonomy):** Classify every miss into `[A] Location Miss`, `[B] Support Drift`, `[C] Unit / Numeric Error`, or `[D] Refusal Mismatch` (right panel) before picking a fix.
+
 > **Scope guardrail:** Separate evaluation metrics into location retrieval, passage support, numeric/unit correctness, and abstention precision; no benchmark count substitutes for human source verification.
 
 <figure class="architecture-figure" id="quarterly-source-selection" aria-label="Source-only quarterly income-statement index and literal query selection">
@@ -138,11 +152,6 @@ do not prove an exhaustive relevant-chunk set. Before reporting Precision@k,
 decide how duplicates and overlapping chunks count. Record retrieval candidates
 separately from post-threshold evidence so an evidence gate cannot silently change
 the evaluated population.
-
-<figure class="diagram-figure" id="evaluation-taxonomy-figure">
-<img src="figures/06-evaluation-taxonomy.svg" alt="Vertical diagram separating held-out question sets, four diagnostic failure buckets (Location miss, Support drift, Numeric/unit error, Refusal mismatch), Precision@K and Recall@K metrics, and the human sign-off gate." loading="lazy">
-<figcaption>Figure 1 · Held-out evaluation sets, failure taxonomy buckets, metric separation, and independent sign-off gate. <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
 
 ## Work a retrieval metric by hand
 

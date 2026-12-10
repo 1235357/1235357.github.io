@@ -620,10 +620,10 @@ class NavigationTest(unittest.TestCase):
         output = (build.ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('id="personal-title"', output)
         for project in (
-            'nvidia-rag', 'forge-docs', 'osef', 'llava-gi',
-            'cs496-evidence-agent', 'debate-engine', 'reviewreceipt-deepspace',
-            'newspulse-cs310-demo', 'universal-email-mcp',
-            'research-english-academic-paper-writing-guide',
+            'nvidia-rag', 'agent-continue', 'weflow-harness', 'osef',
+            'forge-docs', 'cs496-evidence-agent', 'debate-engine',
+            'reviewreceipt-deepspace', 'llava-gi', 'universal-email-mcp',
+            'newspulse-cs310-demo', 'research-english-academic-paper-writing-guide',
         ):
             self.assertIn(f'id="{project}"', output)
         self.assertIn('href="browser-rag/inspector.html"', output)
@@ -735,24 +735,34 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.dom = Structure()
         self.dom.feed(self.output)
 
-    def test_first_view_has_three_selected_projects_and_more_are_native_disclosure(self):
+    def test_first_view_has_four_featured_systems_and_compact_archive_below_demo(self):
         cards = [element for element in self.dom.elements
                  if element['tag'] == 'article' and element['attrs'].get('class') == 'portfolio-project']
+        rows = [element for element in self.dom.elements
+                if element['tag'] == 'li' and element['attrs'].get('class') == 'archive-row']
         visible = []
-        folded = []
         for card in cards:
-            closed = [ancestor for ancestor in card['ancestors']
+            self.assertFalse(any(ancestor['tag'] == 'details' for ancestor in card['ancestors']))
+            visible.append(card['attrs']['id'])
+        folded = []
+        for row in rows:
+            closed = [ancestor for ancestor in row['ancestors']
                       if ancestor['tag'] == 'details' and 'open' not in ancestor['attrs']]
-            (folded if closed else visible).append(card['attrs']['id'])
-            if closed:
-                self.assertEqual(closed[0]['attrs'].get('class'), 'more-projects')
-        self.assertEqual(visible, ['nvidia-rag', 'forge-docs', 'osef'])
+            self.assertTrue(closed and closed[0]['attrs'].get('class') == 'more-projects')
+            self.assertFalse(any(ancestor['attrs'].get('class') == 'contribution-record'
+                                 for ancestor in row['ancestors']))
+            folded.append(row['attrs']['id'])
+        self.assertEqual(visible, ['nvidia-rag', 'agent-continue', 'weflow-harness', 'osef'])
         self.assertEqual(folded, [
-            'llava-gi', 'cs496-evidence-agent', 'debate-engine',
-            'reviewreceipt-deepspace', 'newspulse-cs310-demo',
-            'universal-email-mcp', 'research-english-academic-paper-writing-guide',
+            'forge-docs', 'cs496-evidence-agent', 'debate-engine',
+            'reviewreceipt-deepspace', 'llava-gi', 'universal-email-mcp',
+            'newspulse-cs310-demo', 'research-english-academic-paper-writing-guide',
         ])
-        self.assertEqual(len(cards), 10)
+        self.assertEqual(sum(el['attrs'].get('id') == 'agent-continue' for el in self.dom.elements), 1)
+        self.assertLess(self.output.index('id="projects"'), self.output.index('id="demo"'))
+        self.assertLess(self.output.index('id="demo"'), self.output.index('class="more-projects"'))
+        self.assertLess(self.output.index('class="more-projects"'), self.output.index('id="background"'))
+        self.assertLess(self.output.index('id="background"'), self.output.index('id="methodology"'))
         for element in self.dom.elements:
             if element['tag'] == 'details':
                 self.assertNotIn('open', element['attrs'])
@@ -761,15 +771,18 @@ class ProfileHierarchyTest(unittest.TestCase):
 
     def test_complete_project_facts_remain_and_phase_is_outside_contribution_record(self):
         for project in self.profile['projects']:
-            card = next(element for element in self.dom.elements
-                        if element['tag'] == 'article' and element['attrs'].get('id') == project['id'])
-            content = ' '.join(' '.join(card['text']).split())
-            for value in [project['title'], project['description'], project['role'],
-                          project['period'], project['phase'], *project['details'], *project['stack']]:
-                self.assertIn(' '.join(value.split()), content)
+            node = next(element for element in self.dom.elements
+                        if element['tag'] in ('article', 'li') and element['attrs'].get('id') == project['id'])
+            content = ' '.join(' '.join(node['text']).split())
+            self.assertIn(' '.join(project['title'].split()), content)
+            self.assertIn(' '.join(project.get('summary', project['description']).split()), content)
+            self.assertIn(' '.join(project['phase'].split()), content)
+            if node['tag'] == 'article':
+                for value in [project['description'], project['role'], project['period'], *project['details'], *project['stack']]:
+                    self.assertIn(' '.join(value.split()), content)
             phase = next(element for element in self.dom.elements
-                         if element['tag'] == 'p' and element['attrs'].get('class') == 'project-phase'
-                         and card in element['ancestors'])
+                         if element['tag'] in ('p', 'span') and element['attrs'].get('class') == 'project-phase'
+                         and node in element['ancestors'])
             self.assertEqual(''.join(phase['text']), project['phase'])
             self.assertFalse(any(ancestor['attrs'].get('class') == 'contribution-record'
                                  for ancestor in phase['ancestors']))
@@ -780,36 +793,36 @@ class ProfileHierarchyTest(unittest.TestCase):
                    if element['tag'] == 'a' and element['attrs'].get('href') == release]
         self.assertEqual(len(matches), 1)
         link = matches[0]
-        self.assertEqual(''.join(link['text']),
-                         'Agent Continue · GitHub releases →')
+        self.assertEqual(''.join(link['text']), 'v5.6.0 Releases →')
         self.assertNotIn('https://github.com/1235357/agent-continue/releases', self.output)
         self.assertNotIn('/releases/tag/v3.0.11', self.output)
         self.assertTrue(any(ancestor['attrs'].get('id') == 'agent-continue'
                             for ancestor in link['ancestors']))
-        self.assertFalse(any(ancestor['attrs'].get('id') == 'projects'
-                             for ancestor in link['ancestors']))
+        self.assertTrue(any(ancestor['attrs'].get('id') == 'projects'
+                            for ancestor in link['ancestors']))
         self.assertFalse(any(ancestor['tag'] == 'details' for ancestor in link['ancestors']))
+        self.assertIn('https://1235357.github.io/weflow-harness/', self.output)
+        self.assertIn('https://github.com/1235357/weflow-harness', self.output)
+        self.assertNotIn('https://github.com/Spartina-Technology/weflow-harness', self.output)
 
     def test_link_decoration_uses_a_glyph_in_the_bundled_font(self):
         # Manrope includes U+2192 but not U+2197; avoid a fallback tofu mark.
         self.assertNotIn('↗', self.output)
-        self.assertIn('GitHub releases →', self.output)
+        self.assertIn('v5.6.0 Releases →', self.output)
         self.assertIn('LinkedIn →', self.output)
 
     def test_forge_public_evidence_is_visible_and_evaluation_remains_pending(self):
         card = next(element for element in self.dom.elements
-                    if element['tag'] == 'article' and element['attrs'].get('id') == 'forge-docs')
+                    if element['tag'] == 'li' and element['attrs'].get('id') == 'forge-docs')
         links = [element for element in self.dom.elements
                  if element['tag'] == 'a' and card in element['ancestors']]
         self.assertEqual(len(links), 2)
         self.assertEqual(links[0]['attrs']['href'], 'https://zebra-techdocs-practicum.vercel.app/')
         self.assertEqual(links[1]['attrs']['href'], 'https://github.com/1235357/zebra-public-site-archive')
-        self.assertFalse(any(ancestor['tag'] == 'details' for link in links for ancestor in link['ancestors']))
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
         self.assertIn('Public case-study site · evaluation pending', content)
-        self.assertIn('Model comparisons remain pending.', content)
-        self.assertIn('Team contributor · Northwestern The Forge', content)
+        self.assertIn('model comparisons remain pending', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements
@@ -838,7 +851,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                       if element['tag'] == 'a' and hero in element['ancestors']
                       and any('hero-actions' in ancestor['attrs'].get('class', '').split()
                               for ancestor in element['ancestors'])]
-        self.assertEqual(hero_links, ['#projects', '#demo'])
+        self.assertEqual(hero_links, ['#demo', 'journal.html'])
         frames = [element for element in self.dom.elements if element['tag'] == 'iframe']
         self.assertEqual(len(frames), 1)
         self.assertEqual(frames[0]['attrs']['id'], 'project-demo')
@@ -934,6 +947,10 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         self.assertNotIn('main:has(>.architecture-figure)>aside{position:static}', css)
         self.assertIn('aside{position:sticky;top:88px;align-self:start;z-index:1', css)
         self.assertIn('main>.architecture-figure{grid-column:1/-1;position:relative;z-index:2', css)
+        self.assertIn('main>.kunling-figure{grid-column:1/-1;position:relative;z-index:2', css)
+        self.assertIn('.portfolio-page .selected-project-list{grid-template-columns:repeat(2,minmax(0,1fr))', css)
+        self.assertIn('.diagram-scroll-frame{width:100%;max-width:100%;min-width:0;overflow-x:auto', css)
+        self.assertIn('min-width:780px', css)
 
     def test_portfolio_repos_have_public_links_and_figures_prevent_iframe_hijack(self):
         profile = json.loads((build.ROOT / 'portfolio.json').read_text(encoding='utf-8'))
@@ -961,8 +978,9 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         build.build()
         dist = build.ROOT / 'dist'
         nav_pages = [
-            'index.html', 'agent-continue.html', 'agent-continue/index.html',
-            'agent-continue/privacy.html', 'journal.html', 'browser-rag/index.html',
+            'index.html', 'agent-continue.html', 'agent-continue-blog.html',
+            'agent-continue/index.html', 'agent-continue/privacy.html',
+            'journal.html', 'browser-rag/index.html',
             *(p.name for p in sorted(dist.glob('0[1-8]-*.html'))),
         ]
         expected_nav = ['Work', 'Agent Continue', 'Journal', 'RAG guide', 'RAG lab']

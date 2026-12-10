@@ -32,6 +32,20 @@ Retaining the number alone loses the information needed to distinguish them.
 The printed dollar symbol also does not, by itself, establish an ISO currency
 such as USD.
 
+<figure class="kunling-figure" id="utf16-span-chunking-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/04-utf16-span-chunking.svg" alt="Two-panel Kunling Geng diagram tracing PDF.js item extraction, presentation newline separator mapping, 512-unit sliding window chunking, cap overflow refusal, and the right-hand insidePair UTF-16 surrogate guard with a live emoji trace." loading="lazy">
+</div>
+<figcaption>Figure 1 · Source-linked UTF-16 span chunking and <code>insidePair()</code> surrogate boundary guard (<code>browser-rag/chunking.mjs</code>). <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+**Read the diagram first (`① → ② → ③ → ④`):**
+
+1. **`① keep itemIndex` (PDF.js Items):** Parser cells enter untouched with their original `itemIndex`, `.str`, and geometry — zero Unicode normalization or space stripping.
+2. **`② slide window` (UTF-16 Window):** Joining items inserts synthetic `\n` separators (`kind: "presentation"`, `itemIndex: null`), then steps by `448` (`512` window minus `64` overlap) while `insidePair()` prevents slicing between `0xD800–DBFF` and `0xDC00–DFFF` (right panel).
+3. **`③ clip segments` (Span Provenance):** Binary search clips intersecting text runs so every quote maps back to its exact `physicalPageNumber`, `pageLabel`, and item UTF-16 offsets.
+4. **`④ exceeds budget` (Refusal Boundary):** Crossing `10,000` chunks or `4M` UTF-16 code units throws the call cleanly instead of returning silently truncated passages.
+
 <figure>
 <img src="figures/04-evidence-to-calculation.svg" alt="Document retrieval produces candidates. A separate proposed source-review path accepts explicit rows before reviewed-value lookup or calculation." style="display:block;width:100%;min-width:640px;height:auto">
 <figcaption>Solid arrows show the document-retrieval path. Dashed arrows describe a proposed independently reviewed values layer and calculation boundary. The implemented mechanical source-cell selectors below return candidates; they do not complete this diagram's review-and-calculation path. This is a conceptual design, not a deployed verified-values service.</figcaption>
@@ -143,11 +157,6 @@ units. With maximum 2 and overlap 0, safe windows are `[0, 1)` → `A`,
 `[1, 3)` → `😀`, and `[3, 4)` → `B`; blindly slicing at offset 2 would
 split a valid surrogate pair. The chunker adjusts the boundary and guarantees
 forward progress. It can reduce effective overlap to avoid splitting a pair.
-
-<figure class="diagram-figure" id="utf16-span-chunking-figure">
-<img src="figures/04-utf16-span-chunking.svg" alt="Vertical diagram of UTF-16 span chunking: PDF.js item extraction, presentation newline tracking, surrogate-safe insidePair sliding window with size 512 and overlap 64, and clipped provenance segments." loading="lazy">
-<figcaption>Figure 2 · UTF-16 sliding window and surrogate-pair preservation in <code>browser-rag/chunking.mjs</code>. <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
 
 Executing `chunkSource` directly on `['A😀B', 'FY2025 $14,820']` with `{ maxChunkUtf16: 2, overlapUtf16: 0 }` traces exact surrogate-safe boundaries and presentation separators (`kind: "presentation"` carries `itemIndex: null` so synthetic `\n` joins are never mistaken for PDF source cells):
 

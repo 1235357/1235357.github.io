@@ -17,6 +17,20 @@ would not establish that the model used that page.
 
 > **Scope guardrail:** Output-shape and citation-identity checks (`prompt-contract.mjs`, schema verifiers) confirm JSON format and cited chunk IDs; they never establish financial period accuracy or accounting truth.
 
+<figure class="kunling-figure" id="prompt-budget-verifier-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/05-prompt-budget-verifier.svg" alt="Two-panel Kunling Geng diagram tracing assembled provenance context, Qwen tokenizer input ceiling check, greedy native WebGPU decode, JSON plus citation identity verification, and the token ceiling decision tree." loading="lazy">
+</div>
+<figcaption>Figure 1 · Provenance context assembly, <code>1,920</code>-input-token ceiling, native decode, and why schema verification never establishes financial accuracy. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+**Read the diagram first (`① → ② → ③ → ④`):**
+
+1. **`① render template` (Evidence Context):** Assembled provenance units (`E1..Ek`) and the exact user question enter an eight-field frozen record with zero silent pruning.
+2. **`② greedy decode` (Budget & Decode):** Before touching WebGPU, the paired Qwen tokenizer counts the full rendered template plus quotes (`≤ 1,920` input tokens inside a `2,048` cap reserving `128` output tokens), then runs `do_sample=False`.
+3. **`③ check schema/IDs` (Verifier ≠ Truth):** The output gate checks EOS termination, JSON schema keys, and whether cited IDs (such as `E4`) exist in the assembled input — leaving draft `16,599` explicitly **UNVERIFIED** if a `6`-month query accidentally pulled a `3`-month cell (right panel).
+4. **`④ over budget / bad JSON` (Refusal Gate):** Prompts of `1,921+` input tokens or missing citations trigger a clean refusal while retaining raw token logs.
+
 **The learning goal:** trace one response through its exact evidence, full
 rendered prompt, token budget, termination and citation checks. Given a new
 output, explain which boundary can reject it and which financial-support
@@ -191,11 +205,6 @@ termination before decoding. A syntactically complete citation at the output
 budget is not enough to establish normal completion. Greedy decoding does not
 prove repeatability across model revisions, hardware or software versions, and
 it certainly does not prove correctness.
-
-<figure class="diagram-figure" id="prompt-budget-verifier-figure">
-<img src="figures/05-prompt-budget-verifier.svg" alt="Vertical flow showing assembled evidence units, full prompt counting within a 2,048 token ceiling reserving 128 output tokens, native WebGPU Qwen2.5-0.5B decode, and the dashed boundary between structural output verification and financial truth." loading="lazy">
-<figcaption>Figure 1 · Context provenance, full-prompt token ceiling, native decode, and why schema verification never establishes financial accuracy. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
 
 ## Browser lesson: a context record is not yet a prompt
 

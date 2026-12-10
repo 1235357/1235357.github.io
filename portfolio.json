@@ -1,38 +1,44 @@
 {
   "name": "Zhentong (Tony) Ye",
   "location": "Evanston, Illinois",
-  "portrait": {"src": "assets/portrait/zhentong-ye.jpg", "profile": "https://www.linkedin.com/in/tony-zhentong-ye/"},
-  "demos": [
-    {"id": "nvidia-rag", "title": "NVIDIA Financial RAG", "tab_label": "Financial RAG Lab", "subtitle": "Choose a local PDF, inspect exact source passages, and trace similarity on your device.", "src": "browser-rag/inspector.html"},
-    {"id": "agent-continue", "title": "Agent Continue · 6-Layer Bridge", "tab_label": "Agent Continue Bridge", "subtitle": "Select any layer to inspect authentication, reboot recovery, and privilege boundaries.", "src": "figures/agent-continue-architecture.html?theme=light&embed=1"},
-    {"id": "forge-docs", "title": "Forge Docs · RAG Workflow", "tab_label": "Forge Docs Pipeline", "subtitle": "Inspect each documentation evaluation stage and separate published evidence from pending gates.", "src": "figures/forge-docs-workflow.html?theme=light&embed=1"}
-  ],
-  "intro": "I build AI systems that make evidence and model behavior easier to inspect.",
-  "availability": "Seeking Summer 2027 internships in applied AI and software engineering",
-  "selected_projects": ["nvidia-rag", "forge-docs", "osef"],
-  "release_highlight": {
-    "label": "Agent Continue · GitHub releases",
-    "href": "https://github.com/Spartina-Technology/agent-continue/releases"
+  "portrait": {
+    "src": "assets/portrait/zhentong-ye.jpg",
+    "profile": "https://www.linkedin.com/in/tony-zhentong-ye/"
   },
-  "flagship_system": {
-    "id": "agent-continue",
-    "eyebrow": "FLAGSHIP OPEN-SOURCE SYSTEM · WINDOWS–LINUX BRIDGE",
-    "title": "Agent Continue",
-    "summary": "Autonomous multi-turn background scheduler for ChatGPT, Your Dot, Gemini, and Claude — paired with a local Windows + OpenSSH MCP control plane that auto-recovers after reboot.",
-    "phase": "Chrome · Edge · Firefox MV3 + 26-tool Windows/OpenSSH MCP Bridge",
-    "highlights": [
-      "3-step Win+R onboarding with automatic disconnect detection on extension install or reload.",
-      "Dual transport: Official OpenAI Tunnel (zero public URL) + OAuth 2.1 HTTPS relay for Gemini & Claude.",
-      "26 MCP tools across PowerShell 7, whole-disk file editing, persistent PTY jobs, OpenSSH & optional desktop UIA.",
-      "Windows-anchored OpenSSH Agent Forwarding keeps private Linux GPU servers completely off the public internet."
-    ],
-    "stack": ["Chrome / Edge / Firefox MV3", "Windows Bridge", "OpenAI Tunnel", "OAuth 2.1 DCR", "26 MCP Tools", "OpenSSH Agent"],
-    "links": [
-      {"label": "Architecture, 26 tools & setup", "href": "agent-continue.html"},
-      {"label": "Public extension home", "href": "agent-continue/index.html"},
-      {"label": "Interactive 6-layer explorer", "href": "figures/agent-continue-architecture.html"},
-      {"label": "Privacy & security boundaries", "href": "agent-continue/privacy.html"}
-    ]
+  "demos": [
+    {
+      "id": "nvidia-rag",
+      "title": "NVIDIA Financial RAG",
+      "tab_label": "Financial RAG Lab",
+      "subtitle": "Choose a local PDF or synthetic sample, inspect source spans, and trace Lexical BM25 or WebGPU retrieval.",
+      "src": "browser-rag/inspector.html"
+    },
+    {
+      "id": "agent-continue",
+      "title": "Agent Continue · 6-Layer Bridge",
+      "tab_label": "Agent Continue Bridge",
+      "subtitle": "Select any layer to inspect authentication, reboot recovery, and privilege boundaries.",
+      "src": "figures/agent-continue-architecture.html?theme=light&embed=1"
+    },
+    {
+      "id": "forge-docs",
+      "title": "Forge Docs · RAG Workflow",
+      "tab_label": "Forge Docs Pipeline",
+      "subtitle": "Inspect each documentation evaluation stage and separate published evidence from pending gates.",
+      "src": "figures/forge-docs-workflow.html?theme=light&embed=1"
+    }
+  ],
+  "intro": "I build inspectable AI systems — browser RAG labs, multi-agent runtimes, and desktop–GPU bridges.",
+  "availability": "Seeking Summer 2027 internships in applied AI and software engineering",
+  "selected_projects": [
+    "nvidia-rag",
+    "agent-continue",
+    "weflow-harness",
+    "osef"
+  ],
+  "release_highlight": {
+    "label": "Agent Continue v5.6.0 Releases",
+    "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
     "title": "How I learn, then build",
@@ -88,149 +94,440 @@
     "boundary": "This is my synthesis for learning and engineering, grounded in these authors’ work. A passing software test and my ability to explain or apply a concept are separate things to verify."
   },
   "education": [
-    {"school": "Northwestern University", "degree": "M.S. in Computer Science", "period": "September 2026–June 2028 (expected)", "detail": "Current study: Large Language Models, Agent AI, Scalable Software Architectures, and Software Design Principles and Practices."},
-    {"school": "Wenzhou-Kean University", "degree": "B.A. in Mathematical Sciences · Data Analytics Option · Computer Science minor", "period": "September 2022–June 2026", "detail": "GPA 3.822/4.00 · Magna Cum Laude. Completed coursework includes Applied Machine Learning, Algorithms and Operating Systems."}
+    {
+      "school": "Northwestern University",
+      "degree": "M.S. in Computer Science",
+      "period": "September 2026–June 2028 (expected)",
+      "detail": "Current study: Large Language Models, Agent AI, Scalable Software Architectures, and Software Design Principles and Practices."
+    },
+    {
+      "school": "Wenzhou-Kean University",
+      "degree": "B.A. in Mathematical Sciences · Data Analytics Option · Computer Science minor",
+      "period": "September 2022–June 2026",
+      "detail": "GPA 3.822/4.00 · Magna Cum Laude. Completed coursework includes Applied Machine Learning, Algorithms and Operating Systems."
+    }
   ],
   "projects": [
     {
-      "id": "nvidia-rag", "category": "RETRIEVAL / SOFTWARE ENGINEERING", "title": "NVIDIA Financial RAG",
-      "role": "AI-assisted engineering project", "period": "September 2026–present", "phase": "Working browser lab · ongoing evaluation",
-      "summary": "Ask your PDF a question. Trace retrieved passages back to the source and inspect how they were ranked.",
-      "description": "Inspect source pages, passage rankings and supporting passages. On compatible WebGPU devices, the published lab can also generate a draft on request. Check the draft against your PDF. A separately packaged Python API explores integration with other applications.",
+      "id": "nvidia-rag",
+      "category": "RETRIEVAL / BROWSER LAB",
+      "title": "NVIDIA Financial RAG",
+      "role": "AI-assisted engineering project",
+      "period": "September 2026–present",
+      "phase": "Working browser lab · 8-chapter field guide & Kunling figures",
+      "summary": "Ask a PDF locally and trace exact source spans: pure-JS Lexical BM25 preview, optional WebGPU retrieval, Kunling figures, and an 8-chapter field guide.",
+      "description": "Inspect source pages, passage rankings, UTF-16 spans, and assembled context directly in the browser without requiring a server. A separately packaged Python API explores service integration with request-scoped failure contracts.",
       "details": [
-        "Developing an offline Python document index with dense retrieval and source-linked evidence over NVIDIA reports.",
-        "Building a browser workflow that makes parsing, tokenization, vector search and context assembly visible. The lab lets you choose your own local PDF.",
-        "A separate archived model run includes a generated draft. It shows that the model ran, not that the financial answer was correct.",
-        "Writing the engineering decisions and debugging history as a continuing series, with editable architecture figures and reproducible acceptance records."
+        "Built an offline Python document index and a browser inspection lab pairing client-side PDF.js parsing with pure-JS Lexical BM25 + optional WebGPU MiniLM/Qwen execution.",
+        "Documented two-lifecycle isolation, contract APIs, ranking vs threshold limits, and operational receipts across an 8-chapter series with Draw.io/SVG architecture figures."
       ],
-      "stack": ["Python", "JavaScript", "PDF.js", "Transformers.js", "WebGPU", "Dense retrieval"],
-      "links": [{"label": "Open the lab in a full page", "href": "browser-rag/inspector.html"}, {"label": "Read the journal", "href": "journal.html"}, {"label": "Python API source", "href": "https://github.com/1235357/nvidia-financial-rag"}],
-      "featured_links": [{"label": "Inspect an archived run", "href": "07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved"}, {"label": "Try the RAG lab", "href": "#demo"}]
+      "stack": [
+        "Python",
+        "JavaScript",
+        "PDF.js",
+        "Transformers.js",
+        "WebGPU",
+        "Lexical BM25"
+      ],
+      "links": [
+        {
+          "label": "Open browser lab",
+          "href": "browser-rag/inspector.html"
+        },
+        {
+          "label": "8-chapter field guide",
+          "href": "journal.html"
+        },
+        {
+          "label": "RAG guide",
+          "href": "browser-rag/index.html"
+        },
+        {
+          "label": "Python API source",
+          "href": "https://github.com/1235357/nvidia-financial-rag"
+        },
+        {
+          "label": "Inspect archived run",
+          "href": "07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved"
+        }
+      ],
+      "featured_links": [
+        {
+          "label": "Open browser lab",
+          "href": "browser-rag/inspector.html"
+        },
+        {
+          "label": "8-chapter field guide",
+          "href": "journal.html"
+        },
+        {
+          "label": "Python API source",
+          "href": "https://github.com/1235357/nvidia-financial-rag"
+        }
+      ]
     },
     {
-      "id": "forge-docs", "category": "HUMAN–AI / DOCUMENTATION EVALUATION", "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
-      "role": "Team contributor · Northwestern The Forge", "period": "Fall 2026", "phase": "Public case-study site · evaluation pending",
-      "summary": "Evaluating AI-assisted developer answers against public Zebra Technologies technical documentation, with source-linked case studies and documentation proposals.",
-      "description": "Contributing to the Northwestern Forge × Zebra practicum project evaluating AI answers to hardware and SDK developer questions. I helped clarify the evaluation scope, presented a preliminary prototype, and am developing reports connecting each question to its public documentation evidence.",
+      "id": "agent-continue",
+      "category": "AGENTIC RUNTIME / WINDOWS–LINUX BRIDGE",
+      "title": "Agent Continue",
+      "role": "Creator & maintainer · Spartina Technology",
+      "period": "2026–present",
+      "phase": "Public release v5.6.0 · MV3 scheduler + 26-tool MCP bridge",
+      "summary": "Autonomous multi-turn MV3 scheduler for ChatGPT, Gemini, and Claude paired with a reboot-resilient 26-tool Windows/OpenSSH MCP bridge and DPAPI/audit security parity.",
+      "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports both official OpenAI Tunnel stdio and OAuth 2.1 HTTPS relays.",
       "details": [
-        "Helped distinguish unresolved questions within the documentation's scope from out-of-domain questions, while keeping previously answered cases as references.",
-        "Reported progress on question–document mapping, with preliminary examples and an early case-report format for team discussion.",
-        "Developing case reports that separate source-supported answers, conflicting evidence and potential documentation improvements, with human review of version- and device-dependent claims.",
-        "The public Northwestern Forge × Zebra practicum site (`zebra-techdocs-practicum.vercel.app`) and source archive present source-linked cases and documentation proposals. Model comparisons remain pending."
+        "Combines Chrome/Edge/Firefox MV3 automation with 3-step Win+R bootstrap, Task Scheduler logon persistence, and 39140..39150 loopback port fallback.",
+        "Enforces shared security gating (Kill Switch, consent allowlists, path/shell blocklists, redacted audit.jsonl) across both HTTP relay and OpenAI Tunnel stdio transports."
       ],
-      "stack": ["LLM evaluation", "Source verification", "Question–document mapping", "Human review"],
-      "links": [{"label": "Explore the case-study site", "href": "https://zebra-techdocs-practicum.vercel.app/"}, {"label": "Course project on GitHub", "href": "https://github.com/1235357/zebra-public-site-archive"}]
+      "stack": [
+        "MV3 Extension",
+        "26 MCP Tools",
+        "OpenAI Tunnel",
+        "OAuth 2.1 DCR",
+        "OpenSSH Agent"
+      ],
+      "links": [
+        {
+          "label": "Engineering blog",
+          "href": "agent-continue-blog.html"
+        },
+        {
+          "label": "Architecture & 26 tools",
+          "href": "agent-continue.html"
+        },
+        {
+          "label": "v5.6.0 Releases",
+          "href": "https://github.com/Spartina-Technology/agent-continue/releases"
+        },
+        {
+          "label": "Privacy & security",
+          "href": "agent-continue/privacy.html"
+        },
+        {
+          "label": "Extension portal",
+          "href": "agent-continue/index.html"
+        },
+        {
+          "label": "6-layer interactive explorer",
+          "href": "figures/agent-continue-architecture.html"
+        }
+      ],
+      "featured_links": [
+        {
+          "label": "Engineering blog",
+          "href": "agent-continue-blog.html"
+        },
+        {
+          "label": "Architecture & 26 tools",
+          "href": "agent-continue.html"
+        },
+        {
+          "label": "v5.6.0 Releases",
+          "href": "https://github.com/Spartina-Technology/agent-continue/releases"
+        },
+        {
+          "label": "Privacy & security",
+          "href": "agent-continue/privacy.html"
+        }
+      ]
     },
     {
-      "id": "llava-gi", "category": "MULTIMODAL / FINE-TUNING", "title": "Fine-Tuning LLaVA-GI",
-      "role": "Collaborative research · WKU Student Partnering with Faculty", "period": "September 2024–September 2025", "phase": "Medical visual question answering study",
-      "summary": "Collaboratively fine-tuned LLaVA-13B for medical visual question answering, from training data preparation to generated-answer evaluation.",
-      "description": "Collaboratively fine-tuned LLaVA-13B with LoRA/PEFT on Kvasir-VQA, connecting image–question–answer preparation to inference and evaluation.",
+      "id": "weflow-harness",
+      "category": "MULTI-AGENT RUNTIME / FAIL-CLOSED RAG",
+      "title": "WeFlow-Harness",
+      "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
+      "period": "2026–present",
+      "phase": "v6.3.0 open-source showcase · live 5-stage browser lab",
+      "summary": "Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, and 4-tier fail-closed RBAC hybrid retrieval.",
+      "description": "Organizes Edge telemetry, Hub PowerContextEngine / LosslessContextLedger isolation, and a 34-tool JSON-RPC 2.0 MCP server with RoleToolPruner and AST merge gates, alongside a zero-dependency 5-stage ES module browser lab and 6-chapter guide.",
       "details": [
-        "Prepared image–question–answer data, configured training and developed inference scripts with PyTorch and Hugging Face on Linux.",
-        "Contributed to generated-answer evaluation with ROUGE-1 and CIDEr and analyzed comparisons with the baseline. The project report records the team's results; they are specific to that experiment.",
-        "The SpF final report records ROUGE-1 recall 0.7512 and CIDEr 2.5701 on Kvasir-VQA. These are reported team experiment results, rather than a new reproduction or clinical validation.",
-        "Worked with faculty and teammates; a teammate published the code and checkpoint. This is a research prototype, with no clinical deployment claim."
+        "Enforces role-scoped domain filtering inside SQL before BM25/Dense RRF (k=60) scoring, plus calibrated 0-token abstention and monotonic provenance ranking.",
+        "Ships a live static showcase and Python-parity 5-stage lab covering Scope Matrix, RBAC RAG, Context Ledger, MCP Pruner, and Growth Dispatch."
       ],
-      "stack": ["PyTorch", "Hugging Face", "LLaVA-13B", "LoRA / PEFT", "VQA evaluation"],
-      "links": [{"label": "Team training code", "href": "https://github.com/Lareina2441/LLaVA-GI"}, {"label": "Team model checkpoint", "href": "https://huggingface.co/Lareina2441/LLaVA-GI"}, {"label": "See how images and questions become an answer", "href": "figures/llava-gi.archify.html?theme=light"}],
-      "featured_links": [{"label": "Team training code", "href": "https://github.com/Lareina2441/LLaVA-GI"}, {"label": "Team model checkpoint", "href": "https://huggingface.co/Lareina2441/LLaVA-GI"}]
+      "stack": [
+        "Python",
+        "MCP Server",
+        "RBAC Hybrid RAG",
+        "Context Ledger",
+        "AST Merge Gates"
+      ],
+      "links": [
+        {
+          "label": "Live 5-stage lab",
+          "href": "https://1235357.github.io/weflow-harness/"
+        },
+        {
+          "label": "6-chapter field guide",
+          "href": "https://1235357.github.io/weflow-harness/guide/index.html"
+        },
+        {
+          "label": "Repository on GitHub",
+          "href": "https://github.com/1235357/weflow-harness"
+        }
+      ],
+      "featured_links": [
+        {
+          "label": "Live 5-stage lab",
+          "href": "https://1235357.github.io/weflow-harness/"
+        },
+        {
+          "label": "6-chapter field guide",
+          "href": "https://1235357.github.io/weflow-harness/guide/index.html"
+        },
+        {
+          "label": "Repository on GitHub",
+          "href": "https://github.com/1235357/weflow-harness"
+        }
+      ]
     },
     {
-      "id": "osef", "category": "RESEARCH / VIDEO EVIDENCE", "title": "OSEF: One-Step Evidence Fusion",
-      "role": "First author · Wenzhou-Kean University", "period": "September 2025–present", "phase": "Research preprint",
-      "summary": "Predicting an ordered procedure together with the video and time interval that support it.",
-      "description": "Our task starts with text describing the initial and goal states, a set of candidate videos, and the requested number of actions. The model predicts the supporting video, the relevant time interval, and the full ordered action sequence.",
+      "id": "osef",
+      "category": "RESEARCH / VIDEO EVIDENCE",
+      "title": "OSEF: One-Step Evidence Fusion",
+      "role": "First author · Wenzhou-Kean University",
+      "period": "September 2025–present",
+      "phase": "First-author arXiv preprint",
+      "summary": "Predicting an ordered procedure together with the exact video and time interval that support it from initial and goal state descriptions.",
+      "description": "Scores candidate video intervals, conditions full ordered action sequence decoding on each interval, and pools overlapping intervals sharing the same complete action plan under strict joint video + sequence + IoU evaluation.",
       "details": [
-        "We score candidate intervals and predict an action sequence conditioned on each interval.",
-        "For each proposed interval, our decoder pools probability mass from intervals in the same video that overlap it sufficiently and support the same complete action sequence.",
-        "The strict joint metric checks whether the video and full action sequence match a single annotated example and whether the predicted interval sufficiently overlaps that example's interval."
+        "Pools probability mass from sufficiently overlapping intervals in the same video that support the same complete ordered action sequence.",
+        "Strict joint evaluation verifies that both the video and entire action sequence match one annotated example and overlap its temporal bounds."
       ],
-      "stack": ["Multimodal retrieval", "Structured prediction", "Benchmark design", "Controlled evaluation"],
-      "links": [{"label": "arXiv preprint", "href": "https://arxiv.org/abs/2607.29401"}, {"label": "July 2026 preprint archive (v1)", "href": "https://arxiv.org/abs/2607.29401v1"}, {"label": "Original v1 inference diagram", "href": "figures/osef-inference.archify.html?theme=light"}],
-      "featured_links": [{"label": "arXiv preprint", "href": "https://arxiv.org/abs/2607.29401"}]
+      "stack": [
+        "Multimodal Retrieval",
+        "Structured Prediction",
+        "Video Grounding",
+        "Benchmark Design"
+      ],
+      "links": [
+        {
+          "label": "arXiv preprint",
+          "href": "https://arxiv.org/abs/2607.29401"
+        },
+        {
+          "label": "v1 inference diagram",
+          "href": "figures/osef-inference.archify.html?theme=light"
+        },
+        {
+          "label": "July 2026 archive (v1)",
+          "href": "https://arxiv.org/abs/2607.29401v1"
+        }
+      ],
+      "featured_links": [
+        {
+          "label": "arXiv preprint",
+          "href": "https://arxiv.org/abs/2607.29401"
+        },
+        {
+          "label": "v1 inference diagram",
+          "href": "figures/osef-inference.archify.html?theme=light"
+        }
+      ]
     },
     {
-      "id": "cs496-evidence-agent", "category": "COURSE PROJECT / VERSION-AWARE RAG", "title": "CS496 Evidence-Oriented Documentation Agent",
-      "role": "Course research prototype · Northwestern CS 496", "period": "Fall 2026", "phase": "Public repository · version-scoped review & handoff",
-      "summary": "Separating documentation-supported answers from version-ambiguous questions that require prerequisite checks, clarification, or editorial review.",
-      "description": "Version-aware documentation evidence agent and reproducible evaluation for Northwestern CS 496, pairing version-scoped passage inspection with explicit reviewer judgment before optional model calls.",
-      "details": [
-        "Separates read-only case inspection (`case_workbench.py`) from explicit reviewer judgment handoff (`review`) before calling any configured OpenAI-compatible provider (`api_workbench.py`).",
-        "Enforces typed numeric and hardware precondition comparisons (`TYPED_PRECONDITIONS.md`) so blocked or unknown-scope cases stop before inference.",
-        "Keeps writer feedback intake strictly separate and reversible without automatically editing vendor documentation."
+      "id": "forge-docs",
+      "category": "HUMAN–AI / DOCUMENTATION EVALUATION",
+      "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
+      "role": "Team contributor · Northwestern The Forge",
+      "period": "Fall 2026",
+      "phase": "Public case-study site · evaluation pending",
+      "summary": "Source-linked case studies evaluating AI answers against public Zebra Technologies docs; model comparisons remain pending.",
+      "description": "Northwestern Forge × Zebra practicum evaluation.",
+      "details": [],
+      "stack": [
+        "LLM evaluation",
+        "Source verification"
       ],
-      "stack": ["Python", "Version-scoped RAG", "Typed preconditions", "Evaluation", "Unit tests"],
-      "links": [{"label": "Repository on GitHub", "href": "https://github.com/1235357/cs496-evidence-agent"}]
+      "links": [
+        {
+          "label": "Case-study site",
+          "href": "https://zebra-techdocs-practicum.vercel.app/"
+        },
+        {
+          "label": "GitHub archive",
+          "href": "https://github.com/1235357/zebra-public-site-archive"
+        }
+      ]
     },
     {
-      "id": "debate-engine", "category": "MULTI-AGENT / STRUCTURED EVALUATION", "title": "DebateEngine",
-      "role": "Open-source author · Python package & GitHub Action", "period": "2026", "phase": "Published PyPI package (v0.2.0) & live demo",
-      "summary": "Structured multi-agent critique and consensus engine using Pydantic v2 schemas, mandatory Devil's Advocate rotation, and minority-opinion preservation.",
-      "description": "Upgrades free-text AI polling into a typed cross-critique loop with Pydantic v2 `CritiqueSchema`, identity-stripped cross-critique, Conformity Impact Score (CIS), DebateEval metrics, and SARIF export.",
-      "details": [
-        "Replaces unparsed free-text model councils with typed Pydantic v2 critique contracts and an explicit Devil's Advocate role.",
-        "Strips model identity during cross-critique and preserves dissenting minority opinions in the Judge synthesis output.",
-        "Ships as a pip-installable Python 3.11+ package (`debate-engine` v0.2.0) with SARIF reporting, GitHub Action integration, and an interactive GitHub Pages demo."
+      "id": "cs496-evidence-agent",
+      "category": "COURSE PROJECT / VERSION-AWARE RAG",
+      "title": "CS496 Evidence-Oriented Documentation Agent",
+      "role": "Course research prototype · Northwestern CS 496",
+      "period": "Fall 2026",
+      "phase": "Version-scoped review & precondition gates",
+      "summary": "Version-scoped documentation agent enforcing typed hardware preconditions before any LLM call.",
+      "description": "Version-aware documentation evidence agent.",
+      "details": [],
+      "stack": [
+        "Python",
+        "Version-scoped RAG"
       ],
-      "stack": ["Python", "Pydantic v2", "Multi-agent critique", "SARIF", "GitHub Pages"],
-      "links": [{"label": "Live GitHub Pages demo", "href": "https://1235357.github.io/debate-engine/"}, {"label": "Repository on GitHub", "href": "https://github.com/1235357/debate-engine"}]
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/1235357/cs496-evidence-agent"
+        }
+      ]
     },
     {
-      "id": "reviewreceipt-deepspace", "category": "HUMAN–AI / BLIND REVIEW", "title": "ReviewReceipt (DeepSpace)",
-      "role": "Builder · blind evaluation & review handoff", "period": "2026", "phase": "Public web app & authenticated /blind workspace",
-      "summary": "Independent blinded comparison and immutable ballot receipts for reviewing AI-generated candidate responses side by side.",
-      "description": "Built with React, TypeScript, Vite, Hono, and the DeepSpace SDK (`scopecheck-zye.app.space`) to freeze evaluation criteria, mask candidate ordering across reviewers, and export verifiable receipts.",
-      "details": [
-        "Supports both a no-account local comparison sample and an authenticated collaborative `/blind` workspace persisted with durable DeepSpace records and WebSocket progress updates.",
-        "Presents masked candidates in opposite order to paired reviewers until both lock judgments, then reveals canonical mappings and downloadable review receipts.",
-        "Explicitly distinguishes reviewer agreement as a preference signal rather than proof of factual correctness."
+      "id": "debate-engine",
+      "category": "MULTI-AGENT / STRUCTURED EVALUATION",
+      "title": "DebateEngine",
+      "role": "Open-source author · Python package & GitHub Action",
+      "period": "2026",
+      "phase": "PyPI v0.2.0 & live demo",
+      "summary": "Typed Pydantic v2 multi-agent cross-critique loop with mandatory Devil's Advocate rotation, SARIF export, and minority preservation.",
+      "description": "Typed multi-agent critique and consensus engine.",
+      "details": [],
+      "stack": [
+        "Python",
+        "Pydantic v2",
+        "SARIF"
       ],
-      "stack": ["TypeScript", "React", "Hono", "DeepSpace SDK", "Vitest"],
-      "links": [{"label": "Public web app", "href": "https://scopecheck-zye.app.space/"}, {"label": "Repository on GitHub", "href": "https://github.com/1235357/reviewreceipt-deepspace"}]
+      "links": [
+        {
+          "label": "Live demo",
+          "href": "https://1235357.github.io/debate-engine/"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/1235357/debate-engine"
+        }
+      ]
     },
     {
-      "id": "newspulse-cs310-demo", "category": "SYSTEMS / SERVERLESS DEMO", "title": "NewsPulse CS 310 Pipeline Demo",
-      "role": "Course architecture frontend · Northwestern CS 310", "period": "Fall 2026", "phase": "Educational frontend · synthetic & authorized modes",
-      "summary": "Interactive educational frontend illustrating a three-operation serverless news-analysis pipeline without exposing private backend infrastructure.",
-      "description": "Standalone HTML/JS console built for CS 310 Scalable Software Architectures to inspect a serverless news-to-signal pipeline using synthetic examples or an authorized API endpoint.",
-      "details": [
-        "Separates zero-backend synthetic mode from optional authorized AWS API endpoint inspection.",
-        "Keeps private backend code, credentials, and live market feeds out of the public educational repository.",
-        "Presents pipeline stages and baseline comparisons strictly as educational demonstrations rather than investment advice."
+      "id": "reviewreceipt-deepspace",
+      "category": "HUMAN–AI / BLIND REVIEW",
+      "title": "ReviewReceipt (DeepSpace)",
+      "role": "Builder · blind evaluation & review handoff",
+      "period": "2026",
+      "phase": "Public web app & /blind workspace",
+      "summary": "React/Hono blind AI candidate comparator masking order across reviewers and exporting verifiable ballot receipts.",
+      "description": "Blinded comparison and receipt exporter.",
+      "details": [],
+      "stack": [
+        "TypeScript",
+        "React",
+        "Hono"
       ],
-      "stack": ["HTML", "JavaScript", "Serverless pipeline", "AWS API contract"],
-      "links": [{"label": "Repository on GitHub", "href": "https://github.com/1235357/newspulse-cs310-demo"}]
+      "links": [
+        {
+          "label": "Web app",
+          "href": "https://scopecheck-zye.app.space/"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/1235357/reviewreceipt-deepspace"
+        }
+      ]
     },
     {
-      "id": "universal-email-mcp", "category": "MCP INFRASTRUCTURE / OPEN SOURCE", "title": "Universal Email MCP",
-      "role": "Open-source contributor · Spartina Technology", "period": "2026", "phase": "Open-source MCP server (1 GitHub Star)",
-      "summary": "Provider-agnostic Model Context Protocol server enabling AI agents to read, search, draft, send, and manage emails across providers.",
-      "description": "Open-source JavaScript MCP server under Spartina Technology providing a unified multi-provider email tool surface with workflow and live-acceptance scripts.",
-      "details": [
-        "Standardizes email reading, search, drafting, sending, and management behind a provider-agnostic MCP interface.",
-        "Maintains automated workflow verification and live-acceptance harnesses (`scripts/live-acceptance.mjs`) in the public Spartina Technology repository."
+      "id": "llava-gi",
+      "category": "MULTIMODAL / FINE-TUNING",
+      "title": "Fine-Tuning LLaVA-GI",
+      "role": "Collaborative research · WKU Student Partnering with Faculty",
+      "period": "2024–2025",
+      "phase": "Medical VQA prototype (Kvasir-VQA)",
+      "summary": "Collaboratively LoRA fine-tuned LLaVA-13B on Kvasir-VQA with PyTorch and Hugging Face; non-clinical research study.",
+      "description": "Collaborative LLaVA-13B LoRA study.",
+      "details": [],
+      "stack": [
+        "PyTorch",
+        "LoRA / PEFT"
       ],
-      "stack": ["JavaScript", "MCP", "Multi-provider email", "Agent tools"],
-      "links": [{"label": "Repository on GitHub", "href": "https://github.com/Spartina-Technology/universal-email-mcp"}]
+      "links": [
+        {
+          "label": "Training code",
+          "href": "https://github.com/Lareina2441/LLaVA-GI"
+        },
+        {
+          "label": "Checkpoint",
+          "href": "https://huggingface.co/Lareina2441/LLaVA-GI"
+        }
+      ]
     },
     {
-      "id": "research-english-academic-paper-writing-guide", "category": "AGENT SKILLS / ACADEMIC WRITING", "title": "Research & English Academic Paper Writing Guide",
-      "role": "Author & maintainer · Open-source Agent Skill", "period": "2026", "phase": "Public release v4.7.5 (3 GitHub Stars)",
-      "summary": "Agent Skill and full 13-lecture Markdown course reconstruction translating Prof. Yu Jing's research and English paper-writing course into executable workflows.",
-      "description": "Packages Prof. Yu Jing's 13-lecture course (Institute of Information Engineering, CAS) with progressive-loading SKILL.md guidance and standard-library Python writing diagnostics.",
-      "details": [
-        "Combines dual-pass lecture reconstructions across all 13 course sessions with structured checklists for abstracts, figures, tables, citations, and evidence-backed revisions.",
-        "Ships zero-dependency Python helpers (`check_title.py`, `new_research_point_canvas.py`, `measure_prose_rhythm.py`) alongside the skill package.",
-        "Reached 3 GitHub Stars and release v4.7.5 with explicit anti-fabrication and figure/table integrity rules."
+      "id": "universal-email-mcp",
+      "category": "MCP INFRASTRUCTURE / OPEN SOURCE",
+      "title": "Universal Email MCP",
+      "role": "Open-source contributor · Spartina Technology",
+      "period": "2026",
+      "phase": "Open-source MCP server (1 Star)",
+      "summary": "Provider-agnostic JavaScript MCP server letting agents read, search, draft, and send emails across providers.",
+      "description": "Provider-agnostic email MCP server.",
+      "details": [],
+      "stack": [
+        "JavaScript",
+        "MCP"
       ],
-      "stack": ["Python", "Agent Skills", "Academic writing", "Markdown curriculum"],
-      "links": [{"label": "Repository on GitHub", "href": "https://github.com/1235357/research-english-academic-paper-writing-guide"}, {"label": "Latest release v4.7.5", "href": "https://github.com/1235357/research-english-academic-paper-writing-guide/releases/latest"}]
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/Spartina-Technology/universal-email-mcp"
+        }
+      ]
+    },
+    {
+      "id": "newspulse-cs310-demo",
+      "category": "SYSTEMS / SERVERLESS DEMO",
+      "title": "NewsPulse CS 310 Pipeline Demo",
+      "role": "Course architecture frontend · Northwestern CS 310",
+      "period": "Fall 2026",
+      "phase": "Educational serverless frontend",
+      "summary": "Standalone HTML/JS console illustrating a three-operation serverless news-to-signal pipeline in synthetic or API modes.",
+      "description": "CS 310 serverless architecture demo.",
+      "details": [],
+      "stack": [
+        "HTML",
+        "JavaScript",
+        "AWS API"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/1235357/newspulse-cs310-demo"
+        }
+      ]
+    },
+    {
+      "id": "research-english-academic-paper-writing-guide",
+      "category": "AGENT SKILLS / ACADEMIC WRITING",
+      "title": "Research & English Academic Paper Writing Guide",
+      "role": "Author & maintainer · Open-source Agent Skill",
+      "period": "2026",
+      "phase": "Release v4.7.5 (3 GitHub Stars)",
+      "summary": "Agent Skill and 13-lecture academic research writing curriculum with zero-dependency Python title and prose diagnostics.",
+      "description": "Executable academic writing skill and diagnostics.",
+      "details": [],
+      "stack": [
+        "Python",
+        "Agent Skills"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/1235357/research-english-academic-paper-writing-guide"
+        },
+        {
+          "label": "Release v4.7.5",
+          "href": "https://github.com/1235357/research-english-academic-paper-writing-guide/releases/latest"
+        }
+      ]
     }
   ],
   "skills": [
-    {"title": "Models & retrieval", "text": "PyTorch · Hugging Face Transformers · LoRA/PEFT · LLaVA · source-linked RAG · dense retrieval"},
-    {"title": "Interfaces & software", "text": "Python · React/TypeScript · Linux · tool handoffs · shared context · API contracts"},
-    {"title": "Evaluation & data", "text": "Citation and abstention checks · VQA evaluation · video-to-plan benchmarks · SKU reconciliation · rolling-backtest design"}
+    {
+      "title": "Models & retrieval",
+      "text": "PyTorch · Hugging Face Transformers · LoRA/PEFT · LLaVA · source-linked RAG · Lexical BM25 + dense retrieval"
+    },
+    {
+      "title": "Interfaces & software",
+      "text": "Python · React/TypeScript · MV3 Extensions · MCP servers · Linux/OpenSSH · API contracts"
+    },
+    {
+      "title": "Evaluation & data",
+      "text": "Citation and abstention checks · VQA evaluation · video-to-plan benchmarks · rolling-backtest design"
+    }
   ]
 }

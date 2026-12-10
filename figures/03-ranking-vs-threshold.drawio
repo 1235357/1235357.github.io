@@ -1,17 +1,113 @@
-<mxfile host="app.diagrams.net" modified="2026-12-09T00:00:00.000Z" agent="portfolio-generator" version="24.0.0">
-  <diagram id="03-ranking-vs-threshold" name="Ranking Is Not Confidence">
-    <mxGraphModel dx="920" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="480" pageHeight="820" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00Z" agent="portfolio-kunling-compiler" version="24.7.17">
+  <diagram id="ranking-vs-threshold" name="Ranking Is Not Confidence: Retrieval Arithmetic vs. Source Verification">
+    <mxGraphModel dx="1440" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="720" math="0" shadow="0" background="#ffffff">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr" value="Ranking Is Not Confidence" style="text;html=1;fontStyle=1;fontSize=18;fontColor=#172033;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="24" y="16" width="440" height="32" as="geometry"/></mxCell>
-        <mxCell id="c0" value="&lt;b&gt;STAGE 1 · PRE-RANK FILTER&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Candidate Scope Comes First&lt;/b&gt;&lt;br/&gt;Filter trusted_doc_ids &amp;amp; period before scoring.&lt;br/&gt;Report scope != column scope (FY24 stays inside).&lt;br/&gt;Retains exact original chunk ordinals" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#234CCF;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="64" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;STAGE 2 · NORMALIZED GEOMETRY&lt;/b&gt;&lt;br/&gt;&lt;b&gt;L2 Cosine Dot Product&lt;/b&gt;&lt;br/&gt;cos(q,d) = (q . d) / (||q||2 * ||d||2)&lt;br/&gt;q=(0.6,0.8): A=(0.6,0.8)-&amp;gt;1.0, B=(0.8,-0.6)-&amp;gt;0.0&lt;br/&gt;Removes length; never checks date or row" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="248" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#047857;endArrow=classic;" edge="1" parent="1" source="c0" target="c1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;STAGE 3 · BUDGET VS. GATE&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Top-K &amp;amp; 0.78 Ask Different Things&lt;/b&gt;&lt;br/&gt;Oct 4 BGE: p18 0.807, p170 0.798, p149 0.766&lt;br/&gt;Browser MiniLM &amp;amp; RRF have NO 0.78 cutoff.&lt;br/&gt;0.807 is vector cosine, not 80.7% truth" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="432" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#4F46E5;endArrow=classic;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;SEPARATE GATE · SOURCE AUDIT&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Follow Chunk Back to Physical PDF&lt;/b&gt;&lt;br/&gt;p.18 -&amp;gt; printed p.4: FY2025 Consolidated Rev&lt;br/&gt;Check [1] Period [2] Metric [3] $130.5 [4] $B.&lt;br/&gt;gate=True never replaces source verification" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFBF5;strokeColor=#6A481D;strokeWidth=2;dashed=1;dashPattern=7 5;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="616" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6A481D;dashed=1;dashPattern=6 4;endArrow=classic;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;b&gt;Ranking Is Not Confidence: Retrieval Arithmetic vs. Source Verification&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="1368" x="36" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="170" width="828" x="36" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="1. Pre-Rank Scope" vertex="1">
+          <mxGeometry height="170" width="32" x="36" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="265" width="828" x="36" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="2. Vector Scoring" vertex="1">
+          <mxGeometry height="265" width="32" x="36" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="185" width="828" x="36" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="3. PDF Truth Gate" vertex="1">
+          <mxGeometry height="185" width="32" x="36" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="r_scope" parent="1" style="rounded=1;arcSize=10;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Candidate Scope Filter&lt;/b&gt;&lt;br&gt;Filter by trusted_doc_ids &amp;amp; fiscal-year metadata&lt;br&gt;&lt;i&gt;Report scope ≠ column scope (FY24 stays in PDF)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="92" width="404" x="108" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="r_norm" parent="1" style="rounded=1;arcSize=10;fillColor=#edf5ff;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;L2 Normalization &amp;amp; Cosine Dot&lt;/b&gt;&lt;br&gt;cos(q, d) = (q · d) / (||q||₂ · ||d||₂)&lt;br&gt;&lt;i&gt;Direction similarity only; blind to dates &amp;amp; units&lt;/i&gt;" vertex="1">
+          <mxGeometry height="88" width="404" x="108" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="r_topk" parent="1" style="rounded=1;arcSize=10;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Top-K Sort vs. 0.78 Threshold&lt;/b&gt;&lt;br&gt;argsort desc, tie-break ordinal · Oct 4 BGE Top 5&lt;br&gt;&lt;i&gt;Browser MiniLM &amp;amp; RRF have NO 0.78 gate&lt;/i&gt;" vertex="1">
+          <mxGeometry height="86" width="404" x="108" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="r_pdf" parent="1" style="rounded=1;arcSize=10;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Physical PDF Page Verification&lt;/b&gt;&lt;br&gt;p.18 → printed p.4: FY2025 Consolidated $130.5B&lt;br&gt;&lt;i&gt;Confirms [1] Period [2] Metric [3] Value [4] Unit&lt;/i&gt;" vertex="1">
+          <mxGeometry height="94" width="404" x="108" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="r_drop" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;p.149 (0.766) &amp;lt; 0.78&lt;/b&gt;&lt;br&gt;Excluded by Python gate;&lt;br&gt;ranking ≠ financial label" vertex="1">
+          <mxGeometry height="94" width="216" x="622" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="re1_l" edge="1" parent="1" source="r_scope" target="r_norm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;① eligible rows&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="re2_l" edge="1" parent="1" source="r_norm" target="r_topk" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;② exact cosine&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="re3_l" edge="1" parent="1" source="r_topk" target="r_pdf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;③ inspect top hit&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="re4_l" edge="1" parent="1" source="r_topk" target="r_drop" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#b85450;strokeWidth=2.5;dashed=1;dashPattern=8 4;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="&lt;b&gt;④ below threshold&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-24" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" parent="1" style="text;html=1;fontSize=13;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;font color=&quot;#333333&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt; primary path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;┅┅&lt;/b&gt;&lt;/font&gt; fallback / reject path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#d6b656&quot;&gt;&lt;b&gt;■&lt;/b&gt;&lt;/font&gt; audit / external boundary" vertex="1">
+          <mxGeometry height="28" width="760" x="104" y="682" as="geometry" />
+        </mxCell>
+        <mxCell id="panel" parent="1" style="rounded=1;arcSize=4;dashed=1;dashPattern=8 8;fillColor=#ffffff;strokeColor=#666666;html=1;verticalAlign=top;fontSize=14;fontStyle=1;whiteSpace=wrap;spacingTop=8;fontColor=#172033;" value="Score Scale &amp; Source Verification Decision Tree" vertex="1">
+          <mxGeometry height="620" width="516" x="892" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p_start" parent="1" style="rounded=1;arcSize=20;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=13;fontColor=#172033;" value="Top-K candidate scores computed" vertex="1">
+          <mxGeometry height="42" width="332" x="978" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="p_d1" parent="1" style="rhombus;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Python BGE scale?&lt;/b&gt;&lt;br&gt;0.807 is a vector cosine, NOT 80.7% truth&lt;br&gt;MiniLM cosines &amp;amp; RRF sums differ" vertex="1">
+          <mxGeometry height="128" width="396" x="942" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="p_trace" parent="1" style="rounded=1;arcSize=10;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Oct 4 BGE Trace (&quot;NVIDIA annual revenue FY2025&quot;)&lt;/b&gt;&lt;br&gt;#1 p.18: 0.8073 (≥0.78) · #2 p.170: 0.7976&lt;br&gt;#3 p.162: 0.7881 · #4 p.144: 0.7843 · #5 p.149: 0.7658" vertex="1">
+          <mxGeometry height="90" width="388" x="946" y="332" as="geometry" />
+        </mxCell>
+        <mxCell id="p_tiers" parent="1" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#666666;strokeWidth=1.5;html=1;verticalAlign=top;fontSize=12.5;fontStyle=1;whiteSpace=wrap;spacingTop=4;fontColor=#172033;" value="representation → valid conclusion" vertex="1">
+          <mxGeometry height="118" width="404" x="942" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="p_t1" parent="1" style="rounded=0;fillColor=#edf5ff;strokeColor=#6c8ebf;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="Cosine / BM25 / RRF → &lt;b&gt;Rank Inside Pool Only&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="372" x="958" y="484" as="geometry" />
+        </mxCell>
+        <mxCell id="p_t2" parent="1" style="rounded=0;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="Physical PDF Check → &lt;b&gt;Period, Metric &amp;amp; Unit&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="372" x="958" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="p_fb" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="gate=True or 384d match without PDF check? &lt;b&gt;UNVERIFIED&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="404" x="942" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="pe1" edge="1" parent="1" source="p_start" target="p_d1" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe2" edge="1" parent="1" source="p_d1" target="p_trace" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="yes — check 0.78">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe3" edge="1" parent="1" source="p_trace" target="p_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe4" edge="1" parent="1" source="p_d1" target="p_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.25;" value="no — MiniLM / RRF">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="222" />
+              <mxPoint x="1370" y="485" />
+            </Array>
+            <mxPoint x="-44" y="-20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe5" edge="1" parent="1" source="p_tiers" target="p_fb" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,17 +1,113 @@
-<mxfile host="app.diagrams.net" modified="2026-12-09T00:00:00.000Z" agent="portfolio-generator" version="24.0.0">
-  <diagram id="04-utf16-span-chunking" name="UTF-16 Span Chunking Without Drift">
-    <mxGraphModel dx="920" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="480" pageHeight="820" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00Z" agent="portfolio-kunling-compiler" version="24.7.17">
+  <diagram id="utf16-span-chunking" name="UTF-16 Span Chunking: Preserving PDF.js Item Offsets Without Drift">
+    <mxGraphModel dx="1440" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="720" math="0" shadow="0" background="#ffffff">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr" value="UTF-16 Span Chunking Without Drift" style="text;html=1;fontStyle=1;fontSize=18;fontColor=#172033;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="24" y="16" width="440" height="32" as="geometry"/></mxCell>
-        <mxCell id="c0" value="&lt;b&gt;1 · PARSER ITEMS IN ORDER&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Extract Untouched PDF.js Cells&lt;/b&gt;&lt;br/&gt;Keep itemIndex, exact .str, &amp;amp; geometry matrix.&lt;br/&gt;Never normalize Unicode or strip spaces away.&lt;br/&gt;Preserves raw table-cell identities" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#234CCF;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="64" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;2 · JOINED PAGE + SEPARATORS&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Mark Synthetic &amp;#x27;\n&amp;#x27; Boundaries&lt;/b&gt;&lt;br/&gt;Join items with presentation &amp;#x27;\n&amp;#x27; separators.&lt;br/&gt;Source runs track startUtf16..endUtf16 spans.&lt;br/&gt;Newlines carry kind=&amp;#x27;presentation&amp;#x27;, no itemIndex" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="248" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#047857;endArrow=classic;" edge="1" parent="1" source="c0" target="c1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;3 · SLIDING WINDOW (512 / 64)&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Surrogate-Safe insidePair() Clamping&lt;/b&gt;&lt;br/&gt;Window=512 UTF-16 units; overlap=64; step=448.&lt;br/&gt;insidePair() avoids cutting 0xD800-0xDFFF.&lt;br/&gt;Zero split surrogate pairs or broken characters" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="432" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#4F46E5;endArrow=classic;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;4 · PROVENANCE TRACE BACK TO PAGE&lt;/b&gt;&lt;br/&gt;&lt;b&gt;Clip Segments Back to Item Ranges&lt;/b&gt;&lt;br/&gt;Each chunk keeps pageLabel &amp;amp; physicalPageNumber.&lt;br/&gt;Flattened table rows stay visibly segmented.&lt;br/&gt;Chunk span != financial table correctness" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fillColor=#FFFBF5;strokeColor=#6A481D;strokeWidth=2;dashed=1;dashPattern=7 5;fontSize=14;fontColor=#172033;" vertex="1" parent="1"><mxGeometry x="24" y="616" width="440" height="152" as="geometry"/></mxCell>
-        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6A481D;dashed=1;dashPattern=6 4;endArrow=classic;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;b&gt;UTF-16 Span Chunking: Preserving PDF.js Item Offsets Without Drift&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="1368" x="36" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="170" width="828" x="36" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_0_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="1. PDF.js Items" vertex="1">
+          <mxGeometry height="170" width="32" x="36" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="265" width="828" x="36" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_1_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="2. UTF-16 Window" vertex="1">
+          <mxGeometry height="265" width="32" x="36" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
+          <mxGeometry height="185" width="828" x="36" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_2_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="3. Span Provenance" vertex="1">
+          <mxGeometry height="185" width="32" x="36" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="u_items" parent="1" style="rounded=1;arcSize=10;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Parser Text Items (Original Order)&lt;/b&gt;&lt;br&gt;Retain itemIndex, exact .str, &amp;amp; page geometry&lt;br&gt;&lt;i&gt;No Unicode normalization or whitespace edit&lt;/i&gt;" vertex="1">
+          <mxGeometry height="92" width="404" x="108" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="u_join" parent="1" style="rounded=1;arcSize=10;fillColor=#edf5ff;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Join Page + Presentation Map&lt;/b&gt;&lt;br&gt;Insert &#x27;\n&#x27; separators (kind=&quot;presentation&quot;)&lt;br&gt;&lt;i&gt;Track exact startUtf16..endUtf16 per source item&lt;/i&gt;" vertex="1">
+          <mxGeometry height="88" width="404" x="108" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="u_slide" parent="1" style="rounded=1;arcSize=10;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Sliding Window (m=512, o=64, step=448)&lt;/b&gt;&lt;br&gt;Binary-search intersecting text runs per slice&lt;br&gt;&lt;i&gt;Adjust cut with insidePair() surrogate check&lt;/i&gt;" vertex="1">
+          <mxGeometry height="86" width="404" x="108" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="u_out" parent="1" style="rounded=1;arcSize=10;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Source-Linked Chunk Artifact&lt;/b&gt;&lt;br&gt;Retains physicalPageNumber, pageLabel, segments[]&lt;br&gt;&lt;i&gt;Quote traces directly back to PDF.js text items&lt;/i&gt;" vertex="1">
+          <mxGeometry height="94" width="404" x="108" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="u_cap" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Cap Overflow Refusal&lt;/b&gt;&lt;br&gt;&amp;gt;10k chunks or 4M UTF-16:&lt;br&gt;throw call, no truncation" vertex="1">
+          <mxGeometry height="94" width="216" x="622" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="ue1" edge="1" parent="1" source="u_items" target="u_join" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;① keep itemIndex&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ue2" edge="1" parent="1" source="u_join" target="u_slide" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;② slide window&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ue3" edge="1" parent="1" source="u_slide" target="u_out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;③ clip segments&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ue4" edge="1" parent="1" source="u_slide" target="u_cap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#b85450;strokeWidth=2.5;dashed=1;dashPattern=8 4;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="&lt;b&gt;④ exceeds budget&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-24" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" parent="1" style="text;html=1;fontSize=13;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;font color=&quot;#333333&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt; primary path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;┅┅&lt;/b&gt;&lt;/font&gt; fallback / reject path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#d6b656&quot;&gt;&lt;b&gt;■&lt;/b&gt;&lt;/font&gt; audit / external boundary" vertex="1">
+          <mxGeometry height="28" width="760" x="104" y="682" as="geometry" />
+        </mxCell>
+        <mxCell id="panel" parent="1" style="rounded=1;arcSize=4;dashed=1;dashPattern=8 8;fillColor=#ffffff;strokeColor=#666666;html=1;verticalAlign=top;fontSize=14;fontStyle=1;whiteSpace=wrap;spacingTop=8;fontColor=#172033;" value="insidePair() Surrogate Guard &amp; Live Offset Trace" vertex="1">
+          <mxGeometry height="620" width="516" x="892" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p_start" parent="1" style="rounded=1;arcSize=20;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=13;fontColor=#172033;" value="Proposed slice boundary [start, end)" vertex="1">
+          <mxGeometry height="42" width="332" x="978" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="p_d1" parent="1" style="rhombus;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Cut hits inside surrogate pair?&lt;/b&gt;&lt;br&gt;High 0xD800–DBFF at end-1 &amp;amp;&lt;br&gt;Low 0xDC00–DFFF at end" vertex="1">
+          <mxGeometry height="128" width="396" x="942" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="p_trace" parent="1" style="rounded=1;arcSize=10;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Live Trace: &#x27;A😀B\nFY2025&#x27; (max=2, overlap=0)&lt;/b&gt;&lt;br&gt;u16-0-1: &#x27;A&#x27;  ·  u16-1-3: &#x27;😀&#x27; (nudge off 2)&lt;br&gt;u16-3-5: &#x27;B\n&#x27;  ·  u16-5-7: &#x27;FY&#x27;" vertex="1">
+          <mxGeometry height="90" width="388" x="946" y="332" as="geometry" />
+        </mxCell>
+        <mxCell id="p_tiers" parent="1" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#666666;strokeWidth=1.5;html=1;verticalAlign=top;fontSize=12.5;fontStyle=1;whiteSpace=wrap;spacingTop=4;fontColor=#172033;" value="segment kind → PDF.js source binding" vertex="1">
+          <mxGeometry height="118" width="404" x="942" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="p_t1" parent="1" style="rounded=0;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="kind=&quot;source&quot; → &lt;b&gt;itemIndex + exact UTF-16 span&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="372" x="958" y="484" as="geometry" />
+        </mxCell>
+        <mxCell id="p_t2" parent="1" style="rounded=0;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="kind=&quot;presentation&quot; → &lt;b&gt;itemIndex: null (synthetic &#x27;\n&#x27;)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="34" width="372" x="958" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="p_fb" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="Text quote OK but wrong itemIndex / offset? &lt;b&gt;Reject replay&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="404" x="942" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="pe1" edge="1" parent="1" source="p_start" target="p_d1" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe2" edge="1" parent="1" source="p_d1" target="p_trace" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="yes — nudge edge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe3" edge="1" parent="1" source="p_trace" target="p_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe4" edge="1" parent="1" source="p_d1" target="p_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.25;" value="no — clean UTF-16">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="222" />
+              <mxPoint x="1370" y="485" />
+            </Array>
+            <mxPoint x="-44" y="-20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe5" edge="1" parent="1" source="p_tiers" target="p_fb" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

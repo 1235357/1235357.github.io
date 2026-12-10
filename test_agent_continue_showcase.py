@@ -16,11 +16,16 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         dist = ROOT / 'dist'
         for rel in (
             'agent-continue.html',
+            'agent-continue-blog.html',
             'agent-continue/index.html',
             'agent-continue/privacy.html',
             'figures/agent-continue-architecture.drawio',
             'figures/agent-continue-architecture.svg',
             'figures/agent-continue-architecture.html',
+            'figures/agent-continue-system-architecture.drawio',
+            'figures/agent-continue-system-architecture.svg',
+            'figures/agent-continue-transport-recovery.drawio',
+            'figures/agent-continue-transport-recovery.svg',
             'figures/forge-docs-workflow.drawio',
             'figures/forge-docs-workflow.svg',
             'figures/forge-docs-workflow.html',
@@ -30,13 +35,14 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             self.assertTrue((dist / rel).is_file(), f'Missing built deliverable: {rel}')
 
         showcase = (dist / 'agent-continue.html').read_text(encoding='utf-8')
+        blog = (dist / 'agent-continue-blog.html').read_text(encoding='utf-8')
         portal = (dist / 'agent-continue' / 'index.html').read_text(encoding='utf-8')
         privacy = (dist / 'agent-continue' / 'privacy.html').read_text(encoding='utf-8')
         home = (dist / 'index.html').read_text(encoding='utf-8')
         journal = (dist / 'journal.html').read_text(encoding='utf-8')
         ch03 = (dist / '03-ranking-is-not-confidence.html').read_text(encoding='utf-8')
 
-        for page_name, html in (('showcase', showcase), ('portal', portal), ('privacy', privacy),
+        for page_name, html in (('showcase', showcase), ('blog', blog), ('portal', portal), ('privacy', privacy),
                                 ('index', home), ('journal', journal), ('ch03', ch03)):
             with self.subTest(page=page_name):
                 self.assertNotIn('\u2197', html, 'Manrope lacks U+2197 northeast arrow')
@@ -45,6 +51,14 @@ class AgentContinueShowcaseTest(unittest.TestCase):
                 self.assertIn('data-accent-pick="cobalt"', html)
 
         self.assertIn('id="agent-continue"', home)
+        self.assertIn('href="agent-continue-blog.html"', home)
+        self.assertIn('href="agent-continue-blog.html"', showcase)
+        self.assertIn('href="agent-continue-blog.html"', journal)
+        self.assertIn('class="kunling-figure"', blog)
+        self.assertIn('src="figures/agent-continue-system-architecture.svg"', blog)
+        self.assertIn('src="figures/agent-continue-transport-recovery.svg"', blog)
+        self.assertIn('href="figures/agent-continue-system-architecture.drawio"', blog)
+        self.assertIn('href="figures/agent-continue-transport-recovery.drawio"', blog)
         self.assertIn('class="demo-switcher"', home)
         self.assertIn('>Financial RAG Lab</button>', home)
         self.assertIn('data-demo-src="figures/agent-continue-architecture.html?theme=light&amp;embed=1"', home)

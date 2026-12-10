@@ -24,6 +24,20 @@ Worker reply.
 
 > **Scope guardrail:** This chapter documents inspected API and Worker interface contracts (`src/nvidia_rag/service.py`, `api.py`), not production SLA guarantees or financial accuracy proofs.
 
+<figure class="kunling-figure" id="contract-api-flow-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/02-contract-api-flow.svg" alt="Two-panel Kunling Geng architecture diagram of the POST /v1/query FastAPI request gate, authentication, scoped retriever, GroundedContext response envelope, 401/422/503 fail-closed statuses, and Worker commit epoch decision tree." loading="lazy">
+</div>
+<figcaption>Figure 1 · HTTP <code>/v1/query</code> contract stages and Worker commit-epoch validation tree. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+**Read the diagram first (`① → ② → ③ → ④`):**
+
+1. **`① HTTP POST` (Caller / Client):** A caller posts JSON (`question` within `1..500` chars) alongside a bearer token (`≥ 32` chars).
+2. **`② query(question)` (FastAPI + Auth):** `secrets.compare_digest` and strict Pydantic validation reject extra keys or empty inputs before touching any retrieval index (`QueryService.query`).
+3. **`③ map response` (Response Contract):** Retrieval returns `GroundedContext` with `can_answer`, ordered page citations, and `answer=""` when generation is intentionally disabled — caller checks never mistake `can_answer=true` for a generated answer.
+4. **`④ schema / auth reject` (Fail-Closed Gate):** Missing credentials, malformed payloads, unbuilt indexes, or stale/cancelled browser Worker epochs resolve to `401`/`422`/`503` or clean discard (right panel).
+
 ## The smallest reusable responsibility
 
 `EvidenceService` receives a retriever rather than constructing a model internally.
@@ -61,11 +75,6 @@ POST /v1/query
     → response mapping: evidence-only OR generated response
     → response schema + request-id/timing headers
 ```
-
-<figure class="diagram-figure" id="contract-api-flow-figure">
-<img src="figures/02-contract-api-flow.svg" alt="Vertical flow showing POST /v1/query request schema validation, scoped retrieval index lookup, citation-bound candidate response, and the dashed abstention and source audit boundary." loading="lazy">
-<figcaption>Figure 1 · Request schema gate, scoped index lookup, ordered candidates, and explicit refusal boundary. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
 
 `create_app()` receives a service and token; it does not load models at import time.
 The request schema forbids extra fields, limits question length to 500 characters

@@ -19,6 +19,20 @@ mean an 80.7257% chance of a correct financial answer? What still needs checking
 
 For a synthetic FY2025 example, a passage scored `0.80` can rank first and still be irrelevant because it describes FY2023. A passage scored `0.60` can have the right FY2025 heading and still fail to verify the amount or unit. Neither gives a verified answer.
 
+<figure class="kunling-figure" id="ranking-vs-threshold-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/03-ranking-vs-threshold.svg" alt="Two-panel Kunling Geng diagram comparing candidate scope filtering, L2 normalization and cosine arithmetic, Top-K versus Python 0.78 threshold filtering on the October 4 BGE trace, and the physical PDF verification gate alongside a scale decision tree." loading="lazy">
+</div>
+<figcaption>Figure 1 · Pre-rank scope filter, normalized vector arithmetic, October 4 Python BGE <code>0.78</code> cutoff, and physical-PDF verification boundary. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+**Read the diagram first (`① → ② → ③ → ④`):**
+
+1. **`① eligible rows` (Pre-Rank Scope):** Filter chunks by `trusted_doc_ids` and fiscal metadata before similarity scoring; note that an FY2025 PDF still retains comparative FY2024 columns.
+2. **`② exact cosine` (Vector Scoring):** L2 normalization (`||v||₂ = 1`) computes direction alignment `(q · d) / (||q||₂ · ||d||₂)` — blind to dates, rows, and monetary units.
+3. **`③ inspect top hit` (PDF Truth Gate):** Trace candidate `#1` (`p.18`, cosine `0.8073`) back to printed page `4` to verify Period (`FY2025`), Metric (`Consolidated revenue`), Amount (`$130.5`), and Unit (`billion`).
+4. **`④ below threshold` (Threshold Cutoff):** Candidate `#5` (`p.149`, `0.7658`) drops below Python BGE's `0.78` gate — while browser MiniLM (`384d`) and RRF (`sum(1/(60+rank))`) never share a `0.78` scale (right panel).
+
 The browser lab below is a separate exercise. It uses your PDF and browser MiniLM; it does not replay the October 4 Python run or apply the Python `0.78` cutoff.
 
 <figure class="architecture-figure" id="browser-ranking-lab" aria-label="Browser lab for the similarity walkthrough">
@@ -133,11 +147,6 @@ For the opening question, follow four decisions in order:
 | Cosine ranking | The order induced by this encoder's vectors | Whether the leading passage supports the financial claim |
 | Top K | How many ranked candidates are returned | An accuracy probability or a minimum score |
 | Python evidence threshold | Which returned candidates pass the configured score gate | Correct period, metric, amount or unit |
-
-<figure class="diagram-figure" id="ranking-vs-threshold-figure">
-<img src="figures/03-ranking-vs-threshold.svg" alt="Stage diagram showing candidate scope filtering, L2 normalization and cosine arithmetic, Top-K ranking versus the Python 0.78 threshold on the October 4 BGE trace, and the dashed boundary to independent physical-page source verification." loading="lazy">
-<figcaption>Figure 1 · Implemented retrieval stages versus independent source verification. Uses the worked synthetic vectors and retained October 4 Python BGE CUDA trace (<code>0.807257</code> down to <code>0.765803</code>); browser MiniLM and RRF operate on separate scales. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
 
 The browser MiniLM path uses its own representation and has no inherited Python `0.78` gate; the lab also exposes an explicit opt-in pure-JS **Lexical BM25 preview** (`k1=1.5, b=0.75`) and **RRF (`k=60`)** comparison in `browser-rag/bm25-retrieval.mjs` without any silent CPU/WebGPU fallback. Generation and physical-page source review stay separate after retrieval.
 

@@ -42,7 +42,9 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 
 def render_agent_continue_showcase(*, public_release=False, stylesheet_href='style.css',
                                   demo_script_href='portfolio-demo.mjs',
-                                  has_rag_guide=False, has_arch_figure=False):
+                                  has_rag_guide=False, has_arch_figure=False,
+                                  has_agent_continue_blog=False):
+    blog_action = '<a href="agent-continue-blog.html">Engineering Blog →</a>' if has_agent_continue_blog else ''
     arch_action = '<a href="figures/agent-continue-architecture.html">Full Architecture Explorer →</a>' if has_arch_figure else ''
     arch_section = '''<section class="portfolio-section" aria-labelledby="ac-arch-title">
 <div class="section-heading">
@@ -68,6 +70,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="availability">Design principle: Windows stays the sole public-egress host. Private Linux servers (SSH Jump Host, GPU Compute Cluster, Local LLM Workstation) stay completely off the public internet behind Windows OpenSSH Agent Forwarding.</p>
 <div class="hero-actions">
 <a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Download Latest Release <span>→</span></a>
+{blog_action}
 <a href="agent-continue/index.html">Extension Portal →</a>
 <a href="agent-continue/privacy.html">Privacy &amp; Security →</a>
 {arch_action}
@@ -143,8 +146,10 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 
 
 def render_agent_continue_home(*, public_release=False, stylesheet_href='../style.css',
-                               demo_script_href='../portfolio-demo.mjs', has_rag_guide=False):
-    main_html = '''
+                               demo_script_href='../portfolio-demo.mjs', has_rag_guide=False,
+                               has_agent_continue_blog=False):
+    blog_link = '<a href="../agent-continue-blog.html">Engineering Blog →</a>' if has_agent_continue_blog else ''
+    main_html = f'''
 <section class="personal-hero showcase-hero" aria-labelledby="ac-sub-title">
 <div>
 <p class="eyebrow">AGENT CONTINUE · PUBLIC EXTENSION PORTAL</p>
@@ -152,6 +157,7 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
 <p class="hero-intro">Background multi-turn prompt automation and optional Windows + OpenSSH MCP control plane for ChatGPT, Your Dot, Google Gemini, and Anthropic Claude.</p>
 <div class="hero-actions">
 <a class="primary-link" href="../agent-continue.html">Architecture &amp; Setup Guide <span>→</span></a>
+{blog_link}
 <a href="privacy.html">Privacy Policy →</a>
 <a href="https://github.com/Spartina-Technology/agent-continue">Spartina Repository →</a>
 </div>

@@ -180,5 +180,27 @@ class RAGReadingTest(unittest.TestCase):
                                  stylesheet_href='../style.css')
         self.assertIn('href="../index.html">Journal', html)
 
+    def test_kunling_diagrams_and_anyscale_references_across_chapters_01_to_06(self):
+        guide = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
+        self.assertIn('https://docs.anyscale.com/rag', guide)
+        self.assertIn('https://www.anyscale.com/blog/rag-pipelines-how-to', guide)
+        expected_figures = {
+            '01-two-lifecycles': '01-rag-anyscale-architecture',
+            '02-contracts-before-services': '02-contract-api-flow',
+            '03-ranking-is-not-confidence': '03-ranking-vs-threshold',
+            '04-preserve-evidence-before-embedding': '04-utf16-span-chunking',
+            '05-generation-is-not-verification': '05-prompt-budget-verifier',
+            '06-evaluation-labels-before-scores': '06-evaluation-taxonomy',
+        }
+        for slug, fig_stem in expected_figures.items():
+            with self.subTest(slug=slug):
+                html = (self.output / f'{slug}.html').read_text(encoding='utf-8')
+                self.assertIn('<figure class="kunling-figure"', html)
+                self.assertIn('class="diagram-scroll-frame"', html)
+                self.assertIn(f'src="figures/{fig_stem}.svg"', html)
+                self.assertIn(f'href="figures/{fig_stem}.drawio"', html)
+                self.assertIn('Read the diagram first', html)
+                self.assertNotIn('\u2197', html)
+
 if __name__ == '__main__':
     unittest.main()
