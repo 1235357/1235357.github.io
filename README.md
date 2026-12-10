@@ -2,7 +2,7 @@
 
 A personal GitHub Pages portfolio for Zhentong (Tony) Ye, a Northwestern University MSCS student, featuring selected AI engineering systems, research projects, an interactive browser RAG lab, and a continuing technical journal.
 
-The homepage leads with a crisp 2×2 Flagship Systems grid (`NVIDIA Financial RAG`, [Agent Continue](https://github.com/Spartina-Technology/agent-continue/releases), [WeFlow-Harness](https://1235357.github.io/weflow-harness/), and [OSEF: One-Step Evidence Fusion](https://arxiv.org/abs/2607.29401v3)), followed immediately by the interactive workspaces (`#demo`) and a compact single-row archive covering `Northwestern Forge × Zebra`, `cs496-evidence-agent`, `debate-engine`, `reviewreceipt-deepspace`, `LLaVA-GI`, `universal-email-mcp`, `newspulse-cs310-demo`, and `research-english-academic-paper-writing-guide`.
+The homepage opens with direct links to the Financial RAG lab and its case study. Selected Work introduces four projects with a visible contribution and two primary links per card. The project archive follows the cards, and the embedded workspaces remain available at `#demo`.
 
 The Forge × Zebra record links directly to the public, read-only [case-study site](https://zebra-techdocs-practicum.vercel.app/) and [archive repository](https://github.com/1235357/zebra-public-site-archive), keeps model comparisons explicitly pending, and distinguishes individual contributions from team progress.
 

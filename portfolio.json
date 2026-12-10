@@ -28,8 +28,8 @@
       "src": "figures/forge-docs-workflow.html?theme=light&embed=1"
     }
   ],
-  "intro": "I build inspectable AI systems — browser RAG labs, multi-agent runtimes, and desktop–GPU bridges.",
-  "availability": "Seeking Summer 2027 internships in applied AI and software engineering",
+  "intro": "I build retrieval and agent systems. My Financial RAG lab traces retrieved passages to the exact text in a PDF.",
+  "availability": "Summer 2027 internships in applied AI, FDE, and software engineering",
   "selected_projects": [
     "nvidia-rag",
     "agent-continue",
@@ -115,7 +115,7 @@
       "gz_seed": 1,
       "category": "RETRIEVAL / BROWSER LAB",
       "title": "NVIDIA Financial RAG",
-      "role": "AI-assisted engineering project",
+      "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
       "phase": "Working browser lab · 8-chapter field guide & Kunling figures",
       "summary": "Ask a PDF locally and trace exact source spans: pure-JS Lexical BM25 preview, optional WebGPU retrieval, Kunling figures, and an 8-chapter field guide.",
@@ -166,14 +166,6 @@
         {
           "label": "Open browser lab",
           "href": "browser-rag/inspector.html"
-        },
-        {
-          "label": "8-chapter field guide",
-          "href": "journal.html"
-        },
-        {
-          "label": "Python API source",
-          "href": "https://github.com/1235357/nvidia-financial-rag"
         }
       ]
     },
@@ -236,16 +228,8 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "Engineering blog",
-          "href": "agent-continue-blog.html"
-        },
-        {
           "label": "v5.6.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
-        },
-        {
-          "label": "Privacy & security",
-          "href": "agent-continue/privacy.html"
         }
       ]
     },
@@ -302,14 +286,6 @@
         {
           "label": "Live 5-stage lab",
           "href": "https://1235357.github.io/weflow-harness/"
-        },
-        {
-          "label": "6-chapter field guide",
-          "href": "https://1235357.github.io/weflow-harness/guide/index.html"
-        },
-        {
-          "label": "Repository on GitHub",
-          "href": "https://github.com/1235357/weflow-harness"
         }
       ]
     },
@@ -361,10 +337,6 @@
         {
           "label": "arXiv preprint (v3)",
           "href": "https://arxiv.org/abs/2607.29401v3"
-        },
-        {
-          "label": "v1 inference diagram",
-          "href": "figures/osef-inference.archify.html?theme=light"
         }
       ]
     },

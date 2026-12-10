@@ -95,7 +95,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
         self.assertIn('id="reviewreceipt-blind"', debate_html)
         home_html = (dist / 'index.html').read_text(encoding='utf-8')
         self.assertIn('class="gz-brand-mark"', home_html)
-        self.assertIn('class="gz-stats"', home_html)
+        self.assertNotIn('class="gz-stats"', home_html)
         self.assertIn('class="gz-art-banner"', home_html)
         self.assertNotIn('data-accent-pick', home_html)
         self.assertNotIn('appearance-controls', home_html)

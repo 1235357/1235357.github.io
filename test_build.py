@@ -735,7 +735,7 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.dom = Structure()
         self.dom.feed(self.output)
 
-    def test_first_view_has_four_featured_systems_and_compact_archive_below_demo(self):
+    def test_home_lists_four_selected_projects_and_archive_before_the_lab(self):
         cards = [element for element in self.dom.elements
                  if element['tag'] == 'article' and element['attrs'].get('class') == 'portfolio-project']
         rows = [element for element in self.dom.elements
@@ -759,9 +759,9 @@ class ProfileHierarchyTest(unittest.TestCase):
             'newspulse-cs310-demo', 'research-english-academic-paper-writing-guide',
         ])
         self.assertEqual(sum(el['attrs'].get('id') == 'agent-continue' for el in self.dom.elements), 1)
-        self.assertLess(self.output.index('id="projects"'), self.output.index('id="demo"'))
-        self.assertLess(self.output.index('id="demo"'), self.output.index('class="more-projects"'))
-        self.assertLess(self.output.index('class="more-projects"'), self.output.index('id="background"'))
+        self.assertLess(self.output.index('id="projects"'), self.output.index('class="more-projects"'))
+        self.assertLess(self.output.index('class="more-projects"'), self.output.index('id="demo"'))
+        self.assertLess(self.output.index('id="demo"'), self.output.index('id="background"'))
         self.assertLess(self.output.index('id="background"'), self.output.index('id="methodology"'))
         for element in self.dom.elements:
             if element['tag'] == 'details':
@@ -780,6 +780,14 @@ class ProfileHierarchyTest(unittest.TestCase):
             if node['tag'] == 'article':
                 for value in [project['description'], project['role'], project['period'], *project['details'], *project['stack']]:
                     self.assertIn(' '.join(value.split()), content)
+                role = next(element for element in self.dom.elements
+                            if element['attrs'].get('class') == 'project-role' and node in element['ancestors'])
+                self.assertFalse(any(ancestor['tag'] == 'details' for ancestor in role['ancestors']))
+                featured_links = [element['attrs']['href'] for element in self.dom.elements
+                                  if element['tag'] == 'a' and node in element['ancestors']
+                                  and any(ancestor['attrs'].get('class') == 'project-links'
+                                          for ancestor in element['ancestors'])]
+                self.assertEqual(featured_links, [item['href'] for item in project['featured_links']])
             phase = next(element for element in self.dom.elements
                          if element['tag'] in ('p', 'span') and element['attrs'].get('class') == 'project-phase'
                          and node in element['ancestors'])
@@ -853,7 +861,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                       if element['tag'] == 'a' and hero in element['ancestors']
                       and any('hero-actions' in ancestor['attrs'].get('class', '').split()
                               for ancestor in element['ancestors'])]
-        self.assertEqual(hero_links, ['#demo', 'journal.html'])
+        self.assertEqual(hero_links, ['browser-rag/inspector.html', 'projects/financial-rag.html'])
         frames = [element for element in self.dom.elements if element['tag'] == 'iframe']
         self.assertEqual(len(frames), 1)
         self.assertEqual(frames[0]['attrs']['id'], 'project-demo')
