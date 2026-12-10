@@ -17,18 +17,23 @@ would not establish that the model used that page.
 
 > **Scope guardrail:** Output-shape and citation-identity checks (`prompt-contract.mjs`, schema verifiers) confirm JSON format and cited chunk IDs; they never establish financial period accuracy or accounting truth.
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Toggle Score-Descending vs. Edges-First ordering in <code>In [5]</code> and trace claim-by-claim support in <code>In [7]</code>.</span>
+<a href="browser-rag/notebook.html#cell-context">Open In [5] Context Ordering →</a>
+</div>
+
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05-prompt-budget-verifier.svg" alt="Kunling v2 online generation pipeline (Chunk-Stack E4/E1/E2, Document prompt template evidence-v4, Process Rendered Prompt 1,745 input IDs, Hexagon Qwen2.5 0.5B Q4 decode, Circle 33 token IDs, Rhombus 3-key JSON and ID gate, Document RAW/UNVERIFIED draft 16,599) above the 1,920-token ceiling guard and verification separation box." loading="lazy">
+<img src="figures/05-prompt-budget-verifier.svg" alt="Anyscale-style online generation pipeline (Chunk-Stack E4/E1/E2, Document prompt template evidence-v4, Process Rendered Prompt 1,745 input IDs, Hexagon Qwen2.5 0.5B Q4 decode, Circle 33 token IDs, Rhombus 3-key JSON and ID gate, Document RAW/UNVERIFIED draft 16,599) above the 1,920-token ceiling guard and verification separation box." loading="lazy">
 </div>
 <figcaption>Figure 1 · Anyscale online generation topology, <code>1,920</code>-token input cap (<code>d75 = 1,745</code> input IDs), and schema-vs-truth boundary. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ⑦`):**
+**Read the diagram first:**
 
-1. **`①–② Frozen Input Rendering` (`Chunk-Stack → Document → Process`):** Assembled provenance units (`E4, E1, E2`) and the raw question pass through `projectModelInput()` into `evidence-v4` with zero score pruning (`1,745` input tokens on saved run `d75`).
-2. **`③–④ Preflight Ceiling & Native Decode` (`Process → Hexagon → Circle`):** Before WebGPU touches weights, the Qwen tokenizer verifies `input_ids.length ≤ 1,920` (reserving `128` output tokens inside `2,048 maxDeviceWindowTokens`), then runs greedy decode (`do_sample=False`), producing `33` tokens plus `EOS`.
-3. **`⑤–⑦ Schema Gate ≠ Financial Truth` (`Rhombus → Document & Audit Panel`):** Passing the 3-key JSON gate (`answer`, `citations: ["E4"]`, `insufficient_evidence: false`) emits draft `16,599` as explicitly **UNVERIFIED** — JSON shape never proves Three Months vs. Six Months column alignment on printed page `4`.
+1. **Frozen Input Rendering (`Chunk-Stack → Document → Process`):** Assembled provenance units (`E4, E1, E2`) and the raw question pass through `projectModelInput()` into `evidence-v4` with zero score pruning (`1,745` input tokens on saved run `d75`).
+2. **Preflight Ceiling & Native Decode (`Process → Hexagon → Circle`):** Before WebGPU touches weights, the Qwen tokenizer verifies `input_ids.length ≤ 1,920` (reserving `128` output tokens inside `2,048 maxDeviceWindowTokens`), then runs greedy decode (`do_sample=False`), producing `33` tokens plus `EOS`.
+3. **Schema Gate ≠ Financial Truth (`Rhombus → Document & Audit Panel`):** Passing the 3-key JSON gate (`answer`, `citations: ["E4"]`, `insufficient_evidence: false`) emits draft `16,599` as explicitly **UNVERIFIED** — JSON shape never proves Three Months vs. Six Months column alignment on printed page `4`.
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
 
@@ -216,6 +221,13 @@ decide whether a cited quote supports the answer. The public UI keeps a native
 raw receipt separate from the resulting unverified draft or refusal.
 
 ## Token budgets have two boundaries
+
+<figure class="kunling-figure" id="lost-in-the-middle-reordering-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/05b-lost-in-the-middle-reordering.svg" alt="U-shaped transformer attention curve comparing naïve score-descending packing (lowest attention on rank #2/#3 in the middle) against edges-first anti-lost-in-the-middle reordering [#1, #3, #5, #4, #2] inside the token budget." loading="lazy">
+</div>
+<figcaption>Figure 2 · Prompt ordering and U-shaped attention: comparing monotonic rank order vs. edges-first context placement within fixed token budgets. <a href="figures/05b-lost-in-the-middle-reordering.svg">Open full-size SVG →</a> · <a href="figures/05b-lost-in-the-middle-reordering.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 The local Transformers adapter builds the full chat template, including system
 instructions, before counting input tokens. It uses `truncation=False`; an input

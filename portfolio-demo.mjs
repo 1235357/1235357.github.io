@@ -11,6 +11,7 @@ const expandStatus = stage?.querySelector('.demo-expand-status');
 
 const DEFAULT_SHELL_HEIGHTS = new Map([
   ['nvidia-rag', 1480],
+  ['rag-notebook', 1680],
   ['agent-continue', 720],
   ['forge-docs', 480],
 ]);
@@ -25,6 +26,7 @@ const calibratedHeightFor = (iframe, fallbackId = '') => {
     const pathname = new URL(iframe?.src || '', window.location.href).pathname;
     if (pathname.endsWith('forge-docs-workflow.html')) return 480;
     if (pathname.endsWith('agent-continue-architecture.html')) return 720;
+    if (pathname.endsWith('notebook.html')) return 1680;
     if (pathname.endsWith('inspector.html')) return 1480;
   } catch {}
   return 720;

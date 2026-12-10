@@ -1,22 +1,22 @@
 @font-face { font-family: Manrope; src: url('../assets/typography/Manrope-Variable.ttf') format('truetype'); font-style: normal; font-weight: 200 800; font-display: swap; }
-/* Profile and lab share the singular Sunlit Paper + Forest Ink light palette and Manrope.
+/* Profile and lab share the singular Spartina Forge Clear Paper ("晴纸") light palette and Manrope.
    Source content stays selectable; only deliberate control presses move. */
 :root {
   color-scheme: light;
-  --bg: #f5f1e8;
-  --surface: #faf7f0;
-  --text: #1a2e1f;
-  --muted: #47594b;
-  --line: #cfc8b8;
-  --accent: #1f5b42;
-  --accent-hover: #164531;
-  --accent-on: #faf7f0;
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --text: #0a0a0a;
+  --muted: #525252;
+  --line: #d4d4d2;
+  --accent: #002fa7;
+  --accent-hover: #001d6b;
+  --accent-on: #ffffff;
   --emerald: #047857;
-  --warm: #6a481d;
-  --code: #eee8dc;
-  --tint: #e3efe8;
-  --warning: #fbf1df;
-  --control-line: #8c8575;
+  --warm: #7a4f0e;
+  --code: #f0f0ee;
+  --tint: #e6edfa;
+  --warning: #fef3c7;
+  --control-line: #a3a3a3;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --mono: 'Cascadia Code', Consolas, ui-monospace, monospace;
   --ui: Manrope, 'Segoe UI', sans-serif;
@@ -26,7 +26,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.75 var(--ui); }
-::selection { background: #dcebe3; color: var(--text); }
+::selection { background: #e6edfa; color: var(--text); }
 [hidden] { display: none !important; }
 a { color: var(--accent); text-decoration: none; text-underline-offset: 4px; }
 :is(a, button, summary, select, input, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
@@ -234,7 +234,7 @@ pre { max-width: 100%; max-height: 360px; margin: 14px 0; padding: 16px; overflo
 .question-capture dd { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--warm); font: 14px/1.8 var(--mono); }
 .context-question { padding: 16px 18px; background: var(--bg); border-left: 3px solid var(--accent); color: var(--text); font: 15px/1.8 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .context-receipt { margin: 20px 0; }
-.items, .candidate-results, .context-evidence-list { max-height: 540px; overflow: auto; overscroll-behavior: contain; margin-top: 20px; padding-right: 10px; scrollbar-color: #a8a08e var(--bg); }
+.items, .candidate-results, .context-evidence-list { max-height: 540px; overflow: auto; overscroll-behavior: contain; margin-top: 20px; padding-right: 10px; scrollbar-color: #a3a3a3 var(--bg); }
 .item, .candidate, .context-evidence { border-top: 1px solid var(--line); padding: 20px 0; }
 .item:first-child, .candidate:first-child, .context-evidence:first-child { border-top: 0; padding-top: 6px; }
 .quote { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: 17px; line-height: 1.8; margin: 12px 0; }
@@ -431,8 +431,8 @@ pre { max-width: 100%; max-height: 360px; margin: 14px 0; padding: 16px; overflo
 }
 @media print {
   @page { margin: 14mm; }
-  body { background: #ffffff !important; color: #1a2e1f !important; font-size: 11pt; line-height: 1.55; }
+  body { background: #ffffff !important; color: #0a0a0a !important; font-size: 11pt; line-height: 1.55; }
   .skip-link, .lab-navigation, .workspace-tools, .buttons, .evidence-links, .notebook-index, .item-navigation-buttons, .bounded-text-controls { display: none !important; }
   .workspace { display: block; }
-  .panel { border-color: #cfc8b8; padding: 12pt; margin-bottom: 10pt; }
+  .panel { border-color: #d4d4d2; padding: 12pt; margin-bottom: 10pt; }
 }

@@ -44,6 +44,15 @@ class RAGReadingTest(unittest.TestCase):
         def copy_stub(root, output, **kwargs):
             (output / 'browser-rag').mkdir()
             (output / 'browser-rag' / 'inspector.html').write_text('<html><nav class="lab-navigation" aria-label="Project navigation"></nav></html>', encoding='utf-8')
+            (output / 'browser-rag' / 'notebook.html').write_text(
+                '<html>'
+                '<section id="cell-corpus"></section><section id="cell-chunking"></section>'
+                '<section id="cell-vectors"></section><section id="cell-retrieval"></section>'
+                '<section id="cell-context"></section><section id="cell-structured"></section>'
+                '<section id="cell-generation"></section><section id="cell-eval"></section>'
+                '</html>',
+                encoding='utf-8',
+            )
         with patch.object(build, 'copy_browser_assets', copy_stub):
             build.render_site(ROOT, self.output, public_release=True)
 
@@ -110,6 +119,26 @@ class RAGReadingTest(unittest.TestCase):
     def test_lab_has_a_way_back_to_the_reading_guide(self):
         html = (self.output / 'browser-rag/inspector.html').read_text(encoding='utf-8')
         self.assertIn('<a href="index.html" target="_top">Reading guide</a>', html)
+        self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', html)
+
+    def test_curriculum_pages_render_docs_tree_and_breadcrumbs(self):
+        for rel in (
+            'journal.html',
+            'browser-rag/index.html',
+            'qwen-serving-cutover.html',
+            *(f'{slug}.html' for slug in CHAPTERS),
+        ):
+            with self.subTest(page=rel):
+                html = (self.output / rel).read_text(encoding='utf-8')
+                self.assertIn('class="docs-tree"', html)
+                self.assertIn('Try RAG Notebook →', html)
+                self.assertIn('class="reading-breadcrumb"', html)
+                self.assertIn('aria-current="page"', html)
+                self.assertIn('class="mobile-outline"', html)
+                self.assertLess(
+                    html.index('class="mobile-outline"'),
+                    html.index('class="docs-tree"', html.index('class="mobile-outline"')),
+                )
 
     def test_nested_header_footer_and_styles_point_to_the_root(self):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')

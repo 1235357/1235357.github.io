@@ -28,15 +28,15 @@ not a verified financial answer.
 
 <figure class="kunling-figure" id="evaluation-taxonomy-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06-evaluation-taxonomy.svg" alt="Kunling v2 Anyscale batch evaluation diagram showing top held-out evaluation pipeline (Frozen Gold, Dense/BM25 Hexagon, Metric Store Cylinder, Human Audit Process) feeding Acceptance Receipts Cylinder and 4-Bucket Taxonomy Circle, with two bold down arrows dropping into the parallel Retrieval Evaluation Worker Pool (Dense vs Pure-JS BM25, separating 8,531 mechanical cell checks from financial gold) and Human Adjudication Decision Pool (Buckets A to D)." loading="lazy">
+<img src="figures/06-evaluation-taxonomy.svg" alt="Anyscale-style batch evaluation diagram showing top held-out evaluation pipeline (Frozen Gold, Dense/BM25 Hexagon, Metric Store Cylinder, Human Audit Process) feeding Acceptance Receipts Cylinder and 4-Bucket Taxonomy Circle, alongside the Retrieval Evaluation Worker Pool (Dense vs Pure-JS BM25, separating 8,531 mechanical cell checks from financial gold) and Human Adjudication Decision Pool (Buckets A to D)." loading="lazy">
 </div>
 <figcaption>Figure 1 · Anyscale-style batch evaluation topology separating retrieval worker controls from human 4-bucket adjudication and runtime contract counts. <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ⑤`):**
+**Read the diagram first:**
 
-1. **`①–② Held-Out Snapshot Evaluation` (Top Left Dashed Boundary):** A frozen unseen question set (`Frozen Gold`) scores Dense (`MiniLM` / `BGE`) and Lexical (`BM25` + `RRF`) retrievers over the identical corpus snapshot (`Metric Store`), separating rank metrics (`Recall@K`, `Precision@K`) from answer claims.
-2. **`③–⑤ Audit Sealing & Taxonomy` (`Process → Cylinder → Circle`):** Human source audit verifies candidate rows against source PDFs before sealing SHA-256 `Acceptance Receipts` and classifying misses into the 4-bucket `Failure Taxonomy`.
+1. **Held-Out Snapshot Evaluation (Top Left Dashed Boundary):** A frozen unseen question set (`Frozen Gold`) scores Dense (`MiniLM` / `BGE`) and Lexical (`BM25` + `RRF`) retrievers over the identical corpus snapshot (`Metric Store`), separating rank metrics (`Recall@K`, `Precision@K`) from answer claims.
+2. **Audit Sealing & Taxonomy (`Process → Cylinder → Circle`):** Human source audit verifies candidate rows against source PDFs before sealing SHA-256 `Acceptance Receipts` and classifying misses into the 4-bucket `Failure Taxonomy`.
 3. **Parallel Bottom Pools (Linked by `Down` Block Arrows):** Left `Retrieval Evaluation Worker Pool` isolates rank/span controls — and keeps `8,531` mechanical cell checks cleanly apart from held-out financial gold accuracy (`gold = 0` here) — while Right `Human Adjudication Decision Pool` separates `[A] Location Miss`, `[B] Support Drift`, `[C] Unit / Value Error`, and `[D] Refusal Mismatch`.
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
@@ -65,6 +65,11 @@ def summarize_judgment_coverage(retrieved_ids: Sequence[str], judgments: dict[st
 ```
 
 > **Scope guardrail:** Separate evaluation metrics into location retrieval, passage support, numeric/unit correctness, and abstention precision; no benchmark count substitutes for human source verification.
+
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the automated 12-question evaluation dashboard and inspect the 4 failure buckets (`[A]`–`[D]`) in <code>In [8]</code>.</span>
+<a href="browser-rag/notebook.html#cell-eval">Open In [8] Evaluation Dashboard →</a>
+</div>
 
 <figure class="architecture-figure" id="quarterly-source-selection" aria-label="Source-only quarterly income-statement index and literal query selection">
 <div class="figure-heading"><span class="figure-status">08 / SOURCE-PINNED PYTHON PATH · DEVELOPMENT CANDIDATES</span><h3>A value travels with its row and column.</h3><p>Build the source index first. Parse the original question and report scope. Select one candidate, or expose the reason it cannot be selected.</p></div>
@@ -378,6 +383,13 @@ not browser inference, calibrated financial evaluation or personal mastery.
 
 ## Pair quality with operational measurements
 
+<figure class="kunling-figure" id="eval-online-vs-batch-ray-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/06b-eval-online-vs-batch-ray.svg" alt="Diagram separating lightweight online RAG Triad monitoring (contextual relevance, faithfulness, answer relevance) from offline Ray Data batch evaluation suites (DeepEval/pytest CI gates and human adjudication ledgers)." loading="lazy">
+</div>
+<figcaption>Figure 2 · Separating continuous online RAG Triad telemetry from reproducible offline batch evaluation pipelines. <a href="figures/06b-eval-online-vs-batch-ray.svg">Open full-size SVG →</a> · <a href="figures/06b-eval-online-vs-batch-ray.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
 ### Course connection: measure interfaces and stages, not one success flag
 
 The CS496 course-posted `class1_mdp` original is attributed to Manling Li on its
@@ -683,24 +695,21 @@ workflow; it does not silently call this Python command.
 
 ## A model can run while its evaluation attempt fails
 
-On October 16, a child process in **native01** wrote rankings for three
-previously exposed development queries. Its records show one model construction
-and three query encodes. The controller—the process that starts the attempt and
-checks its records—still recorded **failed-native-attempt**. It rejected the
-process identity before reaching its completed-artifact and final-completion
-checks.
-
-| Question | Recorded native01 evidence | Permissible conclusion |
-| --- | --- | --- |
-| Did computation leave records? | One model construction, three query encodes and fifteen candidate slots | The child retained useful computation evidence |
-| Did the owning attempt pass? | Process-identity rejection; forced termination also conflicts with graceful completion | The attempt remains failed; later parent checks were not reached |
-| Were financial answers verified? | All fifteen candidate judgments are null; generation, independent human gold and held-out counts are zero | Financial correctness remains unestablished |
-
-Keep these judgments separate when deciding what to repair. A launcher-aware
-ownership check addresses the first rejection. A bounded opportunity for natural
-shutdown addresses a different lifecycle question. Neither supplies relevance
-labels or verifies a financial answer. The consumed attempt remains unchanged;
-its diagnosis does not authorize an automatic retry.
+<details class="chapter-note historical-log">
+<summary>Archived dated development &amp; audit notes (October 16 native01 lifecycle)</summary>
+<p>On October 16, a child process in <strong>native01</strong> wrote rankings for three previously exposed development queries. Its records show one model construction and three query encodes. The controller—the process that starts the attempt and checks its records—still recorded <strong>failed-native-attempt</strong>. It rejected the process identity before reaching its completed-artifact and final-completion checks.</p>
+<table>
+<thead>
+<tr><th>Question</th><th>Recorded native01 evidence</th><th>Permissible conclusion</th></tr>
+</thead>
+<tbody>
+<tr><td>Did computation leave records?</td><td>One model construction, three query encodes and fifteen candidate slots</td><td>The child retained useful computation evidence</td></tr>
+<tr><td>Did the owning attempt pass?</td><td>Process-identity rejection; forced termination also conflicts with graceful completion</td><td>The attempt remains failed; later parent checks were not reached</td></tr>
+<tr><td>Were financial answers verified?</td><td>All fifteen candidate judgments are null; generation, independent human gold and held-out counts are zero</td><td>Financial correctness remains unestablished</td></tr>
+</tbody>
+</table>
+<p>Keep these judgments separate when deciding what to repair. A launcher-aware ownership check addresses the first rejection. A bounded opportunity for natural shutdown addresses a different lifecycle question. Neither supplies relevance labels or verifies a financial answer. The consumed attempt remains unchanged; its diagnosis does not authorize an automatic retry.</p>
+</details>
 
 <details class="chapter-note">
 <summary>October 16 diagnosis: the recorded process chain and its limits</summary>

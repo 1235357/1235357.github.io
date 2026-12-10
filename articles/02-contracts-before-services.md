@@ -24,18 +24,23 @@ Worker reply.
 
 > **Scope guardrail:** This chapter documents inspected API and Worker interface contracts (`src/nvidia_rag/service.py`, `api.py`), not production SLA guarantees or financial accuracy proofs.
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Test fail-closed refusal gating and period-filter routing interactively across <code>In [4]</code> and <code>In [7]</code>.</span>
+<a href="browser-rag/notebook.html#cell-retrieval">Open In [4] Contract &amp; Refusal Flow →</a>
+</div>
+
 <figure class="kunling-figure" id="contract-api-flow-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/02-contract-api-flow.svg" alt="Kunling v2 architecture diagram showing horizontal POST /v1/query FastAPI request flow branching at a Rhombus gate into three distinct Circle outcomes (200 Grounded with empty answer, 200 Semantic refusal, and dashed 503/504 Dependency Error) above a parallel browser Worker epoch ownership strip." loading="lazy">
+<img src="figures/02-contract-api-flow.svg" alt="Anyscale-style architecture diagram showing horizontal POST /v1/query FastAPI request flow branching at a Rhombus gate into three distinct Circle outcomes (200 Grounded with empty answer, 200 Semantic refusal, and dashed 503/504 Dependency Error) above a parallel browser Worker epoch ownership strip." loading="lazy">
 </div>
 <figcaption>Figure 1 · Horizontal <code>/v1/query</code> FastAPI contract flow branching into 3 typed outcomes alongside browser Worker epoch ownership. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ⑦`):**
+**Read the diagram first:**
 
-1. **`①–② Auth & Schema Boundary` (`Cloud → Process → 401/422`):** Callers post `{question}` (`1..500` chars) with a Bearer token (`≥ 32` chars). `secrets.compare_digest` and Pydantic `extra="forbid"` reject invalid credentials or extra keys fail-closed (`401`/`422`) before touching any vector index.
-2. **`③–④ Scoped Retrieval` (`Cylinder → Hexagon`):** `EvidenceService.query()` reads the caller-configured `trusted_doc_ids` index (`select_evidence()`) without silent generator coupling.
-3. **`⑤–⑦ Outcome Rhombus → 3 Distinct Circles`:** Passed evidence with generator OFF emits `200 Grounded` (`can_answer=true, answer=""`); insufficient evidence emits `200 Semantic` (`can_answer=false`); dependency outages or timeouts fail closed with `503`/`504` (`query_service_unavailable` / `generation_timeout`).
+1. **Auth & Schema Boundary (`Cloud → Process → 401/422`):** Callers post `{question}` (`1..500` chars) with a Bearer token (`≥ 32` chars). `secrets.compare_digest` and Pydantic `extra="forbid"` reject invalid credentials or extra keys fail-closed (`401`/`422`) before touching any vector index.
+2. **Scoped Retrieval (`Cylinder → Hexagon`):** `EvidenceService.query()` reads the caller-configured `trusted_doc_ids` index (`select_evidence()`) without silent generator coupling.
+3. **Outcome Rhombus → 3 Distinct Circles:** Passed evidence with generator OFF emits `200 Grounded` (`can_answer=true, answer=""`); insufficient evidence emits `200 Semantic` (`can_answer=false`); dependency outages or timeouts fail closed with `503`/`504` (`query_service_unavailable` / `generation_timeout`).
 4. **Bottom Browser Epoch Strip (`epochId`):** Every async browser Worker reply must echo the active `epochId` — stale or cancelled replies discard cleanly without mutating session state.
 
 ### System Functional Decomposition (Diagram Nodes 1-6)

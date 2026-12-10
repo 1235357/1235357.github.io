@@ -26,8 +26,8 @@ PROJECT_BRIEFS = (
         'slug': 'financial-rag',
         'short_name': 'Financial RAG',
         'theme': 'lemon-green',
-        'accent_bar': '#1f5b42',
-        'eyebrow': 'RETRIEVAL · BROWSER LAB · 8-CHAPTER FIELD GUIDE',
+        'accent_bar': '#002fa7',
+        'eyebrow': 'RETRIEVAL · BROWSER LAB · 10-CHAPTER FIELD GUIDE',
         'title': 'NVIDIA Financial RAG',
         'subtitle': (
             'Dual-lifecycle retrieval and evidence-inspection system: run PDF.js parsing, pure-JS Lexical BM25, '
@@ -36,15 +36,16 @@ PROJECT_BRIEFS = (
         'role': 'AI-assisted engineering project · Zhentong Ye',
         'period': 'September 2026 – Present',
         'metrics': (
-            ('Browser-Native', 'Client-side PDF.js + Lexical BM25 + optional WebGPU', '#1f5b42'),
-            ('8 Chapters', 'Decision-by-decision field guide with Kunling Draw.io figures', '#ff6b35'),
-            ('3,176 Tests', 'Automated browser-rag & build/release boundary contracts', '#002fa7'),
+            ('Browser-Native', 'Client-side PDF.js + Lexical BM25 + optional WebGPU', '#047857'),
+            ('10 Chapters', 'Decision-by-decision field guide with Anyscale-style Draw.io figures', '#ff6b35'),
+            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#002fa7'),
             ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#ffd500'),
         ),
         'actions': (
             ('Open Browser RAG Lab', '../browser-rag/inspector.html', True),
+            ('Interactive RAG Notebook', '../browser-rag/notebook.html', False),
             ('Start Reading Guide', '../browser-rag/index.html', False),
-            ('All 8 Chapters', '../journal.html', False),
+            ('All 10 Chapters', '../journal.html', False),
             ('Python API Source', 'https://github.com/1235357/nvidia-financial-rag', False),
         ),
         'figure': {
@@ -111,7 +112,7 @@ export function assembleProvenanceContext(input) {
                 '03 · Explicit Failure Contracts & Pinned Same-Origin Assets',
                 'Every public model and ONNX runtime file is verified by exact byte length and SHA-256 hash before release; '
                 'semantic refusals remain distinct from dependency or transport failures.',
-                'Enforced by scripts/release-manifest.py and 3,176 automated Node + Python build contracts.',
+                'Enforced by scripts/release-manifest.py and 3,184 JS + 268 Python automated contracts.',
             ),
         ),
         'extra_sections': (
@@ -149,7 +150,7 @@ export function assembleProvenanceContext(input) {
         'period': '2026 – Present',
         'metrics': (
             ('26 MCP Tools', '19 core PowerShell/file/PTY/SSH + 7 opt-in UIA desktop tools', '#002fa7'),
-            ('3 Browsers', 'Unified Chrome, Edge & Firefox MV3 bundle with EN/ZH UI', '#1f5b42'),
+            ('3 Browsers', 'Unified Chrome, Edge & Firefox MV3 bundle with EN/ZH UI', '#047857'),
             ('Loopback Only', '127.0.0.1:39140..39150 control plane + DPAPI & Operator PIN', '#ff6b35'),
             ('Auto-Heal', 'Windows Task Scheduler logon recovery + disconnect probing', '#ffd500'),
         ),
@@ -256,7 +257,7 @@ function syncPolicyFromDisk() {
         'metrics': (
             ('34 MCP Tools', 'JSON-RPC 2.0 server with RoleToolPruner least-privilege projection', '#ff6b35'),
             ('4-Tier RBAC', 'SQL-level role filtering applied strictly before BM25/Dense RRF', '#002fa7'),
-            ('5-Stage Lab', 'Zero-dependency ES module browser lab with Python test parity', '#1f5b42'),
+            ('5-Stage Lab', 'Zero-dependency ES module browser lab with Python test parity', '#047857'),
             ('6-Chapter Guide', 'Published showcase docs & collision-free Draw.io architecture SVGs', '#ffd500'),
         ),
         'actions': (
@@ -349,7 +350,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'role': 'First author · Wenzhou-Kean University',
         'period': 'arXiv v3 · November 28, 2026',
         'metrics': (
-            ('+2.40 to +6.79 pp', 'Gain in mean joint success across four matched development-data comparisons', '#1f5b42'),
+            ('+2.40 to +6.79 pp', 'Gain in mean joint success across four matched development-data comparisons', '#047857'),
             ('3 Datasets', 'NIV, CrossTask, and COIN in the matched comparisons', '#002fa7'),
             ('11 Video Sources', 'Benchmark construction', '#ff6b35'),
             ('14 Settings', 'Evaluation across 9 planner families', '#ffd500'),
@@ -444,7 +445,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'period': 'Fall 2026 (Delivered December 2026)',
         'metrics': (
             ('54 Forum Cases', 'Retrospective reviews of public developer questions', '#002fa7'),
-            ('9 Live Findings', 'Human-verified source-linked discrepancies on techdocs.zebra.com', '#1f5b42'),
+            ('9 Live Findings', 'Human-verified source-linked discrepancies on techdocs.zebra.com', '#047857'),
             ('4-Tab Portal', 'Plain-English public Vercel portal + 4-page executive PDF report', '#ff6b35'),
             ('Typed Gate', 'CS 496 enforces OS/hardware preconditions before any LLM call', '#ffd500'),
         ),
@@ -543,7 +544,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'slug': 'heterogeneous-systems',
         'short_name': 'Heterogeneous Systems',
         'theme': 'safety-orange',
-        'accent_bar': '#1f5b42',
+        'accent_bar': '#047857',
         'eyebrow': 'SYSTEMS ENGINEERING CASE STUDY · LOCAL MOE INFERENCE & MULTI-AGENT OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
         'subtitle': (
@@ -553,7 +554,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Technical Co-Lead & Infrastructure Contributor · Spartina Technology (co-developed with Founder & Architect Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
-            ('262,144 Tokens', 'Configured context limit of the local standby tier', '#1f5b42'),
+            ('262,144 Tokens', 'Configured context limit of the local standby tier', '#047857'),
             ('125B-A6B MoE', 'Hot expert VRAM slots + pinned DDR5 RAM experts + INT8 KV cache', '#002fa7'),
             ('On-Demand', 'Media worker starts for jobs and is designed to release allocations afterward', '#ff6b35'),
             ('0-Token Gates', '5-layer SOP accepts only exit-code 0 scripts & AST merge checks', '#ffd500'),
@@ -648,7 +649,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Author & builder · Open-source Python package, GitHub Action & React/Hono web app',
         'period': '2026',
         'metrics': (
-            ('PyPI v0.2.0', 'Installable Python package + drop-in GitHub Action with SARIF', '#1f5b42'),
+            ('PyPI v0.2.0', 'Installable Python package + drop-in GitHub Action with SARIF', '#047857'),
             ('Pydantic v2', 'Strict typed claim/risk schemas reject unstructured prose drift', '#002fa7'),
             ('Minority Kept', 'Dissenting critiques survive synthesis alongside consensus verdicts', '#ff6b35'),
             ('Blind /blind', 'Per-reviewer randomized order masking eliminates position bias', '#ffd500'),
@@ -826,6 +827,8 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     for act_label, href, is_primary in brief['actions']:
         if not has_rag_guide and ('browser-rag/' in href or href in ('../journal.html',)):
             continue
+        if href == '../browser-rag/notebook.html' and not (output_dir / 'browser-rag' / 'notebook.html').is_file():
+            continue
         if not has_agent_continue_blog and href == '../agent-continue-blog.html':
             continue
         if href.startswith('../figures/') and not (output_dir / href.removeprefix('../').split('?', 1)[0]).is_file():
@@ -835,7 +838,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         actions_html.append(f'<a{cls} href="{escape(href, quote=True)}">{escape(act_label)}{suffix}</a>')
 
     stats_html = ''.join(
-        f'<div class="gz-stat-cell" style="--stat-bar:{bar}">'
+        f'<div class="gz-stat-cell" style="--stat-bar:{"#047857" if bar == "#1f5b42" else bar}">'
         f'<p class="gz-stat-value">{escape(val)}</p>'
         f'<p class="gz-stat-label">{escape(desc)}</p></div>'
         for val, desc, bar in brief['metrics']
@@ -893,7 +896,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     return f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f1e8">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{escape(brief["title"])} — Project Brief — Zhentong Ye</title>
 <meta name="description" content="{escape(brief["subtitle"], quote=True)}">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>

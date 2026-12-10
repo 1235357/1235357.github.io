@@ -1,0 +1,90 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T03:00:00.000Z" agent="Spartina Forge" version="24.7.17">
+  <diagram id="rag-two-lifecycles-01b" name="Offline Index Prep vs Online Request Lifecycles">
+    <mxGraphModel dx="1360" dy="420" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="420" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Decoupled RAG Lifecycles — Offline Artifact Build vs. Online Query Execution" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="10" width="1312" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="pool_off" value="Offline Lifecycle · Rebuild Only When Corpus Changes" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#4B9460;strokeWidth=1.6;dashed=1;dashPattern=8 5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;html=1;container=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="46" width="1004" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="o_docs" value="&lt;b&gt;Reviewed PDFs&lt;/b&gt;" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="100" width="146" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="o_chunk" value="&lt;b&gt;Span Chunks&lt;/b&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=5;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="100" width="152" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="o_enc" value="&lt;b&gt;Passage&lt;/b&gt;&lt;br&gt;&lt;b&gt;Encoder&lt;/b&gt;" style="shape=hexagon;size=18;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="498" y="98" width="156" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="o_hash" value="&lt;b&gt;SHA-256 Sign&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Immutable Set&lt;/font&gt;" style="shape=process;size=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#4B9460;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="734" y="100" width="160" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot" value="&lt;b&gt;Versioned&lt;/b&gt;&lt;br&gt;&lt;b&gt;Index Snapshot&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Vectors + Registry&lt;/font&gt;" style="shape=cylinder3;size=14;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#C28E2C;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="156" width="206" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="e_11" value="Extract" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="o_docs" target="o_chunk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_12" value="UTF-16" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="o_chunk" target="o_enc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_13" value="Vectors" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="o_enc" target="o_hash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_14" value="Write Once" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.35;" edge="1" parent="1" source="o_hash" target="snapshot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1076" y="139" />
+              <mxPoint x="1076" y="197" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pool_on" value="Online Lifecycle · Per-Request Runtime" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#4A7EC7;strokeWidth=1.6;dashed=1;dashPattern=8 5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;html=1;container=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="240" width="1004" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="q_in" value="&lt;b&gt;Typed Query&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="294" width="146" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="q_enc" value="&lt;b&gt;Query&lt;/b&gt;&lt;br&gt;&lt;b&gt;Encoder&lt;/b&gt;" style="shape=hexagon;size=18;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="290" width="156" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="q_gate" value="&lt;b&gt;Evidence Gate&lt;/b&gt;&lt;br&gt;&lt;b&gt;&amp;gt;= 0.78&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#C28E2C;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="506" y="282" width="166" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="q_out" value="&lt;b&gt;Grounded Context&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Zero On-Fly Reparse&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#4B9460;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="760" y="294" width="200" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e_15" value="Validate" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="q_in" target="q_enc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_16" value="Read Only" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=0.5;exitY=0.0;entryX=0.0;entryY=0.68;" edge="1" parent="1" source="q_enc" target="snapshot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="348" y="219" />
+              <mxPoint x="1084" y="219" />
+              <mxPoint x="1084" y="236" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_17" value="Top-K" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="snapshot" target="q_gate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1229" y="314" />
+              <mxPoint x="1066" y="314" />
+              <mxPoint x="1066" y="266" />
+              <mxPoint x="589" y="266" />
+            </Array>
+            <mxPoint x="-90" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_18" value="Cite Spans" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="q_gate" target="q_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

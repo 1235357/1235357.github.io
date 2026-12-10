@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fafaf8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Interactive RAG Notebook — Tony Ye</title>
+  <script src="lab-presentation.js"></script>
+  <link rel="stylesheet" href="notebook.css">
+  <script type="module" src="notebook-app.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#nb-toolbar">Skip to notebook workspace</a>
+
+<header class="site-header">
+  <a class="brand" href="../index.html" target="_top" aria-label="Tony Ye — Portfolio Home">
+    <span class="gz-brand-mark" aria-hidden="true">
+      <span class="bm-c1"></span><span class="bm-c2"></span>
+      <span class="bm-c3"></span><span class="bm-c4"></span>
+    </span>
+    <span class="brand-name">Interactive RAG Notebook</span>
+    <span class="brand-byline">8-Stage Systems Lab · Tony Ye</span>
+  </a>
+  <nav class="lab-navigation" aria-label="Notebook navigation">
+    <a href="index.html" target="_top">Reading guide</a>
+    <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
+    <a href="../01-two-lifecycles.html" target="_top">RAG Docs</a>
+    <a href="../index.html" target="_top">Portfolio →</a>
+  </nav>
+</header>
+
+<main class="nb-shell">
+  <section class="nb-hero" aria-labelledby="nb-title">
+    <div class="nb-hero-copy">
+      <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
+      <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
+      <p class="nb-hero-desc">Step live from a 12-document synthetic reference corpus through chunk splitting, 64-d projections, Dense/BM25/Hybrid RRF rank shifts, anti-lost-in-the-middle prompt assembly, exact SQL table grounding, claim verification, automated evaluation, and Ray production sizing.</p>
+    </div>
+    <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
+  </section>
+
+  <section id="nb-toolbar" class="nb-toolbar" aria-label="Notebook execution toolbar" tabindex="-1">
+    <div class="nb-toolbar-controls">
+      <button id="nb-run-all" type="button" class="nb-btn nb-btn-primary">▶ Run All Cells</button>
+      <label class="nb-field">
+        <span>Collection</span>
+        <select id="nb-collection"></select>
+      </label>
+      <label class="nb-field nb-field-wide">
+        <span>Preset Question</span>
+        <select id="nb-preset"></select>
+      </label>
+      <button id="nb-reset" type="button" class="nb-btn">Reset</button>
+    </div>
+    <div class="nb-toolbar-meta">
+      <span id="nb-kernel-status" class="nb-status-pill" role="status" aria-live="polite">Initializing notebook engine...</span>
+      <nav class="nb-embed-links" aria-label="Related lab entry points">
+        <a href="index.html" target="_top">Reading guide</a>
+        <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
+        <a href="../01-two-lifecycles.html" target="_top">RAG Docs →</a>
+      </nav>
+    </div>
+  </section>
+
+  <nav class="nb-jump-rail" aria-label="Notebook pipeline cells">
+    <a href="#cell-corpus" data-cell-link="cell-corpus"><span class="rail-num">[1]</span> Corpus</a>
+    <a href="#cell-chunking" data-cell-link="cell-chunking"><span class="rail-num">[2]</span> Chunking</a>
+    <a href="#cell-vectors" data-cell-link="cell-vectors"><span class="rail-num">[3]</span> Vectors</a>
+    <a href="#cell-retrieval" data-cell-link="cell-retrieval"><span class="rail-num">[4]</span> Retrieval</a>
+    <a href="#cell-context" data-cell-link="cell-context"><span class="rail-num">[5]</span> Context</a>
+    <a href="#cell-structured" data-cell-link="cell-structured"><span class="rail-num">[6]</span> Structured</a>
+    <a href="#cell-generation" data-cell-link="cell-generation"><span class="rail-num">[7]</span> Verify</a>
+    <a href="#cell-eval" data-cell-link="cell-eval"><span class="rail-num">[8]</span> Eval &amp; Scale</a>
+  </nav>
+
+  <div class="nb-notebook" id="nb-cells">
+
+    <!-- Cell 1: Corpus Explorer -->
+    <article class="nb-cell" id="cell-corpus" tabindex="-1" aria-labelledby="h-cell-1">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-1">In [1]:</span>
+        <span class="exec-badge" id="exec-1">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 01 · MULTI-DOMAIN REFERENCE CORPUS</p>
+            <h2 id="h-cell-1">Corpus Explorer &amp; Live Document Ingestion</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../01-two-lifecycles.html" target="_top">Ch 01 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="1">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div id="nb-corpus-stats" class="nb-chip-row"></div>
+        <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
+        <div id="nb-doc-preview" class="nb-doc-preview"></div>
+
+        <details id="nb-add-doc-drawer" class="nb-disclosure">
+          <summary>+ Add Custom Document to Live Corpus</summary>
+          <div class="nb-custom-doc-grid">
+            <label class="nb-field">
+              <span>Document Title</span>
+              <input id="nb-custom-title" type="text" placeholder="e.g., Horizon Q2 Guidance Addendum">
+            </label>
+            <label class="nb-field">
+              <span>Collection</span>
+              <select id="nb-custom-collection">
+                <option value="financial">financial</option>
+                <option value="anyscale">anyscale</option>
+                <option value="hardware">hardware</option>
+              </select>
+            </label>
+            <label class="nb-field">
+              <span>Fiscal Period</span>
+              <input id="nb-custom-period" type="text" value="Q2 FY2026" placeholder="FY2025 / Q1 FY2026">
+            </label>
+          </div>
+          <label class="nb-field">
+            <span>Document Text (supports | Markdown | pipe | tables |)</span>
+            <textarea id="nb-custom-text" rows="4" placeholder="Paste text or Markdown table rows to ingest cleanly and re-run all 8 cells..."></textarea>
+          </label>
+          <div class="nb-inline-actions">
+            <button id="nb-add-doc-btn" type="button" class="nb-btn nb-btn-primary">Add to Corpus &amp; Re-Run All</button>
+            <span id="nb-add-doc-msg" class="nb-hint" role="status" aria-live="polite"></span>
+          </div>
+        </details>
+      </div>
+    </article>
+
+    <!-- Cell 2: Chunking & UTF-16 Offset Lab -->
+    <article class="nb-cell" id="cell-chunking" tabindex="-1" aria-labelledby="h-cell-2">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-2">In [2]:</span>
+        <span class="exec-badge" id="exec-2">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 02 · CHUNKING BOUNDARIES &amp; UTF-16 OFFSETS</p>
+            <h2 id="h-cell-2">Chunking Strategy &amp; Table-Integrity Highlighter</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../04-preserve-evidence-before-embedding.html" target="_top">Ch 04 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="2">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="nb-control-bar">
+          <div class="nb-seg-group" role="group" aria-label="Chunking strategy">
+            <button type="button" class="nb-seg-btn" data-strategy="fixed">Fixed</button>
+            <button type="button" class="nb-seg-btn" data-strategy="sentence">Sentence</button>
+            <button type="button" class="nb-seg-btn" data-strategy="section-table">Section / Table-Aware</button>
+          </div>
+          <label class="nb-range-field">
+            <span>Chunk Size: <strong id="nb-chunk-size-val">360</strong> chars</span>
+            <input id="nb-chunk-size" type="range" min="180" max="640" step="20" value="360">
+          </label>
+          <label class="nb-range-field">
+            <span>Overlap: <strong id="nb-overlap-val">64</strong> chars</span>
+            <input id="nb-overlap" type="range" min="0" max="160" step="16" value="64">
+          </label>
+        </div>
+
+        <div id="nb-chunk-stats" class="nb-chip-row"></div>
+
+        <div class="nb-split-2">
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Chunk Length Distribution</h3>
+              <span class="nb-hint">UTF-16 units per chunk</span>
+            </div>
+            <div id="nb-chunk-hist" class="nb-svg-host"></div>
+          </div>
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Inline Span &amp; Overlap Highlighter</h3>
+              <label class="nb-inline-select">
+                <span>Inspect doc</span>
+                <select id="nb-span-doc-select"></select>
+              </label>
+            </div>
+            <div id="nb-span-viewer" class="nb-span-viewer"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Cell 3: Sparse + Projected Vector Space -->
+    <article class="nb-cell" id="cell-vectors" tabindex="-1" aria-labelledby="h-cell-3">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-3">In [3]:</span>
+        <span class="exec-badge" id="exec-3">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 03 · 64-D L2 PROJECTION &amp; PCA GEOMETRY</p>
+            <h2 id="h-cell-3">Sparse IDF Weights &amp; 2D Vector Neighborhood</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../04-preserve-evidence-before-embedding.html" target="_top">Ch 04 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="3">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div id="nb-vector-stats" class="nb-chip-row"></div>
+        <div id="nb-query-idf-chips" class="nb-chip-row"></div>
+
+        <div class="nb-split-2">
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>64-d Normalized Vector Heatmap</h3>
+              <span class="nb-hint">Query vs Top-3 Chunks</span>
+            </div>
+            <div id="nb-vec-heatmap" class="nb-svg-host"></div>
+          </div>
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>2D PCA Vector Space &amp; Neighbor Rays</h3>
+              <span class="nb-hint">★ Query to Top-K candidates</span>
+            </div>
+            <div id="nb-pca-scatter" class="nb-svg-host"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Cell 4: Retrieval Race (Dense vs BM25 vs Hybrid RRF+Rerank) -->
+    <article class="nb-cell" id="cell-retrieval" tabindex="-1" aria-labelledby="h-cell-4">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-4">In [4]:</span>
+        <span class="exec-badge" id="exec-4">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 04 · QUERY EXPANSION, BM25 &amp; HYBRID RRF</p>
+            <h2 id="h-cell-4">Retrieval Race: Dense vs BM25 vs Hybrid + Rerank</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../03-ranking-is-not-confidence.html" target="_top">Ch 03 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="4">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="nb-query-panel">
+          <label class="nb-field">
+            <span>Active Query</span>
+            <textarea id="nb-query-input" rows="2" placeholder="Enter a multi-document question..."></textarea>
+          </label>
+          <div class="nb-retrieval-controls">
+            <div class="nb-seg-group" role="group" aria-label="Retrieval mode">
+              <button type="button" class="nb-seg-btn" data-mode="dense">Dense</button>
+              <button type="button" class="nb-seg-btn" data-mode="bm25">BM25</button>
+              <button type="button" class="nb-seg-btn" data-mode="hybrid">Hybrid RRF</button>
+              <button type="button" class="nb-seg-btn" data-mode="hybrid-rerank">Hybrid + Rerank</button>
+            </div>
+            <label class="nb-check">
+              <input id="nb-query-rewrite" type="checkbox" checked>
+              <span>Query Rewrite &amp; Synonym Expansion</span>
+            </label>
+            <label class="nb-inline-select">
+              <span>Period Filter</span>
+              <select id="nb-period-filter">
+                <option value="all">all periods</option>
+                <option value="FY2023">FY2023</option>
+                <option value="FY2024">FY2024</option>
+                <option value="FY2025">FY2025</option>
+                <option value="Q1 FY2026">Q1 FY2026</option>
+              </select>
+            </label>
+          </div>
+          <div class="nb-param-grid">
+            <label class="nb-range-field">
+              <span>Top-K: <strong id="nb-topk-val">5</strong></span>
+              <input id="nb-topk" type="range" min="2" max="8" step="1" value="5">
+            </label>
+            <label class="nb-range-field">
+              <span>BM25 k1: <strong id="nb-k1-val">1.5</strong></span>
+              <input id="nb-k1" type="range" min="0.6" max="2.4" step="0.1" value="1.5">
+            </label>
+            <label class="nb-range-field">
+              <span>BM25 b: <strong id="nb-b-val">0.75</strong></span>
+              <input id="nb-b" type="range" min="0.0" max="1.0" step="0.05" value="0.75">
+            </label>
+            <label class="nb-range-field">
+              <span>RRF k: <strong id="nb-rrfk-val">60</strong></span>
+              <input id="nb-rrfk" type="range" min="10" max="100" step="5" value="60">
+            </label>
+          </div>
+        </div>
+
+        <div id="nb-rewrite-banner" class="nb-rewrite-banner"></div>
+        <div id="nb-rank-columns" class="nb-rank-columns"></div>
+        <div class="nb-subcard nb-mt">
+          <div class="nb-subcard-head">
+            <h3>Candidate Score Breakdown</h3>
+            <span class="nb-hint">Dense cos · BM25 · RRF + Rerank boost</span>
+          </div>
+          <div id="nb-score-chart" class="nb-svg-host"></div>
+        </div>
+        <div id="nb-math-proofs" class="nb-math-proofs"></div>
+      </div>
+    </article>
+
+    <!-- Cell 5: Prompt Ordering & Token Budget (Anti-Lost-in-the-Middle) -->
+    <article class="nb-cell" id="cell-context" tabindex="-1" aria-labelledby="h-cell-5">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-5">In [5]:</span>
+        <span class="exec-badge" id="exec-5">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 05 · CONTEXT ORDERING &amp; TOKEN ACCOUNTING</p>
+            <h2 id="h-cell-5">Context Assembly &amp; Anti-Lost-in-the-Middle Attention</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../05-generation-is-not-verification.html" target="_top">Ch 05 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="5">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="nb-control-bar">
+          <div class="nb-seg-group" role="group" aria-label="Evidence ordering">
+            <button type="button" class="nb-seg-btn" data-ordering="score-desc">Score-Descending</button>
+            <button type="button" class="nb-seg-btn" data-ordering="edges-first">Edges-First (U-Curve Mitigation)</button>
+          </div>
+          <label class="nb-range-field">
+            <span>Token Budget: <strong id="nb-budget-val">1200</strong> tokens</span>
+            <input id="nb-budget" type="range" min="400" max="2400" step="100" value="1200">
+          </label>
+        </div>
+
+        <div id="nb-context-stats" class="nb-chip-row"></div>
+        <div class="nb-subcard">
+          <div class="nb-subcard-head">
+            <h3>Stacked Token Budget Meter</h3>
+            <span id="nb-budget-summary" class="nb-hint"></span>
+          </div>
+          <div id="nb-token-meter" class="nb-svg-host"></div>
+        </div>
+
+        <div class="nb-split-2 nb-mt">
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>U-Shaped Attention Curve</h3>
+              <span class="nb-hint">Slot placement across prompt window</span>
+            </div>
+            <div id="nb-attention-svg" class="nb-svg-host"></div>
+          </div>
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Slot Order &amp; Packed Evidence</h3>
+              <span class="nb-hint">Edges vs middle positions</span>
+            </div>
+            <div id="nb-context-slots" class="nb-slot-list"></div>
+          </div>
+        </div>
+
+        <details class="nb-disclosure">
+          <summary>Inspect Exact Rendered Prompt</summary>
+          <pre id="nb-rendered-prompt" class="nb-pre"></pre>
+        </details>
+      </div>
+    </article>
+
+    <!-- Cell 6: Structured Data / SQL Table Tool -->
+    <article class="nb-cell" id="cell-structured" tabindex="-1" aria-labelledby="h-cell-6">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-6">In [6]:</span>
+        <span class="exec-badge" id="exec-6">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 06 · STRUCTURED DATA &amp; DETERMINISTIC TOOL ROUTING</p>
+            <h2 id="h-cell-6">Structured Table Lookup vs Naive Text Chunking</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../09-structured-data-rag.html" target="_top">Ch 09 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="6">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div id="nb-structured-view" class="nb-structured-grid"></div>
+      </div>
+    </article>
+
+    <!-- Cell 7: Grounded Synthesis & Claim Verifier -->
+    <article class="nb-cell" id="cell-generation" tabindex="-1" aria-labelledby="h-cell-7">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-7">In [7]:</span>
+        <span class="exec-badge" id="exec-7">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 07 · GROUNDED SYNTHESIS &amp; CLAIM AUDIT</p>
+            <h2 id="h-cell-7">Grounded Draft, Abstention Gate &amp; Claim Verifier</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../05-generation-is-not-verification.html" target="_top">Ch 05 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="7">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="nb-control-bar">
+          <label class="nb-range-field">
+            <span>Refusal Threshold: <strong id="nb-threshold-val">0.14</strong></span>
+            <input id="nb-threshold" type="range" min="0.04" max="0.45" step="0.02" value="0.14">
+          </label>
+          <a class="nb-btn nb-btn-tint" href="inspector.html" target="_top">Run real WebGPU Qwen2.5-0.5B on local PDF in Inspector →</a>
+        </div>
+
+        <div id="nb-generation-out"></div>
+      </div>
+    </article>
+
+    <!-- Cell 8: 12-Question Automated Eval & Production Scaling Estimator -->
+    <article class="nb-cell" id="cell-eval" tabindex="-1" aria-labelledby="h-cell-8">
+      <div class="nb-gutter">
+        <span class="in-prompt" id="prompt-8">In [8]:</span>
+        <span class="exec-badge" id="exec-8">idle</span>
+      </div>
+      <div class="nb-cell-body">
+        <header class="nb-cell-header">
+          <div>
+            <p class="eyebrow">STAGE 08 · EVALUATION TAXONOMY &amp; RAY SCALING ESTIMATOR</p>
+            <h2 id="h-cell-8">12-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
+          </div>
+          <div class="nb-cell-actions">
+            <a class="nb-doc-link" href="../06-evaluation-labels-before-scores.html" target="_top">Ch 06</a>
+            <a class="nb-doc-link" href="../10-production-scalability.html" target="_top">Ch 10 Docs →</a>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="8">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div id="nb-eval-metrics" class="nb-kpi-grid"></div>
+
+        <div class="nb-split-2 nb-mt">
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>4-Bucket Failure Breakdown</h3>
+              <span class="nb-hint">[A] Miss · [B] Period · [C] Numeric · [D] Refusal</span>
+            </div>
+            <div id="nb-eval-buckets" class="nb-svg-host"></div>
+          </div>
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Anyscale Production Scaling Estimator</h3>
+              <span class="nb-hint">Ray Data + Prefix Cache + KV Quantization</span>
+            </div>
+            <div class="nb-param-grid">
+              <label class="nb-range-field">
+                <span>Corpus Docs: <strong id="nb-scale-docs-val">5000</strong></span>
+                <input id="nb-scale-docs" type="range" min="500" max="50000" step="500" value="5000">
+              </label>
+              <label class="nb-range-field">
+                <span>QPS: <strong id="nb-scale-qps-val">25</strong></span>
+                <input id="nb-scale-qps" type="range" min="1" max="150" step="1" value="25">
+              </label>
+              <label class="nb-range-field">
+                <span>Prefix Hit: <strong id="nb-scale-prefix-val">75</strong>%</span>
+                <input id="nb-scale-prefix" type="range" min="0" max="95" step="5" value="75">
+              </label>
+              <label class="nb-range-field">
+                <span>Semantic Hit: <strong id="nb-scale-sem-val">20</strong>%</span>
+                <input id="nb-scale-sem" type="range" min="0" max="80" step="5" value="20">
+              </label>
+              <label class="nb-inline-select">
+                <span>KV / Weights Quant</span>
+                <select id="nb-scale-quant">
+                  <option value="FP8" selected>FP8</option>
+                  <option value="INT4">INT4</option>
+                  <option value="BF16">BF16</option>
+                </select>
+              </label>
+            </div>
+            <div id="nb-scale-out" class="nb-scale-out"></div>
+          </div>
+        </div>
+
+        <details class="nb-disclosure nb-mt">
+          <summary>Inspect All 12 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
+          <div id="nb-eval-table" class="nb-table-wrap"></div>
+        </details>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="nb-footer">
+  <span>All retrieval math, chunking spans, and verification receipts run deterministically on this device via ES modules.</span>
+  <a href="inspector.html" target="_top">Inspect real local PDFs with WebGPU in Inspector →</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T03:00:00.000Z" agent="Spartina Forge" version="24.7.17">
+  <diagram id="rag-startup-08" name="Source-Bound Startup Closure &amp; Port Bind">
+    <mxGraphModel dx="1380" dy="380" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="380" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Source-Bound Startup — Cryptographic Artifact Closure Before Binding the HTTP Port" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="10" width="1332" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_11" value="Artifact Inputs" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="32" y="70" width="152" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="arts" value="&lt;b&gt;Manifest &amp;amp;&lt;/b&gt;&lt;br&gt;&lt;b&gt;Chunks&lt;/b&gt;" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="102" width="136" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_12" value="Integrity Verify" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="266" y="70" width="174" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="hash" value="&lt;b&gt;SHA-256 Check&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Exact Byte Match&lt;/font&gt;" style="shape=process;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#C28E2C;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="272" y="104" width="162" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_13" value="Provenance Closure" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="536" y="70" width="180" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="gate" value="&lt;b&gt;All Clean &amp;amp;&lt;/b&gt;&lt;br&gt;&lt;b&gt;No Symlinks?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="542" y="98" width="172" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_14" value="Immutable State" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="810" y="70" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="reg" value="&lt;b&gt;Corpus&lt;/b&gt;&lt;br&gt;&lt;b&gt;Registry&lt;/b&gt;" style="shape=cylinder3;size=14;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#4B9460;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="826" y="94" width="140" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="ready" value="&lt;b&gt;Bind HTTP + /readyz&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Provenance Guaranteed&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#4B9460;strokeWidth=1.7;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1074" y="108" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="fail" value="&lt;b&gt;Abort Startup&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Fail Closed (Exit != 0)&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#C24D49;strokeWidth=1.7;fontColor=#7F1D1D;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="530" y="272" width="196" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="e_15" value="Read" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="arts" target="hash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_16" value="Digest" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="hash" target="gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_17" value="Valid" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="gate" target="reg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_18" value="Serve" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="reg" target="ready">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_19" value="Tampered / Pending" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;strokeColor=#C24D49;strokeWidth=1.8;dashed=1;dashPattern=6 4;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12;fontColor=#1E293B;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="gate" target="fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

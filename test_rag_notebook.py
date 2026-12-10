@@ -1,0 +1,209 @@
+"""Contracts for Jupyter RAG Notebook, 16 Anyscale diagrams, Ch 09-10, Docs Tree, and Clear-Paper theme."""
+import base64
+import re
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import build
+from test_build import MainNavExtractor
+from site_typography_assets import TYPOGRAPHY_FILES
+
+ROOT = Path(__file__).resolve().parent
+
+ANYSCALE_SIXTEEN_STEMS = (
+    '01-rag-anyscale-architecture',
+    '01b-online-vs-offline-lifecycles',
+    '02-contract-api-flow',
+    '03-ranking-vs-threshold',
+    '03b-query-intent-hybrid-rerank',
+    '04-utf16-span-chunking',
+    '04b-chunking-strategies-comparison',
+    '05-prompt-budget-verifier',
+    '05b-lost-in-the-middle-reordering',
+    '06-evaluation-taxonomy',
+    '06b-eval-online-vs-batch-ray',
+    '07-browser-execution-lifecycle',
+    '08-source-bound-startup',
+    '09-structured-data-rag',
+    '10a-heterogeneous-ingestion-ray',
+    '10b-serving-prefix-multilevel-cache',
+)
+
+
+class RAGNotebookAndClearPaperTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        build.build()
+        cls.dist = ROOT / 'dist'
+
+    def test_notebook_assets_csp_cells_and_zero_inline_code(self):
+        nb_dir = self.dist / 'browser-rag'
+        for name in (
+            'notebook.html',
+            'notebook.css',
+            'notebook-corpus.mjs',
+            'notebook-engine.mjs',
+            'notebook-app.mjs',
+        ):
+            self.assertTrue((nb_dir / name).is_file(), f'Missing built asset: browser-rag/{name}')
+        self.assertFalse((nb_dir / 'tests').exists(), 'Test suite directory must not enter dist')
+
+        html = (nb_dir / 'notebook.html').read_text(encoding='utf-8')
+        self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+        self.assertNotIn('\u2197', html)
+        self.assertRegex(html, r'href="notebook\.css\?v=[0-9a-f]{16}"')
+        self.assertRegex(html, r'src="lab-presentation\.js\?v=[0-9a-f]{16}"')
+
+        policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+        self.assertIsNotNone(policy)
+        csp = policy.group(1)
+        self.assertNotIn("'unsafe-inline'", csp)
+        self.assertNotIn("'unsafe-eval'", csp)
+        self.assertNotIn('https:', csp)
+        self.assertIn("form-action 'none'", csp)
+        self.assertNotRegex(html, r'<[^>]+\bon[a-zA-Z]+\s*=')
+        self.assertNotRegex(html, r'<[^>]+\bstyle\s*=|<style\b')
+        for attributes, body in re.findall(r'<script\b([^>]*)>(.*?)</script>', html, flags=re.S):
+            self.assertRegex(attributes, r'\bsrc="[^"]+"')
+            self.assertFalse(body.strip())
+
+        for cell_id in (
+            'cell-corpus', 'cell-chunking', 'cell-vectors', 'cell-retrieval',
+            'cell-context', 'cell-structured', 'cell-generation', 'cell-eval',
+        ):
+            self.assertIn(f'id="{cell_id}"', html)
+
+        nb_app = (nb_dir / 'notebook-app.mjs').read_text(encoding='utf-8')
+        self.assertNotIn('#1f5b42', nb_app)
+
+    def test_homepage_and_inspector_wire_notebook_preserving_default_stage(self):
+        home = (self.dist / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('data-demo-id="rag-notebook"', home)
+        self.assertIn('data-demo-src="browser-rag/notebook.html?embed=1"', home)
+        self.assertIn('>Jupyter RAG Notebook</button>', home)
+        self.assertIn('src="browser-rag/inspector.html" loading="lazy"', home)
+        self.assertIn('class="gz-art-badge"', home)
+
+        demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
+        self.assertIn("'rag-notebook', 1680", demo_js)
+
+        inspector = (self.dist / 'browser-rag' / 'inspector.html').read_text(encoding='utf-8')
+        self.assertIn('<a href="index.html" target="_top">Reading guide</a>', inspector)
+        self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', inspector)
+
+    def test_chapters_09_10_docs_tree_journal_and_breadcrumbs(self):
+        expected_nav = ['Work', 'Agent Continue', 'Journal', 'RAG guide', 'RAG lab']
+        for rel in (
+            '09-structured-data-rag.html',
+            '10-production-scalability.html',
+            'qwen-serving-cutover.html',
+            'journal.html',
+            'browser-rag/index.html',
+        ):
+            html = (self.dist / rel).read_text(encoding='utf-8')
+            with self.subTest(page=rel):
+                extractor = MainNavExtractor()
+                extractor.feed(html)
+                self.assertEqual(extractor.labels, expected_nav)
+                self.assertIn('class="docs-tree"', html)
+                self.assertIn('Overview &amp; Labs', html)
+                self.assertIn('Quality Improvement', html)
+                self.assertIn('Structured Data &amp; Eval', html)
+                self.assertIn('Production &amp; Service', html)
+                self.assertIn('class="reading-breadcrumb"', html)
+                self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+                self.assertNotIn('\u2197', html)
+
+        ch09 = (self.dist / '09-structured-data-rag.html').read_text(encoding='utf-8')
+        self.assertIn('FIELD NOTES / 09</p>', ch09)
+        self.assertIn('src="figures/09-structured-data-rag.svg"', ch09)
+        self.assertIn('href="browser-rag/notebook.html#cell-structured"', ch09)
+
+        ch10 = (self.dist / '10-production-scalability.html').read_text(encoding='utf-8')
+        self.assertIn('FIELD NOTES / 10</p>', ch10)
+        self.assertIn('src="figures/10a-heterogeneous-ingestion-ray.svg"', ch10)
+        self.assertIn('src="figures/10b-serving-prefix-multilevel-cache.svg"', ch10)
+        self.assertIn('href="browser-rag/notebook.html#cell-eval"', ch10)
+
+        journal = (self.dist / 'journal.html').read_text(encoding='utf-8')
+        for anchor in ('id="track-curriculum"', 'id="track-labs"', 'id="track-systems"'):
+            self.assertIn(anchor, journal)
+        for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
+            self.assertIn(label, journal)
+
+    def test_all_sixteen_anyscale_diagrams_render_cleanly_and_embed_in_chapters(self):
+        expected_font = (ROOT / 'assets/typography/Manrope-Variable.ttf').read_bytes()
+        expected_ofl = (ROOT / 'assets/typography/Manrope-OFL.txt').read_text(encoding='utf-8')
+        pin = TYPOGRAPHY_FILES['Manrope-Variable.ttf']
+
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import render_drawio_svg as r3
+
+        for stem in ANYSCALE_SIXTEEN_STEMS:
+            with self.subTest(stem=stem):
+                drawio_path = ROOT / 'figures' / f'{stem}.drawio'
+                svg_path = ROOT / 'figures' / f'{stem}.svg'
+                self.assertTrue(drawio_path.is_file(), f'Missing drawio: {stem}')
+                self.assertTrue(svg_path.is_file(), f'Missing svg: {stem}')
+                self.assertTrue((self.dist / 'figures' / f'{stem}.svg').is_file())
+                self.assertTrue((self.dist / 'figures' / f'{stem}.drawio').is_file())
+
+                svg_text = svg_path.read_text(encoding='utf-8')
+                self.assertIn('id="card-shadow"', svg_text)
+                self.assertIn('data-bbox="', svg_text)
+                self.assertIn('data-shape="', svg_text)
+                self.assertNotIn('\u2197', svg_text)
+
+                root = ET.fromstring(svg_text)
+                b64 = svg_text.split('data:font/ttf;base64,', 1)[1].split('"', 1)[0]
+                font_bytes = base64.b64decode(b64)
+                self.assertEqual(len(font_bytes), pin['bytes'])
+                self.assertEqual(font_bytes, expected_font)
+                meta = root.find('{http://www.w3.org/2000/svg}metadata[@id="manrope-font-license"]')
+                self.assertIsNotNone(meta)
+                self.assertEqual(''.join(meta.itertext()), expected_ofl)
+
+                warnings = []
+                r3.render_drawio_to_svg(drawio_path, overflow_warnings=warnings)
+                self.assertEqual([], r3.validate_svg_and_drawio(drawio_path, svg_text, warnings))
+
+        chapter_embeds = {
+            '01-two-lifecycles.html': ('01-rag-anyscale-architecture', '01b-online-vs-offline-lifecycles'),
+            '02-contracts-before-services.html': ('02-contract-api-flow',),
+            '03-ranking-is-not-confidence.html': ('03-ranking-vs-threshold', '03b-query-intent-hybrid-rerank'),
+            '04-preserve-evidence-before-embedding.html': ('04-utf16-span-chunking', '04b-chunking-strategies-comparison'),
+            '05-generation-is-not-verification.html': ('05-prompt-budget-verifier', '05b-lost-in-the-middle-reordering'),
+            '06-evaluation-labels-before-scores.html': ('06-evaluation-taxonomy', '06b-eval-online-vs-batch-ray'),
+            '07-operational-receipts.html': ('07-browser-execution-lifecycle',),
+            '08-source-bound-startup.html': ('08-source-bound-startup',),
+            '09-structured-data-rag.html': ('09-structured-data-rag',),
+            '10-production-scalability.html': ('10a-heterogeneous-ingestion-ray', '10b-serving-prefix-multilevel-cache'),
+        }
+        for page_name, stems in chapter_embeds.items():
+            html = (self.dist / page_name).read_text(encoding='utf-8')
+            for stem in stems:
+                self.assertIn(f'src="figures/{stem}.svg"', html, f'{stem} missing from {page_name}')
+                self.assertIn(f'href="figures/{stem}.drawio"', html, f'{stem}.drawio missing from {page_name}')
+
+    def test_clear_paper_theme_across_stylesheets_and_rendered_site(self):
+        style = (self.dist / 'style.css').read_text(encoding='utf-8')
+        inspector_css = (self.dist / 'browser-rag' / 'inspector.css').read_text(encoding='utf-8')
+        notebook_css = (self.dist / 'browser-rag' / 'notebook.css').read_text(encoding='utf-8')
+        for css in (style, inspector_css, notebook_css):
+            self.assertNotIn('#f5f1e8', css)
+            self.assertNotIn('#1f5b42', css)
+            self.assertIn('#002fa7', css)
+            self.assertIn('#fafaf8', css)
+        for path in self.dist.rglob('*.html'):
+            if path.name.endswith('.archify.html'):
+                continue
+            html = path.read_text(encoding='utf-8')
+            if 'name="theme-color"' in html:
+                self.assertIn('<meta name="theme-color" content="#fafaf8">', html, str(path.relative_to(self.dist)))
+                self.assertNotIn('#f5f1e8', html, str(path.relative_to(self.dist)))
+
+
+if __name__ == '__main__':
+    unittest.main()

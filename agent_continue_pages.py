@@ -10,7 +10,7 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
     rag_guide_link = f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
     return f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f1e8">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{escape(title)} — Zhentong Ye</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>

@@ -40,7 +40,39 @@ CHAPTERS = {
         'Follow the prepared inputs and checks that determine what a running service can serve.',
         (('decide-what-the-service-will-serve', 'Choose the inputs'),
          ('leaving-a-feature-off-differs-from-configuring-it-incorrectly', 'Check the configuration'))),
+    '09-structured-data-rag': ('Integrate structured tables and tools.', 'Structured data & tools',
+        'Separate unstructured semantic lookup from deterministic SQL/table execution and numeric synthesis.',
+        (('the-limits-of-unstructured-chunk-similarity', 'Unstructured limits'),
+         ('deterministic-table-and-sql-tool-paths', 'Tool & SQL paths'))),
+    '10-production-scalability': ('Scale ingestion, prefix caching, and multi-level caches.', 'Production scalability',
+        'Split CPU preprocessing from GPU embedding actors, align prompts for KV prefix caching, and guard semantic cache keys.',
+        (('heterogeneous-cpu-gpu-ingestion-pipelines', 'CPU/GPU ingestion'),
+         ('prefix-caching-and-multi-level-cache-design', 'Prefix & multi-level caching'))),
 }
+
+DOCS_TREE_GROUPS = (
+    ('Overview & Labs', (
+        ('RAG Field Guide', 'browser-rag/index.html', 'rag-guide'),
+        ('Jupyter RAG Notebook', 'browser-rag/notebook.html', 'rag-notebook'),
+        ('WebGPU PDF Lab', 'browser-rag/inspector.html', 'rag-lab'),
+        ('01 · RAG Basics & Lifecycles', '01-two-lifecycles.html', '01-two-lifecycles'),
+    )),
+    ('Quality Improvement', (
+        ('04 · Data Ingestion & Chunking', '04-preserve-evidence-before-embedding.html', '04-preserve-evidence-before-embedding'),
+        ('03 · Retrieval & Hybrid Search', '03-ranking-is-not-confidence.html', '03-ranking-is-not-confidence'),
+        ('05 · Generation & Citations', '05-generation-is-not-verification.html', '05-generation-is-not-verification'),
+    )),
+    ('Structured Data & Eval', (
+        ('09 · Structured Data & Tools', '09-structured-data-rag.html', '09-structured-data-rag'),
+        ('06 · Evaluation & Batch Ray', '06-evaluation-labels-before-scores.html', '06-evaluation-labels-before-scores'),
+    )),
+    ('Production & Service', (
+        ('10 · Production Scalability', '10-production-scalability.html', '10-production-scalability'),
+        ('02 · Service Contracts', '02-contracts-before-services.html', '02-contracts-before-services'),
+        ('07 · Browser Operational Lab', '07-operational-receipts.html', '07-operational-receipts'),
+        ('08 · Source-Bound Startup', '08-source-bound-startup.html', '08-source-bound-startup'),
+    )),
+)
 
 EXAMPLE_THREADS = {
     '01-two-lifecycles': ('Prepare the report once; a question about the other year needs its own query computation.', 'Reusable passages do not supply a permanently correct answer.'),
@@ -51,11 +83,46 @@ EXAMPLE_THREADS = {
 }
 
 
+def _resolve_doc_href(rel_path, path_prefix=''):
+    if path_prefix == '../' and rel_path.startswith('browser-rag/'):
+        return rel_path[len('browser-rag/'):]
+    return path_prefix + rel_path
+
+
+def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True):
+    """Render the Anyscale-inspired 4-section RAG documentation tree for side/mobile rails."""
+    groups_html = []
+    for group_title, items in DOCS_TREE_GROUPS:
+        links = []
+        for label, rel_path, key in items:
+            if key == 'rag-notebook' and not has_notebook:
+                continue
+            href = _resolve_doc_href(rel_path, path_prefix)
+            current = ' aria-current="page"' if key == current_key else ''
+            links.append(f'<li><a href="{escape(href, quote=True)}"{current}>{escape(label)}</a></li>')
+        groups_html.append(
+            f'<div class="docs-tree-group"><p class="docs-tree-title">{escape(group_title)}</p>'
+            f'<ul>{"".join(links)}</ul></div>'
+        )
+    cta_html = (
+        f'<a class="docs-cta-pill" href="{escape(_resolve_doc_href("browser-rag/notebook.html", path_prefix), quote=True)}">Try RAG Notebook →</a>'
+        if has_notebook else ''
+    )
+    return f'<nav class="docs-tree" aria-label="RAG documentation">{cta_html}{"".join(groups_html)}</nav>'
+
+
 def chapter_aids(slug):
     """Return an orientation panel and end navigation without changing authored text."""
     if slug not in CHAPTERS:
         return '', ''
     title, category, goal, stops = CHAPTERS[slug]
+    extra_chain = (
+        '07-operational-receipts',
+        '09-structured-data-rag',
+        '10-production-scalability',
+        '02-contracts-before-services',
+        '08-source-bound-startup',
+    )
     if slug in BEGINNER_PATH:
         position = BEGINNER_PATH.index(slug)
         label = f'Foundations · Step {position + 1} of {len(BEGINNER_PATH)}'
@@ -63,8 +130,9 @@ def chapter_aids(slug):
         previous = BEGINNER_PATH[position - 1] if position else None
     else:
         label = category
-        next_slug = '08-source-bound-startup' if slug == '02-contracts-before-services' else '01-two-lifecycles'
-        previous = '02-contracts-before-services' if slug == '08-source-bound-startup' else None
+        idx = extra_chain.index(slug)
+        previous = ('06-evaluation-labels-before-scores' if idx == 0 else extra_chain[idx - 1])
+        next_slug = (extra_chain[idx + 1] if idx + 1 < len(extra_chain) else '01-two-lifecycles')
     jumps = ''.join(f'<a href="#{escape(anchor)}">{escape(text)}</a>' for anchor, text in stops)
     opening = (f'<section class="chapter-guide" aria-label="Reading guide">'
                f'<p class="reading-kicker">{escape(label)}</p><p>{escape(goal)}</p>'
@@ -81,11 +149,11 @@ def chapter_aids(slug):
 def guide_teaser():
     return ('<section class="guide-teaser" aria-label="Beginner RAG guide">'
             '<p class="reading-kicker">NEW TO RAG?</p><h2>Start with the whole picture.</h2>'
-            '<p>Five connected lessons, a small glossary, and a first source check in the browser lab.</p>'
+            '<p>Ten structured chapters, an 8-cell visual Jupyter notebook, and a client-side WebGPU PDF lab.</p>'
             '<a class="reading-button" href="browser-rag/index.html">Explore the reading guide</a></section>')
 
 
-def render_guide(*, public_release=False):
+def render_guide(*, public_release=False, has_notebook=True):
     browser_scope = (
         'MiniLM retrieval + optional Qwen answer drafts in this public build.'
         if public_release else
@@ -106,12 +174,17 @@ def render_guide(*, public_release=False):
 <h3>{escape(title)}</h3><p>{escape(goal)}</p><span class="path-action">Read the lesson</span>
 <p class="path-example"><strong>Follow the example:</strong> {escape(example)}</p><p class="path-limit"><strong>Keep in mind:</strong> {escape(limit)}</p>
 </div></a></li>''')
+    notebook_hero_cta = ('<a class="reading-button reading-button-secondary" href="notebook.html">Interactive RAG Notebook</a>'
+                         if has_notebook else '')
+    notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Explore 8-cell Jupyter Notebook →</a>'
+                             if has_notebook else '')
+    notebook_summary_line = (' · Interactive 8-cell notebook' if has_notebook else '')
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">THE RAG FIELD GUIDE / ZHENTONG YE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
-<p class="rag-intro">Learn retrieval-augmented generation (RAG) by following a PDF through source preparation, retrieval, and an answer draft. Begin with the ideas, then inspect the work in the browser lab.</p>
-<div class="reading-actions"><a class="reading-button" href="../01-two-lifecycles.html">Start the first lesson</a><a href="#reading-path">See the five-step path</a></div>
-<p class="rag-meta">5 foundation lessons · 3 deeper dives · No setup to read</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Separate Python paths:</strong> BGE evidence-only baseline; installed TF-IDF retrieval and optional source-cell selection, not generated answers.</p></div>
+<p class="rag-intro">Learn retrieval-augmented generation (RAG) across Anyscale’s 4 engineering pillars: follow a document through preparation, retrieval, structured tools, generation verification, evaluation, and production scaling.</p>
+<div class="reading-actions"><a class="reading-button" href="../01-two-lifecycles.html">Start the first lesson</a>''' + notebook_hero_cta + '''<a href="#reading-path">See the five-step path</a></div>
+<p class="rag-meta">5 foundation lessons · 5 deeper dives''' + notebook_summary_line + ''' · No setup to read</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Separate Python paths:</strong> BGE evidence-only baseline; installed TF-IDF retrieval and optional source-cell selection, not generated answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
 <figcaption id="evidence-map-title">THE IDEA IN THREE STAGES</figcaption>
 <ol><li><span class="map-number">01</span><div><strong>Your document</strong><p>Keep the text connected to its page.</p><div class="map-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></li>
@@ -125,10 +198,10 @@ def render_guide(*, public_release=False):
 <p>Read in this order on your first visit. The chapter numbers preserve the original series; the steps follow the path from source to evaluation. These are reading steps, not the lab's operation stages.</p></div>
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">
-<div><p class="reading-kicker">02 / TRY ONE SOURCE CHECK</p><h2 id="practice-title">Start small.<br>Follow one sentence.</h2>
-<p>You can inspect a PDF and build chunks before downloading a model. Choose a short, selectable-text PDF you have permission to use.</p>
-<a class="reading-button" href="inspector.html">Open the browser lab</a></div>
-<ol class="practice-steps"><li><strong>Predict.</strong> Find one answer-bearing sentence in the PDF. Write down its physical page and the question it answers.</li>
+<div><p class="reading-kicker">02 / TRY BOTH INTERACTIVE WORKSPACES</p><h2 id="practice-title">Start small.<br>Inspect every calculation.</h2>
+<p>Step through the preloaded 12-document 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
+<div class="reading-actions"><a class="reading-button" href="inspector.html">Open the browser lab</a>''' + notebook_practice_cta + '''</div></div>
+<ol class="practice-steps"><li><strong>Predict.</strong> Find one answer-bearing sentence in the PDF or compare chunking and BM25 vs Dense retrieval in the 8-cell notebook.</li>
 <li><strong>Inspect.</strong> Select the PDF in the lab and build chunks. Compare one chunk with the original sentence and page.</li>
 <li><strong>Explain.</strong> What survived the extraction? What would you still need to check before accepting an answer?</li></ol>
 <p class="practice-boundary">''' + model_scope + '''</p></section>
@@ -139,10 +212,14 @@ def render_guide(*, public_release=False):
 <div><dt>Context</dt><dd>The selected evidence assembled for the model. Missing or unsuitable evidence can limit the answer.</dd></div>
 <div><dt>Citation</dt><dd>A reference to retained evidence. Check whether that evidence supports the particular claim.</dd></div>
 <div><dt>Receipt</dt><dd>A record of an operation's inputs, settings, and outcome. Read its stated scope before drawing conclusions.</dd></div></dl></section>
-<section class="rag-guide-section" aria-labelledby="deeper-title"><div class="guide-section-heading"><p class="reading-kicker">04 / GO DEEPER WHEN YOU NEED TO</p><h2 id="deeper-title">Choose your next question.</h2></div>
-<div class="deeper-paths"><div><p class="reading-kicker">BROWSER OPERATIONS / CHAPTER 07</p><h3>What actually ran?</h3><p>Follow ownership, cancellation, and dated execution records in the reader-device lab.</p><a href="../07-operational-receipts.html">Read the operation walkthrough</a></div>
-<div><p class="reading-kicker">PYTHON INTEGRATION / CHAPTERS 02 + 08</p><h3>What can a caller rely on?</h3><p>Follow the service contract, then the startup checks that bind a service to its sources.</p><a href="../02-contracts-before-services.html">Read service contracts</a><a href="../08-source-bound-startup.html">Continue to source-bound startup</a></div></div></section>
+<section class="rag-guide-section" aria-labelledby="deeper-title"><div class="guide-section-heading"><p class="reading-kicker">04 / FOUR ANYSCALE RAG PILLARS</p><h2 id="deeper-title">Choose your architecture pillar.</h2></div>
+<div class="deeper-paths">
+<div><p class="reading-kicker">PILLAR 1 · QUALITY IMPROVEMENT</p><h3>Ingestion, Hybrid Search &amp; Context</h3><p>Keep UTF-16 table provenance intact, pair BM25 + dense RRF, and reorder evidence to resist lost-in-the-middle drops.</p><a href="../04-preserve-evidence-before-embedding.html">Ch 04 · Data ingestion &amp; chunking</a><a href="../03-ranking-is-not-confidence.html">Ch 03 · Retrieval &amp; hybrid search</a><a href="../05-generation-is-not-verification.html">Ch 05 · Generation &amp; citations</a></div>
+<div><p class="reading-kicker">PILLAR 2 · STRUCTURED DATA &amp; TOOLS</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Recognize when vector similarity fails exact numeric lookups and pair RAG with deterministic table/SQL tools.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 3 · EVALUATION &amp; BATCH RAY</p><h3>Labels Before Scores &amp; Batch Judges</h3><p>Compute retrieval recall/NDCG alongside faithfulness rubrics and understand online vs batch Ray Data evaluators.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Try In [8] Automated Eval →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 4 · PRODUCTION &amp; CONTRACTS</p><h3>Ray Scaling, Caching &amp; Contracts</h3><p>Design heterogeneous CPU/GPU pipelines, KV prefix affinity, HTTP error boundaries, and source-bound startup.</p><a href="../10-production-scalability.html">Ch 10 · Production scalability</a><a href="../02-contracts-before-services.html">Ch 02 · Service contracts</a><a href="../07-operational-receipts.html">Ch 07 · Browser operations</a><a href="../08-source-bound-startup.html">Ch 08 · Source-bound startup</a></div>
+</div></section>
 <section class="guide-evidence-note" aria-label="How to read the evidence"><h2>Keep the evidence in view.</h2>
 <p>The notes distinguish fictional teaching examples, controlled tests, and dated model runs. These support different claims. The Python service and browser lab use different runtimes; neither a test count nor a generated citation establishes financial accuracy.</p>
-<p>Diagram workflows and lifecycle boundaries draw directly on <a href="https://docs.anyscale.com/rag">Anyscale’s RAG architecture documentation</a> and the <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a>, with editable Draw.io and static SVG source pairs embedded at the top of Chapters 01–06.</p>
-<p>All eight original chapters, technical details, and historical observations remain available. <a href="../journal.html">Browse the complete journal</a>.</p></section>'''
+<p>Diagram workflows and lifecycle boundaries draw directly on <a href="https://docs.anyscale.com/rag">Anyscale’s RAG architecture documentation</a> and the <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a>, with editable Draw.io and static SVG source pairs embedded across Chapters 01–10.</p>
+<p>All ten curriculum chapters, technical details, and archived historical observations remain available. <a href="../journal.html">Browse the complete journal</a>.</p></section>'''

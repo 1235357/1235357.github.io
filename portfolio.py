@@ -30,6 +30,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         art_banner = (
             f'<div class="gz-art-banner" data-gz-theme="{text(gz_theme)}" data-gz-seed="{text(str(gz_seed))}" aria-hidden="true">'
             '<canvas class="gz-metaball-canvas" aria-hidden="true"></canvas>'
+            '<span class="gz-art-badge" aria-hidden="true">→</span>'
             '</div>'
         )
         return f'''<article class="portfolio-project" id="{text(project['id'])}">
@@ -110,7 +111,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     rag_guide_nav = '<a href="browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
     return f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f1e8">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
 <meta name="description" content="Northwestern MSCS student. AI engineering, multimodal research, interactive financial RAG and multi-agent runtimes.">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">

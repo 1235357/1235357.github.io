@@ -14,6 +14,13 @@
       "src": "browser-rag/inspector.html"
     },
     {
+      "id": "rag-notebook",
+      "title": "Interactive RAG Notebook",
+      "tab_label": "Jupyter RAG Notebook",
+      "subtitle": "Step through 8 live visual cells covering corpus ingestion, table-aware chunking, 64-d vector PCA, Dense/BM25/Hybrid RRF, context ordering, SQL tables, claim checks, and Ray eval.",
+      "src": "browser-rag/notebook.html?embed=1"
+    },
+    {
       "id": "agent-continue",
       "title": "Agent Continue · 6-Layer Bridge",
       "tab_label": "Agent Continue Bridge",

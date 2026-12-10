@@ -19,18 +19,23 @@ mean an 80.7257% chance of a correct financial answer? What still needs checking
 
 For a synthetic FY2025 example, a passage scored `0.80` can rank first and still be irrelevant because it describes FY2023. A passage scored `0.60` can have the right FY2025 heading and still fail to verify the amount or unit. Neither gives a verified answer.
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Compare Dense, Lexical BM25, Hybrid RRF, and Rerank Boost side-by-side with exact math proofs in <code>In [4]</code>.</span>
+<a href="browser-rag/notebook.html#cell-retrieval">Open In [4] Hybrid Rank Race →</a>
+</div>
+
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03-ranking-vs-threshold.svg" alt="Kunling v2 two-panel diagram pairing a left vertical retrieval funnel (Chunk-Stack scope pool, Hexagon L2 cosine dot product, Process ordinal Top-K sort, Python BGE 0.78 Rhombus cutoff excluding p.149 at 0.7658) with a right dashed calibration zoom panel comparing a rejected 0.84 period decoy against an accepted 0.79 grounded hit and the abstention band." loading="lazy">
+<img src="figures/03-ranking-vs-threshold.svg" alt="Anyscale-style two-panel diagram pairing a left vertical retrieval funnel (Chunk-Stack scope pool, Hexagon L2 cosine dot product, Process ordinal Top-K sort, Python BGE 0.78 Rhombus cutoff excluding p.149 at 0.7658) with a right dashed calibration zoom panel comparing a rejected 0.84 period decoy against an accepted 0.79 grounded hit and the abstention band." loading="lazy">
 </div>
 <figcaption>Figure 1 · Candidate retrieval funnel vs. calibration zoom comparing decoy <code>0.84</code> (wrong fiscal year rejected), target <code>0.79</code> (accepted), and Python BGE <code>0.78</code> abstention boundary. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ⑥`):**
+**Read the diagram first:**
 
-1. **`①–③ Funnel Scoring` (Left Panel):** Scope-filtered chunks (`trusted_doc_ids`) pass through L2-normalized cosine dot-product arithmetic (`Hexagon`) and deterministic descending sort (`Process`, ties broken by `ordinal`). Similarity sees token geometry only — comparative FY24/FY23 columns remain inside the pool.
-2. **`④ Cutoff Gate` (`Rhombus` vs. `Excluded Circle`):** Python's BGE baseline drops chunks under `0.78` (like October 4 candidate `#5`, `p.149` at `0.7658`), whereas Browser MiniLM (`384d`) and RRF (`Σ 1/(60+r)`) operate on separate numeric scales with no `0.78` gate.
-3. **`⑤–⑥ Zoom-In Calibration Panel` (Right Panel):** Even a high-scoring `0.84` candidate fails verification when it cites the wrong fiscal year, while a `0.79` target candidate passes only after tracing back to the physical PDF (`Document`: Period + Consolidated Metric + Value + Unit).
+1. **Funnel Scoring (Left Panel):** Scope-filtered chunks (`trusted_doc_ids`) pass through L2-normalized cosine dot-product arithmetic (`Hexagon`) and deterministic descending sort (`Process`, ties broken by `ordinal`). Similarity sees token geometry only — comparative FY24/FY23 columns remain inside the pool.
+2. **Cutoff Gate (`Rhombus` vs. `Excluded Circle`):** Python's BGE baseline drops chunks under `0.78` (like October 4 candidate `#5`, `p.149` at `0.7658`), whereas Browser MiniLM (`384d`) and RRF (`Σ 1/(60+r)`) operate on separate numeric scales with no `0.78` gate.
+3. **Zoom-In Calibration Panel (Right Panel):** Even a high-scoring `0.84` candidate fails verification when it cites the wrong fiscal year, while a `0.79` target candidate passes only after tracing back to the physical PDF (`Document`: Period + Consolidated Metric + Value + Unit).
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
 
@@ -201,6 +206,13 @@ backend. A larger corpus might justify ANN indexing or a service boundary, but
 neither is proved necessary by the present corpus size alone.
 
 ## Lexical and semantic signals have different failure modes
+
+<figure class="kunling-figure" id="query-intent-hybrid-rerank-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/03b-query-intent-hybrid-rerank.svg" alt="Anyscale-style hybrid retrieval diagram combining query intent parsing and expansion, parallel dense vector and lexical BM25 retrieval lists, reciprocal rank fusion (RRF k=60), and metadata/section reranking." loading="lazy">
+</div>
+<figcaption>Figure 2 · Query rewriting, parallel Dense + Lexical BM25 ranking, Reciprocal Rank Fusion (RRF), and rerank boosting. <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 The lexical control uses `TfidfVectorizer(stop_words="english")` and cosine
 similarity over TF-IDF vectors. It can reward exact terms that matter in financial

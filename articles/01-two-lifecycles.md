@@ -45,19 +45,24 @@ generation attempt omitted its document/page citation. Its citation-format gate
 returned **REFUSE**, with **no answer released**. This is a dated failure, not a
 current browser-model result; [inspect the failure and its limits](#a-real-failure-at-the-generation-boundary).
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Explore all 12 preloaded reference documents and test corpus collections inside <code>In [1]</code> before changing a query.</span>
+<a href="browser-rag/notebook.html#cell-corpus">Open In [1] Corpus Explorer →</a>
+</div>
+
 <figure class="kunling-figure" id="rag-anyscale-architecture-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-swimlane Kunling v2 architecture diagram mapping Anyscale's offline preparation (Cloud PDF, Process PDF.js, Doc-Stack pages, Chunk-Stack UTF-16, Hexagon encoder) and online query/evaluation (WebGPU Rhombus, Hexagon query encoder or opt-in BM25, Document prompt, Process Qwen decode, UNVERIFIED Circle) across a shared central CacheStorage and Index Cylinder." loading="lazy">
+<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-swimlane Anyscale-style RAG architecture diagram mapping offline preparation (PDF Cloud, PDF.js Process, Doc-Stack pages, Chunk-Stack UTF-16, Hexagon encoder) and online query/evaluation (WebGPU Rhombus, Hexagon query encoder or opt-in BM25, Document prompt, Qwen Process decode, UNVERIFIED Circle) across a shared CacheStorage and Vector Index Cylinder." loading="lazy">
 </div>
-<figcaption>Figure 0 · Two-swimlane Sunlit Paper Kunling v2 architecture mapped onto Anyscale RAG pillars (<a href="https://docs.anyscale.com/rag">Anyscale RAG docs</a> · <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">pipeline guide</a>). <a href="figures/01-rag-anyscale-architecture.svg">Open full-size SVG →</a> · <a href="figures/01-rag-anyscale-architecture.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 0 · Two-swimlane Clear Paper architecture mapped onto Anyscale RAG pillars (<a href="https://docs.anyscale.com/rag">Anyscale RAG docs</a> · <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">pipeline guide</a>). <a href="figures/01-rag-anyscale-architecture.svg">Open full-size SVG →</a> · <a href="figures/01-rag-anyscale-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ⑩`):**
+**Read the diagram first:**
 
-1. **`①–④ Offline Prep` (Top Swimlane):** PDF.js v6.4.299 (`disableNormalization: true`) or PyMuPDF extracts verbatim page items (`Doc-Stack`) into immutable SHA-256-bound UTF-16 chunks (`512` code units, `64` overlap, `Chunk-Stack`), encoded once into `384d` MiniLM / `1024d` BGE vectors.
-2. **`⑤–⑥ Shared Artifact Cylinder` (Center Bridge):** Cached weights (`113.6 MB`), frozen chunk spans, and lexical document-frequency maps persist in `CacheStorage` + session RAM so changing the question (`FY25 → FY24`) never re-parses or re-embeds passages.
-3. **`⑦–⑨ Online Query + Gate` (Bottom Swimlane):** A capability `Rhombus` checks WebGPU first — routing either to dense MiniLM cosine Top-K or to explicit opt-in pure-JS Okapi BM25 (`k1=1.5, b=0.75`, optional `k=60` RRF) with zero silent CPU fallback — then freezes `E1..Ek` (`Prompt + Citations` Document, `≤1,920` tokens) into Qwen2.5 `0.5B` Q4 (`Process`) and emits an `UNVERIFIED` Circle draft or refusal.
-4. **`⑩ External PDF Audit Boundary`:** Every citation ID is a lookup locator, never proof of financial accuracy; always verify printed row, period, and unit against the original filing (`Generation OFF` on Python baseline).
+1. **Offline Prep (Top Swimlane):** PDF.js v6.4.299 (`disableNormalization: true`) or PyMuPDF extracts verbatim page items (`Doc-Stack`) into immutable SHA-256-bound UTF-16 chunks (`512` code units, `64` overlap, `Chunk-Stack`), encoded once into `384d` MiniLM / `1024d` BGE vectors.
+2. **Shared Artifact Cylinder (Center Bridge):** Cached weights (`113.6 MB`), frozen chunk spans, and lexical document-frequency maps persist in `CacheStorage` + session RAM so changing the question (`FY25 → FY24`) never re-parses or re-embeds passages.
+3. **Online Query + Gate (Bottom Swimlane):** A capability `Rhombus` checks WebGPU first — routing either to dense MiniLM cosine Top-K or to explicit opt-in pure-JS Okapi BM25 (`k1=1.5, b=0.75`, optional `k=60` RRF) with zero silent CPU fallback — then freezes `E1..Ek` (`Prompt + Citations` Document, `≤1,920` tokens) into Qwen2.5 `0.5B` Q4 (`Process`) and emits an `UNVERIFIED` Circle draft or refusal.
+4. **External PDF Audit Boundary:** Every citation ID is a lookup locator, never proof of financial accuracy; always verify printed row, period, and unit against the original filing (`Generation OFF` on Python baseline).
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
 
@@ -115,6 +120,13 @@ financial correctness, broad-device support or a performance benchmark. The
 records that separate execution evidence.
 
 ## Offline work creates a reusable representation
+
+<figure class="kunling-figure" id="online-vs-offline-lifecycles-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/01b-online-vs-offline-lifecycles.svg" alt="Dual-lifecycle comparison diagram contrasting offline batch indexing (PDF extraction, UTF-16 chunking, batch vector encoding, persisted artifact store) against per-question online serving (query encoding, Top-K retrieval, prompt assembly, and verification gate)." loading="lazy">
+</div>
+<figcaption>Figure 0B · Separating reusable offline document indexing from per-request online query computation. <a href="figures/01b-online-vs-offline-lifecycles.svg">Open full-size SVG →</a> · <a href="figures/01b-online-vs-offline-lifecycles.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 Ingestion extracts PDF text, preserves document and one-based page identity,
 and divides text into chunks. Encoding maps each chunk to a fixed-dimensional
@@ -446,27 +458,11 @@ owns a request and its result.
 
 ## Historical browser topology — October 9
 
-The second figure preserves the October 9 design checkpoint, intentionally
-labelled **PLANNED / NOT IMPLEMENTED**. Its target topology is historical;
-the [current responsibility overview](07-operational-receipts.html#the-readers-browser-owns-the-work)
-explains the implemented composition and its separate acceptance gates.
-Rendering either diagram does not run a browser model or validate privacy,
-memory use, latency or answer quality.
-The Python API remains independent and must not secretly answer browser-native
-requests. A diagram iframe below is only the architecture viewer, not the
-embedded RAG demo. The actual lab below uses its host's current build profile.
-
-At the October 9 checkpoint, the operation controller was implemented and tested,
-including stale-message rejection, cancellation and worker-incarnation identity.
-The selected-PDF adapter used a native parsing worker and had passed the
-bounded original-fixture browser checks described below. A separate native
-computation worker builds source-linked page windows on an explicit button click.
-Those stages, explicit MiniLM passage encoding and question-to-source ranking
-had bounded native-browser receipts. The preserved figure remains that target topology,
-not a live status diagram: that retrieval checkpoint did not establish
-context assembly, generation, sample permission or independent financial quality.
-The [commit-boundary lesson](02-contracts-before-services.html#browser-work-has-a-commit-boundary-too)
-explains result ownership; article 07 records the later implemented responsibilities.
+<details class="chapter-note historical-log">
+<summary>Archived dated development &amp; audit notes (October 9 checkpoint)</summary>
+<p>The second figure preserves the October 9 design checkpoint, intentionally labelled <strong>PLANNED / NOT IMPLEMENTED</strong>. Its target topology is historical; the <a href="07-operational-receipts.html#the-readers-browser-owns-the-work">current responsibility overview</a> explains the implemented composition and its separate acceptance gates. Rendering either diagram does not run a browser model or validate privacy, memory use, latency or answer quality. The Python API remains independent and must not secretly answer browser-native requests. A diagram iframe below is only the architecture viewer, not the embedded RAG demo. The actual lab below uses its host's current build profile.</p>
+<p>At the October 9 checkpoint, the operation controller was implemented and tested, including stale-message rejection, cancellation and worker-incarnation identity. The selected-PDF adapter used a native parsing worker and had passed the bounded original-fixture browser checks described below. A separate native computation worker builds source-linked page windows on an explicit button click. Those stages, explicit MiniLM passage encoding and question-to-source ranking had bounded native-browser receipts. The preserved figure remains that target topology, not a live status diagram: that retrieval checkpoint did not establish context assembly, generation, sample permission or independent financial quality. The <a href="02-contracts-before-services.html#browser-work-has-a-commit-boundary-too">commit-boundary lesson</a> explains result ownership; article 07 records the later implemented responsibilities.</p>
+</details>
 
 <figure class="architecture-figure" id="browser-architecture" aria-label="October 9 planned browser-native topology, preserved history">
 <div class="figure-heading"><span class="figure-status planned">02 / OCTOBER 9 DESIGN HISTORY</span><h3>The reader's device owns the computation.</h3><p>This preserved target diagram separates main-thread interaction, PDF parsing and model computation. Read the current implementation overview in article 07 before using it to describe today's entry.</p></div>

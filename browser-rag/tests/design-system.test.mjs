@@ -8,9 +8,9 @@ const read = path => fs.readFileSync(new URL(path, root), 'utf8');
 const figures = fs.readdirSync(new URL('figures/', root))
   .filter(name => name.endsWith('.archify.html')).sort();
 const roles = {
-  paper: '#f5f1e8', panel: '#faf7f0', ink: '#1a2e1f',
-  muted: '#47594b', accent: '#1f5b42', line: '#cfc8b8',
-  code: '#eee8dc', scope: '#6a481d',
+  paper: '#fafaf8', panel: '#ffffff', ink: '#0a0a0a',
+  muted: '#525252', accent: '#002fa7', line: '#d4d4d2',
+  code: '#f0f0ee', scope: '#7a4f0e',
 };
 
 // Deliberately bounded source check: inspect named declaration blocks, not a
@@ -198,7 +198,7 @@ for (const name of figures) {
       const output = serializedPolicy(html, options);
       assert.equal(output.clone.attrs['data-theme'], 'light');
       assert.equal(output.background.attrs.fill, roles.paper);
-      assert.match(output.style.textContent, /:root, svg \{ --bg: #f5f1e8; --text: #1a2e1f; \}/);
+      assert.match(output.style.textContent, /:root, svg \{ --bg: #fafaf8; --text: #0a0a0a; \}/);
       assert.doesNotMatch(output.style.textContent, /@media\s*\(prefers-color-scheme/);
     }
   });

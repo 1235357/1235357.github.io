@@ -949,7 +949,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
             ('violet', violet), ('ink', ink), ('muted', muted),
             ('flagship-phase', flagship),
         ):
-            for surface in ('#f5f1e8', '#faf7f0', '#ffffff'):
+            for surface in ('#fafaf8', '#f4f4f2', '#ffffff'):
                 with self.subTest(token=name, surface=surface):
                     self.assertGreaterEqual(_contrast_ratio(hex_color, surface), 4.5)
         self.assertIn('min-height:44px', css)

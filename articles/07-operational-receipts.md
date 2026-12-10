@@ -31,6 +31,11 @@ than a progress spinner or a promise that the model ran.
 
 > **Scope guardrail:** Execution receipts establish device-local runtime boundaries (PDF.js parsing, optional MiniLM/Qwen WebGPU, pure-JS BM25 preview, explicit lookup), not financial answer accuracy or a hosted enterprise SLA.
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Inspect claim-by-claim citation verification and explicit boundary checks without WebGPU downloads inside <code>In [7]</code>.</span>
+<a href="browser-rag/notebook.html#cell-generation">Open In [7] Grounding &amp; Refusal Gate →</a>
+</div>
+
 <details>
 <summary>Environment overview: browser profile differences and UI references</summary>
 
@@ -47,6 +52,13 @@ Python API has a separate integration path, explained in
 [the startup chapter](08-source-bound-startup.html).
 
 ## The reader's browser owns the work
+
+<figure class="kunling-figure" id="browser-execution-lifecycle-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/07-browser-execution-lifecycle.svg" alt="Browser-owned RAG execution diagram showing session epoch locking across isolated PDF parser, compute chunking/BM25, and WebGPU model workers with CacheStorage integrity checks and separate source-cell lookup." loading="lazy">
+</div>
+<figcaption>Figure 0 · Epoch-guarded browser execution lifecycle separating main-thread session ownership from worker threads and explicit model preparation. <a href="figures/07-browser-execution-lifecycle.svg">Open full-size SVG →</a> · <a href="figures/07-browser-execution-lifecycle.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 <figure class="architecture-figure" aria-label="Current reader-owned browser RAG responsibilities">
 <div class="figure-heading"><span class="figure-status">IMPLEMENTED RESPONSIBILITIES / SOURCE 7C7A2C3</span><h3>One owned source. Separate computation and answer gates.</h3><p>Follow the selected PDF through parser records, retrieval, context, Qwen and raw-output inspection. The explicit-field lookup and static preparation have separate contracts.</p></div>

@@ -32,18 +32,23 @@ Retaining the number alone loses the information needed to distinguish them.
 The printed dollar symbol also does not, by itself, establish an ISO currency
 such as USD.
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Switch between Fixed, Sentence, and Section/Table-Aware chunking in <code>In [2]</code> and watch table split boundaries highlight live.</span>
+<a href="browser-rag/notebook.html#cell-chunking">Open In [2] Chunking Visualizer →</a>
+</div>
+
 <figure class="kunling-figure" id="utf16-span-chunking-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04-utf16-span-chunking.svg" alt="Kunling v2 horizontal Anyscale ingestion diagram (Cloud PDF, Process PDF.js v6.4 disableNorm=true, Doc-Stack raw pages, Chunk-Stack UTF-16 512/64 windows, Hexagon MiniLM/BM25 encoder, Cylinder Mapping JSON provenance) paired with a bottom non-interchangeable offset and insidePair surrogate boundary guard." loading="lazy">
+<img src="figures/04-utf16-span-chunking.svg" alt="Horizontal Anyscale-style ingestion diagram (PDF Cloud, PDF.js v6.4 disableNorm=true Process, Doc-Stack raw pages, Chunk-Stack UTF-16 512/64 windows, Hexagon MiniLM/BM25 encoder, Cylinder Mapping JSON provenance) paired with a bottom non-interchangeable offset and insidePair surrogate boundary guard." loading="lazy">
 </div>
 <figcaption>Figure 1 · Horizontal Anyscale-style UTF-16 span ingestion and <code>insidePair()</code> surrogate boundary invariants (<code>browser-rag/chunking.mjs</code>). <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ⑦`):**
+**Read the diagram first:**
 
-1. **`①–③ Extraction & Windowing` (`Cloud → Process → Doc-Stack → Chunk-Stack`):** PDF.js v6.4.299 (`disableNormalization: true`) returns raw per-page text items (`physicalPageNumber`, `itemIndex`, `span.quote`) without whitespace repair. `joinPage()` inserts synthetic `\n` separators tagged `kind: "presentation"` (`itemIndex: null`) and slides a `512`-unit UTF-16 window stepping by `448` (`64` overlap).
-2. **`④–⑤ Encoding & Provenance Store` (`Hexagon → Cylinder`):** Validated UTF-16 chunks enter MiniLM (`384d`) / BM25 tokenization while `Mapping JSON` persists exact page labels and clipped `segments` offsets.
-3. **`⑥–⑦ Offset & Budget Invariants` (Bottom Panel):** `insidePair(text, offset)` nudges cuts +1 whenever an offset lands between high (`0xD800–0xDBFF`) and low (`0xDC00–0xDFFF`) UTF-16 surrogates, while exceeding `10,000` chunks or `4,000,000` UTF-16 units fails closed (`CHUNK_LIMIT`) — and browser UTF-16 slices are never swapped for Python `tiktoken` IDs.
+1. **Extraction & Windowing (`Cloud → Process → Doc-Stack → Chunk-Stack`):** PDF.js v6.4.299 (`disableNormalization: true`) returns raw per-page text items (`physicalPageNumber`, `itemIndex`, `span.quote`) without whitespace repair. `joinPage()` inserts synthetic `\n` separators tagged `kind: "presentation"` (`itemIndex: null`) and slides a `512`-unit UTF-16 window stepping by `448` (`64` overlap).
+2. **Encoding & Provenance Store (`Hexagon → Cylinder`):** Validated UTF-16 chunks enter MiniLM (`384d`) / BM25 tokenization while `Mapping JSON` persists exact page labels and clipped `segments` offsets.
+3. **Offset & Budget Invariants (Bottom Panel):** `insidePair(text, offset)` nudges cuts +1 whenever an offset lands between high (`0xD800–0xDBFF`) and low (`0xDC00–0xDFFF`) UTF-16 surrogates, while exceeding `10,000` chunks or `4,000,000` UTF-16 units fails closed (`CHUNK_LIMIT`) — and browser UTF-16 slices are never swapped for Python `tiktoken` IDs.
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
 
@@ -174,6 +179,13 @@ not silently change which physical page the chunk references. This identity
 is a replay locator, not a publisher signature or financial verification.
 
 ### Why not cut every string at exactly the nominal size?
+
+<figure class="kunling-figure" id="chunking-strategies-comparison-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/04b-chunking-strategies-comparison.svg" alt="Diagram comparing Fixed character slicing (splits financial table rows), Sentence-boundary splitting, and Section/Table-aware atomic chunking with intact table headers and metadata." loading="lazy">
+</div>
+<figcaption>Figure 2 · Comparing Fixed, Sentence, and Section/Table-Aware chunking strategies against multi-column financial tables. <a href="figures/04b-chunking-strategies-comparison.svg">Open full-size SVG →</a> · <a href="figures/04b-chunking-strategies-comparison.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 JavaScript strings use UTF-16 code units. In `A😀B`, the emoji occupies two
 units. With maximum 2 and overlap 0, safe windows are `[0, 1)` → `A`,

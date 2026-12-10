@@ -18,6 +18,11 @@ Its lexical route returns passages matched by TF-IDF, a word-based retrieval met
 
 > **Scope guardrail:** Verified corpus startup and SHA-256 manifest checks confirm input consistency before listening; even an accepted statement cell remains financially unadjudicated against external audited filings.
 
+<div class="notebook-callout">
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Inspect how an indexed corpus builds its 64-d signed vector projection and vocabulary statistics inside <code>In [3]</code>.</span>
+<a href="browser-rag/notebook.html#cell-vectors">Open In [3] Index &amp; Vector Space →</a>
+</div>
+
 Try the model workflow in [the browser lab](browser-rag/inspector.html), or look up request and response fields in [the execution-contract chapter](07-operational-receipts.html#inspect-a-source-candidate-through-its-own-http-contract).
 
 ## Decide what the service will serve
@@ -33,6 +38,13 @@ Suppose the operator serves `nvidia-fy2025-annual` and a caller asks for Net inc
 A **hash** is a fingerprint of bytes: replacing a registered PDF with different bytes breaks the match. A **fiscal declaration** adds a different fact: which fiscal year and annual or quarterly report those bytes represent. Quarterly declarations use `1`–`4`; annual declarations use `null`. The loader does not guess this identity from a filename or calendar end date.
 
 The caller's ID and date must match this configuration. Matching hashes establish local byte identity, not publisher authenticity or financial correctness. Declaration strings such as `reviewed_by` and `source_locator` do not prove independent human review. The [versioned startup guide](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/docs/verified-corpus-startup.md) defines the schemas and path limits.
+
+<figure class="kunling-figure" id="source-bound-startup-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/08-source-bound-startup.svg" alt="Source-bound service startup pipeline verifying source registry, completed corpus manifest, and paired fiscal declarations via SHA-256 checksums before binding immutable memory snapshots for HTTP serving." loading="lazy">
+</div>
+<figcaption>Figure 0 · Source-bound startup sequence validating manifest hashes and paired statement declarations before opening the HTTP listener. <a href="figures/08-source-bound-startup.svg">Open full-size SVG →</a> · <a href="figures/08-source-bound-startup.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 <figure class="architecture-figure" aria-label="Installed corpus API startup and optional statement snapshot">
 <div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP / SOURCE B94C92F</span><p>Follow accepted settings through verified passage data, the optional statement snapshot and a final input check. The dashed branch leaves statement selection unconfigured.</p></div>

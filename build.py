@@ -22,7 +22,7 @@ from visual_flows import render_flow, calculation_spec
 from visual_exports import write_exports
 from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
-from rag_reading import CHAPTERS, chapter_aids, guide_teaser, render_guide
+from rag_reading import CHAPTERS, chapter_aids, guide_teaser, render_docs_tree, render_guide
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -33,12 +33,21 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
                 stylesheet_href='style.css', path_prefix='', has_rag_guide=False, page_class='',
                 demo_script_href='', has_agent_continue=False,
                 sidebar_subtitle='Evidence, interfaces,<br>and engineering decisions.',
-                back_href=None, back_label='Series index →'):
-    desktop_outline = f'<nav aria-label="Article sections">{outline}</nav>' if outline else ''
-    if outline:
-        mobile_outline = ('<details class="mobile-outline"><summary>On this page</summary>'
-                          f'<nav aria-label="Article sections (mobile)">{outline}</nav></details>')
-        content = content.replace('</h1>', '</h1>' + mobile_outline, 1)
+                back_href=None, back_label='Series index →',
+                active_nav='', breadcrumb_items=None, docs_tree_html=''):
+    desktop_outline_block = (
+        f'<p class="docs-outline-heading">On this page</p><nav aria-label="Article sections">{outline}</nav>'
+        if outline else ''
+    )
+    desktop_sidebar_nav = docs_tree_html + desktop_outline_block
+    if outline or docs_tree_html:
+        mobile_summary = 'On this page' if outline else 'RAG documentation'
+        mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
+        mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{docs_tree_html}{mobile_nav}</details>'
+        if outline and '</h1>' in content:
+            content = content.replace('</h1>', '</h1>' + mobile_outline, 1)
+        else:
+            content = mobile_outline + content
     # Wide authored figures (archify and Kunling 2-panel diagrams) are main-grid stages, not 780px text-column children.
     # Keep the prose before/after each stage in normal article columns.
     parts = re.split(r'(<figure\b[^>]*\bclass="(?:[^"]*\b)?(?:architecture-figure|kunling-figure)(?:\b[^"]*)?"[^>]*>.*?</figure>)',
@@ -48,16 +57,28 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         part if figure_pattern.match(part)
         else f'<article>{part}</article>' for part in parts if part.strip()
     )
+    breadcrumb_html = ''
+    if breadcrumb_items:
+        crumbs = []
+        for label, href in breadcrumb_items:
+            if href is not None:
+                crumbs.append(f'<a href="{escape(href, quote=True)}">{escape(label)}</a>')
+            else:
+                crumbs.append(f'<span aria-current="page">{escape(label)}</span>')
+        sep = '<span class="breadcrumb-sep" aria-hidden="true">/</span>'
+        breadcrumb_html = f'<nav class="reading-breadcrumb" aria-label="Breadcrumb">{sep.join(crumbs)}</nav>'
     publication_label = 'Documentation · browser lab' if public_release else 'Local draft · not published'
     series_url = path_prefix + ('journal.html' if has_portfolio else 'index.html')
     resolved_back = back_href if back_href is not None else series_url
     series_link = f'<a href="{escape(resolved_back, quote=True)}">{escape(back_label)}</a>' if (section != 'SERIES' or back_href is not None) else ''
+    def nav_current(key):
+        return ' aria-current="page"' if active_nav == key else ''
     reading_navigation = (
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects">Work</a>'
-        + (f'<a href="{path_prefix}agent-continue.html">Agent Continue</a>' if has_agent_continue else '')
-        + f'<a href="{series_url}">Journal</a>'
-        + (f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else '')
-        + f'<a href="{path_prefix}index.html#demo">RAG lab</a></nav>'
+        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects"{nav_current("work")}>Work</a>'
+        + (f'<a href="{path_prefix}agent-continue.html"{nav_current("agent-continue")}>Agent Continue</a>' if has_agent_continue else '')
+        + f'<a href="{series_url}"{nav_current("journal")}>Journal</a>'
+        + (f'<a href="{path_prefix}browser-rag/index.html"{nav_current("rag-guide")}>RAG guide</a>' if has_rag_guide else '')
+        + f'<a href="{path_prefix}index.html#demo"{nav_current("rag-lab")}>RAG lab</a></nav>'
         if has_portfolio else
         f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Journal</a></nav>'
     )
@@ -76,13 +97,13 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     return f'''<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f5f1e8">
+<meta name="theme-color" content="#fafaf8">
 <title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
 <main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
-{series_link}{desktop_outline}</aside>{article_layout}</main>
+{series_link}{desktop_sidebar_nav}</aside>{breadcrumb_html}{article_layout}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
 
@@ -223,7 +244,9 @@ def render_site(root, output, *, public_release=False):
         script_version = hashlib.sha256(demo_script.read_text(encoding='utf-8').encode('utf-8')).hexdigest()[:16]
         demo_script_href = f'portfolio-demo.mjs?v={script_version}'
     has_agent_continue = has_portfolio
+    has_rag_notebook = (output / 'browser-rag' / 'notebook.html').is_file()
     links = []
+    links_by_stem = {}
     has_rag_guide = (all((root / 'articles' / (slug + '.md')).is_file() for slug in CHAPTERS)
                      and (output / 'browser-rag' / 'inspector.html').is_file())
     reader_questions = {
@@ -235,6 +258,8 @@ def render_site(root, output, *, public_release=False):
         '06-evaluation-labels-before-scores': 'Which judgments are needed before a quality score means anything?',
         '07-operational-receipts': 'How does the reader-owned lab keep each computation inspectable?',
         '08-source-bound-startup': 'How does an installed package become a service with explicit source boundaries?',
+        '09-structured-data-rag': 'When must semantic chunks yield to schemas, metadata filters, and deterministic table or SQL tools?',
+        '10-production-scalability': 'How do Ray CPU/GPU pipelines, KV prefix caching, and versioned multi-level caches scale RAG cleanly?',
         'qwen-serving-cutover': 'How do you verify the loaded model and latency during a local inference cutover?',
     }
     for source in sorted(guard_path(root / 'articles', root).glob('*.md')):
@@ -284,14 +309,27 @@ def render_site(root, output, *, public_release=False):
             html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             html = html.replace('</table>', '</table></div>')
         name = source.stem + '.html'
+        article_docs_tree = (
+            render_docs_tree(current_key=source.stem, path_prefix='', has_notebook=has_rag_notebook)
+            if has_rag_guide else ''
+        )
+        article_crumbs = (
+            [('Home', 'index.html'), ('RAG Docs', 'journal.html'), (title, None)]
+            if has_portfolio else None
+        )
         (output / name).write_text(render_page(title, html, section=source.stem.split('-', 1)[0],
                                               outline=renderer.toc, public_release=public_release,
                                               has_portfolio=has_portfolio, has_rag_guide=has_rag_guide,
                                               stylesheet_href=stylesheet_href, demo_script_href=demo_script_href,
-                                              has_agent_continue=has_agent_continue), encoding='utf-8')
+                                              has_agent_continue=has_agent_continue,
+                                              active_nav=('journal' if has_portfolio else ''),
+                                              breadcrumb_items=article_crumbs,
+                                              docs_tree_html=article_docs_tree), encoding='utf-8')
         question = reader_questions.get(source.stem)
         description = f'<p class="series-summary">{escape(question)}</p>' if question else ''
-        links.append(f'<li><a href="{escape(name)}">{escape(title)}</a>{description}</li>')
+        item_html = f'<li><a href="{escape(name)}">{escape(title)}</a>{description}</li>'
+        links.append(item_html)
+        links_by_stem[source.stem] = item_html
     featured = ''
     if (output / '07-operational-receipts.html').is_file():
         featured = '''<section class="featured-project" aria-label="Financial RAG project">
@@ -351,12 +389,84 @@ def render_site(root, output, *, public_release=False):
         '<a class="reading-button" href="projects/heterogeneous-systems.html">Read the systems case study</a></section>'
         if has_portfolio else ''
     )
-    intro = ('<h1>Building systems.<br>Checking evidence.</h1>'
-        '<p>Follow a financial PDF from source pages to retrieval, an answer draft and a service interface. '
-        'Each chapter explains an engineering decision through concrete examples, code and retained development evidence.</p>'
+    notebook_card = (
+        '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
+        '<p>Step live through a 12-document synthetic reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and batch eval sizing.</p>'
+        '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
+        if has_rag_notebook else ''
+    )
+    pillar_groups = (
+        ('Overview & Foundations', ('01-two-lifecycles',)),
+        ('Quality Improvement (Ingestion · Retrieval · Generation)', (
+            '04-preserve-evidence-before-embedding',
+            '03-ranking-is-not-confidence',
+            '05-generation-is-not-verification',
+        )),
+        ('Structured Data & Evaluation', (
+            '09-structured-data-rag',
+            '06-evaluation-labels-before-scores',
+        )),
+        ('Production Scalability & Service Contracts', (
+            '10-production-scalability',
+            '02-contracts-before-services',
+            '07-operational-receipts',
+            '08-source-bound-startup',
+        )),
+    )
+    rendered_stems = set()
+    pillar_blocks = []
+    for pillar_name, slugs in pillar_groups:
+        items = [links_by_stem[s] for s in slugs if s in links_by_stem]
+        if items:
+            rendered_stems.update(s for s in slugs if s in links_by_stem)
+            pillar_blocks.append(
+                f'<section class="journal-pillar"><h3>{escape(pillar_name)}</h3>'
+                f'<ol class="series-list">{"".join(items)}</ol></section>'
+            )
+    extra_infra = links_by_stem.get('qwen-serving-cutover', '')
+    if extra_infra:
+        rendered_stems.add('qwen-serving-cutover')
+    leftover = [li for stem, li in links_by_stem.items() if stem not in rendered_stems]
+    leftover_html = f'<ol class="series-list">{"".join(leftover)}</ol>' if leftover else ''
+
+    curriculum_track = (
+        '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
+        '<p class="reading-kicker">TRACK 01 · CORE ANYSCALE RAG CURRICULUM (CH 01–10)</p>'
+        '<h2 id="track-curriculum-title">Follow the pipeline from documents to production</h2>'
+        + reading_path
+        + f'<div class="journal-pillar-grid">{"".join(pillar_blocks)}</div>'
+        + leftover_html
+        + '</section>'
+    ) if pillar_blocks else ('<h2>Choose a question to explore</h2>' + reading_path + '<ol class="series-list">' + ''.join(links) + '</ol>')
+
+    labs_track = (
+        '<section class="journal-track" id="track-labs" aria-labelledby="track-labs-title">'
+        '<p class="reading-kicker">TRACK 02 · INTERACTIVE LABS</p>'
+        '<h2 id="track-labs-title">Inspect computations directly in the browser</h2>'
         + (guide_teaser() if has_rag_guide else '')
-        + '<h2>Choose a question to explore</h2>' + reading_path
-        + '<ol class="series-list">' + ''.join(links) + '</ol>' + featured + blog_teaser + systems_teaser)
+        + notebook_card
+        + featured
+        + '</section>'
+    ) if (featured or notebook_card or has_rag_guide) else ''
+
+    systems_track = (
+        '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
+        '<p class="reading-kicker">TRACK 03 · SYSTEMS &amp; AGENT INFRASTRUCTURE</p>'
+        '<h2 id="track-systems-title">Local inference serving, MCP bridges, and project specs</h2>'
+        + (f'<ol class="series-list">{extra_infra}</ol>' if extra_infra else '')
+        + blog_teaser
+        + systems_teaser
+        + '</section>'
+    ) if (extra_infra or blog_teaser or systems_teaser) else ''
+
+    intro = ('<h1>Engineering documentation.<br>From chunks to production.</h1>'
+        '<p>Follow RAG workflows from source evidence and structured tables to hybrid retrieval, grounded verification, Ray scaling, and client-side browser labs.</p>'
+        '<div class="journal-track-nav" aria-label="Track directory">'
+        + ('<a href="#track-curriculum">Track 1 · Ch 01–10 Curriculum</a>' if pillar_blocks else '')
+        + ('<a href="#track-labs">Track 2 · Interactive Labs</a>' if labs_track else '')
+        + ('<a href="#track-systems">Track 3 · Systems &amp; Agents</a>' if systems_track else '')
+        + '</div>'
+        + curriculum_track + labs_track + systems_track)
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
         copy_portrait_assets(root, output)
@@ -410,11 +520,19 @@ def render_site(root, output, *, public_release=False):
                     has_agent_continue=has_agent_continue,
                     sidebar_subtitle='MV3 scheduler, dual transport,<br>and OpenSSH security.',
                     back_href='agent-continue.html', back_label='Agent Continue showcase →',
+                    active_nav='agent-continue',
+                    breadcrumb_items=[('Home', 'index.html'), ('Agent Continue', 'agent-continue.html'), ('Engineering Blog', None)],
                 ), encoding='utf-8')
+        journal_docs_tree = (
+            render_docs_tree(current_key='journal', path_prefix='', has_notebook=has_rag_notebook)
+            if has_rag_guide else ''
+        )
         (output / 'journal.html').write_text(render_page('Engineering notes', intro,
             public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-            has_agent_continue=has_agent_continue), encoding='utf-8')
+            has_agent_continue=has_agent_continue, active_nav='journal',
+            breadcrumb_items=[('Home', 'index.html'), ('RAG Docs', None)],
+            docs_tree_html=journal_docs_tree), encoding='utf-8')
         write_project_pages(
             output,
             public_release=public_release,
@@ -428,16 +546,26 @@ def render_site(root, output, *, public_release=False):
             stylesheet_href=stylesheet_href), encoding='utf-8')
     if has_rag_guide:
         guide_script = ('../' + demo_ref) if (has_portfolio and demo_ref) else ''
+        guide_docs_tree = render_docs_tree(current_key='rag-guide', path_prefix='../', has_notebook=has_rag_notebook)
+        guide_crumbs = (
+            [('Home', '../index.html'), ('RAG Docs', '../journal.html'), ('RAG Field Guide', None)]
+            if has_portfolio else None
+        )
         (output / 'browser-rag' / 'index.html').write_text(render_page(
-            'A field guide to retrieval-augmented generation', render_guide(public_release=public_release), section='RAG',
+            'A field guide to retrieval-augmented generation',
+            render_guide(public_release=public_release, has_notebook=has_rag_notebook),
+            section='RAG',
             public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
             stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',
-            demo_script_href=guide_script, has_agent_continue=has_agent_continue), encoding='utf-8')
+            demo_script_href=guide_script, has_agent_continue=has_agent_continue,
+            active_nav=('rag-guide' if has_portfolio else ''),
+            breadcrumb_items=guide_crumbs, docs_tree_html=guide_docs_tree), encoding='utf-8')
         inspector = output / 'browser-rag' / 'inspector.html'
         inspector_html = inspector.read_text(encoding='utf-8')
+        notebook_nav = '<a href="notebook.html" target="_top">Jupyter Notebook</a>' if has_rag_notebook else ''
         inspector_html = inspector_html.replace(
             '<nav class="lab-navigation" aria-label="Project navigation">',
-            '<nav class="lab-navigation" aria-label="Project navigation"><a href="index.html" target="_top">Reading guide</a>', 1)
+            '<nav class="lab-navigation" aria-label="Project navigation"><a href="index.html" target="_top">Reading guide</a>' + notebook_nav, 1)
         inspector.write_text(inspector_html, encoding='utf-8')
     (output / 'style.css').write_text(guard_path(root / 'style.css', root).read_text(encoding='utf-8'), encoding='utf-8')
     return len(links)
@@ -540,6 +668,22 @@ def copy_browser_assets(root, output, *, public_release=False):
     if (guard_path(browser / 'verified-stream.mjs', root).exists()
             or guard_path(browser / 'verified-cache.mjs', root).exists()):
         copy_stream_assets(browser, target, root)
+    if (guard_path(browser / 'notebook.html', root)).is_file():
+        for name in ('notebook.html', 'notebook.css', 'notebook-corpus.mjs', 'notebook-engine.mjs', 'notebook-app.mjs'):
+            copy(browser / name, target / name)
+        notebook_entry = target / 'notebook.html'
+        notebook_markup = notebook_entry.read_text(encoding='utf-8')
+        nb_css_ref = 'href="notebook.css"'
+        if notebook_markup.count(nb_css_ref) == 1:
+            nb_css_body = (target / 'notebook.css').read_bytes().replace(b'\r\n', b'\n')
+            nb_css_version = hashlib.sha256(nb_css_body).hexdigest()[:16]
+            notebook_markup = notebook_markup.replace(nb_css_ref, f'href="notebook.css?v={nb_css_version}"')
+        nb_pres_ref = 'src="lab-presentation.js"'
+        if notebook_markup.count(nb_pres_ref) == 1:
+            nb_pres_body = (target / 'lab-presentation.js').read_bytes().replace(b'\r\n', b'\n')
+            nb_pres_version = hashlib.sha256(nb_pres_body).hexdigest()[:16]
+            notebook_markup = notebook_markup.replace(nb_pres_ref, f'src="lab-presentation.js?v={nb_pres_version}"')
+        notebook_entry.write_text(notebook_markup, encoding='utf-8')
     if public_release:
         copy_public_generation_assets(browser, target, root)
 
