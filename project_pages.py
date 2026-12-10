@@ -347,6 +347,12 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             'Given descriptions of the starting and goal states and a set of candidate videos, OSEF jointly predicts '
             'an ordered action sequence, the supporting video, and the interval that supports the sequence.'
         ),
+        'social_preview': {
+            'title': 'OSEF v3: Video Evidence for Procedure Planning',
+            'description': 'A first-author research preprint on predicting an action sequence and locating its supporting video interval.',
+            'image': 'osef-social-preview.png',
+            'image_alt': 'OSEF v3 by Zhentong Ye with a diagram marking a supporting interval in a candidate video.',
+        },
         'role': 'First author · Wenzhou-Kean University',
         'period': 'arXiv v3 · November 28, 2026',
         'metrics': (
@@ -893,12 +899,36 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         for other in all_briefs if other['slug'] != brief['slug']
     )
 
+    social_metadata = ''
+    if preview := brief.get('social_preview'):
+        page_url = escape(f'https://1235357.github.io/projects/{brief["slug"]}.html', quote=True)
+        image_url = escape(f'https://1235357.github.io/figures/{preview["image"]}', quote=True)
+        social_title = escape(preview['title'], quote=True)
+        social_description = escape(preview['description'], quote=True)
+        image_alt = escape(preview['image_alt'], quote=True)
+        social_metadata = f'''
+<link rel="canonical" href="{page_url}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{page_url}">
+<meta property="og:title" content="{social_title}">
+<meta property="og:description" content="{social_description}">
+<meta property="og:image" content="{image_url}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{image_alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{social_title}">
+<meta name="twitter:description" content="{social_description}">
+<meta name="twitter:image" content="{image_url}">
+<meta name="twitter:image:alt" content="{image_alt}">'''
+
     return f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{escape(brief["title"])} — Project Brief — Zhentong Ye</title>
-<meta name="description" content="{escape(brief["subtitle"], quote=True)}">
+<meta name="description" content="{escape(brief["subtitle"], quote=True)}">{social_metadata}
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page project-brief-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
