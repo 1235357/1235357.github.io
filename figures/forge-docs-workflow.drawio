@@ -1,13 +1,13 @@
 <mxfile host="app.diagrams.net" version="24.7.17">
   <diagram id="forge-docs-workflow" name="Forge Technical Docs RAG Workflow">
-    <mxGraphModel dx="1200" dy="680" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1200" pageHeight="680" background="#F8F7F4">
+    <mxGraphModel dx="1200" dy="680" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1200" pageHeight="680" background="#f5f1e8">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="title" value="NORTHWESTERN FORGE × ZEBRA · ENTERPRISE TECHNICAL DOCS RAG PIPELINE" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=22;fontStyle=1;align=left;" vertex="1" parent="1">
+        <mxCell id="title" value="NORTHWESTERN FORGE × ZEBRA · TECHNICAL DOCS VERIFICATION PIPELINE" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=22;fontStyle=1;align=left;" vertex="1" parent="1">
           <mxGeometry x="40" y="24" width="1120" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="sub" value="Citation-first technical support system · Public static evidence published; controlled evaluation benchmark remains pending sign-off" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#475569;fontSize=14;align=left;" vertex="1" parent="1">
+        <mxCell id="sub" value="Delivered Dec 2026 · 54 screened EMC cases, 9 human-verified live findings &amp; 4-tab portal; cross-model leaderboard claims excluded" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#47594b;fontSize=14;align=left;" vertex="1" parent="1">
           <mxGeometry x="40" y="62" width="1120" height="28" as="geometry"/>
         </mxCell>
 
@@ -24,10 +24,10 @@
           <mxGeometry x="910" y="130" width="250" height="105" as="geometry"/>
         </mxCell>
 
-        <mxCell id="g1" value="Offline Quality &amp; Honesty Gate (Evaluation in Progress)&#xa;Recall@k · Citation Precision · Unanswerable Abstention · Cross-Model Leak Check" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="g1" value="Non-Leaderboard Boundary (Explicit Scope)&#xa;54 Screened EMC Cases · 9 Human-Verified Live Findings · No Commercial Leaderboard Claim" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fcf7e6;strokeColor=#92400e;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="40" y="310" width="540" height="96" as="geometry"/>
         </mxCell>
-        <mxCell id="g2" value="Public Release &amp; Archive Boundary (Published)&#xa;zebra-techdocs-practicum.vercel.app + zebra-public-site-archive&#xa;Public engineering artifacts separated from enterprise internal eval" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="g2" value="Delivered Public Practicum &amp; Archive (Dec 2026)&#xa;zebra-techdocs-practicum.vercel.app + zebra-public-site-archive&#xa;4-Tab Plain-English Portal, 4-Page PDF &amp; CS 496 Precondition Agent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#1f5b42;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="620" y="310" width="540" height="96" as="geometry"/>
         </mxCell>
 

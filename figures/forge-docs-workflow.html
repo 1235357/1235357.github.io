@@ -8,10 +8,6 @@
     (function () {
       var params = new URLSearchParams(window.location.search);
       document.documentElement.setAttribute('data-theme', 'light');
-      var accent = params.get('accent');
-      if (accent && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(accent) !== -1) {
-        document.documentElement.setAttribute('data-accent', accent);
-      }
       if (params.get('embed') === '1') {
         document.documentElement.setAttribute('data-embed', 'true');
       }
@@ -27,22 +23,19 @@
     }
     :root {
       color-scheme: light;
-      --bg: #F7F8FA;
-      --surface: #FFFFFF;
-      --surface-soft: #EEF2F8;
-      --ink: #172033;
-      --muted: #46536B;
-      --hairline: #D8DFEB;
-      --cobalt: #234CCF;
-      --violet: #4F46E5;
+      --bg: #f5f1e8;
+      --surface: #faf7f0;
+      --surface-soft: #eee8dc;
+      --ink: #1a2e1f;
+      --muted: #47594b;
+      --hairline: #cfc8b8;
+      --cobalt: #1f5b42;
+      --violet: #4f46e5;
       --emerald: #047857;
-      --coral: #C2410C;
-      --amber: #B45309;
+      --coral: #b83c0c;
+      --amber: #92400e;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
-    [data-accent="emerald"] { --cobalt: #047857; }
-    [data-accent="coral"] { --cobalt: #C2410C; }
-    [data-accent="violet"] { --cobalt: #4F46E5; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -119,8 +112,8 @@
     </nav>
 
     <header class="header-card">
-      <h1>Northwestern Forge × Zebra · Technical Documentation RAG Pipeline</h1>
-      <p>Click any stage or release gate to inspect what is published vs. what remains under evaluation.</p>
+      <h1>Northwestern Forge × Zebra · Technical Documentation Verification Pipeline</h1>
+      <p>Click any stage or boundary to inspect the delivered Dec 2026 practicum harness and its non-leaderboard scope.</p>
     </header>
 
     <div class="pipeline-grid" role="group" aria-label="Pipeline stages">
@@ -148,14 +141,14 @@
 
     <div class="gate-grid" role="group" aria-label="Release and evaluation boundaries">
       <button type="button" class="stage-card dashed" style="--node-color: var(--amber);" data-stage="g1" aria-pressed="false">
-        <span class="tag">Gate A · Evaluation Pending</span>
-        <span class="title">Offline Rubric &amp; Abstention Check</span>
-        <span class="sub">Recall@k, citation precision &amp; cross-model leakage suite remain in progress</span>
+        <span class="tag">Gate A · Non-Leaderboard Boundary</span>
+        <span class="title">No Cross-Model Leaderboard Claim</span>
+        <span class="sub">Reports 54 screened EMC cases &amp; 9 human-verified live findings without synthetic model scores</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="g2" aria-pressed="false">
-        <span class="tag">Gate B · Publicly Published</span>
-        <span class="title">Practicum Demo + Static Archive</span>
-        <span class="sub">Live Vercel practicum frontend &amp; clean public source archive repository</span>
+        <span class="tag">Gate B · Delivered Dec 2026</span>
+        <span class="title">4-Tab Portal, PDF &amp; Static Archive</span>
+        <span class="sub">Live Vercel practicum portal, 4-page executive PDF &amp; clean public source archive</span>
       </button>
     </div>
 
@@ -176,8 +169,8 @@
         s2: ['Step 2 · Hierarchy-Preserving Chunks', 'Splits manuals along section headings while keeping CLI option tables, ZPL command syntax, and caution banners intact alongside parent section titles.'],
         s3: ['Step 3 · Model-Scoped Hybrid Retrieval', 'Combines semantic embeddings with metadata filtering on hardware family and firmware revision to block cross-device answer contamination.'],
         s4: ['Step 4 · Citation-First Answer Interface', 'Surfaces inline source links pointing directly to the public archive section before showing synthesized troubleshooting steps.'],
-        g1: ['Gate A · Evaluation Pending Sign-Off', 'Quantitative evaluation (Recall@k, citation precision, and abstention under unanswerable queries) is in progress; public cards explicitly mark evaluation as pending rather than inventing proxy scores.'],
-        g2: ['Gate B · Published Static Practicum Evidence', 'Both the Vercel practicum interface and public archive repo are deployed and inspectable without claiming completed enterprise production benchmarking.']
+        g1: ['Gate A · Non-Leaderboard Scope Boundary', 'The Dec 2026 delivery screened 54 EMC documentation cases and published 9 human-verified live findings on techdocs.zebra.com while explicitly withholding comparative commercial model leaderboard claims.'],
+        g2: ['Gate B · Delivered Practicum Portal & Archive', 'The 4-tab plain-English Vercel portal, 4-page executive PDF, and public archive repository are delivered and inspectable alongside the CS 496 typed precondition agent.']
       };
       var btns = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
       var t = document.getElementById('fg-ins-title');
@@ -204,14 +197,6 @@
           b.textContent = NOTES[key][1];
           requestAnimationFrame(reportHeight);
         });
-      });
-
-      window.addEventListener('message', function (event) {
-        if (event.origin !== window.location.origin) return;
-        var data = event.data;
-        if (data && data.type === 'portfolio-accent' && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(data.accent) !== -1) {
-          document.documentElement.setAttribute('data-accent', data.accent);
-        }
       });
 
       if (typeof ResizeObserver === 'function' && shell) {

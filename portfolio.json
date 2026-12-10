@@ -22,9 +22,9 @@
     },
     {
       "id": "forge-docs",
-      "title": "Forge Docs · RAG Workflow",
+      "title": "Forge Docs · Verification Workflow",
       "tab_label": "Forge Docs Pipeline",
-      "subtitle": "Inspect each documentation evaluation stage and separate published evidence from pending gates.",
+      "subtitle": "Inspect the delivered Zebra TechDocs verification pipeline (54 screened EMC cases, 9 verified live findings; no cross-model leaderboard claims).",
       "src": "figures/forge-docs-workflow.html?theme=light&embed=1"
     }
   ],
@@ -110,6 +110,9 @@
   "projects": [
     {
       "id": "nvidia-rag",
+      "brief_href": "projects/financial-rag.html",
+      "gz_theme": "lemon-green",
+      "gz_seed": 1,
       "category": "RETRIEVAL / BROWSER LAB",
       "title": "NVIDIA Financial RAG",
       "role": "AI-assisted engineering project",
@@ -130,6 +133,10 @@
         "Lexical BM25"
       ],
       "links": [
+        {
+          "label": "Project brief",
+          "href": "projects/financial-rag.html"
+        },
         {
           "label": "Open browser lab",
           "href": "browser-rag/inspector.html"
@@ -153,6 +160,10 @@
       ],
       "featured_links": [
         {
+          "label": "Project brief",
+          "href": "projects/financial-rag.html"
+        },
+        {
           "label": "Open browser lab",
           "href": "browser-rag/inspector.html"
         },
@@ -168,6 +179,9 @@
     },
     {
       "id": "agent-continue",
+      "brief_href": "projects/agent-continue.html",
+      "gz_theme": "ikb",
+      "gz_seed": 2,
       "category": "AGENTIC RUNTIME / WINDOWS–LINUX BRIDGE",
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
@@ -188,11 +202,15 @@
       ],
       "links": [
         {
+          "label": "Project brief",
+          "href": "projects/agent-continue.html"
+        },
+        {
           "label": "Engineering blog",
           "href": "agent-continue-blog.html"
         },
         {
-          "label": "Architecture & 26 tools",
+          "label": "6-layer showcase",
           "href": "agent-continue.html"
         },
         {
@@ -214,12 +232,12 @@
       ],
       "featured_links": [
         {
-          "label": "Engineering blog",
-          "href": "agent-continue-blog.html"
+          "label": "Project brief",
+          "href": "projects/agent-continue.html"
         },
         {
-          "label": "Architecture & 26 tools",
-          "href": "agent-continue.html"
+          "label": "Engineering blog",
+          "href": "agent-continue-blog.html"
         },
         {
           "label": "v5.6.0 Releases",
@@ -233,6 +251,9 @@
     },
     {
       "id": "weflow-harness",
+      "brief_href": "projects/weflow-harness.html",
+      "gz_theme": "safety-orange",
+      "gz_seed": 3,
       "category": "MULTI-AGENT RUNTIME / FAIL-CLOSED RAG",
       "title": "WeFlow-Harness",
       "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
@@ -253,6 +274,10 @@
       ],
       "links": [
         {
+          "label": "Project brief",
+          "href": "projects/weflow-harness.html"
+        },
+        {
           "label": "Live 5-stage lab",
           "href": "https://1235357.github.io/weflow-harness/"
         },
@@ -263,9 +288,17 @@
         {
           "label": "Repository on GitHub",
           "href": "https://github.com/1235357/weflow-harness"
+        },
+        {
+          "label": "Systems case study",
+          "href": "projects/heterogeneous-systems.html"
         }
       ],
       "featured_links": [
+        {
+          "label": "Project brief",
+          "href": "projects/weflow-harness.html"
+        },
         {
           "label": "Live 5-stage lab",
           "href": "https://1235357.github.io/weflow-harness/"
@@ -282,6 +315,9 @@
     },
     {
       "id": "osef",
+      "brief_href": "projects/osef-video-evidence.html",
+      "gz_theme": "lemon",
+      "gz_seed": 4,
       "category": "RESEARCH / VIDEO EVIDENCE",
       "title": "OSEF: One-Step Evidence Fusion",
       "role": "First author · Wenzhou-Kean University",
@@ -301,6 +337,10 @@
       ],
       "links": [
         {
+          "label": "Project brief",
+          "href": "projects/osef-video-evidence.html"
+        },
+        {
           "label": "arXiv preprint",
           "href": "https://arxiv.org/abs/2607.29401"
         },
@@ -314,6 +354,10 @@
         }
       ],
       "featured_links": [
+        {
+          "label": "Project brief",
+          "href": "projects/osef-video-evidence.html"
+        },
         {
           "label": "arXiv preprint",
           "href": "https://arxiv.org/abs/2607.29401"
@@ -330,8 +374,8 @@
       "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
       "role": "Team contributor · Northwestern The Forge",
       "period": "Fall 2026",
-      "phase": "Public case-study site · evaluation pending",
-      "summary": "Source-linked case studies evaluating AI answers against public Zebra Technologies docs; model comparisons remain pending.",
+      "phase": "Delivered Dec 2026 · 9 verified live findings & 4-tab portal",
+      "summary": "Browser-native verification harness over public Zebra TechDocs (54 screened EMC cases, 9 human-verified findings, 4-tab plain-English portal); cross-model leaderboard claims intentionally excluded.",
       "description": "Northwestern Forge × Zebra practicum evaluation.",
       "details": [],
       "stack": [
@@ -339,6 +383,10 @@
         "Source verification"
       ],
       "links": [
+        {
+          "label": "Project brief",
+          "href": "projects/zebra-techdocs.html"
+        },
         {
           "label": "Case-study site",
           "href": "https://zebra-techdocs-practicum.vercel.app/"
@@ -365,6 +413,10 @@
       ],
       "links": [
         {
+          "label": "Project brief",
+          "href": "projects/zebra-techdocs.html#cs496-precondition-gate"
+        },
+        {
           "label": "GitHub",
           "href": "https://github.com/1235357/cs496-evidence-agent"
         }
@@ -386,6 +438,10 @@
         "SARIF"
       ],
       "links": [
+        {
+          "label": "Project brief",
+          "href": "projects/debate-engine.html"
+        },
         {
           "label": "Live demo",
           "href": "https://1235357.github.io/debate-engine/"
@@ -412,6 +468,10 @@
         "Hono"
       ],
       "links": [
+        {
+          "label": "Project brief",
+          "href": "projects/debate-engine.html#reviewreceipt-blind"
+        },
         {
           "label": "Web app",
           "href": "https://scopecheck-zye.app.space/"
@@ -451,7 +511,7 @@
       "id": "universal-email-mcp",
       "category": "MCP INFRASTRUCTURE / OPEN SOURCE",
       "title": "Universal Email MCP",
-      "role": "Open-source contributor · Spartina Technology",
+      "role": "Ecosystem integration & audit · Spartina Technology (authored by Yingda Yu)",
       "period": "2026",
       "phase": "Open-source MCP server (1 Star)",
       "summary": "Provider-agnostic JavaScript MCP server letting agents read, search, draft, and send emails across providers.",

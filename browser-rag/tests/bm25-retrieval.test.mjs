@@ -271,20 +271,21 @@ test('mountPdfApp syncs ?accent=, localStorage.portfolioAccent, postMessage auto
 
   mountPdfApp({ document: fakeDoc, root: fakeDoc });
 
-  assert.equal(docEl.dataset.accent, 'emerald');
+  assert.equal(docEl.dataset.theme, 'light');
+  assert.equal(docEl.dataset.accent, undefined);
   assert.equal(nodes.get('load-sample-pdf').disabled, false);
   assert.equal(nodes.get('run-bm25-query').disabled, true);
   assert.ok(posted.some((m) => m.payload?.type === 'portfolio-frame-height' && m.payload.height === 912 && m.origin === 'https://example.test'));
 
-  // Cross-tab storage event and same-origin parent message update dataset.accent live
+  // Singular light palette ignores legacy accent storage or postMessage overrides
   for (const fn of winListeners.get('storage') ?? []) {
     fn({ key: 'portfolioAccent', newValue: 'violet' });
   }
-  assert.equal(docEl.dataset.accent, 'violet');
+  assert.equal(docEl.dataset.accent, undefined);
 
   for (const fn of winListeners.get('message') ?? []) {
     fn({ origin: 'https://example.test', data: { type: 'portfolio-accent', accent: 'coral' } });
   }
-  assert.equal(docEl.dataset.accent, 'coral');
+  assert.equal(docEl.dataset.accent, undefined);
 });
 

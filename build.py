@@ -15,6 +15,7 @@ import hashlib
 import browser_release_assets as release
 from portfolio import render_home
 from agent_continue_pages import render_agent_continue_showcase, render_agent_continue_home, render_agent_continue_privacy
+from project_pages import BRAND_MARK_HTML, write_project_pages
 from readable_architecture import render_reading_map, render_calculation_reading
 from visual_architecture import render_owned_graph
 from visual_flows import render_flow, calculation_spec
@@ -51,24 +52,14 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     series_url = path_prefix + ('journal.html' if has_portfolio else 'index.html')
     resolved_back = back_href if back_href is not None else series_url
     series_link = f'<a href="{escape(resolved_back, quote=True)}">{escape(back_label)}</a>' if (section != 'SERIES' or back_href is not None) else ''
-    appearance_controls = (
-        '<div class="appearance-controls" aria-label="Accent color">'
-        '<span class="accent-dots" role="group" aria-label="Accent color">'
-        '<button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button>'
-        '<button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button>'
-        '<button type="button" class="accent-dot accent-dot-coral" data-accent-pick="coral" aria-pressed="false" aria-label="Coral accent" title="Coral"></button>'
-        '<button type="button" class="accent-dot accent-dot-violet" data-accent-pick="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button>'
-        '</span></div>'
-        if demo_script_href else ''
-    )
     reading_navigation = (
         f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects">Work</a>'
         + (f'<a href="{path_prefix}agent-continue.html">Agent Continue</a>' if has_agent_continue else '')
         + f'<a href="{series_url}">Journal</a>'
         + (f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else '')
-        + f'<a href="{path_prefix}index.html#demo">RAG lab</a>{appearance_controls}</nav>'
+        + f'<a href="{path_prefix}index.html#demo">RAG lab</a></nav>'
         if has_portfolio else
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Journal</a>{appearance_controls}</nav>'
+        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Journal</a></nav>'
     )
     footer_html = (
         '© 2026 Zhentong Ye · '
@@ -85,10 +76,10 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     return f'''<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f7f8fa">
+<meta name="theme-color" content="#f5f1e8">
 <title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
-<header class="site-header"><a class="wordmark" href="{path_prefix}index.html">ZHENTONG YE <span>/ ENGINEERING NOTES</span></a>
+<header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
 <main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
 {series_link}{desktop_outline}</aside>{article_layout}</main>
@@ -347,12 +338,24 @@ def render_site(root, output, *, public_release=False):
         '<a class="reading-button" href="agent-continue-blog.html">Read the Agent Continue blog</a></section>'
         if has_agent_continue_blog else ''
     )
+    systems_teaser = (
+        '<section class="guide-teaser blog-crosslink" aria-label="Architecture briefs">'
+        '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
+        '<h2>WeFlow-Harness, Heterogeneous MoE Serving &amp; Verification Systems</h2>'
+        '<p>Inspect concise architecture briefs with code-generated Draw.io diagrams for '
+        '<a href="projects/weflow-harness.html">WeFlow-Harness v6.3.0</a>, '
+        '<a href="projects/heterogeneous-systems.html">Heterogeneous Local Inference &amp; Multi-Agent Control Plane</a>, '
+        '<a href="projects/osef-video-evidence.html">OSEF (arXiv:2607.29401)</a>, and '
+        '<a href="projects/zebra-techdocs.html">Northwestern Forge × Zebra</a>.</p>'
+        '<a class="reading-button" href="projects/heterogeneous-systems.html">Read the systems case study</a></section>'
+        if has_portfolio else ''
+    )
     intro = ('<h1>Building systems.<br>Checking evidence.</h1>'
         '<p>Follow a financial PDF from source pages to retrieval, an answer draft and a service interface. '
         'Each chapter explains an engineering decision through concrete examples, code and retained development evidence.</p>'
         + (guide_teaser() if has_rag_guide else '')
         + '<h2>Choose a question to explore</h2>' + reading_path
-        + '<ol class="series-list">' + ''.join(links) + '</ol>' + featured + blog_teaser)
+        + '<ol class="series-list">' + ''.join(links) + '</ol>' + featured + blog_teaser + systems_teaser)
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
         copy_portrait_assets(root, output)
@@ -411,6 +414,14 @@ def render_site(root, output, *, public_release=False):
             public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             has_agent_continue=has_agent_continue), encoding='utf-8')
+        write_project_pages(
+            output,
+            public_release=public_release,
+            stylesheet_href=stylesheet_href,
+            demo_script_href=demo_ref,
+            has_rag_guide=has_rag_guide,
+            has_agent_continue_blog=has_agent_continue_blog,
+        )
     else:
         (output / 'index.html').write_text(render_page('Engineering notes', intro, public_release=public_release,
             stylesheet_href=stylesheet_href), encoding='utf-8')

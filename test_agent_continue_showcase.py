@@ -47,8 +47,9 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             with self.subTest(page=page_name):
                 self.assertNotIn('\u2197', html, 'Manrope lacks U+2197 northeast arrow')
                 self.assertNotIn('data-theme-toggle', html, 'Unified light policy forbids dark-mode toggle')
+                self.assertNotIn('data-accent-pick', html, 'Singular signature theme forbids color-switcher clutter')
                 self.assertIn('<meta name="color-scheme" content="light">', html)
-                self.assertIn('data-accent-pick="cobalt"', html)
+                self.assertIn('<meta name="theme-color" content="#f5f1e8">', html)
 
         self.assertIn('id="agent-continue"', home)
         self.assertIn('href="agent-continue-blog.html"', home)
@@ -100,14 +101,15 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         inspector = (ROOT / 'browser-rag' / 'inspector.css').read_text(encoding='utf-8')
         for css in (style, inspector):
             self.assertNotIn('html[data-theme="dark"]', css)
-            self.assertIn('html[data-accent="emerald"]', css)
-            self.assertIn('html[data-accent="coral"]', css)
-            self.assertIn('html[data-accent="violet"]', css)
+            self.assertNotIn('html[data-accent=', css)
+            self.assertIn('#f5f1e8', css)
+            self.assertIn('#1f5b42', css)
             self.assertIn('@media print', css)
         for fig_name in ('agent-continue-architecture.html', 'forge-docs-workflow.html'):
             fig_html = (ROOT / 'figures' / fig_name).read_text(encoding='utf-8')
             self.assertNotIn('[data-theme="dark"]', fig_html)
             self.assertNotIn('prefers-color-scheme: dark', fig_html)
+            self.assertNotIn('[data-accent=', fig_html)
             self.assertIn('color-scheme: light', fig_html)
 
 

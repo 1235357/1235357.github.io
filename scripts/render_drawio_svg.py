@@ -20,7 +20,7 @@ ASSETS_TYPOGRAPHY = REPO_ROOT / "assets" / "typography"
 
 FORBIDDEN_LEAK_RE = re.compile(
     r"(?<!\d)(?:192\.168\.\d+|10\.33\.\d+|/(?:data|home|opt)/[A-Za-z0-9._-]+|(?i:[a-z]:\\(?:Users|Desktop)\\[^\s\"'<>]+)|(?<![0-9a-zA-Z])\.(?:18|141|15)(?=[:/\s\"',)\x60]|$))"
-    r"|EasyConnect|elephant-goldfish",
+    r"|EasyConnect|elephant-goldfish|c3dgx\d*",
 )
 
 
@@ -533,12 +533,12 @@ def render_drawio_to_svg(drawio_path: Path, data_uri: str | None = None, ofl_tex
             for idx, line in enumerate(lines):
                 text_els.append(
                     f'<text x="{cx:.1f}" y="{t_start_y + idx * line_h:.1f}" text-anchor="middle" '
-                    f'font-size="{efont:.0f}" fill="#172033">{_render_tspans(line, "#172033")}</text>'
+                    f'font-size="{efont:.0f}" fill="#1a2e1f">{_render_tspans(line, "#1a2e1f")}</text>'
                 )
             pill_svg = (
                 f'<rect x="{cx - lbl_w / 2.0:.1f}" y="{cy - lbl_h / 2.0:.1f}" '
-                f'width="{lbl_w:.1f}" height="{lbl_h:.1f}" rx="4" fill="#ffffff" '
-                f'stroke="#d8dfeb" stroke-width="1"/>' + "".join(text_els)
+                f'width="{lbl_w:.1f}" height="{lbl_h:.1f}" rx="4" fill="#faf7f0" '
+                f'stroke="#cfc8b8" stroke-width="1"/>' + "".join(text_els)
             )
 
         svg_parts.append(

@@ -1,15 +1,6 @@
 """Dedicated Agent Continue showcase, public extension home, and privacy pages."""
 from html import escape
-
-
-def _appearance_controls():
-    return '''<div class="appearance-controls" aria-label="Accent color">
-<span class="accent-dots" role="group" aria-label="Accent color">
-<button type="button" class="accent-dot accent-dot-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt"></button>
-<button type="button" class="accent-dot accent-dot-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald"></button>
-<button type="button" class="accent-dot accent-dot-coral" data-accent-pick="coral" aria-pressed="false" aria-label="Coral accent" title="Coral"></button>
-<button type="button" class="accent-dot accent-dot-violet" data-accent-pick="violet" aria-pressed="false" aria-label="Violet accent" title="Violet"></button>
-</span></div>'''
+from project_pages import BRAND_MARK_HTML
 
 
 def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_href='style.css',
@@ -19,21 +10,20 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
     rag_guide_link = f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
     return f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f7f8fa">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f1e8">
 <title>{escape(title)} — Zhentong Ye</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page agent-continue-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header">
-<a class="wordmark" href="{path_prefix}index.html">ZHENTONG YE <span>/ {label}</span></a>
+<a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
 <a href="{path_prefix}index.html#projects">Work</a>
 <a href="{path_prefix}agent-continue.html"{' aria-current="page"' if active_nav == 'showcase' else ''}>Agent Continue</a>
 <a href="{path_prefix}journal.html">Journal</a>
 {rag_guide_link}
 <a href="{path_prefix}index.html#demo">RAG lab</a>
-{_appearance_controls()}
 </nav></header>
 <main class="portfolio-main" id="main-content">{main_html}</main>
 <footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://github.com/Spartina-Technology/agent-continue">Agent Continue</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>
@@ -70,6 +60,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="availability">Design principle: Windows stays the sole public-egress host. Private Linux servers (SSH Jump Host, GPU Compute Cluster, Local LLM Workstation) stay completely off the public internet behind Windows OpenSSH Agent Forwarding.</p>
 <div class="hero-actions">
 <a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Download Latest Release <span>→</span></a>
+<a href="projects/agent-continue.html">1-Page Project Brief →</a>
 {blog_action}
 <a href="agent-continue/index.html">Extension Portal →</a>
 <a href="agent-continue/privacy.html">Privacy &amp; Security →</a>

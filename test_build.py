@@ -816,13 +816,14 @@ class ProfileHierarchyTest(unittest.TestCase):
                     if element['tag'] == 'li' and element['attrs'].get('id') == 'forge-docs')
         links = [element for element in self.dom.elements
                  if element['tag'] == 'a' and card in element['ancestors']]
-        self.assertEqual(len(links), 2)
-        self.assertEqual(links[0]['attrs']['href'], 'https://zebra-techdocs-practicum.vercel.app/')
-        self.assertEqual(links[1]['attrs']['href'], 'https://github.com/1235357/zebra-public-site-archive')
+        self.assertEqual(len(links), 3)
+        self.assertEqual(links[0]['attrs']['href'], 'projects/zebra-techdocs.html')
+        self.assertEqual(links[1]['attrs']['href'], 'https://zebra-techdocs-practicum.vercel.app/')
+        self.assertEqual(links[2]['attrs']['href'], 'https://github.com/1235357/zebra-public-site-archive')
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
-        self.assertIn('Public case-study site · evaluation pending', content)
-        self.assertIn('model comparisons remain pending', content)
+        self.assertIn('Delivered Dec 2026 · 9 verified live findings & 4-tab portal', content)
+        self.assertIn('cross-model leaderboard claims intentionally excluded', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements
@@ -924,20 +925,25 @@ class MainNavExtractor(HTMLParser):
 class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
     def test_wcag_aa_accents_touch_targets_sticky_toc_and_motion(self):
         css = (build.ROOT / 'style.css').read_text(encoding='utf-8')
-        cobalt = re.search(r':root\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
-        emerald = re.search(r'html\[data-accent="emerald"\]\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
-        coral = re.search(r'html\[data-accent="coral"\]\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
-        violet = re.search(r'html\[data-accent="violet"\]\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
+        forest = re.search(r':root\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
+        ikb = re.search(r':root\{[^}]*--ikb:(#[0-9a-fA-F]{6})', css).group(1)
+        coral = re.search(r':root\{[^}]*--coral:(#[0-9a-fA-F]{6})', css).group(1)
+        violet = re.search(r':root\{[^}]*--violet:(#[0-9a-fA-F]{6})', css).group(1)
+        ink = re.search(r':root\{[^}]*--ink:(#[0-9a-fA-F]{6})', css).group(1)
+        muted = re.search(r':root\{[^}]*--muted:(#[0-9a-fA-F]{6})', css).group(1)
         flagship = re.search(r'\.flagship-phase\{[^}]*color:(#[0-9a-fA-F]{6})', css).group(1)
         self.assertEqual(flagship.lower(), '#047857')
+        self.assertNotIn('html[data-accent=', css)
+        self.assertNotIn('.accent-dot', css)
         for name, hex_color in (
-            ('cobalt', cobalt), ('emerald', emerald), ('coral', coral),
-            ('violet', violet), ('flagship-phase', flagship),
+            ('forest', forest), ('ikb', ikb), ('coral', coral),
+            ('violet', violet), ('ink', ink), ('muted', muted),
+            ('flagship-phase', flagship),
         ):
-            for surface in ('#f7f8fa', '#ffffff'):
+            for surface in ('#f5f1e8', '#faf7f0', '#ffffff'):
                 with self.subTest(token=name, surface=surface):
                     self.assertGreaterEqual(_contrast_ratio(hex_color, surface), 4.5)
-        self.assertIn('width:44px;height:44px;min-width:44px;min-height:44px', css)
+        self.assertIn('min-height:44px', css)
         self.assertIn('cubic-bezier(0.23,1,0.32,1)', css)
         self.assertIn('transform:scale(0.97)', css)
         self.assertIn('@media(hover:hover) and (pointer:fine)', css)
@@ -982,6 +988,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
             'agent-continue/index.html', 'agent-continue/privacy.html',
             'journal.html', 'browser-rag/index.html',
             *(p.name for p in sorted(dist.glob('0[1-8]-*.html'))),
+            *(f'projects/{p.name}' for p in sorted((dist / 'projects').glob('*.html'))),
         ]
         expected_nav = ['Work', 'Agent Continue', 'Journal', 'RAG guide', 'RAG lab']
         for rel in nav_pages:

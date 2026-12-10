@@ -16,36 +16,11 @@ import {createRetrievalInspectionView} from './retrieval-inspection-view.mjs';
 import {createSampleFinancialPdfFile} from './sample-financial-pdf.mjs';
 import {DEFAULT_RRF_K,computeReciprocalRankFusion,rankBm25Candidates} from './bm25-retrieval.mjs';
 
-const VALID_ACCENTS=new Set(['cobalt','emerald','coral','violet']);
-function applyAccent(document,accent){
+function syncAccentFromHost(_window,document){
   const rootEl=document?.documentElement;
-  if(!rootEl||typeof rootEl.dataset!=='object'||!VALID_ACCENTS.has(accent))return;
-  rootEl.dataset.accent=accent;
-}
-function syncAccentFromHost(window,document){
-  let initial='cobalt';
-  try{
-    if(typeof window.location?.search==='string'){
-      const p=new URLSearchParams(window.location.search).get('accent');
-      if(VALID_ACCENTS.has(p))initial=p;
-    }
-  }catch{}
-  if(initial==='cobalt'){
-    try{
-      const saved=window.localStorage?.getItem('portfolioAccent');
-      if(VALID_ACCENTS.has(saved))initial=saved;
-    }catch{}
-  }
-  applyAccent(document,initial);
-  window.addEventListener('storage',event=>{
-    if(event?.key==='portfolioAccent'&&VALID_ACCENTS.has(event.newValue))applyAccent(document,event.newValue);
-  });
-  window.addEventListener('message',event=>{
-    const originOk=!window.location?.origin||window.location.origin==='null'||event?.origin===window.location.origin;
-    if(originOk&&event?.data?.type==='portfolio-accent'&&VALID_ACCENTS.has(event.data.accent)){
-      applyAccent(document,event.data.accent);
-    }
-  });
+  if(!rootEl||typeof rootEl.dataset!=='object')return;
+  rootEl.dataset.theme='light';
+  delete rootEl.dataset.accent;
 }
 function installFrameAutoHeight(window,document){
   let isEmbedded=false;

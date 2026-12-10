@@ -8,10 +8,6 @@
     (function () {
       var params = new URLSearchParams(window.location.search);
       document.documentElement.setAttribute('data-theme', 'light');
-      var accent = params.get('accent');
-      if (accent && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(accent) !== -1) {
-        document.documentElement.setAttribute('data-accent', accent);
-      }
       if (params.get('embed') === '1') {
         document.documentElement.setAttribute('data-embed', 'true');
       }
@@ -27,23 +23,20 @@
     }
     :root {
       color-scheme: light;
-      --bg: #F7F8FA;
-      --surface: #FFFFFF;
-      --surface-soft: #EEF2F8;
-      --ink: #172033;
-      --muted: #46536B;
-      --hairline: #D8DFEB;
-      --cobalt: #234CCF;
+      --bg: #f5f1e8;
+      --surface: #faf7f0;
+      --surface-soft: #eee8dc;
+      --ink: #1a2e1f;
+      --muted: #47594b;
+      --hairline: #cfc8b8;
+      --cobalt: #1f5b42;
       --emerald: #047857;
-      --violet: #4F46E5;
-      --coral: #C2410C;
-      --cyan: #0E7490;
+      --violet: #4f46e5;
+      --coral: #b83c0c;
+      --cyan: #0e6b82;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --focus: 2px solid #234CCF;
+      --focus: 2px solid #1f5b42;
     }
-    [data-accent="emerald"] { --cobalt: #047857; --focus: 2px solid #047857; }
-    [data-accent="coral"] { --cobalt: #C2410C; --focus: 2px solid #C2410C; }
-    [data-accent="violet"] { --cobalt: #4F46E5; --focus: 2px solid #4F46E5; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -366,14 +359,6 @@
 
       buttons.forEach(function (btn) {
         btn.addEventListener('click', function () { selectLayer(btn.getAttribute('data-layer')); });
-      });
-
-      window.addEventListener('message', function (event) {
-        if (event.origin !== window.location.origin) return;
-        var data = event.data;
-        if (data && data.type === 'portfolio-accent' && ['cobalt', 'emerald', 'coral', 'violet'].indexOf(data.accent) !== -1) {
-          document.documentElement.setAttribute('data-accent', data.accent);
-        }
       });
 
       if (typeof ResizeObserver === 'function' && shell) {
