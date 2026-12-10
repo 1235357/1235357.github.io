@@ -375,6 +375,7 @@ PROJECT_BRIEFS = (
         ),
         'actions': (
             ('Explore WeFlow-Harness Brief', 'weflow-harness.html', True),
+            ('Read the Qwen cutover note', '../qwen-serving-cutover.html', False),
             ('Explore Agent Continue Brief', 'agent-continue.html', False),
             ('Spartina Technology on GitHub', 'https://github.com/Spartina-Technology', False),
         ),

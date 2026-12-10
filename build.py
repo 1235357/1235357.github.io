@@ -235,6 +235,7 @@ def render_site(root, output, *, public_release=False):
         '06-evaluation-labels-before-scores': 'Which judgments are needed before a quality score means anything?',
         '07-operational-receipts': 'How does the reader-owned lab keep each computation inspectable?',
         '08-source-bound-startup': 'How does an installed package become a service with explicit source boundaries?',
+        'qwen-serving-cutover': 'How do you verify the loaded model and latency during a local inference cutover?',
     }
     for source in sorted(guard_path(root / 'articles', root).glob('*.md')):
         guard_path(source, root)
