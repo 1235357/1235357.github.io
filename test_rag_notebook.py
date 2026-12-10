@@ -110,7 +110,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('24 Docs · 400+ Chunks', home)
         self.assertIn('22 Blogs', home)
         self.assertIn('38 Diagrams', home)
-        self.assertIn('v5.8.1 Releases →', home)
+        self.assertIn('v5.9.0 Releases →', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
         self.assertIn("'rag-notebook', 1680", demo_js)

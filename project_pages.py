@@ -141,23 +141,23 @@ export function assembleProvenanceContext(input) {
         'theme': 'ikb',
         'accent_bar': '#002fa7',
         'eyebrow': 'AGENTIC RUNTIME · MV3 EXTENSION · WINDOWS–LINUX MCP BRIDGE',
-        'title': 'Agent Continue v5.8.1',
+        'title': 'Agent Continue v5.9.0',
         'subtitle': (
-            'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a reboot-resilient '
-            '26-tool Windows and OpenSSH MCP control plane that keeps private Linux GPU workstations completely off the public internet.'
+            'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a 6-layer (L1–L6) '
+            'verified 26-tool (18 core + 8 toggleable Computer Use) Windows and OpenSSH MCP bridge keeping Linux GPU workstations off the public internet.'
         ),
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('26 MCP Tools', '19 core PowerShell/file/PTY/SSH + 7 opt-in UIA desktop tools', '#002fa7'),
-            ('3 Browsers', 'Unified Chrome, Edge & Firefox MV3 bundle with EN/ZH UI', '#047857'),
-            ('Loopback Only', '127.0.0.1:39140..39150 control plane + DPAPI & Operator PIN', '#ff6b35'),
-            ('Auto-Heal', 'Windows Task Scheduler logon recovery + disconnect probing', '#ffd500'),
+            ('26 Tools (18+8)', '18 core PowerShell/file/PTY/SSH + 8 toggleable Computer Use UIA tools', '#002fa7'),
+            ('L1–L6 Matrix', 'Targeted /readyz vs /ext/status recovery + <5s POST /ext/self-test', '#047857'),
+            ('Workers Default', 'Persistent Cloudflare Workers OAuth 2.1 + OpenAI Tunnel + TUN Fake-IP check', '#ff6b35'),
+            ('Gemini Guard', 'Paired visible Deny+Allow sibling validation across gem-banner consent cards', '#ffd500'),
         ),
         'actions': (
             ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
             ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
-            ('Download v5.8.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('Download v5.9.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy & Security Model', '../agent-continue/privacy.html', False),
         ),
         'figure': {
@@ -171,28 +171,28 @@ export function assembleProvenanceContext(input) {
         },
         'secondary_figure': {
             'stem': 'agent-continue-transport-recovery',
-            'heading': 'Dual transport parity & reboot-resilient recovery lifecycle',
+            'heading': 'Dual transport parity, Workers default & L1–L6 reboot-resilient recovery',
             'caption': (
                 'Both OpenAI Tunnel stdio and Cloudflare Workers / Tailscale OAuth 2.1 relays pass through the exact same '
-                'mcp-security.mjs Kill Switch, consent allowlist, and redacted audit.jsonl gate.'
+                'mcp-security.mjs Kill Switch, consent allowlist, /ext/self-test verification, and redacted audit.jsonl gate.'
             ),
         },
         'subsystems': (
-            ('1', 'MV3 Multi-Tab Scheduler', 'background.js · editor-commit.js · adapter.js',
-             'UUID receiptBoundaryToken + highRiskActionOptionPattern deny precedence',
-             'Prevents duplicate prompt dispatch and auto-clicks on merge/deploy prompts'),
-            ('2', 'Loopback Port Negotiator', 'bridge-origin.mjs · bridge/windows-bridge-cli.mjs',
-             'Probes 127.0.0.1:39140..39150 and verifies active PID in bridge-port.json',
-             'Prevents fixed port 39140 conflicts from breaking Chrome Web Store installs'),
-            ('3', 'Dual Ingress & Relay Plane', 'tunnel-client v0.0.22 · worker-relay-client.mjs',
-             'Official OpenAI stdio or Cloudflare DO hibernation WS (256 KiB frame chunks)',
-             'Maintains session continuity across primary outages via 120s grace cooldown'),
-            ('4', 'Unified Tool Security Gate', 'bridge/mcp-security.mjs',
-             'syncPolicyFromDisk() fail-closed + COMPUTER_USE_TOOLS + SENSITIVE_PATH_PATTERNS',
-             'Blocks unguarded stdio tool execution bypassing pause state or secret paths'),
-            ('5', '26-Tool Host & DPAPI Secrets', 'windows-full-mcp.mjs · one-click-engine.mjs',
-             '19 core shell/file/PTY/SSH tools + 7 opt-in UIA tools; DPAPI ProtectedData',
-             'Keeps API keys out of extension storage with redacted audit.jsonl logging'),
+            ('1', 'MV3 Scheduler & Gemini Guard', 'background.js · editor-commit.js · content.js · adapter.js',
+             'Paired Deny+Allow gem-banner guard, receiptBoundaryToken & highRiskActionOptionPattern',
+             'Stops silent outer-bar auto-clicks, duplicate prompt commits & unapproved merges'),
+            ('2', 'L2/L4 Targeted Reboot Probe', 'bridge-origin.mjs · connect.js (39140..39150)',
+             'Separates /readyz 200 vs /ext/status 401/403 (re-pair) & L3 tunnel heals cleanly',
+             'Eliminates blind full-reinstall fallbacks after Windows logon or port collisions'),
+            ('3', 'Workers Relay & TUN Diagnostics', 'worker-relay-client.mjs · public-endpoint.mjs',
+             'Default cloudflare-worker OAuth 2.1 relay, 198.18.0.0/15 Fake-IP & Error 1033 probes',
+             'Prevents ephemeral URL loss across reboots and diagnoses Clash/VPN TUN blocks cleanly'),
+            ('4', 'Bounded /ext/self-test & Parity', 'bridge/mcp-security.mjs · /ext/self-test',
+             '<5s live echo/windows_status round-trip + 401/404 session & 423 pause checks',
+             'Detects stale tokens, broken loopback MCP, or permissive stdio policy drift immediately'),
+            ('5', '26-Tool Host (18+8) & DPAPI', 'windows-full-mcp.mjs · one-click-engine.mjs',
+             '18 core shell/file/PTY/SSH + 8 toggleable Computer Use UIA tools; DPAPI ProtectedData',
+             'Separates toggleable UI tools from headless core workflows while protecting secrets'),
             ('6', 'OpenSSH Agent Jump-Host', 'ssh_exec · research_ssh (~/.ssh/config)',
              'Windows ssh-agent identity forwarding cleanly to named Linux GPU routes',
              'Keeps private Linux cluster ports and SSH private keys off the public internet'),
@@ -217,28 +217,28 @@ function syncPolicyFromDisk() {
         ),
         'decisions': (
             (
-                '01 · Shared Security Parity Across HTTP Relay and Stdio Transport',
-                'Early bridge prototypes enforced consent checks only on the HTTPS relay while leaving stdio wrappers permissive. '
-                'Extracting mcp-security.mjs guarantees identical Kill Switch, path/shell blocklists, and redacted audit logs on every transport.',
-                'Shipped in v5.8.1 with automated stdio security parity checks and DPAPI secret storage.',
+                '01 · 6-Layer Health Matrix & <5s Bounded /ext/self-test',
+                'A single online badge hides whether failures sit in L1 browser permissions, L2 Windows Task Scheduler, L3 tunnel/relay, or L4 pairing/OAuth. '
+                'Additive L2–L6 diagnostics plus bounded POST /ext/self-test verify live 401/404/423 gates and real echo + windows_status execution on demand.',
+                'Shipped in v5.9.0 across HTTP relay, OpenAI Tunnel stdio Parity, tray status, and /ui.',
             ),
             (
-                '02 · Single-Egress Boundary with OpenSSH Agent Forwarding',
-                'Exposing Linux GPU servers directly to cloud webhooks widens attack surface and breaks behind university/corporate NAT. '
-                'Keeping Windows as the sole egress broker with loopback-only control and named SSH hosts isolates private compute completely.',
-                'Verified across interactive 6-layer explorer and Windows logon reboot recovery tests.',
+                '02 · Persistent Workers Default, Targeted Reboot Recovery & 18+8 Tool Split',
+                'Switching remote relay default from ephemeral Quick Tunnels to persistent cloudflare-worker URLs, replacing blind reinstall fallback with targeted /readyz vs 401 probes, '
+                'and auditing the exact 18 core + 8 toggleable Computer Use tools eliminates silent disconnects and tool-count confusion.',
+                'Verified across Connect Hub diagnostic ladders, TUN Fake-IP (198.18.0.0/15) checks, and OpenSSH Agent Forwarding.',
             ),
             (
-                '03 · Zero-Friction Onboarding with Automatic Port Fallback',
-                'On fresh Windows workstations, port 39140 can conflict with local tools and users miss manual daemon setup. '
-                'A single Win+R bootstrap installs the Task Scheduler supervisor with deterministic 39140..39150 fallback and extension health probing.',
-                'Documented end to end in the 5-stage engineering blog and Chrome Web Store pure package.',
+                '03 · Paired-Button Gemini Consent Guard & Honest Channel Prompts',
+                'Gemini remy-confirmation-card and gem-banner UIs risk outer toolbar collisions unless checked with visible paired Deny+Allow controls. '
+                'Separating OpenAI Tunnel from Gemini/Claude OAuth onboarding removes false "Needs OpenAI Key" warnings and aligns EN/ZH guidance.',
+                'Backed by deterministic DOM consent tests alongside highRiskActionOptionPattern deny precedence.',
             ),
         ),
         'extra_sections': (),
         'boundary': (
-            'Operational boundary: Desktop UIA and screenshot tools (7 optional tools) require an unlocked interactive Windows session; '
-            'background PowerShell and OpenSSH tools continue headlessly. Extension storage never persists API keys or Operator PINs.'
+            'Operational boundary: All 8 toggleable Computer Use UIA/screen tools require an unlocked interactive Windows session; '
+            'the 18 core PowerShell, file, PTY, and OpenSSH tools continue headlessly. Extension storage never persists API keys or Operator PINs.'
         ),
     },
     {

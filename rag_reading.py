@@ -187,7 +187,7 @@ READING_META = {
 
 
 PROJECT_BLOG_LINKS = (
-    ('Agent Continue v5.8.1', 'agent-continue-blog.html', 'agent-continue-blog'),
+    ('Agent Continue v5.9.0', 'agent-continue-blog.html', 'agent-continue-blog'),
     ('WeFlow-Harness v6.3.0', 'blog-weflow-harness.html', 'blog-weflow-harness'),
     ('OSEF Video Evidence', 'blog-osef-video-evidence.html', 'blog-osef-video-evidence'),
     ('Forge × Zebra TechDocs', 'blog-zebra-techdocs.html', 'blog-zebra-techdocs'),
@@ -204,13 +204,13 @@ PROJECT_BLOG_META = {
     'agent-continue-blog': {
         'kicker': 'AGENTIC RUNTIME · 5-STAGE DEEP DIVE',
         'read_time': '11 min read',
-        'prereq': ('agent-continue.html', 'Agent Continue v5.8.1 Showcase'),
+        'prereq': ('agent-continue.html', 'Agent Continue v5.9.0 Showcase'),
         'brief': ('projects/agent-continue.html', 'Open Project Brief'),
-        'goal': 'Trace how an MV3 browser scheduler pairs with a Task Scheduler Windows Bridge, dual tunnel transport, and mcp-security.mjs stdio parity.',
+        'goal': 'Trace how an MV3 browser scheduler and 6-layer (L1–L6) diagnostic bridge enforce 18 core + 8 toggleable tools, Workers OAuth defaults, and bounded /ext/self-test verification.',
         'takeaways': (
-            'Bind every browser commit to a page-guarded UUID boundary token with negative-precedence risk filtering.',
-            'Enforce identical Kill Switch, Computer Use, and secret path/shell checks across HTTP relay and OpenAI Tunnel stdio.',
-            'Hold backup Quick Tunnel stand-down for 120s cooldown while keeping Windows as the sole public-egress OpenSSH broker.',
+            'Isolate L1–L6 failures cleanly via /readyz vs /ext/status probes and bounded <5s POST /ext/self-test round-trips.',
+            'Enforce identical Kill Switch, Computer Use toggle (18 core + 8 UIA = 26 tools), and gem-banner paired consent gates.',
+            'Default remote relays to persistent cloudflare-worker URLs while flagging 198.18.0.0/15 TUN Fake-IP proxy drops.',
         ),
     },
     'blog-weflow-harness': {

@@ -876,12 +876,12 @@ def build_debate_engine() -> DiagramDoc:
 
 
 # ---------------------------------------------------------------------------
-# 5. Agent Continue v5.8.1 — 3-Swimlane Plane + mcp-security.mjs Decision Tree
+# 5. Agent Continue v5.9.0 — 3-Swimlane Plane + L1–L6 /ext/self-test & mcp-security.mjs
 # ---------------------------------------------------------------------------
 def build_agent_continue_system() -> DiagramDoc:
     h1, h2 = _hdr(
-        "Agent Continue v5.8.1 — End-to-End Architecture & Unified Security Gate",
-        "Matches blog [01]->[04] flow & 1-6 subsystems: MV3 scheduler, loopback port negotiator, 26-tool MCP + DPAPI, SSH -J, and fail-closed gate.",
+        "Agent Continue v5.9.0 — End-to-End L1–L6 Architecture & Unified Security Gate",
+        "MV3 + Gemini gem-banner guard, targeted /readyz probes, 18 core + 8 UIA tools (26), Workers default, and bounded /ext/self-test.",
     )
     vertices = (
         h1,
@@ -904,7 +904,7 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
         VertexSpec(
             "ac_1",
-            "<b>[1] MV3 Multi-Tab Scheduler</b><br><i>background.js · editorCommit()</i><br>highRiskActionOptionPattern deny",
+            "<b>[1] MV3 Scheduler &amp; Gemini Guard</b><br><i>background.js · content.js · adapter.js</i><br>paired Deny+Allow gem-banner guard",
             _s_shape("shape=process;size=12", BLUE_BG, BLUE, 11),
             396,
             92,
@@ -913,7 +913,7 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
         VertexSpec(
             "ac_2",
-            "<b>[2] Loopback Bridge & Port Negotiator</b><br><i>bridge-origin.mjs probes 127.0.0.1:39140..39150</i><br>AtLogOn watchdog + live bridge-port.json",
+            "<b>[2] L2/L4 Loopback &amp; Reboot Ladder</b><br><i>/readyz vs /ext/status (39140..39150)</i><br>bounded &lt;5s /ext/self-test (401/404/423)",
             _s_shape("shape=process;size=12", BLUE_BG, BLUE, 11),
             84,
             252,
@@ -922,7 +922,7 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
         VertexSpec(
             "ac_5",
-            "<b>[5] 26-Tool Windows MCP Host</b><br><i>19 Core Shell · File · PTY · SSH Tools</i><br>+ 7 Opt-In Win32 UIA Tools",
+            "<b>[5] 26-Tool Windows MCP Host</b><br><i>18 Core Shell · File · PTY · SSH Tools</i><br>+ 8 Toggleable Computer Use UIA Tools",
             _s_shape("chunkStack=1", INDIGO_BG, INDIGO, 11),
             84,
             392,
@@ -931,7 +931,7 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
         VertexSpec(
             "ac_dpapi",
-            "<b>DPAPI & Audit</b><br><i>ProtectedData</i><br>audit.jsonl",
+            "<b>DPAPI &amp; Audit</b><br><i>ProtectedData</i><br>audit.jsonl",
             _s_shape("shape=cylinder3;size=14", AMBER_BG, AMBER, 11),
             482,
             384,
@@ -940,7 +940,7 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
         VertexSpec(
             "ac_3",
-            "<b>[3] Dual Ingress & Relay Plane</b><br><i>OpenAI Tunnel v0.0.22 stdio</i><br>Cloudflare DO OAuth 2.1",
+            "<b>[3] Workers Default &amp; Dual Ingress</b><br><i>cloudflare-worker · Tunnel v0.0.22</i><br>OAuth 2.1 DCR · 198.18 Fake-IP check",
             _s_shape("shape=cloud", BLUE_BG, BLUE, 11),
             84,
             560,
@@ -1035,7 +1035,7 @@ def build_agent_continue_system() -> DiagramDoc:
     return DiagramDoc(
         "agent-continue-system-architecture",
         "agent-continue-system-architecture",
-        "Agent Continue v5.8.1 Architecture",
+        "Agent Continue v5.9.0 Architecture",
         1440,
         760,
         vertices,
@@ -1044,12 +1044,12 @@ def build_agent_continue_system() -> DiagramDoc:
 
 
 # ---------------------------------------------------------------------------
-# 6. Agent Continue Transport & Failover Recovery — Convergence + 120s Loop
+# 6. Agent Continue v5.9.0 Transport & Recovery — Workers Default + Self-Test
 # ---------------------------------------------------------------------------
 def build_agent_continue_transport() -> DiagramDoc:
     h1, h2 = _hdr(
-        "Agent Continue v5.8.1 — Dual Transport, DPAPI Secrets & 120s Failover Recovery",
-        "Official OpenAI Tunnel stdio + Cloudflare DO WebSocket hibernation share mcp-security.mjs parity and zero-UAC reboot self-heal.",
+        "Agent Continue v5.9.0 — Workers Default, DPAPI Secrets & L1–L6 Reboot Recovery",
+        "cloudflare-worker OAuth default, OpenAI Tunnel stdio parity, 198.18 Fake-IP diagnosis, and bounded /ext/self-test.",
     )
     vertices = (
         h1,
@@ -1081,7 +1081,7 @@ def build_agent_continue_transport() -> DiagramDoc:
         ),
         VertexSpec(
             "r2_relay",
-            "<b>[2] Cloudflare DO Hibernation</b><br><i>worker-relay-client.mjs (PKCE)</i><br>256 KiB frames / 8 MiB max",
+            "<b>[2] Workers Relay (Default)</b><br><i>worker-relay-client.mjs (PKCE)</i><br>256 KiB WS · 198.18 TUN diagnostic",
             _s_shape("shape=cloud", BLUE_BG, BLUE, 11),
             512,
             226,
@@ -1090,7 +1090,7 @@ def build_agent_continue_transport() -> DiagramDoc:
         ),
         VertexSpec(
             "r_parity",
-            "<b>Shared mcp-security.mjs Gate</b><br><i>identical HTTP + stdio policy</i>",
+            "<b>L5/L6 Gate &amp; /ext/self-test</b><br><i>HTTP+stdio policy · 18+8 (26) tools</i>",
             _s_shape("shape=hexagon;size=18", GREEN_BG, GREEN, 11),
             84,
             372,
@@ -1335,34 +1335,34 @@ def _v5_card(
 
 
 # ---------------------------------------------------------------------------
-# 8. Agent Continue v5.8.1 — 6-Layer Clean Clear-Paper Architecture
+# 8. Agent Continue v5.9.0 — 6-Layer (L1–L6) Clear-Paper Architecture
 # ---------------------------------------------------------------------------
 def build_agent_continue_architecture() -> DiagramDoc:
     h1, h2 = _hdr(
-        "Agent Continue v5.8.1 — 6-Layer Browser-to-Windows & Cluster Architecture",
-        "Local host stays the single execution boundary · OpenSSH Agent Forwarding · Zero public GPU exposure · Dual MCP ingress",
+        "Agent Continue v5.9.0 — 6-Layer (L1–L6) Browser-to-Windows & Cluster Architecture",
+        "Bounded <5s /ext/self-test · 18 Core + 8 Toggleable UIA (26 Tools) · Workers OAuth Default · OpenSSH Agent Forwarding",
         width=1280,
     )
     vertices = (
         h1,
         h2,
-        _v5_card("l1", 60, 82, 1160, 86, "L1 · Cloud AI Clients & Browser Extension (MV3)",
-                 "ChatGPT · Your Dot · Gemini · Claude Web  |  Multi-tab continue scheduler + silent-pause guard",
+        _v5_card("l1", 60, 82, 1160, 86, "L1 · Browser Extension (MV3) & Paired-Button Consent Guard",
+                 "ChatGPT · Your Dot · Gemini (gem-banner guard) · Claude Web  |  Multi-tab scheduler + /readyz reboot probes",
                  accent=INDIGO, accent_pos="left", icon="browser", badge="L1"),
         _v5_card("l2_a", 60, 194, 560, 92, "L2A · Official OpenAI Tunnel (Stdio Owner)",
-                 "tunnel-client.exe single owner · native host bridge\nshared mcp-security.mjs parity",
+                 "tunnel-client.exe single owner · native host bridge\nshared mcp-security.mjs parity (18+8 tools)",
                  accent=BLUE, accent_pos="top", icon="terminal", badge="L2A"),
-        _v5_card("l2_b", 660, 194, 560, 92, "L2B · Public HTTPS MCP + OAuth 2.1 DCR",
-                 "Cloudflare Workers Relay / Durable Object hibernation\n120s failover + Quick Tunnel fallback",
+        _v5_card("l2_b", 660, 194, 560, 92, "L2B · Persistent Workers Default + OAuth 2.1 DCR",
+                 "cloudflare-worker default · 198.18 Fake-IP detection\n120s failover + Quick Tunnel fallback",
                  accent=GREEN, accent_pos="top", icon="shield", badge="L2B"),
-        _v5_card("l3", 60, 312, 1160, 102, "L3 · Loopback Control Plane · AgentContinueBridge (127.0.0.1:39140)",
-                 "Port negotiation · DPAPI ProtectedData secrets · paused kill switch · audit.jsonl trail",
-                 accent=BLUE, accent_pos="left", icon="cpu", badge="L3", spec_chip="127.0.0.1:39140"),
-        _v5_card("l4", 60, 440, 1160, 102, "L4 · 26-Tool Streamable HTTP MCP Server",
-                 "19 Core Host / File / Shell / SSH tools + 7 Opt-In Computer-Use UIA tools · workspace guard",
-                 accent=GREEN, accent_pos="left", icon="shield", badge="L4", spec_chip="26 MCP Tools"),
+        _v5_card("l3", 60, 312, 1160, 102, "L3 · Loopback Control Plane · AgentContinueBridge (127.0.0.1:39140..39150)",
+                 "Port fallback · DPAPI ProtectedData secrets · L6 Kill Switch (423) · POST /ext/self-test · audit.jsonl trail",
+                 accent=BLUE, accent_pos="left", icon="cpu", badge="L3", spec_chip="L1–L6 Self-Test"),
+        _v5_card("l4", 60, 440, 1160, 102, "L4 · 26-Tool Streamable HTTP MCP Server (404 Session Guard)",
+                 "18 Core PowerShell / File / PTY / SSH tools + 8 Toggleable Computer Use UIA tools · workspace guard",
+                 accent=GREEN, accent_pos="left", icon="shield", badge="L4", spec_chip="18 + 8 = 26 Tools"),
         _v5_card("l5", 60, 568, 1160, 82, "L5 · Windows OS Persistence & Network Identity Boundary",
-                 "OpenSSH ssh-agent · Task Scheduler watchdog (zero-UAC) · loopback ACLs · isolated worktree lane",
+                 "OpenSSH ssh-agent · Task Scheduler watchdog (zero-UAC) · targeted reboot diagnostics · isolated worktree",
                  accent=AMBER, accent_pos="left", icon="db", badge="L5"),
         _v5_card("l6_a", 60, 676, 360, 80, "L6A · SSH Jump Host",
                  "Bastion ProxyJump · identity key relay",
@@ -1386,7 +1386,7 @@ def build_agent_continue_architecture() -> DiagramDoc:
         EdgeSpec("e_ac8", "l5", "l6_b", "", _s_edge(AMBER, 2.0, 0.5, 1.0, 0.5, 0.0)),
         EdgeSpec("e_ac9", "l5", "l6_c", "", _s_edge(AMBER, 2.0, 0.8, 1.0, 0.5, 0.0)),
     )
-    return DiagramDoc("agent-continue-architecture", "agent-continue-architecture", "Agent Continue v5.8.1 Architecture", 1280, 804, vertices, edges)
+    return DiagramDoc("agent-continue-architecture", "agent-continue-architecture", "Agent Continue v5.9.0 Architecture", 1280, 804, vertices, edges)
 
 
 # ---------------------------------------------------------------------------

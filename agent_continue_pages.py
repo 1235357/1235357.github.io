@@ -71,9 +71,9 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="eyebrow">SYSTEM INVARIANTS</p>
 <ul class="ac-metric-list">
 <li><strong>3 steps</strong><span>Install bridge via Win+R, pair OpenAI/HTTPS MCP, authorize client</span></li>
-<li><strong>26 tools</strong><span>19 core PowerShell, file, PTY &amp; SSH tools + 7 optional UIA desktop tools</span></li>
-<li><strong>Loopback only</strong><span>Control plane bound strictly to 127.0.0.1:39140 with Operator PIN</span></li>
-<li><strong>Auto-heal</strong><span>Scheduled Task + extension onInstalled health checks recover after reboot</span></li>
+<li><strong>26 tools</strong><span>18 core PowerShell, file, PTY &amp; SSH tools + 8 toggleable Computer Use UIA tools</span></li>
+<li><strong>Loopback only</strong><span>Control plane bound strictly to 127.0.0.1:39140..39150 with Operator PIN</span></li>
+<li><strong>L1–L6 self-test</strong><span>6-layer diagnostics, targeted reboot recovery &amp; bounded <code>POST /ext/self-test</code></span></li>
 </ul>
 </aside>
 </section>
@@ -87,19 +87,19 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 </div>
 <div class="education-grid showcase-grid-3">
 <article class="methodology-card ac-tier-cobalt">
-<p class="eyebrow">STEP 01 · BRIDGE</p>
-<h3>Single Win+R Bootstrap</h3>
-<p>Smart extension status probing opens onboarding automatically only when disconnected. One clipboard command installs the user-space Node supervisor without Git or global Node prerequisites.</p>
+<p class="eyebrow">STEP 01 · DIAGNOSTIC LADDER</p>
+<h3>L1–L6 Probing &amp; Win+R Bootstrap</h3>
+<p>Probing separates <code>L4</code> pairing expiry (re-pair only), <code>L3</code> tunnel drops, and Task Scheduler logon recovery before ever falling back to fresh installation. Paired with paired-button Gemini consent gating.</p>
 </article>
 <article class="methodology-card ac-tier-emerald">
-<p class="eyebrow">STEP 02 · TUNNEL OR OAUTH RELAY</p>
-<h3>OpenAI Tunnel or HTTPS MCP</h3>
-<p>Supports both official OpenAI Tunnel (single-owner <code>tunnel-client.exe</code> for ChatGPT &amp; Your Dot) and OAuth 2.1 DCR over Cloudflare Workers / Tailscale Funnel for Gemini &amp; Claude.</p>
+<p class="eyebrow">STEP 02 · MULTI-CHANNEL RELAY</p>
+<h3>Workers Relay (Default) or OpenAI Tunnel</h3>
+<p>Supports persistent Cloudflare Workers OAuth 2.1 relays (default for Gemini &amp; Claude, with <code>198.18.0.0/15</code> TUN Fake-IP &amp; Error 1033 checks), official OpenAI Tunnel stdio, and local CLI presets.</p>
 </article>
 <article class="methodology-card ac-tier-coral">
-<p class="eyebrow">STEP 03 · PERSISTENCE &amp; SSH JUMP</p>
-<h3>Reboot-Resilient Execution</h3>
-<p>Task Scheduler supervision restarts the bridge on logon while Windows <code>ssh-agent</code> forwards identity cleanly to named lab hosts without leaking private keys to the cloud.</p>
+<p class="eyebrow">STEP 03 · BOUNDED SELF-TEST</p>
+<h3>&lt;5s Round-Trip &amp; SSH Forwarding</h3>
+<p>One-click <code>POST /ext/self-test</code> checks <code>401</code> unauth denial, live <code>echo</code> + <code>windows_status</code> execution, <code>404</code> unknown session IDs, and <code>423</code> pause locks while forwarding Windows <code>ssh-agent</code>.</p>
 </article>
 </div>
 </section>
@@ -107,21 +107,21 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <section class="portfolio-section" aria-labelledby="ac-tools-title">
 <div class="section-heading">
 <p class="eyebrow">CAPABILITY SURFACE &amp; HONEST BOUNDARIES</p>
-<h2 id="ac-tools-title">26 MCP tools across four explicit tiers</h2>
+<h2 id="ac-tools-title">26 MCP tools (18 core + 8 toggleable)</h2>
 </div>
 <div class="methodology-grid">
 <article class="methodology-card ac-tier-cobalt">
-<p class="eyebrow">CORE · 19 TOOLS</p>
+<p class="eyebrow">CORE · 18 TOOLS</p>
 <h3>Host PowerShell, Files, PTY &amp; SSH</h3>
 <p>Structured PowerShell 7 execution, encoding-safe whole-disk file inspection/edits, long-lived interactive PTY processes, and named OpenSSH dispatch across lab machines.</p>
 </article>
 <article class="methodology-card ac-tier-violet">
-<p class="eyebrow">OPTIONAL · 7 TOOLS</p>
-<h3>Desktop UIA &amp; Screen Capture</h3>
-<p>Explicit opt-in UI Automation inspection, element invocation, keyboard/mouse dispatch, and window screenshots — strictly gated on an unlocked interactive Windows session.</p>
+<p class="eyebrow">TOGGLEABLE · 8 TOOLS</p>
+<h3>Computer Use UIA &amp; Screen Capture</h3>
+<p>Explicit Kill-Switch &amp; toggle-gated UI Automation inspection, element invocation, keyboard/mouse dispatch, clipboard, and browser launch — strictly for an unlocked interactive Windows session.</p>
 </article>
 </div>
-<p class="course-bridge showcase-boundary"><strong>Operational boundaries:</strong> Desktop UIA/screenshot tools require an unlocked interactive logon session; background PowerShell &amp; SSH continue headlessly while unlocked or connected. Free Cloudflare Workers relays have platform daily quotas unless paired with a zero-quota Tailscale Funnel backup. Extension storage never retains API keys or Operator PINs.</p>
+<p class="course-bridge showcase-boundary"><strong>Operational boundaries:</strong> Toggleable Computer Use tools (8 tools: screenshot, windows, UI tree, mouse, keyboard, clipboard, browser open) require an unlocked interactive logon session; the 18 core PowerShell, file, PTY &amp; SSH tools continue headlessly while connected. Persistent Cloudflare Workers + DO relays avoid Quick Tunnel reboot URL churn, and extension storage never retains API keys or Operator PINs.</p>
 </section>'''
     return _page_shell(
         'Agent Continue — Architecture & Setup',

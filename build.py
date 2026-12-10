@@ -390,10 +390,10 @@ def render_site(root, output, *, public_release=False):
         'The chapters below are also available by question.</p>')
     blog_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Agent Continue engineering blog">'
-        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.8.1</p>'
-        '<h2>Windows–Linux MCP Bridge &amp; MV3 Scheduler</h2>'
-        '<p>Follow the 5-stage engineering walkthrough: Shadow DOM automation, Task Scheduler reboot recovery, '
-        'dual OpenAI Tunnel + OAuth 2.1 relay transport, DPAPI secrets, and <code>mcp-security.mjs</code> stdio parity.</p>'
+        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.9.0</p>'
+        '<h2>Windows–Linux MCP Bridge &amp; 6-Layer Diagnostics</h2>'
+        '<p>Follow the 5-stage engineering walkthrough: L1–L6 health probes, bounded <code>POST /ext/self-test</code>, '
+        'default Cloudflare Workers OAuth relay, gem-banner consent guards, DPAPI secrets, and <code>mcp-security.mjs</code> parity across all 26 (18+8) tools.</p>'
         '<a class="reading-button" href="agent-continue-blog.html">Read the Agent Continue blog</a></section>'
         if has_agent_continue_blog else ''
     )
@@ -513,8 +513,8 @@ def render_site(root, output, *, public_release=False):
         project_catalog_specs = (
             ('qwen-serving-cutover.html', 'eval-systems', 'Systems · Inference Cutover', 'Qwen2.5-3B Tool-Call & Local Serving Cutover',
              'Compare local decode cutover throughput, compatibility aliases, and strict JSON validation.', '#e05a2b'),
-            ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.8.1', 'Agent Continue v5.8.1: Security-Unified AI Control Plane',
-             'MV3 scheduler, loopback bridge discovery, Task Scheduler recovery, DPAPI, and mcp-security.mjs stdio parity.', '#002fa7'),
+            ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.9.0', 'Agent Continue v5.9.0: L1–L6 Security-Unified Control Plane',
+             '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#002fa7'),
             ('blog-weflow-harness.html', 'agents-mcp', 'Agents & MCP · v6.3.0', 'WeFlow-Harness: SQL RBAC RAG & RoleToolPruner',
              'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, and AST cross-file merge gates.', '#e05a2b'),
             ('blog-universal-email-mcp.html', 'agents-mcp', 'Agents & MCP · Protocol', 'Universal Email MCP: Provider-Agnostic Dispatch Router',

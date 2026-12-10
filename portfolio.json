@@ -44,7 +44,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v5.8.1 Releases",
+    "label": "Agent Continue v5.9.0 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -185,12 +185,12 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "Public release v5.8.1 · MV3 scheduler + 26-tool MCP bridge",
-      "summary": "Autonomous multi-turn MV3 scheduler paired with a reboot-resilient 26-tool Windows/OpenSSH MCP bridge and DPAPI/audit parity.",
-      "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports both official OpenAI Tunnel stdio and OAuth 2.1 HTTPS relays.",
+      "phase": "Public release v5.9.0 · MV3 scheduler + 26-tool (18+8) MCP bridge",
+      "summary": "Autonomous multi-turn MV3 scheduler paired with a 6-layer (L1–L6) diagnostic Windows/OpenSSH MCP bridge, bounded /ext/self-test, and 18 core + 8 toggleable tools.",
+      "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports official OpenAI Tunnel stdio, default persistent Cloudflare Workers OAuth 2.1 relays, and targeted post-reboot diagnostics.",
       "details": [
-        "Combines Chrome/Edge/Firefox MV3 automation with 3-step Win+R bootstrap, Task Scheduler logon persistence, and 39140..39150 loopback port fallback.",
-        "Enforces shared security gating (Kill Switch, consent allowlists, path/shell blocklists, redacted audit.jsonl) across both HTTP relay and OpenAI Tunnel stdio transports."
+        "Combines Chrome/Edge/Firefox MV3 automation (with paired-button Gemini consent gating) and targeted L1–L6 reboot probing across 127.0.0.1:39140..39150.",
+        "Enforces shared security gating across 18 core + 8 toggleable Computer Use tools (26 total), bounded <5s /ext/self-test verification, DPAPI secrets, and redacted audit.jsonl parity."
       ],
       "stack": [
         "MV3 Extension",
@@ -213,7 +213,7 @@
           "href": "agent-continue.html"
         },
         {
-          "label": "v5.8.1 Releases",
+          "label": "v5.9.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -235,7 +235,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v5.8.1 Releases",
+          "label": "v5.9.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]

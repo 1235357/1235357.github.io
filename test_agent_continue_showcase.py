@@ -53,6 +53,13 @@ class AgentContinueShowcaseTest(unittest.TestCase):
                 self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
 
         self.assertIn('id="agent-continue"', home)
+        self.assertIn('v5.9.0', home)
+        self.assertIn('18 core', showcase)
+        self.assertIn('8 toggleable', showcase)
+        self.assertIn('/ext/self-test', showcase)
+        self.assertIn('18 core', blog)
+        self.assertIn('/ext/self-test', blog)
+        self.assertIn('L1–L6', blog)
         self.assertIn('href="agent-continue-blog.html"', home)
         self.assertIn('href="agent-continue-blog.html"', showcase)
         self.assertIn('href="agent-continue-blog.html"', blog_hub)
