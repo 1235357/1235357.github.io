@@ -7,7 +7,7 @@
         <mxCell id="title" value="NORTHWESTERN FORGE × ZEBRA · TECHNICAL DOCS VERIFICATION PIPELINE" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=22;fontStyle=1;align=left;" vertex="1" parent="1">
           <mxGeometry x="40" y="24" width="1120" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="sub" value="Delivered Dec 2026 · 54 screened EMC cases, 9 human-verified live findings &amp; 4-tab portal; cross-model leaderboard claims excluded" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#47594b;fontSize=14;align=left;" vertex="1" parent="1">
+        <mxCell id="sub" value="Dec 2026 · 54 retrospective forum cases · 9 verified findings from a separate live audit · 4-tab portal" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#47594b;fontSize=14;align=left;" vertex="1" parent="1">
           <mxGeometry x="40" y="62" width="1120" height="28" as="geometry"/>
         </mxCell>
 
@@ -24,7 +24,7 @@
           <mxGeometry x="910" y="130" width="250" height="105" as="geometry"/>
         </mxCell>
 
-        <mxCell id="g1" value="Non-Leaderboard Boundary (Explicit Scope)&#xa;54 Screened EMC Cases · 9 Human-Verified Live Findings · No Commercial Leaderboard Claim" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fcf7e6;strokeColor=#92400e;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="g1" value="Non-Leaderboard Boundary (Explicit Scope)&#xa;54 Retrospective Forum Cases · 9 Verified Findings in a Separate Live Audit" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fcf7e6;strokeColor=#92400e;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=14;" vertex="1" parent="1">
           <mxGeometry x="40" y="310" width="540" height="96" as="geometry"/>
         </mxCell>
         <mxCell id="g2" value="Delivered Public Practicum &amp; Archive (Dec 2026)&#xa;zebra-techdocs-practicum.vercel.app + zebra-public-site-archive&#xa;4-Tab Plain-English Portal, 4-Page PDF &amp; CS 496 Precondition Agent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#1f5b42;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#1a2e1f;fontSize=14;" vertex="1" parent="1">

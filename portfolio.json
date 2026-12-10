@@ -24,7 +24,7 @@
       "id": "forge-docs",
       "title": "Forge Docs · Verification Workflow",
       "tab_label": "Forge Docs Pipeline",
-      "subtitle": "Inspect the delivered Zebra TechDocs verification pipeline (54 screened EMC cases, 9 verified live findings; no cross-model leaderboard claims).",
+      "subtitle": "Explore the team's 54 retrospective forum cases and nine human-verified findings from a separate live TechDocs audit.",
       "src": "figures/forge-docs-workflow.html?theme=light&embed=1"
     }
   ],
@@ -375,7 +375,7 @@
       "role": "Team contributor · Northwestern The Forge",
       "period": "Fall 2026",
       "phase": "Delivered Dec 2026 · 9 verified live findings & 4-tab portal",
-      "summary": "Browser-native verification harness over public Zebra TechDocs (54 screened EMC cases, 9 human-verified findings, 4-tab plain-English portal); cross-model leaderboard claims intentionally excluded.",
+      "summary": "The team reviewed 54 retrospective forum cases and verified nine findings in a separate live TechDocs audit. The four-tab public portal presents both.",
       "description": "Northwestern Forge × Zebra practicum evaluation.",
       "details": [],
       "stack": [

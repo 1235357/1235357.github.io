@@ -366,8 +366,8 @@ SPECS: tuple[DiagramSpec, ...] = (
             ),
             Box(
                 "hs_b3",
-                "Zero-Idle-VRAM Burst Media Engine (0 MiB Idle)",
-                "Launches Diffusion / Vision Pipelines On Demand; Releases Full GPU Memory",
+                "On-Demand Media Worker",
+                "Starts for Diffusion or Vision Jobs and Releases Allocations on Exit",
                 "#eaf4ee",
                 "#1f5b42",
             ),

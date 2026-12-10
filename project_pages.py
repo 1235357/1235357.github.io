@@ -187,7 +187,7 @@ PROJECT_BRIEFS = (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
             ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
-            ('Production Systems Case Study', 'heterogeneous-systems.html', False),
+            ('Systems Case Study', 'heterogeneous-systems.html', False),
         ),
         'figure': {
             'stem': 'weflow-harness-architecture',
@@ -295,13 +295,13 @@ PROJECT_BRIEFS = (
         'eyebrow': 'PRACTICUM DELIVERY · VERSION-AWARE DOCUMENTATION VERIFICATION',
         'title': 'Northwestern Forge × Zebra & CS 496 Evidence Agent',
         'subtitle': (
-            'Delivered browser-native verification harness auditing AI documentation answers against live Zebra Technologies TechDocs '
-            '(54 screened EMC cases, 9 human-verified live findings, 4-tab plain-English portal), paired with a CS 496 hardware-precondition documentation agent.'
+            'The practicum team reviewed 54 public forum cases and verified nine findings in a separate audit of live Zebra TechDocs. '
+            'The public portal presents both. My individual CS 496 hardware-precondition agent is described separately below.'
         ),
         'role': 'Team contributor (Northwestern The Forge Practicum) & prototype author (CS 496)',
         'period': 'Fall 2026 (Delivered December 2026)',
         'metrics': (
-            ('54 EMC Cases', 'Systematically screened against official live documentation', '#002fa7'),
+            ('54 Forum Cases', 'Retrospective reviews of public developer questions', '#002fa7'),
             ('9 Live Findings', 'Human-verified source-linked discrepancies on techdocs.zebra.com', '#1f5b42'),
             ('4-Tab Portal', 'Plain-English public Vercel portal + 4-page executive PDF report', '#ff6b35'),
             ('Typed Gate', 'CS 496 enforces OS/hardware preconditions before any LLM call', '#ffd500'),
@@ -325,7 +325,7 @@ PROJECT_BRIEFS = (
             (
                 '01 · Browser-Native Verification Against Live Technical Docs',
                 'Static doc snapshots drift rapidly across enterprise device OS releases. '
-                'Running a structured verification harness against live TechDocs pages surfaced 9 concrete, reproducible documentation gaps across 54 screened EMC cases.',
+                'We reviewed 54 retrospective public forum cases to derive checks for technical writers. In a separate live audit of current TechDocs pages, we verified nine source-linked findings.',
                 'Delivered December 2026 as a 4-tab plain-English Vercel portal and 4-page executive PDF.',
             ),
             (
@@ -369,14 +369,14 @@ PROJECT_BRIEFS = (
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
         'subtitle': (
             'A 125B-A6B MoE model configured for a 262,144-token context on a single 24 GB GPU with 250 GiB of DDR5 host memory. '
-            'The local runtime serves as a hot-standby tier in a three-tier failover design alongside a five-layer agent SOP, script-based gates, and on-demand media generation.'
+            'The one-slot local runtime is configured as a standby tier in a three-tier routing design. The platform also uses script-based evidence gates and on-demand media generation.'
         ),
         'role': 'Technical Co-Lead & Infrastructure Contributor · Spartina Technology (co-developed with Founder & Architect Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
             ('262,144 Tokens', 'Configured context limit of the local standby tier', '#1f5b42'),
             ('125B-A6B MoE', 'Hot expert VRAM slots + pinned DDR5 RAM experts + INT8 KV cache', '#002fa7'),
-            ('0 MiB Idle', 'Burst diffusion/vision worker spawns on demand and frees full GPU', '#ff6b35'),
+            ('On-Demand', 'Media worker starts for jobs and is designed to release allocations afterward', '#ff6b35'),
             ('0-Token Gates', '5-layer SOP accepts only exit-code 0 scripts & AST merge checks', '#ffd500'),
         ),
         'actions': (
@@ -406,12 +406,12 @@ PROJECT_BRIEFS = (
                 '02 · 0-Token Objective Script Gates Instead of Self-Reported Model Success',
                 'LLM workers routinely declare tasks finished while builds fail, tests break, or secrets leak. '
                 'The 5-layer SOP gates every worktree branch on deterministic exit-code 0 compile, unit-test, AST signature, and secret scans before an independent reviewer inspects the diff.',
-                'Eliminates hallucinated completion reports and feeds real gate failures into structured SOP rules.',
+                'Scripted checks reject missing evidence in the tested cases and feed observed failures into operating rules.',
             ),
             (
                 '03 · Zero-Idle-VRAM Burst Media Worker Co-Existing with LLM Serving',
                 'Keeping diffusion and vision pipelines resident wastes multi-GPU memory during text-heavy hours. '
-                'Running media generation as an on-demand burst worker guarantees 0 MiB idle footprint and reclaims full VRAM immediately after asset delivery.',
+                'The design starts the media worker for diffusion or vision jobs and releases its allocations on worker exit. Idle footprint depends on the observed runtime and other workloads.',
                 'Co-developed with Founder & Architect Yingda Yu across the Spartina production control plane.',
             ),
         ),
