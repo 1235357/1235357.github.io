@@ -375,7 +375,7 @@
       "role": "Team contributor · Northwestern The Forge",
       "period": "Fall 2026",
       "phase": "Delivered Dec 2026 · 9 verified live findings & 4-tab portal",
-      "summary": "The team reviewed 54 retrospective forum cases and verified nine findings in a separate live TechDocs audit. The four-tab public portal presents both.",
+      "summary": "The team reviewed 54 retrospective forum cases and verified nine findings in a separate live TechDocs audit. The four-tab public portal presents both, with cross-model leaderboard claims intentionally excluded.",
       "description": "Northwestern Forge × Zebra practicum evaluation.",
       "details": [],
       "stack": [
