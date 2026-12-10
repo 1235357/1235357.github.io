@@ -409,7 +409,7 @@ PROJECT_BRIEFS = (
                 'Scripted checks reject missing evidence in the tested cases and feed observed failures into operating rules.',
             ),
             (
-                '03 · Zero-Idle-VRAM Burst Media Worker Co-Existing with LLM Serving',
+                '03 · On-Demand Media Jobs Alongside LLM Serving',
                 'Keeping diffusion and vision pipelines resident wastes multi-GPU memory during text-heavy hours. '
                 'The design starts the media worker for diffusion or vision jobs and releases its allocations on worker exit. Idle footprint depends on the observed runtime and other workloads.',
                 'Co-developed with Founder & Architect Yingda Yu across the Spartina production control plane.',
