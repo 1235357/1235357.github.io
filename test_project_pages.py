@@ -69,6 +69,28 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertIn('class="contract-snippet"', html)
                 self.assertGreaterEqual(len(brief['subsystems']), 5)
 
+        osef = dist / 'projects' / 'osef-video-evidence.html'
+        head = osef.read_text(encoding='utf-8').split('</head>', 1)[0]
+        url = 'https://1235357.github.io/projects/osef-video-evidence.html'
+        image_url = 'https://1235357.github.io/figures/osef-social-preview.png'
+        self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', head), [url])
+        for attribute, name, value in (
+            ('property', 'og:url', url),
+            ('property', 'og:title', 'OSEF v3: Video Evidence for Procedure Planning'),
+            ('property', 'og:image', image_url),
+            ('property', 'og:image:type', 'image/png'),
+            ('property', 'og:image:width', '1200'),
+            ('property', 'og:image:height', '630'),
+            ('name', 'twitter:card', 'summary_large_image'),
+            ('name', 'twitter:image', image_url),
+        ):
+            with self.subTest(social_tag=name):
+                self.assertIn(f'<meta {attribute}="{name}" content="{value}">', head)
+        image_bytes = (dist / 'figures' / 'osef-social-preview.png').read_bytes()
+        self.assertEqual(image_bytes[:8], bytes.fromhex('89504e470d0a1a0a'))
+        self.assertEqual(int.from_bytes(image_bytes[16:20], 'big'), 1200)
+        self.assertEqual(int.from_bytes(image_bytes[20:24], 'big'), 630)
+
         resume_routes = {
             'artisk-agent-product': '571 edges',
             'browser-rag-evidence-inspector': 'Eight new lifecycle and ownership cases',
