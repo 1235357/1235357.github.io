@@ -10,19 +10,19 @@
         <mxCell id="doc" value="&lt;b&gt;Financial&lt;/b&gt;&lt;br&gt;&lt;b&gt;Table PDF&lt;/b&gt;" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="152" width="132" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="child" value="&lt;b&gt;Child Sentences&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Tight Match Vectors&lt;/span&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=5;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="child" value="&lt;b&gt;Child Sentences&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Tight Match Vectors&lt;/span&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=5;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#002fa7;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="224" y="72" width="186" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="parent" value="&lt;b&gt;Parent + Metadata&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Page · Header · Year&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#C28E2C;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="parent" value="&lt;b&gt;Parent + Metadata&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Page · Header · Year&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45309;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="224" y="248" width="186" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="match" value="&lt;b&gt;Index Hit&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;parent_id Link&lt;/span&gt;" style="shape=hexagon;size=16;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="match" value="&lt;b&gt;Index Hit&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;parent_id Link&lt;/span&gt;" style="shape=hexagon;size=16;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#002fa7;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="494" y="72" width="160" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="store" value="&lt;b&gt;Parent&lt;/b&gt;&lt;br&gt;&lt;b&gt;Doc Store&lt;/b&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#C28E2C;strokeWidth=1.8;fontColor=#0F172A;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="store" value="&lt;b&gt;Parent&lt;/b&gt;&lt;br&gt;&lt;b&gt;Doc Store&lt;/b&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45309;strokeWidth=1.8;fontColor=#0F172A;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="494" y="240" width="160" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="out" value="&lt;b&gt;Expanded Context&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Headers + Full Rows&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#4B9460;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="out" value="&lt;b&gt;Expanded Context&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Headers + Full Rows&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#047857;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="740" y="154" width="176" height="88" as="geometry" />
         </mxCell>
         <mxCell id="e_11" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.35;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="doc" target="child">

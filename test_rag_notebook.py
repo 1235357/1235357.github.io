@@ -85,15 +85,17 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             'nb-file-upload', 'nb-master-count', 'nb-doc-strip',
         ):
             self.assertIn(f'id="{cell_id}"', html)
-        self.assertIn('20 docs', html)
+        self.assertIn('24 docs', html)
 
         corpus = (nb_dir / 'notebook-corpus.mjs').read_text(encoding='utf-8')
-        self.assertIn('All Collections (20 Docs)', corpus)
+        self.assertIn('All Collections (24 Docs)', corpus)
         self.assertIn("id: 'policy'", corpus)
-        self.assertIn('Governance, Security & SLA (4)', corpus)
+        self.assertIn('Governance, Security & SLA (5)', corpus)
 
         nb_app = (nb_dir / 'notebook-app.mjs').read_text(encoding='utf-8')
         self.assertNotIn('#1f5b42', nb_app)
+        self.assertIn('nb-cosine-dot-svg', nb_app)
+        self.assertIn('nb-bm25-contrib-svg', nb_app)
 
     def test_homepage_and_inspector_wire_notebook_preserving_default_stage(self):
         home = (self.dist / 'index.html').read_text(encoding='utf-8')
@@ -105,23 +107,40 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('class="home-kpi-strip"', home)
         self.assertIn('class="home-quick-nav"', home)
         self.assertNotIn('class="gz-stats"', home)
-        self.assertIn('v5.8.0 Releases →', home)
+        self.assertIn('24 Docs · 400+ Chunks', home)
+        self.assertIn('22 Blogs', home)
+        self.assertIn('38 Diagrams', home)
+        self.assertIn('v5.8.1 Releases →', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
         self.assertIn("'rag-notebook', 1680", demo_js)
         self.assertIn('reading-progress', demo_js)
         self.assertIn('diagram-lightbox', demo_js)
+        self.assertIn('blog-filter-pill', demo_js)
 
         inspector = (self.dist / 'browser-rag' / 'inspector.html').read_text(encoding='utf-8')
         self.assertIn('<a href="index.html" target="_top">Reading guide</a>', inspector)
         self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', inspector)
+        self.assertIn('<a href="../blog.html" target="_top">Blog</a>', inspector)
 
     def test_chapters_09_10_docs_tree_journal_and_breadcrumbs(self):
-        expected_nav = ['Work', 'Agent Continue', 'Journal', 'RAG guide', 'RAG lab']
+        expected_nav = ['Work', 'Blog', 'Agent Continue', 'RAG guide', 'RAG lab']
         for rel in (
             '09-structured-data-rag.html',
             '10-production-scalability.html',
             'qwen-serving-cutover.html',
+            'agent-continue-blog.html',
+            'blog-weflow-harness.html',
+            'blog-osef-video-evidence.html',
+            'blog-zebra-techdocs.html',
+            'blog-cs496-evidence-agent.html',
+            'blog-debate-engine.html',
+            'blog-reviewreceipt-blind.html',
+            'blog-llava-gi.html',
+            'blog-universal-email-mcp.html',
+            'blog-newspulse-cs310.html',
+            'blog-academic-writing-skill.html',
+            'blog.html',
             'journal.html',
             'browser-rag/index.html',
         ):
@@ -135,9 +154,32 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn('Quality Improvement', html)
                 self.assertIn('Structured Data &amp; Eval', html)
                 self.assertIn('Production &amp; Service', html)
+                self.assertIn('Project Deep-Dives (11)', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
                 self.assertNotIn('\u2197', html)
+
+        for project_blog in (
+            'agent-continue-blog.html',
+            'blog-weflow-harness.html',
+            'blog-osef-video-evidence.html',
+            'blog-zebra-techdocs.html',
+            'blog-cs496-evidence-agent.html',
+            'blog-debate-engine.html',
+            'blog-reviewreceipt-blind.html',
+            'blog-llava-gi.html',
+            'blog-universal-email-mcp.html',
+            'blog-newspulse-cs310.html',
+            'blog-academic-writing-skill.html',
+        ):
+            pb = (self.dist / project_blog).read_text(encoding='utf-8')
+            with self.subTest(project_blog=project_blog):
+                self.assertIn('class="reading-toc"', pb)
+                self.assertIn('class="chapter-guide-meta"', pb)
+                self.assertIn('class="compare-pair"', pb)
+                self.assertIn('class="gz-callout is-verify"', pb)
+                self.assertIn('class="kunling-figure"', pb)
+                self.assertIn('<blockquote>', pb)
 
         ch09 = (self.dist / '09-structured-data-rag.html').read_text(encoding='utf-8')
         self.assertIn('FIELD NOTES / 09</p>', ch09)
@@ -156,12 +198,20 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('class="reading-toc"', ch10)
         self.assertIn('class="compare-pair"', ch10)
 
+        blog_hub = (self.dist / 'blog.html').read_text(encoding='utf-8')
         journal = (self.dist / 'journal.html').read_text(encoding='utf-8')
-        for anchor in ('id="track-curriculum"', 'id="track-labs"', 'id="track-systems"'):
-            self.assertIn(anchor, journal)
-        for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
-            self.assertIn(label, journal)
-        self.assertIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', journal)
+        self.assertIn('<link rel="canonical" href="blog.html">', journal)
+        for hub in (blog_hub, journal):
+            for anchor in ('id="blog-directory"', 'id="track-curriculum"', 'id="track-labs"', 'id="track-systems"'):
+                self.assertIn(anchor, hub)
+            for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
+                self.assertIn(label, hub)
+            for pill in ('All <span class="blog-filter-count">(22)', 'RAG Series <span class="blog-filter-count">(10)',
+                         'Agents &amp; MCP <span class="blog-filter-count">(4)', 'Evaluation &amp; Systems <span class="blog-filter-count">(6)',
+                         'Multimodal &amp; Vision <span class="blog-filter-count">(2)'):
+                self.assertIn(pill, hub)
+            self.assertEqual(hub.count('class="blog-post-card"'), 22)
+            self.assertIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', hub)
 
         guide = (self.dist / 'browser-rag' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('src="../figures/00-rag-vs-finetuning-longcontext.svg"', guide)

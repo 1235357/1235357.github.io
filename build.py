@@ -22,7 +22,7 @@ from visual_flows import render_flow, calculation_spec
 from visual_exports import write_exports
 from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
-from rag_reading import CHAPTERS, chapter_aids, guide_teaser, render_docs_tree, render_guide
+from rag_reading import CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -34,7 +34,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
                 demo_script_href='', has_agent_continue=False,
                 sidebar_subtitle='Evidence, interfaces,<br>and engineering decisions.',
                 back_href=None, back_label='Series index →',
-                active_nav='', breadcrumb_items=None, docs_tree_html=''):
+                active_nav='', breadcrumb_items=None, docs_tree_html='', canonical_href=''):
     desktop_outline_block = (
         f'<aside class="reading-toc" aria-label="On this page"><p class="docs-outline-heading">On this page</p>'
         f'<nav aria-label="Article sections">{outline}</nav></aside>'
@@ -69,19 +69,21 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         sep = '<span class="breadcrumb-sep" aria-hidden="true">/</span>'
         breadcrumb_html = f'<nav class="reading-breadcrumb" aria-label="Breadcrumb">{sep.join(crumbs)}</nav>'
     publication_label = 'Documentation · browser lab' if public_release else 'Local draft · not published'
-    series_url = path_prefix + ('journal.html' if has_portfolio else 'index.html')
+    series_url = path_prefix + ('blog.html' if has_portfolio else 'index.html')
     resolved_back = back_href if back_href is not None else series_url
     series_link = f'<a href="{escape(resolved_back, quote=True)}">{escape(back_label)}</a>' if (section != 'SERIES' or back_href is not None) else ''
     def nav_current(key):
+        if key == 'blog' and active_nav in ('blog', 'journal'):
+            return ' aria-current="page"'
         return ' aria-current="page"' if active_nav == key else ''
     reading_navigation = (
         f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects"{nav_current("work")}>Work</a>'
+        + f'<a href="{series_url}"{nav_current("blog")}>Blog</a>'
         + (f'<a href="{path_prefix}agent-continue.html"{nav_current("agent-continue")}>Agent Continue</a>' if has_agent_continue else '')
-        + f'<a href="{series_url}"{nav_current("journal")}>Journal</a>'
         + (f'<a href="{path_prefix}browser-rag/index.html"{nav_current("rag-guide")}>RAG guide</a>' if has_rag_guide else '')
         + f'<a href="{path_prefix}index.html#demo"{nav_current("rag-lab")}>RAG lab</a></nav>'
         if has_portfolio else
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Journal</a></nav>'
+        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Blog</a></nav>'
     )
     footer_html = (
         '© 2026 Zhentong Ye · '
@@ -95,11 +97,12 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     if demo_script_href:
         resolved_script = demo_script_href if (not path_prefix or demo_script_href.startswith(path_prefix)) else path_prefix + demo_script_href
     script_tag = f'<script type="module" src="{escape(resolved_script, quote=True)}"></script>' if resolved_script else ''
+    canonical_tag = f'<link rel="canonical" href="{escape(canonical_href, quote=True)}">' if canonical_href else ''
     return f'''<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#fafaf8">
-<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
+{canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
@@ -246,6 +249,19 @@ def render_site(root, output, *, public_release=False):
         demo_script_href = f'portfolio-demo.mjs?v={script_version}'
     has_agent_continue = has_portfolio
     has_rag_notebook = (output / 'browser-rag' / 'notebook.html').is_file()
+    blog_source = root / 'agent-continue-blog.md'
+    has_agent_continue_blog = has_portfolio and blog_source.is_file()
+    project_blogs_dir = root / 'project_blogs'
+    project_blog_sources = (
+        sorted(guard_path(project_blogs_dir, root).glob('*.md'))
+        if (has_portfolio and project_blogs_dir.is_dir()) else []
+    )
+    available_blog_pages = set()
+    if has_agent_continue_blog:
+        available_blog_pages.add('agent-continue-blog.html')
+    for pb_source in project_blog_sources:
+        available_blog_pages.add(pb_source.stem + '.html')
+
     links = []
     links_by_stem = {}
     has_rag_guide = (all((root / 'articles' / (slug + '.md')).is_file() for slug in CHAPTERS)
@@ -311,11 +327,16 @@ def render_site(root, output, *, public_release=False):
             html = html.replace('</table>', '</table></div>')
         name = source.stem + '.html'
         article_docs_tree = (
-            render_docs_tree(current_key=source.stem, path_prefix='', has_notebook=has_rag_notebook)
+            render_docs_tree(
+                current_key=source.stem,
+                path_prefix='',
+                has_notebook=has_rag_notebook,
+                available_project_blogs=(available_blog_pages if has_portfolio else None),
+            )
             if has_rag_guide else ''
         )
         article_crumbs = (
-            [('Home', 'index.html'), ('RAG Docs', 'journal.html'), (title, None)]
+            [('Home', 'index.html'), ('Blog', 'blog.html'), (title, None)]
             if has_portfolio else None
         )
         (output / name).write_text(render_page(title, html, section=source.stem.split('-', 1)[0],
@@ -323,7 +344,7 @@ def render_site(root, output, *, public_release=False):
                                               has_portfolio=has_portfolio, has_rag_guide=has_rag_guide,
                                               stylesheet_href=stylesheet_href, demo_script_href=demo_script_href,
                                               has_agent_continue=has_agent_continue,
-                                              active_nav=('journal' if has_portfolio else ''),
+                                              active_nav=('blog' if has_portfolio else ''),
                                               breadcrumb_items=article_crumbs,
                                               docs_tree_html=article_docs_tree), encoding='utf-8')
         question = reader_questions.get(source.stem)
@@ -367,11 +388,9 @@ def render_site(root, output, *, public_release=False):
         'To integrate an existing Python application, start with '
         '<a href="08-source-bound-startup.html">service startup</a>. '
         'The chapters below are also available by question.</p>')
-    blog_source = root / 'agent-continue-blog.md'
-    has_agent_continue_blog = has_portfolio and blog_source.is_file()
     blog_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Agent Continue engineering blog">'
-        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.8.0</p>'
+        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.8.1</p>'
         '<h2>Windows–Linux MCP Bridge &amp; MV3 Scheduler</h2>'
         '<p>Follow the 5-stage engineering walkthrough: Shadow DOM automation, Task Scheduler reboot recovery, '
         'dual OpenAI Tunnel + OAuth 2.1 relay transport, DPAPI secrets, and <code>mcp-security.mjs</code> stdio parity.</p>'
@@ -392,7 +411,7 @@ def render_site(root, output, *, public_release=False):
     )
     notebook_card = (
         '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
-        '<p>Step live through a 20-document multi-domain reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and batch eval sizing.</p>'
+        '<p>Step live through a 24-document multi-domain reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and 20-case batch eval sizing.</p>'
         '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
         if has_rag_notebook else ''
     )
@@ -474,14 +493,106 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if (extra_infra or blog_teaser or systems_teaser) else ''
 
-    intro = ('<h1>Engineering documentation.<br>From chunks to production.</h1>'
-        '<p>Follow RAG workflows from source evidence and structured tables to hybrid retrieval, grounded verification, Ray scaling, and client-side browser labs.</p>'
+    catalog_entries = []
+    if has_portfolio:
+        rag_catalog_specs = (
+            ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#002fa7', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
+            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#002fa7', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
+            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#002fa7', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
+            ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#002fa7', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
+            ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#002fa7', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
+            ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#002fa7', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
+            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#002fa7', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
+            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#002fa7', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
+            ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#002fa7', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
+            ('10-production-scalability', 'Ch 10 · Production Scalability', '#002fa7', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
+        )
+        for slug, kicker, bar, summary in rag_catalog_specs:
+            if slug in links_by_stem:
+                catalog_entries.append((f'{slug}.html', 'rag-series', kicker, kicker.split(' · ', 1)[1], summary, bar, f'ch01-10 rag {slug} {summary}'))
+        project_catalog_specs = (
+            ('qwen-serving-cutover.html', 'eval-systems', 'Systems · Inference Cutover', 'Qwen2.5-3B Tool-Call & Local Serving Cutover',
+             'Compare local decode cutover throughput, compatibility aliases, and strict JSON validation.', '#e05a2b'),
+            ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.8.1', 'Agent Continue v5.8.1: Security-Unified AI Control Plane',
+             'MV3 scheduler, loopback bridge discovery, Task Scheduler recovery, DPAPI, and mcp-security.mjs stdio parity.', '#002fa7'),
+            ('blog-weflow-harness.html', 'agents-mcp', 'Agents & MCP · v6.3.0', 'WeFlow-Harness: SQL RBAC RAG & RoleToolPruner',
+             'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, and AST cross-file merge gates.', '#e05a2b'),
+            ('blog-universal-email-mcp.html', 'agents-mcp', 'Agents & MCP · Protocol', 'Universal Email MCP: Provider-Agnostic Dispatch Router',
+             'Standardize Gmail and IMAP/SMTP discovery, drafting, and confirmation fences cleanly under MCP.', '#0e6b82'),
+            ('blog-academic-writing-skill.html', 'agents-mcp', 'Agents & MCP · Skill v4.7.5', 'Research & Academic Paper Writing Skill Diagnostics',
+             'Zero-dependency Python rubrics catching vague claim verbs and preserving factual scope.', '#047857'),
+            ('blog-zebra-techdocs.html', 'eval-systems', 'Evaluation · Practicum', 'Northwestern Forge × Zebra: TechDocs AI Evaluation',
+             'Separate 54 retrospective forum cases from 9 human-verified live TechDocs findings cleanly.', '#002fa7'),
+            ('blog-cs496-evidence-agent.html', 'eval-systems', 'Evaluation · CS 496', 'CS 496 Evidence Agent: Hardware Precondition Gates',
+             'Enforce OS/model preconditions before LLM synthesis inside immutable COMPLETE.json audit bundles.', '#002fa7'),
+            ('blog-debate-engine.html', 'eval-systems', 'Evaluation · v0.2.0', 'DebateEngine: Pydantic v2 Critique & SARIF Output',
+             'Rotate mandatory Devil’s Advocate critics, preserve dissenting risks, and emit CI SARIF.', '#4f46e5'),
+            ('blog-reviewreceipt-blind.html', 'eval-systems', 'Evaluation · Blind Review', 'ReviewReceipt: Order-Masked /blind Evaluation',
+             'Eliminate position and brand bias using per-rater complementary permutations and locked ballots.', '#4f46e5'),
+            ('blog-newspulse-cs310.html', 'eval-systems', 'Evaluation · Serverless', 'NewsPulse CS 310: Walk-Forward News-to-Signal Pipeline',
+             'Enforce strict temporal walk-forward bounds across Sentiment, Correlation, and Signal stages.', '#e05a2b'),
+            ('blog-osef-video-evidence.html', 'multimodal-vision', 'Multimodal · arXiv v3', 'OSEF: Compatible-Mass Video Evidence Fusion',
+             'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#e6b800'),
+            ('blog-llava-gi.html', 'multimodal-vision', 'Multimodal · Medical VQA', 'Fine-Tuning LLaVA-GI for Gastrointestinal VQA',
+             'Adapt LLaVA-13B with LoRA on Kvasir-VQA under explicit non-clinical evaluation boundaries.', '#0e6b82'),
+        )
+        for href, cat, kicker, headline, summary, bar in project_catalog_specs:
+            if (href == 'qwen-serving-cutover.html' and 'qwen-serving-cutover' in links_by_stem) or href in available_blog_pages:
+                catalog_entries.append((href, cat, kicker, headline, summary, bar, f'{cat} {kicker} {headline} {summary}'))
+
+    blog_catalog_section = ''
+    if catalog_entries:
+        cat_counts = {
+            'all': len(catalog_entries),
+            'rag-series': sum(1 for item in catalog_entries if item[1] == 'rag-series'),
+            'agents-mcp': sum(1 for item in catalog_entries if item[1] == 'agents-mcp'),
+            'eval-systems': sum(1 for item in catalog_entries if item[1] == 'eval-systems'),
+            'multimodal-vision': sum(1 for item in catalog_entries if item[1] == 'multimodal-vision'),
+        }
+        pills_html = (
+            f'<button type="button" class="blog-filter-pill" data-filter="all" aria-pressed="true">All <span class="blog-filter-count">({cat_counts["all"]})</span></button>'
+            f'<button type="button" class="blog-filter-pill" data-filter="rag-series" aria-pressed="false">RAG Series <span class="blog-filter-count">({cat_counts["rag-series"]})</span></button>'
+            f'<button type="button" class="blog-filter-pill" data-filter="agents-mcp" aria-pressed="false">Agents &amp; MCP <span class="blog-filter-count">({cat_counts["agents-mcp"]})</span></button>'
+            f'<button type="button" class="blog-filter-pill" data-filter="eval-systems" aria-pressed="false">Evaluation &amp; Systems <span class="blog-filter-count">({cat_counts["eval-systems"]})</span></button>'
+            f'<button type="button" class="blog-filter-pill" data-filter="multimodal-vision" aria-pressed="false">Multimodal &amp; Vision <span class="blog-filter-count">({cat_counts["multimodal-vision"]})</span></button>'
+        )
+        cards_html = ''.join(
+            f'<article class="blog-post-card" data-blog-category="{escape(cat, quote=True)}" '
+            f'data-blog-search="{escape(search_blob, quote=True)}" style="--post-bar:{escape(bar, quote=True)}">'
+            f'<p class="blog-post-kicker">{escape(kicker)}</p>'
+            f'<h3><a href="{escape(href, quote=True)}">{escape(headline)}</a></h3>'
+            f'<p class="blog-post-summary">{escape(summary)}</p>'
+            f'<div class="blog-post-meta"><a href="{escape(href, quote=True)}">Read article →</a></div>'
+            '</article>'
+            for href, cat, kicker, headline, summary, bar, search_blob in catalog_entries
+        )
+        blog_catalog_section = (
+            '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
+            f'<p class="reading-kicker">ALL {len(catalog_entries)} ENGINEERING BLOGS · FILTER &amp; SEARCH</p>'
+            '<h2 id="blog-directory-title">Browse all 22 RAG chapters &amp; project deep-dives</h2>'
+            '<search class="blog-controls" aria-label="Filter and search engineering blogs">'
+            '<div class="blog-search-wrap">'
+            f'<label for="blog-search-input">Search ({len(catalog_entries)} posts)</label>'
+            '<input id="blog-search-input" class="blog-search-input" type="search" '
+            'placeholder="Filter by topic, tool, paper, or subsystem (e.g. RBAC, OSEF, KV cache, SARIF)…">'
+            '</div>'
+            f'<div class="blog-filter-pills" role="group" aria-label="Filter by topic">{pills_html}</div>'
+            f'<p id="blog-filter-status" class="blog-filter-status" role="status" aria-live="polite">Showing {len(catalog_entries)} of {len(catalog_entries)} engineering blogs.</p>'
+            '</search>'
+            f'<div class="blog-catalog-grid">{cards_html}</div>'
+            '<p id="blog-empty-state" class="blog-empty" hidden>No matching engineering blogs found. Clear the filter or choose “All” above.</p>'
+            '</section>'
+        )
+
+    intro = ('<h1>Engineering blog.<br>From chunks to production.</h1>'
+        '<p>Follow RAG workflows from source evidence and structured tables to hybrid retrieval, grounded verification, Ray scaling, and all twelve system deep-dives.</p>'
         '<div class="journal-track-nav" aria-label="Track directory">'
+        + ('<a href="#blog-directory">Browse all blogs</a>' if blog_catalog_section else '')
         + ('<a href="#track-curriculum">Track 1 · Ch 01–10 Curriculum</a>' if pillar_blocks else '')
         + ('<a href="#track-labs">Track 2 · Interactive Labs</a>' if labs_track else '')
         + ('<a href="#track-systems">Track 3 · Systems &amp; Agents</a>' if systems_track else '')
         + '</div>'
-        + curriculum_track + labs_track + systems_track)
+        + blog_catalog_section + curriculum_track + labs_track + systems_track)
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
         copy_portrait_assets(root, output)
@@ -492,7 +603,8 @@ def render_site(root, output, *, public_release=False):
             stylesheet_href=stylesheet_href,
             demo_script_href=demo_ref, has_rag_guide=has_rag_guide,
             has_agent_continue_blog=has_agent_continue_blog,
-            has_rag_notebook=has_rag_notebook), encoding='utf-8')
+            has_rag_notebook=has_rag_notebook,
+            available_blog_pages=available_blog_pages), encoding='utf-8')
         shutil.copyfile(demo_script, output / 'portfolio-demo.mjs')
         has_arch_figure = (output / 'figures' / 'agent-continue-architecture.html').is_file()
         (output / 'agent-continue.html').write_text(
@@ -514,6 +626,12 @@ def render_site(root, output, *, public_release=False):
                 public_release=public_release, stylesheet_href='../' + stylesheet_href,
                 demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
             ), encoding='utf-8')
+        project_docs_tree = (
+            lambda key: render_docs_tree(
+                current_key=key, path_prefix='', has_notebook=has_rag_notebook,
+                available_project_blogs=available_blog_pages,
+            ) if has_rag_guide else ''
+        )
         if has_agent_continue_blog:
             guard_path(blog_source, root)
             blog_raw = blog_source.read_text(encoding='utf-8')
@@ -526,6 +644,9 @@ def render_site(root, output, *, public_release=False):
             blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                         extension_configs={'toc': {'toc_depth': '2-3'}})
             blog_html = blog_md.convert(blog_raw)
+            opening, ending = project_blog_aids('agent-continue-blog')
+            blog_html = blog_html.replace('</h1>', '</h1>' + opening, 1) + ending
+            blog_html = blog_html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             blog_html = blog_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable comparison table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             blog_html = blog_html.replace('</table>', '</table></div>')
             (output / 'agent-continue-blog.html').write_text(
@@ -538,17 +659,59 @@ def render_site(root, output, *, public_release=False):
                     back_href='agent-continue.html', back_label='Agent Continue showcase →',
                     active_nav='agent-continue',
                     breadcrumb_items=[('Home', 'index.html'), ('Agent Continue', 'agent-continue.html'), ('Engineering Blog', None)],
+                    docs_tree_html=project_docs_tree('agent-continue-blog'),
                 ), encoding='utf-8')
-        journal_docs_tree = (
-            render_docs_tree(current_key='journal', path_prefix='', has_notebook=has_rag_notebook)
+        project_crumb_labels = {key: label for label, _, key in PROJECT_BLOG_LINKS}
+        for pb_source in project_blog_sources:
+            pb_raw = pb_source.read_text(encoding='utf-8')
+            if pb_raw.startswith('---\n'):
+                pb_parts = pb_raw.split('---\n', 2)
+                if len(pb_parts) != 3:
+                    raise ValueError(f'Unclosed front matter in {pb_source.name}')
+                pb_raw = pb_parts[2]
+            pb_title = next((line[2:] for line in pb_raw.splitlines() if line.startswith('# ')), pb_source.stem)
+            pb_crumb = project_crumb_labels.get(pb_source.stem, pb_title)
+            pb_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
+                                      extension_configs={'toc': {'toc_depth': '2-3'}})
+            pb_html = pb_md.convert(pb_raw)
+            opening, ending = project_blog_aids(pb_source.stem)
+            pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + ending
+            pb_html = pb_html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
+            pb_html = pb_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
+            pb_html = pb_html.replace('</table>', '</table></div>')
+            (output / f'{pb_source.stem}.html').write_text(
+                render_page(
+                    pb_title, pb_html, section='DEEP DIVE', outline=pb_md.toc,
+                    public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+                    stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
+                    has_agent_continue=has_agent_continue,
+                    sidebar_subtitle='Architecture, trade-offs,<br>and verification boundaries.',
+                    back_href='blog.html', back_label='Series index →',
+                    active_nav='blog',
+                    breadcrumb_items=[('Home', 'index.html'), ('Blog', 'blog.html'), (pb_crumb, None)],
+                    docs_tree_html=project_docs_tree(pb_source.stem),
+                ), encoding='utf-8')
+        blog_docs_tree = (
+            render_docs_tree(
+                current_key='blog', path_prefix='', has_notebook=has_rag_notebook,
+                available_project_blogs=available_blog_pages,
+            )
             if has_rag_guide else ''
         )
-        (output / 'journal.html').write_text(render_page('Engineering notes', intro,
+        blog_hub_html = render_page('Engineering blog', intro,
             public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-            has_agent_continue=has_agent_continue, active_nav='journal',
-            breadcrumb_items=[('Home', 'index.html'), ('RAG Docs', None)],
-            docs_tree_html=journal_docs_tree), encoding='utf-8')
+            has_agent_continue=has_agent_continue, active_nav='blog',
+            breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
+            docs_tree_html=blog_docs_tree)
+        (output / 'blog.html').write_text(blog_hub_html, encoding='utf-8')
+        journal_hub_html = render_page('Engineering blog', intro,
+            public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+            stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
+            has_agent_continue=has_agent_continue, active_nav='blog',
+            breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
+            docs_tree_html=blog_docs_tree, canonical_href='blog.html')
+        (output / 'journal.html').write_text(journal_hub_html, encoding='utf-8')
         write_project_pages(
             output,
             public_release=public_release,
@@ -556,15 +719,19 @@ def render_site(root, output, *, public_release=False):
             demo_script_href=demo_ref,
             has_rag_guide=has_rag_guide,
             has_agent_continue_blog=has_agent_continue_blog,
+            available_blog_pages=available_blog_pages,
         )
     else:
         (output / 'index.html').write_text(render_page('Engineering notes', intro, public_release=public_release,
             stylesheet_href=stylesheet_href), encoding='utf-8')
     if has_rag_guide:
         guide_script = ('../' + demo_ref) if (has_portfolio and demo_ref) else ''
-        guide_docs_tree = render_docs_tree(current_key='rag-guide', path_prefix='../', has_notebook=has_rag_notebook)
+        guide_docs_tree = render_docs_tree(
+            current_key='rag-guide', path_prefix='../', has_notebook=has_rag_notebook,
+            available_project_blogs=(available_blog_pages if has_portfolio else None),
+        )
         guide_crumbs = (
-            [('Home', '../index.html'), ('RAG Docs', '../journal.html'), ('RAG Field Guide', None)]
+            [('Home', '../index.html'), ('Blog', '../blog.html'), ('RAG Field Guide', None)]
             if has_portfolio else None
         )
         (output / 'browser-rag' / 'index.html').write_text(render_page(
@@ -579,12 +746,13 @@ def render_site(root, output, *, public_release=False):
         inspector = output / 'browser-rag' / 'inspector.html'
         inspector_html = inspector.read_text(encoding='utf-8')
         notebook_nav = '<a href="notebook.html" target="_top">Jupyter Notebook</a>' if has_rag_notebook else ''
+        blog_nav = '<a href="../blog.html" target="_top">Blog</a>' if has_portfolio else ''
         inspector_html = inspector_html.replace(
             '<nav class="lab-navigation" aria-label="Project navigation">',
-            '<nav class="lab-navigation" aria-label="Project navigation"><a href="index.html" target="_top">Reading guide</a>' + notebook_nav, 1)
+            '<nav class="lab-navigation" aria-label="Project navigation"><a href="index.html" target="_top">Reading guide</a>' + notebook_nav + blog_nav, 1)
         inspector.write_text(inspector_html, encoding='utf-8')
     (output / 'style.css').write_text(guard_path(root / 'style.css', root).read_text(encoding='utf-8'), encoding='utf-8')
-    return len(links)
+    return len(links) + len(available_blog_pages)
 
 
 def copy_portrait_assets(root, output):

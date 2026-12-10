@@ -1,15 +1,19 @@
-# Designing Agent Continue v5.6.0: From Fragile Browser Hacks to an OS-Persistent, Security-Unified AI Control Plane
+# Designing Agent Continue v5.8.1: From Fragile Browser Hacks to an OS-Persistent, Security-Unified AI Control Plane
+
+> **Scope guardrail:** Documentation covers the released Agent Continue v5.8.1 extension and local Windows/OpenSSH bridge architecture (`127.0.0.1:39140..39150`); private cluster hosts, keys, and UIA credentials remain strictly excluded and fail-closed on host boundaries.
 
 **Explore:** [Architecture & 26-Tool Setup](agent-continue.html) · [Extension Portal](agent-continue/index.html) · [Privacy & Security](agent-continue/privacy.html) · [简体中文 Blog Source](https://github.com/Spartina-Technology/agent-continue/blob/main/docs/ENGINEERING-BLOG.zh-CN.md) · [Spartina Repository](https://github.com/Spartina-Technology/agent-continue)
 
-Modern AI coding and research workflows stall on two deceptively boring problems: browser tabs fall asleep mid-task or prompt for confirmation, and local tool bridges silently break after a port collision, a Windows reboot, or an unguarded remote call. **Agent Continue v5.6.0** solves both halves together: an isolated Manifest V3 browser scheduler (**Product A**) paired with an OS-persistent, dual-transport Windows + OpenSSH MCP control bridge (**Product B**).
+Modern AI coding and research workflows stall on two deceptively boring problems: browser tabs fall asleep mid-task or prompt for confirmation, and local tool bridges silently break after a port collision, a Windows reboot, or an unguarded remote call. **Agent Continue v5.8.1** solves both halves together: an isolated Manifest V3 browser scheduler (**Product A**) paired with an OS-persistent, dual-transport Windows + OpenSSH MCP control bridge (**Product B**), adding scoped startup retries on background device-status polling and explicit unpaused SHA sync across active releases.
 
-This article follows the **read-the-diagram-first, 5-stage progression** behind v5.6.0—showing **why naive scripts fail**, **how each failure motivated the production mechanism**, and **which exact runtime invariants and verification gates hold it together**.
+This article follows the **read-the-diagram-first, 5-stage progression** behind v5.8.1—showing **why naive scripts fail**, **how each failure motivated the production mechanism**, and **which exact runtime invariants and verification gates hold it together**.
 
 <figure class="kunling-figure" id="agent-continue-architecture-diagram">
-<div class="diagram-scroll-frame"><img src="figures/agent-continue-system-architecture.svg" alt="Agent Continue v5.6.0 end-to-end 3-swimlane architecture and mcp-security.mjs unified tool security gate across HTTP and stdio" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-system-architecture.svg" alt="Agent Continue v5.8.1 end-to-end 3-swimlane architecture and mcp-security.mjs unified tool security gate across HTTP and stdio" loading="lazy"></div>
 <figcaption><strong>Figure 1 — End-to-End Architecture &amp; Unified Security Gate (1440×720).</strong> Browser MV3 automation, OS-persistent Windows Bridge, OpenSSH jump-host routing, and the shared <code>mcp-security.mjs</code> decision tree across HTTP and OpenAI Tunnel stdio. <a href="figures/agent-continue-system-architecture.svg" download="agent-continue-system-architecture.svg">Download SVG →</a> · <a href="figures/agent-continue-system-architecture.drawio" download="agent-continue-system-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
+
+## System Functional Decomposition
 
 <div class="subsystem-table-wrap" role="region" aria-label="Agent Continue architecture subsystem decomposition">
 <table class="subsystem-table">
@@ -42,7 +46,20 @@ A prototype of an autonomous assistant harness is easy to wire up in an afternoo
 4. **Raw stdio servers skip HTTP middleware**: Guarding `/mcp` HTTP requests means nothing if `tunnel-client` spawns `windows-full-mcp.mjs` directly over stdin/stdout without reading `bridge-policy.json` or honoring Computer Use consent toggles.
 5. **Unbuffered tunnel failover drops active sessions**: Immediately killing a working backup Quick Tunnel the instant a named tunnel emits a startup event severs in-flight tool calls during route propagation.
 
-Each stage of Agent Continue v5.6.0 closes one of these failure modes cleanly.
+Each stage of Agent Continue v5.8.1 closes one of these failure modes cleanly.
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<p class="compare-badge">《学习观》正例 · FAIL-CLOSED BRIDGE</p>
+<p class="compare-title">Shared <code>mcp-security.mjs</code> + unpaused boot SHA sync</p>
+<p>HTTP relay and OpenAI Tunnel stdio evaluate the exact same <code>bridge-policy.json</code> Kill Switch, DPAPI secrets stay outside extension storage, and startup auto-polls retry transient transport hiccups cleanly without mutating paused states.</p>
+</div>
+<div class="compare-card is-negative">
+<p class="compare-badge">《学习观》反例 · UNGUARDED STDIO</p>
+<p class="compare-title">Per-channel middleware &amp; raw fixed-port scripts</p>
+<p>Enforcing consent checks only in HTTPS middleware leaves standalone stdio subprocesses wide open, while hardcoding port <code>39140</code> locks out strict CWS installs whenever another local tool listens on that socket.</p>
+</div>
+</div>
 
 ## Stage 1: Atomic Shadow DOM Commit & Safe Auto-Allow Guardrails
 
@@ -77,7 +94,7 @@ Meanwhile, `onInstalled` (`reason === 'update'`) in [`background.js`](https://gi
 ## Stage 3: Dual Transport & `120s` Failover Stand-Down Cooldown
 
 <figure class="kunling-figure" id="agent-continue-transport-diagram">
-<div class="diagram-scroll-frame"><img src="figures/agent-continue-transport-recovery.svg" alt="Agent Continue v5.6.0 dual transport plane, DPAPI ProtectedData secrets, and 120-second failover stand-down recovery tree" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-transport-recovery.svg" alt="Agent Continue v5.8.1 dual transport plane, DPAPI ProtectedData secrets, and 120-second failover stand-down recovery tree" loading="lazy"></div>
 <figcaption><strong>Figure 2 — Dual Transport, DPAPI Secrets &amp; Failover Recovery (1440×720).</strong> Official OpenAI Tunnel + Cloudflare DO WebSocket Hibernation relay, <code>39140..39150</code> loopback port negotiation, and the 120s grace cooldown before standing down backup quick tunnels. <a href="figures/agent-continue-transport-recovery.svg" download="agent-continue-transport-recovery.svg">Download SVG →</a> · <a href="figures/agent-continue-transport-recovery.drawio" download="agent-continue-transport-recovery.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -106,9 +123,9 @@ On the Cloudflare Workers Free-Plan transport path, [`bridge/worker-relay-client
 
 ## Stage 4: Stdio Security Parity (`mcp-security.mjs`) & Windows DPAPI Secrets
 
-Before v5.6.0, closing the local HTTP port or pausing the Bridge could still leave a standalone OpenAI Tunnel stdio child unguarded unless configured externally. v5.6.0 unifies both transports under [`bridge/mcp-security.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/main/bridge/mcp-security.mjs):
+Before v5.6.0, closing the local HTTP port or pausing the Bridge could still leave a standalone OpenAI Tunnel stdio child unguarded unless configured externally. v5.8.1 unifies both transports under [`bridge/mcp-security.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/main/bridge/mcp-security.mjs):
 
-- **Default Stdio Enforcement**: [`native/desktop-commander/windows-full-mcp.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/main/native/desktop-commander/windows-full-mcp.mjs) (`SERVER_VERSION = '5.6.0'`) imports `createSecurityGuard` and `annotateToolDefinition` from `../../bridge/mcp-security.mjs`. `createWindowsFullMcpRuntime()` keeps `enforceSecurity` opt-in (`false` by default) so `streamable-http-server.mjs` never double-audits HTTP calls, while `startStdioServer()` enables `enforceSecurity: runtimeOptions.enforceSecurity !== false` automatically.
+- **Default Stdio Enforcement**: [`native/desktop-commander/windows-full-mcp.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/main/native/desktop-commander/windows-full-mcp.mjs) (`SERVER_VERSION = '5.8.1'`) imports `createSecurityGuard` and `annotateToolDefinition` from `../../bridge/mcp-security.mjs`. `createWindowsFullMcpRuntime()` keeps `enforceSecurity` opt-in (`false` by default) so `streamable-http-server.mjs` never double-audits HTTP calls, while `startStdioServer()` enables `enforceSecurity: runtimeOptions.enforceSecurity !== false` automatically.
 - **Zero-Secret Env Handoff**: `resolveStdioSecurityPaths()` reads `AC_BRIDGE_POLICY_FILE` and `AC_BRIDGE_AUDIT_LOG` (written by `bridge/one-click-engine.mjs` into `mcp-stdio.env`, or resolved relative to `[\\/]app[\\/]native[\\/]desktop-commander$` if invoked standalone). Sensitive installer secrets (`OPENAI_ADMIN_KEY`, `CLOUDFLARED_TOKEN`, `RELAY_SECRET`, etc.) are stripped from child environments via `STRIPPED_ENV_PATTERN`.
 - **Unified Decision Gate**:
   1. `syncPolicyFromDisk()` hot-reloads `bridge-policy.json`; parse or lstat failures fail closed (`paused = true`, `computerUseEnabled = false`).
@@ -122,7 +139,20 @@ For OpenAI Admin Key storage during one-click setup, `protectAdminKeyAtRest()` a
 
 Release correctness is enforced mechanically before any archive or tag ships:
 
-- **Isolated Distribution Builds**: [`scripts/package.py`](https://github.com/Spartina-Technology/agent-continue/blob/main/scripts/package.py) emits four distinct, allowlist-audited ZIP bundles—`agent-continue-5.6.0.zip` (full unpacked, excluding legacy `2.2.1.md` / `store-2.1.0-*.png` bloat), `agent-continue-5.6.0-cws-store.zip` (zero `nativeMessaging`, strict `self` CSP + `127.0.0.1:39140..39150` fallback), `agent-continue-5.6.0-firefox.zip` (Firefox 140.0+ MV3 manifest), and `agent-continue-windows-bridge.zip` (bundling `bridge/mcp-security.mjs`).
+- **Isolated Distribution Builds**: [`scripts/package.py`](https://github.com/Spartina-Technology/agent-continue/blob/main/scripts/package.py) emits four distinct, allowlist-audited ZIP bundles—`agent-continue-5.8.1.zip` (full unpacked, excluding legacy `2.2.1.md` / `store-2.1.0-*.png` bloat), `agent-continue-5.8.1-cws-store.zip` (zero `nativeMessaging`, strict `self` CSP + `127.0.0.1:39140..39150` fallback), `agent-continue-5.8.1-firefox.zip` (Firefox 140.0+ MV3 manifest), and `agent-continue-windows-bridge.zip` (bundling `bridge/mcp-security.mjs`).
 - **Headed Chromium + Workflow Verification**: CI and local verification combine headed Playwright suites (`TEST_HEADED=1`), `npm run check`, `test_package.py`, `test_release_source.py`, and `test_windows_release_workflow.py` (which verifies `.github/workflows/release.yml` calls `prepareCompatibilityPayload()` before `npm run check` and `scripts/package.py` so tagged releases generate `SHA256SUMS` cleanly without `dist/` workspace pollution).
 
-*Next:* [Agent Continue Showcase](agent-continue.html) · [Privacy & Trust](agent-continue/privacy.html) · [Multi-Assistant Guide](https://github.com/Spartina-Technology/agent-continue/blob/main/docs/ASSISTANTS.md) · [Windows Bridge Reference](https://github.com/Spartina-Technology/agent-continue/blob/main/bridge/README.md) · [Back to RAG Field Notes](journal.html)
+### Checkpoint Before Continuing
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>A Windows bridge upgrades from <code>v5.8.0</code> to <code>v5.8.1</code> while the user left the local Kill Switch <strong>paused</strong>. During boot recovery, <code>configureOrUpgradeOfficialProfile()</code> checks whether to rewrite <code>official-runtime-startup.json</code> and restart tunnels.</p>
+<p><strong>Question:</strong> Should <code>syncNativeProfileShaIfUnpaused()</code> sync the startup SHA and auto-start tunnels while <code>paused === true</code>, and which check runs if a user opens an interactive stdio child manually?</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: fail-closed pause invariant &amp; stdio parity</summary>
+<p>No: both <code>syncNativeProfileShaIfUnpaused()</code> and <code>bootVerifyOnly</code> fail closed whenever paused anywhere (<code>pausedNow</code> or <code>readBridgePausedFailClosed(dataDir)</code>), leaving tunnels stopped and preserving manual pause custody. Any standalone stdio MCP call still reads <code>bridge-policy.json</code> via <code>mcp-security.mjs</code> and blocks tool execution with a redacted <code>blocked</code> audit entry while paused.</p>
+</details>
+
+*Next:* [Agent Continue Showcase](agent-continue.html) · [Privacy & Trust](agent-continue/privacy.html) · [Multi-Assistant Guide](https://github.com/Spartina-Technology/agent-continue/blob/main/docs/ASSISTANTS.md) · [Windows Bridge Reference](https://github.com/Spartina-Technology/agent-continue/blob/main/bridge/README.md) · [Back to Engineering Blog](blog.html)

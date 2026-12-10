@@ -15,6 +15,8 @@
   --muted: #525252;
   --line: #e2e5ea;
   --line-soft: #eef0f3;
+  --hairline: #e2e6ee;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 18px rgba(15, 23, 42, .025);
   --accent: #002fa7;
   --accent-hover: #001d6b;
   --accent-on: #ffffff;
@@ -48,6 +50,8 @@ body {
   color: var(--text);
   font: 500 16px/1.65 var(--ui);
 }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 ::selection { background: #e6edfa; color: var(--text); }
 [hidden] { display: none !important; }
 a { color: var(--accent); text-decoration: none; text-underline-offset: 4px; }
@@ -379,11 +383,11 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
 .nb-cell-body {
   min-width: 0;
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline);
   border-left: 4px solid var(--accent);
-  border-radius: 2px;
+  border-radius: 6px;
   padding: 20px 22px;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 .nb-cell-header {
   display: flex;
@@ -470,10 +474,11 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   margin-bottom: 14px;
 }
 .nb-doc-master {
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
   background: var(--surface);
   overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 .nb-master-head {
   display: flex;
@@ -488,6 +493,7 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .nb-doc-strip {
   display: flex;
@@ -496,6 +502,8 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   padding: 8px;
   max-height: 430px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, .18) transparent;
 }
 .nb-doc-pill {
   display: flex;
@@ -532,10 +540,11 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
 }
 .nb-doc-preview {
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
   background: var(--surface);
   min-height: 260px;
+  box-shadow: var(--shadow-card);
 }
 .nb-doc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .nb-page-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -613,7 +622,7 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   font-weight: 600;
   color: var(--muted);
 }
-.nb-range-field strong { color: var(--text); font-family: var(--mono); }
+.nb-range-field strong { color: var(--text); font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .nb-range-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 .nb-inline-select { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; flex: 1 1 240px; max-width: 100%; min-width: 0; font-size: 13px; font-weight: 650; color: var(--muted); }
 .nb-inline-select select { flex: 1 1 200px; width: 100%; max-width: 100%; min-width: 0; }
@@ -642,9 +651,10 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
 .nb-subcard {
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .nb-subcard-head {
   display: flex;
@@ -657,7 +667,7 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
 .nb-subcard-head h3 { margin: 0; font-size: 16px; font-weight: 750; }
 .nb-hint { font-size: 13px; color: var(--muted); }
 
-.nb-svg-host { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.nb-svg-host { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(15, 23, 42, .18) transparent; }
 .nb-svg-host svg {
   display: block;
   width: 100%;
@@ -674,6 +684,8 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   display: grid;
   gap: 10px;
   padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, .18) transparent;
 }
 .nb-span-block {
   padding: 10px 12px;
@@ -990,10 +1002,11 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   margin-top: 10px;
 }
 .nb-code-pane {
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline);
   border-radius: 6px;
   background: var(--card);
   overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 .nb-code-pane-head {
   padding: 6px 10px;
@@ -1006,6 +1019,8 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   margin: 0;
   padding: 10px;
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, .18) transparent;
   font: 500 12px/1.48 var(--mono);
   color: var(--text);
 }

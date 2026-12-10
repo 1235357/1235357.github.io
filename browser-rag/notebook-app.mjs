@@ -13,6 +13,8 @@ import {
   transformQueryPipeline,
   runRetrievalPipeline,
   explainCandidateMath,
+  buildCosineHeatbarData,
+  buildBm25TermContribData,
   computeAttentionUCurve,
   assemblePromptContext,
   runStructuredTableLookup,
@@ -732,14 +734,14 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
     const clamp = Math.max(-0.5, Math.min(0.5, v));
     const norm = Math.abs(clamp) / 0.5;
     if (clamp >= 0) {
-      const r = Math.round(250 - norm * (250 - 31));
-      const g = Math.round(247 - norm * (247 - 91));
-      const b = Math.round(240 - norm * (240 - 66));
+      const r = Math.round(255 - norm * 255);
+      const g = Math.round(255 - norm * (255 - 47));
+      const b = Math.round(255 - norm * (255 - 167));
       return `rgb(${r},${g},${b})`;
     }
-    const r = Math.round(250 - norm * (250 - 184));
-    const g = Math.round(247 - norm * (247 - 60));
-    const b = Math.round(240 - norm * (240 - 12));
+    const r = Math.round(255 - norm * (255 - 194));
+    const g = Math.round(255 - norm * (255 - 65));
+    const b = Math.round(255 - norm * (255 - 12));
     return `rgb(${r},${g},${b})`;
   };
 
@@ -1058,6 +1060,8 @@ function renderChunkMathDrawer(host, ret) {
     return;
   }
 
+  const cid = candidate.id || candidate.chunkId;
+  const candidateVec = candidate.vector || state.indexResult?.vectors?.get?.(cid) || null;
   const math = explainCandidateMath(
     candidate,
     (ret?.queryTokens || []).map(t => t.term),
@@ -1065,7 +1069,7 @@ function renderChunkMathDrawer(host, ret) {
     state.indexResult?.avgdl || 1,
     {
       queryVector: ret?.queryVector,
-      candidateVector: candidate.vector,
+      candidateVector: candidateVec,
       featureNames: ret?.featureNames || state.indexResult?.featureNames,
     },
   );
@@ -1179,6 +1183,220 @@ function renderRankColumns(host, res) {
   });
 }
 
+function renderCosineDotHeatbarSvg(host, indexResult, retrievalResult) {
+  if (!host) return;
+  clear(host);
+  const data = buildCosineHeatbarData(
+    retrievalResult?.queryVector,
+    retrievalResult?.selectedCandidates || [],
+    indexResult,
+    8,
+  );
+  if (!data.dims.length || !data.candidates.length) {
+    host.appendChild(el('p', 'nb-hint', 'Run retrieval to inspect per-dimension cosine dot-product contributions.'));
+    return;
+  }
+
+  const labelW = 154;
+  const cellW = 72;
+  const tailW = 86;
+  const rowH = 30;
+  const topY = 44;
+  const W = labelW + data.dims.length * cellW + tailW;
+  const H = topY + (data.candidates.length + 1) * rowH + 26;
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Query vs Top-K cosine dot-product heatbar' });
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+
+  // Column dimension headers
+  data.dims.forEach((d, cIdx) => {
+    const cx = labelW + cIdx * cellW + cellW / 2;
+    const shortLbl = d.label.replace(/^c\d+:/, '').slice(0, 11);
+    svg.appendChild(svgEl('text', {
+      x: cx.toFixed(1),
+      y: 19,
+      'text-anchor': 'middle',
+      'font-size': 9.8,
+      'font-weight': 700,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#0a0a0a',
+    }, shortLbl));
+    svg.appendChild(svgEl('text', {
+      x: cx.toFixed(1),
+      y: 33,
+      'text-anchor': 'middle',
+      'font-size': 9.5,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#525252',
+    }, `d${d.dim}`));
+  });
+  svg.appendChild(svgEl('text', {
+    x: (labelW + data.dims.length * cellW + 10).toFixed(1),
+    y: 26,
+    'font-size': 10.5,
+    'font-weight': 700,
+    'font-family': 'Cascadia Code, Consolas, monospace',
+    fill: '#002fa7',
+  }, 'cos(q, c)'));
+
+  const maxDot = Math.max(
+    0.02,
+    ...data.candidates.flatMap(cand => cand.cells.map(cell => Math.abs(cell.dotContrib))),
+  );
+
+  // Query weight baseline row
+  svg.appendChild(svgEl('text', {
+    x: labelW - 10,
+    y: topY + 19,
+    'text-anchor': 'end',
+    'font-size': 11,
+    'font-weight': 750,
+    'font-family': 'Cascadia Code, Consolas, monospace',
+    fill: '#002fa7',
+  }, 'Query ★ vector'));
+  data.dims.forEach((d, cIdx) => {
+    const x = labelW + cIdx * cellW + 3;
+    const y = topY + 4;
+    const r = svgEl('rect', { x, y, width: cellW - 6, height: rowH - 8, rx: 4, fill: '#eef3ff', stroke: '#bfd0f7' });
+    svg.appendChild(r);
+    svg.appendChild(svgEl('text', {
+      x: (x + (cellW - 6) / 2).toFixed(1),
+      y: y + 15,
+      'text-anchor': 'middle',
+      'font-size': 10,
+      'font-weight': 700,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#002fa7',
+    }, fmtNum(d.queryVal, 2)));
+  });
+
+  // Top-K candidate dot-product rows
+  data.candidates.forEach((cand, rIdx) => {
+    const y = topY + (rIdx + 1) * rowH;
+    svg.appendChild(svgEl('text', {
+      x: labelW - 10,
+      y: y + 19,
+      'text-anchor': 'end',
+      'font-size': 10.5,
+      'font-weight': 650,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#0a0a0a',
+    }, `#${cand.rank} ${cand.docId}`.slice(0, 21)));
+
+    cand.cells.forEach((cell, cIdx) => {
+      const x = labelW + cIdx * cellW + 3;
+      const intensity = Math.min(1, Math.abs(cell.dotContrib) / maxDot);
+      const fill = cell.dotContrib >= 0
+        ? `rgb(${Math.round(244 - intensity * (244 - 0))},${Math.round(247 - intensity * (247 - 47))},${Math.round(253 - intensity * (253 - 167))})`
+        : `rgb(254,${Math.round(242 - intensity * (242 - 190))},${Math.round(236 - intensity * (236 - 170))})`;
+      const textFill = cell.dotContrib >= 0 && intensity > 0.56 ? '#ffffff' : '#0a0a0a';
+      const box = svgEl('rect', { x, y: y + 4, width: cellW - 6, height: rowH - 8, rx: 4, fill, stroke: '#e2e6ee' });
+      box.appendChild(svgEl('title', {}, `${cand.chunkId} [${cell.label}]: q=${cell.queryVal} × c=${cell.chunkVal} = ${cell.dotContrib >= 0 ? '+' : ''}${cell.dotContrib}`));
+      svg.appendChild(box);
+      svg.appendChild(svgEl('text', {
+        x: (x + (cellW - 6) / 2).toFixed(1),
+        y: y + 19,
+        'text-anchor': 'middle',
+        'font-size': 10,
+        'font-weight': 650,
+        'font-family': 'Cascadia Code, Consolas, monospace',
+        fill: textFill,
+      }, `${cell.dotContrib >= 0 ? '+' : ''}${cell.dotContrib.toFixed(3)}`));
+    });
+
+    svg.appendChild(svgEl('text', {
+      x: (labelW + data.dims.length * cellW + 10).toFixed(1),
+      y: y + 19,
+      'font-size': 11,
+      'font-weight': 750,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#15803d',
+    }, fmtNum(cand.denseCosine, 3)));
+  });
+
+  host.appendChild(svg);
+}
+
+function renderBm25ContribSvg(host, indexResult, retrievalResult) {
+  if (!host) return;
+  clear(host);
+  const data = buildBm25TermContribData(
+    retrievalResult?.selectedCandidates || [],
+    retrievalResult?.queryTokens || [],
+    indexResult?.chunks?.length || 1,
+    indexResult?.avgdl || 1,
+    7,
+  );
+  if (!data.terms.length || !data.candidates.length) {
+    host.appendChild(el('p', 'nb-hint', 'Run retrieval to inspect per-term Okapi BM25 TF-IDF contributions.'));
+    return;
+  }
+
+  const palette = ['#002fa7', '#4f46e5', '#047857', '#0284c7', '#7a4f0e', '#c2410c', '#9333ea'];
+  const rowH = 38;
+  const W = 540;
+  const leftW = 148;
+  const rightPad = 68;
+  const maxBarW = W - leftW - rightPad;
+  const H = 34 + data.candidates.length * rowH + 34;
+  const maxTotal = Math.max(0.05, ...data.candidates.map(c => Number(c.bm25Total || 0)));
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'BM25 per-term TF-IDF contribution breakdown' });
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+
+  data.candidates.forEach((cand, idx) => {
+    const y = 20 + idx * rowH;
+    svg.appendChild(svgEl('text', {
+      x: leftW - 10,
+      y: y + 18,
+      'text-anchor': 'end',
+      'font-size': 10.5,
+      'font-weight': 700,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#0a0a0a',
+    }, `#${cand.rank} ${cand.docId}`.slice(0, 20)));
+
+    let curX = leftW;
+    cand.terms.forEach((t, tIdx) => {
+      if (t.bm25Contrib <= 0) return;
+      const segW = Math.max(2, (t.bm25Contrib / maxTotal) * maxBarW);
+      const fill = palette[tIdx % palette.length];
+      const seg = svgEl('rect', { x: curX.toFixed(1), y: y + 5, width: segW.toFixed(1), height: 19, rx: 2, fill });
+      seg.appendChild(svgEl('title', {}, `"${t.term}": tf=${t.tf}, idf=${fmtNum(t.idf, 2)}, tfNorm=${fmtNum(t.tfNorm, 3)}, contrib=${fmtNum(t.bm25Contrib, 3)}`));
+      svg.appendChild(seg);
+      curX += segW;
+    });
+
+    svg.appendChild(svgEl('text', {
+      x: Math.max(leftW + 6, curX + 7).toFixed(1),
+      y: y + 18,
+      'font-size': 10.5,
+      'font-weight': 750,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#0a0a0a',
+    }, fmtNum(cand.bm25Total, 2)));
+  });
+
+  // Compact term legend along footer
+  let lx = 14;
+  const ly = H - 12;
+  data.terms.slice(0, 6).forEach((t, idx) => {
+    if (lx > W - 90) return;
+    svg.appendChild(svgEl('rect', { x: lx, y: ly - 9, width: 9, height: 9, rx: 2, fill: palette[idx % palette.length] }));
+    const label = `${t.term}(${fmtNum(t.idf, 1)})`;
+    svg.appendChild(svgEl('text', {
+      x: lx + 13,
+      y: ly,
+      'font-size': 9.5,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: '#525252',
+    }, label));
+    lx += Math.max(58, label.length * 6.2 + 20);
+  });
+
+  host.appendChild(svg);
+}
+
 function renderMathProofs(host, candidates) {
   clear(host);
   candidates.forEach((c, idx) => {
@@ -1241,7 +1459,9 @@ function runCell4() {
   renderTransformPanel(document.getElementById('nb-transform-panel'), state.retrievalResult);
   renderRankColumns(document.getElementById('nb-rank-columns'), state.retrievalResult);
   renderChunkMathDrawer(document.getElementById('nb-chunk-math-drawer'), state.retrievalResult);
+  renderCosineDotHeatbarSvg(document.getElementById('nb-cosine-dot-svg'), state.indexResult, state.retrievalResult);
   renderScoreBreakdownSvg(document.getElementById('nb-score-chart'), state.retrievalResult.selectedCandidates || []);
+  renderBm25ContribSvg(document.getElementById('nb-bm25-contrib-svg'), state.indexResult, state.retrievalResult);
   renderMathProofs(document.getElementById('nb-math-proofs'), state.retrievalResult.selectedCandidates || []);
   markCellDone(4, `${(performance.now() - t0).toFixed(1)} ms`);
 }

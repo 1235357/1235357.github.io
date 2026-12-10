@@ -10,16 +10,16 @@
         <mxCell id="q" value="&lt;b&gt;Query&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.8;fontColor=#0F172A;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="166" width="114" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="rew" value="&lt;b&gt;Query&lt;/b&gt;&lt;br&gt;&lt;b&gt;Rewriter&lt;/b&gt;" style="shape=hexagon;size=16;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="rew" value="&lt;b&gt;Query&lt;/b&gt;&lt;br&gt;&lt;b&gt;Rewriter&lt;/b&gt;" style="shape=hexagon;size=16;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#002fa7;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="184" y="160" width="138" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="dense" value="&lt;b&gt;Dense&lt;/b&gt;&lt;br&gt;&lt;b&gt;Vector&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Semantic&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4A7EC7;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="dense" value="&lt;b&gt;Dense&lt;/b&gt;&lt;br&gt;&lt;b&gt;Vector&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Semantic&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#002fa7;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="386" y="66" width="148" height="104" as="geometry" />
         </mxCell>
-        <mxCell id="bm25" value="&lt;b&gt;BM25&lt;/b&gt;&lt;br&gt;&lt;b&gt;Lexical&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Exact IDs&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#4B9460;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="bm25" value="&lt;b&gt;BM25&lt;/b&gt;&lt;br&gt;&lt;b&gt;Lexical&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;Exact IDs&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#047857;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="386" y="240" width="148" height="104" as="geometry" />
         </mxCell>
-        <mxCell id="rrf" value="&lt;b&gt;RRF&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;k = 60&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#C28E2C;strokeWidth=1.8;fontColor=#0F172A;fontSize=16;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="rrf" value="&lt;b&gt;RRF&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569&quot;&gt;k = 60&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45309;strokeWidth=1.8;fontColor=#0F172A;fontSize=16;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="596" y="162" width="136" height="80" as="geometry" />
         </mxCell>
         <mxCell id="out" value="&lt;b&gt;Top-K&lt;/b&gt;&lt;br&gt;&lt;b&gt;Context&lt;/b&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=5;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.8;fontColor=#0F172A;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">

@@ -39,11 +39,12 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         portal = (dist / 'agent-continue' / 'index.html').read_text(encoding='utf-8')
         privacy = (dist / 'agent-continue' / 'privacy.html').read_text(encoding='utf-8')
         home = (dist / 'index.html').read_text(encoding='utf-8')
+        blog_hub = (dist / 'blog.html').read_text(encoding='utf-8')
         journal = (dist / 'journal.html').read_text(encoding='utf-8')
         ch03 = (dist / '03-ranking-is-not-confidence.html').read_text(encoding='utf-8')
 
         for page_name, html in (('showcase', showcase), ('blog', blog), ('portal', portal), ('privacy', privacy),
-                                ('index', home), ('journal', journal), ('ch03', ch03)):
+                                ('index', home), ('blog_hub', blog_hub), ('journal', journal), ('ch03', ch03)):
             with self.subTest(page=page_name):
                 self.assertNotIn('\u2197', html, 'Manrope lacks U+2197 northeast arrow')
                 self.assertNotIn('data-theme-toggle', html, 'Unified light policy forbids dark-mode toggle')
@@ -54,6 +55,7 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         self.assertIn('id="agent-continue"', home)
         self.assertIn('href="agent-continue-blog.html"', home)
         self.assertIn('href="agent-continue-blog.html"', showcase)
+        self.assertIn('href="agent-continue-blog.html"', blog_hub)
         self.assertIn('href="agent-continue-blog.html"', journal)
         self.assertIn('class="kunling-figure"', blog)
         self.assertIn('src="figures/agent-continue-system-architecture.svg"', blog)

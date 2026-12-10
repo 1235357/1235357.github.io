@@ -4,27 +4,36 @@ from project_pages import BRAND_MARK_HTML
 
 
 def render_home(profile, *, public_release=False, stylesheet_href='style.css', demo_script_href='portfolio-demo.mjs',
-                has_rag_guide=False, has_agent_continue_blog=False, has_rag_notebook=False):
+                has_rag_guide=False, has_agent_continue_blog=False, has_rag_notebook=False,
+                available_blog_pages=None):
     def text(value):
         return escape(value, quote=True)
 
     def link_arrow(href):
         return '↓' if href.startswith('#') else '→'
 
+    def _keep_link(item):
+        href = item['href']
+        if href == 'agent-continue-blog.html':
+            if not has_agent_continue_blog:
+                return False
+            if available_blog_pages is not None and href not in available_blog_pages:
+                return False
+        if available_blog_pages is not None and href.startswith('blog-') and href.endswith('.html'):
+            return href in available_blog_pages
+        return True
+
     def links(items):
         return ''.join(
             f'<a href="{text(item["href"])}">{text(item["label"])} {link_arrow(item["href"])}</a>'
-            for item in items
+            for item in items if _keep_link(item)
         )
 
     def project_card(project, number):
         contributions = ''.join(f'<p>{text(item)}</p>' for item in project['details'])
         stack = ''.join(f'<span>{text(item)}</span>' for item in project['stack'])
-        visible_links = project.get('featured_links', project['links'])
-        resources = [item for item in project['links'] if item not in visible_links]
-        if not has_agent_continue_blog:
-            visible_links = [item for item in visible_links if item['href'] != 'agent-continue-blog.html']
-            resources = [item for item in resources if item['href'] != 'agent-continue-blog.html']
+        visible_links = [item for item in project.get('featured_links', project['links']) if _keep_link(item)]
+        resources = [item for item in project['links'] if item not in visible_links and _keep_link(item)]
         gz_theme = project.get('gz_theme', ('lemon-green', 'ikb', 'safety-orange', 'lemon')[(number - 1) % 4])
         gz_seed = project.get('gz_seed', number)
         art_banner = (
@@ -109,34 +118,34 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         demo_choices = ''
     switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
     rag_guide_nav = '<a href="browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
-    guide_href = 'browser-rag/index.html' if has_rag_guide else 'journal.html'
+    guide_href = 'browser-rag/index.html' if has_rag_guide else 'blog.html'
     notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else '#demo'
     inspector_href = 'browser-rag/inspector.html' if has_rag_guide else '#demo'
-    curriculum_href = 'journal.html#track-curriculum' if has_rag_guide else 'journal.html'
+    curriculum_href = 'blog.html#track-curriculum' if has_rag_guide else 'blog.html'
     home_kpi_strip = (
         '<section class="home-kpi-strip" aria-label="Portfolio overview metrics">'
-        f'<a class="home-kpi-card" href="{guide_href}" style="--kpi-bar:#002fa7">'
-        '<span class="home-kpi-kicker">RAG FIELD GUIDE</span>'
-        '<strong class="home-kpi-value">10 Chapters</strong>'
-        '<span class="home-kpi-label">3-column guide from chunking to Ray scale</span></a>'
+        f'<a class="home-kpi-card" href="blog.html" style="--kpi-bar:#002fa7">'
+        '<span class="home-kpi-kicker">ENGINEERING BLOGS</span>'
+        '<strong class="home-kpi-value">22 Blogs</strong>'
+        '<span class="home-kpi-label">10 RAG chapters + all 12 project deep-dives</span></a>'
         f'<a class="home-kpi-card" href="{curriculum_href}" style="--kpi-bar:#e05a2b">'
         '<span class="home-kpi-kicker">ARCHITECTURE</span>'
-        '<strong class="home-kpi-value">24 Diagrams</strong>'
+        '<strong class="home-kpi-value">38 Diagrams</strong>'
         '<span class="home-kpi-label">Editable Draw.io + crisp SVG visual flows</span></a>'
         f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#6d9e0f">'
         '<span class="home-kpi-kicker">JUPYTER RAG LAB</span>'
-        '<strong class="home-kpi-value">20 Docs · 320+ Chunks</strong>'
+        '<strong class="home-kpi-value">24 Docs · 400+ Chunks</strong>'
         '<span class="home-kpi-label">8 interactive glass-box pipeline cells</span></a>'
         '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#e6b800">'
         '<span class="home-kpi-kicker">OPEN-SOURCE BRIDGE</span>'
-        '<strong class="home-kpi-value">Agent Continue v5.8.0</strong>'
+        '<strong class="home-kpi-value">Agent Continue v5.8.1</strong>'
         '<span class="home-kpi-label">MV3 scheduler &amp; 26-tool SSH MCP control plane</span></a>'
         '</section>'
         '<nav class="home-quick-nav" aria-label="Start here paths">'
         '<span class="home-quick-label">Start here</span>'
-        f'<a href="{guide_href}">Read 10-Ch Guide →</a>'
+        f'<a href="blog.html">Read 22 Blogs →</a>'
         f'<a href="{notebook_href}">Launch 8-Cell Notebook →</a>'
-        f'<a href="{curriculum_href}">Inspect 24 SVGs →</a>'
+        f'<a href="{curriculum_href}">Inspect 38 SVGs →</a>'
         f'<a href="{inspector_href}">Try WebGPU Lab →</a>'
         '</nav>'
     )
@@ -148,7 +157,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="agent-continue.html">Agent Continue</a><a href="journal.html">Journal</a>{rag_guide_nav}<a href="#demo">RAG lab</a></nav></header>
+<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="blog.html">Blog</a><a href="agent-continue.html">Agent Continue</a>{rag_guide_nav}<a href="#demo">RAG lab</a></nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
 <div><p class="eyebrow">NORTHWESTERN MSCS · {text(profile['location']).upper()}</p>

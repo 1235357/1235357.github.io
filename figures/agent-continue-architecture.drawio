@@ -1,62 +1,30 @@
-<mxfile host="app.diagrams.net" version="24.7.17">
-  <diagram id="agent-continue-6layer" name="Agent Continue 6-Layer Windows-Linux Bridge">
-    <mxGraphModel dx="1280" dy="860" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1280" pageHeight="860" background="#F8F7F4">
+<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
+  <diagram id="agent-continue-architecture" name="Agent Continue v5.8.1 Architecture">
+    <mxGraphModel dx="1280" dy="804" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1280" pageHeight="804" background="#ffffff" canvasBorder="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="title" value="AGENT CONTINUE · 6-LAYER BROWSER TO WINDOWS HOST &amp; LINUX CLUSTER BRIDGE" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=22;fontStyle=1;align=left;" vertex="1" parent="1">
-          <mxGeometry x="40" y="24" width="1200" height="40" as="geometry"/>
-        </mxCell>
-        <mxCell id="subtitle" value="Local host stays the single execution boundary · OpenSSH Agent Forwarding &amp; ProxyJump keep GPU servers off the public internet" style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#475569;fontSize=14;align=left;" vertex="1" parent="1">
-          <mxGeometry x="40" y="62" width="1200" height="28" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="l1" value="L1 · Cloud AI Clients &amp; Web Extension (MV3)&#xa;ChatGPT / Your Dot · Google Gemini Ultra · Anthropic Claude · DeepSeek / Kimi / GLM CLI&#xa;Auto-continue loop, exception classifier &amp; smart tunnel status auto-heal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#002FA7;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="40" y="110" width="1200" height="84" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="l2_a" value="L2A · Official OpenAI Tunnel&#xa;tunnel-client.exe (Single Owner)&#xa;ChatGPT Connectors · Zero public URL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="40" y="226" width="580" height="88" as="geometry"/>
-        </mxCell>
-        <mxCell id="l2_b" value="L2B · Public HTTPS MCP + OAuth 2.1 DCR&#xa;Cloudflare Workers Relay / Tailscale Funnel&#xa;Gemini · Claude · Cross-platform AI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#6366F1;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="660" y="226" width="580" height="88" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="l3" value="L3 · Loopback Control Plane · AgentContinueBridge (127.0.0.1:39140)&#xa;OAuth 2.1 + Local Operator PIN · Paired Extension Token · Scheduled Task Watchdog + Self-Heal&#xa;Cold-boot &amp; Chrome-open auto-recovery without manual terminal restarts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="40" y="346" width="1200" height="90" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="l4" value="L4 · 26-Tool Streamable HTTP MCP Server (19 Core Host/SSH + 7 Optional Computer Use)&#xa;PowerShell 7 · Whole-Disk Read/Edit · Persistent Interactive Sessions · Named SSH Dispatch · Desktop UIA/Screenshots" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#002FA7;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="40" y="468" width="1200" height="86" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="l5" value="L5 · Windows OS Persistence &amp; Network Identity Boundary&#xa;OpenSSH ssh-agent · ~/.ssh/config · Hardware Key Pair (Private keys stay on Windows) · Campus VPN Split-Routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFEFF;strokeColor=#0891B2;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="40" y="586" width="1200" height="84" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="l6_a" value="L6A · SSH Jump Host&#xa;Forge · Dataset Prep · ProxyJump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#047857;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="40" y="702" width="376" height="82" as="geometry"/>
-        </mxCell>
-        <mxCell id="l6_b" value="L6B · GPU Compute Cluster&#xa;Training · Slurm · tmux Sessions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#047857;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="452" y="702" width="376" height="82" as="geometry"/>
-        </mxCell>
-        <mxCell id="l6_c" value="L6C · Local LLM Workstation&#xa;Local vLLM / Qwen Inference Jump" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#047857;strokeWidth=2;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#111827;fontSize=14;align=center;" vertex="1" parent="1">
-          <mxGeometry x="864" y="702" width="376" height="82" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002FA7;strokeWidth=2;" edge="1" parent="1" source="l1" target="l2_a"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#6366F1;strokeWidth=2;" edge="1" parent="1" source="l1" target="l2_b"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="l2_a" target="l3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#6366F1;strokeWidth=2;" edge="1" parent="1" source="l2_b" target="l3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#EA580C;strokeWidth=2;" edge="1" parent="1" source="l3" target="l4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002FA7;strokeWidth=2;" edge="1" parent="1" source="l4" target="l5"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="l5" target="l6_a"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="l5" target="l6_b"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#059669;strokeWidth=2;" edge="1" parent="1" source="l5" target="l6_c"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <mxCell id="note" value="Honest boundary: GPU servers never expose public ports. Interactive desktop Windows requires an unlocked user session; background PowerShell &amp; SSH continue via scheduled persistence." style="text;html=1;fontFamily=Manrope,Segoe UI,sans-serif;fontColor=#475569;fontSize=13;align=left;" vertex="1" parent="1">
-          <mxGeometry x="40" y="806" width="1200" height="30" as="geometry"/>
-        </mxCell>
+        <mxCell id="hdr_title" value="&lt;b&gt;Agent Continue v5.8.1 — 6-Layer Browser-to-Windows &amp; Cluster Architecture&lt;/b&gt;" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#0F172A;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="44" y="14" width="1192" height="30" as="geometry"/></mxCell>
+        <mxCell id="hdr_sub" value="Local host stays the single execution boundary · OpenSSH Agent Forwarding · Zero public GPU exposure · Dual MCP ingress" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#475569;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="44" y="44" width="1192" height="24" as="geometry"/></mxCell>
+        <mxCell id="l1" value="&lt;b&gt;L1 · Cloud AI Clients &amp;amp; Browser Extension (MV3)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;ChatGPT · Your Dot · Gemini · Claude Web  |  Multi-tab continue scheduler + silent-pause guard&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#6d28d9;cardAccentPos=left;icon=browser;badge=L1;" vertex="1" parent="1"><mxGeometry x="60" y="82" width="1160" height="86" as="geometry"/></mxCell>
+        <mxCell id="l2_a" value="&lt;b&gt;L2A · Official OpenAI Tunnel (Stdio Owner)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;tunnel-client.exe single owner · native host bridge&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;shared mcp-security.mjs parity&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=top;icon=terminal;badge=L2A;" vertex="1" parent="1"><mxGeometry x="60" y="194" width="560" height="92" as="geometry"/></mxCell>
+        <mxCell id="l2_b" value="&lt;b&gt;L2B · Public HTTPS MCP + OAuth 2.1 DCR&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Cloudflare Workers Relay / Durable Object hibernation&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;120s failover + Quick Tunnel fallback&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#047857;cardAccentPos=top;icon=shield;badge=L2B;" vertex="1" parent="1"><mxGeometry x="660" y="194" width="560" height="92" as="geometry"/></mxCell>
+        <mxCell id="l3" value="&lt;b&gt;L3 · Loopback Control Plane · AgentContinueBridge (127.0.0.1:39140)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Port negotiation · DPAPI ProtectedData secrets · paused kill switch · audit.jsonl trail&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=left;icon=cpu;badge=L3;specChip=127.0.0.1:39140;" vertex="1" parent="1"><mxGeometry x="60" y="312" width="1160" height="102" as="geometry"/></mxCell>
+        <mxCell id="l4" value="&lt;b&gt;L4 · 26-Tool Streamable HTTP MCP Server&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;19 Core Host / File / Shell / SSH tools + 7 Opt-In Computer-Use UIA tools · workspace guard&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#047857;cardAccentPos=left;icon=shield;badge=L4;specChip=26 MCP Tools;" vertex="1" parent="1"><mxGeometry x="60" y="440" width="1160" height="102" as="geometry"/></mxCell>
+        <mxCell id="l5" value="&lt;b&gt;L5 · Windows OS Persistence &amp;amp; Network Identity Boundary&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;OpenSSH ssh-agent · Task Scheduler watchdog (zero-UAC) · loopback ACLs · isolated worktree lane&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#b45309;cardAccentPos=left;icon=db;badge=L5;" vertex="1" parent="1"><mxGeometry x="60" y="568" width="1160" height="82" as="geometry"/></mxCell>
+        <mxCell id="l6_a" value="&lt;b&gt;L6A · SSH Jump Host&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Bastion ProxyJump · identity key relay&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#047857;cardAccentPos=left;icon=terminal;" vertex="1" parent="1"><mxGeometry x="60" y="676" width="360" height="80" as="geometry"/></mxCell>
+        <mxCell id="l6_b" value="&lt;b&gt;L6B · GPU Compute Cluster&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Slurm · tmux · remote training runs&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=left;icon=gpu;" vertex="1" parent="1"><mxGeometry x="460" y="676" width="360" height="80" as="geometry"/></mxCell>
+        <mxCell id="l6_c" value="&lt;b&gt;L6C · Local LLM Workstation&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Local vLLM / Qwen OpenAI-compat endpoint&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0F172A;align=center;verticalAlign=middle;cardAccent=#6d28d9;cardAccentPos=left;icon=llm;" vertex="1" parent="1"><mxGeometry x="860" y="676" width="360" height="80" as="geometry"/></mxCell>
+        <mxCell id="ftr_legend" value="&lt;b&gt;Boundary:&lt;/b&gt; GPU servers never expose public ports. All remote actions flow over authenticated OpenSSH ProxyJump or local loopback." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#475569;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="44" y="772" width="1192" height="24" as="geometry"/></mxCell>
+        <mxCell id="e_ac1" source="l1" target="l2_a" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6d28d9;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.3;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac2" source="l1" target="l2_b" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6d28d9;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.7;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac3" source="l2_a" target="l3" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac4" source="l2_b" target="l3" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#047857;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac5" source="l3" target="l4" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac6" source="l4" target="l5" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#047857;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac7" source="l5" target="l6_a" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b45309;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.2;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac8" source="l5" target="l6_b" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b45309;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_ac9" source="l5" target="l6_c" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b45309;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.8;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

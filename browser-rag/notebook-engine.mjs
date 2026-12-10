@@ -1258,6 +1258,137 @@ export function explainCandidateMath(
   };
 }
 
+export function buildCosineHeatbarData(
+  queryVector = [],
+  candidates = [],
+  indexResult = null,
+  maxDims = 8,
+) {
+  const qVec = Array.isArray(queryVector) ? queryVector : [];
+  const candList = Array.isArray(candidates) ? candidates.slice(0, 5) : [];
+  if (!qVec.length || !candList.length) {
+    return { dims: [], candidates: [] };
+  }
+
+  const fNames = indexResult?.featureNames || [];
+  const resolveVec = (c) => {
+    if (Array.isArray(c?.vector)) return c.vector;
+    const cid = c?.id || c?.chunkId;
+    if (!cid || !indexResult?.vectors) return null;
+    if (typeof indexResult.vectors.get === 'function') return indexResult.vectors.get(cid) || null;
+    return null;
+  };
+
+  const candWithVecs = candList
+    .map((c) => ({ cand: c, vec: resolveVec(c) }))
+    .filter((entry) => Array.isArray(entry.vec) && entry.vec.length === qVec.length);
+
+  if (!candWithVecs.length) {
+    return { dims: [], candidates: [] };
+  }
+
+  const dimImpact = qVec.map((qv, dIdx) => {
+    let absSum = Math.abs(qv);
+    for (const { vec } of candWithVecs) {
+      absSum += Math.abs(qv * (vec[dIdx] || 0)) * 4;
+    }
+    return {
+      dim: dIdx,
+      label: fNames[dIdx] || `d${dIdx}`,
+      queryVal: Number(qv.toFixed(4)),
+      absSum,
+    };
+  });
+  dimImpact.sort((a, b) => b.absSum - a.absSum);
+  const topDims = dimImpact.slice(0, Math.max(4, Math.min(12, Number(maxDims) || 8)));
+
+  const candidateRows = candWithVecs.map(({ cand, vec }, idx) => {
+    let fullDot = 0;
+    for (let i = 0; i < qVec.length; i++) fullDot += qVec[i] * (vec[i] || 0);
+    return {
+      rank: idx + 1,
+      chunkId: cand.id || cand.chunkId,
+      docId: cand.docId,
+      fiscalPeriod: cand.fiscalPeriod,
+      denseCosine: Number(Number(cand.denseScore ?? fullDot).toFixed(4)),
+      cells: topDims.map((td) => {
+        const chunkVal = Number((vec[td.dim] || 0).toFixed(4));
+        const dotContrib = Number((qVec[td.dim] * (vec[td.dim] || 0)).toFixed(5));
+        return {
+          dim: td.dim,
+          label: td.label,
+          queryVal: td.queryVal,
+          chunkVal,
+          dotContrib,
+        };
+      }),
+    };
+  });
+
+  return {
+    dims: topDims.map(({ dim, label, queryVal }) => ({ dim, label, queryVal })),
+    candidates: candidateRows,
+  };
+}
+
+export function buildBm25TermContribData(
+  candidates = [],
+  queryTerms = [],
+  totalDocs = 1,
+  avgdl = 1,
+  maxTerms = 7,
+) {
+  const candList = Array.isArray(candidates) ? candidates.slice(0, 5) : [];
+  if (!candList.length) {
+    return { terms: [], candidates: [] };
+  }
+
+  const explained = candList.map((c) => explainCandidateMath(c, queryTerms, totalDocs, avgdl));
+  const termAgg = new Map();
+  for (const row of explained) {
+    for (const t of row.bm25Terms || []) {
+      const prev = termAgg.get(t.term) || { term: t.term, idf: t.idf, totalContrib: 0 };
+      prev.totalContrib += t.bm25Contrib;
+      if (t.idf > prev.idf) prev.idf = t.idf;
+      termAgg.set(t.term, prev);
+    }
+  }
+
+  const sortedTerms = Array.from(termAgg.values())
+    .sort((a, b) => b.totalContrib - a.totalContrib || b.idf - a.idf)
+    .slice(0, Math.max(3, Math.min(10, Number(maxTerms) || 7)));
+
+  const candidateRows = explained.map((ex, idx) => {
+    const byTerm = new Map((ex.bm25Terms || []).map((t) => [t.term, t]));
+    return {
+      rank: idx + 1,
+      chunkId: ex.chunkId,
+      docId: ex.docId,
+      fiscalPeriod: ex.fiscalPeriod,
+      bm25Total: ex.bm25Total,
+      terms: sortedTerms.map((st) => {
+        const hit = byTerm.get(st.term);
+        return {
+          term: st.term,
+          tf: hit?.tf ?? 0,
+          idf: hit?.idf ?? st.idf,
+          tfNorm: hit?.tfNorm ?? 0,
+          bm25Contrib: hit?.bm25Contrib ?? 0,
+        };
+      }),
+    };
+  });
+
+  return {
+    terms: sortedTerms.map((t) => ({
+      term: t.term,
+      idf: Number(t.idf.toFixed(4)),
+      totalContrib: Number(t.totalContrib.toFixed(4)),
+    })),
+    candidates: candidateRows,
+  };
+}
+
 function estimateTokens(text) {
   const s = String(text || '');
   return Math.max(1, Math.ceil(s.length / 4));
@@ -1477,6 +1608,8 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     if (tbl.id === 'tbl-gpu-serving' && /\b(ttft|prefix cache|prefix router|serving|ray)\b/i.test(qLower)) score += 4;
     if (tbl.id === 'tbl-quant-matrix' && /\b(bf16|fp8|int4|awq|vram|quantization)\b/i.test(qLower)) score += 6;
     if (tbl.id === 'tbl-sla-policy' && /\b(sla|purge|webhook|pii|ner|sandbox sql|ceiling)\b/i.test(qLower)) score += 6;
+    if (tbl.id === 'tbl-capex-fy2025' && /\b(capex|capital expenditure|lithography|benches|spares depots?|burn-in)\b/i.test(qLower)) score += 6;
+    if (tbl.id === 'tbl-network-bench' && /\b(400g|qsfp|rocev2|tail latency|fec|power \/ port|power per port)\b/i.test(qLower)) score += 6;
 
     if (score > bestScore) {
       bestScore = score;
@@ -1485,7 +1618,7 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
   }
 
   const asksStructured =
-    /\b(revenue|income|profit|cash|debt|tranches?|coupon|maturity|share|percent|segment|region|north america|ttft|fp8|bf16|int4|kv|vram|quantization|sla|ceiling|purge|webhook|pii|fine-tuning|lora|how much|calculate|sum|compare|break down)\b/i.test(qLower);
+    /\b(revenue|income|profit|cash|debt|tranches?|coupon|maturity|share|percent|segment|region|north america|ttft|fp8|bf16|int4|kv|vram|quantization|sla|ceiling|purge|webhook|pii|fine-tuning|lora|capex|capital expenditure|lithography|spares|tail latency|power|rocev2|400g|how much|calculate|sum|compare|break down)\b/i.test(qLower);
 
   if (!bestTable || bestScore < 3 || !asksStructured) {
     return {
@@ -1597,6 +1730,32 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
       value: 'RAG = Exact chunk & page ID',
       formula: 'External retrieval index vs weight-implicit fine-tuning',
     });
+  } else if (bestTable.id === 'tbl-capex-fy2025' && totalCol1 !== null) {
+    computedMetrics.push({
+      label: 'Total FY2025 Capital Expenditures',
+      value: `$${totalCol1.toLocaleString('en-US')}M`,
+      formula: `${numericVals1.join(' + ')} = ${totalCol1} USD millions`,
+    });
+    const testers = extractNumericVal(allRows[0]?.[valCol1]);
+    if (testers !== null && totalCol1 > 0) {
+      const share = ((testers / totalCol1) * 100).toFixed(2);
+      computedMetrics.push({
+        label: 'Optical Lithography Testers Share',
+        value: `${share}%`,
+        formula: `(${testers} / ${totalCol1}) * 100 = ${share}%`,
+      });
+    }
+  } else if (bestTable.id === 'tbl-network-bench') {
+    const legLat = extractNumericVal(allRows[0]?.['Tail Latency (us)']);
+    const optLat = extractNumericVal(allRows[allRows.length - 1]?.['Tail Latency (us)']);
+    if (legLat && optLat) {
+      const ratio = (legLat / optLat).toFixed(2);
+      computedMetrics.push({
+        label: 'Tail Latency Speedup (1600G RoCEv2 vs 400G)',
+        value: `${ratio}x lower (${optLat} us)`,
+        formula: `${legLat} / ${optLat} = ${ratio}x`,
+      });
+    }
   } else {
     if (
       ['tbl-segment-fy2025', 'tbl-region-fy2025', 'tbl-q1-fy2026'].includes(bestTable.id) &&

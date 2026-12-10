@@ -8,33 +8,33 @@ export const CORPUS_DISCLAIMER =
 export const CORPUS_COLLECTIONS = Object.freeze([
   Object.freeze({
     id: 'all',
-    label: 'All Collections (20 Docs)',
+    label: 'All Collections (24 Docs)',
     description:
-      'Complete 20-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, GPU/eval contracts, and governance policies.',
+      'Complete 24-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, GPU/network/eval specs, and governance policies.',
   }),
   Object.freeze({
     id: 'financial',
-    label: 'Horizon Photonics Filings (7)',
+    label: 'Horizon Photonics Filings (8)',
     description:
-      'Synthetic multi-year financial filings (FY2023 to Q1 FY2026) and debt covenants exercising segment tables, SKUs, and period drift.',
+      'Synthetic multi-year financial filings (FY2023 to Q1 FY2026), debt covenants, and FY2025 capex schedules exercising segment tables, SKUs, and period drift.',
   }),
   Object.freeze({
     id: 'anyscale',
-    label: 'Anyscale RAG Guides (5)',
+    label: 'Anyscale RAG Guides (6)',
     description:
-      'Engineering guides covering lifecycles, RAG vs fine-tuning, OCR/chunking, hybrid RRF + reranking, structured SQL tools, eval triad, and Ray scaling.',
+      'Engineering guides covering lifecycles, RAG vs fine-tuning, OCR/chunking, hybrid RRF + reranking, structured SQL tools, eval triad, observability, and Ray scaling.',
   }),
   Object.freeze({
     id: 'hardware',
-    label: 'GPU & Eval Specs (4)',
+    label: 'GPU & Eval Specs (5)',
     description:
-      'Heterogeneous CPU/GPU serving sizing, quantization tradeoffs, cluster telemetry, and browser-local WebGPU evaluation invariants.',
+      'Heterogeneous CPU/GPU serving sizing, quantization tradeoffs, cluster telemetry, RDMA optical fabric benchmarks, and browser-local WebGPU evaluation invariants.',
   }),
   Object.freeze({
     id: 'policy',
-    label: 'Governance, Security & SLA (4)',
+    label: 'Governance, Security & SLA (5)',
     description:
-      'Audit provenance rules, PII redaction & prompt-injection guardrails, optical procurement SLAs, and semantic cache invalidation policies.',
+      'Audit provenance rules, PII redaction & prompt-injection guardrails, optical procurement SLAs, semantic cache invalidation, and pre-deploy release gates.',
   }),
 ]);
 
@@ -208,6 +208,37 @@ export const STRUCTURED_TABLES = Object.freeze([
       Object.freeze({ 'Governance Control': 'Sandbox SQL Execution', 'Target SLA': '120 ms', 'Max Ceiling': '250 ms', 'Enforcement Gate': 'Read-only AST parser' }),
       Object.freeze({ 'Governance Control': 'Webhook Cache Purge', 'Target SLA': '30 s', 'Max Ceiling': '60 s', 'Enforcement Gate': 'Version epoch key bump' }),
       Object.freeze({ 'Governance Control': 'PII NER Masking Coverage', 'Target SLA': '99.8%', 'Max Ceiling': '100.0%', 'Enforcement Gate': 'Pre-embedding ingest gate' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-capex-fy2025',
+    title: 'Horizon Photonics FY2025 Capital Expenditure & Test Capacity Allocation',
+    docId: 'fin-fy2025-capex-backlog',
+    pageNumber: 1,
+    fiscalPeriod: 'FY2025',
+    unit: 'USD millions',
+    columns: Object.freeze(['Capital Allocation Program', 'FY2025 ($M)', 'FY2024 ($M)', 'Capex Share %']),
+    rows: Object.freeze([
+      Object.freeze({ 'Capital Allocation Program': 'Optical Lithography Testers', 'FY2025 ($M)': 310, 'FY2024 ($M)': 210, 'Capex Share %': '41.89%' }),
+      Object.freeze({ 'Capital Allocation Program': 'Cleanroom Optical Benches', 'FY2025 ($M)': 220, 'FY2024 ($M)': 160, 'Capex Share %': '29.73%' }),
+      Object.freeze({ 'Capital Allocation Program': 'Sovereign Spares Depots', 'FY2025 ($M)': 140, 'FY2024 ($M)': 95, 'Capex Share %': '18.92%' }),
+      Object.freeze({ 'Capital Allocation Program': 'Reliability Burn-In Ovens', 'FY2025 ($M)': 70, 'FY2024 ($M)': 55, 'Capex Share %': '9.46%' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-network-bench',
+    title: 'Coherent Optical Fabric Interconnect & RoCEv2 Tail-Latency Benchmark',
+    docId: 'hw-network-rdma-spec',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'us / W / BER',
+    columns: Object.freeze(['Optical Fabric Profile', 'Tail Latency (us)', 'Power / Port (W)', 'FEC Margin']),
+    rows: Object.freeze([
+      Object.freeze({ 'Optical Fabric Profile': '400G QSFP-DD Legacy', 'Tail Latency (us)': 4.8, 'Power / Port (W)': 14.5, 'FEC Margin': '1e-12' }),
+      Object.freeze({ 'Optical Fabric Profile': 'CPO-800G Leaf-Spine', 'Tail Latency (us)': 2.1, 'Power / Port (W)': 9.2, 'FEC Margin': '1e-15' }),
+      Object.freeze({ 'Optical Fabric Profile': 'SKU-OPT-1600 RoCEv2', 'Tail Latency (us)': 1.4, 'Power / Port (W)': 11.8, 'FEC Margin': '1e-15' }),
     ]),
   }),
 ]);
@@ -1411,6 +1442,266 @@ export const DOCUMENTS = Object.freeze([
       }),
     ]),
   }),
+
+  // ==================== PHASE 7 CORPUS EXPANSION (+4 DOCS, +16 PAGES -> 24 DOCS / 96 PAGES) ====================
+  Object.freeze({
+    id: 'fin-fy2025-capex-backlog',
+    title: 'Horizon Photonics Corp. — FY2025 Capital Allocation & Backlog Conversion Note',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-capex-disclosure',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'CAPEX25-P1',
+        text:
+          '# FY2025 Capital Expenditure & Test Capacity Allocation Schedule\n' +
+          'Horizon Photonics deployed $740 million of capital expenditures across cleanroom metrology, optical test capacity, and regional sovereign spares depots during FY2025 (up from $520 million in FY2024).\n\n' +
+          '| Capital Allocation Program | FY2025 ($M) | FY2024 ($M) | Capex Share % |\n' +
+          '| --- | ---: | ---: | ---: |\n' +
+          '| Optical Lithography Testers | 310 | 210 | 41.89% |\n' +
+          '| Cleanroom Optical Benches | 220 | 160 | 29.73% |\n' +
+          '| Sovereign Spares Depots | 140 | 95 | 18.92% |\n' +
+          '| Reliability Burn-In Ovens | 70 | 55 | 9.46% |\n\n' +
+          'Optical Lithography Testers absorbed $310 million (41.89 percent of FY2025 capex) to expand automated wafer-level waveguide alignment throughput ahead of hyperscale builds.\n\n' +
+          'Cleanroom Optical Benches ($220 million, 29.73 percent) and Sovereign Spares Depots ($140 million, 18.92 percent) scaled assembly capacity while keeping Reliability Burn-In Ovens disciplined at $70 million.\n\n' +
+          'Consolidated capital allocation ratios prioritized automated alignment throughput across existing Taiwan and Singapore cleanrooms over brick-and-mortar shell construction during FY2025.\n\n' +
+          'Scheduled equipment installation milestones kept incremental manufacturing wafer-sort turnaround under ten business days during Q4 FY2025 optical switch volume acceleration runs.\n\n' +
+          'Long-horizon tooling leases remained zero across cleanroom optical bench builds, reflecting conservative balance-sheet asset ownership directly backed by internal operating cash generation.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-capex-fy2025']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'CAPEX25-P2',
+        text:
+          '## Committed Backlog Conversion & Multi-Quarter Prepayments (FY2025)\n' +
+          'Committed non-cancellable optical interconnect backlog exiting FY2025 totaled $3,980 million across Tier-1 cloud operators and sovereign research campuses, up 61 percent year over year.\n\n' +
+          'Long-term wafer foundry capacity prepayments stood at $490 million at FY2025 fiscal close, reserving epitaxy laser dies and glass substrate capacity across partner cleanrooms.\n\n' +
+          'Backlog conversion models schedule 72 percent of closing commitments for physical factory release inside the following twelve calendar months.\n\n' +
+          'Prepayment amortization reduces per-unit Data Center Compute wafer costs proportionally as committed volume thresholds clear monthly audit milestones.\n\n' +
+          'Contractual backlog covenants enforce quarterly take-or-pay cancellation fees protecting booked wafer substrate inventory against sudden customer hyperscale delivery deferrals.\n\n' +
+          'Sovereign research customers increased multi-year spare transceiver commitments by 44 percent during late FY2025 as national GPU centers locked in optical delivery windows.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'CAPEX25-P3',
+        text:
+          '## Automated Asset Depreciation & Free Cash Generation Discipline\n' +
+          'Cleanroom test equipment depreciates straight-line over five-year useful asset lives, totaling $285 million in FY2025 cost-of-revenue depreciation charges.\n\n' +
+          'Even after funding $740 million of capital intensity, Horizon Photonics expanded free cash flow margin while keeping total gross balance-sheet debt at $1,620 million.\n\n' +
+          'Test floor utilization averaged 92 percent across calibrated automated coupling cells, avoiding idle depreciation drag on gross margins.\n\n' +
+          'Spare parts consigned to European and Pacific regional colocation hubs cut customer cluster downtime under contractual four-hour SLA replacement tiers.\n\n' +
+          'Fixed-asset verification teams execute semi-annual physical serial audits confirming cleanroom burn-in rack placements match ERP asset depreciation ledgers.\n\n' +
+          'Accelerated tax depreciation incentives across sovereign packaging lines partially offset incremental cash tax outflows generated by record FY2025 operating profits.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'CAPEX25-P4',
+        text:
+          '## Foundry Cleanroom Milestone Sign-Off & Audit Controls (FY2025)\n' +
+          'Capital release gates compel dual sign-off from cleanroom manufacturing engineering and corporate treasury prior to wiring equipment milestone disbursements.\n\n' +
+          'Every installed Optical Lithography Tester undergoes certified sub-micron thermal drift verification before depreciation begins on financial statements.\n\n' +
+          'FY2025 capex disclosures reconcile cleanly against the $740 million consolidated cash flow statement investing line without off-balance-sheet leases.\n\n' +
+          'Management keeps capital horizon guidance scoped strictly to committed rolling four-quarter cleanroom outlays.\n\n' +
+          'Treasury capital budgeting enforces strict ROI payback horizons under 24 months for incremental test handlers across both CPO-800G and 1.6-terabit optical packaging lines.\n\n' +
+          'Quarterly board audit packets trace every $10 million cleanroom expenditure tranche directly to verified supplier factory acceptance certificates.\n\n' +
+          'Multi-year sovereign depot expansion schedules balance bonded customs staging requirements cleanly across Frankfurt, Dublin, and Tokyo logistics warehouses.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'anyscale-observability-cost',
+    title: 'Anyscale RAG Observability, OpenTelemetry Tracing & Query Economics Guide',
+    collection: 'anyscale',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'ANY-OBS-P1',
+        text:
+          '# OpenTelemetry Span Attribution & Stage-Level RAG Latency Budgeting\n' +
+          'Production RAG endpoints trace every query end-to-end across OpenTelemetry spans: query transformation, dense embedding fetch, Okapi BM25 lexical scan, RRF fusion, cross-encoder reranking, and LLM token streaming.\n\n' +
+          'Isolating span durations reveals whether tail latency spikes originate inside dense vector ANN queues, slow cross-encoder token attention, or cold KV cache prefill stalls.\n\n' +
+          'Anyscale dashboard alerts attach immutable chunk IDs, BM25 IDF weights, and cosine dot-product sums directly to sampled trace payloads for rapid root-cause triage.\n\n' +
+          'Structuring trace tags by fiscal period (`FY2025` vs `Q1 FY2026`) lets operators detect period-filter drift immediately after new quarterly filings ship.\n\n' +
+          'Span correlation IDs propagate cleanly from browser UI client submissions through Anyscale Ray Serve Ingress routers right down to vector partition shards.\n\n' +
+          'Structured OpenTelemetry metrics export p50, p95, and p99 latencies independently for sparse Okapi BM25 lexical lookup versus dense bi-encoder vector retrieval stages.\n\n' +
+          'Real-time Prometheus exporters flag cache-bypass spikes immediately when analyst queries switch from broad conceptual primers to targeted single-quarter table comparisons.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'ANY-OBS-P2',
+        text:
+          '## Cost-Per-1K-Query Economics: Hybrid Cache + Vector Storage Tiering\n' +
+          'Unbounded dense re-embedding and uncached FP16 full-prompt prefills inflate compute expenditure linearly with analyst QPS.\n\n' +
+          'Tiered vector quantization stores hot compressed uint8 scalar-quantized vectors inside DRAM HNSW indexes while keeping full float32 verification vectors on fast NVMe object slabs for second-pass exact cosine rescoring.\n\n' +
+          'Pairing OpenTelemetry per-stage cost accounting with semantic + prefix caching cuts effective GPU compute dollars per 1,000 RAG queries by over 58 percent.\n\n' +
+          'Batch index refreshes leverage preemptible CPU workers on Ray Data alongside spot GPU embedding pools with Parquet checkpoint recovery.\n\n' +
+          'Dynamic batch coalescing packs short analytical queries tightly onto saturated embedding workers so median per-query serialization overhead stays under 2 milliseconds.\n\n' +
+          'Cost dashboards partition monthly cloud invoices across offline ingestion, semantic cache RAM footprints, HNSW storage slices, and LLM GPU decode replicas.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'ANY-OBS-P3',
+        text:
+          '## Automated Drift Probes, Synthetic Shadow Queries & Alert Routing\n' +
+          'Continuous synthetic canary suites replay 20 deterministic golden queries every hour across production Ray Serve replicas to measure retrieval Recall@K and citation grounding stability.\n\n' +
+          'When chunking updates alter UTF-16 character span hashes or split pipe tables, diffing alerts block production index promotion automatically.\n\n' +
+          'Per-tenant quota rate limits isolate runaway bulk research scripts cleanly from interactive analyst terminal sessions.\n\n' +
+          'Trace exporters scrub PII tokens prior to writing telemetry spans into centralized audit buckets.\n\n' +
+          'Long-tail anomaly detectors alert engineers whenever candidate overlap drops suddenly across newly chunked customer PDF filings compared with baseline corpora.\n\n' +
+          'Replayable query trace dumps store top-20 retrieved chunk spans alongside reranker margins so offline debugging requires zero reproduction guesswork.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'ANY-OBS-P4',
+        text:
+          '## Glass-Box Score Telemetry: Cosine Dot Sums & Per-Term IDF Logs\n' +
+          'Logging per-dimension dot-product alignment alongside per-term BM25 TF-IDF bars lets domain teams audit why candidate #1 beat candidate #2.\n\n' +
+          'Visualizing semantic dimension contributions prevents silent failure when domain acronyms shift across quarterly investor releases.\n\n' +
+          'Standardized OpenTelemetry semantic conventions unify telemetry across offline Ray Data evaluation sweeps and live streaming inference.\n\n' +
+          'Interactive client notebooks reproduce identical BM25 IDF weights and dot-product alignments locally so engineers debug ranking shifts safely without touching prod keys.\n\n' +
+          'Clear attribution waterfalls break every final RRF rank shift into exact lexical, dense, and metadata period-alignment components.\n\n' +
+          'Per-query token counters audit exact prompt-budget headroom across retrieved context windows so latency SLOs stay bounded under multi-document synthesis bursts.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'hw-network-rdma-spec',
+    title: 'Coherent Optical Fabric Interconnect & RDMA Cluster Latency Reference',
+    collection: 'hardware',
+    fiscalPeriod: 'Reference',
+    docType: 'hardware-spec',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'HW-NET-P1',
+        text:
+          '# Coherent Optical Fabric Interconnect & RoCEv2 Tail-Latency Spec\n' +
+          'Distributed multi-node RAG reranking and long-context tensor-parallel decode depend on deterministic ultra-low-latency optical links connecting HBM3e GPU pods.\n\n' +
+          '| Optical Fabric Profile | Tail Latency (us) | Power / Port (W) | FEC Margin |\n' +
+          '| --- | ---: | ---: | --- |\n' +
+          '| 400G QSFP-DD Legacy | 4.8 | 14.5 | 1e-12 |\n' +
+          '| CPO-800G Leaf-Spine | 2.1 | 9.2 | 1e-15 |\n' +
+          '| SKU-OPT-1600 RoCEv2 | 1.4 | 11.8 | 1e-15 |\n\n' +
+          'Upgrading from 400G QSFP-DD Legacy (4.8 microseconds tail latency, 14.5W per port) to CPO-800G Leaf-Spine (2.1 microseconds, 9.2W) or SKU-OPT-1600 RoCEv2 (1.4 microseconds, 11.8W) sharply tightens collective all-reduce tails.\n\n' +
+          'Lower port power draw frees rack thermal headroom for liquid-cooled GPU accelerator trays running dense batch embedding jobs.\n\n' +
+          'Measured optical link margins maintain stable throughput across 2-meter rack intra-pod trunks and 100-meter campus leaf-spine fibers without retimer latency overhead.\n\n' +
+          'Low-jitter optical clock recovery keeps distributed MoE and RAG cross-encoder worker synchronization stable across 128-accelerator fabric domains during peak query surges.\n\n' +
+          'Integrated optical transimpedance amplifiers minimize thermal crosstalk across densely packed 64-port liquid-cooled switch blades carrying dual-rail RoCEv2 collective traffic.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-network-bench']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'HW-NET-P2',
+        text:
+          '## Forward Error Correction (FEC) Floors & Zero-Loss RoCEv2 PFC Tuning\n' +
+          'Staircase Forward Error Correction guarantees 1e-15 post-FEC bit-error resilience across dense 800-gigabit leaf-spine trunks under sustained cluster load.\n\n' +
+          'Explicit Congestion Notification (ECN) marks queued packets early before Priority Flow Control pause frames stall interactive Ray Serve token decode.\n\n' +
+          'Adaptive routing hashes RoCEv2 queue-pair flows dynamically across equal-cost optical spine paths without packet reordering.\n\n' +
+          'Micro-burst telemetry counters sample sub-millisecond egress queue depths across top-of-rack optical switches before transient tail-latency jitter accumulates.\n\n' +
+          'Co-designed Congestion Control keeps sustained RoCEv2 bisection utilization above 94 percent without head-of-line blocking during concurrent RAG inference.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'HW-NET-P3',
+        text:
+          '## KV-Cache Disaggregation Over Dedicated High-Speed Optical NICs\n' +
+          'Separating prefill GPU pools from decode GPU pools relies on direct NIC-to-HBM GPUDirect RDMA transfers moving KV cache pages in sub-millisecond bursts.\n\n' +
+          'Dedicated management VLANs isolate telemetry exporters and Parquet vector sync traffic away from critical all-reduce lanes.\n\n' +
+          'Automated link flap telemetry correlates optical eye-margin dip alerts cleanly with rack cooling inlet sensors.\n\n' +
+          'Zero-copy RDMA scatter-gather descriptors avoid extra CPU memory staging copies when moving multi-megabyte quantized prompt caches between hosts.\n\n' +
+          'Deterministic RDMA flow pacing prevents storage backfill checkpoints from colliding with sub-200-ms interactive user prefill windows.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'HW-NET-P4',
+        text:
+          '## Hardware Optical Compliance Matrix & Redundant Spine Verification\n' +
+          'Cluster acceptance testing stresses N-1 optical spine link failures while measuring p99 interactive RAG decode jitter across 64-GPU domains.\n\n' +
+          'Dual-rail leaf topology ensures single transceiver optical lane degradation triggers automatic standby path convergence within 500 microseconds.\n\n' +
+          'Telemetry ring buffers preserve raw optical power and FEC counters across every production cutover verification run.\n\n' +
+          'Proactive transceiver replacement triggers whenever laser bias current climbs 15 percent above baseline factory optical calibration tolerances.\n\n' +
+          'Multi-campus optical interconnect testbeds validate firmware upgrades for 72 hours under synthetic LLM KV-cache bursts prior to cluster fleet rollout.\n\n' +
+          'Continuous bit-error-rate margin trending catches gradual connector contamination weeks before physical transceiver link resets occur during live cluster inference.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'pol-model-eval-gate',
+    title: 'Production RAG Deployment Release Gates, Red-Team Audit & Canary Rollback SLA',
+    collection: 'policy',
+    fiscalPeriod: 'Reference',
+    docType: 'release-policy',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'POL-GATE-P1',
+        text:
+          '# Pre-Deploy Evaluation Thresholds & Automated Regression Blocking\n' +
+          'No prompt revision, embedding update, or chunking rule change ships to production RAG endpoints without passing CI automated golden-set gates.\n\n' +
+          'Mandatory pre-deploy release gates enforce Recall@5 >= 98 percent, Structured Match = 100 percent, Refusal Accuracy = 100 percent, and zero pipe-table split counts (`tableSplit = 0`).\n\n' +
+          'Shadow A/B evaluation sweeps compare proposed retrieval parameters directly against frozen baseline responses before shifting even 5 percent of live traffic.\n\n' +
+          'Any drop below calibrated threshold floors blocks CI merge status automatically pending causal failure-bucket triage.\n\n' +
+          'Deterministic seed pins ensure repeated nightly CI regression runs produce bit-identical chunk counts, retrieval ranks, and verification verdicts.\n\n' +
+          'Release sign-off checklists require documented zero-regression evidence across all four evaluation failure buckets before unlocking deployment tags on main branches.\n\n' +
+          'Automated schema diff verifiers confirm every newly added relational table binds cleanly to explicit unit identifiers and verified physical document page coordinates.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'POL-GATE-P2',
+        text:
+          '## Adversarial Prompt-Injection Red-Teaming & Boundary Verification\n' +
+          'Security pre-release checks run synthetic adversarial documents attempting indirect delimiter escape, hidden system instruction injection, and cross-tenant RBAC probing.\n\n' +
+          'Refusal stress tests confirm queries naming FY2027 guidance, Japanese Yen targets, or preferred-stock dividends always trigger explicit `REFUSE` verdicts cleanly.\n\n' +
+          'Red-team outputs undergo regex and AST scanning verifying zero raw HTML injection, script tags, or unverified extrapolated figures pass downstream.\n\n' +
+          'Automated sanitizer test harnesses validate prompt delimiter wrappers against nested XML/JSON closing-tag attacks inside uploaded text files.\n\n' +
+          'Cross-tenant access control assertions verify restricted board memos remain invisible under direct lexical keyword probes from unprivileged tokens.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'POL-GATE-P3',
+        text:
+          '## Canary Promotion Schedule & Automatic Rollback Policy\n' +
+          'Approved RAG builds roll out progressively via 5 percent canary slices monitored over 30-minute observation windows against baseline TTFT and grounding budgets.\n\n' +
+          'If canary telemetry records two consecutive citation faithfulness violations or p95 TTFT > 350 ms breaches, automated controllers abort rollout and revert index pointers within 10 seconds.\n\n' +
+          'Immutable deployment SHA receipts bind every served citation bundle to exact corpus revision and reranker configuration.\n\n' +
+          'Rollback health checks evaluate live HTTP 200 status, Content-Security-Policy headers, and structured tool AST blocklists across every serving replica.\n\n' +
+          'Progressive traffic shifting preserves live in-flight user WebSockets while gracefully draining deprecated index versions without connection drops.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'POL-GATE-P4',
+        text:
+          '## Post-Incident Causal Review & 《学习观》 Pattern Transfer Ledger\n' +
+          'Every near-miss incident logged by canary verifiers generates a reproducible minimal failing test case partitioned cleanly into `[A] Miss`, `[B] Period Drift`, `[C] Numeric`, or `[D] Refusal` buckets.\n\n' +
+          'Weekly engineering reviews verify that resolved bug patterns stay locked in golden regression fixtures so identical failures never recur across quarterly corpus additions.\n\n' +
+          'Compliance officers sign off quarterly on clean archive replay of golden citation verification traces.\n\n' +
+          'Cross-team transfer exercises require engineers to classify unseen production failure traces into exact `[A]..[D]` remediation buckets before deploying hotfixes.\n\n' +
+          'Continuous failure-mode catalogs maintain auditable root-cause histories linking each regression fix back to automated regression unit tests.\n\n' +
+          'Long-term audit vaults index both winning candidate chunk vectors and rejected near-miss distractors so external regulators can audit every boundary decision cleanly.\n\n' +
+          'Immutable CI artifacts bundle exact benchmark precision metrics alongside sanitized diagnostic transcripts prior to unlocking automated cloud production rollouts.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
 ]);
 
 export const PRESET_QUESTIONS = Object.freeze([
@@ -1655,6 +1946,46 @@ export const EVAL_BENCHMARK = Object.freeze([
     expectedKeywords: Object.freeze(['dividend', 'Q4 FY2026']),
     expectedPeriod: 'Q4 FY2026',
     answerable: false,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-17',
+    category: 'fin-capex-structured',
+    query: 'Break down Horizon Photonics FY2025 capital expenditure allocation across Optical Lithography Testers, Cleanroom Optical Benches, and Sovereign Spares Depots.',
+    expectedDocIds: Object.freeze(['fin-fy2025-capex-backlog']),
+    expectedKeywords: Object.freeze(['310', '220', '740']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: 'tbl-capex-fy2025',
+  }),
+  Object.freeze({
+    id: 'eval-18',
+    category: 'anyscale-observability-cost',
+    query: 'How do OpenTelemetry span attribution, uint8 vector storage tiering, and semantic caching cut cost per 1,000 RAG queries?',
+    expectedDocIds: Object.freeze(['anyscale-observability-cost']),
+    expectedKeywords: Object.freeze(['OpenTelemetry', '58', 'tiering']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-19',
+    category: 'hardware-network-bench',
+    query: 'Compare 400G QSFP-DD Legacy, CPO-800G Leaf-Spine, and SKU-OPT-1600 RoCEv2 optical fabric tail latency and power per port.',
+    expectedDocIds: Object.freeze(['hw-network-rdma-spec']),
+    expectedKeywords: Object.freeze(['4.8', '2.1', '1.4']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-network-bench',
+  }),
+  Object.freeze({
+    id: 'eval-20',
+    category: 'policy-deployment-gate',
+    query: 'What pre-deploy evaluation thresholds, red-team injection checks, and 5 percent canary rollback SLA govern RAG production releases?',
+    expectedDocIds: Object.freeze(['pol-model-eval-gate']),
+    expectedKeywords: Object.freeze(['98', 'canary', 'rollback']),
+    expectedPeriod: 'Reference',
+    answerable: true,
     structuredQueryId: null,
   }),
 ]);

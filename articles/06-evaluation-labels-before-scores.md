@@ -67,7 +67,7 @@ def summarize_judgment_coverage(retrieved_ids: Sequence[str], judgments: dict[st
 > **Scope guardrail:** Separate evaluation metrics into location retrieval, passage support, numeric/unit correctness, and abstention precision; no benchmark count substitutes for human source verification.
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the automated 16-question evaluation dashboard, test unseen diagnostic scenarios, and inspect all 4 failure buckets (<code>[A]</code>–<code>[D]</code>) in <code>In [8]</code>.</span>
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the automated 20-question evaluation dashboard, test unseen diagnostic scenarios, and inspect all 4 failure buckets (<code>[A]</code>–<code>[D]</code>) in <code>In [8]</code>.</span>
 <a href="browser-rag/notebook.html#cell-eval">Open In [8] Evaluation Dashboard →</a>
 </div>
 

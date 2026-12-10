@@ -26,7 +26,7 @@
   <nav class="lab-navigation" aria-label="Notebook navigation">
     <a href="index.html" target="_top">Reading guide</a>
     <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
-    <a href="../01-two-lifecycles.html" target="_top">RAG Docs</a>
+    <a href="../blog.html" target="_top">Blog</a>
     <a href="../index.html" target="_top">Portfolio →</a>
   </nav>
 </header>
@@ -36,7 +36,7 @@
     <div class="nb-hero-copy">
       <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
       <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
-      <p class="nb-hero-desc">Step live from a 20-document, 4-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 16-query failure diagnosis, and Ray scaling.</p>
+      <p class="nb-hero-desc">Step live from a 24-document, 4-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 20-query failure diagnosis, and Ray scaling.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
@@ -59,7 +59,7 @@
       <nav class="nb-embed-links" aria-label="Related lab entry points">
         <a href="index.html" target="_top">Reading guide</a>
         <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
-        <a href="../01-two-lifecycles.html" target="_top">RAG Docs →</a>
+        <a href="../blog.html" target="_top">Blog →</a>
       </nav>
     </div>
   </section>
@@ -115,7 +115,7 @@
           <aside class="nb-doc-master" aria-label="Document list">
             <div class="nb-master-head">
               <span>Reference Corpus Index</span>
-              <span id="nb-master-count" class="nb-badge">20 docs</span>
+              <span id="nb-master-count" class="nb-badge">24 docs</span>
             </div>
             <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
           </aside>
@@ -261,6 +261,14 @@
           </div>
         </div>
 
+        <div class="nb-subcard nb-mt">
+          <div class="nb-subcard-head">
+            <h3>Query vs. Top-K Cosine Dot-Product Heatbar</h3>
+            <span class="nb-hint">Top semantic/feature dims contributing to q · c = cos(q, c)</span>
+          </div>
+          <div id="nb-cosine-dot-svg" class="nb-svg-host"></div>
+        </div>
+
         <details class="nb-code-drawer" data-code-cell="3">
           <summary>View Code · Python (Ray Data Embed) &amp; Browser JS</summary>
           <div id="nb-code-3" class="nb-code-grid"></div>
@@ -345,12 +353,21 @@
         <div id="nb-transform-panel" class="nb-subcard nb-mt"></div>
         <div id="nb-rank-columns" class="nb-rank-columns"></div>
         <div id="nb-chunk-math-drawer" class="nb-subcard nb-mt" aria-live="polite"></div>
-        <div class="nb-subcard nb-mt">
-          <div class="nb-subcard-head">
-            <h3>Candidate Score Breakdown</h3>
-            <span class="nb-hint">Dense cos · BM25 · RRF + Rerank boost</span>
+        <div class="nb-split-2 nb-mt">
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Candidate Score Breakdown</h3>
+              <span class="nb-hint">Dense cos · BM25 · RRF + Rerank boost</span>
+            </div>
+            <div id="nb-score-chart" class="nb-svg-host"></div>
           </div>
-          <div id="nb-score-chart" class="nb-svg-host"></div>
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>BM25 Per-Term TF-IDF Contribution Chart</h3>
+              <span class="nb-hint">Exact query-token IDF × TF saturation stack</span>
+            </div>
+            <div id="nb-bm25-contrib-svg" class="nb-svg-host"></div>
+          </div>
         </div>
         <div id="nb-math-proofs" class="nb-math-proofs"></div>
 
@@ -491,7 +508,7 @@
       </div>
     </article>
 
-    <!-- Cell 8: 16-Question Automated Eval & Production Scaling Estimator -->
+    <!-- Cell 8: 20-Question Automated Eval & Production Scaling Estimator -->
     <article class="nb-cell" id="cell-eval" tabindex="-1" aria-labelledby="h-cell-8">
       <div class="nb-gutter">
         <span class="in-prompt" id="prompt-8">In [8]:</span>
@@ -501,7 +518,7 @@
         <header class="nb-cell-header">
           <div>
             <p class="eyebrow">STAGE 08 · EVALUATION TAXONOMY &amp; RAY SCALING ESTIMATOR</p>
-            <h2 id="h-cell-8">16-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
+            <h2 id="h-cell-8">20-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../06-evaluation-labels-before-scores.html" target="_top">Ch 06</a>
@@ -556,7 +573,7 @@
         </div>
 
         <details class="nb-disclosure nb-mt">
-          <summary>Inspect All 16 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
+          <summary>Inspect All 20 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
           <div id="nb-eval-table" class="nb-table-wrap"></div>
         </details>
 

@@ -20,8 +20,8 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 <a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
 <a href="{path_prefix}index.html#projects">Work</a>
+<a href="{path_prefix}blog.html">Blog</a>
 <a href="{path_prefix}agent-continue.html"{' aria-current="page"' if active_nav == 'showcase' else ''}>Agent Continue</a>
-<a href="{path_prefix}journal.html">Journal</a>
 {rag_guide_link}
 <a href="{path_prefix}index.html#demo">RAG lab</a>
 </nav></header>

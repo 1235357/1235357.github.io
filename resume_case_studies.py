@@ -140,6 +140,7 @@ RESUME_CASE_STUDIES = (
         ),
         'actions': (
             ('Open the public educational demo source', 'https://github.com/1235357/newspulse-cs310-demo', True),
+            ('Read Engineering Deep-Dive Blog', '../blog-newspulse-cs310.html', False),
         ),
         'decisions': (
             (
@@ -255,6 +256,7 @@ RESUME_CASE_STUDIES = (
         ),
         'actions': (
             ('Open the prototype source', 'https://github.com/1235357/cs496-evidence-agent', True),
+            ('Read Engineering Deep-Dive Blog', '../blog-cs496-evidence-agent.html', False),
             ('See the separate Forge × Zebra team practicum', 'zebra-techdocs.html', False),
         ),
         'decisions': (
@@ -294,6 +296,7 @@ RESUME_CASE_STUDIES = (
         ),
         'actions': (
             ('Open the team training code', 'https://github.com/Lareina2441/LLaVA-GI', True),
+            ('Read Research Deep-Dive Blog', '../blog-llava-gi.html', False),
             ('Open the team checkpoint', 'https://huggingface.co/Lareina2441/LLaVA-GI', False),
         ),
         'decisions': (

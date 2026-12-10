@@ -120,12 +120,15 @@ class RAGReadingTest(unittest.TestCase):
         html = (self.output / 'browser-rag/inspector.html').read_text(encoding='utf-8')
         self.assertIn('<a href="index.html" target="_top">Reading guide</a>', html)
         self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', html)
+        self.assertIn('<a href="../blog.html" target="_top">Blog</a>', html)
 
     def test_curriculum_pages_render_docs_tree_and_breadcrumbs(self):
         for rel in (
+            'blog.html',
             'journal.html',
             'browser-rag/index.html',
             'qwen-serving-cutover.html',
+            'agent-continue-blog.html',
             *(f'{slug}.html' for slug in CHAPTERS),
         ):
             with self.subTest(page=rel):
@@ -143,7 +146,7 @@ class RAGReadingTest(unittest.TestCase):
     def test_nested_header_footer_and_styles_point_to_the_root(self):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
         links = [attrs.get('href') for tag, attrs in parsed(html).elements if tag in ('a', 'link')]
-        for required in ('../index.html', '../index.html#projects', '../journal.html',
+        for required in ('../index.html', '../index.html#projects', '../blog.html',
                          '../SITE-LICENSE.txt', '../browser-rag/index.html', 'inspector.html'):
             self.assertIn(required, links)
         self.assertTrue(any(x.startswith('../style.css?v=') for x in links if x))
@@ -207,7 +210,7 @@ class RAGReadingTest(unittest.TestCase):
     def test_guide_without_portfolio_prefixes_its_journal_link(self):
         html = build.render_page('Guide', render_guide(), path_prefix='../',
                                  stylesheet_href='../style.css')
-        self.assertIn('href="../index.html">Journal', html)
+        self.assertIn('href="../index.html">Blog', html)
 
     def test_kunling_diagrams_and_anyscale_references_across_chapters_01_to_06(self):
         guide = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')

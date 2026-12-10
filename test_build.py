@@ -309,7 +309,7 @@ class FreshBuildTest(unittest.TestCase):
             output.mkdir()
             build.render_site(self.root, output)
             expected = 'style.css?v=' + hashlib.sha256(body.replace(b'\r\n', b'\n')).hexdigest()[:16]
-            for name in ('index.html', 'journal.html', '01-test.html'):
+            for name in ('index.html', 'blog.html', 'journal.html', '01-test.html'):
                 page = (output / name).read_text(encoding='utf-8')
                 self.assertIn(f'href="{expected}"', page, name)
                 if name != 'index.html':
@@ -604,15 +604,16 @@ class NavigationTest(unittest.TestCase):
             self.assertIn('FIELD NOTES / ' + number + '</p>', output)
 
     def test_generated_reading_links_use_supported_font_glyphs(self):
-        # Manrope bundles U+2192, not U+2197. Cover the journal and article template.
+        # Manrope bundles U+2192, not U+2197. Cover the blog hub, journal mirror, and article template.
         build.build()
-        journal = (build.ROOT / 'dist' / 'journal.html').read_text(encoding='utf-8')
-        for label in ('Open the lab', 'Read the API decisions', 'Read the execution-contract chapter'):
-            self.assertIn(label + ' →</a>', journal)
-            self.assertNotIn(label + ' ↗', journal)
+        for hub_name in ('blog.html', 'journal.html'):
+            hub = (build.ROOT / 'dist' / hub_name).read_text(encoding='utf-8')
+            for label in ('Open the lab', 'Read the API decisions', 'Read the execution-contract chapter'):
+                self.assertIn(label + ' →</a>', hub)
+                self.assertNotIn(label + ' ↗', hub)
         for source in (build.ROOT / 'articles').glob('*.md'):
             article = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
-            self.assertIn('href="journal.html">Series index →</a>', article)
+            self.assertIn('href="blog.html">Series index →</a>', article)
             self.assertNotIn('Series index ↗', article)
 
     def test_personal_entry_preserves_complete_journal_and_project_access(self):
@@ -627,7 +628,7 @@ class NavigationTest(unittest.TestCase):
         ):
             self.assertIn(f'id="{project}"', output)
         self.assertIn('href="browser-rag/inspector.html"', output)
-        self.assertIn('href="journal.html"', output)
+        self.assertIn('href="blog.html"', output)
         self.assertIn('id="demo"', output)
         self.assertIn('id="project-demo"', output)
         self.assertIn('src="browser-rag/inspector.html" loading="lazy"', output)
@@ -639,12 +640,15 @@ class NavigationTest(unittest.TestCase):
                          (build.ROOT / 'assets' / 'portrait' / 'zhentong-ye.jpg').read_bytes())
         self.assertTrue((build.ROOT / 'dist' / 'assets' / 'portrait' / 'NOTICE.txt').is_file())
         self.assertTrue((build.ROOT / 'dist' / 'portfolio-demo.mjs').is_file())
+        blog_hub = (build.ROOT / 'dist' / 'blog.html').read_text(encoding='utf-8')
         journal = (build.ROOT / 'dist' / 'journal.html').read_text(encoding='utf-8')
-        self.assertIn('FIELD NOTES / SERIES</p>', journal)
+        self.assertIn('FIELD NOTES / SERIES</p>', blog_hub)
+        self.assertIn('<link rel="canonical" href="blog.html">', journal)
         for source in (build.ROOT / 'articles').glob('*.md'):
+            self.assertIn(f'href="{source.stem}.html"', blog_hub)
             self.assertIn(f'href="{source.stem}.html"', journal)
             article = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
-            self.assertIn('href="journal.html">Series index', article)
+            self.assertIn('href="blog.html">Series index', article)
 
     def test_article_has_generated_section_navigation(self):
         # Removing the generated outline should fail even if headings still render.
@@ -801,7 +805,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                    if element['tag'] == 'a' and element['attrs'].get('href') == release]
         self.assertEqual(len(matches), 1)
         link = matches[0]
-        self.assertEqual(''.join(link['text']), 'v5.8.0 Releases →')
+        self.assertEqual(''.join(link['text']), 'v5.8.1 Releases →')
         self.assertNotIn('https://github.com/1235357/agent-continue/releases', self.output)
         self.assertNotIn('/releases/tag/v3.0.11', self.output)
         self.assertTrue(any(ancestor['attrs'].get('id') == 'agent-continue'
@@ -816,7 +820,7 @@ class ProfileHierarchyTest(unittest.TestCase):
     def test_link_decoration_uses_a_glyph_in_the_bundled_font(self):
         # Manrope includes U+2192 but not U+2197; avoid a fallback tofu mark.
         self.assertNotIn('↗', self.output)
-        self.assertIn('v5.8.0 Releases →', self.output)
+        self.assertIn('v5.8.1 Releases →', self.output)
         self.assertIn('LinkedIn →', self.output)
 
     def test_forge_public_evidence_is_visible_and_evaluation_remains_pending(self):
@@ -824,10 +828,11 @@ class ProfileHierarchyTest(unittest.TestCase):
                     if element['tag'] == 'li' and element['attrs'].get('id') == 'forge-docs')
         links = [element for element in self.dom.elements
                  if element['tag'] == 'a' and card in element['ancestors']]
-        self.assertEqual(len(links), 3)
+        self.assertEqual(len(links), 4)
         self.assertEqual(links[0]['attrs']['href'], 'projects/zebra-techdocs.html')
         self.assertEqual(links[1]['attrs']['href'], 'https://zebra-techdocs-practicum.vercel.app/')
         self.assertEqual(links[2]['attrs']['href'], 'https://github.com/1235357/zebra-public-site-archive')
+        self.assertEqual(links[3]['attrs']['href'], 'blog-zebra-techdocs.html')
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
         self.assertIn('Delivered Dec 2026 · 9 verified live findings & 4-tab portal', content)
@@ -996,11 +1001,13 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         nav_pages = [
             'index.html', 'agent-continue.html', 'agent-continue-blog.html',
             'agent-continue/index.html', 'agent-continue/privacy.html',
-            'journal.html', 'browser-rag/index.html',
-            *(p.name for p in sorted(dist.glob('0[1-8]-*.html'))),
+            'blog.html', 'journal.html', 'browser-rag/index.html',
+            *(p.name for p in sorted(dist.glob('0[1-9]-*.html'))),
+            *(p.name for p in sorted(dist.glob('10-*.html'))),
+            *(p.name for p in sorted(dist.glob('blog-*.html'))),
             *(f'projects/{p.name}' for p in sorted((dist / 'projects').glob('*.html'))),
         ]
-        expected_nav = ['Work', 'Agent Continue', 'Journal', 'RAG guide', 'RAG lab']
+        expected_nav = ['Work', 'Blog', 'Agent Continue', 'RAG guide', 'RAG lab']
         for rel in nav_pages:
             html = (dist / rel).read_text(encoding='utf-8')
             with self.subTest(page=rel):

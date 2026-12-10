@@ -45,7 +45,7 @@ PROJECT_BRIEFS = (
             ('Open Browser RAG Lab', '../browser-rag/inspector.html', True),
             ('Interactive RAG Notebook', '../browser-rag/notebook.html', False),
             ('Start Reading Guide', '../browser-rag/index.html', False),
-            ('All 10 Chapters', '../journal.html', False),
+            ('All 10 Chapters', '../blog.html', False),
             ('Python API Source', 'https://github.com/1235357/nvidia-financial-rag', False),
         ),
         'figure': {
@@ -141,7 +141,7 @@ export function assembleProvenanceContext(input) {
         'theme': 'ikb',
         'accent_bar': '#002fa7',
         'eyebrow': 'AGENTIC RUNTIME · MV3 EXTENSION · WINDOWS–LINUX MCP BRIDGE',
-        'title': 'Agent Continue v5.8.0',
+        'title': 'Agent Continue v5.8.1',
         'subtitle': (
             'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a reboot-resilient '
             '26-tool Windows and OpenSSH MCP control plane that keeps private Linux GPU workstations completely off the public internet.'
@@ -157,7 +157,7 @@ export function assembleProvenanceContext(input) {
         'actions': (
             ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
             ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
-            ('Download v5.8.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('Download v5.8.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy & Security Model', '../agent-continue/privacy.html', False),
         ),
         'figure': {
@@ -220,7 +220,7 @@ function syncPolicyFromDisk() {
                 '01 · Shared Security Parity Across HTTP Relay and Stdio Transport',
                 'Early bridge prototypes enforced consent checks only on the HTTPS relay while leaving stdio wrappers permissive. '
                 'Extracting mcp-security.mjs guarantees identical Kill Switch, path/shell blocklists, and redacted audit logs on every transport.',
-                'Shipped in v5.8.0 with automated stdio security parity checks and DPAPI secret storage.',
+                'Shipped in v5.8.1 with automated stdio security parity checks and DPAPI secret storage.',
             ),
             (
                 '02 · Single-Egress Boundary with OpenSSH Agent Forwarding',
@@ -262,6 +262,7 @@ function syncPolicyFromDisk() {
         ),
         'actions': (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
+            ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
             ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
             ('Systems Case Study', 'heterogeneous-systems.html', False),
@@ -363,6 +364,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'actions': (
             ('Read arXiv v3', 'https://arxiv.org/abs/2607.29401v3', True),
+            ('Read Research Deep-Dive Blog', '../blog-osef-video-evidence.html', False),
             ('Interactive v1 Archify Diagram', '../figures/osef-inference.archify.html?theme=light', False),
             ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
@@ -457,6 +459,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Open Live Practicum Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
+            ('Read Practicum Deep-Dive Blog', '../blog-zebra-techdocs.html', False),
             ('Interactive Workflow Diagram', '../figures/forge-docs-workflow.html', False),
             ('Zebra Public Archive GitHub', 'https://github.com/1235357/zebra-public-site-archive', False),
             ('CS 496 Evidence Agent GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
@@ -662,6 +665,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Open DebateEngine Live Demo', 'https://1235357.github.io/debate-engine/', True),
+            ('Read DebateEngine Blog', '../blog-debate-engine.html', False),
+            ('Read ReviewReceipt Blind-Review Blog', '../blog-reviewreceipt-blind.html', False),
             ('DebateEngine on GitHub', 'https://github.com/1235357/debate-engine', False),
             ('Open ReviewReceipt Web App', 'https://scopecheck-zye.app.space/', False),
             ('ReviewReceipt on GitHub', 'https://github.com/1235357/reviewreceipt-deepspace', False),
@@ -823,7 +828,7 @@ def _render_subsystems_block(brief):
 
 def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_href='../style.css',
                          demo_script_href='../portfolio-demo.mjs', has_rag_guide=False,
-                         has_agent_continue_blog=False, all_briefs=PROJECT_BRIEFS):
+                         has_agent_continue_blog=False, available_blog_pages=None, all_briefs=PROJECT_BRIEFS):
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="../SITE-LICENSE.txt">Site license</a>' if public_release else ''
     rag_guide_nav = '<a href="../browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
@@ -831,12 +836,16 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     # Keep action links strictly valid in partial synthetic builds (e.g., FreshBuildTest without browser-rag or blog)
     actions_html = []
     for act_label, href, is_primary in brief['actions']:
-        if not has_rag_guide and ('browser-rag/' in href or href in ('../journal.html',)):
+        if not has_rag_guide and ('browser-rag/' in href or href in ('../journal.html', '../blog.html')):
             continue
         if href == '../browser-rag/notebook.html' and not (output_dir / 'browser-rag' / 'notebook.html').is_file():
             continue
         if not has_agent_continue_blog and href == '../agent-continue-blog.html':
             continue
+        if available_blog_pages is not None:
+            rel_href = href.removeprefix('../')
+            if (rel_href.startswith('blog-') or rel_href == 'agent-continue-blog.html') and rel_href not in available_blog_pages:
+                continue
         if href.startswith('../figures/') and not (output_dir / href.removeprefix('../').split('?', 1)[0]).is_file():
             continue
         cls = ' class="primary-link"' if is_primary else ''
@@ -936,8 +945,8 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <a class="wordmark" href="../index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
 <a href="../index.html#projects" aria-current="page">Work</a>
+<a href="../blog.html">Blog</a>
 <a href="../agent-continue.html">Agent Continue</a>
-<a href="../journal.html">Journal</a>
 {rag_guide_nav}
 <a href="../index.html#demo">RAG lab</a>
 </nav></header>
@@ -977,7 +986,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 
 def write_project_pages(output_dir: Path, *, public_release=False, stylesheet_href='style.css',
                         demo_script_href='portfolio-demo.mjs', has_rag_guide=False,
-                        has_agent_continue_blog=False) -> list[Path]:
+                        has_agent_continue_blog=False, available_blog_pages=None) -> list[Path]:
     projects_dir = output_dir / 'projects'
     projects_dir.mkdir(exist_ok=True)
     written = []
@@ -991,6 +1000,7 @@ def write_project_pages(output_dir: Path, *, public_release=False, stylesheet_hr
             demo_script_href='../' + demo_script_href,
             has_rag_guide=has_rag_guide,
             has_agent_continue_blog=has_agent_continue_blog,
+            available_blog_pages=available_blog_pages,
         )
         target.write_text(html, encoding='utf-8')
         written.append(target)

@@ -46,7 +46,7 @@ returned **REFUSE**, with **no answer released**. This is a dated failure, not a
 current browser-model result; [inspect the failure and its limits](#a-real-failure-at-the-generation-boundary).
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Explore all 20 preloaded reference documents across 4 domains (or load your own PDF/Markdown locally) inside <code>In [1]</code> before changing a query.</span>
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Explore all 24 preloaded reference documents across 4 domains (or load your own PDF/Markdown locally) inside <code>In [1]</code> before changing a query.</span>
 <a href="browser-rag/notebook.html#cell-corpus">Open In [1] Corpus Explorer →</a>
 </div>
 

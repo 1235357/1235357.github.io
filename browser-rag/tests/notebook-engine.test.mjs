@@ -11,6 +11,8 @@ import {
 } from '../notebook-corpus.mjs';
 import {
   assemblePromptContext,
+  buildBm25TermContribData,
+  buildCosineHeatbarData,
   buildVectorIndex,
   chunkDocuments,
   computeAttentionUCurve,
@@ -24,25 +26,25 @@ import {
   transformQueryPipeline,
 } from '../notebook-engine.mjs';
 
-test('notebook-corpus exports 20 multi-domain documents (>=48 pages, >=320 chunks), 10 tables, 8 presets, and 16 benchmark items cleanly', () => {
+test('notebook-corpus exports 24 multi-domain documents (96 pages, >=400 chunks), 12 tables, 8 presets, and 20 benchmark items cleanly', () => {
   assert.match(CORPUS_DISCLAIMER, /not audited SEC filings/i);
   assert.deepEqual(
     CORPUS_COLLECTIONS.map((c) => c.id),
     ['all', 'financial', 'anyscale', 'hardware', 'policy'],
   );
-  assert.equal(DOCUMENTS.length, 20);
+  assert.equal(DOCUMENTS.length, 24);
   const byCol = {};
   for (const d of DOCUMENTS) byCol[d.collection] = (byCol[d.collection] || 0) + 1;
-  assert.deepEqual(byCol, { financial: 7, anyscale: 5, hardware: 4, policy: 4 });
-  assert.equal(STRUCTURED_TABLES.length, 10);
+  assert.deepEqual(byCol, { financial: 8, anyscale: 6, hardware: 5, policy: 5 });
+  assert.equal(STRUCTURED_TABLES.length, 12);
   assert.equal(PRESET_QUESTIONS.length, 8);
-  assert.equal(EVAL_BENCHMARK.length, 16);
+  assert.equal(EVAL_BENCHMARK.length, 20);
 
   const totalPages = DOCUMENTS.reduce((sum, d) => sum + d.pages.length, 0);
-  assert.ok(totalPages >= 48, `Expected >= 48 total corpus pages, got ${totalPages}`);
+  assert.ok(totalPages >= 96, `Expected >= 96 total corpus pages, got ${totalPages}`);
 
   const defaultChunked = chunkDocuments(DOCUMENTS, { strategy: 'section-table', chunkSize: 360, overlap: 64 });
-  assert.ok(defaultChunked.stats.totalChunks >= 320, `Expected >= 320 default chunks, got ${defaultChunked.stats.totalChunks}`);
+  assert.ok(defaultChunked.stats.totalChunks >= 400, `Expected >= 400 default chunks, got ${defaultChunked.stats.totalChunks}`);
 
   const totalChars = DOCUMENTS.reduce(
     (sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0),
@@ -441,4 +443,33 @@ test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, comp
   const sla = runStructuredTableLookup(STRUCTURED_TABLES, 'What webhook cache purge SLA ceiling and PII NER masking coverage policy apply?');
   assert.equal(sla.matched, true);
   assert.equal(sla.tableId, 'tbl-sla-policy');
+
+  const capex = runStructuredTableLookup(STRUCTURED_TABLES, 'Break down FY2025 capital expenditure across Optical Lithography Testers and Cleanroom Optical Benches.');
+  assert.equal(capex.matched, true);
+  assert.equal(capex.tableId, 'tbl-capex-fy2025');
+  assert.ok(capex.computedMetrics.some((m) => m.value === '$740M'));
+
+  const net = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare 400G QSFP-DD, CPO-800G Leaf-Spine, and SKU-OPT-1600 RoCEv2 tail latency.');
+  assert.equal(net.matched, true);
+  assert.equal(net.tableId, 'tbl-network-bench');
+
+  // 6. Step-by-step inline math chart data helpers
+  const cosHeatbar = buildCosineHeatbarData(hydeRet.queryVector, hydeRet.selectedCandidates, index, 8);
+  assert.equal(cosHeatbar.dims.length, 8);
+  assert.equal(cosHeatbar.candidates.length, hydeRet.selectedCandidates.length);
+  for (const row of cosHeatbar.candidates) {
+    assert.equal(row.cells.length, 8);
+    assert.ok(Number.isFinite(row.denseCosine));
+  }
+
+  const bm25Matrix = buildBm25TermContribData(
+    hydeRet.selectedCandidates,
+    hydeRet.queryTokens,
+    index.chunks.length,
+    index.avgdl,
+    7,
+  );
+  assert.ok(bm25Matrix.terms.length >= 1 && bm25Matrix.terms.length <= 7);
+  assert.equal(bm25Matrix.candidates.length, hydeRet.selectedCandidates.length);
+  assert.ok(bm25Matrix.candidates[0].bm25Total >= 0);
 });

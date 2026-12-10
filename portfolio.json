@@ -44,7 +44,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v5.8.0 Releases",
+    "label": "Agent Continue v5.8.1 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -124,8 +124,8 @@
       "title": "NVIDIA Financial RAG",
       "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
-      "phase": "Working browser lab · 10-chapter field guide & 24 diagrams",
-      "summary": "Ask a PDF locally and trace UTF-16 source spans via pure-JS BM25, optional WebGPU retrieval, 24 diagrams, and a 10-chapter guide.",
+      "phase": "Working browser lab · 10-chapter field guide & 24 RAG diagrams",
+      "summary": "Ask a PDF locally and trace UTF-16 source spans via pure-JS BM25, optional WebGPU retrieval, 24 RAG diagrams, and a 10-chapter guide.",
       "description": "Inspect source pages, passage rankings, UTF-16 spans, and assembled context directly in the browser without requiring a server. A separately packaged Python API explores service integration with request-scoped failure contracts.",
       "details": [
         "Built an offline Python document index and a browser inspection lab pairing client-side PDF.js parsing with pure-JS Lexical BM25 + optional WebGPU MiniLM/Qwen execution.",
@@ -150,7 +150,7 @@
         },
         {
           "label": "10-chapter field guide",
-          "href": "journal.html"
+          "href": "blog.html"
         },
         {
           "label": "RAG guide",
@@ -185,7 +185,7 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "Public release v5.8.0 · MV3 scheduler + 26-tool MCP bridge",
+      "phase": "Public release v5.8.1 · MV3 scheduler + 26-tool MCP bridge",
       "summary": "Autonomous multi-turn MV3 scheduler paired with a reboot-resilient 26-tool Windows/OpenSSH MCP bridge and DPAPI/audit parity.",
       "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports both official OpenAI Tunnel stdio and OAuth 2.1 HTTPS relays.",
       "details": [
@@ -213,7 +213,7 @@
           "href": "agent-continue.html"
         },
         {
-          "label": "v5.8.0 Releases",
+          "label": "v5.8.1 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -235,7 +235,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v5.8.0 Releases",
+          "label": "v5.8.1 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]
@@ -269,6 +269,10 @@
           "href": "projects/weflow-harness.html"
         },
         {
+          "label": "Engineering blog",
+          "href": "blog-weflow-harness.html"
+        },
+        {
           "label": "Live 5-stage lab",
           "href": "https://1235357.github.io/weflow-harness/"
         },
@@ -289,6 +293,10 @@
         {
           "label": "Project brief",
           "href": "projects/weflow-harness.html"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-weflow-harness.html"
         },
         {
           "label": "Live 5-stage lab",
@@ -324,6 +332,10 @@
           "href": "projects/osef-video-evidence.html"
         },
         {
+          "label": "Engineering blog",
+          "href": "blog-osef-video-evidence.html"
+        },
+        {
           "label": "arXiv preprint (v3)",
           "href": "https://arxiv.org/abs/2607.29401v3"
         },
@@ -340,6 +352,10 @@
         {
           "label": "Project brief",
           "href": "projects/osef-video-evidence.html"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-osef-video-evidence.html"
         },
         {
           "label": "arXiv preprint (v3)",
@@ -373,6 +389,10 @@
         {
           "label": "GitHub archive",
           "href": "https://github.com/1235357/zebra-public-site-archive"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-zebra-techdocs.html"
         }
       ]
     },
@@ -394,6 +414,10 @@
         {
           "label": "Project brief",
           "href": "projects/cs496-support-evidence-gate.html"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-cs496-evidence-agent.html"
         },
         {
           "label": "GitHub",
@@ -420,6 +444,10 @@
         {
           "label": "Project brief",
           "href": "projects/debate-engine.html"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-debate-engine.html"
         },
         {
           "label": "Live demo",
@@ -452,6 +480,10 @@
           "href": "projects/debate-engine.html#reviewreceipt-blind"
         },
         {
+          "label": "Engineering blog",
+          "href": "blog-reviewreceipt-blind.html"
+        },
+        {
           "label": "Web app",
           "href": "https://scopecheck-zye.app.space/"
         },
@@ -481,6 +513,10 @@
           "href": "projects/llava-gi.html"
         },
         {
+          "label": "Engineering blog",
+          "href": "blog-llava-gi.html"
+        },
+        {
           "label": "Training code",
           "href": "https://github.com/Lareina2441/LLaVA-GI"
         },
@@ -508,6 +544,10 @@
         {
           "label": "GitHub",
           "href": "https://github.com/Spartina-Technology/universal-email-mcp"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-universal-email-mcp.html"
         }
       ]
     },
@@ -530,6 +570,10 @@
         {
           "label": "Project brief",
           "href": "projects/newspulse-cs310.html"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-newspulse-cs310.html"
         },
         {
           "label": "GitHub",
@@ -559,6 +603,10 @@
         {
           "label": "Release v4.7.5",
           "href": "https://github.com/1235357/research-english-academic-paper-writing-guide/releases/latest"
+        },
+        {
+          "label": "Engineering blog",
+          "href": "blog-academic-writing-skill.html"
         }
       ]
     }

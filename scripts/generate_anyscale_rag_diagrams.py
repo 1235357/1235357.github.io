@@ -20,12 +20,12 @@ import xml.etree.ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIGURES_DIR = REPO_ROOT / "figures"
 
-# Soft Anyscale semantic palette (fill, stroke, ink)
-PAL_COMPUTE = ("#dae8fc", "#4A7EC7", "#0F172A")
-PAL_DATA = ("#d5e8d4", "#4B9460", "#0F172A")
-PAL_STORAGE = ("#fff2cc", "#C28E2C", "#0F172A")
-PAL_LLM = ("#e1d5e7", "#7C5AA6", "#0F172A")
-PAL_GUARD = ("#f8cecc", "#C24D49", "#7F1D1D")
+# Soft Anyscale + Clear-Paper v5 semantic palette (fill, stroke, ink)
+PAL_COMPUTE = ("#dae8fc", "#002fa7", "#0F172A")
+PAL_DATA = ("#d5e8d4", "#047857", "#0F172A")
+PAL_STORAGE = ("#fff2cc", "#b45309", "#0F172A")
+PAL_LLM = ("#e1d5e7", "#6d28d9", "#0F172A")
+PAL_GUARD = ("#fff1f2", "#dc2626", "#7F1D1D")
 PAL_DOC = ("#ffffff", "#1E293B", "#0F172A")
 PAL_NEUTRAL = ("#f8fafc", "#64748B", "#0F172A")
 INK_EDGE = "#334155"
@@ -99,18 +99,25 @@ class DiagramBuilder:
         h: float,
         title: str,
         *,
-        stroke: str = "#4B9460",
+        stroke: str = "#047857",
         fill: str = "none",
         align: str = "left",
         size: int = 13,
         dashed: bool = True,
+        zone_pill: str | None = None,
+        zone_pill_fill: str = "#f8fafc",
+        zone_pill_color: str | None = None,
     ) -> str:
         dash = "dashed=1;dashPattern=8 5;" if dashed else ""
         pad_edge = ";spacingLeft=10" if align == "left" else (";spacingRight=10" if align == "right" else "")
+        zpill = ""
+        if zone_pill:
+            zpc = zone_pill_color or stroke
+            zpill = f"zonePill={escape(zone_pill, quote=True)};zonePillFill={zone_pill_fill};zonePillColor={zpc};"
         self.cells.append(
             f'        <mxCell id="{cid}" value="{escape(title)}" '
             f'style="rounded=1;arcSize=6;fillColor={fill};strokeColor={stroke};strokeWidth=1.7;{dash}'
-            f'fontColor=#0F172A;fontSize={size};fontStyle=1;align={align};verticalAlign=top;spacingTop=6{pad_edge};html=1;container=1;shadow=0;" '
+            f'fontColor=#0F172A;fontSize={size};fontStyle=1;align={align};verticalAlign=top;spacingTop=6{pad_edge};{zpill}html=1;container=1;shadow=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry" />\n'
             f'        </mxCell>'
@@ -133,6 +140,11 @@ class DiagramBuilder:
         stack_count: int | None = None,
         font_size: float = 15.5,
         sub_size: float = 13.0,
+        card_accent: str | None = None,
+        accent_pos: str = "top",
+        badge: str | None = None,
+        icon: str | None = None,
+        spec_chip: str | None = None,
         extra_style: str = "",
     ) -> str:
         fill, stroke, ink = palette
@@ -160,9 +172,24 @@ class DiagramBuilder:
         }
         base_shape = shape_styles[kind]
         dash = "dashed=1;dashPattern=6 4;" if dashed else ""
+        v5_chrome = ""
+        node_fill, node_stroke, node_sw = fill, stroke, "1.8"
+        if kind == "rect":
+            eff_accent = card_accent or (stroke if stroke != "#1E293B" else "#002fa7")
+            node_fill = "#ffffff" if palette != PAL_GUARD else "#fff1f2"
+            node_stroke = "#cbd5e1" if palette != PAL_GUARD else "#fca5a5"
+            node_sw = "1.3"
+            v5_chrome += f"cardAccent={eff_accent};cardAccentPos={accent_pos};"
+            if icon:
+                v5_chrome += f"icon={icon};"
+            if badge:
+                v5_chrome += f"badge={escape(badge, quote=True)};"
+            if spec_chip:
+                v5_chrome += f"specChip={escape(spec_chip, quote=True)};"
+        shadow_val = "1" if kind == "rect" else "0"
         style = (
-            f"{base_shape}whiteSpace=wrap;html=1;fillColor={fill};strokeColor={stroke};"
-            f"strokeWidth=1.8;{dash}fontColor={ink};fontSize={font_size:g};align=center;verticalAlign=middle;shadow=0;{extra_style}"
+            f"{base_shape}whiteSpace=wrap;html=1;fillColor={node_fill};strokeColor={node_stroke};"
+            f"strokeWidth={node_sw};{dash}fontColor={ink};fontSize={font_size:g};align=center;verticalAlign=middle;shadow={shadow_val};{v5_chrome}{extra_style}"
         )
         self.cells.append(
             f'        <mxCell id="{cid}" value="{escape(val_html, quote=True)}" style="{style}" vertex="1" parent="1">\n'
@@ -306,7 +333,7 @@ def build_01_rag_architecture() -> DiagramBuilder:
     d = DiagramBuilder("01-rag-anyscale-architecture", "rag-arch-01", "End-to-End Anyscale RAG & Verified Serving", 960, 456)
     d.add_title("Two-Phase RAG — Offline Ingestion, Shared Store & Guarded Serving")
 
-    d.add_pool("pool_off", 20, 46, 686, 150, "Offline Ingestion Lifecycle", stroke="#4B9460")
+    d.add_pool("pool_off", 20, 46, 686, 150, "Offline Ingestion Lifecycle", stroke="#047857", zone_pill="BUILD TIME", zone_pill_fill="#ecfdf5")
     d.add_node("repo", 36, 98, 108, 76, "Filings", subtitle="PDFs", kind="cloud", palette=PAL_DOC, font_size=15)
     d.add_node("pages", 180, 96, 126, 80, "Pages", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
     d.add_node("chunks", 344, 96, 128, 80, "Chunks", kind="chunkStack", stack_count=5, palette=PAL_DOC, font_size=15)
@@ -320,21 +347,21 @@ def build_01_rag_architecture() -> DiagramBuilder:
     d.add_edge("chunks", "embed_off")
     d.add_edge("embed_off", "vstore", ex=1.0, ey=0.5, nx=0.0, ny=0.35, points=[(736, 136), (736, 164)], label="Build")
 
-    d.add_pool("pool_on", 20, 240, 686, 146, "Online Serving & Verification", stroke="#4A7EC7")
+    d.add_pool("pool_on", 20, 240, 686, 146, "Online Serving & Verification", stroke="#002fa7", zone_pill="REQUEST PATH", zone_pill_fill="#eef2ff")
     d.add_node("q_in", 36, 294, 110, 72, "Query", kind="ellipse", palette=PAL_DOC, font_size=15.5)
     d.add_node("embed_on", 178, 290, 140, 80, "Query\nEmbed", kind="hexagon", palette=PAL_COMPUTE, font_size=15)
     d.add_node("gate", 356, 284, 134, 92, "Gate\n>= 0.78", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("llm", 550, 290, 138, 80, "LLM", subtitle="Cited Reply", kind="rect", palette=PAL_LLM, font_size=15.5)
+    d.add_node("llm", 542, 282, 150, 92, "LLM", subtitle="Cited Reply", kind="rect", palette=PAL_LLM, icon="llm", spec_chip="temp=0", font_size=15.5)
 
     d.add_node("resp_ok", 770, 286, 164, 70, "Cited Answer", kind="ellipse", palette=PAL_DATA, font_size=15.5)
     d.add_node("resp_ref", 770, 376, 164, 66, "Safe Refusal", subtitle="Insufficient", kind="ellipse", palette=PAL_GUARD, font_size=15)
 
     d.add_edge("q_in", "embed_on")
     d.add_edge("embed_on", "vstore", ex=0.5, ey=0.0, nx=0.0, ny=0.68, points=[(248, 218), (740, 218), (740, 204)], label="Cosine Search", offset=(-70, 0))
-    d.add_edge("vstore", "gate", ex=0.5, ey=1.0, nx=0.5, ny=0.0, points=[(848, 260), (423, 260)], label="Top-K Chunks", offset=(24, 0))
+    d.add_edge("vstore", "gate", ex=0.5, ey=1.0, nx=0.5, ny=0.0, points=[(848, 260), (423, 260)], label="Top-K Chunks", offset=(-195, 0))
     d.add_edge("gate", "llm", label="Pass", offset=(0, 0))
     d.add_edge("llm", "resp_ok", label="200 OK")
-    d.add_edge("gate", "resp_ref", ex=0.5, ey=1.0, nx=0.0, ny=0.5, points=[(423, 412), (736, 412), (736, 409)], color="#C24D49", dashed=True, label="Below Threshold", offset=(-10, 0))
+    d.add_edge("gate", "resp_ref", ex=0.5, ey=1.0, nx=0.0, ny=0.5, points=[(423, 412), (736, 412), (736, 409)], color="#dc2626", dashed=True, label="Below Threshold", offset=(-10, 0))
     return d
 
 
@@ -342,7 +369,7 @@ def build_01b_two_lifecycles() -> DiagramBuilder:
     d = DiagramBuilder("01b-online-vs-offline-lifecycles", "rag-two-lifecycles-01b", "Offline Index Prep vs Online Request Lifecycles", 940, 400)
     d.add_title("Decoupled Lifecycles — Offline Corpus Build vs. Per-Request Online Runtime")
 
-    d.add_pool("pool_off", 20, 46, 682, 146, "Offline · Rebuild Only on Corpus Change", stroke="#4B9460")
+    d.add_pool("pool_off", 20, 46, 682, 146, "Offline · Rebuild Only on Corpus Change", stroke="#047857", zone_pill="OFFLINE BUILD", zone_pill_fill="#ecfdf5")
     d.add_node("o_docs", 38, 96, 128, 76, "PDFs", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
     d.add_node("o_chunk", 204, 96, 134, 76, "Chunks", kind="chunkStack", stack_count=5, palette=PAL_DOC, font_size=15)
     d.add_node("o_enc", 376, 94, 142, 80, "Passage\nEmbed", kind="hexagon", palette=PAL_COMPUTE, font_size=15)
@@ -355,7 +382,7 @@ def build_01b_two_lifecycles() -> DiagramBuilder:
     d.add_edge("o_enc", "o_hash")
     d.add_edge("o_hash", "snapshot", ex=1.0, ey=0.5, nx=0.0, ny=0.35, points=[(722, 134), (722, 178)], label="Write")
 
-    d.add_pool("pool_on", 20, 232, 682, 146, "Online · Bounded Latency (Zero PDF Reparse)", stroke="#4A7EC7")
+    d.add_pool("pool_on", 20, 232, 682, 146, "Online · Bounded Latency (Zero PDF Reparse)", stroke="#002fa7", zone_pill="ONLINE RUNTIME", zone_pill_fill="#eef2ff")
     d.add_node("q_in", 38, 286, 126, 70, "Request", kind="ellipse", palette=PAL_DOC, font_size=15)
     d.add_node("q_enc", 204, 282, 142, 78, "Query\nEmbed", kind="hexagon", palette=PAL_COMPUTE, font_size=15)
     d.add_node("q_gate", 386, 276, 142, 90, "Gate\n>= 0.78", kind="rhombus", palette=PAL_STORAGE, font_size=15)
@@ -427,30 +454,30 @@ def build_02_contract_api_flow() -> DiagramBuilder:
 
 
 def build_03_ranking_vs_threshold() -> DiagramBuilder:
-    d = DiagramBuilder("03-ranking-vs-threshold", "rag-ranking-03", "Dense Ranking vs Threshold & Period Check", 940, 360)
-    d.add_title("Cosine Similarity != Financial Truth — Threshold & Period-Decoy Gate")
+    d = DiagramBuilder("03-ranking-vs-threshold", "rag-ranking-03", "Dense Ranking vs Threshold & Period Check", 1020, 396)
+    d.add_title("Cosine Ranking != Financial Truth — Worked Threshold (0.78) & Period-Decoy Trace")
 
-    d.add_header(22, 58, 114, "Question")
-    d.add_header(174, 58, 134, "Vector Search")
-    d.add_header(356, 58, 140, "Threshold Gate")
-    d.add_header(546, 58, 140, "Period Match")
-    d.add_header(768, 58, 148, "Adjudication")
+    d.add_header(18, 52, 114, "Question")
+    d.add_header(178, 52, 158, "Vector Top-K")
+    d.add_header(402, 52, 138, "Score >= 0.78")
+    d.add_header(608, 52, 138, "Quarter Gate")
+    d.add_header(816, 52, 184, "Adjudication")
 
-    d.add_node("q", 22, 102, 114, 76, "Q1 FY26\nRevenue?", kind="ellipse", palette=PAL_DOC, font_size=14.5)
-    d.add_node("vs", 174, 98, 134, 84, "Cosine\nTop-K", kind="hexagon", palette=PAL_COMPUTE, font_size=15.5)
-    d.add_node("tg", 356, 94, 140, 92, "Score\n>= 0.78?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("pg", 546, 94, 140, 92, "Quarter\nMatch?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("ok", 768, 102, 148, 76, "Verified\nFact", kind="ellipse", palette=PAL_DATA, font_size=15.5)
+    d.add_node("q", 18, 108, 114, 78, "Q1 FY26\nRevenue?", kind="ellipse", palette=PAL_DOC, font_size=14.5)
+    d.add_node("vs", 176, 102, 162, 90, "Top-K Pool", subtitle="#1 0.84 · #2 0.79", kind="hexagon", palette=PAL_COMPUTE, font_size=15)
+    d.add_node("tg", 404, 100, 134, 94, "Score\n>= 0.78?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
+    d.add_node("pg", 610, 100, 134, 94, "Quarter\nMatch?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
+    d.add_node("ok", 814, 102, 186, 90, "Cited Q1 Fact", subtitle="Rank #2 (0.79) Pass", kind="rect", palette=PAL_DATA, icon="shield", spec_chip="evidence=verified", font_size=15)
 
-    d.add_node("ref_low", 346, 258, 160, 74, "Safe Refusal", subtitle="< 0.78 Score", kind="ellipse", palette=PAL_GUARD, font_size=15)
-    d.add_node("ref_dec", 536, 258, 160, 74, "Period Decoy", subtitle="FY25 Held", kind="rect", palette=PAL_GUARD, dashed=True, font_size=15)
+    d.add_node("ref_low", 376, 268, 190, 92, "Safe Refusal", subtitle="Floor < 0.78 Blocked", kind="rect", palette=PAL_GUARD, dashed=True, icon="filter", spec_chip="refusal_mode", font_size=15)
+    d.add_node("ref_dec", 584, 268, 198, 92, "Period Decoy Held", subtitle="Rank #1 FY25 (0.84)", kind="rect", palette=PAL_GUARD, dashed=True, icon="shield", spec_chip="period_mismatch", font_size=15)
 
     d.add_edge("q", "vs")
-    d.add_edge("vs", "tg", label="Top-5")
-    d.add_edge("tg", "pg", label="Pass")
-    d.add_edge("pg", "ok", label="Exact Q1")
-    d.add_edge("tg", "ref_low", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#C24D49", dashed=True, label="Hold")
-    d.add_edge("pg", "ref_dec", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#C24D49", dashed=True, label="Mismatch")
+    d.add_edge("vs", "tg", label="Top-5", offset=(0, -16))
+    d.add_edge("tg", "pg", label=">= 0.78", offset=(0, -16))
+    d.add_edge("pg", "ok", label="Exact Q1", offset=(0, -16))
+    d.add_edge("tg", "ref_low", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#dc2626", dashed=True, label="0.61 Hold")
+    d.add_edge("pg", "ref_dec", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#dc2626", dashed=True, label="FY25 Decoy")
     return d
 
 
@@ -544,27 +571,27 @@ def build_04_utf16_chunking() -> DiagramBuilder:
 
 
 def build_04b_chunking_comparison() -> DiagramBuilder:
-    d = DiagramBuilder("04b-chunking-strategies-comparison", "rag-chunk-cmp-04b", "Anyscale Chunking Strategies Comparison", 940, 420)
-    d.add_title("Chunking Strategies — Comparing Five Methods on Financial Reports")
+    d = DiagramBuilder("04b-chunking-strategies-comparison", "rag-chunk-cmp-04b", "Anyscale Chunking Strategies Comparison", 960, 446)
+    d.add_title("Chunking Strategies — Fixed Split Cuts Financial Tables vs. Structure-Aware Preservation")
 
-    d.add_header(224, 42, 180, "Strategy")
-    d.add_header(462, 42, 210, "Mechanism")
-    d.add_header(730, 42, 188, "Outcome")
+    d.add_header(216, 44, 188, "Strategy")
+    d.add_header(444, 44, 240, "Worked Split Boundary")
+    d.add_header(726, 44, 212, "Retrieval Outcome")
 
-    d.add_node("src", 22, 174, 136, 94, "SEC\nFilings", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15.5)
+    d.add_node("src", 22, 186, 138, 96, "Filing PDF\n& Table", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
     rows = [
-        ("s1", "Fixed-Size", "Token Window", "Splits Tables", PAL_NEUTRAL, PAL_GUARD),
-        ("s2", "Recursive", "Heading + Para", "Balanced Prose", PAL_COMPUTE, PAL_DATA),
-        ("s3", "Semantic", "Cosine Shift", "Coherent Topics", PAL_LLM, PAL_DATA),
-        ("s4", "Parent-Child", "Small -> Wide", "Rich Context", PAL_STORAGE, PAL_DATA),
-        ("s5", "Table-Aware", "Header + Rows", "Exact Cells", PAL_DATA, PAL_DATA),
+        ("s1", "Fixed-Size", "Cut @ 512 Tok Mid-Row", "Severed Unit Header", PAL_NEUTRAL, PAL_GUARD, "split", "severed=fail"),
+        ("s2", "Recursive", "Heading -> Para Split", "Intact Narrative Para", PAL_COMPUTE, PAL_DATA, "pdf", None),
+        ("s3", "Semantic", "Cosine Drop Split", "Coherent Section", PAL_LLM, PAL_DATA, "vector", None),
+        ("s4", "Parent-Child", "Child Hit -> 512 Parent", "Precise + Context", PAL_STORAGE, PAL_DATA, "split", "parent_id"),
+        ("s5", "Table-Aware", "Header + Rows Locked", "Exact Cell + $M Unit", PAL_DATA, PAL_DATA, "table", "unit_locked"),
     ]
-    for i, (prefix, name, mech, outcome, p_strat, p_out) in enumerate(rows):
-        ry = 76 + i * 68
-        nid = d.add_node(f"{prefix}_n", 222, ry, 184, 52, name, kind="rect", palette=p_strat, font_size=14.5)
-        mid = d.add_node(f"{prefix}_m", 460, ry, 214, 52, mech, kind="process", palette=PAL_DOC, font_size=14)
-        oid = d.add_node(f"{prefix}_o", 728, ry, 190, 52, outcome, kind="ellipse", palette=p_out, font_size=14)
-        d.add_edge("src", nid, ex=1.0, ey=0.5, nx=0.0, ny=0.5, points=[(188, 221), (188, ry + 26)])
+    for i, (prefix, name, mech, outcome, p_strat, p_out, ico, chip) in enumerate(rows):
+        ry = 76 + i * 72
+        nid = d.add_node(f"{prefix}_n", 214, ry, 192, 56, name, kind="rect", palette=p_strat, icon=ico, font_size=14.5)
+        mid = d.add_node(f"{prefix}_m", 442, ry, 244, 56, mech, kind="process", palette=PAL_DOC, font_size=13.5)
+        oid = d.add_node(f"{prefix}_o", 726, ry, 212, 56, outcome, kind="rect", palette=p_out, dashed=(p_out == PAL_GUARD), icon="shield" if chip else None, font_size=14)
+        d.add_edge("src", nid, ex=1.0, ey=0.5, nx=0.0, ny=0.5, points=[(186, 234), (186, ry + 28)])
         d.add_edge(nid, mid)
         d.add_edge(mid, oid)
     return d
@@ -600,7 +627,7 @@ def build_05_prompt_budget_verifier() -> DiagramBuilder:
     d.add_node("vs", 24, 100, 128, 104, "Vector\nStore", subtitle="Top-K Hits", kind="cylinder", palette=PAL_STORAGE, font_size=15.5)
     d.add_node("tmpl", 216, 110, 138, 84, "Prompt\nTemplate", kind="document", palette=PAL_STORAGE, font_size=15)
     d.add_node("rend", 408, 110, 152, 84, "Budget Gate", subtitle="<= 1,920 Tok", kind="process", palette=PAL_COMPUTE, font_size=15)
-    d.add_node("llm", 612, 110, 118, 84, "LLM", subtitle="temp = 0", kind="rect", palette=PAL_LLM, font_size=16)
+    d.add_node("llm", 604, 102, 134, 96, "LLM", subtitle="temp = 0", kind="rect", palette=PAL_LLM, icon="llm", spec_chip="grounded", font_size=16)
     d.add_node("ver", 780, 104, 134, 96, "Verify\nCites?", kind="rhombus", palette=PAL_DATA, font_size=15)
 
     d.add_node("ok", 764, 260, 152, 68, "Cited Answer", kind="ellipse", palette=PAL_DATA, font_size=15)
@@ -661,12 +688,12 @@ def build_06_evaluation_taxonomy() -> DiagramBuilder:
 
     d.add_node("set", 24, 156, 134, 90, "Golden\nEval Set", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
 
-    d.add_pool("p_ret", 216, 48, 704, 140, "Retrieval Evaluation (Index & Ranking)", stroke="#4A7EC7")
+    d.add_pool("p_ret", 216, 48, 704, 140, "Retrieval Evaluation (Index & Ranking)", stroke="#002fa7", zone_pill="RETRIEVAL", zone_pill_fill="#eef2ff")
     d.add_node("r_m", 236, 94, 210, 74, "Recall@K · MRR", subtitle="NDCG · Hit Rate", kind="process", palette=PAL_COMPUTE, font_size=15)
     d.add_node("r_e", 500, 94, 198, 74, "Buckets [A / B]", subtitle="Miss / Rank Drift", kind="rect", palette=PAL_GUARD, dashed=True, font_size=15)
     d.add_node("r_g", 748, 96, 152, 70, "Index Gate", kind="ellipse", palette=PAL_DATA, font_size=15)
 
-    d.add_pool("p_gen", 216, 214, 704, 144, "Generation Evaluation (Grounded Synthesis)", stroke="#7C5AA6")
+    d.add_pool("p_gen", 216, 214, 704, 144, "Generation Evaluation (Grounded Synthesis)", stroke="#6d28d9", zone_pill="GENERATION", zone_pill_fill="#f5f3ff")
     d.add_node("g_m", 236, 262, 210, 76, "Faithfulness", subtitle="+ Answer Relevance", kind="hexagon", palette=PAL_LLM, font_size=15)
     d.add_node("g_e", 500, 262, 198, 76, "Buckets [C / D]", subtitle="Math / Refusal", kind="rect", palette=PAL_GUARD, dashed=True, font_size=15)
     d.add_node("g_g", 748, 266, 152, 68, "Release Gate", kind="ellipse", palette=PAL_DATA, font_size=15)
@@ -681,14 +708,14 @@ def build_06_evaluation_taxonomy() -> DiagramBuilder:
 
 
 def build_06b_eval_ray() -> DiagramBuilder:
-    d = DiagramBuilder("06b-eval-online-vs-batch-ray", "rag-eval-ray-06b", "Online Inference vs Offline Batch Ray Data Evaluation", 960, 450)
+    d = DiagramBuilder("06b-eval-online-vs-batch-ray", "rag-eval-ray-06b", "Online Inference vs Offline Batch Ray Data Evaluation", 960, 466)
     d.add_title("Offline Batch Evaluation vs. Online Path — Ray Data CPU & Ray Data LLM")
 
-    d.add_pool("pool_on", 20, 44, 920, 128, "Online App Serving (Never Run Batch Judges Inline)", stroke="#4A7EC7")
+    d.add_pool("pool_on", 20, 44, 920, 130, "Online App Serving (Never Run Batch Judges Inline)", stroke="#002fa7", zone_pill="ONLINE PATH", zone_pill_fill="#eef2ff")
     d.add_node("on_q", 38, 86, 114, 68, "Request", kind="ellipse", palette=PAL_DOC, font_size=15)
     d.add_node("on_e", 214, 82, 146, 76, "Embed\nModel", kind="hexagon", palette=PAL_COMPUTE, font_size=15)
     d.add_node("on_v", 426, 76, 120, 88, "Vector\nStore", kind="cylinder", palette=PAL_STORAGE, font_size=15)
-    d.add_node("on_l", 610, 82, 122, 76, "LLM", kind="rect", palette=PAL_LLM, font_size=16)
+    d.add_node("on_l", 604, 80, 134, 80, "LLM", icon="llm", palette=PAL_LLM, font_size=16)
     d.add_node("on_r", 806, 86, 118, 68, "Reply", kind="ellipse", palette=PAL_DATA, font_size=15.5)
 
     d.add_edge("on_q", "on_e")
@@ -696,18 +723,18 @@ def build_06b_eval_ray() -> DiagramBuilder:
     d.add_edge("on_v", "on_l", label="Chunks")
     d.add_edge("on_l", "on_r", label="64 Req")
 
-    d.add_drop_arrow(248, 182, w=28, h=34, fill="#ffffff", stroke="#4B9460")
-    d.add_drop_arrow(612, 182, w=28, h=34, fill="#ffffff", stroke="#7C5AA6")
+    d.add_drop_arrow(248, 184, w=28, h=34, fill="#ffffff", stroke="#047857")
+    d.add_drop_arrow(612, 184, w=28, h=34, fill="#ffffff", stroke="#6d28d9")
 
-    d.add_pool("pool_ray", 20, 224, 920, 206, "Offline Batch Evaluation — Ray Data & Ray Data LLM", stroke="#4B9460")
-    d.add_pool("p_cpu", 38, 266, 368, 146, "Ray Data CPU Workers", stroke="#4B9460", fill="#f8fcf8")
-    d.add_node("c1", 56, 314, 154, 78, "CPU #1..#N", subtitle="Recall@K / MRR", kind="rect", palette=PAL_DATA, font_size=15)
-    d.add_node("c2", 232, 314, 154, 78, "Span Check", subtitle="Exact Offsets", kind="rect", palette=PAL_DATA, font_size=15)
+    d.add_pool("pool_ray", 20, 228, 920, 220, "Offline Batch Evaluation — Ray Data & Ray Data LLM", stroke="#047857", zone_pill="BATCH EVAL", zone_pill_fill="#ecfdf5")
+    d.add_pool("p_cpu", 38, 272, 376, 158, "Ray Data CPU Workers", stroke="#047857", fill="#f8fcf8", zone_pill="CPU POOL", zone_pill_fill="#ecfdf5")
+    d.add_node("c1", 54, 320, 162, 90, "CPU #1..#N", subtitle="Recall@K / MRR", kind="rect", palette=PAL_DATA, icon="cpu", spec_chip="ray.data.cpu", font_size=14.5)
+    d.add_node("c2", 234, 320, 162, 90, "Span Check", subtitle="Exact Offsets", kind="rect", palette=PAL_DATA, icon="eval", spec_chip="parquet_out", font_size=14.5)
 
-    d.add_pool("p_gpu", 448, 266, 310, 146, "Ray Data LLM GPU Pool", stroke="#4A7EC7", fill="#f6f9fe")
-    d.add_node("g1", 468, 314, 270, 78, "GPU Judge #1..#N", subtitle="Faithfulness + Correctness", kind="rect", palette=PAL_COMPUTE, font_size=15)
+    d.add_pool("p_gpu", 448, 272, 314, 158, "Ray Data LLM GPU Pool", stroke="#002fa7", fill="#f6f9fe", zone_pill="GPU ACTORS", zone_pill_fill="#eef2ff")
+    d.add_node("g1", 468, 320, 274, 90, "GPU Judge #1..#N", subtitle="Faithfulness + Correctness", kind="rect", palette=PAL_COMPUTE, icon="gpu", spec_chip="batch_size=32", font_size=15)
 
-    d.add_node("rep", 794, 304, 128, 92, "Eval\nReport", subtitle="Parquet", kind="document", palette=PAL_STORAGE, font_size=15.5)
+    d.add_node("rep", 796, 314, 126, 98, "Eval\nReport", subtitle="Parquet", kind="document", palette=PAL_STORAGE, font_size=15.5)
     d.add_edge("c2", "g1", label="Batch")
     d.add_edge("g1", "rep", label="Score")
     return d
@@ -811,7 +838,7 @@ def build_09b_text_to_sql_loop() -> DiagramBuilder:
 
     d.add_node("q", 24, 114, 134, 76, "Numeric\nQuery", kind="ellipse", palette=PAL_DOC, font_size=15.5)
     d.add_node("sch", 216, 110, 166, 84, "Schema Prompt", subtitle="Tables + Units", kind="document", palette=PAL_STORAGE, font_size=15)
-    d.add_node("gen", 442, 110, 158, 84, "SQL / Python", subtitle="Plan Tool Call", kind="rect", palette=PAL_LLM, font_size=15)
+    d.add_node("gen", 442, 102, 162, 96, "SQL / Python", subtitle="Plan Tool Call", kind="rect", palette=PAL_LLM, icon="terminal", spec_chip="ast_safe", font_size=15)
     d.add_node("box", 662, 110, 160, 84, "Sandbox Exec", subtitle="Read-Only DB", kind="process", palette=PAL_DATA, font_size=15)
 
     d.add_node("aud", 440, 260, 162, 92, "Sanity\nCheck?", subtitle="Unit & Sign", kind="rhombus", palette=PAL_COMPUTE, font_size=15)
@@ -827,10 +854,10 @@ def build_09b_text_to_sql_loop() -> DiagramBuilder:
 
 
 def build_10a_heterogeneous_ingestion_ray() -> DiagramBuilder:
-    d = DiagramBuilder("10a-heterogeneous-ingestion-ray", "rag-ingest-ray-10a", "Heterogeneous Distributed Ingestion with Ray Data", 960, 450)
+    d = DiagramBuilder("10a-heterogeneous-ingestion-ray", "rag-ingest-ray-10a", "Heterogeneous Distributed Ingestion with Ray Data", 960, 466)
     d.add_title("Production Ingestion — Ray Data Streaming CPU Parse/Chunk & GPU Embed Pools")
 
-    d.add_pool("pool_top", 20, 44, 920, 158, "Ray Data Streaming Execution Pipeline", stroke="#4B9460")
+    d.add_pool("pool_top", 20, 44, 920, 158, "Ray Data Streaming Execution Pipeline", stroke="#047857", zone_pill="STREAMING DAG", zone_pill_fill="#ecfdf5")
     d.add_node("repo", 36, 98, 108, 74, "Corpus", kind="cloud", palette=PAL_DOC, font_size=15)
     d.add_node("ext", 180, 96, 122, 78, "Pages", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
     d.add_node("chk", 336, 96, 126, 78, "Chunks", kind="chunkStack", stack_count=5, palette=PAL_DOC, font_size=15)
@@ -844,49 +871,49 @@ def build_10a_heterogeneous_ingestion_ray() -> DiagramBuilder:
     d.add_edge("emb", "pq")
     d.add_edge("pq", "vdb")
 
-    d.add_drop_arrow(242, 214, w=28, h=34, fill="#ffffff", stroke="#4B9460")
-    d.add_drop_arrow(576, 214, w=28, h=34, fill="#ffffff", stroke="#4A7EC7")
+    d.add_drop_arrow(242, 214, w=28, h=34, fill="#ffffff", stroke="#047857")
+    d.add_drop_arrow(576, 214, w=28, h=34, fill="#ffffff", stroke="#002fa7")
 
-    d.add_pool("pool_cpu", 20, 258, 434, 172, "CPU Worker Pool (flat_map Parse + Chunk)", stroke="#4B9460", fill="#f8fcf8")
-    d.add_node("cpu1", 40, 312, 184, 92, "CPU Worker #1", subtitle="PyMuPDF + Split", kind="rect", palette=PAL_DATA, font_size=15)
-    d.add_node("cpun", 248, 312, 184, 92, "CPU Worker #N", subtitle="Auto-Scaled", kind="rect", palette=PAL_DATA, font_size=15)
+    d.add_pool("pool_cpu", 20, 258, 434, 188, "CPU Worker Pool (flat_map Parse + Chunk)", stroke="#047857", fill="#f8fcf8", zone_pill="CPU POOL", zone_pill_fill="#ecfdf5")
+    d.add_node("cpu1", 40, 314, 184, 104, "CPU Worker #1", subtitle="PyMuPDF + Split", kind="rect", palette=PAL_DATA, icon="cpu", spec_chip="stateless", font_size=15)
+    d.add_node("cpun", 248, 314, 184, 104, "CPU Worker #N", subtitle="Auto-Scaled", kind="rect", palette=PAL_DATA, icon="cpu", spec_chip="concurrency=8", font_size=15)
 
-    d.add_pool("pool_gpu", 480, 258, 460, 172, "GPU Actor Pool (Stateful Micro-Batch)", stroke="#4A7EC7", fill="#f6f9fe")
-    d.add_node("gpu1", 502, 312, 196, 92, "GPU Worker #1", subtitle="Model Pinned Once", kind="rect", palette=PAL_COMPUTE, font_size=15)
-    d.add_node("gpun", 722, 312, 196, 92, "GPU Worker #N", subtitle="Zero Cold Reload", kind="rect", palette=PAL_COMPUTE, font_size=15)
+    d.add_pool("pool_gpu", 480, 258, 460, 188, "GPU Actor Pool (Stateful Micro-Batch)", stroke="#002fa7", fill="#f6f9fe", zone_pill="GPU ACTORS", zone_pill_fill="#eef2ff")
+    d.add_node("gpu1", 502, 314, 196, 104, "GPU Worker #1", subtitle="Model Pinned Once", kind="rect", palette=PAL_COMPUTE, icon="gpu", spec_chip="batch=64", font_size=15)
+    d.add_node("gpun", 722, 314, 196, 104, "GPU Worker #N", subtitle="Zero Cold Reload", kind="rect", palette=PAL_COMPUTE, icon="gpu", spec_chip="actors=4", font_size=15)
     return d
 
 
 def build_10b_serving_prefix_cache() -> DiagramBuilder:
-    d = DiagramBuilder("10b-serving-prefix-multilevel-cache", "rag-serving-cache-10b", "Prefix-Affinity Routing & Multi-Level Cache", 960, 440)
+    d = DiagramBuilder("10b-serving-prefix-multilevel-cache", "rag-serving-cache-10b", "Prefix-Affinity Routing & Multi-Level Cache", 960, 452)
     d.add_title("Scalable Serving — Prefix-Cache Affinity Routing & Multi-Level Cache")
 
     d.add_node("q", 20, 126, 108, 72, "Query", kind="ellipse", palette=PAL_DOC, font_size=15.5)
     d.add_node("lookup", 168, 114, 134, 96, "Cache\nHit?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
     d.add_node("router", 358, 118, 148, 88, "Prefix\nRouter", subtitle="Affinity Key", kind="hexagon", palette=PAL_COMPUTE, font_size=15)
 
-    d.add_pool("pool_rep", 554, 72, 242, 182, "vLLM Replica Pool", stroke="#4A7EC7", fill="#f6f9fe")
-    d.add_node("r1", 574, 110, 202, 58, "Replica #1 (KV)", kind="rect", palette=PAL_COMPUTE, font_size=14.5)
-    d.add_node("rn", 574, 182, 202, 58, "Replica #N (TTFT)", kind="rect", palette=PAL_DATA, font_size=14.5)
+    d.add_pool("pool_rep", 554, 72, 242, 182, "vLLM Replica Pool", stroke="#002fa7", fill="#f6f9fe", zone_pill="AFFINITY", zone_pill_fill="#eef2ff")
+    d.add_node("r1", 574, 112, 202, 60, "Replica #1 (KV)", kind="rect", palette=PAL_COMPUTE, icon="llm", font_size=14.5)
+    d.add_node("rn", 574, 184, 202, 60, "Replica #N (TTFT)", kind="rect", palette=PAL_DATA, icon="cache", font_size=14.5)
 
     d.add_node("out", 834, 126, 106, 72, "Reply", kind="ellipse", palette=PAL_DATA, font_size=15.5)
 
-    d.add_pool("pool_cache", 20, 294, 920, 126, "L1-L3 Cache Tiers & Event Invalidation", stroke="#C28E2C", fill="#fffdf6", align="right")
-    d.add_node("l1", 36, 338, 184, 66, "L1 Embed", subtitle="Exact Query", kind="cylinder", palette=PAL_STORAGE, font_size=14.5)
-    d.add_node("l2", 252, 338, 192, 66, "L2 Semantic", subtitle="High Cosine", kind="cylinder", palette=PAL_STORAGE, font_size=14.5)
-    d.add_node("l3", 476, 338, 194, 66, "L3 KV Cache", subtitle="Shared Prefix", kind="cylinder", palette=PAL_COMPUTE, font_size=14.5)
-    d.add_node("inv", 734, 338, 188, 66, "Invalidate", subtitle="Version / TTL", kind="process", palette=PAL_GUARD, font_size=14.5)
+    d.add_pool("pool_cache", 20, 294, 920, 134, "L1-L3 Cache Tiers & Event Invalidation", stroke="#b45309", fill="#fffdf6", align="left", zone_pill="CACHE TIERS", zone_pill_fill="#fffbeb")
+    d.add_node("l1", 36, 342, 184, 68, "L1 Embed", subtitle="Exact SHA-256", kind="cylinder", palette=PAL_STORAGE, font_size=14.5)
+    d.add_node("l2", 252, 342, 192, 68, "L2 Semantic", subtitle="Cosine >= 0.96", kind="cylinder", palette=PAL_STORAGE, font_size=14.5)
+    d.add_node("l3", 476, 342, 194, 68, "L3 KV Cache", subtitle="Shared Prefix", kind="cylinder", palette=PAL_COMPUTE, font_size=14.5)
+    d.add_node("inv", 734, 342, 188, 68, "Invalidate", subtitle="Version / TTL", kind="process", palette=PAL_GUARD, font_size=14.5)
 
     d.add_edge("q", "lookup")
     d.add_edge("lookup", "router", label="Miss")
-    d.add_edge("lookup", "out", ex=0.5, ey=0.0, nx=0.5, ny=0.0, points=[(235, 48), (887, 48)], color="#4B9460", label="Fast Hit", offset=(-100, 0))
+    d.add_edge("lookup", "out", ex=0.5, ey=0.0, nx=0.5, ny=0.0, points=[(235, 48), (887, 48)], color="#047857", label="Fast Hit", offset=(-100, 0))
     d.add_edge("router", "r1", ex=1.0, ey=0.5, nx=0.0, ny=0.5, label="Pin")
-    d.add_edge("r1", "out", ex=1.0, ey=0.5, nx=0.0, ny=0.4, points=[(812, 139), (812, 155)])
+    d.add_edge("r1", "out", ex=1.0, ey=0.5, nx=0.0, ny=0.4, points=[(812, 142), (812, 155)])
 
-    d.add_edge("l1", "lookup", ex=0.5, ey=0.0, nx=0.35, ny=1.0, points=[(128, 248), (215, 248)], dashed=True, label="Read")
-    d.add_edge("l2", "lookup", ex=0.5, ey=0.0, nx=0.65, ny=1.0, points=[(348, 248), (255, 248)], dashed=True, label="Probe")
-    d.add_edge("l3", "rn", ex=0.5, ey=0.0, nx=0.5, ny=1.0, points=[(573, 270), (675, 270)], dashed=True, label="Reuse", offset=(0, 0))
-    d.add_edge("inv", "l3", ex=0.0, ey=0.5, nx=1.0, ny=0.5, color="#C24D49", dashed=True, label="Purge", offset=(0, 0))
+    d.add_edge("l1", "lookup", ex=0.5, ey=0.0, nx=0.35, ny=1.0, points=[(128, 250), (215, 250)], dashed=True, label="Read")
+    d.add_edge("l2", "lookup", ex=0.5, ey=0.0, nx=0.65, ny=1.0, points=[(348, 250), (255, 250)], dashed=True, label="Probe")
+    d.add_edge("l3", "rn", ex=0.5, ey=0.0, nx=0.5, ny=1.0, points=[(573, 272), (675, 272)], dashed=True, label="Reuse", offset=(0, 0))
+    d.add_edge("inv", "l3", ex=0.0, ey=0.5, nx=1.0, ny=0.5, color="#dc2626", dashed=True, label="Purge", offset=(0, 0))
     return d
 
 

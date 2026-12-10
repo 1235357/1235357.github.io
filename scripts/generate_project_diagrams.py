@@ -24,23 +24,23 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import render_drawio_svg as renderer  # noqa: E402
 
-PAPER_BG = "#f5f1e8"
-PANEL_IVORY = "#faf7f0"
-SOFT_SAND = "#eee8dc"
-INK = "#1a2e1f"
-MUTED = "#47594b"
+PAPER_BG = "#ffffff"
+PANEL_IVORY = "#f8fafc"
+SOFT_SAND = "#f1f5f9"
+INK = "#0F172A"
+MUTED = "#475569"
 
-GREEN = "#1f5b42"
-GREEN_BG = "#eaf4ee"
-BLUE = "#1d4ed8"
-BLUE_BG = "#eff6ff"
-INDIGO = "#4f46e5"
-INDIGO_BG = "#eef2ff"
-AMBER = "#92400e"
-AMBER_BG = "#fef3c7"
-RED = "#b42318"
-RED_BG = "#fef2f2"
-BORDER_WARM = "#8b968a"
+GREEN = "#047857"
+GREEN_BG = "#ecfdf5"
+BLUE = "#002fa7"
+BLUE_BG = "#eef2ff"
+INDIGO = "#6d28d9"
+INDIGO_BG = "#f5f3ff"
+AMBER = "#b45309"
+AMBER_BG = "#fffbeb"
+RED = "#dc2626"
+RED_BG = "#fff1f2"
+BORDER_WARM = "#94a3b8"
 
 FONT_STACK = "Manrope,'Segoe UI',system-ui,sans-serif"
 
@@ -109,7 +109,7 @@ def build_drawio_xml(doc: DiagramDoc) -> str:
         '<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">',
         f'  <diagram id="{escape(doc.diagram_id)}" name="{escape(doc.title)}">',
         f'    <mxGraphModel dx="{doc.width}" dy="{doc.height}" grid="1" gridSize="10" page="1" pageScale="1" '
-        f'pageWidth="{doc.width}" pageHeight="{doc.height}" background="{PAPER_BG}">',
+        f'pageWidth="{doc.width}" pageHeight="{doc.height}" background="{PAPER_BG}" canvasBorder="0">',
         "      <root>",
         '        <mxCell id="0"/>',
         '        <mxCell id="1" parent="0"/>',
@@ -160,19 +160,46 @@ def _legend(cid: str, html_text: str, y: float, width: int = 1440) -> VertexSpec
     )
 
 
-def _s_pool(stroke: str = GREEN, fill: str = PANEL_IVORY, fsize: int = 12) -> str:
+def _s_pool(
+    stroke: str = GREEN,
+    fill: str = PANEL_IVORY,
+    fsize: int = 12,
+    zone_pill: str | None = None,
+    zone_pill_fill: str = "#f8fafc",
+) -> str:
+    zpill = f"zonePill={zone_pill};zonePillFill={zone_pill_fill};zonePillColor={stroke};" if zone_pill else ""
     return (
         f"rounded=1;arcSize=8;container=1;dashed=1;dashPattern=8 4;fillColor={fill};"
-        f"strokeColor={stroke};strokeWidth=1.8;verticalAlign=top;align=left;spacingLeft=16;"
-        f"spacingTop=8;fontSize={fsize};fontStyle=1;fontColor={INK};"
+        f"strokeColor={stroke};strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;"
+        f"spacingTop=8;fontSize={fsize};fontStyle=1;fontColor={INK};shadow=0;{zpill}"
     )
 
 
-def _s_box(fill: str = PANEL_IVORY, stroke: str = GREEN, fsize: int = 12, dashed: bool = False) -> str:
+def _s_box(
+    fill: str = PANEL_IVORY,
+    stroke: str = GREEN,
+    fsize: int = 12,
+    dashed: bool = False,
+    *,
+    accent_pos: str = "left",
+    icon: str | None = None,
+    badge: str | None = None,
+    spec_chip: str | None = None,
+) -> str:
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
+    is_alert = stroke == RED or fill == RED_BG
+    card_fill = RED_BG if is_alert else ("#ffffff" if fill in (PANEL_IVORY, BLUE_BG, GREEN_BG, INDIGO_BG, AMBER_BG, "#ffffff") else fill)
+    card_border = "#fca5a5" if is_alert else "#cbd5e1"
+    v5 = f"cardAccent={stroke};cardAccentPos={accent_pos};"
+    if icon:
+        v5 += f"icon={icon};"
+    if badge:
+        v5 += f"badge={badge};"
+    if spec_chip:
+        v5 += f"specChip={spec_chip};"
     return (
-        f"rounded=1;arcSize=10;fillColor={fill};strokeColor={stroke};strokeWidth=1.8;{dash}"
-        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;"
+        f"rounded=1;arcSize=10;fillColor={card_fill};strokeColor={card_border};strokeWidth=1.3;{dash}"
+        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;{v5}"
     )
 
 
@@ -180,13 +207,13 @@ def _s_shape(extra: str, fill: str, stroke: str, fsize: int = 12, dashed: bool =
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
     return (
         f"{extra};fillColor={fill};strokeColor={stroke};strokeWidth=1.8;{dash}"
-        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;"
+        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;shadow=0;"
     )
 
 
 def _s_edge(
     stroke: str = GREEN,
-    width: float = 2.2,
+    width: float = 2.0,
     ex: float = 1.0,
     ey: float = 0.5,
     nx: float = 0.0,
@@ -205,8 +232,7 @@ def _s_edge(
 
 
 def _badge(n: int, color: str = GREEN) -> str:
-    glyph = chr(0x245F + n)  # ①..⑥
-    return f'<font color="{color}"><b>{glyph}</b></font>'
+    return f'<font color="{color}"><b>[{n:02d}]</b></font>'
 
 
 # ---------------------------------------------------------------------------
@@ -850,12 +876,12 @@ def build_debate_engine() -> DiagramDoc:
 
 
 # ---------------------------------------------------------------------------
-# 5. Agent Continue v5.6.0 — 3-Swimlane Plane + mcp-security.mjs Decision Tree
+# 5. Agent Continue v5.8.1 — 3-Swimlane Plane + mcp-security.mjs Decision Tree
 # ---------------------------------------------------------------------------
 def build_agent_continue_system() -> DiagramDoc:
     h1, h2 = _hdr(
-        "Agent Continue v5.6.0 — End-to-End Architecture & Unified Security Gate",
-        "Matches blog ①→④ flow & 1–6 subsystems: MV3 scheduler, loopback port negotiator, 26-tool MCP + DPAPI, SSH -J, and fail-closed gate.",
+        "Agent Continue v5.8.1 — End-to-End Architecture & Unified Security Gate",
+        "Matches blog [01]->[04] flow & 1-6 subsystems: MV3 scheduler, loopback port negotiator, 26-tool MCP + DPAPI, SSH -J, and fail-closed gate.",
     )
     vertices = (
         h1,
@@ -986,18 +1012,18 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
         _legend(
             "ftr_legend",
-            "<b>Legend:</b> Solid arrows = ①→③ runtime & audit flow · Red dashed = ④ Kill Switch & mcp-security.mjs fail-closed rejections.",
+            "<b>Legend:</b> Solid arrows = [01]->[03] runtime & audit flow · Red dashed = [04] Kill Switch & mcp-security.mjs fail-closed rejections.",
             718,
         ),
     )
     edges = (
         EdgeSpec("ae_tab", "ac_tabs", "ac_1", "DOM guard", _s_edge(GREEN, 2.0, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("e1", "ac_1", "ac_2", "① /ext/* 39140..39150", _s_edge(INK, 2.6, 0.25, 1.0, 0.9026, 0.0)),
-        EdgeSpec("e2", "ac_2", "ac_5", "② mcp-stdio.env", _s_edge(INK, 2.6, 0.42, 1.0, 0.58, 0.0), ((278, 370), (295, 370)), (0, 0)),
+        EdgeSpec("e1", "ac_1", "ac_2", "[01] /ext/* 39140..39150", _s_edge(INK, 2.6, 0.25, 1.0, 0.9026, 0.0)),
+        EdgeSpec("e2", "ac_2", "ac_5", "[02] mcp-stdio.env", _s_edge(INK, 2.6, 0.42, 1.0, 0.58, 0.0), ((278, 370), (295, 370)), (0, 0)),
         EdgeSpec("e_dpapi", "ac_5", "ac_dpapi", "", _s_edge(AMBER, 1.8, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("e3", "ac_5", "ac_6", "③ Tunnel / SSH -J", _s_edge(INK, 2.6, 0.5, 1.0, 0.0, 0.5), ((266, 526), (470, 526), (470, 621)), (0, 0)),
+        EdgeSpec("e3", "ac_5", "ac_6", "[03] Tunnel / SSH -J", _s_edge(INK, 2.6, 0.5, 1.0, 0.0, 0.5), ((266, 526), (470, 526), (470, 621)), (0, 0)),
         EdgeSpec("e_rel", "ac_3", "ac_6", "OAuth 2.1", _s_edge(BLUE, 2.0, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("e4", "ac_2", "p_d1", "④ Kill Switch", _s_edge(RED, 2.4, 1.0, 0.5, 0.0, 0.5, dashed=True), ((770, 301), (770, 242))),
+        EdgeSpec("e4", "ac_2", "p_d1", "[04] Kill Switch", _s_edge(RED, 2.4, 1.0, 0.5, 0.0, 0.5, dashed=True), ((770, 301), (770, 242))),
         EdgeSpec("pe1", "p_start", "p_d1", "", _s_edge(INK, 1.8, 0.5, 1.0, 0.5, 0.0), ((1126, 180), (1049, 180))),
         EdgeSpec("pe2", "p_d1", "p_d2", "unpaused", _s_edge(GREEN, 1.8, 0.5, 1.0, 0.5, 0.0)),
         EdgeSpec("pe3", "p_d2", "p_d3", "permitted", _s_edge(GREEN, 1.8, 0.5, 1.0, 0.5, 0.0)),
@@ -1009,7 +1035,7 @@ def build_agent_continue_system() -> DiagramDoc:
     return DiagramDoc(
         "agent-continue-system-architecture",
         "agent-continue-system-architecture",
-        "Agent Continue v5.6.0 Architecture",
+        "Agent Continue v5.8.1 Architecture",
         1440,
         760,
         vertices,
@@ -1022,7 +1048,7 @@ def build_agent_continue_system() -> DiagramDoc:
 # ---------------------------------------------------------------------------
 def build_agent_continue_transport() -> DiagramDoc:
     h1, h2 = _hdr(
-        "Agent Continue v5.6.0 — Dual Transport, DPAPI Secrets & 120s Failover Recovery",
+        "Agent Continue v5.8.1 — Dual Transport, DPAPI Secrets & 120s Failover Recovery",
         "Official OpenAI Tunnel stdio + Cloudflare DO WebSocket hibernation share mcp-security.mjs parity and zero-UAC reboot self-heal.",
     )
     vertices = (
@@ -1106,16 +1132,16 @@ def build_agent_continue_transport() -> DiagramDoc:
         VertexSpec("t_fail", "<b>Failover / Pause</b><br><i>promote Quick Tunnel OR</i><br>stop on paused=true", _s_shape("shape=hexagon;size=16", RED_BG, RED, 11, dashed=True), 1154, 592, 230, 96),
         _legend(
             "ftr_legend",
-            "<b>Legend:</b> Solid edges = ①→③ tunnel, DPAPI & watchdog heal · Red dashed = ④ primary outage failover & fail-closed pause guard.",
+            "<b>Legend:</b> Solid edges = [01]->[03] tunnel, DPAPI & watchdog heal · Red dashed = [04] primary outage failover & fail-closed pause guard.",
             718,
         ),
     )
     edges = (
-        EdgeSpec("re_c1", "r_clients", "r1_stdio", "① Tunnel stdio · OAuth 2.1", _s_edge(INK, 2.4, 0.22, 1.0, 0.5, 0.0)),
+        EdgeSpec("re_c1", "r_clients", "r1_stdio", "[01] Tunnel stdio · OAuth 2.1", _s_edge(INK, 2.4, 0.22, 1.0, 0.5, 0.0)),
         EdgeSpec("re_conv", "r2_relay", "r_parity", "relay frames", _s_edge(BLUE, 2.0, 0.0, 0.5, 1.0, 0.5), ((444, 278), (444, 417)), (0, 36)),
-        EdgeSpec("re_fail", "r1_stdio", "r5_backup", "④ Outage → Failover", _s_edge(RED, 2.2, 0.88, 1.0, 0.5, 0.0, dashed=True), ((367, 350), (655, 350)), (0, 0)),
-        EdgeSpec("re_dp", "r3_dpapi", "r_parity", "② DPAPI + policy", _s_edge(INK, 2.4, 0.5, 0.0, 0.5, 1.0)),
-        EdgeSpec("re_port", "r5_backup", "r4_watchdog", "③ 39140..39150", _s_edge(INK, 2.4, 0.45, 1.0, 0.505, 0.0)),
+        EdgeSpec("re_fail", "r1_stdio", "r5_backup", "[04] Outage -> Failover", _s_edge(RED, 2.2, 0.88, 1.0, 0.5, 0.0, dashed=True), ((367, 350), (655, 350)), (0, 0)),
+        EdgeSpec("re_dp", "r3_dpapi", "r_parity", "[02] DPAPI + policy", _s_edge(INK, 2.4, 0.5, 0.0, 0.5, 1.0)),
+        EdgeSpec("re_port", "r5_backup", "r4_watchdog", "[03] 39140..39150", _s_edge(INK, 2.4, 0.45, 1.0, 0.505, 0.0)),
         EdgeSpec("re_link", "r3_dpapi", "r4_watchdog", "", _s_edge(AMBER, 1.8, 1.0, 0.5, 0.0, 0.5)),
         EdgeSpec("te1", "t_start", "t_d1", "", _s_edge(INK, 1.8, 0.5, 1.0, 0.5, 0.0), ((1126, 180), (1049, 180))),
         EdgeSpec("te2", "t_d1", "t_d2", "DPAPI + PID", _s_edge(GREEN, 1.8, 0.5, 1.0, 0.5, 0.0)),
@@ -1265,14 +1291,352 @@ def build_forge_docs() -> DiagramDoc:
     )
 
 
+def _v5_card(
+    cid: str,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    subtitle: str,
+    *,
+    accent: str = BLUE,
+    accent_pos: str = "top",
+    icon: str | None = None,
+    badge: str | None = None,
+    spec_chip: str | None = None,
+    dashed: bool = False,
+    alert: bool = False,
+    fsize: int = 13,
+) -> VertexSpec:
+    sub_html = "<br>".join(f'<font color="#475569">{escape(line)}</font>' for line in subtitle.split("\n"))
+    val = f"<b>{escape(title)}</b><br>{sub_html}" if subtitle else f"<b>{escape(title)}</b>"
+    fill = RED_BG if alert else "#ffffff"
+    border = "#fca5a5" if alert else "#cbd5e1"
+    eff_accent = RED if alert else accent
+    dash = "dashed=1;dashPattern=8 4;" if dashed else ""
+    extra = f"cardAccent={eff_accent};cardAccentPos={accent_pos};"
+    if icon:
+        extra += f"icon={icon};"
+    if badge:
+        extra += f"badge={badge};"
+    if spec_chip:
+        extra += f"specChip={spec_chip};"
+    return VertexSpec(
+        cid,
+        val,
+        f"rounded=1;arcSize=10;fillColor={fill};strokeColor={border};strokeWidth=1.3;{dash}"
+        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;{extra}",
+        x,
+        y,
+        w,
+        h,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 8. Agent Continue v5.8.1 — 6-Layer Clean Clear-Paper Architecture
+# ---------------------------------------------------------------------------
+def build_agent_continue_architecture() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "Agent Continue v5.8.1 — 6-Layer Browser-to-Windows & Cluster Architecture",
+        "Local host stays the single execution boundary · OpenSSH Agent Forwarding · Zero public GPU exposure · Dual MCP ingress",
+        width=1280,
+    )
+    vertices = (
+        h1,
+        h2,
+        _v5_card("l1", 60, 82, 1160, 86, "L1 · Cloud AI Clients & Browser Extension (MV3)",
+                 "ChatGPT · Your Dot · Gemini · Claude Web  |  Multi-tab continue scheduler + silent-pause guard",
+                 accent=INDIGO, accent_pos="left", icon="browser", badge="L1"),
+        _v5_card("l2_a", 60, 194, 560, 92, "L2A · Official OpenAI Tunnel (Stdio Owner)",
+                 "tunnel-client.exe single owner · native host bridge\nshared mcp-security.mjs parity",
+                 accent=BLUE, accent_pos="top", icon="terminal", badge="L2A"),
+        _v5_card("l2_b", 660, 194, 560, 92, "L2B · Public HTTPS MCP + OAuth 2.1 DCR",
+                 "Cloudflare Workers Relay / Durable Object hibernation\n120s failover + Quick Tunnel fallback",
+                 accent=GREEN, accent_pos="top", icon="shield", badge="L2B"),
+        _v5_card("l3", 60, 312, 1160, 102, "L3 · Loopback Control Plane · AgentContinueBridge (127.0.0.1:39140)",
+                 "Port negotiation · DPAPI ProtectedData secrets · paused kill switch · audit.jsonl trail",
+                 accent=BLUE, accent_pos="left", icon="cpu", badge="L3", spec_chip="127.0.0.1:39140"),
+        _v5_card("l4", 60, 440, 1160, 102, "L4 · 26-Tool Streamable HTTP MCP Server",
+                 "19 Core Host / File / Shell / SSH tools + 7 Opt-In Computer-Use UIA tools · workspace guard",
+                 accent=GREEN, accent_pos="left", icon="shield", badge="L4", spec_chip="26 MCP Tools"),
+        _v5_card("l5", 60, 568, 1160, 82, "L5 · Windows OS Persistence & Network Identity Boundary",
+                 "OpenSSH ssh-agent · Task Scheduler watchdog (zero-UAC) · loopback ACLs · isolated worktree lane",
+                 accent=AMBER, accent_pos="left", icon="db", badge="L5"),
+        _v5_card("l6_a", 60, 676, 360, 80, "L6A · SSH Jump Host",
+                 "Bastion ProxyJump · identity key relay",
+                 accent=GREEN, accent_pos="left", icon="terminal"),
+        _v5_card("l6_b", 460, 676, 360, 80, "L6B · GPU Compute Cluster",
+                 "Slurm · tmux · remote training runs",
+                 accent=BLUE, accent_pos="left", icon="gpu"),
+        _v5_card("l6_c", 860, 676, 360, 80, "L6C · Local LLM Workstation",
+                 "Local vLLM / Qwen OpenAI-compat endpoint",
+                 accent=INDIGO, accent_pos="left", icon="llm"),
+        _legend("ftr_legend", "<b>Boundary:</b> GPU servers never expose public ports. All remote actions flow over authenticated OpenSSH ProxyJump or local loopback.", 772, width=1280),
+    )
+    edges = (
+        EdgeSpec("e_ac1", "l1", "l2_a", "", _s_edge(INDIGO, 2.0, 0.3, 1.0, 0.5, 0.0)),
+        EdgeSpec("e_ac2", "l1", "l2_b", "", _s_edge(INDIGO, 2.0, 0.7, 1.0, 0.5, 0.0)),
+        EdgeSpec("e_ac3", "l2_a", "l3", "", _s_edge(BLUE, 2.0, 0.5, 1.0, 0.3, 0.0)),
+        EdgeSpec("e_ac4", "l2_b", "l3", "", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.7, 0.0)),
+        EdgeSpec("e_ac5", "l3", "l4", "", _s_edge(BLUE, 2.0, 0.5, 1.0, 0.5, 0.0)),
+        EdgeSpec("e_ac6", "l4", "l5", "", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.5, 0.0)),
+        EdgeSpec("e_ac7", "l5", "l6_a", "", _s_edge(AMBER, 2.0, 0.2, 1.0, 0.5, 0.0)),
+        EdgeSpec("e_ac8", "l5", "l6_b", "", _s_edge(AMBER, 2.0, 0.5, 1.0, 0.5, 0.0)),
+        EdgeSpec("e_ac9", "l5", "l6_c", "", _s_edge(AMBER, 2.0, 0.8, 1.0, 0.5, 0.0)),
+    )
+    return DiagramDoc("agent-continue-architecture", "agent-continue-architecture", "Agent Continue v5.8.1 Architecture", 1280, 804, vertices, edges)
+
+
+# ---------------------------------------------------------------------------
+# 9. CS 496 Evidence-Oriented Documentation Agent — Precondition Gate
+# ---------------------------------------------------------------------------
+def build_cs496_version_precondition_gate() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "CS 496 Evidence-Oriented Agent — Deterministic Version & Hardware Gate",
+        "Runs Python precondition predicates BEFORE LLM synthesis; separates clarify, fail-closed block, cited answer, and zero-network inspect.",
+        width=1360,
+    )
+    vertices = (
+        h1,
+        h2,
+        VertexSpec("zone_pre", "Precondition Gate (Before LLM)", _s_pool(BLUE, BLUE_BG, 13, "DETERMINISTIC GATE", "#ffffff"), 44, 80, 1272, 312),
+        VertexSpec("zone_custody", "Custody Vault", _s_pool(GREEN, GREEN_BG, 13, "RECEIPT CUSTODY", "#ffffff"), 44, 418, 1272, 194),
+        VertexSpec("c_req", "<b>Support Ticket</b><br><i>Device + Symptom</i>", _s_shape("ellipse", "#ffffff", INK, 13), 68, 128, 174, 86),
+        VertexSpec("c_ctx", "<b>Attr Extractor</b><br><i>FW · OS · SKU</i>", _s_shape("shape=hexagon;size=16", BLUE_BG, BLUE, 13), 296, 124, 184, 94),
+        VertexSpec("c_g1", "<b>Required Attrs<br>Known?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 536, 118, 166, 106),
+        VertexSpec("c_g2", "<b>HW / OS Bounds<br>Satisfied?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 772, 118, 170, 106),
+        _v5_card("c_clarify", 488, 280, 244, 78, "Clarify Required Slots", "Request OS / FW before search", accent=AMBER, accent_pos="left", icon="filter", fsize=12),
+        _v5_card("c_block", 746, 272, 232, 96, "Fail-Closed Block", "Precondition violation stopped", accent=RED, accent_pos="left", alert=True, dashed=True, icon="shield", spec_chip="llm=false", fsize=12),
+        VertexSpec("c_kb", "<b>Scoped Docs</b><br><i>Release + Errata</i>", _s_shape("shape=cylinder3;size=13", AMBER_BG, AMBER, 13), 1074, 110, 152, 104),
+        _v5_card("c_fix", 1008, 266, 286, 102, "Cited Evidence Answer", "Version-matched fix + span IDs", accent=GREEN, accent_pos="top", icon="shield", badge="04", spec_chip="span_verified", fsize=13),
+        VertexSpec("c_wb", "<b>case_workbench.py</b><br><i>mkdir(exist_ok=False)</i><br>late SHA-256 commit", _s_shape("shape=process;size=12", GREEN_BG, GREEN, 13), 86, 476, 312, 106),
+        _v5_card("c_insp", 488, 476, 344, 106, "Zero-Network Inspect Mode", "Audit offline without remote calls", accent=BLUE, accent_pos="top", icon="terminal", badge="05", spec_chip="network_called=false", fsize=13),
+        _v5_card("c_manifest", 928, 476, 360, 106, "Tamper-Evident Evidence Bundle", "Manifest + citations + check trace", accent=GREEN, accent_pos="top", icon="db", badge="06", spec_chip="sha256_locked", fsize=13),
+        _legend("ftr_legend", "<b>Boundary:</b> Individual CS 496 prototype (1235357/cs496-evidence-agent). Never guesses missing version bounds or calls LLM on failed gates.", 628, width=1360),
+    )
+    edges = (
+        EdgeSpec("ec1", "c_req", "c_ctx", "", _s_edge(INK, 2.0)),
+        EdgeSpec("ec2", "c_ctx", "c_g1", "", _s_edge(BLUE, 2.0)),
+        EdgeSpec("ec3", "c_g1", "c_g2", "Known", _s_edge(GREEN, 2.0)),
+        EdgeSpec("ec4", "c_g1", "c_clarify", "Missing", _s_edge(AMBER, 1.9, 0.5, 1.0, 0.5, 0.0, dashed=True)),
+        EdgeSpec("ec5", "c_g2", "c_kb", "Pass", _s_edge(GREEN, 2.0)),
+        EdgeSpec("ec6", "c_g2", "c_block", "Violated", _s_edge(RED, 2.0, 0.5, 1.0, 0.5, 0.0, dashed=True)),
+        EdgeSpec("ec7", "c_kb", "c_fix", "Spans", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.5, 0.0), offset=(44, 0)),
+        EdgeSpec("ec8", "c_fix", "c_wb", "Commit Bundle", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.72, 0.0), points=[(1151, 405), (311, 405)]),
+        EdgeSpec("ec9", "c_wb", "c_insp", "Inspect", _s_edge(BLUE, 2.0)),
+        EdgeSpec("ec10", "c_insp", "c_manifest", "Verify", _s_edge(GREEN, 2.0)),
+    )
+    return DiagramDoc("cs496-version-precondition-gate", "cs496-version-precondition-gate", "CS 496 Precondition Gate", 1360, 660, vertices, edges)
+
+
+# ---------------------------------------------------------------------------
+# 10. ReviewReceipt (DeepSpace) — Blind Ballot Flow
+# ---------------------------------------------------------------------------
+def build_reviewreceipt_blind_ballot_flow() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "ReviewReceipt (DeepSpace) — Double-Blind Slot Masking & Canonical Ballot Receipt",
+        "Removes positional & model-identity bias via per-reviewer order masking before unmasking canonical A/B/tie votes with SHA-256 custody.",
+        width=1360,
+    )
+    vertices = (
+        h1,
+        h2,
+        VertexSpec("zone_prep", "Submission & Order Randomization", _s_pool(BLUE, BLUE_BG, 13, "BLIND MASKING", "#ffffff"), 44, 82, 420, 470),
+        VertexSpec("zone_ui", "Order-Masked Adjudicator UI", _s_pool(INDIGO, INDIGO_BG, 13, "PER-REVIEWER VIEW", "#ffffff"), 490, 82, 400, 470),
+        VertexSpec("zone_canon", "Canonical Receipt & SHA-256", _s_pool(GREEN, GREEN_BG, 13, "IMMUTABLE BALLOT", "#ffffff"), 916, 82, 400, 470),
+        VertexSpec("rr_in", "<b>Candidate Pair</b><br><i>Model 1 vs Model 2</i>", _s_shape("shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4", "#ffffff", INK, 13), 104, 146, 300, 102),
+        VertexSpec("rr_mask", "<b>Blind Randomizer</b><br><i>Strip names · flip order</i>", _s_shape("shape=hexagon;size=16", BLUE_BG, BLUE, 13), 94, 302, 320, 96),
+        _v5_card("rr_seed", 94, 444, 320, 80, "Sealed Assignment Map", "order in {0,1} stored offline", accent=AMBER, accent_pos="left", icon="db", fsize=12),
+        _v5_card("rr_sa", 522, 136, 336, 94, "Masked Slot A", "Blind response · no provider tag", accent=INDIGO, accent_pos="top", icon="browser", badge="A", fsize=13),
+        _v5_card("rr_sb", 522, 260, 336, 94, "Masked Slot B", "Swapped position on order=1", accent=INDIGO, accent_pos="top", icon="browser", badge="B", fsize=13),
+        VertexSpec("rr_vote", "<b>Reviewer<br>Preference?</b><br><i>A | B | Tie</i>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 584, 396, 212, 124),
+        VertexSpec("rr_sync", "<b>syncBlindReceipt()</b><br><i>Unmask (order==='0')</i><br>map Slot -> True System", _s_shape("shape=process;size=12", GREEN_BG, GREEN, 13), 948, 146, 336, 108),
+        VertexSpec("rr_ledger", "<b>Ballot Ledger</b><br><i>JSON + Timestamp</i>", _s_shape("shape=cylinder3;size=13", AMBER_BG, AMBER, 13), 1026, 294, 180, 110),
+        _v5_card("rr_rec", 948, 434, 336, 96, "Canonical Receipt", "Tamper-evident ballot archive", accent=GREEN, accent_pos="top", icon="shield", badge="06", spec_chip="sha256_locked", fsize=13),
+        _legend("ftr_legend", "<b>Boundary:</b> Blinded win measures relative pairwise preference under frozen task instructions, not universal clinical/production dominance.", 572, width=1360),
+    )
+    edges = (
+        EdgeSpec("er1", "rr_in", "rr_mask", "Unbiased Pair", _s_edge(BLUE, 2.0, 0.5, 1.0, 0.5, 0.0)),
+        EdgeSpec("er2", "rr_mask", "rr_seed", "Record Seed", _s_edge(AMBER, 1.8, 0.5, 1.0, 0.5, 0.0, dashed=True)),
+        EdgeSpec("er3", "rr_mask", "rr_sa", "Show Left", _s_edge(INDIGO, 2.0, 1.0, 0.3, 0.0, 0.5), points=[(460, 331), (460, 183)]),
+        EdgeSpec("er4", "rr_mask", "rr_sb", "Show Right", _s_edge(INDIGO, 2.0, 1.0, 0.7, 0.0, 0.5), points=[(474, 369), (474, 307)]),
+        EdgeSpec("er5", "rr_sb", "rr_vote", "", _s_edge(AMBER, 2.0, 0.5, 1.0, 0.5, 0.0)),
+        EdgeSpec("er6", "rr_vote", "rr_sync", "Cast Ballot", _s_edge(GREEN, 2.0, 1.0, 0.5, 0.0, 0.5), points=[(898, 458), (898, 200)]),
+        EdgeSpec("er7", "rr_sync", "rr_ledger", "Append", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.5, 0.0)),
+        EdgeSpec("er8", "rr_ledger", "rr_rec", "Seal Hash", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.5, 0.0)),
+    )
+    return DiagramDoc("reviewreceipt-blind-ballot-flow", "reviewreceipt-blind-ballot-flow", "ReviewReceipt Blind Ballot Flow", 1360, 608, vertices, edges)
+
+
+# ---------------------------------------------------------------------------
+# 11. Fine-Tuning LLaVA-GI (Kvasir-VQA) — LoRA + Non-Clinical Guardrail
+# ---------------------------------------------------------------------------
+def build_llava_gi_lora_pipeline() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "LLaVA-GI (Kvasir-VQA) — PyTorch LoRA Adaptation & Non-Clinical Scope Boundary",
+        "Collaborative Wenzhou-Kean research prototype: frozen LLaVA-13B + PEFT LoRA projection adapters vs. paired zero-shot baseline.",
+        width=1360,
+    )
+    vertices = (
+        h1,
+        h2,
+        VertexSpec("zone_train", "PEFT LoRA Multimodal Fine-Tuning", _s_pool(BLUE, BLUE_BG, 13, "LORA TRAINING", "#ffffff"), 44, 82, 1272, 234),
+        VertexSpec("zone_eval", "Baseline & Scope", _s_pool(GREEN, GREEN_BG, 13, "NON-CLINICAL BOUNDS", "#ffffff"), 44, 342, 1272, 224),
+        VertexSpec("lg_data", "<b>Kvasir-VQA Split</b><br><i>GI Images + Q/A</i>", _s_shape("shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4", "#ffffff", INK, 13), 68, 138, 210, 114),
+        _v5_card("lg_base", 342, 138, 286, 114, "Frozen LLaVA-13B", "CLIP Vision + Vicuna backbone", accent=BLUE, accent_pos="top", icon="llm", badge="01", spec_chip="weights=frozen", fsize=13),
+        VertexSpec("lg_lora", "<b>PEFT LoRA</b><br><i>Low-Rank Proj Adapters</i>", _s_shape("shape=hexagon;size=16", INDIGO_BG, INDIGO, 13), 700, 140, 260, 110),
+        VertexSpec("lg_ckpt", "<b>Adapted<br>Checkpoint</b><br><i>Delta Weights</i>", _s_shape("shape=cylinder3;size=13", AMBER_BG, AMBER, 13), 1044, 134, 210, 122),
+        VertexSpec("lg_pair", "<b>Paired Zero-Shot Run</b><br><i>Held-Out CIDEr + Factuality</i>", _s_shape("shape=process;size=12", BLUE_BG, BLUE, 13), 86, 408, 306, 110),
+        VertexSpec("lg_gate", "<b>Research vs<br>Clinical?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 494, 396, 198, 132),
+        _v5_card("lg_res", 784, 368, 496, 82, "Approved Research Benchmark Only", "Validates Kvasir-VQA CIDEr delta & concise phrasing", accent=GREEN, accent_pos="left", icon="eval", badge="05", spec_chip="research_benchmark", fsize=13),
+        _v5_card("lg_hold", 784, 468, 496, 82, "Blocked for Clinical Deployment", "No prospective trials, calibration shift checks, or MD sign-off", accent=RED, accent_pos="left", alert=True, dashed=True, icon="shield", spec_chip="non_clinical_scope", fsize=13),
+        _legend("ftr_legend", "<b>Attribution & Guardrail:</b> Collaborative Wenzhou-Kean University study (2024-2025). Strictly non-clinical educational VQA research prototype.", 584, width=1360),
+    )
+    edges = (
+        EdgeSpec("el1", "lg_data", "lg_base", "Batches", _s_edge(BLUE, 2.0)),
+        EdgeSpec("el2", "lg_base", "lg_lora", "Grad Only", _s_edge(INDIGO, 2.0)),
+        EdgeSpec("el3", "lg_lora", "lg_ckpt", "Save Delta", _s_edge(AMBER, 2.0)),
+        EdgeSpec("el4", "lg_ckpt", "lg_pair", "Eval Split", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.72, 0.0), points=[(1149, 328), (306, 328)]),
+        EdgeSpec("el5", "lg_pair", "lg_gate", "Delta Check", _s_edge(BLUE, 2.0)),
+        EdgeSpec("el6", "lg_gate", "lg_res", "Benchmark", _s_edge(GREEN, 2.0, 1.0, 0.35, 0.0, 0.5)),
+        EdgeSpec("el7", "lg_gate", "lg_hold", "Clinical Ask", _s_edge(RED, 2.0, 1.0, 0.65, 0.0, 0.5, dashed=True)),
+    )
+    return DiagramDoc("llava-gi-lora-pipeline", "llava-gi-lora-pipeline", "LLaVA-GI LoRA Pipeline", 1360, 620, vertices, edges)
+
+
+# ---------------------------------------------------------------------------
+# 12. Universal Email MCP — Multi-Provider Router & Send Confirmation Fence
+# ---------------------------------------------------------------------------
+def build_universal_email_mcp_router() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "Universal Email MCP — Provider-Agnostic Router & Send Confirmation Fence",
+        "Standardizes AI agent inbox queries, thread inspection, and two-stage confirmation across Gmail REST and IMAP/SMTP backends.",
+        width=1360,
+    )
+    vertices = (
+        h1,
+        h2,
+        VertexSpec("zone_mcp", "Normalized MCP Surface & Router", _s_pool(BLUE, BLUE_BG, 13, "MCP SERVER", "#ffffff"), 44, 82, 760, 250),
+        VertexSpec("zone_prov", "Provider Adapters & Secret Profiles", _s_pool(INDIGO, INDIGO_BG, 13, "BACKENDS", "#ffffff"), 834, 82, 482, 250),
+        VertexSpec("zone_fence", "Send Confirmation", _s_pool(GREEN, GREEN_BG, 13, "SEND GUARDRAIL", "#ffffff"), 44, 358, 1272, 210),
+        VertexSpec("ue_host", "<b>AI Agent Host</b><br><i>Claude · Codex</i>", _s_shape("ellipse", "#ffffff", INK, 13), 64, 166, 156, 86),
+        VertexSpec("ue_mcp", "<b>MCP Tool Schema</b><br><i>list · read · draft</i>", _s_shape("shape=process;size=12", BLUE_BG, BLUE, 13), 300, 160, 194, 98),
+        VertexSpec("ue_rtr", "<b>Capability Router</b><br><i>Profile Resolve</i>", _s_shape("shape=hexagon;size=16", INDIGO_BG, INDIGO, 13), 576, 160, 206, 98),
+        _v5_card("ue_gmail", 864, 128, 214, 84, "Gmail REST", "OAuth scope isolation", accent=BLUE, accent_pos="left", icon="mail", fsize=12),
+        _v5_card("ue_imap", 864, 228, 214, 84, "IMAP / SMTP", "Standard app password", accent=INDIGO, accent_pos="left", icon="mail", fsize=12),
+        VertexSpec("ue_acct", "<b>Account<br>Store</b><br><i>Isolated Keys</i>", _s_shape("shape=cylinder3;size=13", AMBER_BG, AMBER, 13), 1126, 146, 162, 132),
+        VertexSpec("ue_draft", "<b>Draft Created</b><br><i>To · Subject · Body</i>", _s_shape("shape=document;size=0.16", AMBER_BG, AMBER, 13), 90, 420, 240, 102),
+        VertexSpec("ue_conf", "<b>Explicit User<br>Confirm?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 450, 408, 198, 126),
+        _v5_card("ue_send", 760, 396, 248, 72, "Dispatch & Audit Log", "SMTP / Gmail send executed", accent=GREEN, accent_pos="left", icon="shield", fsize=12),
+        _v5_card("ue_keep", 1044, 468, 246, 78, "Keep Draft / Abort", "Prompt injection cannot auto-send", accent=RED, accent_pos="left", alert=True, dashed=True, icon="filter", fsize=12),
+        _legend("ftr_legend", "<b>Attribution:</b> Open-source Spartina Technology MCP (authored by Yingda Yu; Zhentong Ye ecosystem integration & workflow wiring).", 584, width=1360),
+    )
+    edges = (
+        EdgeSpec("eu1", "ue_host", "ue_mcp", "Call", _s_edge(BLUE, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("eu2", "ue_mcp", "ue_rtr", "Route", _s_edge(INDIGO, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("eu3", "ue_rtr", "ue_gmail", "Profile=G", _s_edge(BLUE, 2.0, 1.0, 0.35, 0.0, 0.5)),
+        EdgeSpec("eu4", "ue_rtr", "ue_imap", "Profile=I", _s_edge(INDIGO, 2.0, 1.0, 0.65, 0.0, 0.5)),
+        EdgeSpec("eu5", "ue_gmail", "ue_acct", "", _s_edge(AMBER, 1.8)),
+        EdgeSpec("eu6", "ue_imap", "ue_acct", "", _s_edge(AMBER, 1.8)),
+        EdgeSpec("eu7", "ue_rtr", "ue_draft", "Write Draft", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.70, 0.0), points=[(680, 344), (258, 344)]),
+        EdgeSpec("eu8", "ue_draft", "ue_conf", "Preview", _s_edge(AMBER, 2.0)),
+        EdgeSpec("eu9", "ue_conf", "ue_send", "User Yes", _s_edge(GREEN, 2.0, 1.0, 0.35, 0.0, 0.5)),
+        EdgeSpec("eu10", "ue_conf", "ue_keep", "No / Unverified", _s_edge(RED, 2.0, 1.0, 0.65, 0.0, 0.5, dashed=True)),
+    )
+    return DiagramDoc("universal-email-mcp-router", "universal-email-mcp-router", "Universal Email MCP Router", 1360, 620, vertices, edges)
+
+
+# ---------------------------------------------------------------------------
+# 13. NewsPulse CS 310 Pipeline — Staged AWS Lambda + Walk-Forward Fence
+# ---------------------------------------------------------------------------
+def build_newspulse_serverless_pipeline() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "NewsPulse CS 310 — 3-Stage Python AWS Lambda Pipeline & Walk-Forward Boundary",
+        "Upstream CLI validates schemas across Sentiment -> Correlation -> Signal Lambdas while blocking same-day news leakage and labeling demo modes.",
+        width=1360,
+    )
+    vertices = (
+        h1,
+        h2,
+        VertexSpec("zone_pipe", "Staged 3-Operation Python AWS Lambda Chain", _s_pool(BLUE, BLUE_BG, 13, "SERVERLESS PIPE", "#ffffff"), 44, 82, 1272, 240),
+        VertexSpec("zone_bounds", "Walk-Forward Guard", _s_pool(GREEN, GREEN_BG, 13, "NO LOOKAHEAD", "#ffffff"), 44, 348, 1272, 218),
+        VertexSpec("np_cli", "<b>CLI Orchestrator</b><br><i>3-Op Runner</i>", _s_shape("ellipse", "#ffffff", INK, 13), 60, 152, 160, 88),
+        _v5_card("np_op1", 292, 138, 214, 114, "Op 1 · Sentiment", "Score financial headlines", accent=BLUE, accent_pos="top", icon="cpu", badge="01", fsize=13),
+        VertexSpec("np_chk", "<b>Payload<br>Valid?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 570, 140, 142, 110),
+        _v5_card("np_op2", 788, 138, 206, 114, "Op 2 · Correlation", "Sector & lag features", accent=INDIGO, accent_pos="top", icon="chart", badge="02", fsize=13),
+        _v5_card("np_op3", 1076, 138, 218, 114, "Op 3 · Signal", "Walk-forward prediction", accent=GREEN, accent_pos="top", icon="shield", badge="03", fsize=13),
+        VertexSpec("np_cut", "<b>Chronological Fence</b><br><i>Strict t_news < t_close</i><br>Zero same-day lookahead", _s_shape("shape=process;size=12", GREEN_BG, GREEN, 13), 80, 412, 316, 112),
+        _v5_card("np_live", 482, 412, 336, 112, "Live AWS Gateway Mode", "Backed by live Lambda + Dynamo store", accent=BLUE, accent_pos="top", icon="browser", badge="LIVE", spec_chip="aws_live=true", fsize=13),
+        _v5_card("np_syn", 928, 412, 358, 112, "Synthetic Fallback Mode", "Clearly labeled fixture offline preview", accent=AMBER, accent_pos="top", dashed=True, icon="filter", badge="DEMO", spec_chip="synthetic_fallback", fsize=13),
+        _legend("ftr_legend", "<b>Scope:</b> Northwestern CS 310 team project (1235357/newspulse-cs310-demo); Python AWS Lambda orchestration & walk-forward backtest.", 584, width=1360),
+    )
+    edges = (
+        EdgeSpec("en1", "np_cli", "np_op1", "Invoke", _s_edge(BLUE, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("en2", "np_op1", "np_chk", "JSON", _s_edge(AMBER, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("en3", "np_chk", "np_op2", "Valid", _s_edge(GREEN, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("en4", "np_op2", "np_op3", "Lag", _s_edge(INDIGO, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("en5", "np_op3", "np_cut", "Backtest", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.75, 0.0), points=[(1185, 334), (317, 334)]),
+        EdgeSpec("en6", "np_cut", "np_live", "API Ready", _s_edge(BLUE, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("en7", "np_live", "np_syn", "Fallback", _s_edge(AMBER, 1.9, dashed=True) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+    )
+    return DiagramDoc("newspulse-serverless-pipeline", "newspulse-serverless-pipeline", "NewsPulse Serverless Pipeline", 1360, 620, vertices, edges)
+
+
+# ---------------------------------------------------------------------------
+# 14. Academic Paper Writing Skill v4.7.5 — Zero-Dep Python Diagnostics
+# ---------------------------------------------------------------------------
+def build_academic_writing_skill_diagnostics() -> DiagramDoc:
+    h1, h2 = _hdr(
+        "Academic Paper Writing Skill (v4.7.5) — Zero-Dependency Python Diagnostics",
+        "Runs deterministic stdlib audits over LaTeX & Markdown before AI revision so every edited sentence stays bound to verified evidence.",
+        width=1360,
+    )
+    vertices = (
+        h1,
+        h2,
+        VertexSpec("zone_diag", "Zero-Dependency Deterministic Audits (Python Stdlib Only)", _s_pool(BLUE, BLUE_BG, 13, "OFFLINE DIAGNOSTICS", "#ffffff"), 44, 82, 1272, 238),
+        VertexSpec("zone_rev", "Evidence Revision", _s_pool(GREEN, GREEN_BG, 13, "EVIDENCE LOCK", "#ffffff"), 44, 346, 1272, 220),
+        VertexSpec("aw_in", "<b>LaTeX / MD<br>Manuscript</b>", _s_shape("shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4", "#ffffff", INK, 13), 64, 136, 174, 114),
+        VertexSpec("aw_run", "<b>Stdlib Runner</b><br><i>Zero PyPI Deps</i>", _s_shape("shape=hexagon;size=16", BLUE_BG, BLUE, 13), 302, 140, 184, 106),
+        _v5_card("aw_d1", 554, 138, 206, 112, "Title & Abstract", "Filler + 5-move score", accent=BLUE, accent_pos="top", icon="eval", badge="01", fsize=12),
+        _v5_card("aw_d2", 818, 138, 206, 112, "Claim & Tone", "Hype + vague verbs", accent=INDIGO, accent_pos="top", icon="filter", badge="02", fsize=12),
+        _v5_card("aw_d3", 1084, 138, 210, 112, "Citation & Figure", "Numbers + table refs", accent=GREEN, accent_pos="top", icon="shield", badge="03", fsize=12),
+        VertexSpec("aw_gate", "<b>Source Evidence<br>Present?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 13), 86, 396, 198, 126),
+        _v5_card("aw_patch", 358, 404, 280, 110, "Evidence-Bound Revision", "Polishes prose; preserves numbers", accent=GREEN, accent_pos="top", icon="shield", badge="04", spec_chip="claims_grounded", fsize=13),
+        _v5_card("aw_flag", 726, 404, 244, 110, "Flag Unsupported Claim", "No invented stats allowed", accent=RED, accent_pos="top", alert=True, dashed=True, icon="filter", spec_chip="no_hallucination", fsize=12),
+        VertexSpec("aw_pkg", "<b>SKILL.md v4.7.5</b><br><i>13-Lecture Curriculum</i>", _s_shape("shape=document;size=0.16", GREEN_BG, GREEN, 13), 1064, 404, 224, 110),
+        _legend("ftr_legend", "<b>Artifact:</b> 1235357/research-english-academic-paper-writing-guide v4.7.5 packaged skill + 13 lectures + zero-dep Python diagnostics.", 584, width=1360),
+    )
+    edges = (
+        EdgeSpec("ea1", "aw_in", "aw_run", "Parse", _s_edge(INK, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("ea2", "aw_run", "aw_d1", "Run", _s_edge(BLUE, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("ea3", "aw_d1", "aw_d2", "Next", _s_edge(INDIGO, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("ea4", "aw_d2", "aw_d3", "Verify", _s_edge(GREEN, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("ea5", "aw_d3", "aw_gate", "Findings", _s_edge(AMBER, 2.0, 0.5, 1.0, 0.65, 0.0), points=[(1189, 332), (215, 332)]),
+        EdgeSpec("ea6", "aw_gate", "aw_patch", "Pass", _s_edge(GREEN, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("ea7", "aw_patch", "aw_flag", "Gap", _s_edge(RED, 1.9, dashed=True) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+        EdgeSpec("ea8", "aw_flag", "aw_pkg", "Bundle", _s_edge(GREEN, 2.0) + "plainEdgeLabel=1;labelBackgroundColor=none;"),
+    )
+    return DiagramDoc("academic-writing-skill-diagnostics", "academic-writing-skill-diagnostics", "Academic Writing Skill v4.7.5", 1360, 620, vertices, edges)
+
+
 BUILDERS = (
     build_weflow_harness,
     build_osef_evidence,
     build_heterogeneous_control_plane,
     build_debate_engine,
+    build_agent_continue_architecture,
     build_agent_continue_system,
     build_agent_continue_transport,
     build_forge_docs,
+    build_cs496_version_precondition_gate,
+    build_reviewreceipt_blind_ballot_flow,
+    build_llava_gi_lora_pipeline,
+    build_universal_email_mcp_router,
+    build_newspulse_serverless_pipeline,
+    build_academic_writing_skill_diagnostics,
 )
 
 
@@ -1304,7 +1668,7 @@ def main() -> None:
         for err in all_errors:
             print(f"CHECK FAIL: {err}", file=sys.stderr)
         sys.exit(1)
-    print(f"CHECK PASS: {len(BUILDERS)} bespoke Kunling v2 project diagrams verified clean.")
+    print(f"CHECK PASS: {len(BUILDERS)} Clear-Paper v5 project diagrams verified clean.")
 
 
 if __name__ == "__main__":

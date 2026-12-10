@@ -534,3 +534,44 @@ if (canEnhanceReading) {
     }
   }
 }
+
+// Phase 7: Client-side Blog Hub search + category filter pills (strictly guarded for VM tests)
+if (canInspectManagedFrames) {
+  const filterBtns = [...document.querySelectorAll('.blog-filter-pill')];
+  const searchInput = document.querySelector('#blog-search-input');
+  const postCards = [...document.querySelectorAll('.blog-post-card')];
+  const statusEl = document.querySelector('#blog-filter-status');
+  const emptyEl = document.querySelector('#blog-empty-state');
+
+  if (postCards.length > 0 && (filterBtns.length > 0 || searchInput)) {
+    let activeCat = 'all';
+    const applyBlogFilter = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let shown = 0;
+      for (const card of postCards) {
+        const cat = (card.dataset?.blogCategory || '').toLowerCase();
+        const hay = (card.dataset?.blogSearch || card.textContent || '').toLowerCase();
+        const catOk = activeCat === 'all' || cat === activeCat;
+        const queryOk = !q || hay.includes(q);
+        const visible = catOk && queryOk;
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      if (emptyEl) emptyEl.hidden = shown > 0;
+      if (statusEl) {
+        statusEl.textContent = q
+          ? `Showing ${shown} of ${postCards.length} posts matching "${searchInput.value.trim()}".`
+          : `Showing ${shown} of ${postCards.length} engineering blogs.`;
+      }
+    };
+    for (const btn of filterBtns) {
+      btn.addEventListener('click', () => {
+        activeCat = (btn.dataset?.filter || 'all').toLowerCase();
+        for (const item of filterBtns) item.setAttribute('aria-pressed', String(item === btn));
+        applyBlogFilter();
+      });
+    }
+    searchInput?.addEventListener('input', applyBlogFilter);
+    applyBlogFilter();
+  }
+}
