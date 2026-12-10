@@ -322,12 +322,12 @@
       "title": "OSEF: One-Step Evidence Fusion",
       "role": "First author · Wenzhou-Kean University",
       "period": "September 2025–present",
-      "phase": "First-author arXiv preprint",
-      "summary": "Predicting an ordered procedure together with the exact video and time interval that support it from initial and goal state descriptions.",
-      "description": "Scores candidate video intervals, conditions full ordered action sequence decoding on each interval, and pools overlapping intervals sharing the same complete action plan under strict joint video + sequence + IoU evaluation.",
+      "phase": "First-author arXiv preprint · v3 (November 2026)",
+      "summary": "Predicts an ordered action sequence and its supporting video and time interval from descriptions of the starting and goal states.",
+      "description": "An evidence-to-plan adapter conditions action-sequence predictions on candidate video intervals. Compatible-mass decoding pools probability mass from sufficiently overlapping intervals in the same video that support the same complete action sequence.",
       "details": [
-        "Pools probability mass from sufficiently overlapping intervals in the same video that support the same complete ordered action sequence.",
-        "Strict joint evaluation verifies that both the video and entire action sequence match one annotated example and overlap its temporal bounds."
+        "Compatible-mass decoding improved mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN.",
+        "Joint success requires the predicted video and complete action sequence to match one reference, with sufficient overlap against that reference’s time interval."
       ],
       "stack": [
         "Multimodal Retrieval",
@@ -341,8 +341,8 @@
           "href": "projects/osef-video-evidence.html"
         },
         {
-          "label": "arXiv preprint",
-          "href": "https://arxiv.org/abs/2607.29401"
+          "label": "arXiv preprint (v3)",
+          "href": "https://arxiv.org/abs/2607.29401v3"
         },
         {
           "label": "v1 inference diagram",
@@ -359,8 +359,8 @@
           "href": "projects/osef-video-evidence.html"
         },
         {
-          "label": "arXiv preprint",
-          "href": "https://arxiv.org/abs/2607.29401"
+          "label": "arXiv preprint (v3)",
+          "href": "https://arxiv.org/abs/2607.29401v3"
         },
         {
           "label": "v1 inference diagram",

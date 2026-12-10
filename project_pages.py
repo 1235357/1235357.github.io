@@ -224,61 +224,65 @@ PROJECT_BRIEFS = (
     },
     {
         'slug': 'osef-video-evidence',
-        'short_name': 'OSEF (arXiv:2607.29401)',
+        'short_name': 'OSEF (arXiv:2607.29401v3)',
         'theme': 'lemon',
         'accent_bar': '#ffd500',
         'eyebrow': 'FIRST-AUTHOR RESEARCH · MULTIMODAL RETRIEVAL & PLANNING',
         'title': 'OSEF: One-Step Evidence Fusion',
         'subtitle': (
-            'First-author paper introducing Cross-Video Scene Procedure Planning (CVSPP) and One-Step Evidence Fusion (OSEF): '
-            'keep a query-conditioned K×M evidence lattice soft and token-global instead of locking onto an early hard retrieval crop.'
+            'Given descriptions of the starting and goal states and a set of candidate videos, OSEF jointly predicts '
+            'an ordered action sequence, the supporting video, and the interval that supports the sequence.'
         ),
-        'role': 'First author · Wenzhou-Kean University (Advisors: Prof. Gaurav Gupta; Prof. Bin Li, corresponding author)',
-        'period': 'September 2025 – Present',
+        'role': 'First author · Wenzhou-Kean University',
+        'period': 'arXiv v3 · November 28, 2026',
         'metrics': (
-            ('+2.9 to +10.7', 'FULL-SR gain over enhanced hard-selection across 4 COIN/CrossTask cells', '#1f5b42'),
-            ('6 / 6 Cells #1', 'Ranks first across all 6 benchmark cells certified method-rankable', '#002fa7'),
-            ('65.74% -> 24.89%', 'Causal top-48 attention mask drop vs. 65.60% random (identical R@1)', '#ff6b35'),
-            ('11 Sources', 'Fail-closed leakage-gated benchmark with 9 adapted planner families', '#ffd500'),
+            ('+2.40 to +6.79 pp', 'Gain in mean joint success across four matched development-data comparisons', '#1f5b42'),
+            ('3 Datasets', 'NIV, CrossTask, and COIN in the matched comparisons', '#002fa7'),
+            ('11 Video Sources', 'Benchmark construction', '#ff6b35'),
+            ('14 Settings', 'Evaluation across 9 planner families', '#ffd500'),
         ),
         'actions': (
-            ('Read arXiv Preprint (2607.29401)', 'https://arxiv.org/abs/2607.29401', True),
+            ('Read arXiv v3', 'https://arxiv.org/abs/2607.29401v3', True),
             ('Interactive v1 Archify Diagram', '../figures/osef-inference.archify.html?theme=light', False),
             ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
         'figure': {
             'stem': 'osef-evidence-fusion',
-            'heading': 'Soft evidence lattice fusion & causal attribution over early hard selection',
+            'eyebrow': 'HISTORICAL ARCHIVE',
+            'heading': 'OSEF portfolio diagram from the v1 era',
             'caption': (
-                'Read the diagram first: Panel A shows how OSEF feeds the full soft K×M evidence lattice into a token-global adapter and pools '
-                'overlapping same-video intervals supporting the same action plan; Panel B summarizes the causal masking proof and horizon error decomposition.'
+                'The diagram retains the earlier portfolio’s terminology and reported results, including the COIN and CrossTask '
+                'comparisons and attention-masking measurements. The current project summary above follows arXiv v3.'
             ),
             'requires_file': True,
+            'archived': True,
         },
+        'decisions_heading': 'Method, evaluation, and reference sensitivity',
         'decisions': (
             (
-                '01 · Soft Token-Global Lattice Instead of Early Hard Argmax',
-                'Standard retrieve-then-plan pipelines commit to a single top-1 video crop; whenever retrieval misses under same-task distractors, the planner receives unrecoverable noise. '
-                'OSEF keeps the entire query-conditioned K×M lattice differentiable so planning supervision reshapes evidence utilization end to end.',
-                'Improves strict joint FULL-SR by +2.9 to +10.7 points over an enhanced hard-selection baseline on matched COIN/CrossTask cells.',
+                'Condition the action plan on each interval',
+                'The evidence-to-plan adapter conditions action-sequence prediction on each candidate video interval.',
+                'Two intervals from the same video can support different action sequences.',
             ),
             (
-                '02 · Causal Attribution Beyond Standard Ablations',
-                'Masking the 48 highest-attention cells of 64 drops PLAN-SR from 65.74% to 24.89%, while masking 48 random cells leaves it at 65.60% — '
-                'with R@1 held identical across both arms because retrieval scores form before the adapter.',
-                'Proves the gain is causally located inside evidence-to-plan conditioning rather than incidental retrieval jitter.',
+                'Pool evidence for the same complete plan',
+                'Compatible-mass decoding pools probability mass from sufficiently overlapping intervals in the same video '
+                'when they support the same complete action sequence.',
+                'Across four matched development-data comparisons on NIV, CrossTask, and COIN, mean joint success '
+                'improved by 2.40–6.79 percentage points without retraining.',
             ),
             (
-                '03 · Quantifying Where Difficulty Actually Lives',
-                'The same checkpoint scores 99.20% R@1 across distinct-task candidates but drops to 28.15% when candidates share a task; '
-                'extending horizon from 3 to 4 steps costs 17.81–22.70 FULL-SR points while R@1 shifts under 1 point.',
-                'Separates fine-grained same-task retrieval bottlenecks from long-horizon plan composition under a fail-closed answer-leakage gate.',
+                'Evaluate against a single reference',
+                'Joint success requires that the predicted video and complete action sequence match the same reference '
+                'and that the predicted interval meets the overlap threshold for that reference.',
+                'In the three-action NIV diagnostic, changing the temporal reference from 16-bin intervals to '
+                'the original annotation endpoints turned a +2.40-point gain into a −3.10-point change. '
+                'The predictions and reference examples stayed fixed.',
             ),
         ),
         'extra_sections': (),
         'boundary': (
-            'Academic scope boundary: Preprint publicly hosted at arXiv:2607.29401 (Zhentong Ye first author; Prof. Gaurav Gupta and Prof. Bin Li advisors). '
-            'No external peer-review venue outcome is claimed here.'
+            'Zhentong Ye is the first author of arXiv:2607.29401v3. The reported gains describe the paper’s matched development-data comparisons.'
         ),
     },
     {
@@ -502,16 +506,17 @@ def _render_figure_block(figure_info, *, output_dir):
     drawio_exists = (output_dir / 'figures' / f'{stem}.drawio').is_file()
     if not svg_exists:
         return ''
+    archive_label = 'archived ' if figure_info.get('archived') else ''
     dl_links = [
-        f'<a href="../figures/{escape(stem)}.svg" download="{escape(stem)}.svg">Download portable SVG →</a>'
+        f'<a href="../figures/{escape(stem)}.svg" download="{escape(stem)}.svg">Download {archive_label}portable SVG →</a>'
     ]
     if drawio_exists:
         dl_links.append(
-            f'<a href="../figures/{escape(stem)}.drawio" download="{escape(stem)}.drawio">Download editable Draw.io XML →</a>'
+            f'<a href="../figures/{escape(stem)}.drawio" download="{escape(stem)}.drawio">Download {archive_label}editable Draw.io XML →</a>'
         )
     return (
         '<section class="portfolio-section project-figure-section">'
-        f'<div class="section-heading"><p class="eyebrow">ARCHITECTURE AT A GLANCE</p>'
+        f'<div class="section-heading"><p class="eyebrow">{escape(figure_info.get("eyebrow", "ARCHITECTURE AT A GLANCE"))}</p>'
         f'<h2>{escape(figure_info["heading"])}</h2></div>'
         '<figure class="kunling-figure">'
         '<div class="diagram-scroll-frame" tabindex="0" role="region" aria-label="Scrollable architecture diagram">'
@@ -551,6 +556,9 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     )
 
     primary_fig = _render_figure_block(brief['figure'], output_dir=output_dir)
+    archived_fig = ''
+    if brief['figure'].get('archived'):
+        archived_fig, primary_fig = f'{primary_fig}\n', ''
     secondary_fig = (
         _render_figure_block(brief['secondary_figure'], output_dir=output_dir)
         if brief.get('secondary_figure') else ''
@@ -626,11 +634,11 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 {secondary_fig}
 <section class="portfolio-section" aria-labelledby="decisions-title">
 <div class="section-heading"><p class="eyebrow">ENGINEERING DECISIONS &amp; EVIDENCE</p>
-<h2 id="decisions-title">Key design choices and failure modes prevented</h2></div>
+<h2 id="decisions-title">{escape(brief.get('decisions_heading', 'Key design choices and failure modes prevented'))}</h2></div>
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
 </section>
 {extra_html}
-<section class="portfolio-section" aria-label="Scope and attribution">
+{archived_fig}<section class="portfolio-section" aria-label="Scope and attribution">
 <p class="course-bridge showcase-boundary">{escape(brief["boundary"])}</p>
 </section>
 <section class="portfolio-section project-brief-nav" aria-label="Explore other project briefs">

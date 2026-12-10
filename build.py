@@ -346,7 +346,7 @@ def render_site(root, output, *, public_release=False):
         '<p>Inspect concise architecture briefs with code-generated Draw.io diagrams for '
         '<a href="projects/weflow-harness.html">WeFlow-Harness v6.3.0</a>, '
         '<a href="projects/heterogeneous-systems.html">Heterogeneous Local Inference &amp; Multi-Agent Control Plane</a>, '
-        '<a href="projects/osef-video-evidence.html">OSEF (arXiv:2607.29401)</a>, and '
+        '<a href="projects/osef-video-evidence.html">OSEF (arXiv:2607.29401v3)</a>, and '
         '<a href="projects/zebra-techdocs.html">Northwestern Forge × Zebra</a>.</p>'
         '<a class="reading-button" href="projects/heterogeneous-systems.html">Read the systems case study</a></section>'
         if has_portfolio else ''

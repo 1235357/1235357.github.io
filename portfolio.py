@@ -110,7 +110,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     kpi_strip = '''<section class="gz-stats" aria-label="Verified highlights">
 <div class="gz-stat-cell" style="--stat-bar:#1f5b42"><p class="gz-stat-value">34-Tool RBAC RAG</p><p class="gz-stat-label">WeFlow-Harness v6.3.0 · 5-stage live lab</p></div>
 <div class="gz-stat-cell" style="--stat-bar:#ff6b35"><p class="gz-stat-value">26 MCP Tools</p><p class="gz-stat-label">Agent Continue v5.6.0 · MV3 + OpenSSH</p></div>
-<div class="gz-stat-cell" style="--stat-bar:#002fa7"><p class="gz-stat-value">1st-Author Paper</p><p class="gz-stat-label">OSEF · arXiv:2607.29401 (+2.9–10.7 FULL-SR)</p></div>
+<div class="gz-stat-cell" style="--stat-bar:#002fa7"><p class="gz-stat-value">First-Author Preprint</p><p class="gz-stat-label">OSEF · arXiv:2607.29401v3</p></div>
 <div class="gz-stat-cell" style="--stat-bar:#ffd500"><p class="gz-stat-value">3.822 / 4.00</p><p class="gz-stat-label">WKU Magna Cum Laude · NU MSCS '28</p></div>
 </section>'''
     return f'''<!doctype html>
