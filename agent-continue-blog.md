@@ -11,6 +11,20 @@ This article follows the **read-the-diagram-first, 5-stage progression** behind 
 <figcaption><strong>Figure 1 — End-to-End Architecture &amp; Unified Security Gate (1440×720).</strong> Browser MV3 automation, OS-persistent Windows Bridge, OpenSSH jump-host routing, and the shared <code>mcp-security.mjs</code> decision tree across HTTP and OpenAI Tunnel stdio. <a href="figures/agent-continue-system-architecture.svg" download="agent-continue-system-architecture.svg">Download SVG →</a> · <a href="figures/agent-continue-system-architecture.drawio" download="agent-continue-system-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
+<div class="subsystem-table-wrap" role="region" aria-label="Agent Continue architecture subsystem decomposition">
+<table class="subsystem-table">
+<thead><tr><th>Node</th><th>Subsystem Component</th><th>Source Boundary</th><th>I/O Contract</th><th>Failure Mode Prevented</th></tr></thead>
+<tbody>
+<tr><td><span class="step-badge">1</span></td><td><strong>MV3 Browser Scheduler</strong></td><td><code>background.js</code> · <code>editor-commit.js</code> · <code>adapter.js</code></td><td>UUID <code>receiptBoundaryToken</code> + <code>highRiskActionOptionPattern</code> deny precedence</td><td>Duplicate prompt submissions and reckless auto-click on destructive actions</td></tr>
+<tr><td><span class="step-badge">2</span></td><td><strong>Loopback Bridge Discovery</strong></td><td><code>bridge-origin.mjs</code> · <code>bridge/windows-bridge-cli.mjs</code></td><td>Probes <code>127.0.0.1:39140..39150</code> + validates PID inside <code>bridge-port.json</code></td><td>Hardcoded <code>39140</code> listener lockouts inside strict Chrome Web Store builds</td></tr>
+<tr><td><span class="step-badge">3</span></td><td><strong>Dual Remote Ingress</strong></td><td><code>tunnel-client v0.0.22</code> · <code>worker-relay-client.mjs</code></td><td>Official OpenAI stdio or OAuth 2.1 HTTPS relay (256 KiB DO chunks)</td><td>Public IP/router exposure and oversized WebSocket frame drops</td></tr>
+<tr><td><span class="step-badge">4</span></td><td><strong>Unified Tool Security Gate</strong></td><td><code>bridge/mcp-security.mjs</code></td><td><code>syncPolicyFromDisk()</code> + <code>COMPUTER_USE_TOOLS</code> + <code>SENSITIVE_PATH_PATTERNS</code></td><td>Permissive stdio child bypassing HTTP pause Kill Switch or SSH key blocklists</td></tr>
+<tr><td><span class="step-badge">5</span></td><td><strong>26-Tool Host &amp; DPAPI Store</strong></td><td><code>windows-full-mcp.mjs</code> · <code>one-click-engine.mjs</code></td><td>19 core shell/file/PTY/SSH tools + 7 opt-in UIA tools; DPAPI ciphertext</td><td>Admin keys leaked inside Chrome storage or raw audit strings</td></tr>
+<tr><td><span class="step-badge">6</span></td><td><strong>OpenSSH Agent Jump-Host</strong></td><td><code>ssh_exec</code> · <code>research_ssh</code> (<code>~/.ssh/config</code>)</td><td>Forwards Windows <code>ssh-agent</code> sessions solely through named lab routes</td><td>Direct internet exposure of internal Linux GPU ports and private key theft</td></tr>
+</tbody>
+</table>
+</div>
+
 ### Read the Architecture Diagram First (`① → ② → ③ → ④`)
 
 1. **`① /ext/* loopback 39140..39150`**: The browser extension ([`background.js`](https://github.com/Spartina-Technology/agent-continue/blob/main/background.js) + [`bridge-origin.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/main/bridge-origin.mjs)) never hardcodes a single localhost port. Instead, `discoverBridgeOrigin()` probes `127.0.0.1:39140..39150`, validates the local pairing token (`X-Agent-Continue-Ext-Token`), and syncs live Pause/Kill Switch and Computer Use policy state without leaking keys into extension storage.
@@ -66,6 +80,20 @@ Meanwhile, `onInstalled` (`reason === 'update'`) in [`background.js`](https://gi
 <div class="diagram-scroll-frame"><img src="figures/agent-continue-transport-recovery.svg" alt="Agent Continue v5.6.0 dual transport plane, DPAPI ProtectedData secrets, and 120-second failover stand-down recovery tree" loading="lazy"></div>
 <figcaption><strong>Figure 2 — Dual Transport, DPAPI Secrets &amp; Failover Recovery (1440×720).</strong> Official OpenAI Tunnel + Cloudflare DO WebSocket Hibernation relay, <code>39140..39150</code> loopback port negotiation, and the 120s grace cooldown before standing down backup quick tunnels. <a href="figures/agent-continue-transport-recovery.svg" download="agent-continue-transport-recovery.svg">Download SVG →</a> · <a href="figures/agent-continue-transport-recovery.drawio" download="agent-continue-transport-recovery.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
+
+<div class="subsystem-table-wrap" role="region" aria-label="Agent Continue transport and failover subsystem decomposition">
+<table class="subsystem-table">
+<thead><tr><th>Node</th><th>Subsystem Component</th><th>Source Boundary</th><th>I/O Contract</th><th>Failure Mode Prevented</th></tr></thead>
+<tbody>
+<tr><td><span class="step-badge">1</span></td><td><strong>Pinned OpenAI Tunnel Stdio</strong></td><td><code>openai/tunnel-client v0.0.22</code> + <code>mcp-stdio.env</code></td><td>Inherits <code>AC_BRIDGE_POLICY_FILE</code> &amp; <code>AC_BRIDGE_AUDIT_LOG</code> without installer keys</td><td>MCP HTTP 409 init errors or secret leakage into child stdio environments</td></tr>
+<tr><td><span class="step-badge">2</span></td><td><strong>Cloudflare DO Hibernation Relay</strong></td><td><code>bridge/worker-relay-client.mjs</code> (OAuth 2.1 PKCE)</td><td>256 KiB chunked WS frames up to 8 MiB payload limit across edge sleeps</td><td>Free-plan Durable Object WebSocket disconnects or large-response truncation</td></tr>
+<tr><td><span class="step-badge">3</span></td><td><strong>Windows DPAPI At-Rest Secrets</strong></td><td><code>protectAdminKeyAtRest()</code> (<code>one-click-engine.mjs</code>)</td><td>Encrypts Admin Key via <code>ProtectedData::Protect(..., CurrentUser)</code></td><td>Plaintext credential files left readable outside user DPAPI scope</td></tr>
+<tr><td><span class="step-badge">4</span></td><td><strong>Zero-UAC Logon Watchdog</strong></td><td><code>bridge/Install-WindowsBridge.ps1</code></td><td><code>AtLogOn</code> Scheduled Task (<code>RestartInterval=1m</code>, no <code>.vbs</code>) or Startup <code>.lnk</code></td><td>UAC blocks, enterprise WSH disables, or dead bridge daemons after Windows reboot</td></tr>
+<tr><td><span class="step-badge">5</span></td><td><strong>Primary / Quick Tunnel Broker</strong></td><td><code>bridge/public-endpoint.mjs</code></td><td>Promotes backup Quick Tunnel on outage; waits <code>failoverStandDownDelayMs</code> (<code>120000</code>)</td><td>Tearing down backup tunnels mid-call while DNS routes are still propagating</td></tr>
+<tr><td><span class="step-badge">6</span></td><td><strong>Silent-Pause Update Guard</strong></td><td><code>background.js</code> (<code>onInstalled</code>)</td><td>Skips auto-tab popups on non-Windows hosts, pure scheduler users, or <code>paused</code></td><td>Intrusive onboarding popups after background extension reloads</td></tr>
+</tbody>
+</table>
+</div>
 
 ### Read the Transport & Recovery Diagram First (`① → ② → ③ → ④`)
 

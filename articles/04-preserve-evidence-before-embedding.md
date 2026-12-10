@@ -34,17 +34,40 @@ such as USD.
 
 <figure class="kunling-figure" id="utf16-span-chunking-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04-utf16-span-chunking.svg" alt="Two-panel Kunling Geng diagram tracing PDF.js item extraction, presentation newline separator mapping, 512-unit sliding window chunking, cap overflow refusal, and the right-hand insidePair UTF-16 surrogate guard with a live emoji trace." loading="lazy">
+<img src="figures/04-utf16-span-chunking.svg" alt="Kunling v2 horizontal Anyscale ingestion diagram (Cloud PDF, Process PDF.js v6.4 disableNorm=true, Doc-Stack raw pages, Chunk-Stack UTF-16 512/64 windows, Hexagon MiniLM/BM25 encoder, Cylinder Mapping JSON provenance) paired with a bottom non-interchangeable offset and insidePair surrogate boundary guard." loading="lazy">
 </div>
-<figcaption>Figure 1 · Source-linked UTF-16 span chunking and <code>insidePair()</code> surrogate boundary guard (<code>browser-rag/chunking.mjs</code>). <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Horizontal Anyscale-style UTF-16 span ingestion and <code>insidePair()</code> surrogate boundary invariants (<code>browser-rag/chunking.mjs</code>). <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ② → ③ → ④`):**
+**Read the diagram first (`① → ⑦`):**
 
-1. **`① keep itemIndex` (PDF.js Items):** Parser cells enter untouched with their original `itemIndex`, `.str`, and geometry — zero Unicode normalization or space stripping.
-2. **`② slide window` (UTF-16 Window):** Joining items inserts synthetic `\n` separators (`kind: "presentation"`, `itemIndex: null`), then steps by `448` (`512` window minus `64` overlap) while `insidePair()` prevents slicing between `0xD800–DBFF` and `0xDC00–DFFF` (right panel).
-3. **`③ clip segments` (Span Provenance):** Binary search clips intersecting text runs so every quote maps back to its exact `physicalPageNumber`, `pageLabel`, and item UTF-16 offsets.
-4. **`④ exceeds budget` (Refusal Boundary):** Crossing `10,000` chunks or `4M` UTF-16 code units throws the call cleanly instead of returning silently truncated passages.
+1. **`①–③ Extraction & Windowing` (`Cloud → Process → Doc-Stack → Chunk-Stack`):** PDF.js v6.4.299 (`disableNormalization: true`) returns raw per-page text items (`physicalPageNumber`, `itemIndex`, `span.quote`) without whitespace repair. `joinPage()` inserts synthetic `\n` separators tagged `kind: "presentation"` (`itemIndex: null`) and slides a `512`-unit UTF-16 window stepping by `448` (`64` overlap).
+2. **`④–⑤ Encoding & Provenance Store` (`Hexagon → Cylinder`):** Validated UTF-16 chunks enter MiniLM (`384d`) / BM25 tokenization while `Mapping JSON` persists exact page labels and clipped `segments` offsets.
+3. **`⑥–⑦ Offset & Budget Invariants` (Bottom Panel):** `insidePair(text, offset)` nudges cuts +1 whenever an offset lands between high (`0xD800–0xDBFF`) and low (`0xDC00–0xDFFF`) UTF-16 surrogates, while exceeding `10,000` chunks or `4,000,000` UTF-16 units fails closed (`CHUNK_LIMIT`) — and browser UTF-16 slices are never swapped for Python `tiktoken` IDs.
+
+### System Functional Decomposition (Diagram Nodes 1-6)
+
+| Stage &amp; Shape | Module | Input → Output | Failure Prevented |
+| --- | --- | --- | --- |
+| **1. SHA-256 PDF** (`Cloud`) | `pdf-source.mjs` (`sha256`, `size`) | Selected PDF bytes → content digest identity | Binding provenance to the wrong filing revision |
+| **2. Raw Parse** (`Process` + `Doc-Stack`) | `chunking.mjs` (`PDF.js 6.4.299`) | Binary pages → verbatim `textItems` + `.span.quote` | Folding spaces or normalizing glyphs silently |
+| **3. Page Join** (`joinPage` box) | `chunking.mjs` (`kind: 'presentation'`) | Raw items → joined text + synthetic `\n` runs | Blaming inserted newlines on original PDF text |
+| **4. UTF-16 Slice** (`Chunk-Stack` + `Rhombus`) | `chunking.mjs` + `insidePair()` | Page text → surrogate-safe `[start..end]` (`512/64`) | Splitting 4-byte surrogate pairs (`0xD800`/`0xDC00`) |
+| **5. Encode Runs** (`Hexagon`) | `embedding-contract.mjs` / `bm25-retrieval.mjs` | Bounded UTF-16 strings → `384d` vectors + TF/IDF | Passing merged cross-page spans to rankers |
+| **6. Budget Guard** (`Cylinder` + `CHUNK_LIMIT`) | `chunking.mjs` (`10,000` / `4M`) | Total sizes vs. budget → JSON store or `ChunkingError` | Silently truncating trailing financial footnotes |
+
+```js
+// browser-rag/chunking.mjs (lines 7-11, 78-97)
+const PARSER_VERSION = '6.4.299', POLICY_VERSION = 'text-items-v1';
+const DEFAULTS = Object.freeze({ maxChunkUtf16: 512, overlapUtf16: 64,
+  maxChunks: 10000, maxOutputUtf16: 4000000, maxFragments: 200000 });
+
+function insidePair(text, offset) {
+  if (offset <= 0 || offset >= text.length) return false;
+  const high = text.charCodeAt(offset - 1), low = text.charCodeAt(offset);
+  return high >= 0xD800 && high <= 0xDBFF && low >= 0xDC00 && low <= 0xDFFF;
+}
+```
 
 <figure>
 <img src="figures/04-evidence-to-calculation.svg" alt="Document retrieval produces candidates. A separate proposed source-review path accepts explicit rows before reviewed-value lookup or calculation." style="display:block;width:100%;min-width:640px;height:auto">

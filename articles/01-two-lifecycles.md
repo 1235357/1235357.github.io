@@ -47,17 +47,39 @@ current browser-model result; [inspect the failure and its limits](#a-real-failu
 
 <figure class="kunling-figure" id="rag-anyscale-architecture-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-panel Kunling Geng architecture diagram mapping Anyscale's three RAG pillars (Data Pipeline, Vector plus BM25 Index, Query plus Eval) onto Python CUDA and Browser WebGPU lifecycles, with a right-hand WebGPU versus explicit opt-in pure-JS BM25 decision tree." loading="lazy">
+<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-swimlane Kunling v2 architecture diagram mapping Anyscale's offline preparation (Cloud PDF, Process PDF.js, Doc-Stack pages, Chunk-Stack UTF-16, Hexagon encoder) and online query/evaluation (WebGPU Rhombus, Hexagon query encoder or opt-in BM25, Document prompt, Process Qwen decode, UNVERIFIED Circle) across a shared central CacheStorage and Index Cylinder." loading="lazy">
 </div>
-<figcaption>Figure 0 · Two-panel Anyscale RAG architecture mapped onto our Python and Browser WebGPU dual-lifecycle implementation (<a href="https://docs.anyscale.com/rag">Anyscale RAG docs</a> · <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">pipeline guide</a>). <a href="figures/01-rag-anyscale-architecture.svg">Open full-size SVG →</a> · <a href="figures/01-rag-anyscale-architecture.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 0 · Two-swimlane Sunlit Paper Kunling v2 architecture mapped onto Anyscale RAG pillars (<a href="https://docs.anyscale.com/rag">Anyscale RAG docs</a> · <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">pipeline guide</a>). <a href="figures/01-rag-anyscale-architecture.svg">Open full-size SVG →</a> · <a href="figures/01-rag-anyscale-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ② → ③ → ④`):**
+**Read the diagram first (`① → ⑩`):**
 
-1. **`① offline prepare` (Data Pipeline):** PDF.js v6.4.299 or PyMuPDF extracts raw text into immutable, SHA-256-bound UTF-16 chunks (`512` code units, `64` overlap) once per document revision.
-2. **`② score & rank` (Vector + BM25 Index):** Passage vectors live in session RAM (`384d` BGE on Python CUDA or MiniLM L6 on WebGPU). When a user enters a question, dense cosine Top-K and opt-in pure-JS Okapi BM25 (`k1=1.5, b=0.75`) execute against that fixed snapshot — with explicit RRF (`k=60`) comparison and zero silent CPU fallback (right panel).
-3. **`③ inspect citations` (External Audit):** Every ranked chunk preserves its `physicalPageNumber` and `chunkId` so a reader can jump directly back to the original PDF table before treating any figure as evidence.
-4. **`④ valid cite ≠ truth → verify` (Query + Eval):** Even when Qwen2.5 q4 emits schema-valid JSON citing an existing chunk, period, row, metric, and unit accuracy still require physical-PDF verification.
+1. **`①–④ Offline Prep` (Top Swimlane):** PDF.js v6.4.299 (`disableNormalization: true`) or PyMuPDF extracts verbatim page items (`Doc-Stack`) into immutable SHA-256-bound UTF-16 chunks (`512` code units, `64` overlap, `Chunk-Stack`), encoded once into `384d` MiniLM / `1024d` BGE vectors.
+2. **`⑤–⑥ Shared Artifact Cylinder` (Center Bridge):** Cached weights (`113.6 MB`), frozen chunk spans, and lexical document-frequency maps persist in `CacheStorage` + session RAM so changing the question (`FY25 → FY24`) never re-parses or re-embeds passages.
+3. **`⑦–⑨ Online Query + Gate` (Bottom Swimlane):** A capability `Rhombus` checks WebGPU first — routing either to dense MiniLM cosine Top-K or to explicit opt-in pure-JS Okapi BM25 (`k1=1.5, b=0.75`, optional `k=60` RRF) with zero silent CPU fallback — then freezes `E1..Ek` (`Prompt + Citations` Document, `≤1,920` tokens) into Qwen2.5 `0.5B` Q4 (`Process`) and emits an `UNVERIFIED` Circle draft or refusal.
+4. **`⑩ External PDF Audit Boundary`:** Every citation ID is a lookup locator, never proof of financial accuracy; always verify printed row, period, and unit against the original filing (`Generation OFF` on Python baseline).
+
+### System Functional Decomposition (Diagram Nodes 1-6)
+
+| Stage &amp; Shape | Module | Input → Output | Failure Prevented |
+| --- | --- | --- | --- |
+| **1. PDF Ingress** (`Cloud`) | `pdf-source.mjs` / `sample-financial-pdf.mjs` | Local PDF or demo → SHA-256 identity | Mistaking demo text for an SEC filing |
+| **2. Verbatim Parse** (`Process` + `Doc-Stack`) | `pdf-worker-preparation.mjs` | PDF bytes → page items (norm OFF) | Silent whitespace or Unicode folding |
+| **3. Span &amp; Embed** (`Chunk-Stack` + `Hexagon`) | `chunking.mjs` + `embedding-contract.mjs` | Items → `512/64` UTF-16 spans + `384d` L2 vectors | Surrogate splits &amp; silent truncation |
+| **4. Shared Cache** (`Cylinder`) | `CacheStorage` (`113.6 MB`) + snapshot | Weights + vectors + IDF → cross-query reuse | Re-parsing PDF on every new question |
+| **5. Gate &amp; Rank** (`Rhombus` + `Hexagon`) | `retrieval.mjs` / `bm25-retrieval.mjs` | Query → cosine Top-K or opt-in BM25/RRF | Silent WebGPU-to-CPU fallback |
+| **6. Prompt &amp; Audit** (`Document` + `Circle`) | `prompt-contract.mjs` + PDF check | `E1..Ek` (`≤ 1,920t`) → `UNVERIFIED` draft + page check | Treating valid JSON as verified truth |
+
+```js
+// browser-rag/embedding-contract.mjs (lines 1-9) & browser-rag/bm25-retrieval.mjs (lines 4-8)
+export const EMBEDDING_SPEC = Object.freeze({
+  modelId: 'Xenova/all-MiniLM-L6-v2', pooling: 'attention-mask-mean',
+  normalization: 'l2', dtype: 'fp32', device: 'webgpu',
+  dimensions: 384, maxTokens: 256, maxChunks: 512, version: 'miniLM-fp32-mean-l2-webgpu-v1',
+});
+export const BM25_ALGORITHM_ID = 'okapi-bm25-v1';
+export const DEFAULT_BM25_K1 = 1.5, DEFAULT_BM25_B = 0.75, DEFAULT_RRF_K = 60;
+```
 
 With the question and output status visible, inspect how that outcome is built.
 The interactive Archify figure below describes the inspected current path, with

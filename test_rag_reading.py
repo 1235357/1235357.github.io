@@ -192,6 +192,9 @@ class RAGReadingTest(unittest.TestCase):
             '05-generation-is-not-verification': '05-prompt-budget-verifier',
             '06-evaluation-labels-before-scores': '06-evaluation-taxonomy',
         }
+        import sys
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import render_drawio_svg as render_v2
         for slug, fig_stem in expected_figures.items():
             with self.subTest(slug=slug):
                 html = (self.output / f'{slug}.html').read_text(encoding='utf-8')
@@ -200,7 +203,18 @@ class RAGReadingTest(unittest.TestCase):
                 self.assertIn(f'src="figures/{fig_stem}.svg"', html)
                 self.assertIn(f'href="figures/{fig_stem}.drawio"', html)
                 self.assertIn('Read the diagram first', html)
+                self.assertIn('System Functional Decomposition (Diagram Nodes 1-6)', html)
                 self.assertNotIn('\u2197', html)
+                for cap in re.findall(r'<figcaption>.*?</figcaption>', html, re.S):
+                    self.assertNotIn('`', cap)
+                drawio_path = ROOT / 'figures' / f'{fig_stem}.drawio'
+                svg_text = (ROOT / 'figures' / f'{fig_stem}.svg').read_text(encoding='utf-8')
+                self.assertIn('id="card-shadow"', svg_text)
+                self.assertIn('data-bbox="', svg_text)
+                self.assertIn('data-shape="', svg_text)
+                warnings = []
+                render_v2.render_drawio_to_svg(drawio_path, overflow_warnings=warnings)
+                self.assertEqual([], render_v2.validate_svg_and_drawio(drawio_path, svg_text, warnings))
 
 if __name__ == '__main__':
     unittest.main()

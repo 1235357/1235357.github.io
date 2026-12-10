@@ -21,17 +21,40 @@ For a synthetic FY2025 example, a passage scored `0.80` can rank first and still
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03-ranking-vs-threshold.svg" alt="Two-panel Kunling Geng diagram comparing candidate scope filtering, L2 normalization and cosine arithmetic, Top-K versus Python 0.78 threshold filtering on the October 4 BGE trace, and the physical PDF verification gate alongside a scale decision tree." loading="lazy">
+<img src="figures/03-ranking-vs-threshold.svg" alt="Kunling v2 two-panel diagram pairing a left vertical retrieval funnel (Chunk-Stack scope pool, Hexagon L2 cosine dot product, Process ordinal Top-K sort, Python BGE 0.78 Rhombus cutoff excluding p.149 at 0.7658) with a right dashed calibration zoom panel comparing a rejected 0.84 period decoy against an accepted 0.79 grounded hit and the abstention band." loading="lazy">
 </div>
-<figcaption>Figure 1 · Pre-rank scope filter, normalized vector arithmetic, October 4 Python BGE <code>0.78</code> cutoff, and physical-PDF verification boundary. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Candidate retrieval funnel vs. calibration zoom comparing decoy <code>0.84</code> (wrong fiscal year rejected), target <code>0.79</code> (accepted), and Python BGE <code>0.78</code> abstention boundary. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ② → ③ → ④`):**
+**Read the diagram first (`① → ⑥`):**
 
-1. **`① eligible rows` (Pre-Rank Scope):** Filter chunks by `trusted_doc_ids` and fiscal metadata before similarity scoring; note that an FY2025 PDF still retains comparative FY2024 columns.
-2. **`② exact cosine` (Vector Scoring):** L2 normalization (`||v||₂ = 1`) computes direction alignment `(q · d) / (||q||₂ · ||d||₂)` — blind to dates, rows, and monetary units.
-3. **`③ inspect top hit` (PDF Truth Gate):** Trace candidate `#1` (`p.18`, cosine `0.8073`) back to printed page `4` to verify Period (`FY2025`), Metric (`Consolidated revenue`), Amount (`$130.5`), and Unit (`billion`).
-4. **`④ below threshold` (Threshold Cutoff):** Candidate `#5` (`p.149`, `0.7658`) drops below Python BGE's `0.78` gate — while browser MiniLM (`384d`) and RRF (`sum(1/(60+rank))`) never share a `0.78` scale (right panel).
+1. **`①–③ Funnel Scoring` (Left Panel):** Scope-filtered chunks (`trusted_doc_ids`) pass through L2-normalized cosine dot-product arithmetic (`Hexagon`) and deterministic descending sort (`Process`, ties broken by `ordinal`). Similarity sees token geometry only — comparative FY24/FY23 columns remain inside the pool.
+2. **`④ Cutoff Gate` (`Rhombus` vs. `Excluded Circle`):** Python's BGE baseline drops chunks under `0.78` (like October 4 candidate `#5`, `p.149` at `0.7658`), whereas Browser MiniLM (`384d`) and RRF (`Σ 1/(60+r)`) operate on separate numeric scales with no `0.78` gate.
+3. **`⑤–⑥ Zoom-In Calibration Panel` (Right Panel):** Even a high-scoring `0.84` candidate fails verification when it cites the wrong fiscal year, while a `0.79` target candidate passes only after tracing back to the physical PDF (`Document`: Period + Consolidated Metric + Value + Unit).
+
+### System Functional Decomposition (Diagram Nodes 1-6)
+
+| Stage &amp; Shape | Module | Input → Output | Failure Prevented |
+| --- | --- | --- | --- |
+| **1. Scoped Pool** (`Chunk-Stack`) | `service.py` + `retrieval-inspection.mjs` | `trusted_doc_ids` filter → bounded chunk pool | Scoring excluded filings before ranking |
+| **2. L2 Cosine** (`Hexagon`) | `retrieval.mjs` (`rankCandidates`) | `384d` / `1024d` vectors → `dot / (‖q‖‖d‖)` | Treating raw dot product as confidence % |
+| **3. Top-K Sort** (`Process`) | `retrieval.mjs:61` (`ordinal` tie-break) | Scored chunks + `topK` → `candidates-only` slice | Unstable sorting hiding equal-score hits |
+| **4. Cutoff Gate** (`Rhombus` + `Oval`) | `select_evidence()` (`0.78`) | Python BGE score (drops `0.7658`) → hits vs. `[]` | Copying Python `0.78` onto MiniLM or RRF |
+| **5. Calibration Zoom** (`Decoy` vs `Target`) | `bm25-retrieval.mjs` (`RRF`) | Cosine + lexical rank → period/metric audit | Accepting a `0.84` wrong-year decoy |
+| **6. PDF Truth Gate** (`Document`) | Manual audit (`p.18 → p.4`) | Candidate quote → Period, Metric, Value, Unit | Equating Rank #1 cosine with verified fact |
+
+```js
+// browser-rag/retrieval.mjs (lines 54-65)
+const candidates = passages.vectors.map((vector, ordinal) => {
+  let dotProduct = 0;
+  for (let index = 0; index < EMBEDDING_SPEC.dimensions; index++) dotProduct += queryVector[index] * vector[index];
+  const chunkNorm = norm(vector);
+  return Object.freeze({ chunkId: passages.chunkIds[ordinal], ordinal,
+    score: dotProduct / (queryNorm * chunkNorm), dotProduct, chunkNorm });
+});
+candidates.sort((left, right) => right.score - left.score || left.ordinal - right.ordinal);
+return Object.freeze({ schemaVersion: 1, status: 'candidates-only', candidates: Object.freeze(candidates.slice(0, topK)) });
+```
 
 The browser lab below is a separate exercise. It uses your PDF and browser MiniLM; it does not replay the October 4 Python run or apply the Python `0.78` cutoff.
 

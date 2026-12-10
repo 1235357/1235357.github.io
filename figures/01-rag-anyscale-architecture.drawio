@@ -1,117 +1,45 @@
-<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00Z" agent="portfolio-kunling-compiler" version="24.7.17">
-  <diagram id="rag-anyscale-architecture" name="Anyscale 3-Pillar RAG Architecture Mapped to Dual-Lifecycle Execution">
-    <mxGraphModel dx="1440" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="720" math="0" shadow="0" background="#ffffff">
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00.000Z" agent="build_kunling_v2_rag_figures.py" version="24.7.17">
+  <diagram id="01-rag-anyscale-architecture" name="Dual-Lifecycle Anyscale Architecture">
+    <mxGraphModel dx="1440" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="720" background="#f5f1e8">
       <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;b&gt;Anyscale 3-Pillar RAG Architecture Mapped to Dual-Lifecycle Execution&lt;/b&gt;" vertex="1">
-          <mxGeometry height="34" width="1368" x="36" y="8" as="geometry" />
-        </mxCell>
-        <mxCell id="lane_0" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
-          <mxGeometry height="170" width="828" x="36" y="50" as="geometry" />
-        </mxCell>
-        <mxCell id="lane_0_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="1. Data Pipeline" vertex="1">
-          <mxGeometry height="170" width="32" x="36" y="50" as="geometry" />
-        </mxCell>
-        <mxCell id="lane_1" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
-          <mxGeometry height="265" width="828" x="36" y="220" as="geometry" />
-        </mxCell>
-        <mxCell id="lane_1_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="2. Vector + BM25" vertex="1">
-          <mxGeometry height="265" width="32" x="36" y="220" as="geometry" />
-        </mxCell>
-        <mxCell id="lane_2" parent="1" style="fillColor=none;strokeColor=#b3cde8;strokeWidth=1.5;html=1;" value="" vertex="1">
-          <mxGeometry height="185" width="828" x="36" y="485" as="geometry" />
-        </mxCell>
-        <mxCell id="lane_2_label" parent="1" style="fillColor=#1071e5;strokeColor=#1071e5;fontColor=#ffffff;fontSize=13;fontStyle=1;horizontal=0;html=1;whiteSpace=wrap;" value="3. Query + Eval" vertex="1">
-          <mxGeometry height="185" width="32" x="36" y="485" as="geometry" />
-        </mxCell>
-        <mxCell id="pdf_parse" parent="1" style="rounded=1;arcSize=10;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;PDF Source + UTF-16 Chunker&lt;/b&gt;&lt;br&gt;PDF.js v6.4.299 / PyMuPDF · SHA-256 identity&lt;br&gt;&lt;i&gt;512 UTF-16 units · 64 overlap · no silent edit&lt;/i&gt;" vertex="1">
-          <mxGeometry height="92" width="404" x="108" y="76" as="geometry" />
-        </mxCell>
-        <mxCell id="embed_idx" parent="1" style="rounded=1;arcSize=10;fillColor=#edf5ff;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Dense Embedding Index (384d)&lt;/b&gt;&lt;br&gt;Python: BGE CUDA  |  Browser: MiniLM L6 WebGPU&lt;br&gt;&lt;i&gt;L2-normalized passage matrix in session RAM&lt;/i&gt;" vertex="1">
-          <mxGeometry height="88" width="404" x="108" y="240" as="geometry" />
-        </mxCell>
-        <mxCell id="rankers" parent="1" style="rounded=1;arcSize=10;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Dual Retrieval Rankers (CPU / Pure JS)&lt;/b&gt;&lt;br&gt;Dense Cosine Top-K + Opt-in Okapi BM25 (k1=1.5)&lt;br&gt;&lt;i&gt;Side-by-side RRF (k=60) · zero hidden fallback&lt;/i&gt;" vertex="1">
-          <mxGeometry height="86" width="404" x="108" y="384" as="geometry" />
-        </mxCell>
-        <mxCell id="serve_gen" parent="1" style="rounded=1;arcSize=10;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Context Assembly + Qwen2.5 q4 / API&lt;/b&gt;&lt;br&gt;Citation-bound envelope · HTTP /v1/query JSON&lt;br&gt;&lt;i&gt;Ordinary build stays OFF; public draft unverified&lt;/i&gt;" vertex="1">
-          <mxGeometry height="94" width="404" x="108" y="536" as="geometry" />
-        </mxCell>
-        <mxCell id="audit_ext" parent="1" style="rounded=1;arcSize=10;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;html=1;whiteSpace=wrap;fontSize=13.5;fontColor=#172033;" value="&lt;b&gt;Physical PDF&lt;br&gt;Source Audit&lt;/b&gt;&lt;br&gt;Period, row, metric &amp;amp;&lt;br&gt;unit verified by reader" vertex="1">
-          <mxGeometry height="94" width="216" x="622" y="536" as="geometry" />
-        </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="pdf_parse" target="embed_idx" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;① offline prepare&lt;/b&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="0" y="-2" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="embed_idx" target="rankers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;② score &amp;amp; rank&lt;/b&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="0" y="0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="rankers" target="audit_ext" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#333333;strokeWidth=2.5;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" value="&lt;b&gt;③ inspect citations&lt;/b&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="730" y="427" />
-              <mxPoint x="730" y="536" />
-            </Array>
-            <mxPoint x="0" y="-16" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="rankers" target="serve_gen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;strokeColor=#b85450;strokeWidth=2.5;dashed=1;dashPattern=8 4;html=1;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;④ valid cite ≠ truth → verify&lt;/b&gt;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="0" y="0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="legend" parent="1" style="text;html=1;fontSize=13;align=left;verticalAlign=middle;fontColor=#172033;" value="&lt;font color=&quot;#333333&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt; primary path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;┅┅&lt;/b&gt;&lt;/font&gt; fallback / reject path&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#d6b656&quot;&gt;&lt;b&gt;■&lt;/b&gt;&lt;/font&gt; audit / external boundary" vertex="1">
-          <mxGeometry height="28" width="760" x="104" y="682" as="geometry" />
-        </mxCell>
-        <mxCell id="panel" parent="1" style="rounded=1;arcSize=4;dashed=1;dashPattern=8 8;fillColor=#ffffff;strokeColor=#666666;html=1;verticalAlign=top;fontSize=14;fontStyle=1;whiteSpace=wrap;spacingTop=8;fontColor=#172033;" value="Browser Execution Gate — WebGPU vs. Pure-JS Opt-In" vertex="1">
-          <mxGeometry height="620" width="516" x="892" y="50" as="geometry" />
-        </mxCell>
-        <mxCell id="r_start" parent="1" style="rounded=1;arcSize=20;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=13;fontColor=#172033;" value="Reader uploads PDF or loads synthetic sample" vertex="1">
-          <mxGeometry height="42" width="332" x="978" y="92" as="geometry" />
-        </mxCell>
-        <mxCell id="r_dec" parent="1" style="rhombus;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;WebGPU adapter confirmed?&lt;/b&gt;&lt;br&gt;Requires real GPU device · never silently&lt;br&gt;downgrades dense retrieval to CPU" vertex="1">
-          <mxGeometry height="128" width="396" x="942" y="158" as="geometry" />
-        </mxCell>
-        <mxCell id="r_bm25" parent="1" style="rounded=1;arcSize=10;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.8;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="&lt;b&gt;Explicit Opt-In Lexical Preview (Any Browser)&lt;/b&gt;&lt;br&gt;Okapi BM25 (k1=1.5, b=0.75) in pure JS&lt;br&gt;Computes per-term TF/IDF + RRF k=60 table" vertex="1">
-          <mxGeometry height="90" width="388" x="946" y="332" as="geometry" />
-        </mxCell>
-        <mxCell id="r_tiers" parent="1" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#666666;strokeWidth=1.5;html=1;verticalAlign=top;fontSize=12.5;fontStyle=1;whiteSpace=wrap;spacingTop=4;fontColor=#172033;" value="execution path → capability map" vertex="1">
-          <mxGeometry height="118" width="404" x="942" y="452" as="geometry" />
-        </mxCell>
-        <mxCell id="r_t1" parent="1" style="rounded=0;fillColor=#e3fae3;strokeColor=#54c45e;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="WebGPU active → &lt;b&gt;Dense MiniLM + Qwen2.5 Draft&lt;/b&gt;" vertex="1">
-          <mxGeometry height="34" width="372" x="958" y="484" as="geometry" />
-        </mxCell>
-        <mxCell id="r_t2" parent="1" style="rounded=0;fillColor=#edf5ff;strokeColor=#6c8ebf;strokeWidth=1.5;html=1;whiteSpace=wrap;fontSize=12;align=left;spacingLeft=10;fontColor=#172033;" value="No WebGPU → &lt;b&gt;BM25 Preview Only&lt;/b&gt; (click button)" vertex="1">
-          <mxGeometry height="34" width="372" x="958" y="524" as="geometry" />
-        </mxCell>
-        <mxCell id="r_fb" parent="1" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#b85450;strokeWidth=1.8;dashed=1;dashPattern=8 4;html=1;whiteSpace=wrap;fontSize=12.5;fontColor=#172033;" value="Corrupt PDF, missing pin, or &amp;gt;256 tokens? &lt;b&gt;REFUSE&lt;/b&gt; cleanly" vertex="1">
-          <mxGeometry height="48" width="404" x="942" y="594" as="geometry" />
-        </mxCell>
-        <mxCell id="re1" edge="1" parent="1" source="r_start" target="r_dec" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="re2" edge="1" parent="1" source="r_dec" target="r_bm25" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="no — opt-in BM25">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="re3" edge="1" parent="1" source="r_bm25" target="r_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="re4" edge="1" parent="1" source="r_dec" target="r_tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.28;" value="yes — dense OK">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1370" y="222" />
-              <mxPoint x="1370" y="485" />
-            </Array>
-            <mxPoint x="-44" y="-20" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="re5" edge="1" parent="1" source="r_tiers" target="r_fb" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#666666;strokeWidth=1.5;html=1;fontSize=11.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="hdr_title" value="Dual-Lifecycle Financial RAG · Offline Index Prep vs. Per-Question Verification" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="24" y="12" width="1392" height="26" as="geometry"/></mxCell>
+        <mxCell id="hdr_sub" value="Mapped to Anyscale 3 Pillars (Data Pipeline · Vector+BM25 Index · Query+Eval) · Reader Browser WebGPU &amp; Separate Python Baseline" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#47594b;" vertex="1" parent="1"><mxGeometry x="24" y="38" width="1392" height="20" as="geometry"/></mxCell>
+        <mxCell id="lane_top" value="" style="rounded=1;arcSize=4;container=1;fillColor=#faf7f0;strokeColor=#1f5b42;strokeWidth=1.8;" vertex="1" parent="1"><mxGeometry x="24" y="66" width="1392" height="212" as="geometry"/></mxCell>
+        <mxCell id="lane_top_hdr" value="1. OFFLINE PREP" style="rounded=0;horizontal=0;fillColor=#1f5b42;strokeColor=#1f5b42;fontColor=#faf7f0;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="24" y="66" width="36" height="212" as="geometry"/></mxCell>
+        <mxCell id="n1_cloud" value="&lt;b&gt;PDF Source&lt;/b&gt;&lt;br/&gt;Reader / Synthetic" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0e6b82;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="76" y="114" width="174" height="106" as="geometry"/></mxCell>
+        <mxCell id="n2_proc" value="&lt;b&gt;PDF.js v6.4 / PyMuPDF&lt;/b&gt;&lt;br/&gt;Verbatim text items" style="shape=process;whiteSpace=wrap;html=1;size=11;fillColor=#edf7f9;strokeColor=#0e6b82;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="336" y="121" width="192" height="92" as="geometry"/></mxCell>
+        <mxCell id="n3_docs" value="&lt;b&gt;Page Records&lt;/b&gt;&lt;br/&gt;&lt;code&gt;physicalPageNumber&lt;/code&gt;" style="shape=mxgraph.flowchart.multi-document;whiteSpace=wrap;html=1;fillColor=#faf7f0;strokeColor=#1f5b42;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="614" y="115" width="176" height="104" as="geometry"/></mxCell>
+        <mxCell id="n4_chunks" value="&lt;b&gt;UTF-16 Chunks&lt;/b&gt;&lt;br/&gt;512 size · 64 overlap" style="chunkStack=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#1f5b42;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="876" y="115" width="182" height="104" as="geometry"/></mxCell>
+        <mxCell id="n5_hex" value="&lt;b&gt;Passage Encoder&lt;/b&gt;&lt;br/&gt;MiniLM 384d / BGE" style="shape=hexagon;whiteSpace=wrap;html=1;size=18;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="1146" y="119" width="234" height="96" as="geometry"/></mxCell>
+        <mxCell id="zone_mid_note" value="&lt;b&gt;Reused Immutable Artifacts Across Follow-Up Questions&lt;/b&gt;&lt;br/&gt;Pinned SHA-256 chunks + 384d vectors + BM25 DF map&lt;br/&gt;&lt;i&gt;Follow-up queries reuse parsed &amp;amp; encoded PDF index&lt;/i&gt;" style="rounded=1;arcSize=8;dashed=1;dashPattern=6 4;container=1;fillColor=#fcf7e6;strokeColor=#92400e;strokeWidth=1.6;align=left;spacingLeft=14;fontSize=11;fontColor=#6a481d;" vertex="1" parent="1"><mxGeometry x="76" y="294" width="428" height="94" as="geometry"/></mxCell>
+        <mxCell id="c_store" value="&lt;b&gt;CacheStorage 113.6 MB + Vector &amp;amp; BM25 Index&lt;/b&gt;&lt;br/&gt;Pinned Same-Origin Model Weights &amp;amp; Session Snapshot" style="shape=cylinder3;whiteSpace=wrap;html=1;size=14;fillColor=#fcf7e6;strokeColor=#92400e;strokeWidth=2;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="552" y="288" width="422" height="108" as="geometry"/></mxCell>
+        <mxCell id="lane_bot" value="" style="rounded=1;arcSize=4;container=1;fillColor=#faf7f0;strokeColor=#002fa7;strokeWidth=1.8;" vertex="1" parent="1"><mxGeometry x="24" y="434" width="1392" height="244" as="geometry"/></mxCell>
+        <mxCell id="lane_bot_hdr" value="2. QUERY + EVAL" style="rounded=0;horizontal=0;fillColor=#002fa7;strokeColor=#002fa7;fontColor=#faf7f0;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="24" y="434" width="36" height="244" as="geometry"/></mxCell>
+        <mxCell id="b1_rhomb" value="&lt;b&gt;WebGPU Adapter?&lt;/b&gt;&lt;br/&gt;No silent CPU fallback" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="76" y="448" width="198" height="98" as="geometry"/></mxCell>
+        <mxCell id="b2_hex" value="&lt;b&gt;Query Encoder&lt;/b&gt;&lt;br/&gt;MiniLM + Cosine Top-K" style="shape=hexagon;whiteSpace=wrap;html=1;size=16;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="368" y="452" width="206" height="90" as="geometry"/></mxCell>
+        <mxCell id="b2_bm25" value="&lt;b&gt;Opt-In Pure-JS BM25&lt;/b&gt;&lt;br/&gt;Okapi k1=1.5 · Optional RRF" style="rounded=1;arcSize=10;dashed=1;dashPattern=6 4;fillColor=#eaf4ee;strokeColor=#1f5b42;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="368" y="590" width="206" height="72" as="geometry"/></mxCell>
+        <mxCell id="b3_doc" value="&lt;b&gt;Prompt + Citations&lt;/b&gt;&lt;br/&gt;Freeze E1..Ek · ≤1,920t" style="shape=document;whiteSpace=wrap;html=1;size=0.16;fillColor=#ffffff;strokeColor=#47594b;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="668" y="448" width="184" height="96" as="geometry"/></mxCell>
+        <mxCell id="b4_proc" value="&lt;b&gt;Qwen2.5 0.5B Q4 / Gate&lt;/b&gt;&lt;br/&gt;Decode + schema check" style="shape=process;whiteSpace=wrap;html=1;size=11;fillColor=#eaf4ee;strokeColor=#1f5b42;strokeWidth=1.8;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="944" y="452" width="186" height="88" as="geometry"/></mxCell>
+        <mxCell id="b5_circle" value="&lt;b&gt;UNVERIFIED&lt;/b&gt;&lt;br/&gt;Draft / Refusal" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fcf7e6;strokeColor=#92400e;strokeWidth=2;fontSize=12;fontColor=#1a2e1f;" vertex="1" parent="1"><mxGeometry x="1246" y="444" width="144" height="102" as="geometry"/></mxCell>
+        <mxCell id="b6_audit" value="&lt;b&gt;3. External PDF Audit Boundary&lt;/b&gt;&lt;br/&gt;Inspect printed page row, period &amp;amp; unit before claiming accuracy · &lt;i&gt;Generation OFF on Python baseline&lt;/i&gt;" style="rounded=1;arcSize=8;dashed=1;dashPattern=6 4;fillColor=#fff5f5;strokeColor=#b85450;strokeWidth=1.8;fontSize=12;fontColor=#8b2626;" vertex="1" parent="1"><mxGeometry x="668" y="590" width="722" height="72" as="geometry"/></mxCell>
+        <mxCell id="e1" value="① read" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0e6b82;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="n1_cloud" target="n2_proc"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-34" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e2" value="② items" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0e6b82;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="n2_proc" target="n3_docs"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-34" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e3" value="③ spans" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1f5b42;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="n3_docs" target="n4_chunks"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-34" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e4" value="④ tokens" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1f5b42;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="n4_chunks" target="n5_hex"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-34" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e5" value="⑤ weights + vecs" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#002fa7;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=0.5;exitY=1.0;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="n5_hex" target="c_store"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1263" y="342"/></Array><mxPoint x="-20" y="0" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e6" value="⑥ lexical DF" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1f5b42;strokeWidth=2.1;dashed=1;dashPattern=8 4;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=0.5;exitY=1.0;entryX=0.8;entryY=0.0;" edge="1" parent="1" source="n4_chunks" target="c_store"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="967" y="250"/><mxPoint x="890" y="250"/></Array></mxGeometry></mxCell>
+        <mxCell id="e7" value="reuse snapshot" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#92400e;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=0.35;exitY=1.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="c_store" target="b2_hex"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="415"/><mxPoint x="471" y="415"/></Array></mxGeometry></mxCell>
+        <mxCell id="e8" value="yes" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#002fa7;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="b1_rhomb" target="b2_hex"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="e9" value="no (opt-in)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1f5b42;strokeWidth=2.1;dashed=1;dashPattern=8 4;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=0.5;exitY=1.0;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="b1_rhomb" target="b2_bm25"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="175" y="626"/></Array></mxGeometry></mxCell>
+        <mxCell id="e10" value="⑦ top-K" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#002fa7;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="b2_hex" target="b3_doc"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="e11" value="RRF (k=60)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1f5b42;strokeWidth=2.1;dashed=1;dashPattern=8 4;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.2;entryY=1.0;" edge="1" parent="1" source="b2_bm25" target="b3_doc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="622" y="626"/><mxPoint x="622" y="566"/><mxPoint x="705" y="566"/></Array></mxGeometry></mxCell>
+        <mxCell id="e12" value="⑧ ≤1,920t" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#47594b;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="b3_doc" target="b4_proc"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="e13" value="⑨ schema OK" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1f5b42;strokeWidth=2.1;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="b4_proc" target="b5_circle"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="e14" value="⑩ verify source" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;strokeWidth=2.1;dashed=1;dashPattern=8 4;startArrow=none;endArrow=classic;fontSize=11;fontColor=#1a2e1f;exitX=0.5;exitY=1.0;entryX=0.9;entryY=0.0;" edge="1" parent="1" source="b5_circle" target="b6_audit"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="ftr_legend" value="Legend: solid lines = deterministic data/contract path; dashed = opt-in lexical path or manual verification boundary. Anyscale RAG docs &amp; pipeline guide." style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#47594b;" vertex="1" parent="1"><mxGeometry x="24" y="686" width="1392" height="24" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

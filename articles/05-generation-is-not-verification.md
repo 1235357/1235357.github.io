@@ -19,17 +19,41 @@ would not establish that the model used that page.
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05-prompt-budget-verifier.svg" alt="Two-panel Kunling Geng diagram tracing assembled provenance context, Qwen tokenizer input ceiling check, greedy native WebGPU decode, JSON plus citation identity verification, and the token ceiling decision tree." loading="lazy">
+<img src="figures/05-prompt-budget-verifier.svg" alt="Kunling v2 online generation pipeline (Chunk-Stack E4/E1/E2, Document prompt template evidence-v4, Process Rendered Prompt 1,745 input IDs, Hexagon Qwen2.5 0.5B Q4 decode, Circle 33 token IDs, Rhombus 3-key JSON and ID gate, Document RAW/UNVERIFIED draft 16,599) above the 1,920-token ceiling guard and verification separation box." loading="lazy">
 </div>
-<figcaption>Figure 1 · Provenance context assembly, <code>1,920</code>-input-token ceiling, native decode, and why schema verification never establishes financial accuracy. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Anyscale online generation topology, <code>1,920</code>-token input cap (<code>d75 = 1,745</code> input IDs), and schema-vs-truth boundary. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ② → ③ → ④`):**
+**Read the diagram first (`① → ⑦`):**
 
-1. **`① render template` (Evidence Context):** Assembled provenance units (`E1..Ek`) and the exact user question enter an eight-field frozen record with zero silent pruning.
-2. **`② greedy decode` (Budget & Decode):** Before touching WebGPU, the paired Qwen tokenizer counts the full rendered template plus quotes (`≤ 1,920` input tokens inside a `2,048` cap reserving `128` output tokens), then runs `do_sample=False`.
-3. **`③ check schema/IDs` (Verifier ≠ Truth):** The output gate checks EOS termination, JSON schema keys, and whether cited IDs (such as `E4`) exist in the assembled input — leaving draft `16,599` explicitly **UNVERIFIED** if a `6`-month query accidentally pulled a `3`-month cell (right panel).
-4. **`④ over budget / bad JSON` (Refusal Gate):** Prompts of `1,921+` input tokens or missing citations trigger a clean refusal while retaining raw token logs.
+1. **`①–② Frozen Input Rendering` (`Chunk-Stack → Document → Process`):** Assembled provenance units (`E4, E1, E2`) and the raw question pass through `projectModelInput()` into `evidence-v4` with zero score pruning (`1,745` input tokens on saved run `d75`).
+2. **`③–④ Preflight Ceiling & Native Decode` (`Process → Hexagon → Circle`):** Before WebGPU touches weights, the Qwen tokenizer verifies `input_ids.length ≤ 1,920` (reserving `128` output tokens inside `2,048 maxDeviceWindowTokens`), then runs greedy decode (`do_sample=False`), producing `33` tokens plus `EOS`.
+3. **`⑤–⑦ Schema Gate ≠ Financial Truth` (`Rhombus → Document & Audit Panel`):** Passing the 3-key JSON gate (`answer`, `citations: ["E4"]`, `insufficient_evidence: false`) emits draft `16,599` as explicitly **UNVERIFIED** — JSON shape never proves Three Months vs. Six Months column alignment on printed page `4`.
+
+### System Functional Decomposition (Diagram Nodes 1-6)
+
+| Stage &amp; Shape | Module | Input → Output | Failure Prevented |
+| --- | --- | --- | --- |
+| **1. Frozen Units** (`Chunk-Stack`) | `context-contract.mjs` (`assembleProvenanceContext`) | Ranked hits + receipts → `E1..Ek` context record | Pruning passages or mutating citation IDs |
+| **2. Prompt Tpl** (`Document`) | `prompt-contract.mjs` (`projectModelInput`) | Frozen units → JSON data block (scores stripped) | Treating evidence text as system commands |
+| **3. Cap Preflight** (`Process`) | `prompt-contract.mjs` (`1,920` ID ceiling) | `input_ids` / mask → pass (`1,745t`) or `PromptError` | Overflowing the `2,048` context window silently |
+| **4. WebGPU Decode** (`Hexagon` + `Circle`) | `generator-native-core.mjs` (`Qwen2.5 0.5B`) | Tensor frame → greedy `33` output tokens + `EOS` | Non-deterministic sampling or hidden retries |
+| **5. Schema &amp; ID Gate** (`Rhombus`) | `financial-output-contract.mjs` | Decoded text → 3-key JSON or `REFUSE` | Emitting prose or fabricated citation strings |
+| **6. Audit Gap** (`RAW` + Audit Box) | `generation-view.mjs` (`unestablished`) | Valid `E4` JSON (`16,599`) → `UNVERIFIED` draft | Equating JSON validity with `3`- vs `6`-month proof |
+
+```js
+// browser-rag/prompt-contract.mjs (lines 7-17 & 47-59, abridged)
+export const PROMPT_SPEC = Object.freeze({
+  version: 'qwen2.5-evidence-json-v4', framingVersion: 'untrusted-json-task-v1',
+  maxPromptUtf16: 16777216,
+  system: '... Output one JSON object with exactly three keys: "answer" (string), "citations" (array of citation ID strings from evidence used), "insufficient_evidence" (boolean). ... This draft is not a verified financial answer.',
+});
+function projectModelInput(context) { // vectors, scores, receipts stay outside prompt
+  const evidence = context.evidenceUnits.map(u => ({ citationId: u.citationId, rank: u.rank,
+    ordinal: u.ordinal, chunkId: u.chunkId, physicalPageNumber: u.physicalPageNumber, text: u.text }));
+  return freeze({ schemaVersion: 1, question: context.question, evidence, omissions: [] });
+}
+```
 
 **The learning goal:** trace one response through its exact evidence, full
 rendered prompt, token budget, termination and citation checks. Given a new

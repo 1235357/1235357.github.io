@@ -823,7 +823,8 @@ class ProfileHierarchyTest(unittest.TestCase):
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
         self.assertIn('Delivered Dec 2026 · 9 verified live findings & 4-tab portal', content)
-        self.assertIn('cross-model leaderboard claims intentionally excluded', content)
+        self.assertIn('54 retrospective forum cases', content)
+        self.assertIn('separate live TechDocs audit', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements
@@ -951,9 +952,10 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         css_no_comments = re.sub(r'/\*.*?\*/', '', css, flags=re.DOTALL)
         self.assertNotIn('transition:all', css_no_comments.replace(' ', ''))
         self.assertNotIn('main:has(>.architecture-figure)>aside{position:static}', css)
-        self.assertIn('aside{position:sticky;top:88px;align-self:start;z-index:1', css)
-        self.assertIn('main>.architecture-figure{grid-column:1/-1;position:relative;z-index:2', css)
-        self.assertIn('main>.kunling-figure{grid-column:1/-1;position:relative;z-index:2', css)
+        self.assertIn('aside{position:sticky;top:88px;align-self:start;z-index:1;grid-column:1;grid-row:1/span 24', css)
+        self.assertIn('main>.architecture-figure{grid-column:2;position:relative;z-index:1', css)
+        self.assertIn('main>.kunling-figure{grid-column:2;position:relative;z-index:1', css)
+        self.assertIn('grid-template-columns:repeat(auto-fit,minmax(200px,1fr))', css)
         self.assertIn('.portfolio-page .selected-project-list{grid-template-columns:repeat(2,minmax(0,1fr))', css)
         self.assertIn('.diagram-scroll-frame{width:100%;max-width:100%;min-width:0;overflow-x:auto', css)
         self.assertIn('min-width:780px', css)

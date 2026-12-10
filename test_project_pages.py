@@ -1,5 +1,6 @@
 """Contracts for canonical resume deep-link project pages, singular Sunlit Paper theme, and collision-free SVGs."""
 import base64
+import math
 from pathlib import Path
 import re
 import unittest
@@ -19,6 +20,28 @@ PRIVACY_LEAK_RE = re.compile(
 
 def _overlap(a, b):
     return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def _dist_pt_seg(px, py, x1, y1, x2, y2):
+    dx, dy = x2 - x1, y2 - y1
+    l2 = dx * dx + dy * dy
+    if l2 == 0:
+        return math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+
+def _dist_pt_svg_path(px, py, d):
+    pts = []
+    for tok in re.findall(r'[MLQ]\s*[^MLQ]+', d or ''):
+        coords = [float(v) for v in re.findall(r'-?\d+(?:\.\d+)?', tok)]
+        if tok[0] in ('M', 'L') and len(coords) >= 2:
+            pts.append((coords[0], coords[1]))
+        elif tok[0] == 'Q' and len(coords) >= 4:
+            pts.extend([(coords[0], coords[1]), (coords[2], coords[3])])
+    if len(pts) < 2:
+        return 0.0
+    return min(_dist_pt_seg(px, py, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) for i in range(len(pts) - 1))
 
 
 class ProjectPagesAndDiagramsTest(unittest.TestCase):
@@ -42,6 +65,9 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertIn(f'href="../figures/{brief["figure"]["stem"]}.drawio"', html)
                 self.assertIn('class="gz-brand-mark"', html)
                 self.assertIn('class="gz-stats"', html)
+                self.assertIn('class="subsystem-table"', html)
+                self.assertIn('class="contract-snippet"', html)
+                self.assertGreaterEqual(len(brief['subsystems']), 5)
 
         resume_routes = {
             'artisk-agent-product': '571 edges',
@@ -109,28 +135,66 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
 
                 boxes = []
                 pills = []
+                container_prefixes = ('lane', 'zone', 'pool', 'hdr', 'ftr')
+                container_exact = {'panel', 'tiers', 'legend', 'title', 'sub', 'hdr_title', 'hdr_sub', 'ftr_legend'}
                 for g in root.findall('svg:g', SVG_NS):
                     dv = g.attrib.get('data-vertex', '')
                     de = g.attrib.get('data-edge', '')
-                    if dv and not dv.startswith(('lane', 'hdr', 'ftr')) and dv not in ('panel', 'tiers', 'legend', 'title'):
-                        rect = g.find('svg:rect', SVG_NS)
-                        if rect is not None and rect.attrib.get('fill') != 'none':
-                            x, y = float(rect.attrib['x']), float(rect.attrib['y'])
-                            w, h = float(rect.attrib['width']), float(rect.attrib['height'])
-                            boxes.append((dv, (x, y, x + w, y + h)))
+                    bbox_raw = g.attrib.get('data-bbox', '')
+                    if dv and not dv.startswith(container_prefixes) and dv not in container_exact:
+                        if bbox_raw:
+                            bx, by, bw, bh = (float(v) for v in bbox_raw.split(','))
+                            boxes.append((dv, (bx, by, bx + bw, by + bh)))
+                        else:
+                            rect = g.find('svg:rect', SVG_NS)
+                            if rect is not None and rect.attrib.get('fill') != 'none':
+                                x, y = float(rect.attrib['x']), float(rect.attrib['y'])
+                                w, h = float(rect.attrib['width']), float(rect.attrib['height'])
+                                boxes.append((dv, (x, y, x + w, y + h)))
+                            else:
+                                poly = g.find('svg:polygon', SVG_NS)
+                                if poly is not None and poly.attrib.get('fill') != 'none':
+                                    pts = [tuple(float(v) for v in pair.split(','))
+                                           for pair in poly.attrib.get('points', '').split()]
+                                    if pts:
+                                        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                                        boxes.append((dv, (min(xs), min(ys), max(xs), max(ys))))
                     if de:
-                        rect = g.find('svg:rect', SVG_NS)
-                        if rect is not None:
-                            x, y = float(rect.attrib['x']), float(rect.attrib['y'])
-                            w, h = float(rect.attrib['width']), float(rect.attrib['height'])
-                            pills.append((de, (x, y, x + w, y + h)))
+                        pill_box = None
+                        pb_raw = g.attrib.get('data-pill-bbox', '')
+                        if pb_raw:
+                            px, py, pw, ph = (float(v) for v in pb_raw.split(','))
+                            pill_box = (px, py, px + pw, py + ph)
+                        else:
+                            rect = g.find('svg:rect', SVG_NS)
+                            if rect is not None:
+                                x, y = float(rect.attrib['x']), float(rect.attrib['y'])
+                                w, h = float(rect.attrib['width']), float(rect.attrib['height'])
+                                pill_box = (x, y, x + w, y + h)
+                        if pill_box is not None:
+                            pills.append((de, pill_box))
+                            path_el = g.find('svg:path', SVG_NS)
+                            if path_el is not None:
+                                cx = (pill_box[0] + pill_box[2]) / 2.0
+                                cy = (pill_box[1] + pill_box[3]) / 2.0
+                                dmin = _dist_pt_svg_path(cx, cy, path_el.attrib.get('d', ''))
+                                self.assertLessEqual(dmin, 24.0, f'{stem}: detached pill {de} ({dmin:.1f}px from path)')
 
+                for i in range(len(boxes)):
+                    for j in range(i + 1, len(boxes)):
+                        self.assertFalse(_overlap(boxes[i][1], boxes[j][1]), f'{stem}: node {boxes[i][0]} overlaps {boxes[j][0]}')
                 for p_name, p_box in pills:
                     for b_name, b_box in boxes:
                         self.assertFalse(_overlap(p_box, b_box), f'{stem}: pill {p_name} overlaps node {b_name}')
                 for i in range(len(pills)):
                     for j in range(i + 1, len(pills)):
                         self.assertFalse(_overlap(pills[i][1], pills[j][1]), f'{stem}: pill {pills[i][0]} overlaps {pills[j][0]}')
+
+        ac_blog = (build.ROOT / 'dist' / 'agent-continue-blog.html')
+        if not ac_blog.is_file():
+            build.build()
+        blog_html = ac_blog.read_text(encoding='utf-8')
+        self.assertEqual(blog_html.count('class="subsystem-table"'), 2)
 
 
 if __name__ == '__main__':

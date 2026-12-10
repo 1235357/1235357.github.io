@@ -26,17 +26,40 @@ Worker reply.
 
 <figure class="kunling-figure" id="contract-api-flow-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/02-contract-api-flow.svg" alt="Two-panel Kunling Geng architecture diagram of the POST /v1/query FastAPI request gate, authentication, scoped retriever, GroundedContext response envelope, 401/422/503 fail-closed statuses, and Worker commit epoch decision tree." loading="lazy">
+<img src="figures/02-contract-api-flow.svg" alt="Kunling v2 architecture diagram showing horizontal POST /v1/query FastAPI request flow branching at a Rhombus gate into three distinct Circle outcomes (200 Grounded with empty answer, 200 Semantic refusal, and dashed 503/504 Dependency Error) above a parallel browser Worker epoch ownership strip." loading="lazy">
 </div>
-<figcaption>Figure 1 · HTTP <code>/v1/query</code> contract stages and Worker commit-epoch validation tree. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Horizontal <code>/v1/query</code> FastAPI contract flow branching into 3 typed outcomes alongside browser Worker epoch ownership. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ② → ③ → ④`):**
+**Read the diagram first (`① → ⑦`):**
 
-1. **`① HTTP POST` (Caller / Client):** A caller posts JSON (`question` within `1..500` chars) alongside a bearer token (`≥ 32` chars).
-2. **`② query(question)` (FastAPI + Auth):** `secrets.compare_digest` and strict Pydantic validation reject extra keys or empty inputs before touching any retrieval index (`QueryService.query`).
-3. **`③ map response` (Response Contract):** Retrieval returns `GroundedContext` with `can_answer`, ordered page citations, and `answer=""` when generation is intentionally disabled — caller checks never mistake `can_answer=true` for a generated answer.
-4. **`④ schema / auth reject` (Fail-Closed Gate):** Missing credentials, malformed payloads, unbuilt indexes, or stale/cancelled browser Worker epochs resolve to `401`/`422`/`503` or clean discard (right panel).
+1. **`①–② Auth & Schema Boundary` (`Cloud → Process → 401/422`):** Callers post `{question}` (`1..500` chars) with a Bearer token (`≥ 32` chars). `secrets.compare_digest` and Pydantic `extra="forbid"` reject invalid credentials or extra keys fail-closed (`401`/`422`) before touching any vector index.
+2. **`③–④ Scoped Retrieval` (`Cylinder → Hexagon`):** `EvidenceService.query()` reads the caller-configured `trusted_doc_ids` index (`select_evidence()`) without silent generator coupling.
+3. **`⑤–⑦ Outcome Rhombus → 3 Distinct Circles`:** Passed evidence with generator OFF emits `200 Grounded` (`can_answer=true, answer=""`); insufficient evidence emits `200 Semantic` (`can_answer=false`); dependency outages or timeouts fail closed with `503`/`504` (`query_service_unavailable` / `generation_timeout`).
+4. **Bottom Browser Epoch Strip (`epochId`):** Every async browser Worker reply must echo the active `epochId` — stale or cancelled replies discard cleanly without mutating session state.
+
+### System Functional Decomposition (Diagram Nodes 1-6)
+
+| Stage &amp; Shape | Module | Input → Output | Failure Prevented |
+| --- | --- | --- | --- |
+| **1. HTTP Caller** (`Cloud`) | `POST /v1/query` (`X-Request-ID`) | Header + JSON → traced request ID | Untracked requests &amp; missing trace IDs |
+| **2. Auth &amp; Schema** (`Process` + `401/422`) | `api.py` (`require_bearer`, `QueryRequest`) | Token (`≥ 32` chars) + body → fail-closed `401`/`422` | Timing leaks &amp; extra key injection |
+| **3. Index &amp; Service** (`Cylinder` + `Hexagon`) | `service.py` (`EvidenceService.query`) | Query + `trusted_doc_ids` → `GroundedContext` | Querying unreviewed corpus indices |
+| **4. Outcome Branch** (`Rhombus` → `3 Circles`) | `api.py:query()` (`QueryResponse`) | Result / fault → `200` / `200` / `503-504` envelope | Merging "no evidence" with `503` outages |
+| **5. Evidence-Only** (`200 Grounded`) | `QueryResponse(answer="")` | Verified citations + empty `answer` (Gen OFF) | Mistaking `can_answer=true` for an LLM reply |
+| **6. Epoch Guard** (`Process` + `Rhombus`) | `pdf-app.mjs` / `pdf-session.mjs` | Worker reply + `epochId` → commit or discard | Late Worker replies overwriting newer runs |
+
+```python
+# src/nvidia_rag/api.py (lines 75-77, 97-107, 202-229)
+class QueryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=500)
+
+class QueryResponse(BaseModel):
+    request_id: str; can_answer: bool; evidence_passed: bool
+    message: str; answer: str; citations: list[str]; evidence: list[EvidenceItem]
+    error_code: Literal["generation_timeout", "generation_unavailable", "query_service_unavailable"] | None = None
+```
 
 ## The smallest reusable responsibility
 

@@ -28,17 +28,41 @@ not a verified financial answer.
 
 <figure class="kunling-figure" id="evaluation-taxonomy-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06-evaluation-taxonomy.svg" alt="Two-panel Kunling Geng diagram separating frozen held-out benchmark sets, fixed-snapshot dense and lexical evaluation runs, layer-separated Recall@K and Precision@K metrics, independent human claim audit (separating 8,531 contract checks from financial gold), and the 4-bucket failure taxonomy decision tree." loading="lazy">
+<img src="figures/06-evaluation-taxonomy.svg" alt="Kunling v2 Anyscale batch evaluation diagram showing top held-out evaluation pipeline (Frozen Gold, Dense/BM25 Hexagon, Metric Store Cylinder, Human Audit Process) feeding Acceptance Receipts Cylinder and 4-Bucket Taxonomy Circle, with two bold down arrows dropping into the parallel Retrieval Evaluation Worker Pool (Dense vs Pure-JS BM25, separating 8,531 mechanical cell checks from financial gold) and Human Adjudication Decision Pool (Buckets A to D)." loading="lazy">
 </div>
-<figcaption>Figure 1 · Evaluation separation: held-out splits, metric separation, human audit gate, and the 4-bucket failure taxonomy. <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Anyscale-style batch evaluation topology separating retrieval worker controls from human 4-bucket adjudication and runtime contract counts. <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Read the diagram first (`① → ② → ③ → ④`):**
+**Read the diagram first (`① → ⑤`):**
 
-1. **`① freeze unseen split` (Held-Out Gold):** Lock an unseen evaluation question set with expected document, physical page, period, metric, and unit before running system comparisons.
-2. **`② compute metrics` (Metric Execution):** Score Dense and Lexical (TF-IDF / BM25) controls over the identical corpus snapshot, keeping candidate `Recall@K` and `Precision@K` separated from downstream generation scores.
-3. **`③ human label review` (Failure Audit):** Independently grade output claims against source PDFs — noting `8,531` automated software checks verify implementation invariants, not held-out financial gold.
-4. **`④ leakage / unjudged gap` (Failure Taxonomy):** Classify every miss into `[A] Location Miss`, `[B] Support Drift`, `[C] Unit / Numeric Error`, or `[D] Refusal Mismatch` (right panel) before picking a fix.
+1. **`①–② Held-Out Snapshot Evaluation` (Top Left Dashed Boundary):** A frozen unseen question set (`Frozen Gold`) scores Dense (`MiniLM` / `BGE`) and Lexical (`BM25` + `RRF`) retrievers over the identical corpus snapshot (`Metric Store`), separating rank metrics (`Recall@K`, `Precision@K`) from answer claims.
+2. **`③–⑤ Audit Sealing & Taxonomy` (`Process → Cylinder → Circle`):** Human source audit verifies candidate rows against source PDFs before sealing SHA-256 `Acceptance Receipts` and classifying misses into the 4-bucket `Failure Taxonomy`.
+3. **Parallel Bottom Pools (Linked by `Down` Block Arrows):** Left `Retrieval Evaluation Worker Pool` isolates rank/span controls — and keeps `8,531` mechanical cell checks cleanly apart from held-out financial gold accuracy (`gold = 0` here) — while Right `Human Adjudication Decision Pool` separates `[A] Location Miss`, `[B] Support Drift`, `[C] Unit / Value Error`, and `[D] Refusal Mismatch`.
+
+### System Functional Decomposition (Diagram Nodes 1-6)
+
+| Stage &amp; Shape | Module | Input → Output | Failure Prevented |
+| --- | --- | --- | --- |
+| **1. Frozen Gold** (`Rounded Box`) | `evaluation_inputs.py` | Unseen Q + expected filing/page → eval batch | Tuning thresholds on training prompts |
+| **2. Worker Controls** (`Hexagon` + Left `Pool`) | `retrieval.mjs` + `bm25-retrieval.mjs` | Fixed snapshot → Dense vs. BM25 `Recall@K` | Comparing rankers across mismatched corpora |
+| **3. Coverage Store** (`Cylinder`) | `evaluation.py` (`summarize_judgment_coverage`) | Unique `retrieved_ids` + `judgments` → `unjudged_ratio` | Treating missing labels silently as wrong |
+| **4. Human Cell Audit** (`Process` + Right `Pool`) | `evaluation_review.py` + `financial_adjudication.py` | Candidate span vs. PDF → explicit row verdict | Crediting rank #1 wrong-period hits |
+| **5. Audit Receipts** (`Cylinder`) | SHA-256 logs + gold ledgers | Config, IDs, labels → immutable receipt store | Confusing `8,531` mechanical cell checks with gold accuracy |
+| **6. 4-Bucket Taxonomy** (`Circle` + `[A–D]`) | Adjudication taxonomy `[A..D]` | Verified misses → Location / Drift / Unit / Gate | Prompt tweaking when retrieval missed the page |
+
+```python
+# src/nvidia_rag/evaluation.py (lines 19-53, abridged)
+def summarize_judgment_coverage(retrieved_ids: Sequence[str], judgments: dict[str, int]) -> dict[str, object]:
+    unique_ids = list(dict.fromkeys(retrieved_ids))  # deduplicate repeated chunks on doc/page unit
+    unjudged = [key for key in unique_ids if key not in judgments]
+    relevant = sum(judgments[key] > 0 for key in unique_ids if key in judgments)
+    irrelevant = sum(judgments[key] == 0 for key in unique_ids if key in judgments)
+    count = len(unique_ids)
+    return {"scope": "explicit relevance judgment coverage; not retrieval quality or answer truth",
+            "retrieved_unique_count": count, "judged_relevant_count": relevant,
+            "judged_irrelevant_count": irrelevant, "unjudged_count": len(unjudged),
+            "unjudged_ratio": len(unjudged) / count if count else None}
+```
 
 > **Scope guardrail:** Separate evaluation metrics into location retrieval, passage support, numeric/unit correctness, and abstention precision; no benchmark count substitutes for human source verification.
 
