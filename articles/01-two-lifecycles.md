@@ -46,7 +46,7 @@ returned **REFUSE**, with **no answer released**. This is a dated failure, not a
 current browser-model result; [inspect the failure and its limits](#a-real-failure-at-the-generation-boundary).
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Explore all 12 preloaded reference documents and test corpus collections inside <code>In [1]</code> before changing a query.</span>
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Explore all 20 preloaded reference documents across 4 domains (or load your own PDF/Markdown locally) inside <code>In [1]</code> before changing a query.</span>
 <a href="browser-rag/notebook.html#cell-corpus">Open In [1] Corpus Explorer →</a>
 </div>
 
@@ -95,6 +95,18 @@ the embedded lab and linked execution chapter describe the later implementation.
 
 ## The problem is not simply calling a language model
 
+<div class="gz-callout is-insight">
+<p class="gz-callout-title">Core Distinction · Lower-Layer Mechanism</p>
+<p>Calling a frontier model directly freezes training cutoff facts into parametric weights and offers no filing locator. Grounded RAG separates <strong>static document preparation</strong> from <strong>live question verification</strong> so changing a fiscal year reuses existing chunks instead of rewriting weights.</p>
+</div>
+
+<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/00-rag-vs-finetuning-longcontext.svg" alt="Decision triad comparing RAG Pipeline (retrieve + cite spans for live facts and auditable verification), Fine-Tuning LoRA (fixed weights for style/jargon adaptation), and Long-Context Prompting (stuffing full documents with high prefill latency and middle attention drops)." loading="lazy">
+</div>
+<figcaption>Figure 0A · Choosing between RAG, Fine-Tuning (LoRA), and Long-Context Prompting by dynamic facts, citation auditability, and prefill latency. <a href="figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · <a href="figures/00-rag-vs-finetuning-longcontext.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
 A financial question has at least four identities: the company, fiscal period,
 metric and reporting unit. A passage about revenue can be linguistically similar
 to a question and still contain the wrong year's revenue. The first design goal
@@ -121,11 +133,31 @@ records that separate execution evidence.
 
 ## Offline work creates a reusable representation
 
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Two-Lifecycle Isolation</span>
+<p class="compare-title">Prepare PDF spans once; re-query on question edits</p>
+<p>UTF-16 chunks, 384-d MiniLM embeddings, and IDF tables lock behind file SHA-256 in <code>CacheStorage</code>. Asking about FY2024 instead of FY2025 runs only query encoding, Top-K scoring, and citation verification.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Coupled Query Loop</span>
+<p class="compare-title">Parsing &amp; embedding full filings inside HTTP /query</p>
+<p>Re-running PDF text extraction and passage encoders on every prompt explodes serving tail latency and blurs ingestion defects into transient request timeouts.</p>
+</div>
+</div>
+
 <figure class="kunling-figure" id="online-vs-offline-lifecycles-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/01b-online-vs-offline-lifecycles.svg" alt="Dual-lifecycle comparison diagram contrasting offline batch indexing (PDF extraction, UTF-16 chunking, batch vector encoding, persisted artifact store) against per-question online serving (query encoding, Top-K retrieval, prompt assembly, and verification gate)." loading="lazy">
 </div>
 <figcaption>Figure 0B · Separating reusable offline document indexing from per-request online query computation. <a href="figures/01b-online-vs-offline-lifecycles.svg">Open full-size SVG →</a> · <a href="figures/01b-online-vs-offline-lifecycles.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<figure class="kunling-figure" id="anyscale-quickstart-e2e-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/01c-anyscale-quickstart-e2e.svg" alt="Anyscale RAG quickstart two-stage end-to-end flow linking Data Repo extraction, Chunk 1..M, Embedder, and Vector Store with User Query embedding, cosine retrieval, Prompt Template assembly, and Ray Serve LLM response generation." loading="lazy">
+</div>
+<figcaption>Figure 0C · Direct two-stage Anyscale RAG quickstart flow connecting batch document preparation to per-query vector search and synthesis. <a href="figures/01c-anyscale-quickstart-e2e.svg">Open full-size SVG →</a> · <a href="figures/01c-anyscale-quickstart-e2e.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 Ingestion extracts PDF text, preserves document and one-based page identity,
@@ -458,7 +490,7 @@ owns a request and its result.
 
 ## Historical browser topology — October 9
 
-<details class="chapter-note historical-log">
+<details class="chapter-note historical-log audit-drawer">
 <summary>Archived dated development &amp; audit notes (October 9 checkpoint)</summary>
 <p>The second figure preserves the October 9 design checkpoint, intentionally labelled <strong>PLANNED / NOT IMPLEMENTED</strong>. Its target topology is historical; the <a href="07-operational-receipts.html#the-readers-browser-owns-the-work">current responsibility overview</a> explains the implemented composition and its separate acceptance gates. Rendering either diagram does not run a browser model or validate privacy, memory use, latency or answer quality. The Python API remains independent and must not secretly answer browser-native requests. A diagram iframe below is only the architecture viewer, not the embedded RAG demo. The actual lab below uses its host's current build profile.</p>
 <p>At the October 9 checkpoint, the operation controller was implemented and tested, including stale-message rejection, cancellation and worker-incarnation identity. The selected-PDF adapter used a native parsing worker and had passed the bounded original-fixture browser checks described below. A separate native computation worker builds source-linked page windows on an explicit button click. Those stages, explicit MiniLM passage encoding and question-to-source ranking had bounded native-browser receipts. The preserved figure remains that target topology, not a live status diagram: that retrieval checkpoint did not establish context assembly, generation, sample permission or independent financial quality. The <a href="02-contracts-before-services.html#browser-work-has-a-commit-boundary-too">commit-boundary lesson</a> explains result ownership; article 07 records the later implemented responsibilities.</p>
@@ -497,7 +529,7 @@ answer. The later encoder, query, context and generation retain their own gates.
 <details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Parse your own local PDF or click Try sample financial PDF (synthetic Horizon Photonics Corp. excerpt — not an official SEC filing), build chunks, test pure-JS Lexical BM25 preview without WebGPU or run MiniLM passage embeddings, retrieve your question and assemble its complete provenance context. The public build also enables explicit native generation and the separate six-field Net income lookup.</p></details><figcaption>Each pipeline action commits its own accepted artifact; context is not an answer. <a href="browser-rag/inspector.html">Open the lab full-size →</a> · <a href="07-operational-receipts.html">Current execution contracts →</a>. This iframe inherits its host's build profile (no official NVIDIA sample mode or upload endpoint is used).</figcaption>
 </figure>
 
-<details>
+<details class="audit-drawer">
 <summary>What was actually checked in Codex IAB on October 7?</summary>
 
 <p>An original two-page toy PDF, not a financial report, was selected through
@@ -776,7 +808,7 @@ successful earlier operation is not permission for an old result to commit into
 a new session. In CS461 terms, actual embedding tokens and vectors are not
 generated answer tokens.
 
-<details>
+<details class="audit-drawer">
 <summary>Actual financial-source context check in Codex IAB on October 11</summary>
 
 <p>This was a local development trace, not a complete corpus or independent gold
@@ -846,3 +878,14 @@ from native runtime observations. Archify and its embedded font retain their bun
 [MIT notice](figures/ARCHIFY-LICENSE.txt),
 [third-party notices](figures/ARCHIFY-THIRD-PARTY-NOTICES.txt), and
 [SIL font license](figures/JetBrainsMono-OFL.txt).
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>Suppose a cached local index holds NVIDIA FY2023 and FY2024 filings under SHA-256 pins, and an analyst edits only the query from <em>"FY2024 data-center revenue"</em> to <em>"FY2025 data-center revenue"</em> without importing a FY2025 PDF.</p>
+<p><strong>Question:</strong> Which pipeline lifecycle reruns, what does dense retrieval still emit if similarity scoring is unbounded, and which gate must fire instead of borrowing FY2024 figures?</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: question change vs. missing filing</summary>
+<p>Only the <strong>online query lifecycle</strong> reruns: PDF parsing and passage embedding remain frozen in artifact storage. Without metadata pre-filtering or an explicit refusal gate, cosine Top-K still returns top FY2024 passages because similarity is relative rank, not existence proof. The request contract and period/report audit must refuse cleanly (<code>insufficient_evidence</code> / absent scope) rather than answering FY2025 with FY2024 revenue.</p>
+</details>

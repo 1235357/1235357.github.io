@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fafaf8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Interactive RAG Notebook — Tony Ye</title>
   <script src="lab-presentation.js"></script>
   <link rel="stylesheet" href="notebook.css">
@@ -36,7 +36,7 @@
     <div class="nb-hero-copy">
       <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
       <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
-      <p class="nb-hero-desc">Step live from a 12-document synthetic reference corpus through chunk splitting, 64-d projections, Dense/BM25/Hybrid RRF rank shifts, anti-lost-in-the-middle prompt assembly, exact SQL table grounding, claim verification, automated evaluation, and Ray production sizing.</p>
+      <p class="nb-hero-desc">Step live from a 20-document, 4-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 16-query failure diagnosis, and Ray scaling.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
@@ -96,11 +96,34 @@
         </header>
 
         <div id="nb-corpus-stats" class="nb-chip-row"></div>
-        <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
-        <div id="nb-doc-preview" class="nb-doc-preview"></div>
+
+        <div id="nb-dropzone" class="nb-dropzone" tabindex="0" aria-label="Local document drop zone">
+          <div class="nb-dropzone-copy">
+            <strong>Bring Your Own File (100% Local in Browser RAM)</strong>
+            <span class="nb-hint">Drop <code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code>, or <code>.pdf</code> here — PDF.js worker loads locally with zero network upload.</span>
+          </div>
+          <div class="nb-dropzone-actions">
+            <label class="nb-btn nb-btn-sm nb-btn-primary nb-file-label">
+              <input id="nb-file-upload" class="nb-sr-only" type="file" accept=".txt,.md,.markdown,.csv,.json,.pdf">
+              <span>Choose Local File…</span>
+            </label>
+            <span id="nb-upload-status" class="nb-hint" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="nb-doc-explorer">
+          <aside class="nb-doc-master" aria-label="Document list">
+            <div class="nb-master-head">
+              <span>Reference Corpus Index</span>
+              <span id="nb-master-count" class="nb-badge">20 docs</span>
+            </div>
+            <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
+          </aside>
+          <section id="nb-doc-preview" class="nb-doc-preview" aria-label="Selected document page inspector"></section>
+        </div>
 
         <details id="nb-add-doc-drawer" class="nb-disclosure">
-          <summary>+ Add Custom Document to Live Corpus</summary>
+          <summary>+ Paste Custom Text or Markdown Table into Live Corpus</summary>
           <div class="nb-custom-doc-grid">
             <label class="nb-field">
               <span>Document Title</span>
@@ -112,6 +135,7 @@
                 <option value="financial">financial</option>
                 <option value="anyscale">anyscale</option>
                 <option value="hardware">hardware</option>
+                <option value="policy">policy</option>
               </select>
             </label>
             <label class="nb-field">
@@ -127,6 +151,11 @@
             <button id="nb-add-doc-btn" type="button" class="nb-btn nb-btn-primary">Add to Corpus &amp; Re-Run All</button>
             <span id="nb-add-doc-msg" class="nb-hint" role="status" aria-live="polite"></span>
           </div>
+        </details>
+
+        <details class="nb-code-drawer" data-code-cell="1">
+          <summary>View Code · Python (Anyscale / PyPDF) &amp; Browser JS</summary>
+          <div id="nb-code-1" class="nb-code-grid"></div>
         </details>
       </div>
     </article>
@@ -186,6 +215,11 @@
             <div id="nb-span-viewer" class="nb-span-viewer"></div>
           </div>
         </div>
+
+        <details class="nb-code-drawer" data-code-cell="2">
+          <summary>View Code · Python (Section Splitter) &amp; Browser JS</summary>
+          <div id="nb-code-2" class="nb-code-grid"></div>
+        </details>
       </div>
     </article>
 
@@ -226,6 +260,11 @@
             <div id="nb-pca-scatter" class="nb-svg-host"></div>
           </div>
         </div>
+
+        <details class="nb-code-drawer" data-code-cell="3">
+          <summary>View Code · Python (Ray Data Embed) &amp; Browser JS</summary>
+          <div id="nb-code-3" class="nb-code-grid"></div>
+        </details>
       </div>
     </article>
 
@@ -261,7 +300,15 @@
             </div>
             <label class="nb-check">
               <input id="nb-query-rewrite" type="checkbox" checked>
-              <span>Query Rewrite &amp; Synonym Expansion</span>
+              <span>Query Rewrite</span>
+            </label>
+            <label class="nb-check">
+              <input id="nb-hyde" type="checkbox">
+              <span>HyDE Expansion</span>
+            </label>
+            <label class="nb-check">
+              <input id="nb-multi-query" type="checkbox">
+              <span>Multi-Query (3x)</span>
             </label>
             <label class="nb-inline-select">
               <span>Period Filter</span>
@@ -295,7 +342,9 @@
         </div>
 
         <div id="nb-rewrite-banner" class="nb-rewrite-banner"></div>
+        <div id="nb-transform-panel" class="nb-subcard nb-mt"></div>
         <div id="nb-rank-columns" class="nb-rank-columns"></div>
+        <div id="nb-chunk-math-drawer" class="nb-subcard nb-mt" aria-live="polite"></div>
         <div class="nb-subcard nb-mt">
           <div class="nb-subcard-head">
             <h3>Candidate Score Breakdown</h3>
@@ -304,6 +353,11 @@
           <div id="nb-score-chart" class="nb-svg-host"></div>
         </div>
         <div id="nb-math-proofs" class="nb-math-proofs"></div>
+
+        <details class="nb-code-drawer" data-code-cell="4">
+          <summary>View Code · Python (HyDE + BM25 + RRF) &amp; Browser JS</summary>
+          <div id="nb-code-4" class="nb-code-grid"></div>
+        </details>
       </div>
     </article>
 
@@ -352,6 +406,7 @@
               <span class="nb-hint">Slot placement across prompt window</span>
             </div>
             <div id="nb-attention-svg" class="nb-svg-host"></div>
+            <div id="nb-attention-diagnosis" class="nb-attention-diagnosis" role="status"></div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
@@ -365,6 +420,11 @@
         <details class="nb-disclosure">
           <summary>Inspect Exact Rendered Prompt</summary>
           <pre id="nb-rendered-prompt" class="nb-pre"></pre>
+        </details>
+
+        <details class="nb-code-drawer" data-code-cell="5">
+          <summary>View Code · Python (U-Curve Edges-First) &amp; Browser JS</summary>
+          <div id="nb-code-5" class="nb-code-grid"></div>
         </details>
       </div>
     </article>
@@ -388,6 +448,11 @@
         </header>
 
         <div id="nb-structured-view" class="nb-structured-grid"></div>
+
+        <details class="nb-code-drawer" data-code-cell="6">
+          <summary>View Code · Python (SQL Schema Router) &amp; Browser JS</summary>
+          <div id="nb-code-6" class="nb-code-grid"></div>
+        </details>
       </div>
     </article>
 
@@ -418,10 +483,15 @@
         </div>
 
         <div id="nb-generation-out"></div>
+
+        <details class="nb-code-drawer" data-code-cell="7">
+          <summary>View Code · Python (Abstention + Grounding Audit) &amp; Browser JS</summary>
+          <div id="nb-code-7" class="nb-code-grid"></div>
+        </details>
       </div>
     </article>
 
-    <!-- Cell 8: 12-Question Automated Eval & Production Scaling Estimator -->
+    <!-- Cell 8: 16-Question Automated Eval & Production Scaling Estimator -->
     <article class="nb-cell" id="cell-eval" tabindex="-1" aria-labelledby="h-cell-8">
       <div class="nb-gutter">
         <span class="in-prompt" id="prompt-8">In [8]:</span>
@@ -431,7 +501,7 @@
         <header class="nb-cell-header">
           <div>
             <p class="eyebrow">STAGE 08 · EVALUATION TAXONOMY &amp; RAY SCALING ESTIMATOR</p>
-            <h2 id="h-cell-8">12-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
+            <h2 id="h-cell-8">16-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../06-evaluation-labels-before-scores.html" target="_top">Ch 06</a>
@@ -486,8 +556,21 @@
         </div>
 
         <details class="nb-disclosure nb-mt">
-          <summary>Inspect All 12 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
+          <summary>Inspect All 16 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
           <div id="nb-eval-table" class="nb-table-wrap"></div>
+        </details>
+
+        <section id="nb-unseen-quiz" class="nb-subcard nb-mt" aria-labelledby="h-quiz">
+          <div class="nb-subcard-head">
+            <h3 id="h-quiz">《学习观》 Transfer Drill · 3-Scenario Unseen Diagnostic Self-Check</h3>
+            <span class="nb-hint">Predict [A] Miss · [B] Drift · [C] Numeric · [D] Refusal before revealing trace</span>
+          </div>
+          <div id="nb-quiz-list" class="nb-quiz-grid"></div>
+        </section>
+
+        <details class="nb-code-drawer" data-code-cell="8">
+          <summary>View Code · Python (RAG Triad + Ray Scale) &amp; Browser JS</summary>
+          <div id="nb-code-8" class="nb-code-grid"></div>
         </details>
       </div>
     </article>

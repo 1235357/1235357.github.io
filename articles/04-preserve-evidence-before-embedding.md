@@ -134,7 +134,7 @@ explicit Build button starts a separate operation after parsing; it does not
 create vectors. Its offsets count UTF-16 code units in text, whereas the Python
 window budget counts tokens from its configured tokenizer.
 
-<details>
+<details class="audit-drawer">
 <summary>October 8 browser integration checkpoint</summary>
 
 <p>On October 8 the browser chunker was connected to the <a href="01-two-lifecycles.html#browser-source-lab">selected-file inspector</a> through an owned native ES-module computation worker. Node tests and actual Codex-IAB fixture execution remain different evidence.</p>
@@ -179,6 +179,19 @@ not silently change which physical page the chunk references. This identity
 is a replay locator, not a publisher signature or financial verification.
 
 ### Why not cut every string at exactly the nominal size?
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Table &amp; Surrogate-Safe Spans</span>
+<p class="compare-title">Preserve table headers atomically &amp; snap off UTF-16 halves</p>
+<p>Keeping Markdown rows paired with their header (<code>$ in millions · Jan 31, 2025</code>) yields <code>0</code> table splits, while <code>insidePair()</code> nudges offsets cleanly past 4-byte surrogate boundaries.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Naive Fixed Slicing</span>
+<p class="compare-title">Splitting blindly at byte/char index 512</p>
+<p>Separates numeric value rows from period headers (leaving isolated prose numbers like <code>240</code> without fiscal columns) and breaks 4-byte Unicode characters mid-surrogate.</p>
+</div>
+</div>
 
 <figure class="kunling-figure" id="chunking-strategies-comparison-figure">
 <div class="diagram-scroll-frame">
@@ -287,7 +300,7 @@ representation contract. That state is **embedded; not retrieved**. An explicit
 question must still be encoded and ranked; even sourced candidates do not
 establish the correct financial row or authorize an answer.
 
-<details>
+<details class="audit-drawer">
 <summary>October 9 toy-PDF passage-encoding receipt</summary>
 
 <p>The October 9 passage-encoding receipt marks <strong>embedded; not retrieved</strong> as its own accepted stage. The later explicit query advances to sourced candidates, not an answer. MiniLM FP32/WebGPU returns ordered token-ID lists and normalized 384-dimensional rows tied to the exact chunk IDs, file SHA-256 and frozen representation contract. The two-page toy PDF yielded two rows and 24 total encoded IDs. That passage receipt alone does not demonstrate ranking, financial relevance or generation; the later question run has its own artifact and receipt. The <a href="01-two-lifecycles.html#a-real-representation-receipt-not-a-retrieval-benchmark">first/cache-run receipt</a> records the actual bounded observation rather than inferring it from passing tests.</p>
@@ -303,6 +316,13 @@ equal vector dimensions alone are insufficient compatibility evidence. Editing
 the question preserves passage vectors; replacing the source invalidates them.
 
 ## Provenance helps replay, not truth verification
+
+<figure class="kunling-figure" id="metadata-enrichment-parent-child-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/04c-metadata-enrichment-parent-child.svg" alt="Small-to-big parent-child retrieval diagram indexing compact child sentences for dense search while fetching enriched parent passages with table headers, physical page labels, and fiscal year metadata via parent_id links." loading="lazy">
+</div>
+<figcaption>Figure 3 · Small-to-big parent-child chunking: index fine-grained child vectors for tight match recall while expanding enriched parent tables and metadata at synthesis time. <a href="figures/04c-metadata-enrichment-parent-child.svg">Open full-size SVG →</a> · <a href="figures/04c-metadata-enrichment-parent-child.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 `ingest.build_corpus_artifacts` requires source declarations with pinned hashes,
 checks the PDF bytes against those hashes, rejects duplicate document IDs and

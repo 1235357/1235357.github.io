@@ -37,6 +37,11 @@ When a corpus scales from dozens of filings to millions of documents, putting PD
 
 Following Anyscale's **Ray Data heterogeneous ingestion architecture**:
 
+<div class="gz-callout is-rule">
+<p class="gz-callout-title">Architecture Law · Compute-Storage Decoupling</p>
+<p>Never couple GPU embedding workers synchronously to live Vector DB upserts inside one loop. Stream CPU PDF parsing into stateful GPU actors, persist immutable <strong>Parquet</strong> checkpoints to object storage, and let an idempotent bulk writer commit index partitions.</p>
+</div>
+
 1. **Right-size CPU vs. GPU pools:** Run document decoding, OCR/layout parsing, and chunk splitting across horizontally scaled **CPU workers**, streaming batches continuously into a separate pool of **stateful GPU actor workers** (`batch_size` tuned to saturate VRAM). Stateful actors load model weights once per replica rather than paying model initialization overhead on every batch.
 2. **Decouple compute from vector database writes:** Write finished `{chunk_id, text, metadata, embedding}` records to durable intermediate **object storage (`Parquet`)** rather than upserting live during the embedding job. A simpler, idempotent downstream loader ingests Parquet partitions into the Vector DB so transient index timeouts never force recomputing embeddings.
 3. **Evaluate Vector DB selection criteria systematically:** Choose managed or self-hosted engines (`Pinecone`, `Weaviate`, `Milvus`, `Qdrant`, `Chroma`, `pgvector`) based on projected 12–24 month vector growth, recall-at-latency guarantees, metadata pre-filtering efficiency (essential for multi-tenant security trimming and fiscal-period isolation), and native **hybrid search (BM25/FTS + dense)** support.
@@ -53,6 +58,19 @@ In online serving, RAG prompts are disproportionately heavy during **prefill** (
 </figure>
 
 ### Serve Optimization Stack (Ray Serve LLM + vLLM)
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Prefix-Aligned + Qualified Cache</span>
+<p class="compare-title">Static prompt first + PrefixCacheAffinityRouter + period-keyed cache</p>
+<p>Placing shared instructions and reusable context ahead of dynamic user timestamps keeps vLLM KV blocks warm across replicas, while hashing <code>(fiscalPeriod, corpusVersion)</code> stops cross-year cache leaks.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Prefix-Busting + Cosine-Only Cache</span>
+<p class="compare-title">Prepending live timestamps + serving any cosine &gt; 0.95 semantic hit</p>
+<p>One changing timestamp byte invalidates the entire prompt prefix cache every request, while unkeyed vector similarity returns stale 2024 trends when asked for 2025.</p>
+</div>
+</div>
 
 - **Prompt layout for automatic prefix caching:** Place **static instructions and recurring high-frequency reference chunks first**, leaving variable timestamps and the user's question at the **end**. Overlapping prompt prefixes reuse cached KV tensors directly and skip redundant prefill computation.
 - **Stateful prefix-aware routing (`PrefixCacheAffinityRouter`):** Stateless round-robin load balancing destroys KV hit rates across multi-replica clusters. `PrefixCacheAffinityRouter` tracks cached prefixes per replica and routes incoming requests to the replica sharing the longest matching prefix.
@@ -82,3 +100,14 @@ Once scaled, log three continuous quality signals alongside P95/TTFT telemetry a
 - Why does streaming CPU chunking into stateful GPU actors via Ray Data reduce ingestion wall time compared to coupled loops — and why write Parquet before Vector DB upsert?
 - What prompt-ordering mistake prevents vLLM automatic prefix caching from triggering even with identical system instructions?
 - Why can an unchecked semantic cache (`cosine > 0.95`) silently serve wrong-year answers unless qualifiers and corpus version keys are enforced?
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>A team deploys 4 vLLM replicas behind round-robin load balancing and places <code>Current timestamp: 2026-12-10T04:12:00Z</code> on line 1 of the system prompt. They notice Time to First Token (TTFT) stays nearly unchanged despite enabling vLLM Automatic Prefix Caching (APC).</p>
+<p><strong>Question:</strong> Name both root causes killing KV prefix reuse here, and state the two fixes required in prompt ordering and request routing.</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: APC prefix busting + stateless routing</summary>
+<p>(1) Putting a per-second variable timestamp on line 1 busts the token prefix hash from token index <code>0</code> onward, preventing APC block matches; move dynamic variables and the user question to the <strong>end</strong> of the prompt. (2) Round-robin routing scatters identical follow-up requests to cold replicas; replace it with <code>PrefixCacheAffinityRouter</code> (routing by longest cached token prefix).</p>
+</details>

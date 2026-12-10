@@ -54,6 +54,19 @@ The caller's ID and date must match this configuration. Matching hashes establis
 
 ## Build once, then select from the snapshot
 
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Source-Bound Startup</span>
+<p class="compare-title">Pin hashes &amp; immutable snapshots before opening HTTP listener</p>
+<p>Startup verifies <code>manifest.json</code> SHA-256 hashes and binds paired fiscal declarations (<code>fiscal_year</code>, <code>quarter</code>) into read-only memory tuples; requests for unselected filings refuse cleanly with <code>OPERATOR_REPORT_UNAVAILABLE</code>.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Lazy Unscoped Disk Fallback</span>
+<p class="compare-title">Allowing request handlers to open arbitrary filesystem PDFs on demand</p>
+<p>Breaks corpus scoping, lets typos/caller parameters touch unverified files at request time, and mixes unpinned layout anomalies with runtime serving errors.</p>
+</div>
+</div>
+
 The startup factory assembles the application's components. After CLI argument parsing, it resolves the private API token and checks that the statement options are paired, before corpus I/O. It captures input identities, loads the verified corpus and builds the lexical service for the configured document scope.
 
 With both statement options present, the loader checks and extracts cells from the selected declared PDFs. Cells and extraction omissions stay in immutable tuples: requests receive a snapshot, rather than a PDF to parse again. Selecting only `nvidia-fy2025-annual` constrains both services; an unknown scope cannot silently expand to all reports. See [the installed factory](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py#L81-L105) and [the statement loader](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/statement_startup.py#L221-L256).
@@ -173,7 +186,7 @@ Keeping a row and column together preserves evidence relationships; it does not 
 
 </details>
 
-<details>
+<details class="audit-drawer">
 <summary>Later lexical comparison: keeping three/six was still insufficient</summary>
 
 <p>A separate installed TF-IDF comparison on October 21 kept the same ten reports, 3,240 raw chunks, three exposed development questions, Top K 5 and threshold 0.01. Both configurations missed all three supplied primary pages, although every score gate returned evidence. Removing English stop words made the three-month and six-month query vectors identical. Retaining those words separated the vectors and added duration-term overlap with a table of contents. That page ranked first for both queries; the requested Net income table still stayed outside Top5.</p>
@@ -227,7 +240,7 @@ The responsibility split also makes layering visible. The startup factory compos
 
 The startup release checks answer an integration question: can an installed package accept the intended input configuration and expose the promised HTTP behavior? They use independent synthetic native tables. They do not provide a human-reviewed financial accuracy denominator or demonstrate a new model run.
 
-<details>
+<details class="audit-drawer">
 <summary>Dated startup release: tests, installed files and HTTP assertions</summary>
 
 <p>The <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">official corrected startup run</a> used revision <code>9687491a8c006a91ae2902689c1594a28cfe3e2c</code>. Its downloaded Linux and Windows archives each bind 842 passing tests, 20 exact installed production modules, 27 valid wheel records and 44 assertions over actual loopback HTTP behavior across three startup modes.</p>

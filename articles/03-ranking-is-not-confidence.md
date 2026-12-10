@@ -156,6 +156,26 @@ Those fields require downstream source-based evaluation, not a higher cosine sco
 
 ## Candidate scope comes before ranking
 
+<figure class="kunling-figure" id="query-transformation-hyde-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/03c-query-transformation-hyde.svg" alt="Query transformation diagram branching a raw user query across Query Rewrite (acronym expansion), Multi-Query (3 sub-angle decompositions), and HyDE (hypothetical document vector embedding) before merging into a deduplicated union set over Vector and BM25 indices." loading="lazy">
+</div>
+<figcaption>Figure 1B · Query transformation strategies (Rewrite, Multi-Query decomposition, and HyDE) expanding recall before deduped candidate fusion. <a href="figures/03c-query-transformation-hyde.svg">Open full-size SVG →</a> · <a href="figures/03c-query-transformation-hyde.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Scoped + Hybrid RRF</span>
+<p class="compare-title">Filter by fiscal year first, then fuse dense + BM25 ranks</p>
+<p>Scoping <code>trusted_doc_ids</code> to FY2025 eliminates cross-year decoys before vector scoring; pairing cosine with exact lexical tokens boosts <code>CPO-800G</code> / SKU identifiers into Rank #1 via RRF (<code>k=60</code>).</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Global Cosine Blindness</span>
+<p class="compare-title">Ranking all years together on semantic cosine alone</p>
+<p>A prior FY2024 boilerplate paragraph with nearly identical revenue wording scores <code>0.84</code> and outranks an exact FY2025 operational identifier note.</p>
+</div>
+</div>
+
 `inspect` can restrict candidates by trusted document IDs and a predicate.
 It retains original indices so each ranked vector maps back to the correct chunk.
 If the selected scope has no chunks, the inspection returns no candidates, zero
@@ -184,6 +204,13 @@ verify claims. This distinction matters when earnings-call or analyst materials
 are eventually added: more documents do not automatically mean better evidence.
 
 ## Top-k is a ranking budget, not a quality guarantee
+
+<figure class="kunling-figure" id="biencoder-crossencoder-rerank-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/03d-biencoder-to-crossencoder-rerank.svg" alt="Two-stage precision retrieval diagram contrasting fast Bi-Encoder Stage 1 cosine dot-product recall over 10K+ chunks (Top-50) against fine-grained Cross-Encoder Stage 2 full cross-token attention reranking down to Ranked Top-5 high-signal evidence." loading="lazy">
+</div>
+<figcaption>Figure 1C · Two-stage precision retrieval: fast pre-cached Bi-Encoder Top-50 recall feeding deep Cross-Encoder Top-5 reranking. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 The current code uses `np.argsort(scores)[::-1][:top_k]`: calculate all eligible
 scores, fully sort them, then keep k. For N candidates of dimension D, the dense
@@ -247,6 +274,11 @@ A receives 1/61, B receives 1/62 + 1/61, and C receives 1/62. B wins through
 agreement across the lists. These numbers are synthetic worked values, not
 observed retrieval quality. They are neither cosine similarities nor
 probabilities. Reusing the dense 0.78 threshold on them would be meaningless.
+
+<div class="gz-callout is-pitfall">
+<p class="gz-callout-title">Scale Trap · Threshold Non-Transferability</p>
+<p>Never reuse Python BGE's dense cosine cutoff (<code>0.78</code>) on Browser MiniLM cosines or RRF scores (<code>max = 2/61 ≈ 0.0328</code> across two rank lists). Reciprocal Rank Fusion discards raw vector magnitudes intentionally so heterogeneous rankers combine cleanly.</p>
+</div>
 
 The implementation rejects duplicate chunk IDs within one ranking and conflicting
 chunk contents across rankings. It breaks fused-score ties by chunk ID. These
@@ -387,7 +419,7 @@ revision, tokenizer, pooling, normalization, dtype and token-length policy. The
 identity prevents mixing incompatible representations; it does not establish
 how faithfully an encoder represents a particular financial passage.
 
-<details>
+<details class="audit-drawer">
 <summary>Pinned browser model and October 9 asset observations</summary>
 
 <p>The fixed revision is <code>751bff37182d3f1213fa05d7196b954e230abad9</code>.
@@ -547,3 +579,14 @@ claim. Passing a software test or watching the demo is not a substitute.
 Continue with [generating a draft](05-generation-is-not-verification.html) to
 see how selected passages become model context. Then examine
 [evaluation labels before scores](06-evaluation-labels-before-scores.html).
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>Dense Top-5 omits an exact product identifier (<code>SKU-OPT-1600</code>) because embedding subword pooling smooths numeric tokens, while Lexical BM25 places it at Rank #1 (and Dense puts it at Rank #9).</p>
+<p><strong>Question:</strong> Compute its 2-list RRF score (<code>k=60</code>) vs. a decoy sitting at Dense #1 / absent from BM25 Top-10, and predict whether applying <code>score &gt;= 0.78</code> on RRF keeps either chunk.</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: RRF fusion math vs. 0.78 gate</summary>
+<p>Under 2-list RRF (<code>k=60</code>), <code>SKU-OPT-1600</code> earns <code>1/61 + 1/69 ≈ 0.03089</code>, easily beating the single-list Dense decoy at <code>1/61 ≈ 0.01639</code>. Applying Python's dense threshold <code>0.78</code> onto RRF would falsely drop <strong>every</strong> passage because maximum possible 2-list RRF score is <code>2/61 ≈ 0.03279</code>.</p>
+</details>

@@ -67,7 +67,7 @@ def summarize_judgment_coverage(retrieved_ids: Sequence[str], judgments: dict[st
 > **Scope guardrail:** Separate evaluation metrics into location retrieval, passage support, numeric/unit correctness, and abstention precision; no benchmark count substitutes for human source verification.
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the automated 12-question evaluation dashboard and inspect the 4 failure buckets (`[A]`–`[D]`) in <code>In [8]</code>.</span>
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the automated 16-question evaluation dashboard, test unseen diagnostic scenarios, and inspect all 4 failure buckets (<code>[A]</code>–<code>[D]</code>) in <code>In [8]</code>.</span>
 <a href="browser-rag/notebook.html#cell-eval">Open In [8] Evaluation Dashboard →</a>
 </div>
 
@@ -127,7 +127,7 @@ recommendations, not evidence that this project already implements all metrics.
 
 ## The local labels are not an independent acceptance set
 
-<details class="chapter-note">
+<details class="chapter-note audit-drawer">
 <summary>October 11 registration audit: exposed questions and the historical heldout filename</summary>
 <p>The October 11 registration audit covered all 15 JSONL files in the local Python
 project's <code>evaluation</code> directory. No row registered
@@ -152,6 +152,26 @@ The mentor's requested closed loop still needs actual predictions, PDF-reviewed
 targets, a recorded judge/model configuration and calibration against human checks.
 
 ## Choose the relevance unit before computing a score
+
+<figure class="kunling-figure" id="rag-triad-metrics-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/06c-rag-triad-metrics.svg" alt="The RAG Triad verification diagram connecting User Query, Retrieved Context, and Generated Answer through Context Relevance, Groundedness/Faithfulness, and Answer Relevance alongside calibration benchmarks (Hit Rate, MRR, Correctness, and Human Audit)." loading="lazy">
+</div>
+<figcaption>Figure 2 · The RAG Triad coupling Context Relevance, Groundedness/Faithfulness, and Answer Relevance with Hit Rate, MRR, and human calibration audits. <a href="figures/06c-rag-triad-metrics.svg">Open full-size SVG →</a> · <a href="figures/06c-rag-triad-metrics.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Isolated Triad + 4-Bucket Audit</span>
+<p class="compare-title">Separate Retriever Recall from Generator Faithfulness</p>
+<p>Record Context Relevance, Recall@K, and NDCG@K before measuring answer faithfulness, then sort misses into <code>[A] Location Miss</code>, <code>[B] Support Drift</code>, <code>[C] Numeric/Unit</code>, and <code>[D] Refusal</code> before changing code.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Leaked Aggregate Blending</span>
+<p class="compare-title">Tuning prompts on exposed dev filenames to chase one composite %</p>
+<p>Blended accuracy on dev-exposed queries hides wrong-year <code>[B] Support Drift</code> and unjudged page hits while inflating confidence in brittle prompts.</p>
+</div>
+</div>
 
 This project's inspected labels list document/page pairs, while retrieval returns
 chunks. A relevant page can contain an unrelated chunk. Consequently a page hit
@@ -459,7 +479,7 @@ The example shows why a similarity threshold cannot establish that a requested
 report exists. Raising or lowering it would need its own evaluation; the
 diagnostic retained the original setting.
 
-<details class="chapter-note">
+<details class="chapter-note audit-drawer">
 <summary>October 12 replay record: input freeze, source ranges and 175 dot-product checks</summary>
 <p>Before that run, eighteen cases were frozen: twelve previously exposed positive
 source-cell candidates, four refusal candidates and two clarification candidates.
@@ -672,7 +692,7 @@ and one synthetic irrelevant grade left two unknown: judgment coverage became
 refused a copy with an altered candidate rank. These fixtures test installation
 and result binding; they are not human-reviewed financial labels or a BGE run.
 
-<details class="chapter-note">
+<details class="chapter-note audit-drawer">
 <summary>October 14 installation record: command schema, module identities and 1,330 tests</summary>
 <p>The <a href="https://github.com/1235357/nvidia-financial-rag/blob/48daf59ca92f829a2301fd10f6e066c8c861e5b1/docs/retrieval-evaluation-runner.md">versioned command guide</a>
 provides the JSONL schema, lexical and cached-local BGE commands, separate review
@@ -695,7 +715,7 @@ workflow; it does not silently call this Python command.
 
 ## A model can run while its evaluation attempt fails
 
-<details class="chapter-note historical-log">
+<details class="chapter-note historical-log audit-drawer">
 <summary>Archived dated development &amp; audit notes (October 16 native01 lifecycle)</summary>
 <p>On October 16, a child process in <strong>native01</strong> wrote rankings for three previously exposed development queries. Its records show one model construction and three query encodes. The controller—the process that starts the attempt and checks its records—still recorded <strong>failed-native-attempt</strong>. It rejected the process identity before reaching its completed-artifact and final-completion checks.</p>
 <table>
@@ -711,7 +731,7 @@ workflow; it does not silently call this Python command.
 <p>Keep these judgments separate when deciding what to repair. A launcher-aware ownership check addresses the first rejection. A bounded opportunity for natural shutdown addresses a different lifecycle question. Neither supplies relevance labels or verifies a financial answer. The consumed attempt remains unchanged; its diagnosis does not authorize an automatic retry.</p>
 </details>
 
-<details class="chapter-note">
+<details class="chapter-note audit-drawer">
 <summary>October 16 diagnosis: the recorded process chain and its limits</summary>
 <p>The <a href="https://github.com/1235357/nvidia-financial-rag/blob/d41512f6e5c54558b19b6e56e3627a4cf33e4193/docs/acceptance/native-attempt01-failure-20261016.json">sanitized failure record</a>
 retains these observations and the identities of the local source records.

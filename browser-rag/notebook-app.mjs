@@ -10,12 +10,16 @@ import {
 import {
   chunkDocuments,
   buildVectorIndex,
+  transformQueryPipeline,
   runRetrievalPipeline,
+  explainCandidateMath,
+  computeAttentionUCurve,
   assemblePromptContext,
   runStructuredTableLookup,
   synthesizeAndVerifyDraft,
   runEvaluationBenchmark,
   estimateProductionScaling,
+  generateCodePreview,
 } from './notebook-engine.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -24,6 +28,7 @@ const COLLECTION_COLORS = {
   financial: '#047857',
   anyscale: '#002fa7',
   hardware: '#4f46e5',
+  policy: '#7a4f0e',
   custom: '#c2410c',
 };
 
@@ -40,14 +45,18 @@ const state = {
   query: PRESET_QUESTIONS[0]?.query || '',
   mode: PRESET_QUESTIONS[0]?.recommendedMode || 'hybrid-rerank',
   queryRewrite: true,
+  hyde: false,
+  multiQuery: false,
   periodFilter: PRESET_QUESTIONS[0]?.periodFilter || 'all',
   topK: 5,
   k1: 1.5,
   b: 0.75,
   rrfK: 60,
+  inspectedChunkId: '',
   ordering: PRESET_QUESTIONS[0]?.recommendedOrdering || 'edges-first',
   maxTokens: 1200,
   refusalThreshold: 0.14,
+  quizState: {},
   scale: {
     corpusDocs: 5000,
     qps: 25,
@@ -182,7 +191,230 @@ function renderSimpleTable(columns, rows) {
   return wrap;
 }
 
-/* ==================== CELL 1: CORPUS ==================== */
+function updateKernelStatus(ms, label = 'Kernel ready') {
+  const statusEl = document.getElementById('nb-kernel-status');
+  if (!statusEl) return;
+  const chunkCount = state.chunkResult?.chunks?.length ?? 0;
+  const docCount = getActiveDocuments().length;
+  const xforms = [state.queryRewrite ? 'rewrite' : '', state.hyde ? 'HyDE' : '', state.multiQuery ? 'multi-q' : '']
+    .filter(Boolean)
+    .join('+');
+  const timing = Number.isFinite(ms) ? ` · ${Math.max(1, Math.round(ms))} ms` : '';
+  statusEl.textContent = `${label} · ${docCount} docs · ${chunkCount} chunks (${state.strategy}) · ${state.mode}${xforms ? ` [${xforms}]` : ''}${timing}`;
+}
+
+function renderCodeDrawers() {
+  const snapshot = {
+    strategy: state.strategy,
+    chunkSize: state.chunkSize,
+    overlap: state.overlap,
+    mode: state.mode,
+    topK: state.topK,
+    k1: state.k1,
+    b: state.b,
+    rrfK: state.rrfK,
+    queryRewrite: state.queryRewrite,
+    hyde: state.hyde,
+    multiQuery: state.multiQuery,
+    ordering: state.ordering,
+    maxTokens: state.maxTokens,
+    refusalThreshold: state.refusalThreshold,
+    scale: state.scale,
+  };
+  for (let idx = 1; idx <= 8; idx++) {
+    const host = document.getElementById(`nb-code-${idx}`);
+    if (!host) continue;
+    clear(host);
+    const preview = generateCodePreview(idx, snapshot);
+    const pyPane = el('div', 'nb-code-pane');
+    pyPane.append(
+      el('div', 'nb-code-pane-head', `${preview.title} — Python / Anyscale`),
+      el('pre', '', preview.pythonCode || ''),
+    );
+    const jsPane = el('div', 'nb-code-pane');
+    jsPane.append(
+      el('div', 'nb-code-pane-head', `${preview.title} — Browser ES Module`),
+      el('pre', '', preview.jsCode || ''),
+    );
+    host.append(pyPane, jsPane);
+  }
+}
+
+/* ==================== CELL 1: CORPUS & LOCAL INGEST ==================== */
+function parseCsvRows(csvText) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    if (inQuotes) {
+      if (ch === '"' && csvText[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && csvText[i + 1] === '\n') i++;
+      row.push(cell.trim());
+      if (row.some(c => c !== '')) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell.trim());
+  if (row.some(c => c !== '')) rows.push(row);
+  return rows;
+}
+
+function splitTextIntoPages(rawText, docId, docTitle, fiscalPeriod) {
+  const normalized = String(rawText || '').replace(/\r\n/g, '\n').trim();
+  if (!normalized) return [{ pageNumber: 1, label: 'p.1', text: '(Empty file)', tables: [] }];
+  const paragraphs = normalized.split(/\n{2,}/);
+  const pages = [];
+  let bucket = [];
+  let len = 0;
+  for (const para of paragraphs) {
+    if (len > 0 && len + para.length > 2600) {
+      const pText = bucket.join('\n\n');
+      const pNum = pages.length + 1;
+      pages.push({ pageNumber: pNum, label: `p.${pNum}`, text: pText, tables: parseMarkdownTables(pText, docId, docTitle, fiscalPeriod) });
+      bucket = [para];
+      len = para.length;
+    } else {
+      bucket.push(para);
+      len += para.length + 2;
+    }
+  }
+  if (bucket.length) {
+    const pText = bucket.join('\n\n');
+    const pNum = pages.length + 1;
+    pages.push({ pageNumber: pNum, label: `p.${pNum}`, text: pText, tables: parseMarkdownTables(pText, docId, docTitle, fiscalPeriod) });
+  }
+  return pages;
+}
+
+async function extractPdfPagesLocal(file) {
+  let pdfjs;
+  let extractPdf;
+  try {
+    pdfjs = await import('./vendor/build/pdf.mjs');
+    ({ extractPdf } = await import('./pdf-source.mjs'));
+  } catch (err) {
+    throw new Error(
+      `PDF.js worker assets live inside built dist/browser-rag/vendor/ (${err?.message || 'missing ./vendor/build/pdf.mjs'}). Upload .txt/.md/.csv/.json here or run against built dist/.`,
+    );
+  }
+  const result = await extractPdf(file, {
+    pdfjs,
+    workerFactory: workerUrl => new Worker(workerUrl, { type: 'module' }),
+    assetBaseUrl: new URL('./vendor/', import.meta.url).href,
+  });
+  return (result.pages || []).map(p => {
+    let out = '';
+    for (const item of p.textItems || []) {
+      const s = typeof item?.text === 'string' ? item.text : '';
+      out += (out && s && !out.endsWith('\n') && !out.endsWith(' ') ? ' ' : '') + s + (item?.hasEOL ? '\n' : '');
+    }
+    const text = out.trim() || `(Page ${p.physicalPageNumber} has no extractable text.)`;
+    return {
+      pageNumber: p.physicalPageNumber,
+      label: p.pageLabel || `p.${p.physicalPageNumber}`,
+      text,
+      tables: [],
+    };
+  });
+}
+
+async function ingestLocalFile(file) {
+  const statusNode = document.getElementById('nb-upload-status');
+  if (!file) return;
+  const maxBytes = 25 * 1024 * 1024;
+  if (file.size <= 0 || file.size > maxBytes) {
+    statusNode.textContent = 'File must be non-empty and under 25 MB.';
+    return;
+  }
+  const cleanName = file.name.replace(/[^\w.\- ()]+/g, '_').slice(0, 80) || 'upload';
+  const ext = (cleanName.split('.').pop() || '').toLowerCase();
+  statusNode.textContent = `Parsing "${cleanName}" locally…`;
+  try {
+    const id = `upload-${Date.now()}`;
+    const collection = 'custom';
+    const fiscalPeriod = 'Local Upload';
+    let pages = [];
+    let extraTables = [];
+    if (ext === 'pdf') {
+      pages = await extractPdfPagesLocal(file);
+    } else if (ext === 'csv') {
+      const rows = parseCsvRows(await file.text());
+      if (rows.length >= 2) {
+        const cols = rows[0];
+        const bodyRows = rows.slice(1, 41);
+        const mdHeader = `| ${cols.join(' | ')} |`;
+        const mdSep = `| ${cols.map(() => '---').join(' | ')} |`;
+        const mdBody = bodyRows.map(r => `| ${cols.map((_, ci) => String(r[ci] ?? '')).join(' | ')} |`);
+        const mdText = `# Uploaded CSV: ${cleanName}\n\n${[mdHeader, mdSep, ...mdBody].join('\n')}`;
+        const tbl = {
+          id: `${id}-csv-1`,
+          title: `${cleanName} (CSV Table)`,
+          docId: id,
+          pageNumber: 1,
+          fiscalPeriod,
+          unit: 'uploaded rows',
+          columns: cols,
+          rows: bodyRows.map(r => Object.fromEntries(cols.map((c, ci) => [c, r[ci] ?? '']))),
+        };
+        extraTables.push(tbl);
+        pages = [{ pageNumber: 1, label: 'CSV-P1', text: mdText, tables: [tbl] }];
+      } else {
+        pages = splitTextIntoPages(await file.text(), id, cleanName, fiscalPeriod);
+      }
+    } else if (ext === 'json') {
+      const parsed = JSON.parse(await file.text());
+      const formatted = JSON.stringify(parsed, null, 2);
+      pages = splitTextIntoPages(`# Uploaded JSON: ${cleanName}\n\n${formatted}`, id, cleanName, fiscalPeriod);
+    } else if (ext === 'txt' || ext === 'md' || ext === 'markdown') {
+      pages = splitTextIntoPages(await file.text(), id, cleanName, fiscalPeriod);
+    } else {
+      throw new Error('Unsupported file type. Choose .txt, .md, .csv, .json, or .pdf.');
+    }
+    const collectedTables = [
+      ...extraTables,
+      ...pages.flatMap(p => p.tables || []),
+    ];
+    const newDoc = {
+      id,
+      title: cleanName,
+      collection,
+      fiscalPeriod,
+      docType: `local-${ext || 'file'}`,
+      pages,
+    };
+    state.documents = [...state.documents, newDoc];
+    state.tables = [...state.tables, ...collectedTables];
+    state.selectedDocId = id;
+    state.spanDocId = id;
+    state.selectedPageIdx = 0;
+    state.collection = 'all';
+    const colSel = document.getElementById('nb-collection');
+    if (colSel) colSel.value = 'all';
+    runAllCells();
+    statusNode.textContent = `Ingested "${cleanName}" (${pages.length} page(s), ${collectedTables.length} table(s)) into RAM only.`;
+  } catch (err) {
+    statusNode.textContent = err?.message || 'Failed to parse local file.';
+  }
+}
+
 function renderCell1() {
   const t0 = performance.now();
   const docs = getActiveDocuments();
@@ -206,14 +438,21 @@ function renderCell1() {
     makeChip(`${totalChars.toLocaleString()} chars`),
     makeChip(`${totalTables} structured tables`, 'nb-chip-ikb'),
   );
+  const masterCount = document.getElementById('nb-master-count');
+  if (masterCount) masterCount.textContent = `${docs.length} docs`;
 
   const strip = document.getElementById('nb-doc-strip');
   clear(strip);
   for (const doc of docs) {
-    const btn = el('button', 'nb-doc-pill', `${doc.title} (${doc.fiscalPeriod || doc.collection})`);
+    const tableCount = state.tables.filter(t => t.docId === doc.id).length;
+    const btn = el('button', 'nb-doc-pill');
     btn.type = 'button';
     btn.setAttribute('role', 'option');
     btn.setAttribute('aria-selected', String(doc.id === state.selectedDocId));
+    btn.append(
+      el('span', 'nb-doc-pill-title', doc.title),
+      el('span', 'nb-doc-pill-sub', `${doc.collection} · ${doc.fiscalPeriod || 'Ref'} · ${(doc.pages || []).length}p${tableCount ? ` · ${tableCount}t` : ''}`),
+    );
     btn.addEventListener('click', () => {
       state.selectedDocId = doc.id;
       state.selectedPageIdx = 0;
@@ -747,6 +986,141 @@ function renderScoreBreakdownSvg(host, candidates) {
   host.appendChild(svg);
 }
 
+function renderTransformPanel(host, ret) {
+  if (!host) return;
+  clear(host);
+  const qt = ret?.queryTransform || transformQueryPipeline(state.query, {
+    rewrite: state.queryRewrite,
+    hyde: state.hyde,
+    multiQuery: state.multiQuery,
+    periodFilter: state.periodFilter,
+  });
+
+  const head = el('div', 'nb-subcard-head');
+  head.append(
+    el('h3', '', 'Query Transformation & Expansion Pipeline'),
+    el('span', 'nb-hint', `Intent: ${qt.intent || 'general'} · Detected period: ${qt.detectedPeriod || 'none'}`),
+  );
+  host.appendChild(head);
+
+  const metaRow = el('div', 'nb-transform-row');
+  metaRow.append(
+    makeChip(`Original (${qt.originalQuery?.length || 0} ch)`),
+    makeChip(`Rewrite: ${state.queryRewrite ? 'ON' : 'OFF'}`, state.queryRewrite ? 'nb-chip-accent' : ''),
+    makeChip(`HyDE: ${state.hyde ? 'ON' : 'OFF'}`, state.hyde ? 'nb-chip-indigo' : ''),
+    makeChip(`Multi-Query: ${qt.expandedQueries?.length || 1}x`, state.multiQuery ? 'nb-chip-ikb' : ''),
+    makeChip(`Filter: ${qt.activeFilters?.periodFilter || 'all'} / ${state.collection}`),
+  );
+  host.appendChild(metaRow);
+
+  const lines = [
+    `resolvedQuery: "${qt.resolvedQuery}"`,
+    `expandedTerms: [${(qt.expandedTerms || []).join(', ')}]`,
+  ];
+  if (Array.isArray(qt.expandedQueries) && qt.expandedQueries.length > 1) {
+    lines.push('multiQueryVariants:');
+    qt.expandedQueries.forEach((vq, idx) => lines.push(`  (${idx + 1}) ${vq}`));
+  }
+  if (qt.hydeHypothesis) {
+    lines.push(`hydeHypothesis: "${qt.hydeHypothesis}"`);
+  }
+  host.appendChild(el('pre', 'nb-pre', lines.join('\n')));
+}
+
+function renderChunkMathDrawer(host, ret) {
+  if (!host) return;
+  clear(host);
+  const pool = [
+    ...(ret?.selectedCandidates || []),
+    ...(ret?.hybridRanking || []),
+    ...(ret?.denseRanking || []),
+    ...(ret?.bm25Ranking || []),
+  ];
+  const byId = new Map();
+  for (const item of pool) {
+    const cid = item?.id || item?.chunkId;
+    if (cid && !byId.has(cid)) byId.set(cid, item);
+  }
+  const activeId = (state.inspectedChunkId && byId.has(state.inspectedChunkId))
+    ? state.inspectedChunkId
+    : (ret?.selectedCandidates?.[0]?.id || ret?.selectedCandidates?.[0]?.chunkId || '');
+  const candidate = byId.get(activeId);
+
+  const head = el('div', 'nb-subcard-head');
+  head.append(
+    el('h3', '', 'Interactive Chunk Math Inspector (Click Any Candidate Card Above)'),
+    el('span', 'nb-hint', candidate ? `Inspecting ${candidate.id || candidate.chunkId}` : 'No chunk selected'),
+  );
+  host.appendChild(head);
+
+  if (!candidate) {
+    host.appendChild(el('p', 'nb-hint', 'Run retrieval to inspect per-term Okapi BM25, 64-d signed dense cosine dimensions, and RRF math.'));
+    return;
+  }
+
+  const math = explainCandidateMath(
+    candidate,
+    (ret?.queryTokens || []).map(t => t.term),
+    state.indexResult?.chunks?.length || 1,
+    state.indexResult?.avgdl || 1,
+    {
+      queryVector: ret?.queryVector,
+      candidateVector: candidate.vector,
+      featureNames: ret?.featureNames || state.indexResult?.featureNames,
+    },
+  );
+
+  const chips = el('div', 'nb-chip-row');
+  chips.append(
+    makeChip(`${math.docId} p.${math.pageNumber}`, 'nb-chip-accent'),
+    makeChip(`period: ${math.fiscalPeriod}`),
+    makeChip(`len=${math.docLength} / avgdl=${math.avgdl} (N=${math.totalDocs})`),
+    makeChip(`BM25=${fmtNum(math.bm25Total, 4)}`, 'nb-chip-ikb'),
+    makeChip(`Dense cos=${fmtNum(math.denseCosine, 4)}`, 'nb-chip-indigo'),
+    makeChip(`Rerank boost=+${fmtNum(math.rerankDelta.boost, 4)} -> final ${fmtNum(math.rerankDelta.finalScore, 4)}`),
+  );
+  host.appendChild(chips);
+  host.appendChild(el('p', 'nb-hint', `RRF Equation: ${math.rrfEquation} (rankDense=${math.rerankDelta.rankDense ?? '-'}, rankBm25=${math.rerankDelta.rankBm25 ?? '-'}, rankHybrid=${math.rerankDelta.rankHybrid ?? '-'}, delta=${math.rerankDelta.rankDeltaFromDense ?? 0})`));
+
+  if (math.bm25Terms.length) {
+    const wrap = el('div', 'nb-math-table-wrap');
+    const tbl = el('table', 'nb-math-table');
+    const thead = el('thead');
+    const htr = el('tr');
+    for (const h of ['Query Term', 'tf', 'df', 'IDF', 'Length Norm', 'tfNorm', 'BM25 Contrib']) {
+      htr.appendChild(el('th', '', h));
+    }
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+    const tbody = el('tbody');
+    for (const t of math.bm25Terms) {
+      const tr = el('tr');
+      tr.append(
+        el('td', '', t.term),
+        el('td', '', t.tf),
+        el('td', '', t.df),
+        el('td', '', fmtNum(t.idf, 4)),
+        el('td', '', fmtNum(t.normFactor, 4)),
+        el('td', '', fmtNum(t.tfNorm, 4)),
+        el('td', '', fmtNum(t.bm25Contrib, 4)),
+      );
+      tbody.appendChild(tr);
+    }
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    host.appendChild(wrap);
+  }
+
+  if (math.denseTopDims.length) {
+    const dimChips = el('div', 'nb-chip-row nb-mt');
+    dimChips.appendChild(el('span', 'nb-hint', 'Top Dense Subspace Dots:'));
+    for (const d of math.denseTopDims) {
+      dimChips.appendChild(makeChip(`d${d.dim}(${d.label}): q=${d.queryVal} × c=${d.chunkVal} = ${d.dotContrib}`));
+    }
+    host.appendChild(dimChips);
+  }
+}
+
 function renderRankColumns(host, res) {
   clear(host);
   const cols = [
@@ -754,6 +1128,8 @@ function renderRankColumns(host, res) {
     { title: '2. Lexical BM25 Only', list: res.bm25Ranking || [], scoreKey: 'bm25Score', showDelta: false },
     { title: '3. Hybrid RRF + Rerank', list: res.hybridRanking || [], scoreKey: 'finalScore', showDelta: true },
   ];
+
+  const activeId = state.inspectedChunkId || (res.selectedCandidates?.[0]?.id || res.selectedCandidates?.[0]?.chunkId || '');
 
   cols.forEach(col => {
     const box = el('section', 'nb-rank-col');
@@ -763,7 +1139,25 @@ function renderRankColumns(host, res) {
       box.appendChild(el('p', 'nb-hint', 'No ranked chunks.'));
     }
     slice.forEach((cand, idx) => {
-      const card = el('div', 'nb-rank-card');
+      const cid = cand.id || cand.chunkId;
+      const isInspected = cid && cid === activeId;
+      const card = el('div', `nb-rank-card is-clickable${isInspected ? ' is-inspected' : ''}`);
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-pressed', String(Boolean(isInspected)));
+      const inspectCard = () => {
+        state.inspectedChunkId = cid;
+        renderRankColumns(host, res);
+        renderChunkMathDrawer(document.getElementById('nb-chunk-math-drawer'), res);
+      };
+      card.addEventListener('click', inspectCard);
+      card.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          inspectCard();
+        }
+      });
+
       const top = el('div', 'nb-rank-top');
       top.appendChild(el('span', '', `#${idx + 1} · ${cand.docId} p.${cand.pageNumber}`));
 
@@ -777,7 +1171,7 @@ function renderRankColumns(host, res) {
         top.appendChild(el('span', '', `score ${fmtNum(sc, 3)}`));
       }
       card.appendChild(top);
-      card.appendChild(el('div', 'nb-hint', `${cand.fiscalPeriod || cand.collection} · chunk ${cand.id || cand.chunkId}`));
+      card.appendChild(el('div', 'nb-hint', `${cand.fiscalPeriod || cand.collection} · chunk ${cid}`));
       card.appendChild(el('p', 'nb-rank-snippet', `${(cand.text || '').slice(0, 118).replace(/\s+/g, ' ')}...`));
       box.appendChild(card);
     });
@@ -823,6 +1217,8 @@ function runCell4() {
     b: state.b,
     rrfK: state.rrfK,
     queryRewrite: state.queryRewrite,
+    hyde: state.hyde,
+    multiQuery: state.multiQuery,
     periodFilter: state.periodFilter,
     collectionFilter: state.collection,
   });
@@ -842,7 +1238,9 @@ function runCell4() {
     ? `Rewritten query (${state.retrievalResult.filteredCount} eligible chunks): "${state.retrievalResult.rewrittenQuery}"${expTerms ? ` · expanded terms: [${expTerms}]` : ''}`
     : `Exact query without rewrite (${state.retrievalResult.filteredCount} eligible chunks): "${state.retrievalResult.originalQuery}"`;
 
+  renderTransformPanel(document.getElementById('nb-transform-panel'), state.retrievalResult);
   renderRankColumns(document.getElementById('nb-rank-columns'), state.retrievalResult);
+  renderChunkMathDrawer(document.getElementById('nb-chunk-math-drawer'), state.retrievalResult);
   renderScoreBreakdownSvg(document.getElementById('nb-score-chart'), state.retrievalResult.selectedCandidates || []);
   renderMathProofs(document.getElementById('nb-math-proofs'), state.retrievalResult.selectedCandidates || []);
   markCellDone(4, `${(performance.now() - t0).toFixed(1)} ms`);
@@ -980,6 +1378,13 @@ function runCell5() {
   document.getElementById('nb-budget-summary').textContent = `Edges-first maps highest-score evidence to start & end slots.`;
   renderTokenMeterSvg(document.getElementById('nb-token-meter'), tb);
   renderAttentionCurveSvg(document.getElementById('nb-attention-svg'), ordered);
+
+  const diagHost = document.getElementById('nb-attention-diagnosis');
+  if (diagHost) {
+    const uCurve = state.contextResult.uCurve || computeAttentionUCurve(ordered);
+    diagHost.className = `nb-attention-diagnosis ${uCurve.lostInMiddleRiskScore > 0.35 ? 'is-risk' : 'is-healthy'}`;
+    diagHost.textContent = `${uCurve.summary} · Edge mean weight ${fmtNum(uCurve.edgeMeanAttention, 3)} vs Middle min ${fmtNum(uCurve.middleMinAttention, 3)} · Risk ${fmtNum(uCurve.lostInMiddleRiskScore, 3)}.`;
+  }
 
   const slotsHost = document.getElementById('nb-context-slots');
   clear(slotsHost);
@@ -1161,6 +1566,90 @@ function renderScalingEstimator() {
   if (sr.notes) host.appendChild(el('p', 'nb-hint', String(sr.notes)));
 }
 
+const UNSEEN_QUIZ_SCENARIOS = [
+  {
+    id: 'quiz-period-drift',
+    title: 'Scenario 1 · Fresh Quarterly Filing Overwrites Annual Answer',
+    prompt:
+      'An analyst asks: "What was Horizon Photonics FY2025 Data Center Compute revenue?" Dense retrieval ranks Q1 FY2026 commentary #1 ahead of FY2025 10-K ($3,560M quoted instead of $11,240M).',
+    expected: 'B',
+    explanation:
+      '[B] Support / Period Drift: Semantic similarity blurs fiscal qualifiers across nearly identical filings. Fix by isolating fiscalPeriod metadata filters + period-alignment reranking.',
+  },
+  {
+    id: 'quiz-table-split',
+    title: 'Scenario 2 · Wide Cluster Rate Card Loses Column Header',
+    prompt:
+      'A hardware engineer drops a 12-row GPU pricing CSV converted to Markdown table and chunks with Fixed 180-char windows. Row 7 returns alone without column headers, conflating 450W TDP with VRAM GB.',
+    expected: 'C',
+    explanation:
+      '[C] Numeric / Unit Error (tableSplit): Fixed character splitting tore pipe-table headers from rows. Fix with Section/Table-Aware slicing + deterministic Cell [6] schema routing.',
+  },
+  {
+    id: 'quiz-unprinted-currency',
+    title: 'Scenario 3 · Extrapolated Currency Target Guessed at Low Margin',
+    prompt:
+      'A user asks: "What FY2027 Swiss Franc (CHF) sovereign guidance did Horizon Photonics publish?" No chunk covers FY2027 or CHF, yet synthesis extrapolates CHF 48M from FY2025 EU growth.',
+    expected: 'D',
+    explanation:
+      '[D] Refusal Mismatch (Missed REFUSE): Unprinted future periods and currencies must hit strict refusal gates rather than smooth extrapolations.',
+  },
+];
+
+function renderUnseenQuiz() {
+  const host = document.getElementById('nb-quiz-list');
+  if (!host) return;
+  clear(host);
+
+  const buckets = [
+    { key: 'A', label: '[A] Miss' },
+    { key: 'B', label: '[B] Drift' },
+    { key: 'C', label: '[C] Numeric' },
+    { key: 'D', label: '[D] Refusal' },
+  ];
+
+  for (const q of UNSEEN_QUIZ_SCENARIOS) {
+    const entry = state.quizState[q.id] || { picked: '', verified: false };
+    const card = el('article', 'nb-quiz-card');
+    card.append(el('strong', '', q.title), el('p', 'nb-quiz-prompt', q.prompt));
+
+    const optRow = el('div', 'nb-quiz-opts');
+    for (const b of buckets) {
+      const btn = el('button', 'nb-quiz-opt', b.label);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(entry.picked === b.key));
+      btn.addEventListener('click', () => {
+        state.quizState[q.id] = { picked: b.key, verified: false };
+        renderUnseenQuiz();
+      });
+      optRow.appendChild(btn);
+    }
+    card.appendChild(optRow);
+
+    const actions = el('div', 'nb-inline-actions');
+    const verifyBtn = el('button', 'nb-btn nb-btn-sm nb-btn-primary', 'Verify Prediction');
+    verifyBtn.type = 'button';
+    verifyBtn.disabled = !entry.picked;
+    verifyBtn.addEventListener('click', () => {
+      state.quizState[q.id] = { ...entry, verified: true };
+      renderUnseenQuiz();
+    });
+    actions.appendChild(verifyBtn);
+    card.appendChild(actions);
+
+    if (entry.verified && entry.picked) {
+      const ok = entry.picked === q.expected;
+      const fb = el('div', `nb-quiz-feedback ${ok ? 'is-pass' : 'is-fail'}`);
+      fb.append(
+        el('strong', '', ok ? `Exact Match (${q.expected})` : `Picked [${entry.picked}] · Expected [${q.expected}]`),
+        el('p', 'nb-hint', q.explanation),
+      );
+      card.appendChild(fb);
+    }
+    host.appendChild(card);
+  }
+}
+
 function runCell8() {
   const t0 = performance.now();
   state.evalResult = runEvaluationBenchmark(state.documents, state.tables, EVAL_BENCHMARK, {
@@ -1173,6 +1662,8 @@ function runCell8() {
     b: state.b,
     rrfK: state.rrfK,
     queryRewrite: state.queryRewrite,
+    hyde: state.hyde,
+    multiQuery: state.multiQuery,
     periodFilter: state.periodFilter,
     ordering: state.ordering,
     maxTokens: state.maxTokens,
@@ -1235,15 +1726,19 @@ function runCell8() {
   }
   tbl.appendChild(tbody);
   tableHost.appendChild(tbl);
+  renderUnseenQuiz();
   markCellDone(8, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
 /* ==================== ORCHESTRATION ==================== */
 function runFromRetrieval() {
+  const t0 = performance.now();
   runCell4();
   runCell5();
   runCell6();
   runCell7();
+  renderCodeDrawers();
+  updateKernelStatus(performance.now() - t0, 'Kernel ready');
   syncEmbedHeight();
 }
 
@@ -1251,12 +1746,13 @@ function runFromChunking() {
   const t0 = performance.now();
   runCell2();
   runCell3();
-  runFromRetrieval();
+  runCell4();
+  runCell5();
+  runCell6();
+  runCell7();
   runCell8();
-  const statusEl = document.getElementById('nb-kernel-status');
-  if (statusEl && state.chunkResult) {
-    statusEl.textContent = `Kernel ready · ${state.chunkResult.chunks.length} chunks · ${Math.round(performance.now() - t0)} ms`;
-  }
+  renderCodeDrawers();
+  updateKernelStatus(performance.now() - t0, 'Kernel ready');
   syncEmbedHeight();
 }
 
@@ -1270,10 +1766,8 @@ function runAllCells() {
   runCell6();
   runCell7();
   runCell8();
-  const statusEl = document.getElementById('nb-kernel-status');
-  if (statusEl) {
-    statusEl.textContent = `Kernel ready · ${state.chunkResult.chunks.length} chunks · ${Math.round(performance.now() - t0)} ms`;
-  }
+  renderCodeDrawers();
+  updateKernelStatus(performance.now() - t0, 'Kernel ready');
   syncEmbedHeight();
 }
 
@@ -1284,6 +1778,7 @@ function applyPreset(preset) {
   state.strategy = preset.recommendedStrategy || 'section-table';
   state.ordering = preset.recommendedOrdering || 'edges-first';
   state.periodFilter = preset.periodFilter || 'all';
+  state.inspectedChunkId = '';
   document.getElementById('nb-query-input').value = state.query;
   document.getElementById('nb-period-filter').value = state.periodFilter;
   runAllCells();
@@ -1328,10 +1823,19 @@ function setupControls() {
     state.k1 = 1.5;
     state.b = 0.75;
     state.rrfK = 60;
+    state.queryRewrite = true;
+    state.hyde = false;
+    state.multiQuery = false;
+    state.inspectedChunkId = '';
+    state.quizState = {};
     state.maxTokens = 1200;
     state.refusalThreshold = 0.14;
     colSel.value = 'all';
     preSel.selectedIndex = 0;
+    document.getElementById('nb-query-rewrite').checked = true;
+    document.getElementById('nb-hyde').checked = false;
+    document.getElementById('nb-multi-query').checked = false;
+    document.getElementById('nb-upload-status').textContent = '';
     document.getElementById('nb-chunk-size').value = '360';
     document.getElementById('nb-chunk-size-val').textContent = '360';
     document.getElementById('nb-overlap').value = '64';
@@ -1373,6 +1877,38 @@ function setupControls() {
     msg.textContent = `Added "${title}" (${text.length} chars, ${parsedTables.length} parsed table(s)). Re-ran pipeline.`;
     runAllCells();
   });
+
+  const fileInput = document.getElementById('nb-file-upload');
+  const dropzone = document.getElementById('nb-dropzone');
+  if (fileInput) {
+    fileInput.addEventListener('change', async () => {
+      const f = fileInput.files?.[0];
+      if (f) await ingestLocalFile(f);
+      fileInput.value = '';
+    });
+  }
+  if (dropzone) {
+    const prevent = ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, ev => {
+        prevent(ev);
+        dropzone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, ev => {
+        prevent(ev);
+        dropzone.classList.remove('is-dragover');
+      });
+    });
+    dropzone.addEventListener('drop', async ev => {
+      const f = ev.dataTransfer?.files?.[0];
+      if (f) await ingestLocalFile(f);
+    });
+  }
 
   document.querySelectorAll('[data-strategy]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1418,6 +1954,16 @@ function setupControls() {
     runFromRetrieval();
     runCell8();
   });
+  document.getElementById('nb-hyde')?.addEventListener('change', e => {
+    state.hyde = Boolean(e.target.checked);
+    runFromRetrieval();
+    runCell8();
+  });
+  document.getElementById('nb-multi-query')?.addEventListener('change', e => {
+    state.multiQuery = Boolean(e.target.checked);
+    runFromRetrieval();
+    runCell8();
+  });
   document.getElementById('nb-period-filter').addEventListener('change', e => {
     state.periodFilter = e.target.value;
     runFromRetrieval();
@@ -1434,37 +1980,41 @@ function setupControls() {
   bindRange('nb-k1', 'nb-k1-val', v => { state.k1 = v; runFromRetrieval(); });
   bindRange('nb-b', 'nb-b-val', v => { state.b = v; runFromRetrieval(); });
   bindRange('nb-rrfk', 'nb-rrfk-val', v => { state.rrfK = v; runFromRetrieval(); });
-  bindRange('nb-budget', 'nb-budget-val', v => { state.maxTokens = v; runCell5(); runCell7(); syncEmbedHeight(); });
-  bindRange('nb-threshold', 'nb-threshold-val', v => { state.refusalThreshold = v; runCell7(); runCell8(); syncEmbedHeight(); });
+  bindRange('nb-budget', 'nb-budget-val', v => { state.maxTokens = v; const t0 = performance.now(); runCell5(); runCell7(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); syncEmbedHeight(); });
+  bindRange('nb-threshold', 'nb-threshold-val', v => { state.refusalThreshold = v; const t0 = performance.now(); runCell7(); runCell8(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); syncEmbedHeight(); });
 
   document.querySelectorAll('[data-ordering]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.ordering = btn.dataset.ordering;
+      const t0 = performance.now();
       runCell5();
       runCell7();
+      renderCodeDrawers();
+      updateKernelStatus(performance.now() - t0);
       syncEmbedHeight();
     });
   });
 
-  bindRange('nb-scale-docs', 'nb-scale-docs-val', v => { state.scale.corpusDocs = v; renderScalingEstimator(); });
-  bindRange('nb-scale-qps', 'nb-scale-qps-val', v => { state.scale.qps = v; renderScalingEstimator(); });
-  bindRange('nb-scale-prefix', 'nb-scale-prefix-val', v => { state.scale.prefixCacheHitRate = v / 100; renderScalingEstimator(); });
-  bindRange('nb-scale-sem', 'nb-scale-sem-val', v => { state.scale.semanticCacheHitRate = v / 100; renderScalingEstimator(); });
+  bindRange('nb-scale-docs', 'nb-scale-docs-val', v => { state.scale.corpusDocs = v; renderScalingEstimator(); renderCodeDrawers(); });
+  bindRange('nb-scale-qps', 'nb-scale-qps-val', v => { state.scale.qps = v; renderScalingEstimator(); renderCodeDrawers(); });
+  bindRange('nb-scale-prefix', 'nb-scale-prefix-val', v => { state.scale.prefixCacheHitRate = v / 100; renderScalingEstimator(); renderCodeDrawers(); });
+  bindRange('nb-scale-sem', 'nb-scale-sem-val', v => { state.scale.semanticCacheHitRate = v / 100; renderScalingEstimator(); renderCodeDrawers(); });
   document.getElementById('nb-scale-quant').addEventListener('change', e => {
     state.scale.quantization = e.target.value;
     renderScalingEstimator();
+    renderCodeDrawers();
   });
 
   // Per-cell explicit Run buttons
   const cellRunners = {
-    1: () => renderCell1(),
+    1: () => { const t0 = performance.now(); renderCell1(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); },
     2: () => runFromChunking(),
     3: () => { runCell3(); runFromRetrieval(); },
     4: () => runFromRetrieval(),
-    5: () => { runCell5(); runCell7(); },
-    6: () => { runCell6(); runCell7(); },
-    7: () => runCell7(),
-    8: () => runCell8(),
+    5: () => { const t0 = performance.now(); runCell5(); runCell7(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); },
+    6: () => { const t0 = performance.now(); runCell6(); runCell7(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); },
+    7: () => { const t0 = performance.now(); runCell7(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); },
+    8: () => { const t0 = performance.now(); runCell8(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); },
   };
   document.querySelectorAll('[data-run-cell]').forEach(btn => {
     btn.addEventListener('click', () => {

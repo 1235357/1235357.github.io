@@ -4,7 +4,7 @@ from project_pages import BRAND_MARK_HTML
 
 
 def render_home(profile, *, public_release=False, stylesheet_href='style.css', demo_script_href='portfolio-demo.mjs',
-                has_rag_guide=False, has_agent_continue_blog=False):
+                has_rag_guide=False, has_agent_continue_blog=False, has_rag_notebook=False):
     def text(value):
         return escape(value, quote=True)
 
@@ -109,6 +109,37 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         demo_choices = ''
     switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
     rag_guide_nav = '<a href="browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
+    guide_href = 'browser-rag/index.html' if has_rag_guide else 'journal.html'
+    notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else '#demo'
+    inspector_href = 'browser-rag/inspector.html' if has_rag_guide else '#demo'
+    curriculum_href = 'journal.html#track-curriculum' if has_rag_guide else 'journal.html'
+    home_kpi_strip = (
+        '<section class="home-kpi-strip" aria-label="Portfolio overview metrics">'
+        f'<a class="home-kpi-card" href="{guide_href}" style="--kpi-bar:#002fa7">'
+        '<span class="home-kpi-kicker">RAG FIELD GUIDE</span>'
+        '<strong class="home-kpi-value">10 Chapters</strong>'
+        '<span class="home-kpi-label">3-column guide from chunking to Ray scale</span></a>'
+        f'<a class="home-kpi-card" href="{curriculum_href}" style="--kpi-bar:#e05a2b">'
+        '<span class="home-kpi-kicker">ARCHITECTURE</span>'
+        '<strong class="home-kpi-value">24 Diagrams</strong>'
+        '<span class="home-kpi-label">Editable Draw.io + crisp SVG visual flows</span></a>'
+        f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#6d9e0f">'
+        '<span class="home-kpi-kicker">JUPYTER RAG LAB</span>'
+        '<strong class="home-kpi-value">20 Docs · 320+ Chunks</strong>'
+        '<span class="home-kpi-label">8 interactive glass-box pipeline cells</span></a>'
+        '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#e6b800">'
+        '<span class="home-kpi-kicker">OPEN-SOURCE BRIDGE</span>'
+        '<strong class="home-kpi-value">Agent Continue v5.8.0</strong>'
+        '<span class="home-kpi-label">MV3 scheduler &amp; 26-tool SSH MCP control plane</span></a>'
+        '</section>'
+        '<nav class="home-quick-nav" aria-label="Start here paths">'
+        '<span class="home-quick-label">Start here</span>'
+        f'<a href="{guide_href}">Read 10-Ch Guide →</a>'
+        f'<a href="{notebook_href}">Launch 8-Cell Notebook →</a>'
+        f'<a href="{curriculum_href}">Inspect 24 SVGs →</a>'
+        f'<a href="{inspector_href}">Try WebGPU Lab →</a>'
+        '</nav>'
+    )
     return f'''<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
@@ -127,6 +158,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <figure class="portrait-card"><a href="{text(portrait['profile'])}" aria-label="Visit Zhentong Ye on LinkedIn">
 <img class="portrait-photo" src="{text(portrait['src'])}" width="2048" height="2048" alt="Portrait of Zhentong Ye" decoding="async"></a>
 <figcaption><a href="{text(portrait['profile'])}">LinkedIn →</a></figcaption></figure></section>
+{home_kpi_strip}
 <section id="projects" class="portfolio-section selected-work" aria-labelledby="projects-title"><div class="section-heading gz-sec-head"><h2 id="projects-title">Selected work</h2></div><div class="project-list selected-project-list">{selected_cards}</div></section>
 {more_projects}
 <section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head gz-sec-head"><p class="eyebrow">INTERACTIVE WORKSPACES</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>

@@ -36,10 +36,11 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
                 back_href=None, back_label='Series index →',
                 active_nav='', breadcrumb_items=None, docs_tree_html=''):
     desktop_outline_block = (
-        f'<p class="docs-outline-heading">On this page</p><nav aria-label="Article sections">{outline}</nav>'
+        f'<aside class="reading-toc" aria-label="On this page"><p class="docs-outline-heading">On this page</p>'
+        f'<nav aria-label="Article sections">{outline}</nav></aside>'
         if outline else ''
     )
-    desktop_sidebar_nav = docs_tree_html + desktop_outline_block
+    desktop_sidebar_nav = docs_tree_html
     if outline or docs_tree_html:
         mobile_summary = 'On this page' if outline else 'RAG documentation'
         mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
@@ -103,7 +104,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
 <main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
-{series_link}{desktop_sidebar_nav}</aside>{breadcrumb_html}{article_layout}</main>
+{series_link}{desktop_sidebar_nav}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
 
@@ -302,7 +303,7 @@ def render_site(root, output, *, public_release=False):
             raw = raw.replace(calculation_image.group(0), reading + '<details class="architecture-overview"><summary>Open the complete conceptual diagram</summary>' + original + '<a href="figures/04-evidence-to-calculation.svg">Open original SVG</a></details>')
         html = renderer.convert(raw)
         if has_rag_guide:
-            opening, ending = chapter_aids(source.stem)
+            opening, ending = chapter_aids(source.stem, has_notebook=has_rag_notebook)
             html = html.replace('</h1>', '</h1>' + opening, 1) + ending
             # Tables keep all cells and can be reached and scrolled by keyboard.
             html = html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
@@ -370,7 +371,7 @@ def render_site(root, output, *, public_release=False):
     has_agent_continue_blog = has_portfolio and blog_source.is_file()
     blog_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Agent Continue engineering blog">'
-        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.6.0</p>'
+        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.8.0</p>'
         '<h2>Windows–Linux MCP Bridge &amp; MV3 Scheduler</h2>'
         '<p>Follow the 5-stage engineering walkthrough: Shadow DOM automation, Task Scheduler reboot recovery, '
         'dual OpenAI Tunnel + OAuth 2.1 relay transport, DPAPI secrets, and <code>mcp-security.mjs</code> stdio parity.</p>'
@@ -391,7 +392,7 @@ def render_site(root, output, *, public_release=False):
     )
     notebook_card = (
         '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
-        '<p>Step live through a 12-document synthetic reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and batch eval sizing.</p>'
+        '<p>Step live through a 20-document multi-domain reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and batch eval sizing.</p>'
         '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
         if has_rag_notebook else ''
     )
@@ -429,11 +430,25 @@ def render_site(root, output, *, public_release=False):
     leftover = [li for stem, li in links_by_stem.items() if stem not in rendered_stems]
     leftover_html = f'<ol class="series-list">{"".join(leftover)}</ol>' if leftover else ''
 
+    has_triad_figure = (output / 'figures' / '00-rag-vs-finetuning-longcontext.svg').is_file()
+    triad_journal_figure = (
+        '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
+        '<div class="diagram-scroll-frame">'
+        '<img src="figures/00-rag-vs-finetuning-longcontext.svg" '
+        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across update frequency, latency, and auditability." loading="lazy">'
+        '</div>'
+        '<figcaption>Overview · Choosing between RAG, Fine-Tuning (LoRA), and Long-Context Prompting across Anyscale pillars. '
+        '<a href="figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · '
+        '<a href="figures/00-rag-vs-finetuning-longcontext.drawio">Editable Draw.io XML →</a></figcaption>'
+        '</figure>'
+        if has_triad_figure else ''
+    )
     curriculum_track = (
         '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
         '<p class="reading-kicker">TRACK 01 · CORE ANYSCALE RAG CURRICULUM (CH 01–10)</p>'
         '<h2 id="track-curriculum-title">Follow the pipeline from documents to production</h2>'
         + reading_path
+        + triad_journal_figure
         + f'<div class="journal-pillar-grid">{"".join(pillar_blocks)}</div>'
         + leftover_html
         + '</section>'
@@ -476,7 +491,8 @@ def render_site(root, output, *, public_release=False):
         (output / 'index.html').write_text(render_home(profile, public_release=public_release,
             stylesheet_href=stylesheet_href,
             demo_script_href=demo_ref, has_rag_guide=has_rag_guide,
-            has_agent_continue_blog=has_agent_continue_blog), encoding='utf-8')
+            has_agent_continue_blog=has_agent_continue_blog,
+            has_rag_notebook=has_rag_notebook), encoding='utf-8')
         shutil.copyfile(demo_script, output / 'portfolio-demo.mjs')
         has_arch_figure = (output / 'figures' / 'agent-continue-architecture.html').is_file()
         (output / 'agent-continue.html').write_text(
@@ -553,7 +569,7 @@ def render_site(root, output, *, public_release=False):
         )
         (output / 'browser-rag' / 'index.html').write_text(render_page(
             'A field guide to retrieval-augmented generation',
-            render_guide(public_release=public_release, has_notebook=has_rag_notebook),
+            render_guide(public_release=public_release, has_notebook=has_rag_notebook, has_triad_figure=has_triad_figure),
             section='RAG',
             public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
             stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',

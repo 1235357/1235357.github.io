@@ -138,6 +138,19 @@ judge the amount's financial meaning.
 
 ## One owner across asynchronous stages
 
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Epoch-Locked Ownership</span>
+<p class="compare-title">Revoke old worker commit permission before abort dispatch</p>
+<p>Every PDF swap increments <code>epochId</code> and every generation spawns a fresh attempt ID. Synchronous abort callbacks or late Worker replies fail the active epoch check cleanly without touching new session state.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Bare Unscoped Promise</span>
+<p class="compare-title">Writing Worker output into shared state whenever Promise resolves</p>
+<p>A slow GPU batch from a cancelled question resolves after the user switched to a newer filing, quietly rendering stale numbers next to the new document's title.</p>
+</div>
+</div>
+
 The browser has one document session. Loading another PDF changes its epoch;
 editing a question invalidates dependent query context and output. Each worker
 attempt has a fresh identity. Ready handshakes, increasing sequence numbers,
@@ -643,14 +656,14 @@ The private October 11 sequence first exposed a format problem (v1–v3 refused)
 | Three months ended July 28, 2024 | `30,040` / `30,040` | `16,599` / `16,599` |
 | Six months ended July 28, 2024 | `56,084` / `30,040` | `31,480` / `16,599` |
 
-<details>
+<details class="audit-drawer">
 <summary>Why v4 passed format checks yet failed duration, and why eight-field inputs stay paired</summary>
 
 <p>Candidates were assistant-reviewed, not independent gold. All four outputs passed the actual shape and citation-identity inspection, yet failed to distinguish six-month vs. three-month periods or reject an extra irrelevant citation. It also showed why a native receipt and the original eight-field input must be retained together: replaying citation identity requires reconstructing the exact context from that original input. Fresh paired archives supplied that boundary while older incomplete archives remain marked incomplete; cancellation covered asset preparation rather than active GPU decode.</p>
 
 </details>
 
-<details>
+<details class="audit-drawer">
 <summary>October 11 prompt versions, four-question runs and archive repair</summary>
 
 <p>On October 11, the actual private browser lab ran a separately hashed two-page
@@ -1033,7 +1046,7 @@ Diagnostic records preserve exact Worker state (readiness vs. work timer, last a
 
 </details>
 
-<details>
+<details class="audit-drawer">
 <summary>dad0b72 diagnostics and the observed CDN policy refusal</summary>
 
 <p>The active preparation
@@ -1074,3 +1087,14 @@ The reader path now has a complete operation record. Static preparation reverifi
 Why retain all that detail when the interface can just display a number? Each transformation can introduce a different error. The wrong source page is a retrieval problem; a lost column heading is a context problem; a malformed JSON response is an output-contract problem. Binding the exact PDF bytes, text geometry, chunk ranges, vector rows, question, context and output lets another developer inspect which input actually reached the model. It also keeps a later replay from silently substituting a different question or source. The [complete RAW receipt](https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json) and [original eight-field input](https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-original8.json) passed [28 independent archive-consistency and canonical-replay checks](https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md).
 
 The retry did not erase the first generation timeout. Its specific timer branch remains unknown, and the earlier partial preparation has no complete terminal. Both records remain separate. The successful preparation describes cache verification, and the six sealed SDK reads describe local consumption, not six network downloads. Likewise, archive consistency does not authenticate full-report lineage, judge financial column meaning or establish human gold. The next evaluation step must compare the draft against independently reviewed report evidence and include refusals and misleading nearby periods. Expanding the Python corpus and checking installed-package retrieval are separate engineering gates underway in the companion project.
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>A reader finishes embedding chunks for document X (<code>epochId=3</code>), edits the question text inside the input box (without pressing Clear Source), and asks why the old <strong>Assemble Context</strong> snapshot vanished while passage embeddings remained ready.</p>
+<p><strong>Question:</strong> Which artifacts stayed valid across a query edit vs. a full PDF replacement, and why must <code>clearQuery</code> revoke active generation workers first?</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: query-edit invalidation scope</summary>
+<p>Editing the question keeps <strong>source bytes, UTF-16 chunks, and passage vectors</strong> valid (offline artifacts), while invalidating only <strong>query encoding, retrieval ranking, provenance context, and pending generation</strong>. Revoking commit ownership first prevents an in-flight GPU stream from landing stale draft text after the question text changed.</p>
+</details>

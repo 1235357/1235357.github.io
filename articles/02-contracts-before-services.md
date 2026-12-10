@@ -68,6 +68,19 @@ class QueryResponse(BaseModel):
 
 ## The smallest reusable responsibility
 
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Explicit Envelope Contract</span>
+<p class="compare-title">Separate HTTP 200 abstentions from 503/504 dependency faults</p>
+<p>Malformed schemas reject fail-closed at <code>422</code>, valid queries with no matched evidence emit <code>200</code> + <code>can_answer=false</code>, and upstream outages map explicitly to <code>503 query_service_unavailable</code>.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Masked Error String</span>
+<p class="compare-title">Returning HTTP 200 with raw stack traces or "nothing found"</p>
+<p>Collapsing vector-index timeouts and empty evidence behind one HTTP 200 envelope misleads callers into treating a dead backend as a negative factual finding.</p>
+</div>
+</div>
+
 `EvidenceService` receives a retriever rather than constructing a model internally.
 Its `Retriever` protocol asks for one operation:
 
@@ -265,7 +278,7 @@ environment then passed installed import and synthetic adapter checks. This
 isolates a packaging defect; it does not demonstrate model-backed installation,
 financial quality or an external deployment.
 
-<details>
+<details class="audit-drawer">
 <summary>October 7 pristine API-only RED/GREEN installation</summary>
 
 <p>The next experiment tested the actual advertised consumer path. Two pristine
@@ -566,7 +579,7 @@ named command-reentry, receipt-getter and callback-budget regressions and explai
 their outcomes in your own words. The tests are development evidence; your own
 reproduction and explanation are the learning evidence.
 
-<details>
+<details class="audit-drawer">
 <summary>October 7 controller implementation and reproduction commands</summary>
 
 <p><strong>October 7 execution receipt:</strong> the three controller increments were implemented
@@ -633,7 +646,7 @@ explicitly covered an empty answer with `can_answer=true`; that ambiguity was
 tested, not silently corrected. The retained command and scope below distinguish
 checkout tests from clean installation, real sockets, load and financial quality.
 
-<details>
+<details class="audit-drawer">
 <summary>October 4 checkout regression scope</summary>
 
 <p>On 2026-10-04 the checkout's existing virtual environment ran:</p>
@@ -862,3 +875,14 @@ not a measured cache-hit or TTFT result.
 No Ray cluster, autoscaling configuration, new vector database or cloud resource
 was created for this source review. Database choice should follow measured scale,
 filtering, recovery and operational requirements, not a diagram's appearance.
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>In the browser lab, Worker incarnation #1 finishes embedding document A (<code>epochId = 1</code>) cleanly 40 ms <em>after</em> the reader selects a brand-new PDF document B (<code>epochId = 2</code>).</p>
+<p><strong>Question:</strong> Should Worker #1's result commit into context assembly because its math succeeded without throwing an exception?</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: stale Worker epoch authority</summary>
+<p><strong>No.</strong> Execution success inside Worker #1 does not establish commit authority. Replacing the document advances the session epoch to <code>2</code>, so the controller discards any incoming packet stamped with <code>epochId = 1</code> before touching document B's chunks or downstream vectors.</p>
+</details>

@@ -44,7 +44,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v5.6.0 Releases",
+    "label": "Agent Continue v5.8.0 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -124,8 +124,8 @@
       "title": "NVIDIA Financial RAG",
       "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
-      "phase": "Working browser lab · 8-chapter field guide & Kunling figures",
-      "summary": "Ask a PDF locally and trace exact source spans: pure-JS Lexical BM25 preview, optional WebGPU retrieval, Kunling figures, and an 8-chapter field guide.",
+      "phase": "Working browser lab · 10-chapter field guide & 24 diagrams",
+      "summary": "Ask a PDF locally and trace UTF-16 source spans via pure-JS BM25, optional WebGPU retrieval, 24 diagrams, and a 10-chapter guide.",
       "description": "Inspect source pages, passage rankings, UTF-16 spans, and assembled context directly in the browser without requiring a server. A separately packaged Python API explores service integration with request-scoped failure contracts.",
       "details": [
         "Built an offline Python document index and a browser inspection lab pairing client-side PDF.js parsing with pure-JS Lexical BM25 + optional WebGPU MiniLM/Qwen execution.",
@@ -149,7 +149,7 @@
           "href": "browser-rag/inspector.html"
         },
         {
-          "label": "8-chapter field guide",
+          "label": "10-chapter field guide",
           "href": "journal.html"
         },
         {
@@ -185,8 +185,8 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "Public release v5.6.0 · MV3 scheduler + 26-tool MCP bridge",
-      "summary": "Autonomous multi-turn MV3 scheduler for ChatGPT, Gemini, and Claude paired with a reboot-resilient 26-tool Windows/OpenSSH MCP bridge and DPAPI/audit security parity.",
+      "phase": "Public release v5.8.0 · MV3 scheduler + 26-tool MCP bridge",
+      "summary": "Autonomous multi-turn MV3 scheduler paired with a reboot-resilient 26-tool Windows/OpenSSH MCP bridge and DPAPI/audit parity.",
       "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports both official OpenAI Tunnel stdio and OAuth 2.1 HTTPS relays.",
       "details": [
         "Combines Chrome/Edge/Firefox MV3 automation with 3-step Win+R bootstrap, Task Scheduler logon persistence, and 39140..39150 loopback port fallback.",
@@ -213,7 +213,7 @@
           "href": "agent-continue.html"
         },
         {
-          "label": "v5.6.0 Releases",
+          "label": "v5.8.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -235,7 +235,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v5.6.0 Releases",
+          "label": "v5.8.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]
@@ -250,7 +250,7 @@
       "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
       "period": "2026–present",
       "phase": "v6.3.0 open-source showcase · live 5-stage browser lab",
-      "summary": "Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, and 4-tier fail-closed RBAC hybrid retrieval.",
+      "summary": "Decoupled 3-tier multi-agent runtime with symmetric two-way scope ledgers and 4-tier fail-closed SQL RBAC hybrid retrieval.",
       "description": "Organizes Edge telemetry, Hub PowerContextEngine / LosslessContextLedger isolation, and a 34-tool JSON-RPC 2.0 MCP server with RoleToolPruner and AST merge gates, alongside a zero-dependency 5-stage ES module browser lab and 6-chapter guide.",
       "details": [
         "Enforces role-scoped domain filtering inside SQL before BM25/Dense RRF (k=60) scoring, plus calibrated 0-token abstention and monotonic provenance ranking.",

@@ -192,6 +192,26 @@ not perform a second retrieval that silently changes the evidence displayed.
 
 ## Understand what the validator actually rejects
 
+<figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/05c-grounding-citation-selfcheck.svg" alt="Hallucination control pipeline pairing strict context-only grounding prompts (temp=0), structured JSON claim and chunk_id output, and an explicit span and math verifier checking support vs. drift abstention." loading="lazy">
+</div>
+<figcaption>Figure 3 · Hallucination control pipeline: strict grounding rules, JSON schema enforcement (<code>claim + chunk_id</code>), and span/math verification before releasing an answer. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Faithful Claim Grounding</span>
+<p class="compare-title">Schema JSON + ID membership + matching fiscal row verification</p>
+<p>JSON schema checks syntax (<code>{"answer","citations","insufficient_evidence"}</code>), citation checks verify IDs belong to the active prompt, and source inspection proves the figure, fiscal period, and unit agree with printed evidence.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Citation-Shaped Hallucination</span>
+<p class="compare-title">Citing valid ID [E1] while swapping FY2024 amounts into FY2025</p>
+<p>A generator can pass JSON parsing and cite an authorized passage ID <code>E1</code> yet copy the comparison-year column or double-count six-month vs. three-month totals.</p>
+</div>
+</div>
+
 The inspected validator checks an empty response, incomplete brackets, missing
 citations, unauthorized citation IDs, substantive text after the final citation,
 and lack of a substantive answer. Additional bounded checks examine explicit
@@ -514,7 +534,7 @@ length limit, not EOS. It did not reach the requested mention of a small test,
 so this observation demonstrates local runtime integration, not complete
 instruction fulfillment, a financial answer or a quality score.
 
-<details>
+<details class="audit-drawer">
 <summary>October 11 greeting runs: byte receipts, timings, cleanup and policy repair</summary>
 
 <p>The cold preparation read and verified 815,725,938 asset-body bytes. The next

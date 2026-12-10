@@ -801,7 +801,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                    if element['tag'] == 'a' and element['attrs'].get('href') == release]
         self.assertEqual(len(matches), 1)
         link = matches[0]
-        self.assertEqual(''.join(link['text']), 'v5.6.0 Releases →')
+        self.assertEqual(''.join(link['text']), 'v5.8.0 Releases →')
         self.assertNotIn('https://github.com/1235357/agent-continue/releases', self.output)
         self.assertNotIn('/releases/tag/v3.0.11', self.output)
         self.assertTrue(any(ancestor['attrs'].get('id') == 'agent-continue'
@@ -816,7 +816,7 @@ class ProfileHierarchyTest(unittest.TestCase):
     def test_link_decoration_uses_a_glyph_in_the_bundled_font(self):
         # Manrope includes U+2192 but not U+2197; avoid a fallback tofu mark.
         self.assertNotIn('↗', self.output)
-        self.assertIn('v5.6.0 Releases →', self.output)
+        self.assertIn('v5.8.0 Releases →', self.output)
         self.assertIn('LinkedIn →', self.output)
 
     def test_forge_public_evidence_is_visible_and_evaluation_remains_pending(self):

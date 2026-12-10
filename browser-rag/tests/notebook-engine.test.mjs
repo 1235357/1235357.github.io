@@ -13,29 +13,42 @@ import {
   assemblePromptContext,
   buildVectorIndex,
   chunkDocuments,
+  computeAttentionUCurve,
   estimateProductionScaling,
+  explainCandidateMath,
+  generateCodePreview,
   runEvaluationBenchmark,
   runRetrievalPipeline,
   runStructuredTableLookup,
   synthesizeAndVerifyDraft,
+  transformQueryPipeline,
 } from '../notebook-engine.mjs';
 
-test('notebook-corpus exports 12 multi-domain documents (>=30k chars), 6 tables, 6 presets, and 12 benchmark items cleanly', () => {
+test('notebook-corpus exports 20 multi-domain documents (>=48 pages, >=320 chunks), 10 tables, 8 presets, and 16 benchmark items cleanly', () => {
   assert.match(CORPUS_DISCLAIMER, /not audited SEC filings/i);
   assert.deepEqual(
     CORPUS_COLLECTIONS.map((c) => c.id),
-    ['all', 'financial', 'anyscale', 'hardware'],
+    ['all', 'financial', 'anyscale', 'hardware', 'policy'],
   );
-  assert.equal(DOCUMENTS.length, 12);
-  assert.equal(STRUCTURED_TABLES.length, 6);
-  assert.equal(PRESET_QUESTIONS.length, 6);
-  assert.equal(EVAL_BENCHMARK.length, 12);
+  assert.equal(DOCUMENTS.length, 20);
+  const byCol = {};
+  for (const d of DOCUMENTS) byCol[d.collection] = (byCol[d.collection] || 0) + 1;
+  assert.deepEqual(byCol, { financial: 7, anyscale: 5, hardware: 4, policy: 4 });
+  assert.equal(STRUCTURED_TABLES.length, 10);
+  assert.equal(PRESET_QUESTIONS.length, 8);
+  assert.equal(EVAL_BENCHMARK.length, 16);
+
+  const totalPages = DOCUMENTS.reduce((sum, d) => sum + d.pages.length, 0);
+  assert.ok(totalPages >= 48, `Expected >= 48 total corpus pages, got ${totalPages}`);
+
+  const defaultChunked = chunkDocuments(DOCUMENTS, { strategy: 'section-table', chunkSize: 360, overlap: 64 });
+  assert.ok(defaultChunked.stats.totalChunks >= 320, `Expected >= 320 default chunks, got ${defaultChunked.stats.totalChunks}`);
 
   const totalChars = DOCUMENTS.reduce(
     (sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0),
     0,
   );
-  assert.ok(totalChars >= 30000, `Expected >= 30,000 total corpus chars, got ${totalChars}`);
+  assert.ok(totalChars >= 50000, `Expected >= 50,000 total corpus chars, got ${totalChars}`);
 
   const docIds = new Set(DOCUMENTS.map((d) => d.id));
   for (const tbl of STRUCTURED_TABLES) {
@@ -279,7 +292,9 @@ test('synthesizeAndVerifyDraft emits SUPPORTED citations, PARTIAL period warning
   assert.ok(mismatchGen.claimChecks.some((ch) => ch.periodOk === false));
 
   // Unanswerable FY2027 / Japanese Yen -> REFUSE
-  const q6 = PRESET_QUESTIONS[5].query;
+  const refusePreset = PRESET_QUESTIONS.find((p) => p.id === 'preset-unanswerable-refuse');
+  assert.ok(refusePreset, 'Missing preset-unanswerable-refuse preset');
+  const q6 = refusePreset.query;
   const r6 = runRetrievalPipeline(index, q6, { mode: 'hybrid-rerank' });
   const c6 = assemblePromptContext(r6.selectedCandidates, q6, {});
   const g6 = synthesizeAndVerifyDraft(c6.orderedEvidence, null, q6, { refusalThreshold: 0.14 });
@@ -336,4 +351,94 @@ test('runEvaluationBenchmark and estimateProductionScaling respond accurately to
   assert.ok(baseScale.kvMemorySavingsPct > coldScale.kvMemorySavingsPct);
   assert.equal(typeof baseScale.notes, 'string');
   assert.ok(baseScale.notes.includes('Ray Data'));
+});
+
+test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, computeAttentionUCurve, generateCodePreview & extended tables', () => {
+  const { chunks } = chunkDocuments(DOCUMENTS, { strategy: 'section-table', chunkSize: 360, overlap: 64 });
+  const index = buildVectorIndex(chunks);
+
+  // 1. transformQueryPipeline + HyDE + Multi-Query
+  const qt = transformQueryPipeline('What is dc rev in fy25 and TTFT under Ray?', {
+    rewrite: true,
+    hyde: true,
+    multiQuery: true,
+    periodFilter: 'FY2025',
+  });
+  assert.equal(qt.detectedPeriod, 'FY2025');
+  assert.ok(qt.expandedTerms.length >= 2);
+  assert.equal(qt.expandedQueries.length, 3);
+  assert.ok(typeof qt.hydeHypothesis === 'string' && qt.hydeHypothesis.length > 30);
+  assert.equal(qt.activeFilters.fiscalPeriod, 'FY2025');
+
+  const hydeRet = runRetrievalPipeline(index, 'What bottlenecks affect CPO-800G?', {
+    mode: 'hybrid-rerank',
+    hyde: true,
+    multiQuery: true,
+    topK: 5,
+  });
+  assert.equal(hydeRet.queryTransform.expandedQueries.length, 3);
+  assert.ok(hydeRet.selectedCandidates.length >= 3);
+
+  // 2. explainCandidateMath
+  const cand = hydeRet.selectedCandidates[0];
+  const math = explainCandidateMath(
+    cand,
+    hydeRet.queryTokens.map((t) => t.term),
+    index.chunks.length,
+    index.avgdl,
+    {
+      queryVector: hydeRet.queryVector,
+      candidateVector: cand.vector,
+      featureNames: hydeRet.featureNames,
+    },
+  );
+  assert.equal(math.chunkId, cand.id);
+  assert.ok(math.bm25Terms.length > 0);
+  assert.ok(math.bm25Terms.every((t) => Number.isFinite(t.bm25Contrib) && Number.isFinite(t.normFactor)));
+  assert.ok(math.denseTopDims.length > 0);
+  assert.match(math.rrfEquation, /1\s*\/\s*\(60\s*\+/);
+
+  // 3. computeAttentionUCurve compares Edges-First vs Score-Desc
+  const dummyCands = [1, 2, 3, 4, 5].map((i) => ({
+    id: `c${i}`,
+    docId: `doc-${i}`,
+    fiscalPeriod: 'FY2025',
+    text: `Concrete evidence slot ${i} detailing Data Center Compute margin and throughput numbers. `.repeat(3),
+  }));
+  const edgesCtx = assemblePromptContext(dummyCands, 'Summarize slot ordering', { ordering: 'edges-first', maxTokens: 1200 });
+  const descCtx = assemblePromptContext(dummyCands, 'Summarize slot ordering', { ordering: 'score-desc', maxTokens: 1200 });
+  assert.ok(edgesCtx.uCurve && Array.isArray(edgesCtx.uCurve.slots));
+  const manualCurve = computeAttentionUCurve(edgesCtx.orderedEvidence);
+  assert.equal(manualCurve.slots.length, 5);
+  assert.ok(edgesCtx.uCurve.lostInMiddleRiskScore <= descCtx.uCurve.lostInMiddleRiskScore);
+
+  // 4. generateCodePreview covers cells 1..8 cleanly
+  for (let cell = 1; cell <= 8; cell++) {
+    const preview = generateCodePreview(cell, {
+      strategy: 'section-table',
+      chunkSize: 420,
+      overlap: 80,
+      mode: 'hybrid-rerank',
+      topK: 6,
+      k1: 1.7,
+      b: 0.75,
+      rrfK: 45,
+      hyde: true,
+      multiQuery: true,
+    });
+    assert.ok(preview.title && preview.pythonCode.length > 40 && preview.jsCode.length > 40);
+  }
+
+  // 5. All 10 structured tables route deterministically
+  const debt = runStructuredTableLookup(STRUCTURED_TABLES, 'Break down Senior Notes Series A, Series B, and Cleanroom Term Facility principal and maturity.');
+  assert.equal(debt.matched, true);
+  assert.equal(debt.tableId, 'tbl-debt-schedule');
+
+  const quant = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare BF16, FP8 E4M3, and INT4 AWQ weight VRAM footprints.');
+  assert.equal(quant.matched, true);
+  assert.equal(quant.tableId, 'tbl-quant-matrix');
+
+  const sla = runStructuredTableLookup(STRUCTURED_TABLES, 'What webhook cache purge SLA ceiling and PII NER masking coverage policy apply?');
+  assert.equal(sla.matched, true);
+  assert.equal(sla.tableId, 'tbl-sla-policy');
 });

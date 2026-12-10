@@ -18,6 +18,8 @@ const DEFAULT_SHELL_HEIGHTS = new Map([
 const shellHeights = new WeakMap();
 const canInspectManagedFrames = typeof document.querySelectorAll === 'function'
   && typeof window?.addEventListener === 'function';
+const canEnhanceReading = typeof document.createElement === 'function'
+  && canInspectManagedFrames;
 
 const calibratedHeightFor = (iframe, fallbackId = '') => {
   const demoId = fallbackId || iframe?.closest?.('.demo-frame-shell')?.dataset?.demoId || '';
@@ -306,4 +308,229 @@ for (const choice of choices) {
     fullPage.href = standaloneUrl.href;
     for (const item of choices) item.setAttribute('aria-pressed', String(item === choice));
   });
+}
+
+// Phase 6: Reading progress bar, right-rail IntersectionObserver TOC scroll-spy & SVG Lightbox
+if (canEnhanceReading) {
+  const isReadingPage = document.body?.classList?.contains('reading-page');
+  const rightTocLinks = [...document.querySelectorAll('.reading-toc a[href^="#"]')];
+
+  if (isReadingPage && (rightTocLinks.length > 0 || document.querySelector('.docs-tree') || document.querySelector('.mobile-outline'))) {
+    const bar = document.createElement('div');
+    bar.className = 'reading-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('div');
+    fill.className = 'reading-progress-fill';
+    bar.append(fill);
+    document.body.prepend(bar);
+
+    let scrollRaf = 0;
+    const syncProgress = () => {
+      scrollRaf = 0;
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(1, (docEl?.scrollHeight || 0) - (window.innerHeight || 0));
+      const ratio = Math.min(1, Math.max(0, (window.scrollY || 0) / maxScroll));
+      fill.style.setProperty('--progress', ratio.toFixed(4));
+    };
+    const requestProgressSync = () => {
+      if (!scrollRaf && typeof window.requestAnimationFrame === 'function') {
+        scrollRaf = window.requestAnimationFrame(syncProgress);
+      } else if (!scrollRaf) {
+        syncProgress();
+      }
+    };
+    window.addEventListener('scroll', requestProgressSync, { passive: true });
+    window.addEventListener('resize', requestProgressSync, { passive: true });
+    syncProgress();
+  }
+
+  if (rightTocLinks.length > 0) {
+    const linkById = new Map();
+    const sections = [];
+    for (const link of rightTocLinks) {
+      const rawHash = link.getAttribute('href') || '';
+      const id = rawHash.startsWith('#') ? rawHash.slice(1) : '';
+      const target = id ? document.getElementById(id) : null;
+      if (id && target) {
+        linkById.set(id, link);
+        sections.push(target);
+      }
+    }
+    let activeId = sections[0]?.id || '';
+    const applyActiveToc = id => {
+      if (!id || !linkById.has(id)) return;
+      activeId = id;
+      for (const [secId, anchor] of linkById) {
+        const match = secId === id;
+        anchor.classList.toggle('is-active', match);
+        if (match) anchor.setAttribute('aria-current', 'location');
+        else anchor.removeAttribute('aria-current');
+      }
+    };
+    applyActiveToc(activeId);
+    if (typeof window.IntersectionObserver === 'function' && sections.length > 0) {
+      const visible = new Set();
+      const observer = new window.IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const firstVisible = sections.find(sec => visible.has(sec.id));
+        if (firstVisible) {
+          applyActiveToc(firstVisible.id);
+        } else {
+          let passed = sections[0];
+          for (const sec of sections) {
+            if (sec.getBoundingClientRect().top <= 140) passed = sec;
+          }
+          if (passed) applyActiveToc(passed.id);
+        }
+      }, { rootMargin: '-72px 0px -65% 0px', threshold: [0, 0.25] });
+      for (const sec of sections) observer.observe(sec);
+    }
+  }
+
+  const kunlingFigures = [...document.querySelectorAll('.kunling-figure')];
+  if (kunlingFigures.length > 0) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'diagram-lightbox';
+    dialog.setAttribute('aria-label', 'Enlarged diagram viewer');
+
+    const head = document.createElement('div');
+    head.className = 'diagram-lightbox-head';
+    const titleEl = document.createElement('p');
+    titleEl.className = 'diagram-lightbox-title';
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'diagram-lightbox-actions';
+
+    const scaleBtn = document.createElement('button');
+    scaleBtn.type = 'button';
+    scaleBtn.textContent = 'Actual size (100%)';
+
+    const svgLink = document.createElement('a');
+    svgLink.textContent = 'Open SVG →';
+    svgLink.target = '_blank';
+    svgLink.rel = 'noopener';
+
+    const drawioLink = document.createElement('a');
+    drawioLink.textContent = 'Download .drawio →';
+
+    const diagramsNetLink = document.createElement('a');
+    diagramsNetLink.textContent = 'Open in draw.io →';
+    diagramsNetLink.target = '_blank';
+    diagramsNetLink.rel = 'noopener';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'is-primary';
+    closeBtn.textContent = 'Close (Esc)';
+
+    actionsEl.append(scaleBtn, svgLink, drawioLink, diagramsNetLink, closeBtn);
+    head.append(titleEl, actionsEl);
+
+    const stageEl = document.createElement('div');
+    stageEl.className = 'diagram-lightbox-stage';
+    const stageImg = document.createElement('img');
+    stageEl.append(stageImg);
+
+    const capEl = document.createElement('p');
+    capEl.className = 'diagram-lightbox-caption';
+
+    dialog.append(head, stageEl, capEl);
+    document.body.append(dialog);
+
+    let lastTrigger = null;
+    const setActualSize = on => {
+      stageEl.classList.toggle('is-actual-size', on);
+      scaleBtn.textContent = on ? 'Fit to screen' : 'Actual size (100%)';
+    };
+    scaleBtn.addEventListener('click', () => setActualSize(!stageEl.classList.contains('is-actual-size')));
+    const closeLightbox = () => {
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+    };
+    closeBtn.addEventListener('click', closeLightbox);
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) closeLightbox();
+    });
+    dialog.addEventListener('close', () => {
+      setActualSize(false);
+      lastTrigger?.focus?.();
+      lastTrigger = null;
+    });
+
+    const openLightbox = (img, captionText, drawioHref, triggerEl) => {
+      lastTrigger = triggerEl || img;
+      const src = img.getAttribute('src') || img.src || '';
+      stageImg.src = src;
+      stageImg.alt = img.getAttribute('alt') || 'Enlarged architecture diagram';
+      titleEl.textContent = img.getAttribute('alt') || 'Architecture Diagram';
+      capEl.textContent = captionText || '';
+      capEl.hidden = !captionText;
+      svgLink.href = src;
+      if (drawioHref) {
+        const cleanDrawio = drawioHref.replace(/^(\.\.\/)+/, '');
+        drawioLink.href = drawioHref;
+        drawioLink.setAttribute('download', cleanDrawio.split('/').pop() || 'diagram.drawio');
+        drawioLink.hidden = false;
+        diagramsNetLink.href = `https://app.diagrams.net/?splash=0&url=${encodeURIComponent(`https://1235357.github.io/${cleanDrawio}`)}`;
+        diagramsNetLink.hidden = false;
+      } else {
+        drawioLink.hidden = true;
+        diagramsNetLink.hidden = true;
+      }
+      setActualSize(false);
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+    };
+
+    for (const fig of kunlingFigures) {
+      const frame = fig.querySelector('.diagram-scroll-frame');
+      const img = frame?.querySelector('img') || fig.querySelector('img');
+      if (!img) continue;
+      if (frame) frame.classList.add('is-zoomable');
+      const figcaption = fig.querySelector('figcaption');
+      const drawioAnchor = fig.querySelector('a[href$=".drawio"]');
+      const drawioHref = drawioAnchor?.getAttribute('href') || '';
+      const rawSrc = img.getAttribute('src') || '';
+      const captionText = figcaption ? figcaption.textContent.trim() : '';
+
+      img.addEventListener('click', () => openLightbox(img, captionText, drawioHref, img));
+
+      if (!fig.querySelector('.diagram-tools') && typeof dialog.showModal === 'function') {
+        const tools = document.createElement('div');
+        tools.className = 'diagram-tools';
+        const zoomBtn = document.createElement('button');
+        zoomBtn.type = 'button';
+        zoomBtn.className = 'diagram-zoom-btn';
+        zoomBtn.textContent = 'Zoom diagram';
+        zoomBtn.addEventListener('click', () => openLightbox(img, captionText, drawioHref, zoomBtn));
+        tools.append(zoomBtn);
+        if (rawSrc && !fig.querySelector('.showcase-asset-links')) {
+          const openSvg = document.createElement('a');
+          openSvg.href = rawSrc;
+          openSvg.target = '_blank';
+          openSvg.rel = 'noopener';
+          openSvg.textContent = 'SVG →';
+          tools.append(openSvg);
+        }
+        if (drawioHref) {
+          if (!fig.querySelector('.showcase-asset-links')) {
+            const dlDrawio = document.createElement('a');
+            dlDrawio.href = drawioHref;
+            dlDrawio.setAttribute('download', drawioHref.split('/').pop() || 'diagram.drawio');
+            dlDrawio.textContent = '.drawio →';
+            tools.append(dlDrawio);
+          }
+          const openDrawio = document.createElement('a');
+          const cleanDrawio = drawioHref.replace(/^(\.\.\/)+/, '');
+          openDrawio.href = `https://app.diagrams.net/?splash=0&url=${encodeURIComponent(`https://1235357.github.io/${cleanDrawio}`)}`;
+          openDrawio.target = '_blank';
+          openDrawio.rel = 'noopener';
+          openDrawio.textContent = 'Open in draw.io →';
+          tools.append(openDrawio);
+        }
+        if (figcaption) figcaption.before(tools);
+        else fig.append(tools);
+      }
+    }
+  }
 }

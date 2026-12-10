@@ -82,6 +82,109 @@ EXAMPLE_THREADS = {
     '06-evaluation-labels-before-scores': ('Compare the draft with the source row, period, and unit, then record the judgment.', 'This exposed teaching example cannot establish accuracy on unseen financial questions.'),
 }
 
+READING_META = {
+    '01-two-lifecycles': {
+        'read_time': '9 min read',
+        'prereq': ('browser-rag/index.html', 'RAG Field Guide'),
+        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Corpus Explorer'),
+        'takeaways': (
+            'Split offline ingestion and embedding from online query retrieval and generation.',
+            'Freeze SHA-256 document IDs and cache weights so follow-up questions reuse artifacts.',
+            'Recognize when RAG wins cleanly over fine-tuning or brute-force long context.',
+        ),
+    },
+    '02-contracts-before-services': {
+        'read_time': '8 min read',
+        'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two Lifecycles'),
+        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Query Pipeline'),
+        'takeaways': (
+            'Bind every HTTP request to explicit validation, timeouts, and request-ID scoping.',
+            'Distinguish semantic abstentions (REFUSE) from transport or runtime outages.',
+            'Never hide missing upstream dependencies behind fabricated fallback prose.',
+        ),
+    },
+    '03-ranking-is-not-confidence': {
+        'read_time': '10 min read',
+        'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Ingestion & Spans'),
+        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Hybrid Retrieval'),
+        'takeaways': (
+            'Apply metadata filters before Top-K scoring so decoy fiscal years never outrank targets.',
+            'Combine query transformation (rewrite/HyDE), BM25 + dense RRF, and cross-encoder reranking.',
+            'Never equate high cosine similarity rank with factual answer certainty.',
+        ),
+    },
+    '04-preserve-evidence-before-embedding': {
+        'read_time': '9 min read',
+        'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two Lifecycles'),
+        'notebook': ('browser-rag/notebook.html#cell-chunking', 'Open In [2] UTF-16 Chunking'),
+        'takeaways': (
+            'Preserve UTF-16 source spans and disable destructive normalization during PDF parse.',
+            'Keep Markdown/SEC table headers bound inside atomic chunks instead of slicing rows in half.',
+            'Pair small child retrieval chunks with rich parent/contextual metadata headers.',
+        ),
+    },
+    '05-generation-is-not-verification': {
+        'read_time': '10 min read',
+        'prereq': ('03-ranking-is-not-confidence.html', 'Ch 03 · Retrieval & Rerank'),
+        'notebook': ('browser-rag/notebook.html#cell-context', 'Open In [5] Context U-Curve'),
+        'takeaways': (
+            'Reorder selected chunks edges-first ([E1, E3, E5, E4, E2]) to counter lost-in-the-middle drops.',
+            'Treat strict schema JSON + citation IDs as claim locators, never truth verification.',
+            'Run grounded self-checks before exposing generated drafts to downstream readers.',
+        ),
+    },
+    '06-evaluation-labels-before-scores': {
+        'read_time': '11 min read',
+        'prereq': ('05-generation-is-not-verification.html', 'Ch 05 · Generation & Citations'),
+        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] RAG Eval & Quiz'),
+        'takeaways': (
+            'Evaluate Retriever (Context Relevance/Recall/NDCG) independently of Generator faithfulness.',
+            'Score across the RAG Triad and isolate 4 failure buckets [A..D] before tuning prompts.',
+            'Run offline batch judges in Ray Data pipelines rather than blocking online requests.',
+        ),
+    },
+    '07-operational-receipts': {
+        'read_time': '9 min read',
+        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
+        'notebook': ('browser-rag/notebook.html#cell-vectors', 'Open In [3] Vector Inspector'),
+        'takeaways': (
+            'Execute parsing, chunking, and WebGPU embeddings locally inside dedicated browser workers.',
+            'Keep asynchronous job ownership and cancellation scoped cleanly to single UI actions.',
+            'Pin exact runtime/model bytes and inspect every failure boundary on the device.',
+        ),
+    },
+    '08-source-bound-startup': {
+        'read_time': '7 min read',
+        'prereq': ('02-contracts-before-services.html', 'Ch 02 · Service Contracts'),
+        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Corpus Snapshot'),
+        'takeaways': (
+            'Make startup load immutable, explicitly scoped document snapshots before serving traffic.',
+            'Differentiate disabled optional features cleanly from misconfigured runtime states.',
+            'Keep fiscal period keys and structured statement cells explicit at initialization time.',
+        ),
+    },
+    '09-structured-data-rag': {
+        'read_time': '7 min read',
+        'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Ingestion & Spans'),
+        'notebook': ('browser-rag/notebook.html#cell-structured', 'Open In [6] SQL & Table Tool'),
+        'takeaways': (
+            'Route exact arithmetic, sums, shares, and joins to sandboxed SQL/table tools instead of prose chunks.',
+            'Serialize rows with typed metadata filters so dense/BM25 lookups respect fiscal periods.',
+            'Enforce read-only SQL schemas, query timeouts, and unit consistency before returning numbers.',
+        ),
+    },
+    '10-production-scalability': {
+        'read_time': '8 min read',
+        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
+        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Ray Scaling Calc'),
+        'takeaways': (
+            'Separate CPU PDF parsing workers from stateful GPU embedding actors via Ray Data.',
+            'Decouple embedding inference from Vector DB indexing using immutable Parquet checkpoints.',
+            'Place static prompt prefixes first with PrefixCacheAffinityRouter and qualifier-keyed caches.',
+        ),
+    },
+}
+
 
 def _resolve_doc_href(rel_path, path_prefix=''):
     if path_prefix == '../' and rel_path.startswith('browser-rag/'):
@@ -111,7 +214,7 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True):
     return f'<nav class="docs-tree" aria-label="RAG documentation">{cta_html}{"".join(groups_html)}</nav>'
 
 
-def chapter_aids(slug):
+def chapter_aids(slug, *, has_notebook=True):
     """Return an orientation panel and end navigation without changing authored text."""
     if slug not in CHAPTERS:
         return '', ''
@@ -133,10 +236,31 @@ def chapter_aids(slug):
         idx = extra_chain.index(slug)
         previous = ('06-evaluation-labels-before-scores' if idx == 0 else extra_chain[idx - 1])
         next_slug = (extra_chain[idx + 1] if idx + 1 < len(extra_chain) else '01-two-lifecycles')
+    meta = READING_META.get(slug, {})
+    read_time = meta.get('read_time', '')
+    prereq = meta.get('prereq')
+    prereq_html = (
+        f'<span class="chapter-prereq">Prereq: <a href="{escape(prereq[0], quote=True)}">{escape(prereq[1])}</a></span>'
+        if prereq else ''
+    )
+    read_badge = f'<span class="reading-time-badge">{escape(read_time)}</span>' if read_time else ''
+    meta_bar = (
+        f'<div class="chapter-guide-meta"><p class="reading-kicker">{escape(label)}</p>{read_badge}{prereq_html}</div>'
+    )
+    takeaways = meta.get('takeaways', ())
+    takeaways_html = (
+        '<ul class="chapter-tldr-list">' + ''.join(f'<li>{escape(item)}</li>' for item in takeaways) + '</ul>'
+        if takeaways else ''
+    )
+    nb_meta = meta.get('notebook')
+    nb_link = (
+        f'<a class="chapter-guide-nb" href="{escape(nb_meta[0], quote=True)}">{escape(nb_meta[1])} →</a>'
+        if (has_notebook and nb_meta) else ''
+    )
     jumps = ''.join(f'<a href="#{escape(anchor)}">{escape(text)}</a>' for anchor, text in stops)
     opening = (f'<section class="chapter-guide" aria-label="Reading guide">'
-               f'<p class="reading-kicker">{escape(label)}</p><p>{escape(goal)}</p>'
-               f'<nav aria-label="First reading stops"><span>First pass</span>{jumps}</nav></section>')
+               f'{meta_bar}<p>{escape(goal)}</p>{takeaways_html}'
+               f'<nav aria-label="First reading stops"><span>First pass</span>{jumps}{nb_link}</nav></section>')
     previous_link = (f'<a href="{previous}.html"><span>Previous</span>{escape(CHAPTERS[previous][0])}</a>'
                      if previous else '<a href="browser-rag/index.html"><span>Start here</span>RAG reading guide</a>')
     ending = (f'<nav class="chapter-pagination" aria-label="Continue reading">{previous_link}'
@@ -153,7 +277,7 @@ def guide_teaser():
             '<a class="reading-button" href="browser-rag/index.html">Explore the reading guide</a></section>')
 
 
-def render_guide(*, public_release=False, has_notebook=True):
+def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=True):
     browser_scope = (
         'MiniLM retrieval + optional Qwen answer drafts in this public build.'
         if public_release else
@@ -179,6 +303,18 @@ def render_guide(*, public_release=False, has_notebook=True):
     notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Explore 8-cell Jupyter Notebook →</a>'
                              if has_notebook else '')
     notebook_summary_line = (' · Interactive 8-cell notebook' if has_notebook else '')
+    triad_figure = (
+        '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
+        '<div class="diagram-scroll-frame">'
+        '<img src="../figures/00-rag-vs-finetuning-longcontext.svg" '
+        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across knowledge update cost, latency, and citation auditability." loading="lazy">'
+        '</div>'
+        '<figcaption>Architecture Triad · Choosing between RAG, Fine-Tuning, and Long-Context Prompting. '
+        '<a href="../figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · '
+        '<a href="../figures/00-rag-vs-finetuning-longcontext.drawio">Editable Draw.io XML →</a></figcaption>'
+        '</figure>'
+        if has_triad_figure else ''
+    )
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">THE RAG FIELD GUIDE / ZHENTONG YE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
@@ -199,7 +335,7 @@ def render_guide(*, public_release=False, has_notebook=True):
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">
 <div><p class="reading-kicker">02 / TRY BOTH INTERACTIVE WORKSPACES</p><h2 id="practice-title">Start small.<br>Inspect every calculation.</h2>
-<p>Step through the preloaded 12-document 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
+<p>Step through the preloaded 20-document 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
 <div class="reading-actions"><a class="reading-button" href="inspector.html">Open the browser lab</a>''' + notebook_practice_cta + '''</div></div>
 <ol class="practice-steps"><li><strong>Predict.</strong> Find one answer-bearing sentence in the PDF or compare chunking and BM25 vs Dense retrieval in the 8-cell notebook.</li>
 <li><strong>Inspect.</strong> Select the PDF in the lab and build chunks. Compare one chunk with the original sentence and page.</li>
@@ -213,6 +349,7 @@ def render_guide(*, public_release=False, has_notebook=True):
 <div><dt>Citation</dt><dd>A reference to retained evidence. Check whether that evidence supports the particular claim.</dd></div>
 <div><dt>Receipt</dt><dd>A record of an operation's inputs, settings, and outcome. Read its stated scope before drawing conclusions.</dd></div></dl></section>
 <section class="rag-guide-section" aria-labelledby="deeper-title"><div class="guide-section-heading"><p class="reading-kicker">04 / FOUR ANYSCALE RAG PILLARS</p><h2 id="deeper-title">Choose your architecture pillar.</h2></div>
+''' + triad_figure + '''
 <div class="deeper-paths">
 <div><p class="reading-kicker">PILLAR 1 · QUALITY IMPROVEMENT</p><h3>Ingestion, Hybrid Search &amp; Context</h3><p>Keep UTF-16 table provenance intact, pair BM25 + dense RRF, and reorder evidence to resist lost-in-the-middle drops.</p><a href="../04-preserve-evidence-before-embedding.html">Ch 04 · Data ingestion &amp; chunking</a><a href="../03-ranking-is-not-confidence.html">Ch 03 · Retrieval &amp; hybrid search</a><a href="../05-generation-is-not-verification.html">Ch 05 · Generation &amp; citations</a></div>
 <div><p class="reading-kicker">PILLAR 2 · STRUCTURED DATA &amp; TOOLS</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Recognize when vector similarity fails exact numeric lookups and pair RAG with deterministic table/SQL tools.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>

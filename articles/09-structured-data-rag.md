@@ -56,6 +56,26 @@ For simple single-row lookups where a full relational agent is unnecessary, two 
 
 ## Deterministic table and SQL tool paths
 
+<figure class="kunling-figure" id="text-to-sql-tool-loop-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/09b-text-to-sql-tool-loop.svg" alt="Programmatic text-to-SQL and Python tool loop linking numeric queries to Schema Prompts (Tables + Units), structured SQL/Python tool plans, Read-Only DB sandbox execution, error repair retries, and unit/sign sanity checks." loading="lazy">
+</div>
+<figcaption>Figure 2 · Programmatic Text-to-SQL and table-tool loop pairing explicit table schemas and unit contracts with sandbox execution and repair feedback. <a href="figures/09b-text-to-sql-tool-loop.svg">Open full-size SVG →</a> · <a href="figures/09b-text-to-sql-tool-loop.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<div class="compare-pair">
+<div class="compare-card is-positive">
+<span class="compare-badge">Positive Example · Schema-Scoped SQL / Table Tool</span>
+<p class="compare-title">Execute deterministic arithmetic over explicit schemas &amp; units</p>
+<p>Classify relational queries (<code>sum</code>, <code>sharePct</code>, <code>yoyPct</code>, <code>max</code>) into a sandboxed read-only SQL/table lookup returning exact numeric cells plus printed <code>$M</code> units and source coordinates.</p>
+</div>
+<div class="compare-card is-negative">
+<span class="compare-badge">Negative Example · Linearized Prose Top-K</span>
+<p class="compare-title">Asking cosine similarity to aggregate 12 quarterly table rows</p>
+<p>Top-K fragments truncate trailing periods or row headers; the LLM guesses multi-period totals in fluent prose while silently substituting wrong fiscal years.</p>
+</div>
+</div>
+
 When a question requires filtering, grouping, maxima/minima, ratios, or multi-row arithmetic, compute the answer **live over the source schema** instead of matching pre-serialized prose:
 
 1. **Text-to-SQL:** Expose exact read-only schema definitions (`table_name`, column names, types, units, and sample enums) to the reasoning step so the model emits a structured SQL query executed directly against the database.
@@ -73,3 +93,14 @@ Notice how our own project separates these boundaries cleanly:
 - Which class of questions should skip prose Top-K entirely and invoke a deterministic schema tool instead?
 - Why must metadata pre-filters run **before** similarity ranking when querying across multiple fiscal years?
 - How does sandboxed `Text-to-SQL` execution still fail if column units (`$ in millions` vs. `% margin`) are omitted from the schema description?
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
+<p>A user asks: <em>"What percentage of FY2025 total revenue came from Data Center Compute across all reported segments?"</em> Two quarterly excerpts mention Data Center Compute (<code>$11,240M</code>) while Consolidated Revenue (<code>$14,820M</code>) sits in a separate statement row.</p>
+<p><strong>Question:</strong> Why can increasing Dense <code>topK</code> from <code>3</code> to <code>5</code> still cause a pure prose RAG model to output a distorted share %, and what must the schema tool output contain to prevent a unit-scale error?</p>
+</div>
+
+<details class="chapter-note">
+<summary>Check your prediction: SQL/table routing and explicit unit output</summary>
+<p>Prose <code>topK=5</code> pulls partial segment excerpts without guaranteeing every segment sum matches consolidated totals — forcing in-weight arithmetic on incomplete fragments. The sandboxed tool must compute <code>11,240 / 14,820 = 75.84%</code> directly against the full table schema and emit both operands' units (<code>$M</code>) and printed scope (<code>FY2025 Consolidated</code>) alongside cell IDs.</p>
+</details>

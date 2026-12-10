@@ -141,7 +141,7 @@ export function assembleProvenanceContext(input) {
         'theme': 'ikb',
         'accent_bar': '#002fa7',
         'eyebrow': 'AGENTIC RUNTIME · MV3 EXTENSION · WINDOWS–LINUX MCP BRIDGE',
-        'title': 'Agent Continue v5.6.0',
+        'title': 'Agent Continue v5.8.0',
         'subtitle': (
             'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a reboot-resilient '
             '26-tool Windows and OpenSSH MCP control plane that keeps private Linux GPU workstations completely off the public internet.'
@@ -157,7 +157,7 @@ export function assembleProvenanceContext(input) {
         'actions': (
             ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
             ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
-            ('Download v5.6.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('Download v5.8.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy & Security Model', '../agent-continue/privacy.html', False),
         ),
         'figure': {
@@ -220,7 +220,7 @@ function syncPolicyFromDisk() {
                 '01 · Shared Security Parity Across HTTP Relay and Stdio Transport',
                 'Early bridge prototypes enforced consent checks only on the HTTPS relay while leaving stdio wrappers permissive. '
                 'Extracting mcp-security.mjs guarantees identical Kill Switch, path/shell blocklists, and redacted audit logs on every transport.',
-                'Shipped in v5.6.0 with automated stdio security parity checks and DPAPI secret storage.',
+                'Shipped in v5.8.0 with automated stdio security parity checks and DPAPI secret storage.',
             ),
             (
                 '02 · Single-Egress Boundary with OpenSSH Agent Forwarding',
