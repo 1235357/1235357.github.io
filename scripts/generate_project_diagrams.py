@@ -314,28 +314,28 @@ SPECS: tuple[DiagramSpec, ...] = (
     DiagramSpec(
         stem="heterogeneous-inference-control-plane",
         title="Heterogeneous Local LLM Inference & Multi-Agent Control Plane",
-        subtitle="Sanitized systems architecture: 125B-A6B MoE on 24GB GPU + 250GB DDR5 RAM, 3-tier failover bus, 0-token gates, and burst media.",
+        subtitle="Sanitized systems architecture: 125B-A6B MoE on a 24 GB GPU with 250 GiB of DDR5 RAM, 3-tier failover bus, 0-token gates, and burst media.",
         left_heading="A · Heterogeneous Memory Hierarchy & 3-Tier Failover Bus",
         left_accent="#1f5b42",
         left_boxes=(
             Box(
                 "hs_a1",
                 "Unified OpenAI-Compatible Routing Gateway",
-                "Zero-Downtime Hot Switch · Circuit Breaker · Health Telemetry",
+                "Failover Routing · Circuit Breaker · Health Telemetry",
                 "#ffffff",
                 "#1f5b42",
             ),
             Box(
                 "hs_a2",
                 "Tier 1 · Primary High-Throughput Cluster Endpoint",
-                "262K Context Production Lane (High-Reasoning Default Route)",
+                "Primary Route for High-Reasoning Requests",
                 "#eaf4ee",
                 "#1f5b42",
             ),
             Box(
                 "hs_a3",
-                "Tier 2 · Single 24GB GPU + 250GB DDR5 Hot Standby",
-                "125B-A6B MoE: Hot Expert Slots in VRAM + Pinned RAM Experts + 262K INT8 KV",
+                "Tier 2 · Single 24 GB GPU + 250 GiB DDR5 Hot Standby",
+                "125B-A6B MoE · INT8 KV Cache · 262,144-Token Configured Limit",
                 "#edf2ff",
                 "#002fa7",
             ),

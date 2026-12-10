@@ -18,7 +18,7 @@ We then tested mixed-length traffic with one execution slot. A request with roug
 
 ## An API name can outlive its model
 
-We later switched the same local serving tier to a quantized Qwen3.8-Flash-Next build. Frequently used experts stayed on the GPU and the remaining weights lived in pinned host memory. Two short probes measured 56.3 tokens per second with reasoning disabled and 44.4 with reasoning enabled. The probes exercised different settings, so I use them as separate observations. The configured 262,144-token window calls for its own long-request benchmark.
+We later switched the same local serving tier to a quantized Qwen3.8-Flash-Next build. The GPU cached frequently used experts, while the complementary expert weights were pinned in host memory. Two short probes measured decode throughput of 56.3 tokens per second with reasoning disabled and 44.4 with reasoning enabled. The probes exercised different settings, so I use them as separate observations. The configured 262,144-token window calls for its own long-request benchmark.
 
 The old API model name still returned HTTP 200 through a compatibility alias. To validate the cutover, we had to check the model loaded by the inference engine alongside the client response. This matters even when both the old and new routes produce fluent output.
 

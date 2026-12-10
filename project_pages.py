@@ -362,13 +362,13 @@ PROJECT_BRIEFS = (
         'eyebrow': 'SYSTEMS ENGINEERING CASE STUDY · LOCAL MOE INFERENCE & MULTI-AGENT OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
         'subtitle': (
-            'Sanitized production systems case study: serving a 125B-A6B MoE model at 262K context on a single 24GB GPU + 250GB DDR5 RAM '
-            'as a hot-standby tier behind a zero-downtime 3-tier failover bus, 5-layer agent SOP, 0-token objective gates, and zero-idle-VRAM burst media.'
+            'A 125B-A6B MoE model configured for a 262,144-token context on a single 24 GB GPU with 250 GiB of DDR5 host memory. '
+            'The local runtime serves as a hot-standby tier in a three-tier failover design alongside a five-layer agent SOP, script-based gates, and on-demand media generation.'
         ),
         'role': 'Technical Co-Lead & Infrastructure Contributor · Spartina Technology (co-developed with Founder & Architect Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
-            ('262K × 2', 'Primary cluster + local 24GB GPU/250GB RAM hot-standby failover', '#1f5b42'),
+            ('262,144 Tokens', 'Configured context limit of the local standby tier', '#1f5b42'),
             ('125B-A6B MoE', 'Hot expert VRAM slots + pinned DDR5 RAM experts + INT8 KV cache', '#002fa7'),
             ('0 MiB Idle', 'Burst diffusion/vision worker spawns on demand and frees full GPU', '#ff6b35'),
             ('0-Token Gates', '5-layer SOP accepts only exit-code 0 scripts & AST merge checks', '#ffd500'),
@@ -383,17 +383,18 @@ PROJECT_BRIEFS = (
             'stem': 'heterogeneous-inference-control-plane',
             'heading': 'Heterogeneous MoE memory tiering, 3-tier failover & 5-layer objective gates',
             'caption': (
-                'Read the diagram first: Panel A maps the 3-tier OpenAI-compatible failover bus down to single-GPU + 250GB DDR5 heterogeneous MoE serving; '
-                'Panel B illustrates the 5-layer agent SOP, 0-token script verification gates, and zero-idle-VRAM burst media worker.'
+                'Panel A maps the three-tier OpenAI-compatible failover design and the local MoE configuration. '
+                'The context label records the configured limit, and the arrows show the routing decisions. '
+                'Panel B shows the five-layer agent SOP, script gates, and on-demand media worker.'
             ),
             'requires_file': True,
         },
         'decisions': (
             (
-                '01 · Heterogeneous MoE Offloading for Real 262K Context on 24GB VRAM',
-                'Standard dense-model quantization forces either tiny context windows or multi-GPU clusters for hot standby. '
-                'Exploiting sparse MoE activation (6B active of 125B total) pins hot expert slots in 24GB VRAM, keeps cold experts in pinned DDR5 RAM, and quantizes the 262K KV cache to INT8.',
-                'Enables seamless zero-downtime hot-standby continuity when primary cluster links undergo maintenance.',
+                '01 · Heterogeneous MoE Offloading on a Single 24 GB GPU',
+                'The local runtime caches frequently used experts on the GPU, pins the complementary expert weights in DDR5 RAM, and uses an INT8 KV cache. '
+                'The 262,144-token window is the configured limit for this build.',
+                'Short probes measured decode throughput and verified the compatibility alias after the cutover. Full-window performance and failover interruption require separate tests.',
             ),
             (
                 '02 · 0-Token Objective Script Gates Instead of Self-Reported Model Success',
