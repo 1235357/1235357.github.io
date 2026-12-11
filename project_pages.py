@@ -7,10 +7,10 @@ from resume_case_studies import RESUME_CASE_STUDIES
 
 BRAND_MARK_HTML = (
     '<span class="gz-brand-mark" aria-hidden="true">'
-    '<span style="background:#1e6b4b"></span>'
-    '<span style="background:#1d4ed8"></span>'
-    '<span style="background:#d95d24"></span>'
-    '<span style="background:#ca8a04"></span>'
+    '<span style="background:#002fa7"></span>'
+    '<span style="background:#ff6b35"></span>'
+    '<span style="background:#c5e803"></span>'
+    '<span style="background:#ffd500"></span>'
     '</span>'
 )
 
@@ -36,10 +36,10 @@ PROJECT_BRIEFS = (
         'role': 'AI-assisted engineering project · Zhentong Ye',
         'period': 'September 2026 – Present',
         'metrics': (
-            ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#1e6b4b'),
-            ('10 Chapters', 'Decision-by-decision field guide with Sunlit Paper Draw.io figures', '#d95d24'),
-            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#1d4ed8'),
-            ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#ca8a04'),
+            ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#002fa7'),
+            ('10 Chapters', 'Decision-by-decision field guide with luminous Qingzhi Draw.io figures', '#ff6b35'),
+            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#4a6400'),
+            ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#c59b00'),
         ),
         'actions': (
             ('Launch 8-Cell Jupyter RAG Notebook', '../browser-rag/notebook.html', True),
@@ -362,10 +362,10 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'role': 'First author · Zhentong Ye et al. (arXiv:2607.29401v3)',
         'period': 'September 2025 – Present · arXiv v3 (November 28, 2026)',
         'metrics': (
-            ('+2.40–6.79 pp', '3-seed J_0.5 gain from Compatible-Mass decoding without retraining', '#1e6b4b'),
-            ('11 Sources', '25,750 eligible T=3 videos audited fail-closed (3 native + 8 diagnostic)', '#1d4ed8'),
-            ('71.87% vs 8.01%', 'NIV T=3 query-only plan accuracy vs joint success (grounding gap)', '#d95d24'),
-            ('6 Paper Figures', 'Authentic vector/RGB manuscript figures + NIV/DaRA/EventKitchen diagnostics', '#ca8a04'),
+            ('+2.40–6.79 pp', '3-seed J_0.5 gain from Compatible-Mass decoding without retraining', '#002fa7'),
+            ('11 Sources', '25,750 eligible T=3 videos audited fail-closed (3 native + 8 diagnostic)', '#4a6400'),
+            ('71.87% vs 8.01%', 'NIV T=3 query-only plan accuracy vs joint success (grounding gap)', '#ff6b35'),
+            ('6 Paper Figures', 'Authentic vector/RGB manuscript figures + NIV/DaRA/EventKitchen diagnostics', '#c59b00'),
         ),
         'actions': (
             ("Read Author's Guided Paper Walkthrough", '../blog-osef-video-evidence.html', True),
@@ -965,7 +965,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f5f0">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{escape(brief["title"])} — Project Brief — Zhentong Ye</title>
 <meta name="description" content="{escape(brief["subtitle"], quote=True)}">{social_metadata}
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
@@ -975,6 +975,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <a class="wordmark" href="../index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
 <a href="../index.html#projects" aria-current="page">Projects</a>
+<a href="../atlas.html">Mind-Map Atlas</a>
 <a href="{"../browser-rag/notebook.html" if has_rag_guide else "../index.html#demo"}">Notebook RAG Lab</a>
 <a href="../blog.html">Engineering Blogs</a>
 <a href="../agent-continue.html">Agent Continue</a>

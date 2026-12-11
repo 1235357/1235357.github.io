@@ -10,7 +10,7 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
     notebook_nav_href = f'{path_prefix}browser-rag/notebook.html' if has_rag_guide else f'{path_prefix}index.html#demo'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f5f0">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{escape(title)} — Zhentong Ye</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
@@ -20,6 +20,7 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 <a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
 <a href="{path_prefix}index.html#projects">Projects</a>
+<a href="{path_prefix}atlas.html">Mind-Map Atlas</a>
 <a href="{notebook_nav_href}">Notebook RAG Lab</a>
 <a href="{path_prefix}blog.html">Engineering Blogs</a>
 <a href="{path_prefix}agent-continue.html"{' aria-current="page"' if active_nav == 'showcase' else ''}>Agent Continue</a>

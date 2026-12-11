@@ -138,7 +138,10 @@ class RAGReadingTest(unittest.TestCase):
             with self.subTest(page=rel):
                 html = (self.output / rel).read_text(encoding='utf-8')
                 self.assertIn('class="docs-tree"', html)
+                self.assertIn('class="docs-utility-slot"', html)
+                self.assertIn('data-pillar-accordion', html)
                 self.assertIn('Try RAG Notebook →', html)
+                self.assertNotIn('Qwen2.5-3B Serving', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('aria-current="page"', html)
                 self.assertIn('class="mobile-outline"', html)

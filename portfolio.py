@@ -1,11 +1,13 @@
 """Public personal homepage; authored copy is separate from the static builder."""
 from html import escape
 from project_pages import BRAND_MARK_HTML
+from atlas import render_atlas_stage
+from rag_reading import CHAPTERS
 
 
 def render_home(profile, *, public_release=False, stylesheet_href='style.css', demo_script_href='portfolio-demo.mjs',
                 has_rag_guide=False, has_agent_continue_blog=False, has_rag_notebook=False,
-                available_blog_pages=None):
+                has_systems_lab=False, available_blog_pages=None):
     def text(value):
         return escape(value, quote=True)
 
@@ -38,6 +40,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         gz_seed = project.get('gz_seed', number)
         art_banner = (
             f'<div class="gz-art-banner" data-gz-theme="{text(gz_theme)}" data-gz-seed="{text(str(gz_seed))}" aria-hidden="true">'
+            '<canvas class="gz-metaball-canvas" width="220" height="160" aria-hidden="true"></canvas>'
             '<span class="gz-art-pattern" aria-hidden="true"></span>'
             '<span class="gz-art-badge" aria-hidden="true">→</span>'
             '</div>'
@@ -107,7 +110,10 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="SITE-LICENSE.txt">Site license</a>' if public_release else ''
     portrait = profile['portrait']
-    demos = profile['demos']
+    demos = [
+        item for item in profile['demos']
+        if item['id'] != 'systems-lab' or has_systems_lab
+    ]
     rag_demo = next(item for item in demos if item['id'] == 'nvidia-rag')
     demo_choices = ''.join(f'<button type="button" data-demo-id="{text(item["id"])}" data-demo-src="{text(item["src"])}" '
         f'data-demo-title="{text(item["title"])}" '
@@ -119,52 +125,63 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
     notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else '#demo'
     diagrams_href = 'blog.html#rag-vs-finetuning-longcontext-figure' if has_rag_guide else 'blog.html'
+    all_atlas_pages = None
+    if available_blog_pages is not None:
+        all_atlas_pages = set(available_blog_pages) | {f'{slug}.html' for slug in CHAPTERS}
+    atlas_embed_html = render_atlas_stage(
+        path_prefix='',
+        current_key='home',
+        available_pages=all_atlas_pages,
+        has_systems_lab=has_systems_lab,
+        compact=True,
+    )
     home_kpi_strip = (
         '<section class="home-kpi-strip" aria-label="Portfolio overview metrics">'
-        '<a class="home-kpi-card" href="blog.html" style="--kpi-bar:#1e6b4b">'
-        '<span class="home-kpi-kicker">ENGINEERING BLOGS</span>'
-        '<strong class="home-kpi-value">22 Blogs</strong>'
-        '<span class="home-kpi-label">10 RAG chapters + all 12 project deep-dives</span></a>'
-        f'<a class="home-kpi-card" href="{diagrams_href}" style="--kpi-bar:#1d4ed8">'
-        '<span class="home-kpi-kicker">ARCHITECTURE</span>'
-        '<strong class="home-kpi-value">81 Figures</strong>'
-        '<span class="home-kpi-label">74 Sunlit Paper SVGs &amp; 7 authentic paper figs</span></a>'
-        f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#d95d24">'
-        '<span class="home-kpi-kicker">JUPYTER RAG LAB</span>'
-        '<strong class="home-kpi-value">64 Docs · 1,200+ Chunks</strong>'
-        '<span class="home-kpi-label">8 interactive glass-box pipeline cells</span></a>'
-        '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#ca8a04">'
-        '<span class="home-kpi-kicker">OPEN-SOURCE BRIDGE</span>'
+        '<a class="home-kpi-card" href="blog.html" style="--kpi-bar:#002fa7" data-tip="6 equal-citizenship pillars with auto-syncing reading tree">'
+        '<span class="home-kpi-kicker">[ ENGINEERING LIBRARY ]</span>'
+        '<strong class="home-kpi-value">31 Chapters</strong>'
+        '<span class="home-kpi-label">6 balanced pillars · auto-syncing reading tree</span></a>'
+        f'<a class="home-kpi-card" href="{diagrams_href}" style="--kpi-bar:#ff6b35" data-tip="Luminous Qingzhi gallery-paper SVGs with editable Draw.io XML">'
+        '<span class="home-kpi-kicker">[ ARCHITECTURE ]</span>'
+        '<strong class="home-kpi-value">95 Figures</strong>'
+        '<span class="home-kpi-label">88 luminous Qingzhi SVGs &amp; 7 authentic paper figs</span></a>'
+        f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#4a6400" data-tip="Zero-download interactive browser cells with raw JSON inspection">'
+        '<span class="home-kpi-kicker">[ GLASS-BOX LABS ]</span>'
+        '<strong class="home-kpi-value">64 Docs · 4 Labs</strong>'
+        '<span class="home-kpi-label">8-cell RAG Notebook + Multi-System Glass-Box Lab</span></a>'
+        '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#c59b00" data-tip="MV3 scheduler + 26-tool Windows/OpenSSH MCP relay">'
+        '<span class="home-kpi-kicker">[ OPEN-SOURCE BRIDGE ]</span>'
         '<strong class="home-kpi-value">Agent Continue v5.9.1</strong>'
         '<span class="home-kpi-label">6-layer L1–L6 diagnostics &amp; 26-tool (18+8) MCP bridge</span></a>'
         '</section>'
     )
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f5f0">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
 <meta name="description" content="Northwestern MSCS student. AI engineering, multimodal research, interactive financial RAG and multi-agent runtimes.">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="{text(notebook_href)}">Notebook RAG Lab</a><a href="blog.html">Engineering Blogs</a><a href="agent-continue.html">Agent Continue</a></nav></header>
+<nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="atlas.html">Mind-Map Atlas</a><a href="{text(notebook_href)}">Notebook RAG Lab</a><a href="blog.html">Engineering Blogs</a><a href="agent-continue.html">Agent Continue</a></nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
-<div><p class="eyebrow">NORTHWESTERN MSCS · {text(profile['location']).upper()}</p>
+<div><p class="eyebrow">[ NORTHWESTERN MSCS · {text(profile['location']).upper()} ]</p>
 <h1 id="personal-title">Zhentong <span>(Tony) Ye</span></h1><p class="hero-intro">{text(profile['intro'])}</p>
 <p class="availability">{text(profile['availability'])}</p>
-<div class="hero-actions"><a class="primary-link" href="{text(notebook_href)}">Open Interactive Jupyter RAG Lab</a><a href="{text(by_id['nvidia-rag']['brief_href'])}">Read the Financial RAG case study →</a></div></div>
+<div class="hero-actions"><a class="primary-link" href="{text(notebook_href)}">Open Interactive Jupyter RAG Lab</a><a href="atlas.html">Explore Mind-Map Atlas →</a><a href="{text(by_id['nvidia-rag']['brief_href'])}">Read the Financial RAG case study →</a></div></div>
 <figure class="portrait-card"><a href="{text(portrait['profile'])}" aria-label="Visit Zhentong Ye on LinkedIn">
 <img class="portrait-photo" src="{text(portrait['src'])}" width="2048" height="2048" alt="Portrait of Zhentong Ye" decoding="async"></a>
 <figcaption><a href="{text(portrait['profile'])}">LinkedIn →</a></figcaption></figure></section>
 {home_kpi_strip}
 <section id="projects" class="portfolio-section selected-work" aria-labelledby="projects-title"><div class="section-heading gz-sec-head"><h2 id="projects-title">Selected work</h2></div><div class="project-list selected-project-list">{selected_cards}</div></section>
 {more_projects}
-<section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head gz-sec-head"><p class="eyebrow">INTERACTIVE WORKSPACES</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>
+<section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head gz-sec-head"><p class="eyebrow">[ INTERACTIVE WORKSPACES ]</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>
 <div class="demo-tabs" role="region" aria-label="Workspace controls">{switcher_html}<div class="demo-actions"><button class="demo-expand-button" type="button" aria-controls="project-demo" aria-expanded="false" hidden>Expand workspace</button><a class="demo-fullscreen-link" href="{text(demos[0]['src'])}" target="_blank" rel="noopener">Open in a full page →</a></div><p class="demo-expand-status" role="status" aria-live="polite"></p></div>
 <div class="demo-frame-shell" data-demo-id="{text(demos[0]['id'])}"><iframe id="project-demo" title="{text(demos[0]['title'])} browser lab" src="{text(demos[0]['src'])}" loading="lazy" allow="webgpu; fullscreen"></iframe></div>
 </section>
-<section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading gz-sec-head"><p class="eyebrow">BACKGROUND</p><h2 id="background-title">Education &amp; toolkit</h2>{methodology_bridge}</div><div class="education-grid">{education}</div>
+<section id="system-atlas" class="portfolio-section atlas-home-section" aria-label="Dynamic System Atlas">{atlas_embed_html}</section>
+<section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading gz-sec-head"><p class="eyebrow">[ BACKGROUND ]</p><h2 id="background-title">Education &amp; toolkit</h2>{methodology_bridge}</div><div class="education-grid">{education}</div>
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>
 <p class="course-bridge">My engineering notes connect these systems to language-model execution contracts, tool isolation, heterogeneous inference (<a href="projects/heterogeneous-systems.html">systems brief →</a>), and reproducible evaluation.</p></details></section>
 {methodology_html}

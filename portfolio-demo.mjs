@@ -12,6 +12,7 @@ const expandStatus = stage?.querySelector('.demo-expand-status');
 const DEFAULT_SHELL_HEIGHTS = new Map([
   ['nvidia-rag', 1480],
   ['rag-notebook', 1680],
+  ['systems-lab', 1420],
   ['agent-continue', 720],
   ['forge-docs', 480],
 ]);
@@ -29,6 +30,7 @@ const calibratedHeightFor = (iframe, fallbackId = '') => {
     if (pathname.endsWith('forge-docs-workflow.html')) return 480;
     if (pathname.endsWith('agent-continue-architecture.html')) return 720;
     if (pathname.endsWith('notebook.html')) return 1680;
+    if (pathname.endsWith('systems-lab.html')) return 1420;
     if (pathname.endsWith('inspector.html')) return 1480;
   } catch {}
   return 720;
@@ -483,5 +485,229 @@ if (canInspectManagedFrames) {
     }
     searchInput?.addEventListener('input', applyBlogFilter);
     applyBlogFilter();
+  }
+
+  // Phase R1: Hover-only ASCII-metaball Swiss banners (0% idle CPU at rest)
+  const metaballBanners = [...document.querySelectorAll('.gz-art-banner')];
+  if (metaballBanners.length > 0) {
+    const glyphs = ' .·:-=+*#';
+    const paletteMap = {
+      ikb: { bg: '#e6edfa', fg: '#002fa7' },
+      'safety-orange': { bg: '#fee8de', fg: '#c2410c' },
+      'lemon-green': { bg: '#f2f8e1', fg: '#4a6400' },
+      lemon: { bg: '#fbf6e1', fg: '#7a5f00' },
+    };
+    const prefersReduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+    for (const banner of metaballBanners) {
+      const canvas = banner.querySelector('.gz-metaball-canvas');
+      const ctx = canvas?.getContext?.('2d');
+      if (!canvas || !ctx) continue;
+      const theme = paletteMap[banner.dataset?.gzTheme || 'ikb'] || paletteMap.ikb;
+      const seed = Number(banner.dataset?.gzSeed || 1);
+      let rafId = 0;
+      let t = seed * 1.7;
+
+      const drawFrame = phase => {
+        const w = canvas.width || 220;
+        const h = canvas.height || 160;
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = theme.fg;
+        ctx.font = '700 11px ui-monospace, Consolas, monospace';
+        const cols = 20;
+        const rows = 12;
+        const cw = w / cols;
+        const ch = h / rows;
+        const b1x = 0.35 + 0.22 * Math.sin(phase * 0.9 + seed);
+        const b1y = 0.45 + 0.25 * Math.cos(phase * 0.7 + seed);
+        const b2x = 0.68 + 0.20 * Math.cos(phase * 1.1 + seed * 2);
+        const b2y = 0.55 + 0.22 * Math.sin(phase * 0.8 + seed);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const nx = (c + 0.5) / cols;
+            const ny = (r + 0.5) / rows;
+            const d1 = Math.hypot(nx - b1x, ny - b1y) + 0.08;
+            const d2 = Math.hypot(nx - b2x, ny - b2y) + 0.08;
+            const field = 0.14 / d1 + 0.12 / d2;
+            const idx = Math.min(glyphs.length - 1, Math.max(0, Math.floor(field * 4.2)));
+            const chGlyph = glyphs[idx];
+            if (chGlyph !== ' ') ctx.fillText(chGlyph, c * cw + 2, r * ch + 11);
+          }
+        }
+      };
+
+      drawFrame(t);
+      if (prefersReduced) continue;
+      const card = banner.closest('.portfolio-project') || banner;
+      const step = () => {
+        t += 0.045;
+        drawFrame(t);
+        rafId = window.requestAnimationFrame(step);
+      };
+      const start = () => {
+        if (!rafId) rafId = window.requestAnimationFrame(step);
+      };
+      const stop = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+      card.addEventListener('mouseenter', start);
+      card.addEventListener('mouseleave', stop);
+      card.addEventListener('focusin', start);
+      card.addEventListener('focusout', stop);
+    }
+  }
+
+  // Phase R1: Auto-syncing 6-pillar sidebar accordion + live scroll-synced H2 trail
+  const accordions = [...document.querySelectorAll('[data-pillar-accordion]')];
+  for (const acc of accordions) {
+    const pillars = [...acc.querySelectorAll('details.docs-pillar')];
+    for (const det of pillars) {
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        for (const other of pillars) {
+          if (other !== det && other.open) other.open = false;
+        }
+      });
+    }
+  }
+
+  const desktopActiveDoc = document.querySelector('aside .docs-tree a[aria-current="page"]');
+  const articleH2s = [...document.querySelectorAll('main article h2[id]')];
+  if (desktopActiveDoc && articleH2s.length > 0 && typeof document.createElement === 'function') {
+    const trail = document.createElement('ul');
+    trail.className = 'docs-active-trail';
+    trail.setAttribute('aria-label', 'Current chapter sections');
+    const trailMap = new Map();
+    for (const h2 of articleH2s) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `#${h2.id}`;
+      a.textContent = h2.textContent.trim();
+      li.append(a);
+      trail.append(li);
+      trailMap.set(h2.id, a);
+    }
+    desktopActiveDoc.after(trail);
+    const setTrailActive = id => {
+      for (const [hid, anchor] of trailMap) {
+        anchor.classList.toggle('is-active', hid === id);
+      }
+    };
+    setTrailActive(articleH2s[0].id);
+    if (typeof window.IntersectionObserver === 'function') {
+      const obs = new window.IntersectionObserver(entries => {
+        const hit = entries.find(e => e.isIntersecting);
+        if (hit) setTrailActive(hit.target.id);
+      }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+      for (const h2 of articleH2s) obs.observe(h2);
+    }
+  }
+
+  // Phase R1: Dynamic Mind-Map / System Atlas interactive controller
+  const atlasRoots = [...document.querySelectorAll('[data-atlas-root]')];
+  for (const root of atlasRoots) {
+    const svg = root.querySelector('.atlas-svg');
+    const layer = root.querySelector('[data-atlas-layer]');
+    const viewport = root.querySelector('[data-atlas-viewport]');
+    const filterBtns = [...root.querySelectorAll('[data-atlas-filter]')];
+    const crossBtn = root.querySelector('[data-atlas-cross]');
+    const zoomBtns = [...root.querySelectorAll('[data-atlas-zoom]')];
+    const pillarNodes = [...root.querySelectorAll('[data-pillar-toggle]')];
+    const inspectables = [...root.querySelectorAll('[data-node-title]')];
+    const previewKicker = root.querySelector('[data-atlas-preview-kicker]');
+    const previewTitle = root.querySelector('[data-atlas-preview-title]');
+    const previewDesc = root.querySelector('[data-atlas-preview-desc]');
+    const previewLink = root.querySelector('[data-atlas-preview-link]');
+
+    let activePillar = 'all';
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+
+    const applyTransform = () => {
+      if (layer) layer.setAttribute('transform', `translate(${panX.toFixed(1)} ${panY.toFixed(1)}) scale(${scale.toFixed(3)})`);
+    };
+
+    const applyPillarFilter = next => {
+      activePillar = next || 'all';
+      for (const btn of filterBtns) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.atlasFilter === activePillar));
+      }
+      if (svg) {
+        for (const el of svg.querySelectorAll('[data-pillar]')) {
+          const match = activePillar === 'all' || el.dataset.pillar === activePillar || el.dataset.pillar === 'labs';
+          el.classList.toggle('is-dimmed', !match);
+        }
+      }
+      for (const card of root.querySelectorAll('.atlas-pillar-card')) {
+        card.hidden = activePillar !== 'all' && card.dataset.pillar !== activePillar;
+      }
+    };
+
+    for (const btn of filterBtns) {
+      btn.addEventListener('click', () => applyPillarFilter(btn.dataset.atlasFilter));
+    }
+    for (const node of pillarNodes) {
+      const toggle = () => {
+        const pid = node.dataset.pillarToggle;
+        applyPillarFilter(activePillar === pid ? 'all' : pid);
+      };
+      node.addEventListener('click', toggle);
+      node.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    }
+    crossBtn?.addEventListener('click', () => {
+      const on = crossBtn.getAttribute('aria-pressed') === 'true';
+      crossBtn.setAttribute('aria-pressed', String(!on));
+      svg?.classList.toggle('is-cross-hidden', on);
+    });
+    for (const btn of zoomBtns) {
+      btn.addEventListener('click', () => {
+        const op = btn.dataset.atlasZoom;
+        if (op === 'in') scale = Math.min(1.85, scale + 0.18);
+        else if (op === 'out') scale = Math.max(0.75, scale - 0.18);
+        else { scale = 1; panX = 0; panY = 0; }
+        applyTransform();
+      });
+    }
+    if (viewport) {
+      let dragging = false;
+      let sx = 0;
+      let sy = 0;
+      viewport.addEventListener('pointerdown', e => {
+        if (e.target.closest('a,button,[data-pillar-toggle]')) return;
+        dragging = true;
+        sx = e.clientX - panX;
+        sy = e.clientY - panY;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        panX = Math.max(-220, Math.min(220, e.clientX - sx));
+        panY = Math.max(-160, Math.min(160, e.clientY - sy));
+        applyTransform();
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    }
+    for (const node of inspectables) {
+      const show = () => {
+        if (previewKicker && node.dataset.nodePillar) previewKicker.textContent = node.dataset.nodePillar;
+        if (previewTitle && node.dataset.nodeTitle) previewTitle.textContent = node.dataset.nodeTitle;
+        if (previewDesc && node.dataset.nodeDesc) previewDesc.textContent = node.dataset.nodeDesc;
+        if (previewLink && node.dataset.nodeHref) {
+          previewLink.href = node.dataset.nodeHref;
+          previewLink.textContent = 'Open →';
+        }
+      };
+      node.addEventListener('mouseenter', show);
+      node.addEventListener('focus', show);
+    }
   }
 }
