@@ -417,7 +417,7 @@ def render_site(root, output, *, public_release=False):
         '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
         '<h2>WeFlow-Harness, Heterogeneous MoE Serving &amp; Verification Systems</h2>'
         '<p>Inspect concise architecture briefs with code-generated Draw.io diagrams for '
-        '<a href="projects/weflow-harness.html">WeFlow-Harness v6.5.0</a>, '
+        '<a href="projects/weflow-harness.html">WeFlow-Harness</a>, '
         '<a href="projects/heterogeneous-systems.html">Heterogeneous Local Inference &amp; Multi-Agent Control Plane</a>, '
         '<a href="projects/osef-video-evidence.html">OSEF (arXiv:2607.29401v3)</a>, and '
         '<a href="projects/zebra-techdocs.html">Northwestern Forge × Zebra</a>.</p>'
@@ -471,12 +471,12 @@ def render_site(root, output, *, public_release=False):
             if slug in links_by_stem:
                 catalog_entries.append((f'{slug}.html', 'rag-series', kicker, kicker.split(' · ', 1)[1], summary, bar, f'ch01-10 rag {slug} {summary}'))
         project_catalog_specs = (
-            ('blog-weflow-harness.html', 'agents-mcp', 'WeFlow · Ch 01 · v6.5.0', 'WeFlow-Harness v6.5.0: 8-Stage Harness & Edge/Hub Isolation',
-             'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, 0-token gates, and AST cross-file merge gates.', '#ff6b35'),
+            ('blog-weflow-harness.html', 'agents-mcp', 'WeFlow · Chapter 1', 'WeFlow-Harness: Where does each decision belong?',
+             'Trace which source can enter a conversation, how the lexical reference scopes results, and what an operations handoff records.', '#ff6b35'),
             ('blog-weflow-02-rbac-ledger.html', 'agents-mcp', 'WeFlow · Ch 02 · RBAC & Ledger', 'WeFlow-Harness: Who may see a matching document?',
              'Follow the role filter in the lexical query and see how the ledger treats changes to evidence.', '#ff6b35'),
-            ('blog-weflow-03-mcp-pruner-ast.html', 'agents-mcp', 'WeFlow · Ch 03 · Pruner & AST', 'WeFlow-Harness: 34→11 RoleToolPruner & AST Merge Gates',
-             'Compact role-scoped MCP tool schemas for KV prefix stability and enforce cross-file AST symbol gates.', '#ff6b35'),
+            ('blog-weflow-03-mcp-pruner-ast.html', 'agents-mcp', 'WeFlow · Ch 03 · Pruner & AST', 'WeFlow-Harness: Which tools should an agent see?',
+             'Inspect a narrowed candidate list and follow one static caller check before integration.', '#ff6b35'),
             ('blog-weflow-04-production-ops.html', 'agents-mcp', 'WeFlow · Chapter 4', 'When a worker goes quiet, who owns the job?',
              'Trace one reassigned task through the public lease check. Then compare it with how a web release goes live.', '#ff6b35'),
             ('blog-strata-01-moe-offload.html', 'eval-systems', 'Strata LLM · Ch 01 · MoE Offload', 'Where should the model weights live?',
@@ -487,16 +487,16 @@ def render_site(root, output, *, public_release=False):
              'Compare dual-node hot-standby cutover telemetry, compatibility aliases, and strict JSON tool validation.', '#4a6400'),
             ('agent-continue-blog.html', 'agents-mcp', 'Agent Continue · Ch 01 · v5.9.1', 'Agent Continue v5.9.1: 4-Layer Windows–Linux Workflow Derivation',
              '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#4f46e5'),
-            ('blog-ac-02-security-relay.html', 'agents-mcp', 'Agent Continue · Ch 02 · Security', 'Agent Continue: MV3 Gemini Consent Guard & 26-Tool Unified Gate',
-             'Paired Deny+Allow gem-banner validation, Workers OAuth 2.1 relay defaults, and 198.18.0.0/15 TUN diagnostics.', '#4f46e5'),
-            ('blog-ac-03-l1-l6-recovery.html', 'agents-mcp', 'Agent Continue · Ch 03 · L1–L6', 'Agent Continue: L1–L6 Reboot Recovery Ladder & <5s /ext/self-test',
-             'Targeted /readyz vs /ext/status recovery, live 401/404/423 round-trip probes, and clean token revocation.', '#4f46e5'),
+            ('blog-ac-02-security-relay.html', 'agents-mcp', 'Agent Continue · Ch 02 · Security', 'Agent Continue: Where does the bridge decide what is allowed?',
+             'Follow a local policy decision as a request moves from the browser through the relay and the Windows bridge.', '#4f46e5'),
+            ('blog-ac-03-l1-l6-recovery.html', 'agents-mcp', 'Agent Continue · Ch 03 · L1–L6', 'Agent Continue: Which layer failed after a reboot?',
+             'Distinguish a reachable process from a paired session, then check what the self-test records across the layers.', '#4f46e5'),
             ('blog-universal-email-mcp.html', 'agents-mcp', 'Email MCP · Ch 01 · Dual Transport', 'Universal Email MCP: 9 Local Stdio + 27 Cloud Streamable HTTP Tools',
              'Provider-agnostic Gmail & IMAP/SMTP MCP server with unified search, drafting, and bounded MIME reads.', '#0e6b82'),
-            ('blog-email-02-sha256-approval.html', 'agents-mcp', 'Email MCP · Ch 02 · Tamper Gate', 'Universal Email MCP: 3-Gate Approval & SHA-256 Draft Binding',
-             'Fail-closed 403 DRAFT_HASH_MISMATCH protection binding every outbound email send to SHA-256(to|subject|body).', '#0e6b82'),
-            ('blog-email-03-oauth-cloud-deploy.html', 'agents-mcp', 'Email MCP · Ch 03 · OAuth & CI', 'Universal Email MCP: OAuth 2.1 PKCE S256 & Isolated Postgres CI',
-             'Per-tenant OAuth 2.1 PKCE isolation, preview/prod Postgres separation, and 323/323 deterministic Vitest CI.', '#0e6b82'),
+            ('blog-email-02-sha256-approval.html', 'agents-mcp', 'Email MCP · Ch 02 · Tamper Gate', 'Universal Email MCP: What exactly did someone approve?',
+             'Compare what was approved with the current draft, then work through a change without sending mail.', '#0e6b82'),
+            ('blog-email-03-oauth-cloud-deploy.html', 'agents-mcp', 'Email MCP · Ch 03 · OAuth & CI', 'Universal Email MCP: Where do OAuth and deployment checks meet?',
+             'Trace the account-linking flow and read the authorization, storage, and deployment checks on their own terms.', '#0e6b82'),
             ('blog-osef-video-evidence.html', 'multimodal-vision', 'Multimodal · arXiv v3', 'OSEF: Compatible-Mass Video Evidence Fusion',
              'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#7a5f00'),
             ('blog-llava-gi.html', 'multimodal-vision', 'Multimodal · Medical VQA', 'LLaVA-GI: What counts as a held-out question?',

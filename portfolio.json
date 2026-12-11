@@ -197,7 +197,7 @@
       "description": "Routes browser agents through one shared fail-closed security gate across both OpenAI Official Tunnel stdio and persistent Cloudflare Workers OAuth 2.1 relays, while forwarding Windows OpenSSH agent identity cleanly to private Linux hosts without exposing keys or ports.",
       "details": [
         "Combines Chrome/Edge/Firefox MV3 automation (with paired-button Gemini consent gating and receipt-boundary dedup) with targeted L1–L6 reboot probing across loopback ports 39140–39150.",
-        "Enforces identical pause, Computer Use toggle, DPAPI secret storage, <5s /ext/self-test verification, and redacted audit.jsonl logging on both HTTP relay and stdio channels."
+        "Applies shared tool-policy checks on the Windows HTTP bridge and managed stdio entry point. The HTTP self-test records separate readiness, session, and revocation checks."
       ],
       "stack": [
         "MV3 Extension",
@@ -256,12 +256,12 @@
       "title": "WeFlow-Harness",
       "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
       "period": "2026–present",
-      "phase": "v6.5.0 ops hardening · 0-token CI gates & live 5-stage browser lab",
-      "summary": "Decoupled 3-tier multi-agent runtime enforcing symmetric two-way privacy ledgers, pre-scoring 4-tier SQL RBAC hybrid RAG, and a 34-tool MCP server with AST merge gates.",
-      "description": "Isolates desktop edge telemetry (<1 MB stdlib heartbeat), symmetric inbound/outbound scope isolation, SQLite WAL+FTS5 role-scoped retrieval, and least-privilege MCP tool pruning—backed by a zero-dependency 5-stage browser lab and dual-OS (Ubuntu + Windows) CI.",
+      "phase": "Public v6.3 source · Scoped retrieval, candidate tool selection and browser exercises",
+      "summary": "Multi-agent harness with conversation scopes, role-aware retrieval, a separate candidate-tool filter, and static checks during worktree integration.",
+      "description": "The public repo contains the edge adapter, SQLite retrieval code, and a browser lab. Its CI configuration runs source and browser checks on Linux and Windows.",
       "details": [
         "Uses domain-scoped lexical queries in the SQLite reference and filters hybrid text candidates before rank fusion. A separate context ledger controls which messages can enter or leave a role scope.",
-        "Ships 8 deterministic Sunlit Paper architecture diagrams (including single-main ops hardening), a 6-chapter guide, and an interactive ES-module lab matching the Python gate suite."
+        "The published guide links to code and browser exercises. Benchmarks and deployment checks require separate evidence."
       ],
       "stack": [
         "Python",
@@ -535,8 +535,8 @@
       "title": "Universal Email MCP",
       "role": "Ecosystem integration & audit · Spartina Technology (authored by Yingda Yu)",
       "period": "2026",
-      "phase": "Open-source MCP · 9 local stdio + 27 cloud HTTP tools · 323/323 CI",
-      "summary": "Provider-agnostic email MCP server (authored by Yingda Yu; ecosystem docs & audit integration) enforcing 3-gate send approval, SHA-256 draft binding, OAuth 2.1 PKCE, and isolated serverless deployment.",
+      "phase": "Open-source email tools · Local stdio and hosted HTTP",
+      "summary": "Email MCP server authored by Yingda Yu. My integration and audit work traces draft approval, scoped OAuth, and the evidence for separating preview and production settings.",
       "description": "Provider-agnostic email MCP server.",
       "details": [],
       "stack": [

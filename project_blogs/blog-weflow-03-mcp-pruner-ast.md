@@ -1,5 +1,5 @@
 ---
-title: "WeFlow-Harness Ch. 03 — 34→11 RoleToolPruner, AST Merge Gates & 0-Token SOP Enforcement"
+title: "WeFlow-Harness: Which Tools Can an Assistant See?"
 category: "Agents & MCP"
 domain: "mcp-tool-pruning-and-ast-gates"
 status: "published"
@@ -10,75 +10,62 @@ metadata_version: "2"
 tags:
   - WeFlow-Harness
   - RoleToolPruner
-  - MCP Security
+  - MCP
   - AST Merge Gate
-  - Prefix Cache
-  - LoopForge SOP
 ---
 
-# WeFlow-Harness Ch. 03 — 34→11 `RoleToolPruner`, AST Merge Gates & 0-Token SOP Enforcement
+<a id="weflow-harness-ch-03-3411-roletoolpruner-ast-merge-gates-0-token-sop-enforcement"></a>
 
-> **Interactive workbench:** Step through the `34 -> 11` tool-schema pruner and prefix-cache stability simulator in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).
+# WeFlow-Harness: Which tools can an assistant see?
 
-Start with two failures that show up the moment a multi-agent runtime grows past a handful of tools.
+A reviewer asks an assistant what tools it can use. The candidate list contains four tools. Two read information and two can change state. The list is short enough to skip relevance ranking, but the reviewer's read-only restriction still applies. In WeFlow, that restriction is checked first. A separate check runs when the coding worktree is ready to merge. It can catch a Python call that no longer matches its function, even when Git can combine the files. Both examples come from tests in the same public snapshot. [WeFlow public source at 6a967e3](https://github.com/1235357/weflow-harness/tree/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c)
 
-First, **prompt-only read-only boundaries do not hold.** If you hand a read-only reviewer agent all `34` JSON-RPC MCP tool schemas (including `git_commit`, `shell_exec`, and `publish_post`) and simply add *"Do not call write tools"* in the system prompt, one adversarial input or confused tool-call loop will eventually invoke a mutating tool—and exposing `34` tool definitions wastes thousands of prompt tokens per turn while destabilizing KV prefix caches.
+<a id="1-roletoolpruner-34-11-prefix-cache-safe-tool-ordering"></a>
 
-Second, **LLM self-reported "tests passed" is not verification.** In freeform coding loops, a worker can edit two Python modules in a worktree, leave a broken import or subtle syntax error in an untouched sibling file, and confidently report `"All changes verified cleanly."`
+## Filter the candidate list before considering its size
 
-Inspired by LoopForge's 5-layer SOP and DeepSeek Harness's prefix-stable request anatomy, **WeFlow-Harness (`v6.5.0`)** enforces both boundaries **outside the model**: a deterministic `RoleToolPruner` physically removes write schemas before the model ever sees them (`34 -> 11` pure-read tools), and a **0-token Python AST merge gate** inspects every worktree diff before code can touch the integration branch.
-
----
-
-## 1. `RoleToolPruner` (`34 -> 11`) & Prefix-Cache-Safe Tool Ordering
-
-Read **Figure 1** to trace how a tool request passes through schema pruning, prefix-stable ordering, and worktree AST verification:
+The Model Context Protocol (MCP) lets a server describe the tools a client can discover and call. The repository's server test counts 34 registered tools. Its registry explicitly marks 11 names with a read-only hint. These are counts for that snapshot. The pruner starts with the candidate list its caller supplies. In read-only mode, it keeps the candidates that also appear in the read-only registry, then checks the list size and query. The returned order follows the input order. [Server fixture](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L118-L139) · [Registry](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/mcp_server.py#L25-L40) · [Pruner](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139)
 
 <figure class="kunling-figure" id="weflow-tool-pruner-ast-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-tool-pruner-ast-gate.svg" alt="WeFlow-Harness RoleToolPruner projecting 34 registered MCP tools down to 11 pure-read tools for reviewer roles before LLM inference, maintaining sorted prefix-cache-safe tool order, and gating worktree merges with a 0-token Python AST import and syntax checker" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — Deterministic <code>34 → 11</code> <code>RoleToolPruner</code> &amp; 0-Token AST Merge Gate.</strong> Read-only roles never receive mutating tool schemas, tool lists stay deterministically sorted to preserve KV prefix caches, and every worktree merge must clear deterministic AST and secret scans. <a href="figures/weflow-tool-pruner-ast-gate.svg">Open full-size SVG →</a> · <a href="figures/weflow-tool-pruner-ast-gate.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/weflow-tool-pruner-ast-gate.svg" alt="Two independent test cases. In the first, the read-only filter reduces a four-tool list to two entries before the size check. In the second, a Git integration checks a Python call against the updated function signature before merging." loading="eager" decoding="async"></div>
+<figcaption><strong>Two checks on two different inputs.</strong> The top row selects tool names for a model request. The bottom row checks the files in a candidate Git integration. <a href="figures/weflow-tool-pruner-ast-gate.svg">Full-size SVG</a> · <a href="figures/weflow-tool-pruner-ast-gate.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### Why `read_only_tools_only` Must Run Before Any Tool-Count Early Exit
+<a id="why-read_only_tools_only-must-run-before-any-tool-count-early-exit"></a>
 
-During an internal audit we caught a subtle ordering bug in naive tool pruners: if a pruner has an early-exit shortcut like `if len(tools) <= 20: return tools` *before* checking `read_only_tools_only`, then any compact server with `18` tools (including `delete_file`) skips the read-only filter completely!
+### See what the reviewer receives
 
-WeFlow enforces strict fail-closed ordering:
-1. **Role projection first (`WEFLOW_PURE_READ_TOOLS`):** If a role is marked `read_only_tools_only = True` (e.g., cold reviewer, verifier, or triage scout), filter strictly against the `11` verified `readOnlyHint=True` tools (`34 -> 11`), regardless of total tool count.
-2. **Deterministic alphabetical sort (`prefix_hash`):** Sort the surviving tool schemas canonically so the LLM's system prompt + `tools[]` prefix hashes identically across turns—preserving **>99% KV-cache prefix reuse** instead of re-prefilling `12,000+` tokens every step!
-3. **Runtime dispatch re-check:** Even if a caller crafts a raw JSON-RPC `tools/call` naming a pruned write tool, the MCP server rejects it with `-32601 / FORBIDDEN_FOR_ROLE` before touching disk.
+The test passes `get_current_time`, `forge_org_brief`, `schedule_create`, and `weflow_wechat_send`. The query asks for a tool inventory and the size threshold is 20. Changing the registry input changes the result. [Tool inventory fixture](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v620_agent_first_mcp_scheduler.py#L76-L104)
 
-| Gate Layer | Cost in LLM Tokens | What It Checks | Action on Failure |
-| :--- | :---: | :--- | :--- |
-| **`RoleToolPruner` projection** | **`0` tokens** | `readOnlyHint == True` + role allowlist (`34 -> 11`) | Mutating schemas physically omitted from `tools[]` |
-| **Canonical prefix sort** | **`0` tokens** | Stable tool & section ordering (`Runtime Context` appended at tail) | Prevents silent KV-cache invalidation across multi-turn steps |
-| **AST & import merge gate** | **`0` tokens** | `ast.parse()` + cross-module symbol check + secret regex scan on worktree diff | Blocks worktree merge before `main` or integration branch is touched |
-| **5-Layer SOP verification** | **`0` tokens** | Required receipt files, test exit codes, zero unverified claims | Rejects `"done"` transitions that lack runnable evidence |
+| Fixture input | Tool names returned |
+| --- | --- |
+| Read-only mode, registry supplied | `get_current_time`, `forge_org_brief` |
+| Read-only mode, registry missing | Empty list |
 
----
+This experiment tests the candidate list. In the public JSON-RPC handler, discovery applies annotations and dispatch looks up the registered tool name. If an application needs read-only execution, it must authorize operations at the point where they run. A shorter candidate list can reduce the schema text to send. The test measures the names returned and makes no inference about cache hit rates. The [browser exercise](browser-rag/systems-lab.html#sl-cell-pruner) lets you inspect a separate illustrative list without starting the Python runtime. [JSON-RPC handler](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/mcp_server.py#L798-L828)
 
-## 2. Worked Example: Catching a Cross-File Breakage at Zero Token Cost
+<a id="2-worked-example-catching-a-cross-file-breakage-at-zero-token-cost"></a>
 
-Suppose Worker A edits `weflow/rag/engine.py` in an isolated Git worktree and renames `build_rbac_clause()` to `compile_role_sql()`, forgetting that `weflow/mcp_server.py` imports `build_rbac_clause`.
+## Follow a function change across two worktrees
 
-- **Without an AST merge gate:** Worker A's local unit test for `rag/engine.py` passes, Worker A reports `[done]`, and `main` breaks on import.
-- **With WeFlow's `git_pool` AST gate:** Before merging the worktree, a pure-stdlib Python check parses every `.py` file in the candidate tree (`ast.parse`), verifies imported top-level symbols across modified modules, scans for secret prefixes (`sk-`, `ghp_`, `AKIA`), and rejects the merge in `< 120 ms` with exact file + line diagnostics (`weflow/mcp_server.py:42: unresolved import build_rbac_clause`)—zero LLM tokens spent!
+Two agents change different files. A **worktree** is a checked-out copy of a branch that lets its owner work in a separate directory. In the public integration test, the first agent updates `calc(a, b)` to require `tax` and integrates that change. The second agent adds `calc(1, 2)` in another file. Git can rebase the second change because the edits do not touch the same lines. Running the combined code would fail because the function now requires three arguments. The coordinator parses the Python syntax tree, compares the changed call with the function definition, and returns `AST_SEMANTIC_REJECTED` before the fast-forward merge. [Two-worktree test](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_weflow_v44_phase_f.py#L56-L81) · [Static check](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L58) · [Integration order](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L91-L109)
 
----
+The check recognizes direct calls to uniquely named top-level functions and compares the arguments it can see. It skips calls that unpack positional or keyword arguments. A runtime test is needed to establish which arguments an unpacked call receives or whether a function returns the right value. The coordinator can run a supplied verification command before integration.
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+Run the two named test cases in the public checkout after installing its development dependencies.
 
-**Honest boundary:** Static AST checks catch syntax errors, broken top-level imports, and forbidden patterns instantly, but they cannot prove runtime semantic correctness (such as an off-by-one SQL limit or a subtle async race condition). AST gates are a *floor* that runs alongside—never instead of—behavioral unit and integration tests.
+```bash
+python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory
+python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
+```
 
-> **Unseen transfer check:** An engineer writes a tool pruner for a 15-tool database MCP server (`10` read queries, `5` `DROP/UPDATE` tools):
-> ```python
-> def prune_tools(tools, role):
->     if len(tools) <= 20:
->         return tools
->     if role.read_only:
->         return [t for t in tools if t.read_only_hint]
->     return tools
-> ```
-> What happens when a `read_only` auditor agent connects to this 15-tool server, and how do you fix the control flow?
->
-> *Check yourself:* Because `len(tools) == 15 <= 20`, the function returns early **before** checking `role.read_only`, handing all 5 `DROP/UPDATE` tools to the read-only auditor! Fix: always execute the `role.read_only` security filter **first** (and enforce the exact same check inside the server's `tools/call` dispatcher).
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
+
+## Diagnose two changes in a new repository
+
+A documentation reviewer has three candidate tools and no read-only registry. In a separate Git worktree, a contributor updates a call to `format_event(*fields)` after another contributor changes the function's signature. What will each check conclude, and what would you verify next?
+
+<details>
+<summary>Check yourself</summary>
+<p>With read-only mode on, the caller receives an empty tool list. Before restoring any names, verify which of the allowed handlers are read-only. The AST gate skips the unpacked call because it cannot determine the number of arguments from that expression. Use a behavioral test with the actual values of <code>fields</code> to verify the call after integration.</p>
+</details>

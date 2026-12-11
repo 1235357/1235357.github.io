@@ -1,5 +1,5 @@
 ---
-title: "Agent Continue Ch. 02 — MV3 Scheduler, Gemini Consent Guard & 26-Tool Unified Security Gate"
+title: "Agent Continue Ch. 02 - Where should a desktop tool request be checked?"
 category: "Agents & MCP"
 domain: "agent-continue-security"
 status: "published"
@@ -16,59 +16,54 @@ tags:
   - Cloudflare Workers
 ---
 
-# Agent Continue Ch. 02 — MV3 Scheduler, Gemini Consent Guard & 26-Tool Unified Security Gate
+<a id="agent-continue-ch-02-mv3-scheduler-gemini-consent-guard-26-tool-unified-security-gate"></a>
 
-> **Interactive workbench:** Trace how both HTTP relay and OpenAI Tunnel stdio requests pass through the shared `mcp-security.mjs` Kill Switch and Computer Use consent gate in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).
+# Agent Continue Ch. 02 — Where should a desktop tool request be checked?
 
-Start with the single most dangerous security vulnerability we ever caught in **Agent Continue**—and remember *how* we caught it.
+An operator turns off Computer Use. The same request could arrive through an HTTP relay or a managed tunnel. The transport helps the request reach Windows. The Windows bridge still has to decide whether the requested tool may run. This chapter follows that decision in Agent Continue v5.9.1. [Versioned release source](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/README.md)
 
-All unit tests were green. Our HTTP `/mcp` server enforced Bearer OAuth 2.1 tokens, a disk-backed `paused` Kill Switch (`HTTP 423`), a toggleable Computer Use allowlist, path guards, and redacted `audit.jsonl` logging. Yet during a zero-context cold audit, a fresh reviewer traced the **default path** used by ChatGPT / Your Dot: **OpenAI Official Tunnel (`stdio`) -> `windows-full-mcp.mjs`**. Because `windows-full-mcp.mjs` ran over `stdio` rather than HTTP `/mcp`, it **bypassed `mcp-security.mjs` and `audit.jsonl` completely!**
+<a id="1-unified-26-tool-18-8-security-gate-paired-gemini-consent-guard"></a>
 
-At the exact same time, browser-side automation in Gemini surfaced a second subtle failure: Gemini's `remy-confirmation-card` and `gem-banner` DOM nodes share button classes with outer toolbar controls—meaning a naive *"click Allow"* selector could either accidentally click an unrelated toolbar button or approve a high-risk destructive prompt!
+## Follow one request to the Windows policy
 
-Chapter 02 explains how **Agent Continue `v5.9.1`** eliminated both classes of failure by unifying all **26 tools (`18 core + 8 toggleable Computer Use`)** behind one disk-synced fail-closed `mcp-security.mjs` gate across both transports, and locking Gemini consent behind paired visible `Deny + Allow` DOM invariants.
-
----
-
-## 1. Unified 26-Tool (`18 + 8`) Security Gate & Paired Gemini Consent Guard
-
-Read **Figure 1** to trace the browser MV3 boundary and the dual-transport server security funnel:
+Say an assistant requests a registered Computer Use tool while the local setting is off. In the Streamable HTTP handler, the Windows process calls `security.evaluateToolCall` before it runs the tool. The standard installed stdio entry point used by the managed OpenAI tunnel calls the same guard. The guard refreshes its policy from disk, checks for an operator pause, then checks the Computer Use setting. [HTTP handler](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1422-L1452) · [stdio handler](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/native/desktop-commander/windows-full-mcp.mjs#L2293-L2317) · [Policy evaluation](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/mcp-security.mjs#L256-L268)
 
 <figure class="kunling-figure" id="ac-security-relay-figure">
-<div class="diagram-scroll-frame"><img src="figures/ac-mv3-gemini-guard-26tools.svg" alt="Agent Continue v5.9.1 security architecture showing MV3 paired Deny plus Allow Gemini gem-banner consent guard, highRiskActionOptionPattern deny precedence, unified mcp-security.mjs gate shared by both Cloudflare Workers OAuth 2.1 HTTP relay and OpenAI Tunnel stdio, and 18 core versus 8 toggleable Computer Use tools" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — MV3 Paired Consent Guard &amp; Dual-Transport Unified 26-Tool Security Gate.</strong> Both Cloudflare Workers OAuth 2.1 HTTPS and OpenAI Official Tunnel stdio execute the exact same <code>mcp-security.mjs</code> policy file, Kill Switch, and redacted <code>audit.jsonl</code> logger. <a href="figures/ac-mv3-gemini-guard-26tools.svg">Open full-size SVG →</a> · <a href="figures/ac-mv3-gemini-guard-26tools.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/ac-mv3-gemini-guard-26tools.svg" alt="The browser checks page consent separately. Relayed HTTP and managed stdio requests reach a shared Windows tool policy, which applies pause and Computer Use settings." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1. From transport to a Windows policy decision.</strong> Read the two transport paths and follow them to the shared guard. Find the two conditions that stop the example on this page. Browser consent is shown separately. <a href="figures/ac-mv3-gemini-guard-26tools.svg">Open full-size SVG</a> · <a href="figures/ac-mv3-gemini-guard-26tools.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### Why the `18 Core + 8 Toggleable Computer Use` Split Matters
+<a id="why-the-18-core-8-toggleable-computer-use-split-matters"></a>
 
-| Tool Group | Count | Examples | Execution Requirement | Toggleable Independently? |
-| :--- | :---: | :--- | :--- | :---: |
-| **Core Headless Tools** | **`18`** | `windows_status`, PowerShell exec, file read/write, PTY, `ssh_exec`, `research_ssh` | Runs headlessly even on locked screen / SSH jump-host | Always gated by Kill Switch + path/shell guard |
-| **Computer Use UIA Tools** | **`8`** | `desktop_screenshot`, `desktop_list_windows`, `desktop_focus_window`, `desktop_ui_tree`, `desktop_mouse`, `desktop_keyboard`, `desktop_clipboard`, `desktop_browser_open` | Requires unlocked interactive Windows desktop session | **Yes — `computerUseEnabled` defaults fail-closed on corrupt policy!** |
+### Compare discovery with the decision to run
 
-Look at the exact fail-closed policy synchronization inside `bridge/mcp-security.mjs`:
-- If `policy.json` is missing, truncated, or contains invalid JSON, `syncPolicyFromDisk()` sets **`paused = true`** and **`computerUseEnabled = false`**—never falling back to *"allow all"*!
-- Both the HTTP `/mcp` handler (Cloudflare Workers / Tailscale OAuth 2.1) and the `stdio` handler (`windows-full-mcp.mjs` for OpenAI Tunnel) call the **exact same** `authorizeToolCall(toolName, args)` function and write redacted JSONL entries to `audit.jsonl`.
+| Operator state and request | Decision at the Windows handler |
+| :--- | :--- |
+| Bridge is paused and the request reaches the tool guard. | Stop at the pause check, before checking the requested capability. |
+| Bridge is active. Computer Use is off. An already-listed desktop tool is requested. | Decline with `computer_use_disabled`. The guard reads current policy even if the client listed tools earlier. |
+| Bridge is active. Computer Use is on. A desktop tool is requested. | Continue through the applicable policy and tool checks. The result of the tool call still needs its own evidence. |
 
----
+The release describes 18 core tools and eight optional Computer Use tools. The tool list helps clients choose a capability. The call handler still enforces the current setting on each request. Both standard handlers write audit outcomes through the shared implementation. [Release capabilities](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/README.md#L108-L120) · [Tool list filtering](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/native/desktop-commander/windows-full-mcp.mjs#L893-L909) · [Audit handling](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1431-L1453)
 
-## 2. Browser MV3 Hardening: Solving ProseMirror, React 18 & Gemini Banner Traps
+<a id="2-browser-mv3-hardening-solving-prosemirror-react-18-gemini-banner-traps"></a>
 
-Automating real web AI UIs (`ChatGPT`, `Your Dot`, `Gemini`, `Claude`) inside a Manifest V3 extension breaks naive `element.click()` scripts for four concrete browser-engine reasons:
+## Keep browser consent tied to the visible action
 
-1. **MAIN vs. ISOLATED world drift:** ProseMirror / React 18+ editors reject synthetic `isTrusted = false` events or drop edits made from the extension's `ISOLATED` world unless committed through controlled input/clipboard dispatch (`editor-commit.js`).
-2. **Paired `Deny + Allow` sibling guard (`gem-banner`):** Before auto-clicking a routine tool confirmation in Gemini, the content script verifies that a **visible paired `Deny` button and `Allow` button** share the exact same confirmation card container *and* that `highRiskActionOptionPattern` (CAPTCHA, payment, credential entry, destructive shell/merge actions) does **not** match—otherwise it refuses to click and hands control to the human.
-3. **Receipt-boundary deduplication (`receiptBoundaryToken`):** Hydration glitches where `data-message-id === null` temporarily appear during SPA navigation used to cause duplicate prompt sends; anchoring each scheduled turn to a deterministic boundary token stops double-commits completely.
-4. **Zero-idle-cost Cloudflare Workers Relay:** Using Cloudflare Durable Objects' WebSocket Hibernation API (`setWebSocketAutoResponse('ping', 'pong')`), 25-second keepalive heartbeats stay under `< 5%` of free-tier quota while preserving a persistent OAuth 2.1 URL across Windows reboots.
+The browser extension can encounter ordinary page controls alongside a confirmation. For a Gemini confirmation card, the extension checks that the approval belongs to that card and screens the action for high-risk language. If the action calls for human consent, leave it with the user. That browser decision is separate from the Windows guard on a requested tool. [Browser confirmation handling](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/content.js#L475-L530)
 
----
+The Cloudflare relay forwards traffic to the bridge. Its WebSocket auto-response handles keepalive traffic. Account usage and operating cost require evidence from the deployment. [Relay keepalive handling](https://github.com/Spartina-Technology/agent-continue-relay/blob/be035dbf76c194f887c75ddccf5f662e4da93997/src/relay-core.mjs#L88-L101)
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-**Honest boundary:** Unifying `mcp-security.mjs` closes the stdio-vs-HTTP bypass, and DPAPI (`ProtectedData`) encrypts bridge tokens at rest under the current Windows user profile. However, any local process running *as the same logged-in Windows user* can still inspect user-owned files—the security boundary protects against **remote/unauthenticated network callers and prompt-injected web agents**, not a compromised local OS account.
+## Predict the decision after a setting changes
 
-> **Unseen transfer check:** A developer adds a new `desktop_record_video` tool to `windows-full-mcp.mjs` (the OpenAI Tunnel stdio entrypoint) and tests it locally with `computerUseEnabled = false`. Because they forgot to add `'desktop_record_video'` to `COMPUTER_USE_TOOLS` in `mcp-security.mjs`, the tool executes even when Computer Use is disabled.
-> 1. What architectural flaw allowed an unlisted tool to default to allowed?
-> 2. How should a fail-closed registry prevent new UI tools from ever shipping unguarded?
->
-> *Check yourself:* (1) Relying on a manually maintained denylist/subset without a **default-deny manifest check** lets newly added tools bypass the `computerUseEnabled` guard. (2) Every registered tool must declare an explicit capability tier (`core` vs `computer_use`) in one shared registry validated by a CI parity test (`len(CORE) == 18`, `len(COMPUTER_USE) == 8`, and `registered_tools == CORE | COMPUTER_USE`), failing closed if an undeclared tool appears.
+A client lists its tools in the morning while Computer Use is enabled. The operator pauses the bridge and disables Computer Use during lunch. In the afternoon the client asks for a previously listed desktop tool through the managed stdio tunnel. Which condition stops it first? What changes when the operator lifts the pause but leaves Computer Use disabled?
+
+<details>
+<summary>Check yourself</summary>
+
+The paused bridge stops the first call at the pause check. After the pause is lifted, the same request reaches the capability check and is denied because Computer Use remains disabled. The earlier list describes what was visible at the time. The guard decides using the policy in force when the call arrives.
+
+</details>
+
+[Try the illustrative policy trace](browser-rag/systems-lab.html) · [Continue with bridge diagnosis](blog-ac-03-l1-l6-recovery.html)

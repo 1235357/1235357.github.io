@@ -160,6 +160,29 @@ class RAGReadingTest(unittest.TestCase):
                     html.index('class="docs-tree"', html.index('class="mobile-outline"')),
                 )
 
+    def test_each_individual_project_opens_only_its_branch_in_the_sidebar_and_has_a_map_node(self):
+        individual_pages = {
+            'osef': 'blog-osef-video-evidence.html',
+            'llava-gi': 'blog-llava-gi.html',
+            'zebra': 'blog-zebra-techdocs.html',
+            'cs496': 'blog-cs496-evidence-agent.html',
+            'debate': 'blog-debate-engine.html',
+            'reviewreceipt': 'blog-reviewreceipt-blind.html',
+            'newspulse': 'blog-newspulse-cs310.html',
+            'writing': 'blog-academic-writing-skill.html',
+        }
+        atlas = parsed((self.output / 'atlas.html').read_text(encoding='utf-8')).elements
+        map_paths = {attrs['data-atlas-filter'] for tag, attrs in atlas
+                     if tag == 'button' and 'data-atlas-filter' in attrs}
+        self.assertTrue(individual_pages.keys() <= map_paths)
+        self.assertNotIn('research', map_paths)
+        for branch, page in individual_pages.items():
+            with self.subTest(page=page):
+                contents = (self.output / page).read_text(encoding='utf-8')
+                opened = {attrs['data-pillar'] for tag, attrs in parsed(contents).elements
+                          if tag == 'details' and 'data-pillar' in attrs and 'open' in attrs}
+                self.assertEqual(opened, {branch})
+
     def test_nested_header_footer_and_styles_point_to_the_root(self):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
         links = [attrs.get('href') for tag, attrs in parsed(html).elements if tag in ('a', 'link')]

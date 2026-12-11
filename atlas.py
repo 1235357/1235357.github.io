@@ -1,18 +1,18 @@
 """Dynamic Graphical Mind-Map / System Atlas Navigator GUI (atlas.html + embedded stage)."""
 from html import escape
-import math
 from project_pages import BRAND_MARK_HTML
+from rag_reading import INDIVIDUAL_PATHS
 
 
 ATLAS_PILLARS = (
     {
         'id': 'rag',
-        'short': 'P1 · Full-Spectrum RAG',
+        'short': 'Full-Spectrum RAG',
         'label': 'Full-Spectrum Production & Browser RAG',
         'color': '#002fa7',
         'soft': '#e6edfa',
         'hub_href': 'browser-rag/index.html',
-        'summary': '10-chapter guide across Browser WebGPU, SQL RBAC pre-filter RRF, Context Ledgers, and Ray Data/Serve.',
+        'summary': 'Ten articles follow document preparation, retrieval, and evaluation across local and distributed runtimes.',
         'chapters': (
             ('01-two-lifecycles', '01 · Two Lifecycles', '01-two-lifecycles.html', 'Separate offline artifact preparation from online per-query verification.'),
             ('02-contracts-before-services', '02 · Service Contracts', '02-contracts-before-services.html', 'Request-ID scoping, timeouts, and REFUSE vs transport outage separation.'),
@@ -28,22 +28,22 @@ ATLAS_PILLARS = (
     },
     {
         'id': 'weflow',
-        'short': 'P2 · WeFlow-Harness',
-        'label': 'WeFlow-Harness v6.5.0 & Multi-Agent Ops',
+        'short': 'WeFlow-Harness',
+        'label': 'WeFlow-Harness',
         'color': '#c2410c',
         'soft': '#fee8de',
         'hub_href': 'projects/weflow-harness.html',
-        'summary': 'Decoupled 3-tier multi-agent runtime: 4-tier SQL RBAC pre-filter, Context Ledger, RoleToolPruner, and WAL ops.',
+        'summary': 'Follow scoped context, role-aware retrieval, candidate tool selection, and job handoff.',
         'chapters': (
-            ('blog-weflow-harness', 'Ch 01 · 8-Stage Harness', 'blog-weflow-harness.html', 'Edge/Hub isolation, PEP 562 lazy imports, and fail-closed RAG contracts.'),
+            ('blog-weflow-harness', 'Ch 01 · Harness boundaries', 'blog-weflow-harness.html', 'Trace the boundary between an adapter, a protected scope, and a durable result.'),
             ('blog-weflow-02-rbac-ledger', 'Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'Trace the lexical role filter and the rules for saving evidence.'),
-            ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · 34->11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'RoleToolPruner schema compaction, AST merge gates, and 0-token SOP loops.'),
+            ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'Inspect a narrowed tool list and a static caller check before merging.'),
             ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
         ),
     },
     {
         'id': 'strata',
-        'short': 'P3 · Heterogeneous LLM',
+        'short': 'Local LLM Systems',
         'label': 'Heterogeneous Local LLM & Strata Cutover',
         'color': '#4a6400',
         'soft': '#f2f8e1',
@@ -57,52 +57,41 @@ ATLAS_PILLARS = (
     },
     {
         'id': 'agent-continue',
-        'short': 'P4 · Agent Continue',
+        'short': 'Agent Continue',
         'label': 'Agent Continue v5.9.1 Bridge',
         'color': '#4f46e5',
         'soft': '#eef2ff',
         'hub_href': 'agent-continue.html',
-        'summary': 'Cross-browser MV3 scheduler paired with 26-tool (18+8) Windows/OpenSSH MCP relay and L1-L6 reboot recovery.',
+        'summary': 'Follow the extension, Windows bridge, relay, and recovery checks across their separate boundaries.',
         'chapters': (
             ('agent-continue-blog', 'Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'First-principles Windows-Linux bridge keeping private GPU nodes off the internet.'),
-            ('blog-ac-02-security-relay', 'Ch 02 · MV3 & 26-Tool Gate', 'blog-ac-02-security-relay.html', 'Paired Gemini consent guard, Workers OAuth 2.1 default, and mcp-security parity.'),
-            ('blog-ac-03-l1-l6-recovery', 'Ch 03 · L1-L6 Recovery', 'blog-ac-03-l1-l6-recovery.html', 'Targeted /readyz vs /ext/status probes, <5s /ext/self-test, and revocation.'),
+            ('blog-ac-02-security-relay', 'Ch 02 · Where permission is checked', 'blog-ac-02-security-relay.html', 'Follow one request from the relay to the local decision.'),
+            ('blog-ac-03-l1-l6-recovery', 'Ch 03 · L1-L6 Recovery', 'blog-ac-03-l1-l6-recovery.html', 'Distinguish process readiness, pairing state, and revocation.'),
         ),
     },
     {
         'id': 'email-mcp',
-        'short': 'P5 · Email MCP',
+        'short': 'Universal Email MCP',
         'label': 'Universal Email MCP',
         'color': '#0e6b82',
         'soft': '#e6f4f7',
         'hub_href': 'blog-universal-email-mcp.html',
-        'summary': 'Provider-agnostic Gmail & IMAP/SMTP MCP server: 9 local stdio + 27 cloud tools, SHA-256 draft binding, OAuth 2.1 PKCE.',
+        'summary': 'Trace the local and hosted email tools, draft approval, and account linking.',
         'chapters': (
             ('blog-universal-email-mcp', 'Ch 01 · 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'Unified provider-agnostic email discovery, drafting, and bounded MIME reads.'),
-            ('blog-email-02-sha256-approval', 'Ch 02 · SHA-256 Tamper Gate', 'blog-email-02-sha256-approval.html', '3-gate out-of-band approval and single-use SHA-256 draft hash binding.'),
-            ('blog-email-03-oauth-cloud-deploy', 'Ch 03 · OAuth 2.1 & Cloud CI', 'blog-email-03-oauth-cloud-deploy.html', 'PKCE S256 token isolation, preview/prod Postgres, and 323/323 Vitest CI.'),
+            ('blog-email-02-sha256-approval', 'Ch 02 · Approval follows the draft', 'blog-email-02-sha256-approval.html', 'See why editing an approved draft changes what must be approved.'),
+            ('blog-email-03-oauth-cloud-deploy', 'Ch 03 · OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'Trace authorization and separate isolated tests from deployment evidence.'),
         ),
     },
+) + tuple(
     {
-        'id': 'research',
-        'short': 'P6 · Vision & Eval',
-        'label': 'Multimodal Vision & Evidence Research',
-        'color': '#7a5f00',
-        'soft': '#fbf6e1',
-        'hub_href': 'projects/osef-video-evidence.html',
-        'summary': 'OSEF video evidence fusion, LLaVA-GI medical VQA, Forge x Zebra TechDocs, CS496, DebateEngine, ReviewReceipt, NewsPulse.',
-        'chapters': (
-            ('blog-osef-video-evidence', 'OSEF Video Evidence', 'blog-osef-video-evidence.html', 'Compatible-Mass interval pooling (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).'),
-            ('blog-llava-gi', 'LLaVA-GI Medical VQA', 'blog-llava-gi.html', 'Join each answer to a question, then audit image-level overlap.'),
-            ('blog-zebra-techdocs', 'Forge x Zebra TechDocs', 'blog-zebra-techdocs.html', '54 retrospective forum checks separated from 9 live human-verified findings.'),
-            ('blog-cs496-evidence-agent', 'CS 496 Evidence Agent', 'blog-cs496-evidence-agent.html', 'Deterministic OS/hardware precondition gates before LLM synthesis.'),
-            ('blog-debate-engine', 'DebateEngine v0.2.0', 'blog-debate-engine.html', 'Pydantic v2 typed claims, Devil Advocate rotation, and CI SARIF exports.'),
-            ('blog-reviewreceipt-blind', 'ReviewReceipt (/blind)', 'blog-reviewreceipt-blind.html', 'Show opposite candidate orders, then map choices to canonical candidates.'),
-            ('blog-newspulse-cs310', 'NewsPulse CS 310', 'blog-newspulse-cs310.html', 'Follow the date cutoff and separate descriptive relationships from the predictive fit.'),
-            ('blog-academic-writing-skill', 'Academic Writing Skill', 'blog-academic-writing-skill.html', 'Run one deterministic title check, then review a claim against its table.'),
-        ),
-    },
+        'id': pid, 'short': short, 'label': label, 'color': color, 'soft': soft,
+        'hub_href': href, 'summary': summary,
+        'chapters': ((slug, lesson, f'{slug}.html', summary),),
+    }
+    for pid, label, short, color, soft, href, summary, lesson, slug in INDIVIDUAL_PATHS
 )
+
 
 ATLAS_LABS = (
     ('lab-inspector', 'WebGPU PDF Inspector', 'browser-rag/inspector.html', '#002fa7', 'Upload any PDF locally and inspect UTF-16 spans + BM25/WebGPU retrieval.'),
@@ -112,11 +101,13 @@ ATLAS_LABS = (
 )
 
 CROSS_PROBLEM_EDGES = (
-    ('rag', 'weflow', 'Fail-Closed Pre-Filter RRF'),
-    ('weflow', 'email-mcp', 'Least-Privilege & Tamper Gates'),
+    ('rag', 'weflow', 'Retrieval and role scope'),
+    ('weflow', 'email-mcp', 'Tool selection and write approval'),
     ('rag', 'strata', 'KV Prefix Cache & Throughput'),
-    ('weflow', 'agent-continue', 'Zero-Exposure Local/Cluster Isolation'),
-    ('rag', 'research', 'Evidence Grounding & Audit Receipts'),
+    ('weflow', 'agent-continue', 'Local and remote boundaries'),
+    ('rag', 'cs496', 'When evidence applies'),
+    ('osef', 'llava-gi', 'Matching evidence to an answer'),
+    ('debate', 'reviewreceipt', 'Review evidence'),
     ('agent-continue', 'email-mcp', 'OAuth 2.1 & Fail-Closed Consent'),
 )
 
@@ -138,12 +129,10 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     """Render interactive SVG + HTML Dynamic Mind-Map / System Atlas navigator."""
     cx, cy = 560, 290
     hub_positions = {
-        'rag': (220, 128),
-        'weflow': (560, 96),
-        'strata': (900, 128),
-        'agent-continue': (220, 452),
-        'email-mcp': (560, 484),
-        'research': (900, 452),
+        'rag': (155, 105), 'weflow': (425, 105), 'strata': (695, 105), 'agent-continue': (965, 105),
+        'email-mcp': (155, 222), 'osef': (965, 222),
+        'llava-gi': (155, 365), 'zebra': (965, 365), 'cs496': (560, 425),
+        'debate': (155, 535), 'reviewreceipt': (425, 535), 'newspulse': (695, 535), 'writing': (965, 535),
     }
 
     svg_edges = []
@@ -152,21 +141,33 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     fallback_groups = []
     total_chapters = 0
 
+    visible_ids = {path['id'] for path in ATLAS_PILLARS if _filter_chapters(path['chapters'], available_pages)}
+    path_count = len(visible_ids)
+    names_by_id = {path['id']: path['short'] for path in ATLAS_PILLARS}
+    related = []
     for src_id, dst_id, edge_label in CROSS_PROBLEM_EDGES:
+        if src_id not in visible_ids or dst_id not in visible_ids:
+            continue
         x1, y1 = hub_positions[src_id]
         x2, y2 = hub_positions[dst_id]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2 - 18
         svg_cross.append(
             f'<path class="atlas-cross-edge" d="M {x1} {y1} Q {mx:.1f} {my:.1f} {x2} {y2}" '
             f'data-from="{src_id}" data-to="{dst_id}"/>'
-            f'<text class="atlas-cross-label" x="{mx:.1f}" y="{my - 4:.1f}" text-anchor="middle">{escape(edge_label)}</text>'
+        )
+        related.append(
+            f'<li><strong>{escape(edge_label)}</strong> '
+            f'{escape(names_by_id[src_id])} ↔ {escape(names_by_id[dst_id])}</li>'
         )
 
     for pillar in ATLAS_PILLARS:
         pid = pillar['id']
         px, py = hub_positions[pid]
         chapters = _filter_chapters(pillar['chapters'], available_pages)
+        if not chapters:
+            continue
         total_chapters += len(chapters)
+        chapter_label = '1 article' if len(chapters) == 1 else f'{len(chapters)} articles'
         hub_href = _resolve_href(pillar['hub_href'], path_prefix)
 
         svg_edges.append(
@@ -184,6 +185,25 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         total_w = cols * pill_w + (cols - 1) * col_gap
         grid_x0 = (1120 - total_w) / 2
         grid_y0 = 178
+        focus_width = max(512, total_w + 64)
+        focus_left = (1120 - focus_width) // 2
+        rows = (n + cols - 1) // cols
+        focus_bottom = grid_y0 + rows * (pill_h + row_gap) + 20
+        focus_viewbox = f'{focus_left} 36 {focus_width} {focus_bottom - 36}'
+        svg_nodes.append(
+            f'<g class="atlas-focus-hub" tabindex="0" role="button" aria-label="Back to all projects" '
+            f'data-pillar="{pid}" data-pillar-toggle="{pid}" data-focus-viewbox="{focus_viewbox}" '
+            f'data-node-title="{escape(pillar["label"], quote=True)}" '
+            f'data-node-pillar="{escape(pillar["short"], quote=True)}" '
+            f'data-node-desc="{escape(pillar["summary"], quote=True)}" '
+            f'data-node-href="{escape(hub_href, quote=True)}">'
+            f'<rect x="380" y="64" width="360" height="58" rx="0" '
+            f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2.2"/>'
+            f'<text class="atlas-pillar-title" x="560" y="88" text-anchor="middle" fill="#0a0a0a">{escape(pillar["label"])}</text>'
+            f'<text class="atlas-pillar-count" x="560" y="108" text-anchor="middle" fill="{pillar["color"]}">{chapter_label} · Back to map</text>'
+            '</g>'
+        )
+
         leaf_links = []
         for idx, (slug, short_label, rel_href, desc) in enumerate(chapters):
             col = idx % cols
@@ -217,19 +237,6 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             )
 
         svg_nodes.append(
-            f'<g class="atlas-focus-hub" tabindex="0" role="button" '
-            f'data-pillar="{pid}" data-pillar-toggle="{pid}" '
-            f'data-node-title="{escape(pillar["label"], quote=True)}" '
-            f'data-node-pillar="{escape(pillar["short"], quote=True)}" '
-            f'data-node-desc="{escape(pillar["summary"], quote=True)}" '
-            f'data-node-href="{escape(hub_href, quote=True)}">'
-            f'<rect x="380" y="64" width="360" height="58" rx="0" '
-            f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2.2"/>'
-            f'<text class="atlas-pillar-title" x="560" y="88" text-anchor="middle" fill="#0a0a0a">{escape(pillar["label"])}</text>'
-            f'<text class="atlas-pillar-count" x="560" y="108" text-anchor="middle" fill="{pillar["color"]}">{len(chapters)} chapters · click to return to all 6 pillars</text>'
-            '</g>'
-        )
-        svg_nodes.append(
             f'<g class="atlas-pillar-node" tabindex="0" role="button" aria-pressed="false" '
             f'data-pillar="{pid}" data-pillar-toggle="{pid}" '
             f'data-node-title="{escape(pillar["label"], quote=True)}" '
@@ -239,13 +246,13 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'<rect x="{px - 104}" y="{py - 26}" width="208" height="52" rx="0" '
             f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2"/>'
             f'<text class="atlas-pillar-title" x="{px}" y="{py - 4}" text-anchor="middle" fill="#0a0a0a">{escape(pillar["short"])}</text>'
-            f'<text class="atlas-pillar-count" x="{px}" y="{py + 15}" text-anchor="middle" fill="{pillar["color"]}">{len(chapters)} chapters · click to expand</text>'
+            f'<text class="atlas-pillar-count" x="{px}" y="{py + 15}" text-anchor="middle" fill="{pillar["color"]}">{chapter_label}</text>'
             '</g>'
         )
 
         fallback_groups.append(
             f'<article class="atlas-pillar-card" data-pillar="{pid}" style="--pillar-accent:{pillar["color"]};--pillar-soft:{pillar["soft"]}">'
-            f'<p class="atlas-card-eyebrow">[ {escape(pillar["short"].upper())} · {len(chapters)} CHAPTERS ]</p>'
+            f'<p class="atlas-card-eyebrow">{chapter_label}</p>'
             f'<h3><a href="{escape(hub_href, quote=True)}">{escape(pillar["label"])} →</a></h3>'
             f'<p class="atlas-card-summary">{escape(pillar["summary"])}</p>'
             f'<ul class="atlas-card-list">{"".join(leaf_links)}</ul>'
@@ -280,19 +287,22 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     # Center root node
     svg_nodes.append(
         f'<g class="atlas-root-node" data-node-title="Zhentong (Tony) Ye — Engineering Atlas" '
-        f'data-node-pillar="6 Pillars · {total_chapters} Chapters · {len(labs_visible)} Labs" '
-        f'data-node-desc="Click any pillar node to filter branches, hover any chapter for a summary, or toggle Cross-Project Problem edges." '
+        f'data-node-pillar="{path_count} projects · {total_chapters} articles" '
+        f'data-node-desc="Choose a project to read its articles or show relationships between projects." '
+        'data-node-link-label="Browse Engineering Blogs →" '
         f'data-node-href="{escape(_resolve_href("blog.html", path_prefix), quote=True)}">'
         f'<rect x="{cx - 102}" y="{cy - 28}" width="204" height="56" rx="0" fill="#0a0a0a" stroke="#002fa7" stroke-width="2.5"/>'
         f'<text class="atlas-root-title" x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#ffffff">SYSTEMS ATLAS</text>'
-        f'<text class="atlas-root-sub" x="{cx}" y="{cy + 14}" text-anchor="middle" fill="#e6edfa">6 Pillars · {total_chapters} Chapters · {len(labs_visible)} Labs</text>'
+        f'<text class="atlas-root-sub" x="{cx}" y="{cy + 14}" text-anchor="middle" fill="#e6edfa">{path_count} projects · {total_chapters} articles</text>'
         '</g>'
     )
 
     filter_pills = [
-        '<button type="button" class="atlas-pill" data-atlas-filter="all" aria-pressed="true">All 6 Pillars</button>'
+        '<button type="button" class="atlas-pill" data-atlas-filter="all" aria-pressed="true">All projects</button>'
     ]
     for pillar in ATLAS_PILLARS:
+        if pillar['id'] not in visible_ids:
+            continue
         filter_pills.append(
             f'<button type="button" class="atlas-pill" data-atlas-filter="{pillar["id"]}" '
             f'style="--pill-accent:{pillar["color"]}" aria-pressed="false">{escape(pillar["short"])}</button>'
@@ -308,14 +318,13 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     return f'''<section class="atlas-stage{" is-compact" if compact else ""}" data-atlas-root aria-labelledby="atlas-stage-title">
 <div class="atlas-head">
   <div>
-    <p class="eyebrow atlas-eyebrow">[ DYNAMIC SYSTEM ATLAS · 6 PILLARS · {total_chapters} CHAPTERS ]</p>
-    <h2 id="atlas-stage-title">Interactive Mind-Map Navigator</h2>
-    <p class="atlas-subtitle">Choose a project to see its chapters. Turn on related projects to see where they share an engineering problem.</p>
+    <h2 id="atlas-stage-title">Project map</h2>
+    <p class="atlas-subtitle">Choose a project for its articles, or show relationships between projects.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
 </div>
 <div class="atlas-toolbar" role="group" aria-label="Map controls">
-  <div class="atlas-filter-group" role="group" aria-label="Filter by pillar">{"".join(filter_pills)}</div>
+  <div class="atlas-filter-group" role="group" aria-label="Choose a project">{"".join(filter_pills)}</div>
   <div class="atlas-zoom-group" role="group" aria-label="Graph display controls">
     <button type="button" class="atlas-ctrl-btn" data-atlas-cross aria-pressed="false">Related projects</button>
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="out" aria-label="Zoom out">-</button>
@@ -323,8 +332,9 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="in" aria-label="Zoom in">+</button>
   </div>
 </div>
+<ul class="atlas-relationships" data-atlas-relationships aria-label="Relationships between projects" hidden>{"".join(related)}</ul>
 <div class="atlas-canvas-wrap" data-atlas-viewport>
-  <svg class="atlas-svg is-overview is-cross-hidden" data-atlas-mode="overview" viewBox="0 0 1120 670" role="group" aria-label="Interactive project graph">
+  <svg class="atlas-svg is-overview is-cross-hidden" data-atlas-mode="overview" data-overview-viewbox="0 0 1120 670" viewBox="0 0 1120 670" role="group" aria-label="Interactive project graph">
     <g class="atlas-pan-layer" data-atlas-layer>
       <g class="atlas-cross-layer">{"".join(svg_cross)}</g>
       <g class="atlas-edges-layer">{"".join(svg_edges)}</g>
@@ -334,9 +344,9 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 </div>
 <div class="atlas-preview-bar" data-atlas-preview aria-live="polite">
   <div class="atlas-preview-copy">
-    <span class="atlas-preview-kicker" data-atlas-preview-kicker>6 PILLARS · {total_chapters} CHAPTERS · {len(labs_visible)} LIVE LABS</span>
+    <span class="atlas-preview-kicker" data-atlas-preview-kicker>{path_count} projects · {total_chapters} articles · {len(labs_visible)} labs</span>
     <strong class="atlas-preview-title" data-atlas-preview-title>Choose a project or lab</strong>
-    <p class="atlas-preview-desc" data-atlas-preview-desc>The map shows available chapters and browser labs.</p>
+    <p class="atlas-preview-desc" data-atlas-preview-desc></p>
   </div>
   <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse Engineering Blogs →</a>
 </div>
@@ -362,7 +372,7 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>System Atlas &amp; Mind-Map Navigator — Zhentong Ye</title>
-<meta name="description" content="Interactive graphical mind-map connecting 6 engineering pillars, 31 chapters, cross-project problem edges, and live browser computation labs.">
+<meta name="description" content="Explore engineering projects, their articles, the problems they share, and browser labs.">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page atlas-page">
 <a class="skip-link" href="#main-content">Skip to content</a>

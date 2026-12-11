@@ -187,17 +187,17 @@ READING_META = {
 PROJECT_BLOG_LINKS = (
     ('WeFlow-Harness · Ch 01: 8-Stage Harness', 'blog-weflow-harness.html', 'blog-weflow-harness'),
     ('WeFlow-Harness · Ch 02: SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'blog-weflow-02-rbac-ledger'),
-    ('WeFlow-Harness · Ch 03: 34→11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
+    ('WeFlow-Harness · Ch 03: Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
     ('WeFlow-Harness · Ch 04: WAL & Staging Ops', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
     ('Strata LLM · Ch 01: 24GB+250GB MoE Offload', 'blog-strata-01-moe-offload.html', 'blog-strata-01-moe-offload'),
     ('Strata · Chapter 2: Context memory', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
     ('Strata LLM · Ch 03: Dual-Node Cutover', 'qwen-serving-cutover.html', 'qwen-serving-cutover'),
     ('Agent Continue · Ch 01: 4-Layer Bridge', 'agent-continue-blog.html', 'agent-continue-blog'),
-    ('Agent Continue · Ch 02: MV3 & 26-Tool Gate', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
+    ('Agent Continue · Ch 02: Where permission is checked', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
     ('Agent Continue · Ch 03: L1–L6 Recovery', 'blog-ac-03-l1-l6-recovery.html', 'blog-ac-03-l1-l6-recovery'),
     ('Email MCP · Ch 01: 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'blog-universal-email-mcp'),
-    ('Email MCP · Ch 02: SHA-256 Tamper Gate', 'blog-email-02-sha256-approval.html', 'blog-email-02-sha256-approval'),
-    ('Email MCP · Ch 03: OAuth 2.1 & Cloud CI', 'blog-email-03-oauth-cloud-deploy.html', 'blog-email-03-oauth-cloud-deploy'),
+    ('Email MCP · Ch 02: Approval follows the draft', 'blog-email-02-sha256-approval.html', 'blog-email-02-sha256-approval'),
+    ('Email MCP · Ch 03: OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'blog-email-03-oauth-cloud-deploy'),
     ('OSEF Video Evidence', 'blog-osef-video-evidence.html', 'blog-osef-video-evidence'),
     ('LLaVA-GI Medical VQA', 'blog-llava-gi.html', 'blog-llava-gi'),
     ('Forge × Zebra TechDocs', 'blog-zebra-techdocs.html', 'blog-zebra-techdocs'),
@@ -206,6 +206,34 @@ PROJECT_BLOG_LINKS = (
     ('ReviewReceipt (/blind)', 'blog-reviewreceipt-blind.html', 'blog-reviewreceipt-blind'),
     ('NewsPulse CS 310 Pipeline', 'blog-newspulse-cs310.html', 'blog-newspulse-cs310'),
     ('Academic Writing Skill', 'blog-academic-writing-skill.html', 'blog-academic-writing-skill'),
+)
+
+# Published project, concise graph label, colors, overview, and its authored lesson.
+INDIVIDUAL_PATHS = (
+    ('osef', 'OSEF Video Evidence', 'OSEF', '#7a5f00', '#fbf6e1',
+     'projects/osef-video-evidence.html', 'Read the paper through its original figures and results.',
+     'Combining evidence across video intervals', 'blog-osef-video-evidence'),
+    ('llava-gi', 'LLaVA-GI', 'LLaVA-GI', '#0e6b82', '#e6f4f7',
+     'projects/llava-gi.html', 'Join answers to questions, then audit train and validation for shared images.',
+     'What counts as held-out data?', 'blog-llava-gi'),
+    ('zebra', 'Zebra TechDocs', 'Zebra TechDocs', '#002fa7', '#e6edfa',
+     'projects/zebra-techdocs.html', 'Trace a documentation question to the exact vendor guide and version.',
+     'When should the guide change?', 'blog-zebra-techdocs'),
+    ('cs496', 'CS 496 Evidence Agent', 'CS 496 Evidence Agent', '#0e6b82', '#e6f4f7',
+     'projects/cs496-support-evidence-gate.html', 'Check device prerequisites and inspect the resulting support receipt.',
+     'Does the evidence apply to this device?', 'blog-cs496-evidence-agent'),
+    ('debate', 'DebateEngine', 'DebateEngine', '#4f46e5', '#eef2ff',
+     'projects/debate-engine.html', 'Follow a critique through a revision, a computed measure, and a SARIF export.',
+     'Counting adopted critiques', 'blog-debate-engine'),
+    ('reviewreceipt', 'ReviewReceipt', 'ReviewReceipt', '#4f46e5', '#eef2ff',
+     'blog-reviewreceipt-blind.html', 'Trace two independently recorded votes through opposite display orders.',
+     'Comparing blind-review ballots', 'blog-reviewreceipt-blind'),
+    ('newspulse', 'NewsPulse', 'NewsPulse', '#c2410c', '#fee8de',
+     'projects/newspulse-cs310.html', 'Follow the earlier fit, daily sentiment, and later return on a single timeline.',
+     'What did the model know that day?', 'blog-newspulse-cs310'),
+    ('writing', 'Academic Writing Skill', 'Academic Writing Skill', '#4a6400', '#f2f8e1',
+     'blog-academic-writing-skill.html', 'Run a title check and trace a scientific claim to its supporting table.',
+     'What can a title check tell you?', 'blog-academic-writing-skill'),
 )
 
 PILLAR_TREE = (
@@ -224,10 +252,10 @@ PILLAR_TREE = (
         ('09 · Structured Data & SQL', '09-structured-data-rag.html', '09-structured-data-rag'),
         ('10 · Production Scalability', '10-production-scalability.html', '10-production-scalability'),
     )),
-    ('weflow', 'WeFlow-Harness v6.5.0', '#c2410c', (
-        ('Ch 01 · 8-Stage Harness', 'blog-weflow-harness.html', 'blog-weflow-harness'),
-        ('Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'blog-weflow-02-rbac-ledger'),
-        ('Ch 03 · 34→11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
+    ('weflow', 'WeFlow-Harness', '#c2410c', (
+        ('Ch 01 · Harness boundaries', 'blog-weflow-harness.html', 'blog-weflow-harness'),
+        ('Ch 02 · Search and context access', 'blog-weflow-02-rbac-ledger.html', 'blog-weflow-02-rbac-ledger'),
+        ('Ch 03 · Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
         ('Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
     )),
     ('strata', 'Heterogeneous LLM & Strata Cutover', '#4a6400', (
@@ -238,25 +266,19 @@ PILLAR_TREE = (
     )),
     ('agent-continue', 'Agent Continue v5.9.1', '#4f46e5', (
         ('Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'agent-continue-blog'),
-        ('Ch 02 · MV3 & 26-Tool Gate', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
-        ('Ch 03 · L1–L6 Recovery', 'blog-ac-03-l1-l6-recovery.html', 'blog-ac-03-l1-l6-recovery'),
+        ('Ch 02 · Where permission is checked', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
+        ('Ch 03 · Diagnose the recovery layer', 'blog-ac-03-l1-l6-recovery.html', 'blog-ac-03-l1-l6-recovery'),
     )),
     ('email-mcp', 'Universal Email MCP', '#0e6b82', (
         ('Ch 01 · 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'blog-universal-email-mcp'),
-        ('Ch 02 · SHA-256 Tamper Gate', 'blog-email-02-sha256-approval.html', 'blog-email-02-sha256-approval'),
-        ('Ch 03 · OAuth 2.1 & Cloud CI', 'blog-email-03-oauth-cloud-deploy.html', 'blog-email-03-oauth-cloud-deploy'),
+        ('Ch 02 · Approval follows the draft', 'blog-email-02-sha256-approval.html', 'blog-email-02-sha256-approval'),
+        ('Ch 03 · OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'blog-email-03-oauth-cloud-deploy'),
     )),
-    ('research', 'Vision & Evaluation Research', '#7a5f00', (
-        ('OSEF Video Evidence', 'blog-osef-video-evidence.html', 'blog-osef-video-evidence'),
-        ('LLaVA-GI Medical VQA', 'blog-llava-gi.html', 'blog-llava-gi'),
-        ('Forge × Zebra TechDocs', 'blog-zebra-techdocs.html', 'blog-zebra-techdocs'),
-        ('CS 496 Evidence Agent', 'blog-cs496-evidence-agent.html', 'blog-cs496-evidence-agent'),
-        ('DebateEngine v0.2.0', 'blog-debate-engine.html', 'blog-debate-engine'),
-        ('ReviewReceipt (/blind)', 'blog-reviewreceipt-blind.html', 'blog-reviewreceipt-blind'),
-        ('NewsPulse CS 310 Pipeline', 'blog-newspulse-cs310.html', 'blog-newspulse-cs310'),
-        ('Academic Writing Skill', 'blog-academic-writing-skill.html', 'blog-academic-writing-skill'),
-    )),
+) + tuple(
+    (pid, label, color, ((lesson, f'{slug}.html', slug),))
+    for pid, label, _, color, _, _, _, lesson, slug in INDIVIDUAL_PATHS
 )
+
 
 PROJECT_BLOG_REFERENCES = {
     'qwen-serving-cutover': (
@@ -308,15 +330,15 @@ PROJECT_BLOG_REFERENCES = {
         ('https://github.com/1235357/research-english-academic-paper-writing-guide', 'Open the writing guide'),
     ),
     'blog-weflow-02-rbac-ledger': (
-        ('blog-weflow-harness.html', 'Ch 01 · 8-Stage Harness'),
+        ('blog-weflow-harness.html', 'Ch 01 · Harness boundaries'),
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
     ),
     'blog-weflow-03-mcp-pruner-ast': (
-        ('blog-weflow-02-rbac-ledger.html', 'Ch 02 · SQL RBAC & Ledger'),
+        ('blog-weflow-02-rbac-ledger.html', 'Ch 02 · Search and context access'),
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
     ),
     'blog-weflow-04-production-ops': (
-        ('blog-weflow-03-mcp-pruner-ast.html', 'Ch 03 · 34→11 Pruner & AST'),
+        ('blog-weflow-03-mcp-pruner-ast.html', 'Ch 03 · Tool selection and merge checks'),
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
     ),
     'blog-strata-01-moe-offload': (
@@ -332,7 +354,7 @@ PROJECT_BLOG_REFERENCES = {
         ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
     ),
     'blog-ac-03-l1-l6-recovery': (
-        ('blog-ac-02-security-relay.html', 'Ch 02 · MV3 & 26-Tool Gate'),
+        ('blog-ac-02-security-relay.html', 'Ch 02 · Where permission is checked'),
         ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
     ),
     'blog-email-02-sha256-approval': (
@@ -340,7 +362,7 @@ PROJECT_BLOG_REFERENCES = {
         ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
     ),
     'blog-email-03-oauth-cloud-deploy': (
-        ('blog-email-02-sha256-approval.html', 'Ch 02 · SHA-256 Tamper Gate'),
+        ('blog-email-02-sha256-approval.html', 'Ch 02 · Approval follows the draft'),
         ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
     ),
 }
@@ -438,7 +460,7 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
             f'<details class="docs-pillar" data-pillar="{escape(pid, quote=True)}" style="--pillar-color:{escape(pcolor, quote=True)}"{open_attr}>'
             f'<summary><span class="docs-pillar-dot" aria-hidden="true"></span>'
             f'<span class="docs-pillar-name">{escape(plabel)}</span>'
-            f'<span class="docs-pillar-count">{count_label}</span></summary>'
+            f'<span class="docs-pillar-count" aria-hidden="true">{count_label}</span></summary>'
             f'<ul>{"".join(links)}</ul>'
             '</details>'
         )

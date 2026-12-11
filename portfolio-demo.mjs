@@ -618,6 +618,7 @@ if (canInspectManagedFrames) {
     const viewport = root.querySelector('[data-atlas-viewport]');
     const filterBtns = [...root.querySelectorAll('[data-atlas-filter]')];
     const crossBtn = root.querySelector('[data-atlas-cross]');
+    const relationships = root.querySelector('[data-atlas-relationships]');
     const zoomBtns = [...root.querySelectorAll('[data-atlas-zoom]')];
     const pillarNodes = [...root.querySelectorAll('[data-pillar-toggle]')];
     const inspectables = [...root.querySelectorAll('[data-node-title]')];
@@ -632,10 +633,28 @@ if (canInspectManagedFrames) {
     let panY = 0;
 
     const applyTransform = () => {
-      if (layer) layer.setAttribute('transform', `translate(${panX.toFixed(1)} ${panY.toFixed(1)}) scale(${scale.toFixed(3)})`);
+      if (!layer || !svg) return;
+      const box = svg.viewBox.baseVal;
+      const centerX = box.x + box.width / 2;
+      const centerY = box.y + box.height / 2;
+      const x = panX + centerX * (1 - scale);
+      const y = panY + centerY * (1 - scale);
+      layer.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
     };
 
-    const applyPillarFilter = next => {
+    const showPreview = node => {
+      if (!node) return;
+      if (previewKicker) previewKicker.textContent = node.dataset.nodePillar;
+      if (previewTitle) previewTitle.textContent = node.dataset.nodeTitle;
+      if (previewDesc) previewDesc.textContent = node.dataset.nodeDesc;
+      if (previewLink) {
+        previewLink.href = node.dataset.nodeHref;
+        previewLink.textContent = node.dataset.nodeLinkLabel || 'Open →';
+      }
+    };
+
+    const applyPillarFilter = (next, moveFocus = false) => {
+      const previous = activePillar;
       activePillar = next || 'all';
       const isOverview = activePillar === 'all';
       for (const btn of filterBtns) {
@@ -653,10 +672,32 @@ if (canInspectManagedFrames) {
           const match = isOverview || el.dataset.pillar === activePillar;
           el.classList.toggle('is-dimmed', !match);
           el.classList.toggle('is-focused-hub', !isOverview && el.dataset.pillar === activePillar);
+          if (el.matches('.atlas-pillar-node')) el.setAttribute('aria-pressed', String(!isOverview && match));
         }
       }
       for (const card of root.querySelectorAll('.atlas-pillar-card')) {
         card.hidden = !isOverview && card.dataset.pillar !== activePillar;
+      }
+      const selected = isOverview
+        ? svg?.querySelector('.atlas-root-node')
+        : pillarNodes.find(node => node.classList.contains('atlas-focus-hub') && node.dataset.pillar === activePillar);
+      if (svg) {
+        const viewBox = selected?.dataset.focusViewbox || svg.dataset.overviewViewbox;
+        svg.setAttribute('viewBox', viewBox);
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        applyTransform();
+        if (viewport) viewport.scrollLeft = 0;
+      }
+      if (relationships) relationships.hidden = !isOverview || crossBtn?.getAttribute('aria-pressed') !== 'true';
+      showPreview(selected);
+      if (moveFocus) {
+        const target = isOverview
+          ? pillarNodes.find(node => node.classList.contains('atlas-pillar-node') && node.dataset.pillar === previous)
+          : selected;
+        target?.focus();
+        if (isOverview) showPreview(selected);
       }
     };
 
@@ -664,22 +705,24 @@ if (canInspectManagedFrames) {
       btn.addEventListener('click', () => applyPillarFilter(btn.dataset.atlasFilter));
     }
     for (const node of pillarNodes) {
-      const toggle = () => {
+      const toggle = (moveFocus = false) => {
         const pid = node.dataset.pillarToggle;
-        applyPillarFilter(activePillar === pid ? 'all' : pid);
+        applyPillarFilter(activePillar === pid ? 'all' : pid, moveFocus);
       };
-      node.addEventListener('click', toggle);
+      node.addEventListener('click', () => toggle());
       node.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          toggle();
+          toggle(true);
         }
       });
     }
     crossBtn?.addEventListener('click', () => {
-      const on = crossBtn.getAttribute('aria-pressed') === 'true';
-      crossBtn.setAttribute('aria-pressed', String(!on));
-      svg?.classList.toggle('is-cross-hidden', on);
+      const show = activePillar !== 'all' || crossBtn.getAttribute('aria-pressed') !== 'true';
+      crossBtn.setAttribute('aria-pressed', String(show));
+      svg?.classList.toggle('is-cross-hidden', !show);
+      if (activePillar !== 'all') applyPillarFilter('all');
+      if (relationships) relationships.hidden = !show;
     });
     for (const btn of zoomBtns) {
       btn.addEventListener('click', () => {
@@ -711,15 +754,7 @@ if (canInspectManagedFrames) {
       window.addEventListener('pointercancel', stopDragging);
     }
     for (const node of inspectables) {
-      const show = () => {
-        if (previewKicker && node.dataset.nodePillar) previewKicker.textContent = node.dataset.nodePillar;
-        if (previewTitle && node.dataset.nodeTitle) previewTitle.textContent = node.dataset.nodeTitle;
-        if (previewDesc && node.dataset.nodeDesc) previewDesc.textContent = node.dataset.nodeDesc;
-        if (previewLink && node.dataset.nodeHref) {
-          previewLink.href = node.dataset.nodeHref;
-          previewLink.textContent = 'Open →';
-        }
-      };
+      const show = () => showPreview(node);
       node.addEventListener('mouseenter', show);
       node.addEventListener('focus', show);
     }

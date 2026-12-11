@@ -155,7 +155,7 @@ export function assembleProvenanceContext(input) {
         'period': '2026 – Present',
         'metrics': (
             ('26 Tools (18+8)', '18 core PowerShell/file/PTY/SSH + 8 toggleable Computer Use UIA tools', '#002fa7'),
-            ('L1–L6 Matrix', 'Targeted /readyz vs /ext/status recovery + <5s POST /ext/self-test', '#047857'),
+            ('L1–L6 Matrix', 'Readiness, pairing, execution, and revocation checks', '#047857'),
             ('Workers Default', 'Persistent Cloudflare Workers OAuth 2.1 + OpenAI Tunnel + TUN Fake-IP check', '#ff6b35'),
             ('Gemini Guard', 'Paired visible Deny+Allow sibling validation across gem-banner consent cards', '#ffd500'),
         ),
@@ -178,8 +178,8 @@ export function assembleProvenanceContext(input) {
             'stem': 'agent-continue-transport-recovery',
             'heading': 'Dual transport parity, Workers default & L1–L6 reboot-resilient recovery',
             'caption': (
-                'Both OpenAI Tunnel stdio and Cloudflare Workers / Tailscale OAuth 2.1 relays pass through the exact same '
-                'mcp-security.mjs Kill Switch, consent allowlist, /ext/self-test verification, and redacted audit.jsonl gate.'
+                'The local HTTP handler and managed stdio entry point evaluate shared tool-policy rules. '
+                'The HTTP self-test checks loopback behavior and reports the results by layer.'
             ),
         },
         'subsystems': (
@@ -192,15 +192,15 @@ export function assembleProvenanceContext(input) {
             ('3', 'Workers Relay & TUN Diagnostics', 'worker-relay-client.mjs · public-endpoint.mjs',
              'Default cloudflare-worker OAuth 2.1 relay, 198.18.0.0/15 Fake-IP & Error 1033 probes',
              'Prevents ephemeral URL loss across reboots and diagnoses Clash/VPN TUN blocks cleanly'),
-            ('4', 'Bounded /ext/self-test & Parity', 'bridge/mcp-security.mjs · /ext/self-test',
-             '<5s live echo/windows_status round-trip + 401/404 session & 423 pause checks',
-             'Detects stale tokens, broken loopback MCP, or permissive stdio policy drift immediately'),
+            ('4', 'HTTP self-test', 'bridge/streamable-http-server.mjs · /ext/self-test',
+             'Checks live echo and status, rejected requests, session handling, and pause behavior',
+             'Records outcomes from the Windows bridge, including the result of each probe'),
             ('5', '26-Tool Host (18+8) & DPAPI', 'windows-full-mcp.mjs · one-click-engine.mjs',
              '18 core shell/file/PTY/SSH + 8 toggleable Computer Use UIA tools; DPAPI ProtectedData',
              'Separates toggleable UI tools from headless core workflows while protecting secrets'),
-            ('6', 'OpenSSH Agent Jump-Host', 'ssh_exec · research_ssh (~/.ssh/config)',
-             'Windows ssh-agent identity forwarding cleanly to named Linux GPU routes',
-             'Keeps private Linux cluster ports and SSH private keys off the public internet'),
+            ('6', 'Revocation and pause', 'bridge/streamable-http-server.mjs · L6_revocation',
+             'Checks how the bridge treats revoked credentials and paused operations',
+             'Separates an intentional policy denial from a transport or session outage'),
         ),
         'contract_snippet': (
             'Fail-closed shared security gate across HTTP relay and OpenAI Tunnel stdio',
@@ -222,10 +222,10 @@ function syncPolicyFromDisk() {
         ),
         'decisions': (
             (
-                '01 · 6-Layer Health Matrix & <5s Bounded /ext/self-test',
+                '01 · Separate readiness, pairing, and revocation',
                 'A single online badge hides whether failures sit in L1 browser permissions, L2 Windows Task Scheduler, L3 tunnel/relay, or L4 pairing/OAuth. '
-                'Additive L2–L6 diagnostics plus bounded POST /ext/self-test verify live 401/404/423 gates and real echo + windows_status execution on demand.',
-                'Shipped in v5.9.1 across HTTP relay, OpenAI Tunnel stdio Parity, tray status, and /ui.',
+                'The Windows HTTP self-test runs diagnostic probes for authorization, session handling, tool execution, and paused operations.',
+                'The v5.9.1 source and local test fixtures document the specific responses. The chapter traces what the probes can establish.',
             ),
             (
                 '02 · Persistent Workers Default, Targeted Reboot Recovery & 18+8 Tool Split',
@@ -252,7 +252,7 @@ function syncPolicyFromDisk() {
         'theme': 'safety-orange',
         'accent_bar': '#ff6b35',
         'eyebrow': 'MULTI-AGENT HARNESS · FAIL-CLOSED SQL RBAC RAG · APACHE-2.0',
-        'title': 'WeFlow-Harness v6.5.0',
+        'title': 'WeFlow-Harness',
         'subtitle': (
             'Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, '
             '4-tier fail-closed SQL RBAC hybrid retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
@@ -260,9 +260,9 @@ function syncPolicyFromDisk() {
         'role': 'Contributor & open-source showcase/verification builder · Apache-2.0 (foundation by Yingda Yu & contributors)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP Tools', 'JSON-RPC 2.0 server with RoleToolPruner least-privilege projection', '#ff6b35'),
+            ('34 MCP Tools', 'JSON-RPC tool registry and a separate candidate filter', '#ff6b35'),
             ('4-Tier RBAC', 'Role-scoped lexical reference and filtering before hybrid rank fusion', '#002fa7'),
-            ('5-Stage Lab', 'Zero-dependency ES module browser lab with Python test parity', '#047857'),
+            ('5-Stage Lab', 'Browser exercises for comparing scope, search, and tool selection', '#047857'),
             ('6-Chapter Guide', 'Published showcase docs & collision-free Draw.io architecture SVGs', '#ffd500'),
         ),
         'actions': (
@@ -288,15 +288,15 @@ function syncPolicyFromDisk() {
             ('2', 'Two-Way Scope Matrix & Ledger', 'weflow/power_context/ · LosslessContextLedger',
              'Symmetric inbound + outbound allowlist enforcing enterprise/private isolation',
              'Blocks private chat context from leaking into enterprise queries and vice versa'),
-            ('3', '4-Tier SQL RBAC Pre-Filter', 'weflow/rag/engine.py (SQLite WAL + FTS5)',
-             'ALLOWED_DOMAINS_BY_ROLE injected into SQL WHERE domain IN (...) before scoring',
-             'Eliminates unauthorized neighbor existence leaks common in post-filtering'),
+            ('3', 'Role scopes in retrieval', 'weflow/rag/engine.py (SQLite WAL + FTS5)',
+             'The lexical reference restricts its query by domain; hybrid text candidates are filtered before fusion',
+             'Lets the reader inspect where each route applies the role filter'),
             ('4', 'Hybrid RRF & Provenance Lock', 'weflow/rag/engine.py (PROVENANCE_RANK)',
              'BM25 + dense RRF (k=60), monotonic overwrite lock, 0-token abstention gate',
              'Stops lower-rank AI drafts from overwriting verified human user_fact entries'),
-            ('5', '34-Tool MCP Server & Pruner', 'weflow/mcp_server.py · weflow/git_pool/',
-             '11 WEFLOW_PURE_READ_TOOLS + RoleToolPruner pre-filter + AST merge coordinator',
-             'Prevents write privilege escalation and silent cross-file AST breakages'),
+            ('5', 'Candidate tools and merge checks', 'weflow/orchestration/context_cache.py · weflow/git_pool/',
+             'Restricts candidate names for a read-only context, and checks static call sites during integration',
+             'Makes candidate visibility and code compatibility separately testable'),
             ('6', '5-Stage Parity Browser Lab', 'weflow_site/ (Scope -> RBAC -> Ledger -> Pruner -> Growth)',
              'Zero-dependency ES modules reproducing Python gate vectors in browser',
              'Enables static interactive auditing across all fail-closed boundaries'),
