@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fafaf8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Multi-System Glass-Box Computation Lab — Tony Ye</title>
+  <script src="lab-presentation.js"></script>
+  <link rel="stylesheet" href="systems-lab.css">
+  <script type="module" src="systems-lab.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#sl-toolbar">Skip to computation lab</a>
+
+<header class="site-header">
+  <a class="brand" href="../index.html" target="_top" aria-label="Tony Ye — Portfolio Home">
+    <span class="gz-brand-mark" aria-hidden="true">
+      <span class="bm-c1"></span><span class="bm-c2"></span>
+      <span class="bm-c3"></span><span class="bm-c4"></span>
+    </span>
+    <span class="brand-name">Multi-System Glass-Box Lab</span>
+    <span class="brand-byline">4 Production Computation Engines · Tony Ye</span>
+  </a>
+  <nav class="lab-navigation" aria-label="Lab navigation">
+    <a href="notebook.html" target="_top">RAG Notebook</a>
+    <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
+    <a href="../atlas.html" target="_top">Mind-Map Atlas</a>
+    <a href="../blog.html" target="_top">Blog</a>
+    <a href="../index.html" target="_top">Portfolio →</a>
+  </nav>
+</header>
+
+<main class="sl-shell">
+  <section class="sl-hero" aria-labelledby="sl-title">
+    <div class="sl-hero-copy">
+      <p class="eyebrow">[ MULTI-SYSTEM GLASS-BOX JUPYTER WORKBENCH ]</p>
+      <h1 id="sl-title">Inspect real production math across RAG, MoE serving, MCP gates, and video grounding.</h1>
+      <p class="sl-hero-desc">Four deterministic client-side computation cells modeling real production contracts: 4-tier SQL RBAC pre-filter RRF, Strata 24 GB VRAM + 250 GB DDR5 MoE offload, WeFlow 34→11 tool pruning + Email MCP SHA-256 tamper rejection, and OSEF Compatible-Mass interval pooling.</p>
+    </div>
+    <p class="sl-disclaimer" role="note">100% deterministic browser ES modules — zero network calls, zero private host data, exact inspectable JSON state per cell.</p>
+  </section>
+
+  <section id="sl-toolbar" class="sl-toolbar" aria-label="Computation lab toolbar" tabindex="-1">
+    <div class="sl-toolbar-controls">
+      <button id="sl-run-all" type="button" class="sl-btn sl-btn-primary">▶ Run All 4 Cells</button>
+      <button id="sl-reset" type="button" class="sl-btn">Reset Defaults</button>
+    </div>
+    <div class="sl-toolbar-meta">
+      <span id="sl-kernel-status" class="sl-status-pill" role="status" aria-live="polite">Initializing systems lab...</span>
+      <span class="sl-shortcut-hint">Shift+Enter runs active cell</span>
+      <nav class="sl-embed-links" aria-label="Related lab entry points">
+        <a href="notebook.html" target="_top">RAG Notebook</a>
+        <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
+        <a href="../atlas.html" target="_top">Atlas →</a>
+      </nav>
+    </div>
+  </section>
+
+  <nav class="sl-jump-rail" aria-label="Systems lab cells">
+    <a href="#sl-cell-rbac" data-cell-link="sl-cell-rbac"><span class="rail-num">[1]</span> SQL RBAC RRF</a>
+    <a href="#sl-cell-strata" data-cell-link="sl-cell-strata"><span class="rail-num">[2]</span> Strata MoE 262K</a>
+    <a href="#sl-cell-pruner" data-cell-link="sl-cell-pruner"><span class="rail-num">[3]</span> Tool Pruner &amp; SHA-256</a>
+    <a href="#sl-cell-osef" data-cell-link="sl-cell-osef"><span class="rail-num">[4]</span> OSEF Interval Lattice</a>
+  </nav>
+
+  <div class="sl-notebook" id="sl-cells">
+
+    <!-- Cell 1: 4-Tier SQL RBAC Pre-Filter + PROVENANCE_RANK Hybrid RRF -->
+    <article class="sl-cell" id="sl-cell-rbac" tabindex="-1" aria-labelledby="h-sl-1">
+      <div class="sl-gutter">
+        <span class="in-prompt" id="sl-prompt-1">In [1]:</span>
+        <span class="exec-badge" id="sl-exec-1">idle</span>
+      </div>
+      <div class="sl-cell-body">
+        <header class="sl-cell-header">
+          <div>
+            <p class="eyebrow">[ CELL 01 · PRODUCTION BGE-M3 4-TIER SQL RBAC + PROVENANCE_RANK RRF ]</p>
+            <h2 id="h-sl-1">Pre-Scoring SQL RBAC Fence vs. Broken Post-Filter Leak</h2>
+          </div>
+          <div class="sl-cell-actions">
+            <a class="sl-doc-link" href="../blog-weflow-harness.html" target="_top">WeFlow Docs →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="1" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="sl-control-bar">
+          <div class="sl-seg-group" role="group" aria-label="RBAC role tier">
+            <button type="button" class="sl-seg-btn" data-rbac-role="public_client" aria-pressed="true">public_client</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="project_member" aria-pressed="false">project_member</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="ops_reviewer" aria-pressed="false">ops_reviewer</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="owner" aria-pressed="false">owner</button>
+          </div>
+          <div class="sl-seg-group" role="group" aria-label="RBAC enforcement mode">
+            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Pre-Scoring SQL WHERE domain IN (...)</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Broken Post-Filter (Existence Leak)</button>
+          </div>
+        </div>
+
+        <div id="sl-rbac-kpis" class="sl-chip-row"></div>
+        <div id="sl-rbac-sql" class="sl-sql-banner"></div>
+        <div id="sl-rbac-table" class="sl-table-wrap"></div>
+
+        <details class="sl-json-drawer">
+          <summary>Inspect Raw Intermediate JSON · Cell [1]</summary>
+          <pre id="sl-json-1" class="sl-json-pre"></pre>
+        </details>
+      </div>
+    </article>
+
+    <!-- Cell 2: Strata Heterogeneous MoE (24 GB VRAM + 250 GB DDR5) + 262K KV + 4-Token MTP -->
+    <article class="sl-cell" id="sl-cell-strata" tabindex="-1" aria-labelledby="h-sl-2">
+      <div class="sl-gutter">
+        <span class="in-prompt" id="sl-prompt-2">In [2]:</span>
+        <span class="exec-badge" id="sl-exec-2">idle</span>
+      </div>
+      <div class="sl-cell-body">
+        <header class="sl-cell-header">
+          <div>
+            <p class="eyebrow">[ CELL 02 · STRATA HETEROGENEOUS MOE (24 GB VRAM + 250 GB DDR5) ]</p>
+            <h2 id="h-sl-2">262K Context VRAM Budget, Expert Offload &amp; 4-Token MTP Simulator</h2>
+          </div>
+          <div class="sl-cell-actions">
+            <a class="sl-doc-link" href="../qwen-serving-cutover.html" target="_top">Serving Docs →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="2" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="sl-param-grid">
+          <label class="sl-range-field">
+            <span>Context Window: <strong id="sl-ctx-val">262</strong>K tokens</span>
+            <input id="sl-ctx" type="range" min="8" max="262" step="2" value="262">
+          </label>
+          <label class="sl-range-field">
+            <span>Hot-Expert VRAM Slots: <strong id="sl-experts-val">192</strong></span>
+            <input id="sl-experts" type="range" min="32" max="256" step="16" value="192">
+          </label>
+          <label class="sl-range-field">
+            <span>MTP-4 Accept Rate: <strong id="sl-mtp-val">72</strong>%</span>
+            <input id="sl-mtp" type="range" min="30" max="95" step="1" value="72">
+          </label>
+          <div class="sl-seg-group" role="group" aria-label="KV cache precision">
+            <button type="button" class="sl-seg-btn" data-kv-dtype="INT8" aria-pressed="true">INT8 KV (32K VRAM + 32 GiB DDR5)</button>
+            <button type="button" class="sl-seg-btn" data-kv-dtype="FP16" aria-pressed="false">FP16 KV (No Quant)</button>
+          </div>
+        </div>
+
+        <div id="sl-strata-kpis" class="sl-chip-row"></div>
+        <div class="sl-split-2">
+          <div class="sl-subcard">
+            <div class="sl-subcard-head">
+              <h3>24,564 MiB RTX A5000 VRAM Budget Bar</h3>
+              <span id="sl-vram-caption" class="sl-hint">Weights + Hot Experts + Resident KV</span>
+            </div>
+            <div id="sl-strata-vram-svg" class="sl-svg-host"></div>
+          </div>
+          <div class="sl-subcard">
+            <div class="sl-subcard-head">
+              <h3>Decode Throughput: Strata vs. Naive llama.cpp</h3>
+              <span class="sl-hint">tok/s (PCIe cold-expert penalty + MTP speedup)</span>
+            </div>
+            <div id="sl-strata-tps-svg" class="sl-svg-host"></div>
+          </div>
+        </div>
+
+        <details class="sl-json-drawer">
+          <summary>Inspect Raw Intermediate JSON · Cell [2]</summary>
+          <pre id="sl-json-2" class="sl-json-pre"></pre>
+        </details>
+      </div>
+    </article>
+
+    <!-- Cell 3: WeFlow 34->11 RoleToolPruner + Email MCP SHA-256 Draft Tamper Gate -->
+    <article class="sl-cell" id="sl-cell-pruner" tabindex="-1" aria-labelledby="h-sl-3">
+      <div class="sl-gutter">
+        <span class="in-prompt" id="sl-prompt-3">In [3]:</span>
+        <span class="exec-badge" id="sl-exec-3">idle</span>
+      </div>
+      <div class="sl-cell-body">
+        <header class="sl-cell-header">
+          <div>
+            <p class="eyebrow">[ CELL 03 · WEFLOW 34→11 TOOL PRUNER + EMAIL MCP SHA-256 DRAFT GATE ]</p>
+            <h2 id="h-sl-3">Least-Privilege Schema Pruning &amp; Cryptographic Out-of-Band Binding</h2>
+          </div>
+          <div class="sl-cell-actions">
+            <a class="sl-doc-link" href="../blog-universal-email-mcp.html" target="_top">Email MCP Docs →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="3" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="sl-control-bar">
+          <div class="sl-seg-group" role="group" aria-label="Agent tool pruning role">
+            <button type="button" class="sl-seg-btn" data-pruner-role="researcher" aria-pressed="true">researcher (11/34 tools)</button>
+            <button type="button" class="sl-seg-btn" data-pruner-role="reviewer" aria-pressed="false">reviewer (16/34 tools)</button>
+            <button type="button" class="sl-seg-btn" data-pruner-role="ops_admin" aria-pressed="false">ops_admin (34/34 tools)</button>
+          </div>
+          <button id="sl-tamper-btn" type="button" class="sl-btn sl-btn-sm">Mutate 1 Char in Body (Test Tamper)</button>
+          <button id="sl-restore-draft-btn" type="button" class="sl-btn sl-btn-sm">Restore Approved Draft</button>
+        </div>
+
+        <div id="sl-pruner-kpis" class="sl-chip-row"></div>
+        <div class="sl-split-2">
+          <div class="sl-subcard">
+            <div class="sl-subcard-head">
+              <h3>Pruned Tool Schema &amp; Prefix-Cache Stability</h3>
+              <span class="sl-hint">Unadvertised tools fail closed at dispatcher</span>
+            </div>
+            <div id="sl-pruner-tools" class="sl-chip-row"></div>
+          </div>
+          <div class="sl-subcard">
+            <div class="sl-subcard-head">
+              <h3>Gate 3 Pre-Send SHA-256(to | subject | body)</h3>
+              <span id="sl-gate-badge" class="sl-hint">Live hash verification</span>
+            </div>
+            <div class="sl-draft-fields">
+              <label class="sl-field">
+                <span>To</span>
+                <input id="sl-draft-to" type="text" value="finance-ops@example.org">
+              </label>
+              <label class="sl-field">
+                <span>Subject</span>
+                <input id="sl-draft-subject" type="text" value="Q1 FY2026 Audit Package Ready">
+              </label>
+              <label class="sl-field">
+                <span>Body (edit 1 character to trigger 403 DRAFT_HASH_MISMATCH)</span>
+                <textarea id="sl-draft-body" rows="2">Approved canonical summary attached. Zero unverified figures included.</textarea>
+              </label>
+            </div>
+            <div id="sl-hash-result" class="sl-hash-box" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <details class="sl-json-drawer">
+          <summary>Inspect Raw Intermediate JSON · Cell [3]</summary>
+          <pre id="sl-json-3" class="sl-json-pre"></pre>
+        </details>
+      </div>
+    </article>
+
+    <!-- Cell 4: OSEF Compatible-Mass (CM) Overlapping Interval Lattice -->
+    <article class="sl-cell" id="sl-cell-osef" tabindex="-1" aria-labelledby="h-sl-4">
+      <div class="sl-gutter">
+        <span class="in-prompt" id="sl-prompt-4">In [4]:</span>
+        <span class="exec-badge" id="sl-exec-4">idle</span>
+      </div>
+      <div class="sl-cell-body">
+        <header class="sl-cell-header">
+          <div>
+            <p class="eyebrow">[ CELL 04 · OSEF COMPATIBLE-MASS (CM) OVERLAPPING INTERVAL LATTICE ]</p>
+            <h2 id="h-sl-4">Compatible-Mass Pooling (0.30 + 0.29 = 0.59 &gt; 0.31) vs. Naive MAP</h2>
+          </div>
+          <div class="sl-cell-actions">
+            <a class="sl-doc-link" href="../blog-osef-video-evidence.html" target="_top">OSEF Paper Walkthrough →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="4" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+          </div>
+        </header>
+
+        <div class="sl-param-grid">
+          <label class="sl-range-field">
+            <span>IoU Compatibility τ: <strong id="sl-tau-val">0.50</strong></span>
+            <input id="sl-tau" type="range" min="0.30" max="0.80" step="0.05" value="0.50">
+          </label>
+          <label class="sl-range-field">
+            <span>V1-A Mass [10s..22s]: <strong id="sl-m1a-val">0.30</strong></span>
+            <input id="sl-m1a" type="range" min="0.10" max="0.50" step="0.01" value="0.30">
+          </label>
+          <label class="sl-range-field">
+            <span>V1-B Mass [12s..24s]: <strong id="sl-m1b-val">0.29</strong></span>
+            <input id="sl-m1b" type="range" min="0.10" max="0.50" step="0.01" value="0.29">
+          </label>
+          <label class="sl-range-field">
+            <span>V2 MAP Mass [34s..46s]: <strong id="sl-m2-val">0.31</strong></span>
+            <input id="sl-m2" type="range" min="0.10" max="0.60" step="0.01" value="0.31">
+          </label>
+        </div>
+
+        <div id="sl-osef-kpis" class="sl-chip-row"></div>
+        <div id="sl-osef-svg" class="sl-svg-host"></div>
+
+        <details class="sl-json-drawer">
+          <summary>Inspect Raw Intermediate JSON · Cell [4]</summary>
+          <pre id="sl-json-4" class="sl-json-pre"></pre>
+        </details>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="sl-footer">
+  <span>All four production system simulators run deterministically in local browser ES modules with zero external network calls.</span>
+  <a href="notebook.html" target="_top">Open 8-Cell 64-Doc RAG Notebook →</a>
+</footer>
+</body>
+</html>

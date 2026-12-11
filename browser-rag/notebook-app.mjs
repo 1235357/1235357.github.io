@@ -28,13 +28,13 @@ import {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const COLLECTION_COLORS = {
-  financial: '#1e6b4b',
-  anyscale: '#1d4ed8',
-  systems: '#4338ca',
-  multimodal: '#7c3aed',
-  hardware: '#0f766e',
-  policy: '#8a4b08',
-  agent_mcp_ops: '#d95d24',
+  financial: '#002fa7',
+  anyscale: '#ff6b35',
+  systems: '#4a6400',
+  multimodal: '#7a5f00',
+  hardware: '#001d6b',
+  policy: '#7a4f0e',
+  agent_mcp_ops: '#c2410c',
   custom: '#b91c1c',
 };
 
@@ -863,12 +863,12 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
   const H = 46 + rows.length * rowH + 30;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W.toFixed(0)} ${H}`, role: 'img', 'aria-label': '64-d normalized vector heatmap' });
-  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffdf9' }));
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
 
   const bands = [
-    { label: 'Concept 0-15', start: 0, end: 16, col: '#15803d' },
-    { label: 'Unigram 16-47', start: 16, end: 48, col: '#1d4ed8' },
-    { label: 'Trigram 48-63', start: 48, end: 64, col: '#4338ca' },
+    { label: 'Concept 0-15', start: 0, end: 16, col: '#4a6400' },
+    { label: 'Unigram 16-47', start: 16, end: 48, col: '#002fa7' },
+    { label: 'Trigram 48-63', start: 48, end: 64, col: '#c2410c' },
   ];
   bands.forEach(b => {
     const bx = labelW + b.start * cellW;
@@ -889,14 +889,14 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
     const clamp = Math.max(-0.5, Math.min(0.5, v));
     const norm = Math.abs(clamp) / 0.5;
     if (clamp >= 0) {
-      const r = Math.round(255 - norm * (255 - 30));
-      const g = Math.round(253 - norm * (253 - 107));
-      const b = Math.round(249 - norm * (249 - 75));
+      const r = Math.round(255 - norm * 255);
+      const g = Math.round(255 - norm * (255 - 47));
+      const b = Math.round(255 - norm * (255 - 167));
       return `rgb(${r},${g},${b})`;
     }
-    const r = Math.round(255 - norm * (255 - 217));
-    const g = Math.round(253 - norm * (253 - 93));
-    const b = Math.round(249 - norm * (249 - 36));
+    const r = Math.round(255 - norm * (255 - 194));
+    const g = Math.round(255 - norm * (255 - 65));
+    const b = Math.round(255 - norm * (255 - 12));
     return `rgb(${r},${g},${b})`;
   };
 
@@ -914,7 +914,7 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
       'font-size': 11.5,
       'font-weight': rIdx === 0 ? 750 : 600,
       'font-family': 'Cascadia Code, Consolas, monospace',
-      fill: rIdx === 0 ? '#1e6b4b' : '#1b1e23',
+      fill: rIdx === 0 ? '#002fa7' : '#0a0a0a',
     }, row.label));
 
     for (let d = 0; d < dim; d++) {
