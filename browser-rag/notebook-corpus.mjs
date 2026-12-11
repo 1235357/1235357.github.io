@@ -77,6 +77,39 @@ function publicProjectNote({ id, title, system, query, source, text }) {
 
 export const PROJECT_SOURCE_DOCUMENTS = Object.freeze([
   publicProjectNote({
+    id: 'public-weflow-versioned-handoff',
+    title: 'WeFlow: recall the allowed revision of a project handoff',
+    system: 'Versioned project context',
+    query: 'How does WeFlow carry a saved artifact revision into a project handoff without reading another room?',
+    source: {
+      section: 'WeFlow public reference · Artifact revisions and isolated scope test',
+      url: 'https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73',
+    },
+    text: 'PowerContext stores a handoff with artifact references. The public test cases recover a named artifact revision and verify that recall in an isolated conversation scope stays inside that scope. A relevant phrase in another room cannot supply context. Retaining a revision identifies which artifact the handoff refers to, even when the project changes.',
+  }),
+  publicProjectNote({
+    id: 'public-osef-reference-endpoints',
+    title: 'OSEF: overlap can miss the reference endpoints',
+    system: 'Video interval evaluation',
+    query: 'Can an intersection over union of one half miss both reference endpoint cells in OSEF Figure A.7?',
+    source: {
+      section: 'OSEF arXiv v3 · Appendix Figures A.7 and A.8',
+      url: 'https://arxiv.org/html/2607.29401v3#osef-endpoint-coverage',
+    },
+    text: 'Figure A.7 constructs an example with sixteen reference cells. The predicted interval containing cells five through twelve covers half of the reference and therefore reaches an intersection over union of one half. It misses both endpoint cells. The additional reference-containment check asks whether both endpoint cells lie in the predicted interval.',
+  }),
+  publicProjectNote({
+    id: 'public-llava-question-input',
+    title: 'LLaVA-GI: follow the actual question into model generation',
+    system: 'Visual question input',
+    query: 'Where does LLaVA-GI model_vqa insert the image marker and pass question tokens into model.generate?',
+    source: {
+      section: 'LLaVA-GI team code · Evaluation prompt, image tensor and generation',
+      url: 'https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/eval/model_vqa.py#L36-L81',
+    },
+    text: 'The LLaVA-GI model_vqa evaluation reads the text and image filename from a question record. It adds an image marker in the conversation template. It tokenizes the prompt and passes the resulting IDs plus the processed image to model.generate. The saved answer record keeps the original question as a reference to the request.',
+  }),
+  publicProjectNote({
     id: 'public-financial-rag-startup',
     title: 'Financial RAG: verify what the service will index',
     system: 'Financial RAG',

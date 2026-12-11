@@ -26,6 +26,10 @@ INDIVIDUAL_PATHS = (
 )
 
 FOLLOW_ON_CHAPTERS = {
+    'llava-gi': (
+        ('blog-llava-gi-02-question-through-inference', 'Did the model get the question?', 'blog-llava-gi-02-question-through-inference.html',
+         'Check which question and image actually reach generation before trusting the evaluation row.'),
+    ),
     'zebra': (
         ('blog-zebra-02-versioned-triage', 'Verify the edition before changing a guide', 'blog-zebra-02-versioned-triage.html',
          'Compare the same support symptom in two editions and decide which documentation change the evidence supports.'),
@@ -76,6 +80,7 @@ PROJECT_PATHS = (
             ('blog-weflow-05-evidence-and-completion', 'Ch 05 · Reconcile a delivery', 'blog-weflow-05-evidence-and-completion.html', 'Distinguish a timed-out request from an independently observed event for the same action.'),
             ('blog-weflow-06-durable-draft', 'Ch 06 · Replay a draft', 'blog-weflow-06-durable-draft.html', 'Reopen the draft database and see when the same key returns the original text or hits the queue limit.'),
             ('blog-weflow-07-context-in-a-real-workflow', 'Ch 07 · What can the assistant recall?', 'blog-weflow-07-context-in-a-real-workflow.html', 'Follow a project question from Forge to Grass and compare the evidence available in private and group conversations.'),
+            ('blog-weflow-08-qualify-one-record', 'Ch 08 · When a lead-screening batch is empty', 'blog-weflow-08-qualify-one-record.html', 'Follow each company record through the optional model assessment and distinguish a real zero score from a missing result.'),
         ),
     },
     {
@@ -93,6 +98,7 @@ PROJECT_PATHS = (
             ('qwen-serving-cutover', 'Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'Hot-standby cutover, compatibility routing aliases, and strict JSON tool checks.'),
             ('blog-strata-04-request-admission', 'Ch 04 · Test request admission', 'blog-strata-04-request-admission.html', 'Separate a healthy model-list response, a long prompt completing, and a short request getting a slot.'),
             ('blog-strata-05-context-to-generation', 'Ch 05 · Follow the routed answer', 'blog-strata-05-context-to-generation.html', 'Distinguish missing evidence, a generation timeout, and a claim that contradicts the source it cites.'),
+            ('blog-strata-06-serving-identity', 'Ch 06 · Which model service did the work?', 'blog-strata-06-serving-identity.html', 'Track per-request usage on the service that actually returned the response, including fallback and missing usage.'),
         ),
     },
     {

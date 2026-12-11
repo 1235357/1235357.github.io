@@ -120,6 +120,19 @@ In supplementary Figure S3, start in the upper-left panel and find 0.5 on the ho
 
 On the 16-bin reference, MAP scores 26.93% and compatible mass scores 29.33%. At the original annotation endpoints they score 19.42% and 16.32%, respectively. Imagine that a prediction originally covered one of two reference bins. If the reference moves slightly, the overlap can fall just below 0.5 even though the model returned the same output. For a new evaluation, record the annotation time base and explicitly state how the reference intervals are projected. [Temporal-reference analysis](https://arxiv.org/html/2607.29401v3#S6.SS5)
 
+### An overlap hit can miss both endpoints
+
+Open Figure A.7 and follow the three marked windows across the same 16 reference cells. The beginning, middle, and end windows each cover eight cells. Each therefore has IoU 8 ÷ 16 = 0.5. If the video and ordered plan are correct, all three pass joint success. The middle window still misses both endpoint cells. The paper checks this separately by requiring the return to contain both endpoints of the same reference. Figure A.7 illustrates the scoring rule with frames from the original IndustReal recordings. [Figure A.7 in the paper](https://arxiv.org/html/2607.29401v3#osef-endpoint-coverage)
+
+Figure A.8 applies that check to six historical validation streams. After expanding the saved intervals to eight cells while keeping the selected videos and plans, 3,588 of 11,933 positions pass joint success. Of those, 1,712 contain both reference endpoints. Even both endpoints can be occluded or fall between sampled frames, so their containment establishes coverage of annotation cells. [Figure A.8 and its evaluation scope](https://arxiv.org/html/2607.29401v3#osef-native-containment) · [Original PDF, page 19](https://arxiv.org/pdf/2607.29401v3#page=19)
+
+**Try the rule on a new case.** The same video and ordered plan are correct for a four-cell reference from cell 3 through cell 6. Two returned intervals cover cells 1–8 and 4–7, respectively. Which pass the usual overlap cutoff, and which also include both endpoints?
+
+<details class="chapter-note">
+<summary>Check your reasoning</summary>
+<p>Cells 1–8 pass both checks. The overlap is 4 ÷ 8 = 0.5, and cells 3 and 6 are present. Cells 4–7 pass the usual overlap check with 3 ÷ 5 = 0.6, but miss cell 3. In this case the window with more overlap misses a reference endpoint.</p>
+</details>
+
 <a id="6-external-real-video-diagnostics-retaining-negative-mixed-evidence-honestly"></a>
 <a id="61-five-matched-visual-banks-on-103-original-niv-recordings-figure-5"></a>
 

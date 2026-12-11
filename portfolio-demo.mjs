@@ -217,11 +217,12 @@ for (const choice of choices) {
   });
 }
 
-// Phase 6: Reading progress bar, right-rail IntersectionObserver TOC scroll-spy & SVG Lightbox
+// Reading progress, section navigation, and SVG lightbox.
 if (canEnhanceReading) {
   const isReadingPage = document.body?.classList?.contains('reading-page');
+  const caseOutline = document.querySelector('.case-reading-nav');
   const outlineLinks = [...document.querySelectorAll(
-    '.reading-toc a[href^="#"], .mobile-outline > nav a[href^="#"]'
+    '.reading-toc a[href^="#"], .mobile-outline > nav a[href^="#"], .case-reading-nav a[href^="#"]'
   )];
 
   if (isReadingPage && (outlineLinks.length > 0 || document.querySelector('.docs-tree') || document.querySelector('.mobile-outline'))) {
@@ -302,6 +303,10 @@ if (canEnhanceReading) {
         section = heading;
         if (heading.tagName === 'H2') chapter = heading;
       }
+      if (caseOutline && window.scrollY > 0
+          && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        section = headings.at(-1);
+      }
       if (!section || currentHeading === section) return;
       const wasReading = Boolean(currentHeading);
       currentHeading = section;
@@ -315,12 +320,18 @@ if (canEnhanceReading) {
         if (wasReading && branch && !exploring?.contains(document.activeElement)) branch.open = true;
       }
       for (const link of [chapterLinks.get(chapter), ...sectionLinks.get(section)]) {
-        const rail = link?.closest('.docs-tree-scroll, .reading-toc');
+        const rail = link?.closest('.docs-tree-scroll, .reading-toc, .case-reading-nav');
         if (!rail?.clientHeight || !link.getClientRects().length) continue;
         const bounds = rail.getBoundingClientRect();
         const position = link.getBoundingClientRect();
-        if (position.top < bounds.top) rail.scrollTop += position.top - bounds.top - 8;
-        else if (position.bottom > bounds.bottom) rail.scrollTop += position.bottom - bounds.bottom + 8;
+        if (rail === caseOutline) {
+          if (position.left < bounds.left) rail.scrollLeft += position.left - bounds.left - 8;
+          else if (position.right > bounds.right) rail.scrollLeft += position.right - bounds.right + 8;
+        } else if (position.top < bounds.top) {
+          rail.scrollTop += position.top - bounds.top - 8;
+        } else if (position.bottom > bounds.bottom) {
+          rail.scrollTop += position.bottom - bounds.bottom + 8;
+        }
       }
     };
     const scheduleOutline = () => {

@@ -11,17 +11,32 @@ ATLAS_LABS = (
     ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Interactive L1-L6 bridge architecture, auth boundaries, and reboot recovery.'),
 )
 
+# Each graph edge points to the two lessons that explain the relationship.
 CROSS_PROBLEM_EDGES = (
-    ('rag', 'weflow', 'Retrieval and role scope'),
-    ('weflow', 'email-mcp', 'Tool selection and write approval'),
-    ('weflow', 'strata', 'Scoped evidence enters a routed generator'),
-    ('weflow', 'zebra', 'Check that the source applies before drafting'),
-    ('rag', 'strata', 'Context length and serving cost'),
-    ('weflow', 'agent-continue', 'Local and remote boundaries'),
-    ('rag', 'cs496', 'When evidence applies'),
-    ('osef', 'llava-gi', 'Matching evidence to an answer'),
-    ('debate', 'reviewreceipt', 'Review evidence'),
-    ('agent-continue', 'email-mcp', 'OAuth 2.1 & Fail-Closed Consent'),
+    ('rag', 'weflow', 'Choose the evidence the question is allowed to use',
+     '03-ranking-is-not-confidence', 'blog-weflow-07-context-in-a-real-workflow'),
+    ('weflow', 'email-mcp', 'Carry permission from choosing a tool to using it',
+     'blog-weflow-03-mcp-pruner-ast', 'blog-email-02-sha256-approval'),
+    ('weflow', 'strata', 'Follow scoped evidence into a model response',
+     'blog-weflow-07-context-in-a-real-workflow', 'blog-strata-05-context-to-generation'),
+    ('weflow', 'zebra', 'Check the source revision before writing a handoff',
+     'blog-weflow-07-context-in-a-real-workflow', 'blog-zebra-02-versioned-triage'),
+    ('rag', 'strata', 'Explain where an answer failed',
+     '05-generation-is-not-verification', 'blog-strata-05-context-to-generation'),
+    ('weflow', 'agent-continue', 'Find where a caller is allowed to act',
+     'blog-weflow-02-rbac-ledger', 'blog-ac-02-security-relay'),
+    ('zebra', 'cs496', 'Use the guide for the version someone actually runs',
+     'blog-zebra-02-versioned-triage', 'blog-cs496-evidence-agent'),
+    ('rag', 'cs496', 'Check the evidence behind a draft',
+     '05-generation-is-not-verification', 'blog-cs496-02-audit-the-receipt'),
+    ('osef', 'llava-gi', 'Match an answer to its video interval or image',
+     'blog-osef-video-evidence', 'blog-llava-gi'),
+    ('debate', 'reviewreceipt', 'Trace a reviewed decision to its record',
+     'blog-debate-engine', 'blog-reviewreceipt-blind'),
+    ('reviewreceipt', 'writing', 'Read what a review check actually covers',
+     'blog-reviewreceipt-blind', 'blog-academic-writing-skill'),
+    ('newspulse', 'llava-gi', 'Decide what a test really held out',
+     'blog-newspulse-cs310', 'blog-llava-gi'),
 )
 
 
@@ -87,10 +102,15 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 
     visible_ids = {path['id'] for path in PROJECT_PATHS if _filter_chapters(path['chapters'], available_pages)}
     path_count = len(visible_ids)
-    names_by_id = {path['id']: path['short'] for path in PROJECT_PATHS}
+    paths_by_id = {path['id']: path['short'] for path in PROJECT_PATHS}
+    articles_by_slug = {
+        slug: (label, href)
+        for path in PROJECT_PATHS
+        for slug, label, href, _ in _filter_chapters(path['chapters'], available_pages)
+    }
     related = []
-    for src_id, dst_id, edge_label in CROSS_PROBLEM_EDGES:
-        if src_id not in visible_ids or dst_id not in visible_ids:
+    for src_id, dst_id, edge_label, src_slug, dst_slug in CROSS_PROBLEM_EDGES:
+        if src_slug not in articles_by_slug or dst_slug not in articles_by_slug:
             continue
         x1, y1 = hub_positions[src_id]
         x2, y2 = hub_positions[dst_id]
@@ -99,9 +119,15 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'<path class="atlas-cross-edge" d="M {x1} {y1} Q {mx:.1f} {my:.1f} {x2} {y2}" '
             f'data-from="{src_id}" data-to="{dst_id}"/>'
         )
+        links = []
+        for project_id, slug in ((src_id, src_slug), (dst_id, dst_slug)):
+            label, href = articles_by_slug[slug]
+            href = _resolve_href(href, path_prefix)
+            links.append(f'<a href="{escape(href, quote=True)}">'
+                         f'{escape(paths_by_id[project_id])} · {escape(label)}</a>')
         related.append(
-            f'<li><strong>{escape(edge_label)}</strong> '
-            f'{escape(names_by_id[src_id])} ↔ {escape(names_by_id[dst_id])}</li>'
+            f'<li><strong>{escape(edge_label)}</strong>'
+            f'<div class="atlas-related-lessons">{"".join(links)}</div></li>'
         )
 
     for pillar in PROJECT_PATHS:
@@ -257,26 +283,34 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         if compact else ''
     )
 
+    relate_id = 'atlas-relationships'
+    related_control = (
+        f'<button type="button" class="atlas-ctrl-btn" data-atlas-cross aria-controls="{relate_id}" '
+        'aria-pressed="false">Compare projects</button>'
+    ) if related else ''
+    related_list = (
+        f'<ul class="atlas-relationships" id="{relate_id}" data-atlas-relationships '
+        f'aria-label="Paired lessons from related projects" hidden>{"".join(related)}</ul>'
+    ) if related else ''
     cards_block = '' if compact else f'<div class="atlas-pillar-grid">{"".join(fallback_groups)}</div>'
 
     return f'''<section class="atlas-stage{" is-compact" if compact else ""}" data-atlas-root aria-labelledby="atlas-stage-title">
 <div class="atlas-head">
   <div>
     <h2 id="atlas-stage-title">Project map</h2>
-    <p class="atlas-subtitle">Choose a project for its articles, or show relationships between projects.</p>
+    <p class="atlas-subtitle">Choose a project for its articles. Compare projects to read two lessons about a shared problem.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
 </div>
 <div class="atlas-toolbar" role="group" aria-label="Map controls">
   <div class="atlas-filter-group" role="group" aria-label="Choose a project">{"".join(filter_pills)}</div>
   <div class="atlas-zoom-group" role="group" aria-label="Graph display controls">
-    <button type="button" class="atlas-ctrl-btn" data-atlas-cross aria-pressed="false">Related projects</button>
+    {related_control}
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="out" aria-label="Zoom out">-</button>
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="reset">Reset</button>
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="in" aria-label="Zoom in">+</button>
   </div>
 </div>
-<ul class="atlas-relationships" data-atlas-relationships aria-label="Relationships between projects" hidden>{"".join(related)}</ul>
 <div class="atlas-canvas-wrap" data-atlas-viewport>
   <svg class="atlas-svg is-overview is-cross-hidden" data-atlas-mode="overview" data-overview-viewbox="0 0 1120 670" viewBox="0 0 1120 670" role="group" aria-label="Interactive project graph">
     <g class="atlas-pan-layer" data-atlas-layer>
@@ -294,6 +328,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
   </div>
   <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse Engineering Blogs →</a>
 </div>
+{related_list}
 {cards_block}
 </section>'''
 

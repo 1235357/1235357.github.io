@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 import markdown
 import build
-from atlas import render_project_picker
+from atlas import CROSS_PROBLEM_EDGES, render_atlas_stage, render_project_picker
 from project_paths import PROJECT_PATHS
 from rag_reading import BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, render_guide
 
@@ -71,6 +71,7 @@ class RAGReadingTest(unittest.TestCase):
             (output / 'browser-rag' / 'inspector.html').write_text('<html><nav class="lab-navigation" aria-label="Project navigation"></nav></html>', encoding='utf-8')
             (output / 'browser-rag' / 'notebook.html').write_text(
                 '<html>'
+                '<button id="nb-source-example"></button>'
                 '<section id="cell-corpus"></section><section id="cell-chunking"></section>'
                 '<section id="cell-vectors"></section><section id="cell-retrieval"></section>'
                 '<section id="cell-context"></section><section id="cell-structured"></section>'
@@ -197,8 +198,9 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(picker, expected)
         latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
                   if tag == 'a' and 'data-latest-project' in attrs}
-        self.assertEqual(latest['weflow'], 'blog-weflow-07-context-in-a-real-workflow.html')
-        self.assertEqual(latest['strata'], 'blog-strata-05-context-to-generation.html')
+        self.assertEqual(latest['weflow'], 'blog-weflow-08-qualify-one-record.html')
+        self.assertEqual(latest['strata'], 'blog-strata-06-serving-identity.html')
+        self.assertEqual(latest['llava-gi'], 'blog-llava-gi-02-question-through-inference.html')
         self.assertEqual(latest['agent-continue'], 'blog-ac-04-rollback-evidence.html')
         self.assertEqual(latest['zebra'], 'blog-zebra-02-versioned-triage.html')
         self.assertEqual(latest['cs496'], 'blog-cs496-02-audit-the-receipt.html')
@@ -212,6 +214,27 @@ class RAGReadingTest(unittest.TestCase):
                  if tag == 'article' and 'data-blog-project' in a]
         self.assertEqual(cards[:len(expected)], expected)
         self.assertEqual(len(cards), sum(len(project['chapters']) for project in PROJECT_PATHS))
+
+    def test_atlas_relates_real_chapters_and_omits_unavailable_pairs(self):
+        atlas = (self.output / 'atlas.html').read_text(encoding='utf-8')
+        relationships = atlas.split('id="atlas-relationships"', 1)[1].split('</ul>', 1)[0]
+        elements = parsed(atlas).elements
+        self.assertIn('aria-controls="atlas-relationships"', atlas)
+        self.assertIn(('rag', 'weflow'), {
+            (attrs.get('data-from'), attrs.get('data-to')) for tag, attrs in elements if tag == 'path'
+        })
+        by_slug = {slug: (project['id'], href) for project in PROJECT_PATHS
+                   for slug, _, href, _ in project['chapters']}
+        covered = set()
+        for origin, target, _, left, right in CROSS_PROBLEM_EDGES:
+            for owner, slug in ((origin, left), (target, right)):
+                self.assertEqual(by_slug[slug][0], owner)
+                self.assertIn(f'href="{by_slug[slug][1]}"', relationships)
+                self.assertTrue((self.output / by_slug[slug][1]).is_file())
+                covered.add(owner)
+        self.assertEqual(covered, {project['id'] for project in PROJECT_PATHS})
+        partial = render_atlas_stage(available_pages={'03-ranking-is-not-confidence.html'})
+        self.assertNotIn('data-atlas-cross', partial)
 
     def test_each_individual_project_opens_only_its_branch_in_the_sidebar_and_has_a_map_node(self):
         individual_pages = {
