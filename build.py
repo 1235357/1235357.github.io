@@ -4,6 +4,7 @@ from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from datetime import datetime, timezone
+from itertools import zip_longest
 import stat
 import shutil
 import tempfile
@@ -24,6 +25,7 @@ from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
 from rag_reading import render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
 from atlas import render_atlas_page, render_atlas_stage, render_project_picker
+from project_paths import PROJECT_PATHS
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -453,70 +455,19 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if (featured or notebook_card or has_rag_guide) else ''
 
-    catalog_entries = []
-    if has_portfolio:
-        rag_catalog_specs = (
-            ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#002fa7', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
-            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#002fa7', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
-            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#002fa7', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
-            ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#002fa7', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
-            ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#002fa7', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
-            ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#002fa7', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
-            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#002fa7', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
-            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#002fa7', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
-            ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#002fa7', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
-            ('10-production-scalability', 'Ch 10 · Production Scalability', '#002fa7', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
-        )
-        for slug, kicker, bar, summary in rag_catalog_specs:
-            if slug in links_by_stem:
-                catalog_entries.append((f'{slug}.html', 'rag-series', kicker, kicker.split(' · ', 1)[1], summary, bar, f'ch01-10 rag {slug} {summary}'))
-        project_catalog_specs = (
-            ('blog-weflow-harness.html', 'agents-mcp', 'WeFlow · Chapter 1', 'WeFlow-Harness: Where does each decision belong?',
-             'Trace which source can enter a conversation, how the lexical reference scopes results, and what an operations handoff records.', '#ff6b35'),
-            ('blog-weflow-02-rbac-ledger.html', 'agents-mcp', 'WeFlow · Ch 02 · RBAC & Ledger', 'WeFlow-Harness: Who may see a matching document?',
-             'Follow the role filter in the lexical query and see how the ledger treats changes to evidence.', '#ff6b35'),
-            ('blog-weflow-03-mcp-pruner-ast.html', 'agents-mcp', 'WeFlow · Ch 03 · Pruner & AST', 'WeFlow-Harness: Which tools should an agent see?',
-             'Inspect a narrowed candidate list and follow one static caller check before integration.', '#ff6b35'),
-            ('blog-weflow-04-production-ops.html', 'agents-mcp', 'WeFlow · Chapter 4', 'When a worker goes quiet, who owns the job?',
-             'Trace one reassigned task through the public lease check. Then compare it with how a web release goes live.', '#ff6b35'),
-            ('blog-strata-01-moe-offload.html', 'eval-systems', 'Strata LLM · Ch 01 · MoE Offload', 'Where should the model weights live?',
-             'Follow the same generation request across device memory, host memory, and storage.', '#4a6400'),
-            ('blog-strata-02-kv-mtp-262k.html', 'eval-systems', 'Strata · Chapter 2', 'How much memory does a longer prompt need?',
-             'Calculate cache memory for two prompt lengths, then verify a four-token draft step by step.', '#4a6400'),
-            ('qwen-serving-cutover.html', 'eval-systems', 'Strata LLM · Ch 03 · Cutover', 'Heterogeneous LLM Cutover: Dual-Node Standby & Tool-Call Contracts',
-             'Compare dual-node hot-standby cutover telemetry, compatibility aliases, and strict JSON tool validation.', '#4a6400'),
-            ('agent-continue-blog.html', 'agents-mcp', 'Agent Continue · Ch 01 · v5.9.1', 'Agent Continue v5.9.1: 4-Layer Windows–Linux Workflow Derivation',
-             '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#4f46e5'),
-            ('blog-ac-02-security-relay.html', 'agents-mcp', 'Agent Continue · Ch 02 · Security', 'Agent Continue: Where does the bridge decide what is allowed?',
-             'Follow a local policy decision as a request moves from the browser through the relay and the Windows bridge.', '#4f46e5'),
-            ('blog-ac-03-l1-l6-recovery.html', 'agents-mcp', 'Agent Continue · Ch 03 · L1–L6', 'Agent Continue: Which layer failed after a reboot?',
-             'Distinguish a reachable process from a paired session, then check what the self-test records across the layers.', '#4f46e5'),
-            ('blog-universal-email-mcp.html', 'agents-mcp', 'Email MCP · Ch 01 · Dual Transport', 'Universal Email MCP: 9 Local Stdio + 27 Cloud Streamable HTTP Tools',
-             'Provider-agnostic Gmail & IMAP/SMTP MCP server with unified search, drafting, and bounded MIME reads.', '#0e6b82'),
-            ('blog-email-02-sha256-approval.html', 'agents-mcp', 'Email MCP · Ch 02 · Tamper Gate', 'Universal Email MCP: What exactly did someone approve?',
-             'Compare what was approved with the current draft, then work through a change without sending mail.', '#0e6b82'),
-            ('blog-email-03-oauth-cloud-deploy.html', 'agents-mcp', 'Email MCP · Ch 03 · OAuth & CI', 'Universal Email MCP: Where do OAuth and deployment checks meet?',
-             'Trace the account-linking flow and read the authorization, storage, and deployment checks on their own terms.', '#0e6b82'),
-            ('blog-osef-video-evidence.html', 'multimodal-vision', 'Multimodal · arXiv v3', 'OSEF: Compatible-Mass Video Evidence Fusion',
-             'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#7a5f00'),
-            ('blog-llava-gi.html', 'multimodal-vision', 'Multimodal · Medical VQA', 'LLaVA-GI: What counts as a held-out question?',
-             'Join saved answers to exact prompts, then check whether train and validation share image IDs.', '#0e6b82'),
-            ('blog-zebra-techdocs.html', 'eval-systems', 'Evaluation · Practicum', 'Northwestern Forge × Zebra: Can the docs resolve the operator’s question?',
-             'Trace one case to the vendor’s source and distinguish the forum review from the separate live audit.', '#002fa7'),
-            ('blog-cs496-evidence-agent.html', 'eval-systems', 'Evaluation · CS 496', 'CS 496 Evidence Agent: Does the evidence apply to this device?',
-             'Check model and OS preconditions before assembling evidence, and inspect the resulting local receipt.', '#002fa7'),
-            ('blog-debate-engine.html', 'eval-systems', 'Evaluation · v0.2.0', 'DebateEngine: How do you count adopted critiques?',
-             'Read the conformity calculation and see what a structured critique can record.', '#4f46e5'),
-            ('blog-reviewreceipt-blind.html', 'eval-systems', 'Evaluation · Blind Review', 'ReviewReceipt: How do you compare choices shown in opposite orders?',
-             'Follow the display order, map each vote to the same candidate, and review the exported ballot record.', '#4f46e5'),
-            ('blog-newspulse-cs310.html', 'eval-systems', 'Evaluation · Serverless', 'NewsPulse CS 310: What did the model know that day?',
-             'Follow the cutoff and date alignment when turning article sentiment into a next-trading-day prediction.', '#ff6b35'),
-            ('blog-academic-writing-skill.html', 'agents-mcp', 'Writing · Research practice', 'What can a paper-title check actually tell you?',
-             'Run the project’s title checker, then trace a broader scientific claim back to its evidence.', '#4a6400'),
-        )
-        for href, cat, kicker, headline, summary, bar in project_catalog_specs:
-            if (href == 'qwen-serving-cutover.html' and 'qwen-serving-cutover' in links_by_stem) or href in available_blog_pages:
-                catalog_entries.append((href, cat, kicker, headline, summary, bar, f'{cat} {kicker} {headline} {summary}'))
+    all_atlas_pages = {f'{stem}.html' for stem in links_by_stem} | available_blog_pages
+    catalog_by_project = [
+        [
+            (href, project['catalog_category'], project['short'], label, summary, project['color'],
+             f'{project["label"]} {label} {summary} {slug}', project['id'])
+            for slug, label, href, summary in project['chapters']
+            if href in all_atlas_pages
+        ]
+        for project in PROJECT_PATHS
+    ] if has_portfolio else []
+    # Show an entry from every project before returning to each project's next chapter.
+    catalog_entries = [card for round_cards in zip_longest(*catalog_by_project)
+                       for card in round_cards if card is not None]
 
     blog_catalog_section = ''
     if catalog_entries:
@@ -536,13 +487,14 @@ def render_site(root, output, *, public_release=False):
         )
         cards_html = ''.join(
             f'<article class="blog-post-card" data-blog-category="{escape(cat, quote=True)}" '
+            f'data-blog-project="{escape(project_id, quote=True)}" '
             f'data-blog-search="{escape(search_blob, quote=True)}" style="--post-bar:{escape(bar, quote=True)}">'
             f'<p class="blog-post-kicker">{escape(kicker)}</p>'
             f'<h3><a href="{escape(href, quote=True)}">{escape(headline)}</a></h3>'
             f'<p class="blog-post-summary">{escape(summary)}</p>'
             f'<div class="blog-post-meta"><a href="{escape(href, quote=True)}">Read article →</a></div>'
             '</article>'
-            for href, cat, kicker, headline, summary, bar, search_blob in catalog_entries
+            for href, cat, kicker, headline, summary, bar, search_blob, project_id in catalog_entries
         )
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
@@ -581,7 +533,6 @@ def render_site(root, output, *, public_release=False):
         curriculum_track = '<h2>Choose a question to explore</h2>' + reading_path + '<ol class="series-list">' + ''.join(links) + '</ol>'
         systems_track = ''
 
-    all_atlas_pages = ({f'{stem}.html' for stem in links_by_stem} | available_blog_pages) if has_portfolio else None
     atlas_hub_section = (
         f'<section class="journal-track" id="track-atlas" aria-label="Dynamic Mind-Map Atlas">'
         + render_atlas_stage(

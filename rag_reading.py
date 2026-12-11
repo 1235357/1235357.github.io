@@ -295,9 +295,14 @@ PROJECT_BLOG_REFERENCES = {
 
 def project_blog_aids(slug, *, available_blog_pages=None):
     """Provide project references and neighboring chapters for an article."""
+    project = next((path for path in PROJECT_PATHS
+                    if any(key == slug for key, _, _, _ in path['chapters'])), None)
+    if not project:
+        return '', ''
     references = PROJECT_BLOG_REFERENCES.get(slug)
     if not references:
-        return '', ''
+        hub = (project['hub_href'], f'{project["short"]} project')
+        references = hub, hub
     prereq, brief = references
     opening = (
         '<nav class="chapter-guide-meta project-article-links" aria-label="Related project">'
@@ -309,8 +314,7 @@ def project_blog_aids(slug, *, available_blog_pages=None):
         item[2] for item in PROJECT_BLOG_LINKS
         if available_blog_pages is None or item[1] in available_blog_pages
     ]
-    group = next((items for _, _, _, items in PILLAR_TREE if any(key == slug for _, _, key in items)), ())
-    order = [key for _, _, key in group if key in all_articles]
+    order = [key for key, _, _, _ in project['chapters'] if key in all_articles]
     labels = {item[2]: item[0] for item in PROJECT_BLOG_LINKS}
     hrefs = {item[2]: item[1] for item in PROJECT_BLOG_LINKS}
     idx = order.index(slug) if slug in order else -1
@@ -600,4 +604,4 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <section class="guide-evidence-note" aria-label="How to read the evidence"><h2>Keep the evidence in view.</h2>
 <p>The notes distinguish fictional teaching examples, controlled tests, and dated model runs. These support different claims. The Python service and browser lab use different runtimes; neither a test count nor a generated citation establishes financial accuracy.</p>
 <p>Diagram workflows and lifecycle boundaries draw directly on <a href="https://docs.anyscale.com/rag">Anyscale’s RAG architecture documentation</a> and the <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a>, with editable Draw.io and static SVG source pairs embedded across Chapters 01–10.</p>
-<p>All ten curriculum chapters, all twelve project deep-dives, technical details, and archived historical observations remain available. <a href="../blog.html">Browse the complete blog</a>.</p></section>'''
+<p>Find the curriculum, project chapters and archived observations in the reading library. <a href="../blog.html">Browse the complete blog</a>.</p></section>'''

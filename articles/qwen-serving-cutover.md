@@ -35,7 +35,7 @@ The serving walkthrough uses three different probes:
 | Contention | Send two short requests while one long prompt owns the slot. | How long until each short request produces its first token? |
 | Decode | Send a short request with an empty queue. | How quickly do output tokens arrive after prefill? |
 
-The browser exercise represents a roughly 160,000-token request followed by two short probes. [Replay the scheduling example in the browser lab](browser-rag/systems-lab.html) and vary the context length independently of the memory settings.
+Use the browser exercise to vary the context length and memory assumptions. For request arrival, slot waiting, and timeouts, follow the separate single-slot exercise in Chapter 4. [Open the context-memory model](browser-rag/systems-lab.html#sl-cell-strata) · [Work through the request-admission incident](blog-strata-04-request-admission.html)
 
 <div class="math-formula"><code>end-to-end latency = queue wait + prefill time + decode time</code></div>
 

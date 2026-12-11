@@ -411,7 +411,7 @@ if (typeof document !== 'undefined') {
       chip(`DDR5 Spill KV: ${res.ddr5KvGiB} GiB`, 'sl-chip-ikb'),
       chip(`Hot-Expert Hit: ${res.hotHitRatePct}%`),
       chip(`Modeled Strata: ${res.strataTps} tok/s (${res.speedupRatio}x against scenario baseline)`, 'sl-chip-ok'),
-      chip(`TTFT Saved: ${res.ttftSavedPct}%`, 'sl-chip-warn'),
+      chip(`Modeled TTFT savings: ${res.ttftSavedPct}%`, 'sl-chip-warn'),
     );
 
     const vHost = document.getElementById('sl-strata-vram-svg');

@@ -2,9 +2,6 @@
 
 # Published project, concise graph label, colors, overview, and its authored lesson.
 INDIVIDUAL_PATHS = (
-    ('osef', 'OSEF Video Evidence', 'OSEF', '#7a5f00', '#fbf6e1',
-     'projects/osef-video-evidence.html', 'Read the paper through its original figures and results.',
-     'Combining evidence across video intervals', 'blog-osef-video-evidence'),
     ('llava-gi', 'LLaVA-GI', 'LLaVA-GI', '#0e6b82', '#e6f4f7',
      'projects/llava-gi.html', 'Join answers to questions, then audit train and validation for shared images.',
      'What counts as held-out data?', 'blog-llava-gi'),
@@ -31,6 +28,7 @@ INDIVIDUAL_PATHS = (
 PROJECT_PATHS = (
     {
         'id': 'rag',
+        'catalog_category': 'rag-series',
         'short': 'Document RAG & Lab',
         'label': 'Document Retrieval and the Financial RAG Lab',
         'color': '#002fa7',
@@ -52,6 +50,7 @@ PROJECT_PATHS = (
     },
     {
         'id': 'weflow',
+        'catalog_category': 'agents-mcp',
         'short': 'WeFlow-Harness',
         'label': 'WeFlow-Harness',
         'color': '#c2410c',
@@ -63,10 +62,12 @@ PROJECT_PATHS = (
             ('blog-weflow-02-rbac-ledger', 'Ch 02 · Search and context access', 'blog-weflow-02-rbac-ledger.html', 'Trace the lexical role filter and the rules for saving evidence.'),
             ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'Inspect a narrowed tool list and a static caller check before merging.'),
             ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
+            ('blog-weflow-05-evidence-and-completion', 'Ch 05 · Reconcile a delivery', 'blog-weflow-05-evidence-and-completion.html', 'Distinguish a timed-out request from an independently observed event for the same action.'),
         ),
     },
     {
         'id': 'strata',
+        'catalog_category': 'eval-systems',
         'short': 'Local LLM Systems',
         'label': 'Heterogeneous Local LLM & Strata Cutover',
         'color': '#4a6400',
@@ -77,10 +78,12 @@ PROJECT_PATHS = (
             ('blog-strata-01-moe-offload', 'Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', 'Distinguish capacity, host-memory pressure and disk reads during generation.'),
             ('blog-strata-02-kv-mtp-262k', 'Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'Calculate attention-cache memory and trace which draft tokens the verifier accepts.'),
             ('qwen-serving-cutover', 'Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'Hot-standby cutover, compatibility routing aliases, and strict JSON tool checks.'),
+            ('blog-strata-04-request-admission', 'Ch 04 · Test request admission', 'blog-strata-04-request-admission.html', 'Separate a healthy model-list response, a long prompt completing, and a short request getting a slot.'),
         ),
     },
     {
         'id': 'agent-continue',
+        'catalog_category': 'agents-mcp',
         'short': 'Agent Continue',
         'label': 'Agent Continue v5.9.1 Bridge',
         'color': '#4f46e5',
@@ -95,6 +98,7 @@ PROJECT_PATHS = (
     },
     {
         'id': 'email-mcp',
+        'catalog_category': 'agents-mcp',
         'short': 'Universal Email MCP',
         'label': 'Universal Email MCP',
         'color': '#0e6b82',
@@ -107,9 +111,27 @@ PROJECT_PATHS = (
             ('blog-email-03-oauth-cloud-deploy', 'Ch 03 · OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'Trace authorization and separate isolated tests from deployment evidence.'),
         ),
     },
+    {
+        'id': 'osef',
+        'catalog_category': 'multimodal-vision',
+        'short': 'OSEF',
+        'label': 'OSEF Video Evidence',
+        'color': '#7a5f00',
+        'soft': '#fbf6e1',
+        'hub_href': 'projects/osef-video-evidence.html',
+        'summary': 'Read the paper through its original figures and results.',
+        'chapters': (
+            ('blog-osef-video-evidence', 'Ch 01 · Follow the video evidence', 'blog-osef-video-evidence.html', 'Read two saved predictions and see how the method combines overlapping intervals.'),
+            ('blog-osef-02-benchmark-audit', 'Ch 02 · Audit the benchmark', 'blog-osef-02-benchmark-audit.html', 'Recount the paper’s videos and action windows, then inspect why some sources were held out of ranking.'),
+        ),
+    },
 ) + tuple(
     {
         'id': pid, 'short': short, 'label': label, 'color': color, 'soft': soft,
+        'catalog_category': {
+            'llava-gi': 'multimodal-vision',
+            'writing': 'agents-mcp',
+        }.get(pid, 'eval-systems'),
         'hub_href': href, 'summary': summary,
         'chapters': ((slug, lesson, f'{slug}.html', summary),),
     }

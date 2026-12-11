@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 from test_build import MainNavExtractor
+from project_paths import PROJECT_PATHS
 
 ROOT = Path(__file__).resolve().parent
 
@@ -247,11 +248,22 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn(anchor, hub)
             for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
                 self.assertIn(label, hub)
-            for pill in ('All <span class="blog-filter-count">(31)', 'RAG Series <span class="blog-filter-count">(10)',
-                         'Agents &amp; MCP <span class="blog-filter-count">(11)', 'Evaluation &amp; Systems <span class="blog-filter-count">(8)',
-                         'Multimodal &amp; Vision <span class="blog-filter-count">(2)'):
-                self.assertIn(pill, hub)
-            self.assertEqual(hub.count('class="blog-post-card"'), 31)
+            categories = {
+                'rag-series': 'RAG Series',
+                'agents-mcp': 'Agents &amp; MCP',
+                'eval-systems': 'Evaluation &amp; Systems',
+                'multimodal-vision': 'Multimodal &amp; Vision',
+            }
+            counts = {
+                category: sum(len(path['chapters']) for path in PROJECT_PATHS
+                              if path['catalog_category'] == category)
+                for category in categories
+            }
+            total = sum(counts.values())
+            for category, label in categories.items():
+                self.assertIn(f'{label} <span class="blog-filter-count">({counts[category]})', hub)
+            self.assertIn(f'All <span class="blog-filter-count">({total})', hub)
+            self.assertEqual(hub.count('class="blog-post-card"'), total)
             self.assertIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', hub)
 
         guide = (self.dist / 'browser-rag' / 'index.html').read_text(encoding='utf-8')

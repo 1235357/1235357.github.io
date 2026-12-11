@@ -268,6 +268,7 @@ function syncPolicyFromDisk() {
         'actions': (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
             ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
+            ('Reconcile a timed-out delivery', '../blog-weflow-05-evidence-and-completion.html', False),
             ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
             ('Systems Case Study', 'heterogeneous-systems.html', False),
@@ -369,6 +370,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'actions': (
             ("Read Author's Guided Paper Walkthrough", '../blog-osef-video-evidence.html', True),
+            ('Read the benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
             ('Read arXiv Preprint (v3)', 'https://arxiv.org/abs/2607.29401v3', False),
             ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
@@ -585,6 +587,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'actions': (
             ('Explore WeFlow-Harness Brief', 'weflow-harness.html', True),
             ('Read the Qwen cutover note', '../qwen-serving-cutover.html', False),
+            ('Work the single-slot timing exercise', '../blog-strata-04-request-admission.html', False),
             ('Explore Agent Continue Brief', 'agent-continue.html', False),
             ('Spartina Technology on GitHub', 'https://github.com/Spartina-Technology', False),
         ),

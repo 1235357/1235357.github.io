@@ -173,6 +173,10 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(picker, expected)
         self.assertEqual(filters, expected)
         self.assertEqual(branches, expected * 2)
+        cards = [a['data-blog-project'] for tag, a in library
+                 if tag == 'article' and 'data-blog-project' in a]
+        self.assertEqual(cards[:len(expected)], expected)
+        self.assertEqual(len(cards), sum(len(project['chapters']) for project in PROJECT_PATHS))
 
     def test_each_individual_project_opens_only_its_branch_in_the_sidebar_and_has_a_map_node(self):
         individual_pages = {
