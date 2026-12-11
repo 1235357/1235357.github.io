@@ -136,7 +136,6 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
 
         stems = (
             'weflow-harness-architecture',
-            'osef-evidence-fusion',
             'heterogeneous-inference-control-plane',
             'debate-engine-architecture',
             'agent-continue-system-architecture',

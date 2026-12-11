@@ -120,7 +120,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertNotIn('class="gz-stats"', home)
         self.assertIn('64 Docs · 1,200+ Chunks', home)
         self.assertIn('22 Blogs', home)
-        self.assertRegex(home, r'(?:58|7[0-9]\+)\s+(?:Diagrams|Figures|SVGs)')
+        self.assertRegex(home, r'(?:58|7[0-9]\+|8[0-9]\+?)\s+(?:Diagrams|Figures|SVGs)')
         self.assertIn('v5.9.1', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
@@ -166,9 +166,8 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertEqual(extractor.labels, expected_nav)
                 self.assertIn('class="docs-tree"', html)
                 self.assertIn('Overview &amp; Labs', html)
-                self.assertIn('Quality Improvement', html)
-                self.assertIn('Structured Data &amp; Eval', html)
-                self.assertIn('Production &amp; Service', html)
+                self.assertIn('Chapters 01–05 · Core Pipeline', html)
+                self.assertIn('Chapters 06–10 · Eval &amp; Scale', html)
                 self.assertIn('Project Deep-Dives (12)', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('<meta name="theme-color" content="#f6f5f0">', html)
@@ -191,10 +190,31 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             with self.subTest(project_blog=project_blog):
                 self.assertIn('class="reading-toc"', pb)
                 self.assertIn('class="chapter-guide-meta"', pb)
-                self.assertIn('class="compare-pair"', pb)
-                self.assertIn('class="gz-callout is-verify"', pb)
+                self.assertTrue(
+                    'class="compare-pair"' in pb or 'class="reading-table"' in pb,
+                    f'Expected contrastive comparison or data table in {project_blog}',
+                )
+                self.assertTrue(
+                    'class="gz-callout is-verify"' in pb or 'Transfer Test' in pb or 'Check yourself' in pb,
+                    f'Expected verification callout or unseen transfer check in {project_blog}',
+                )
                 self.assertIn('class="kunling-figure"', pb)
+                self.assertIn('loading="eager" decoding="async"', pb)
                 self.assertIn('<blockquote>', pb)
+
+        osef_blog = (self.dist / 'blog-osef-video-evidence.html').read_text(encoding='utf-8')
+        for fig_png in (
+            'osef-paper-fig1-cvspp-task.png',
+            'osef-paper-fig2-benchmark-audit.png',
+            'osef-paper-fig3-architecture-cm.png',
+            'osef-paper-fig4-success-vs-failure.png',
+            'osef-paper-fig5-niv-visual-banks.png',
+            'osef-paper-fig6-dara-natural-orders.png',
+        ):
+            self.assertIn(f'src="figures/{fig_png}"', osef_blog)
+        self.assertNotIn('osef-evidence-fusion.svg', osef_blog)
+        llava_blog = (self.dist / 'blog-llava-gi.html').read_text(encoding='utf-8')
+        self.assertIn('src="figures/llava-gi-authentic-pipeline-eval.png"', llava_blog)
 
         ch09 = (self.dist / '09-structured-data-rag.html').read_text(encoding='utf-8')
         self.assertIn('FIELD NOTES / 09</p>', ch09)

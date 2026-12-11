@@ -374,7 +374,6 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'figure': {
             'png': 'osef-paper-fig3-architecture-cm.png',
-            'stem': 'osef-evidence-fusion',
             'eyebrow': 'ORIGINAL PAPER FIGURE 3 · ARCHITECTURE & COMPATIBLE-MASS DECODING',
             'heading': 'Token-global E2P adapter & Compatible-Mass decoding (arXiv v3)',
             'caption': (

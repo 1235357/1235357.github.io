@@ -71,7 +71,7 @@ class LayoutContractsTest(unittest.TestCase):
         self.assertNotIn('class="lead-actions"', html)
         self.assertNotIn('class="lead-note"', html)
         self.assertIn('<a href="#lab-workspace">Workspace</a>', html)
-        self.assertIn('<a href="#computation-notebook">Notebook</a>', html)
+        self.assertNotIn('<a href="#computation-notebook">Notebook</a>', html)
         self.assertIn('Your PDF stays on this device. Choose a document with readable text.', html)
         self.assertIn('Missing files download when you choose Embed passages.', html)
         self.assertIn('Privacy &amp; browser requirements', html)
