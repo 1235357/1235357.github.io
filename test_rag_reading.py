@@ -203,7 +203,7 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(picker, expected)
         latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
                   if tag == 'a' and 'data-latest-project' in attrs}
-        self.assertEqual(latest['weflow'], 'blog-weflow-09-project-hint-and-scope.html')
+        self.assertEqual(latest['weflow'], 'blog-weflow-10-window-identity.html')
         self.assertEqual(latest['osef'], 'blog-osef-03-reference-sensitivity.html')
         self.assertEqual(latest['strata'], 'blog-strata-06-serving-identity.html')
         self.assertEqual(latest['llava-gi'], 'blog-llava-gi-02-question-through-inference.html')

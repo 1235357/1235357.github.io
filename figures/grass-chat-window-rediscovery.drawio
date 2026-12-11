@@ -1,0 +1,20 @@
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="grass-chat-window-rediscovery" name="Recover the same conversation">
+    <mxGraphModel dx="900" dy="392" grid="1" gridSize="10" page="1" pageWidth="900" pageHeight="392" background="#fafaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="The conversation moves to a new window" style="text;html=1;align=left;verticalAlign=middle;fontSize=25;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="24" y="14" width="852" height="36" as="geometry"/></mxCell>
+        <mxCell id="subtitle" value="A saved handle locates a candidate. The saved identifier verifies the conversation." style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="24" y="50" width="852" height="26" as="geometry"/></mxCell>
+        <mxCell id="binding" value="&lt;b&gt;Saved binding&lt;/b&gt; · Identifier A · Previously located at handle 101" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6edfa;strokeColor=#002fa7;fontSize=17;align=center;" vertex="1" parent="1"><mxGeometry x="24" y="95" width="852" height="60" as="geometry"/></mxCell>
+        <mxCell id="first" value="&lt;b&gt;Cached handle 101&lt;/b&gt;&lt;br&gt;Same title · Identifier B&lt;br&gt;Discard the stale handle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee8de;strokeColor=#c2410c;fontSize=17;align=left;spacingLeft=15;" vertex="1" parent="1"><mxGeometry x="24" y="207" width="252" height="96" as="geometry"/></mxCell>
+        <mxCell id="second" value="&lt;b&gt;Another pop-out 102&lt;/b&gt;&lt;br&gt;Same title · Identifier B&lt;br&gt;Skip the title match" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#525250;fontSize=17;align=left;spacingLeft=15;" vertex="1" parent="1"><mxGeometry x="324" y="207" width="252" height="96" as="geometry"/></mxCell>
+        <mxCell id="third" value="&lt;b&gt;Reopened window 103&lt;/b&gt;&lt;br&gt;Changed title · Identifier A&lt;br&gt;Verify A again before use" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2f8e1;strokeColor=#4a6400;fontSize=17;align=left;spacingLeft=15;" vertex="1" parent="1"><mxGeometry x="624" y="207" width="252" height="96" as="geometry"/></mxCell>
+        <mxCell id="first-edge" source="binding" target="first" style="endArrow=block;strokeColor=#c2410c;strokeWidth=2;exitX=0.148;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="second-edge" source="binding" target="second" style="endArrow=block;strokeColor=#525250;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="third-edge" source="binding" target="third" style="endArrow=block;strokeColor=#4a6400;strokeWidth=2;exitX=0.852;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rule" value="If no window matches identifier A, stop before reading or sending." style="text;html=1;align=left;verticalAlign=middle;fontSize=17;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="24" y="326" width="852" height="39" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

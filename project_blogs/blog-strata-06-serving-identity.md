@@ -24,6 +24,32 @@ An alias in a model list tells clients which name they can request. A routing de
 
 The Forge document-review worker originally assigned tokens from its distillation step to a fixed local alias and scoring tokens to a fixed primary alias. On December 11, 2026, the code changed both paths to keep the completed routing response and store the returned serving alias with its prompt and completion counts. The tests used a stub router and a real temporary SQLite ledger. They held total usage constant while switching the scoring response from primary to local, then checked the per-service rows. That verifies attribution in the tested code. It provides no observation of a physical failover. [How the local serving case checks loaded weights](qwen-serving-cutover.html)
 
+## Read a dated engine receipt
+
+On December 11, 2026, the application host requested health, engine properties, and the model catalog from the local inference host. The following excerpt transcribes selected response fields under shorter labels. It contains the values needed to check the serving claim without access to either host.
+
+```json
+{
+  "observed_at_utc": "2026-12-11T13:12:13Z",
+  "health": {"http_status": 200, "status": "ok"},
+  "engine_properties": {
+    "http_status": 200,
+    "build": "Strata 0.1.73",
+    "reported_model_file": "Qwen3.8-Flash-Next-UD-Q5_K_XL-00001-of-00006.gguf",
+    "execution_slots": 1,
+    "configured_context_tokens": 262144
+  },
+  "model_catalog": {
+    "http_status": 200,
+    "legacy_alias": "qwen4-35b-a3b-ud-q4_k_m"
+  }
+}
+```
+
+The application host reached the inference service. Use `reported_model_file` to identify the checkpoint the engine reported, and use `legacy_alias` to check which old name the catalog continued to offer. At 13:14:38 UTC, a separate file-metadata check found six nonempty GGUF shards totaling 158,286,406,650 bytes. That observation establishes file presence and size. The receipt does not contain checksums or a request that filled the configured window.
+
+An earlier check on December 11 recorded two short streams through the same host-to-host path using the Flash Next alias. With a 16-token output cap, one request returned HTTP 200 and the stream end marker without any visible answer text. With a 128-token cap, the other produced its first visible text at about 512 ms and finished with `stop` and the stream end marker. These are two separate requests. The saved summary does not tie either request to the later engine-properties response by request ID. To measure serving performance, record time to first visible text, completion status, input and output size, and queue wait for the same request across a defined workload. [Compare with the earlier single-slot contention experiment](blog-strata-04-request-admission.html)
+
 ## Rework the ledger from two receipts
 
 The sample receipts below are invented. Add prompt and completion tokens on each row, then group the rows by the serving field the response actually returned.
@@ -45,4 +71,4 @@ A summary request first goes to a local service, then moves to a standby. Only t
 <p>Attribute 102 reported tokens to standby. Keep the local attempt in the trace, with usage unknown unless independent correlated evidence establishes it. A later health check establishes service availability at that observation time. It cannot recover the usage of an earlier request.</p>
 </details>
 
-[Follow selected evidence into a model request](blog-strata-05-context-to-generation.html)
+[Follow selected evidence into a model request](blog-strata-05-context-to-generation.html) · [Read the systems case study](projects/heterogeneous-systems.html)

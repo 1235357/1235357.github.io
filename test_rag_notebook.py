@@ -249,7 +249,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
                 self.assertIn(label, hub)
             categories = {
-                'rag-series': 'RAG Series',
+                'rag-series': 'Document RAG',
                 'agents-mcp': 'Agents &amp; MCP',
                 'eval-systems': 'Evaluation &amp; Systems',
                 'multimodal-vision': 'Multimodal &amp; Vision',
@@ -264,6 +264,10 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn(f'{label} <span class="blog-filter-count">({counts[category]})', hub)
             self.assertIn(f'All <span class="blog-filter-count">({total})', hub)
             self.assertEqual(hub.count('class="blog-post-card"'), total)
+            self.assertIn('data-filter="retrieval-evidence"', hub)
+            for tag in ('Scoped recall', 'Token accounting'):
+                self.assertRegex(hub, rf'data-blog-retrieval="true" data-blog-search="[^"]*{tag}')
+            self.assertLess(hub.index('aria-label="Find a case by problem"'), hub.index('id="track-projects"'))
             self.assertIn('href="browser-rag/index.html#rag-vs-finetuning-longcontext-figure"', hub)
             self.assertNotIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', hub)
 

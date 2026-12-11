@@ -23,9 +23,9 @@ from visual_flows import render_flow, calculation_spec
 from visual_exports import write_exports
 from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
-from rag_reading import render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
+from rag_reading import render_cross_project_links, render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
 from atlas import render_atlas_page, render_atlas_stage, render_project_picker
-from project_paths import PROJECT_PATHS
+from project_paths import PROJECT_PATHS, RETRIEVAL_APPLICATIONS
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -221,7 +221,7 @@ def validate_local_references(output):
 def read_article_source(source):
     raw = source.read_text(encoding='utf-8')
     if not raw.startswith('---\n'):
-        return raw, None, None
+        return raw, None, None, ()
     end = raw.find('\n---\n', 3)
     if end == -1:
         raise ValueError(f'Unclosed front matter in {source.name}')
@@ -235,7 +235,10 @@ def read_article_source(source):
             dates[match['key']] = date.fromisoformat(match['date'])
         except ValueError:
             continue
-    return body, dates.get('created'), dates.get('updated')
+    # This site uses plain one-line items in the front matter's top-level tags list.
+    tags_block = re.search(r'^tags:[ \t]*\n((?:[ \t]+-[ \t]+[^\n]+\n?)+)', header, re.MULTILINE)
+    tags = tuple(re.findall(r'^[ \t]+-[ \t]+(.+)$', tags_block[1], re.MULTILINE)) if tags_block else ()
+    return body, dates.get('created'), dates.get('updated'), tags
 
 
 def render_site(root, output, *, public_release=False):
@@ -289,15 +292,19 @@ def render_site(root, output, *, public_release=False):
     links_by_stem = {}
     article_dates = {}
     latest_dates = {}
+    article_tags = {}
+    published_articles = available_blog_pages | {
+        f'{source.stem}.html' for source in (root / 'articles').glob('*.md')
+    }
     project_blog_content = {}
     if agent_blog:
-        _, created, updated = agent_blog
+        _, created, updated, article_tags[blog_source.stem] = agent_blog
         if created:
             article_dates[blog_source.stem] = created
         if updated or created:
             latest_dates[blog_source.stem] = updated or created
     for source in project_blog_sources:
-        article, created, updated = read_article_source(guard_path(source, root))
+        article, created, updated, article_tags[source.stem] = read_article_source(guard_path(source, root))
         project_blog_content[source.stem] = article
         if created:
             article_dates[source.stem] = created
@@ -320,7 +327,7 @@ def render_site(root, output, *, public_release=False):
     }
     for source in sorted(guard_path(root / 'articles', root).glob('*.md')):
         guard_path(source, root)
-        raw, created, updated = read_article_source(source)
+        raw, created, updated, article_tags[source.stem] = read_article_source(source)
         if created:
             article_dates[source.stem] = created
         if updated or created:
@@ -358,7 +365,8 @@ def render_site(root, output, *, public_release=False):
         html = renderer.convert(raw)
         if has_rag_guide and source.stem in CHAPTERS:
             opening, ending = chapter_aids(source.stem, has_notebook=has_rag_notebook)
-            html = html.replace('</h1>', '</h1>' + opening, 1) + ending
+            related = render_cross_project_links(source.stem, published_articles)
+            html = html.replace('</h1>', '</h1>' + opening, 1) + related + ending
             # Tables keep all cells and can be reached and scrolled by keyboard.
             html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             html = html.replace('</table>', '</table></div>')
@@ -467,7 +475,9 @@ def render_site(root, output, *, public_release=False):
             '<ul><li><a href="browser-rag/systems-lab.html">Systems lab</a> '
             'for role filters, serving capacity, and interval pooling.</li>'
             '<li><a href="browser-rag/notebook.html">Document RAG notebook</a> '
-            'for ranking, source spans, and structured calculations.</li></ul>'
+            'for ranking, source spans, and structured calculations.</li>'
+            '<li><a href="browser-rag/notebook.html?collection=project_sources#cell-retrieval">'
+            'Search public project notes</a> for engineering examples linked to their original sources.</li></ul>'
             if has_systems_lab and has_rag_notebook else notebook_card
         )
         + (
@@ -481,8 +491,9 @@ def render_site(root, output, *, public_release=False):
     catalog_by_project = [
         [
             (href, project['catalog_category'], project['short'], label, summary, project['color'],
-             f'{project["label"]} {label} {summary} {slug}', project['id'],
-             article_dates.get(slug))
+             ' '.join((project['label'], label, summary, slug, *article_tags.get(slug, ()))),
+             project['id'], article_dates.get(slug), slug in RETRIEVAL_APPLICATIONS
+             or project['catalog_category'] == 'rag-series')
             for slug, label, href, summary in project['chapters']
             if href in all_atlas_pages
         ]
@@ -496,6 +507,7 @@ def render_site(root, output, *, public_release=False):
     if catalog_entries:
         cat_counts = {
             'all': len(catalog_entries),
+            'retrieval-evidence': sum(item[-1] for item in catalog_entries),
             'rag-series': sum(1 for item in catalog_entries if item[1] == 'rag-series'),
             'agents-mcp': sum(1 for item in catalog_entries if item[1] == 'agents-mcp'),
             'eval-systems': sum(1 for item in catalog_entries if item[1] == 'eval-systems'),
@@ -503,7 +515,8 @@ def render_site(root, output, *, public_release=False):
         }
         pills_html = (
             f'<button type="button" class="blog-filter-pill" data-filter="all" aria-pressed="true">All <span class="blog-filter-count">({cat_counts["all"]})</span></button>'
-            f'<button type="button" class="blog-filter-pill" data-filter="rag-series" aria-pressed="false">RAG Series <span class="blog-filter-count">({cat_counts["rag-series"]})</span></button>'
+            f'<button type="button" class="blog-filter-pill" data-filter="retrieval-evidence" aria-pressed="false">Retrieval &amp; evidence <span class="blog-filter-count">({cat_counts["retrieval-evidence"]})</span></button>'
+            f'<button type="button" class="blog-filter-pill" data-filter="rag-series" aria-pressed="false">Document RAG <span class="blog-filter-count">({cat_counts["rag-series"]})</span></button>'
             f'<button type="button" class="blog-filter-pill" data-filter="agents-mcp" aria-pressed="false">Agents &amp; MCP <span class="blog-filter-count">({cat_counts["agents-mcp"]})</span></button>'
             f'<button type="button" class="blog-filter-pill" data-filter="eval-systems" aria-pressed="false">Evaluation &amp; Systems <span class="blog-filter-count">({cat_counts["eval-systems"]})</span></button>'
             f'<button type="button" class="blog-filter-pill" data-filter="multimodal-vision" aria-pressed="false">Multimodal &amp; Vision <span class="blog-filter-count">({cat_counts["multimodal-vision"]})</span></button>'
@@ -511,7 +524,8 @@ def render_site(root, output, *, public_release=False):
         cards_html = ''.join(
             f'<article class="blog-post-card" data-blog-category="{escape(cat, quote=True)}" '
             f'data-blog-project="{escape(project_id, quote=True)}" '
-            f'data-blog-search="{escape(search_blob, quote=True)}" style="--post-bar:{escape(bar, quote=True)}">'
+            + ('data-blog-retrieval="true" ' if retrieval else '')
+            + f'data-blog-search="{escape(search_blob, quote=True)}" style="--post-bar:{escape(bar, quote=True)}">'
             f'<p class="blog-post-kicker">{escape(kicker)}</p>'
             f'<h3><a href="{escape(href, quote=True)}">{escape(headline)}</a></h3>'
             f'<p class="blog-post-summary">{escape(summary)}</p>'
@@ -519,7 +533,7 @@ def render_site(root, output, *, public_release=False):
             + (f'<time datetime="{created.isoformat()}">Written {created:%b} {created.day}, {created.year}</time>'
                if created else '')
             + '</div></article>'
-            for href, cat, kicker, headline, summary, bar, search_blob, project_id, created in catalog_entries
+            for href, cat, kicker, headline, summary, bar, search_blob, project_id, created, retrieval in catalog_entries
         )
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
@@ -528,7 +542,7 @@ def render_site(root, output, *, public_release=False):
             '<div class="blog-search-wrap">'
             f'<label for="blog-search-input">Search ({len(catalog_entries)} posts)</label>'
             '<input id="blog-search-input" class="blog-search-input" type="search" '
-            'placeholder="Filter by topic, tool, paper, or subsystem (e.g. RBAC, OSEF, KV cache, SARIF)…">'
+            'placeholder="For example: scoped recall, token accounting, or OSEF">'
             '</div>'
             f'<div class="blog-filter-pills" role="group" aria-label="Filter by topic">{pills_html}</div>'
             f'<p id="blog-filter-status" class="blog-filter-status" role="status" aria-live="polite">Showing {len(catalog_entries)} of {len(catalog_entries)} engineering blogs.</p>'
@@ -572,19 +586,26 @@ def render_site(root, output, *, public_release=False):
     ) if has_portfolio else ''
 
     project_picker = render_project_picker(all_atlas_pages, latest_dates) if has_portfolio else ''
-    evidence_track = render_evidence_routes(
-        all_atlas_pages, heading='Solve the same problem across projects',
-    ) if has_portfolio else ''
+    evidence_shortcuts, evidence_track = render_evidence_routes(
+        all_atlas_pages, heading='Solve the same problem across projects', include_shortcuts=True,
+    ) if has_portfolio else ('', '')
+    project_track = (
+        '<section class="journal-track" id="track-projects" aria-labelledby="track-projects-title">'
+        '<h2 id="track-projects-title">Read by project</h2>'
+        '<p>Open the first article or read what changed most recently.</p>'
+        f'{project_picker}</section>'
+    ) if project_picker else ''
     intro = (
         '<h1>Engineering notes</h1>'
-        '<p class="journal-lead">What broke, what changed in the implementation, and what did the next check show? Choose a project to read the decisions in order.</p>'
+        '<p class="journal-lead">Follow the problems that shaped these projects, from which sources an assistant can read to how a local model’s answer is verified.</p>'
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
+        + ('<a href="#track-projects">Read by project</a>' if project_track else '')
         + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')
         + ('<a href="#track-atlas">Explore the project map</a>' if atlas_hub_section else '')
-        + ('<a href="#track-evidence">Find a case by problem</a>' if evidence_track else '')
         + ('<a href="#track-labs">Try a browser lab</a>' if labs_track else '')
         + '</nav>'
-        + project_picker + evidence_track + atlas_hub_section + blog_catalog_section + curriculum_track + labs_track + systems_track
+        + evidence_shortcuts + evidence_track + project_track + atlas_hub_section + blog_catalog_section
+        + curriculum_track + labs_track + systems_track
     )
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
@@ -634,7 +655,7 @@ def render_site(root, output, *, public_release=False):
             ) if has_rag_guide else ''
         )
         if has_agent_continue_blog:
-            blog_raw, _, _ = agent_blog
+            blog_raw, _, _, _ = agent_blog
             blog_title = next((line[2:] for line in blog_raw.splitlines() if line.startswith('# ')), 'Agent Continue Engineering Blog')
             blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                         extension_configs={'toc': {'toc_depth': '2-3'}})
@@ -662,7 +683,8 @@ def render_site(root, output, *, public_release=False):
                                       extension_configs={'toc': {'toc_depth': '2-3'}})
             pb_html = pb_md.convert(pb_raw)
             opening, ending = project_blog_aids(pb_source.stem, available_blog_pages=available_blog_pages)
-            pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + ending
+            related = render_cross_project_links(pb_source.stem, published_articles)
+            pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + related + ending
             pb_html = pb_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             pb_html = pb_html.replace('</table>', '</table></div>')
             (output / f'{pb_source.stem}.html').write_text(

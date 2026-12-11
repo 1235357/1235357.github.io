@@ -513,15 +513,19 @@ if (canInspectManagedFrames) {
   const emptyEl = document.querySelector('#blog-empty-state');
 
   if (postCards.length > 0 && (filterBtns.length > 0 || searchInput)) {
-    let activeCat = 'all';
+    const requestedTopic = new URLSearchParams(document.location?.search || '').get('topic');
+    const initialFilter = filterBtns.find(btn => btn.dataset?.filter === requestedTopic);
+    let activeCat = initialFilter?.dataset.filter || 'all';
     const applyBlogFilter = () => {
       const q = (searchInput?.value || '').trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
       let shown = 0;
       for (const card of postCards) {
         const cat = (card.dataset?.blogCategory || '').toLowerCase();
         const hay = (card.dataset?.blogSearch || card.textContent || '').toLowerCase();
-        const catOk = activeCat === 'all' || cat === activeCat;
-        const queryOk = !q || hay.includes(q);
+        const catOk = activeCat === 'all' || cat === activeCat
+          || (activeCat === 'retrieval-evidence' && card.dataset?.blogRetrieval === 'true');
+        const queryOk = terms.every(term => hay.includes(term));
         const visible = catOk && queryOk;
         card.hidden = !visible;
         if (visible) shown += 1;
@@ -534,6 +538,7 @@ if (canInspectManagedFrames) {
       }
     };
     for (const btn of filterBtns) {
+      btn.setAttribute('aria-pressed', String(btn.dataset?.filter === activeCat));
       btn.addEventListener('click', () => {
         activeCat = (btn.dataset?.filter || 'all').toLowerCase();
         for (const item of filterBtns) item.setAttribute('aria-pressed', String(item === btn));
