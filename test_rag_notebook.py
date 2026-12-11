@@ -130,9 +130,9 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('src="browser-rag/inspector.html" loading="lazy"', home)
         self.assertIn('class="gz-art-badge"', home)
         self.assertNotIn('class="home-quick-nav"', home)
-        self.assertIn('64 Docs · 1,200+ Chunks', home)
+        self.assertIn('64 Docs · 4 Labs', home)
         self.assertRegex(home, r'(?:22|3[0-9]\+?)\s+(?:Blogs|Chapters)')
-        self.assertRegex(home, r'(?:58|7[0-9]\+|8[0-9]\+?)\s+(?:Diagrams|Figures|SVGs)')
+        self.assertRegex(home, r'(?:58|7[0-9]\+|8[0-9]\+?|9[0-9]\+?)\s+(?:Diagrams|Figures|SVGs)')
         self.assertIn('v5.9.1', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
@@ -249,11 +249,11 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn(anchor, hub)
             for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
                 self.assertIn(label, hub)
-            for pill in ('All <span class="blog-filter-count">(22)', 'RAG Series <span class="blog-filter-count">(10)',
-                         'Agents &amp; MCP <span class="blog-filter-count">(4)', 'Evaluation &amp; Systems <span class="blog-filter-count">(6)',
+            for pill in ('All <span class="blog-filter-count">(31)', 'RAG Series <span class="blog-filter-count">(10)',
+                         'Agents &amp; MCP <span class="blog-filter-count">(11)', 'Evaluation &amp; Systems <span class="blog-filter-count">(8)',
                          'Multimodal &amp; Vision <span class="blog-filter-count">(2)'):
                 self.assertIn(pill, hub)
-            self.assertEqual(hub.count('class="blog-post-card"'), 22)
+            self.assertEqual(hub.count('class="blog-post-card"'), 31)
             self.assertIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', hub)
 
         guide = (self.dist / 'browser-rag' / 'index.html').read_text(encoding='utf-8')
