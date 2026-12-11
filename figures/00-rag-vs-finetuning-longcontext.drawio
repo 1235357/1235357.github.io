@@ -92,8 +92,8 @@
         <mxCell id="e_25" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="r3_b" target="r3_c">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="txt_26" value="&lt;code&gt;Hybrid recipe: RAG anchors mutable facts + citations; fine-tuning adapts format or rankers&lt;/code&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#166534;fillColor=none;strokeColor=none;" vertex="1" parent="1">
-          <mxGeometry x="228" y="366" width="708" height="26" as="geometry" />
+        <mxCell id="txt_26" value="&lt;code&gt;Hybrid recipe: RAG anchors mutable facts + citations; fine-tuning adapts format or rankers.&lt;/code&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#166534;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="118" y="366" width="810" height="26" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

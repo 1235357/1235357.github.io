@@ -441,51 +441,51 @@ def build_00_rag_vs_ft() -> DiagramBuilder:
     for pfx in ("r1", "r2", "r3"):
         d.add_edge(f"{pfx}_a", f"{pfx}_b")
         d.add_edge(f"{pfx}_b", f"{pfx}_c")
-    d.add_mono(228, 366, 708, 26, "Hybrid recipe: RAG anchors mutable facts + citations; fine-tuning adapts format or rankers", size=12.5, color="#166534")
+    d.add_mono(118, 366, 810, 26, "Hybrid recipe: RAG anchors mutable facts + citations; fine-tuning adapts format or rankers.", size=13, color="#166534")
     return d
 
 
 def build_01_rag_architecture() -> DiagramBuilder:
-    d = DiagramBuilder("01-rag-anyscale-architecture", "rag-arch-01", "End-to-End Anyscale RAG & Verified Serving", 980, 486)
+    d = DiagramBuilder("01-rag-anyscale-architecture", "rag-arch-01", "End-to-End Anyscale RAG & Verified Serving", 1020, 514)
     d.add_title("Two-Phase RAG — Offline Ingestion Lifecycle vs. Online Verified Request Path")
 
-    d.add_pool("pool_off", 20, 46, 694, 154, "Offline Ingestion Lifecycle (Rebuild Only on Corpus Change)", stroke="#047857", zone_pill="BUILD TIME", zone_pill_fill="#ecfdf5")
-    d.add_node("repo", 36, 98, 108, 76, "Filings", subtitle="PDFs", kind="cloud", palette=PAL_DOC, font_size=15)
-    d.add_node("pages", 178, 96, 126, 80, "Pages", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
-    d.add_node("chunks", 338, 96, 134, 80, "Chunks", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=15)
-    d.add_node("embed_off", 514, 94, 180, 84, "Embedding\nModel", subtitle="SHA-256 Pin", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
+    d.add_pool("pool_off", 20, 46, 694, 152, "Offline Ingestion Lifecycle (Rebuild Only on Corpus Change)", stroke="#047857", zone_pill="BUILD TIME", zone_pill_fill="#ecfdf5")
+    d.add_node("repo", 38, 96, 108, 76, "Filings", subtitle="PDFs", kind="cloud", palette=PAL_DOC, font_size=15)
+    d.add_node("pages", 178, 94, 126, 80, "Pages", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
+    d.add_node("chunks", 338, 94, 134, 80, "Chunks", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=15)
+    d.add_node("embed_off", 514, 92, 180, 84, "Embedding\nModel", subtitle="SHA-256 Pin", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
 
-    d.add_header(768, 52, 184, "Shared Vector DB")
-    d.add_node("vstore", 784, 84, 152, 122, "Vector DB", subtitle="Embeddings + Spans", kind="cylinder", palette=PAL_PERIWINKLE, font_size=15)
+    d.add_header(800, 50, 184, "Shared Vector DB")
+    d.add_node("vstore", 816, 82, 156, 122, "Vector DB", subtitle="Embeddings + Spans", kind="cylinder", palette=PAL_PERIWINKLE, font_size=15)
 
     d.add_edge("repo", "pages")
     d.add_edge("pages", "chunks")
     d.add_edge("chunks", "embed_off")
     d.add_edge("embed_off", "vstore", ex=1.0, ey=0.5, nx=0.0, ny=0.45, label="Upsert")
 
-    d.add_pool("pool_on", 20, 238, 706, 212, "Online Request Lifecycle (Bounded Per-Query Path)", stroke="#002fa7", zone_pill="REQUEST PATH", zone_pill_fill="#eef2ff")
-    d.add_node("q_in", 34, 294, 96, 70, "Query", kind="ellipse", palette=PAL_DOC, font_size=15)
-    d.add_node("embed_on", 162, 288, 138, 80, "Embedding\nModel", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
-    d.add_node("top_k", 348, 288, 144, 82, "Top-K\n(text, src)", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=13.5)
-    d.add_node("llm", 566, 284, 142, 88, "LLM", subtitle="Cited Reply", kind="rect", palette=PAL_COMPUTE, icon="llm", spec_chip="temp=0", font_size=15)
+    d.add_pool("pool_on", 20, 266, 706, 212, "Online Request Lifecycle (Bounded Per-Query Path)", stroke="#002fa7", zone_pill="REQUEST PATH", zone_pill_fill="#eef2ff")
+    d.add_node("q_in", 34, 320, 96, 70, "Query", kind="ellipse", palette=PAL_DOC, font_size=15)
+    d.add_node("embed_on", 162, 314, 138, 80, "Embedding\nModel", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
+    d.add_node("top_k", 348, 314, 144, 82, "Top-K\n(text, src)", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=13.5)
+    d.add_node("llm", 566, 310, 142, 88, "LLM", subtitle="Cited Reply", kind="rect", palette=PAL_COMPUTE, icon="llm", spec_chip="temp=0", font_size=15)
 
-    d.add_badge(134, 272, 1)
-    d.add_badge(284, 186, 2)
-    d.add_badge(608, 224, 3)
-    d.add_badge(516, 266, 4)
-    d.add_badge(732, 274, 5)
-    d.add_bracket(324, 288, w=18, h=82, direction="left")
+    d.add_badge(134, 298, 1)
+    d.add_badge(284, 198, 2)
+    d.add_badge(630, 232, 3)
+    d.add_badge(516, 292, 4)
+    d.add_badge(744, 296, 5)
+    d.add_bracket(324, 314, w=18, h=82, direction="left")
 
-    d.add_node("resp_ok", 772, 288, 178, 68, "Cited Answer", kind="ellipse", palette=PAL_DATA, font_size=15)
-    d.add_node("resp_ref", 772, 378, 178, 66, "Safe Refusal", subtitle="< 0.78 / Missing", kind="ellipse", palette=PAL_GUARD, font_size=14.5)
+    d.add_node("resp_ok", 812, 314, 182, 68, "Cited Answer", kind="ellipse", palette=PAL_DATA, font_size=15)
+    d.add_node("resp_ref", 812, 404, 182, 66, "Safe Refusal", subtitle="< 0.78 / Missing", kind="ellipse", palette=PAL_GUARD, font_size=14.5)
 
     d.add_edge("q_in", "embed_on")
-    d.add_edge("embed_on", "vstore", ex=0.5, ey=0.0, nx=0.0, ny=0.72, points=[(231, 218), (746, 218), (746, 172)], label="Query Embed", offset=(-70, 0))
-    d.add_edge("vstore", "top_k", ex=0.5, ey=1.0, nx=0.5, ny=0.0, points=[(860, 258), (420, 258)], label="Cosine Top-K", offset=(-90, 0))
+    d.add_edge("embed_on", "vstore", ex=0.5, ey=0.0, nx=0.0, ny=0.72, points=[(231, 214), (766, 214), (766, 170)], label="Query Embed", offset=(-70, 0))
+    d.add_edge("vstore", "top_k", ex=0.5, ey=1.0, nx=0.5, ny=0.0, points=[(894, 244), (420, 244)], label="Cosine Top-K", offset=(-90, 0))
     d.add_edge("top_k", "llm", label="Fill")
     d.add_edge("llm", "resp_ok", label="200 OK")
-    d.add_edge("top_k", "resp_ref", ex=0.5, ey=1.0, nx=0.0, ny=0.5, points=[(420, 411), (740, 411)], color="#dc2626", dashed=True, label="Threshold Hold", offset=(-20, 0))
-    d.add_mono(36, 456, 680, 22, "top-k chunks remain inspectable evidence whether LLM generates 200 OK or abstains", align="left", size=12.5, color="#166534")
+    d.add_edge("top_k", "resp_ref", ex=0.5, ey=1.0, nx=0.0, ny=0.5, points=[(420, 437), (776, 437)], color="#dc2626", dashed=True, label="Threshold Hold", offset=(-20, 0))
+    d.add_mono(36, 484, 700, 22, "top-k chunks remain inspectable evidence whether LLM generates 200 OK or abstains", align="left", size=12.5, color="#166534")
     return d
 
 

@@ -1093,15 +1093,15 @@ def _render_shape_geometry(
         def _pt(nx: float, ny: float) -> str:
             return f"{x + nx * w:.1f},{y + ny * h:.1f}"
         d = (
-            f"M {_pt(0.25, 0.28)} "
-            f"C {_pt(0.06, 0.28)} {_pt(0.02, 0.52)} {_pt(0.16, 0.62)} "
-            f"C {_pt(0.04, 0.76)} {_pt(0.18, 0.94)} {_pt(0.34, 0.86)} "
-            f"C {_pt(0.42, 0.96)} {_pt(0.64, 0.96)} {_pt(0.72, 0.86)} "
-            f"C {_pt(0.88, 0.92)} {_pt(0.98, 0.74)} {_pt(0.88, 0.60)} "
-            f"C {_pt(0.98, 0.44)} {_pt(0.84, 0.24)} {_pt(0.70, 0.28)} "
-            f"C {_pt(0.66, 0.08)} {_pt(0.36, 0.06)} {_pt(0.25, 0.28)} Z"
+            f"M {_pt(0.16, 0.08)} "
+            f"C {_pt(-0.04, 0.06)} {_pt(-0.10, 0.36)} {_pt(-0.02, 0.52)} "
+            f"C {_pt(-0.10, 0.72)} {_pt(0.02, 1.04)} {_pt(0.24, 0.98)} "
+            f"C {_pt(0.36, 1.08)} {_pt(0.66, 1.08)} {_pt(0.76, 0.98)} "
+            f"C {_pt(0.98, 1.04)} {_pt(1.10, 0.72)} {_pt(1.02, 0.52)} "
+            f"C {_pt(1.10, 0.32)} {_pt(0.96, 0.04)} {_pt(0.78, 0.08)} "
+            f"C {_pt(0.70, -0.10)} {_pt(0.30, -0.10)} {_pt(0.16, 0.08)} Z"
         )
-        return (f'<path d="{d}" {stroke_attr}/>', (x + w * 0.10, y + h * 0.14, w * 0.80, h * 0.74), w * 0.10)
+        return (f'<path d="{d}" {stroke_attr}/>', (x + w * 0.05, y + h * 0.08, w * 0.90, h * 0.84), w * 0.05)
 
     if shape_kind == "rhombus":
         cx, cy = x + w / 2.0, y + h / 2.0
@@ -1424,6 +1424,7 @@ def render_drawio_to_svg(
     ])
 
     obstacle_rects: list[tuple[float, float, float, float]] = []
+    top_badge_parts: list[str] = []
 
     for cid, val, style, x, y, w, h in vertices:
         fill = _sunlit_map(style.get("fillColor", SUNLIT_CARD), "fill")
@@ -1602,12 +1603,17 @@ def render_drawio_to_svg(
             if not is_container
             else ""
         )
-        svg_parts.append(f'<g data-vertex="{escape(cid)}"{bbox_attrs}>{geom_svg}{"".join(text_nodes)}</g>')
+        vertex_el = f'<g data-vertex="{escape(cid)}"{bbox_attrs}>{geom_svg}{"".join(text_nodes)}</g>'
+        if shape_kind == "stepBadge":
+            top_badge_parts.append(vertex_el)
+        else:
+            svg_parts.append(vertex_el)
         if not is_container:
             obstacle_rects.append((x, y, x + w, y + h))
 
-    # Render edges & collision-free pills
+    # Render edges first, then collision-free edge pills, then top-layer step badges
     placed_pills: list[tuple[float, float, float, float]] = []
+    top_pill_parts: list[str] = []
     for cid, val, style, pts, offset in resolved_edges:
         col = style.get("strokeColor", "#333333")
         stroke_w = float(style.get("strokeWidth", "2.5"))
@@ -1705,7 +1711,9 @@ def render_drawio_to_svg(
                 str(stroke_w),
                 style,
             )
-            svg_parts.append(f'<g data-edge="{escape(cid)}"{pill_bbox_attr}>{flex_poly}{pill_svg}</g>')
+            svg_parts.append(f'<g data-edge="{escape(cid)}"{pill_bbox_attr}>{flex_poly}</g>')
+            if pill_svg:
+                top_pill_parts.append(f'<g data-edge-pill="{escape(cid)}">{pill_svg}</g>')
             continue
 
         start_arrow = style.get("startArrow", "none")
@@ -1717,9 +1725,13 @@ def render_drawio_to_svg(
             f'<g data-edge="{escape(cid)}"{pill_bbox_attr}>'
             f'<path d="{d_path}" fill="none" stroke="{escape(col)}" '
             f'stroke-width="{stroke_w:.1f}" stroke-linejoin="round"{dash_attr}{m_start}{m_end}/>'
-            f'{pill_svg}</g>'
+            f'</g>'
         )
+        if pill_svg:
+            top_pill_parts.append(f'<g data-edge-pill="{escape(cid)}">{pill_svg}</g>')
 
+    svg_parts.extend(top_pill_parts)
+    svg_parts.extend(top_badge_parts)
     svg_parts.append("</svg>")
     svg_text = "\n".join(svg_parts) + "\n"
     ET.fromstring(svg_text)

@@ -481,7 +481,7 @@ def _v5_card(
 # 1. WeFlow-Harness v6.3.0 Macro Architecture
 def build_weflow_harness() -> DiagramDoc:
     h1, h2 = _hdr(
-        "WeFlow-Harness v6.3.0 — Scope Matrix, 4-Tier SQL RBAC & 5-Stage Browser Lab",
+        "WeFlow-Harness v6.5.0 — Scope Matrix, 4-Tier SQL RBAC & 5-Stage Browser Lab",
         "Zero-import edge adapters feed fail-closed SQLite WAL+FTS5 RBAC pre-filtering, hybrid RRF, 34->11 MCP pruning & AST gates.",
     )
     vertices = (
@@ -617,7 +617,7 @@ def build_weflow_harness() -> DiagramDoc:
         EdgeSpec("l3", "lab_3", "lab_4", "", _s_edge(INDIGO, 1.8, 1.0, 0.5, 0.0, 0.5)),
         EdgeSpec("l4", "lab_4", "lab_5", "", _s_edge(GREEN, 1.8, 1.0, 0.5, 0.0, 0.5)),
     )
-    return DiagramDoc("weflow-harness-architecture", "weflow-harness-architecture", "WeFlow-Harness v6.3.0 Architecture", 1440, 760, vertices, edges)
+    return DiagramDoc("weflow-harness-architecture", "weflow-harness-architecture", "WeFlow-Harness v6.5.0 Architecture", 1440, 760, vertices, edges)
 
 
 # 2. OSEF Evidence Fusion Macro Architecture
@@ -1579,7 +1579,7 @@ def build_agent_continue_l1_l6_selftest() -> DiagramDoc:
 # 17. Micro 3: WeFlow-Harness Pre-Scoring SQL RBAC & RoleToolPruner Trace
 def build_weflow_rbac_query_trace() -> DiagramDoc:
     h1, h2 = _hdr(
-        "WeFlow-Harness v6.3.0 — Pre-Scoring SQL RBAC Trace & RoleToolPruner Funnel",
+        "WeFlow-Harness v6.5.0 — Pre-Scoring SQL RBAC Trace & RoleToolPruner Funnel",
         "Walkthrough for role='welcoming': private_company rows are excluded inside SQLite BEFORE BM25/Dense RRF or 34->11 MCP pruning.",
         width=1360,
     )

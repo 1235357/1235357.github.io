@@ -1,10 +1,10 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="weflow-harness-architecture" name="WeFlow-Harness v6.3.0 Architecture">
+  <diagram id="weflow-harness-architecture" name="WeFlow-Harness v6.5.0 Architecture">
     <mxGraphModel dx="1160" dy="760" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="760" background="#F7F5F0" canvasBorder="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="WeFlow-Harness v6.3.0 — Scope Matrix, 4-Tier SQL RBAC &amp; 5-Stage Browser Lab" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#1B1E23;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry"/></mxCell>
+        <mxCell id="hdr_title" value="WeFlow-Harness v6.5.0 — Scope Matrix, 4-Tier SQL RBAC &amp; 5-Stage Browser Lab" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#1B1E23;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry"/></mxCell>
         <mxCell id="hdr_sub" value="Zero-import edge adapters feed fail-closed SQLite WAL+FTS5 RBAC pre-filtering, hybrid RRF, 34-&gt;11 MCP pruning &amp; AST gates." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525B6B;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry"/></mxCell>
         <mxCell id="zone_runtime" value="Hub Orchestrator, Pre-Scoring SQL RBAC &amp; Tool Pruner (weflow/)" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#EEF4FF;swimlaneFillColor=#FFFDF9;strokeColor=#1D4ED8;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#1B1E23;shadow=0;" vertex="1" parent="1"><mxGeometry x="35.4" y="78" width="1089.1" height="352" as="geometry"/></mxCell>
         <mxCell id="pool_lab" value="[06] 5-Stage Parity Browser Lab (weflow_site/ — Zero-Dependency ES Modules)" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#ECFDF3;swimlaneFillColor=#FFFDF9;strokeColor=#15803D;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#1B1E23;shadow=0;" vertex="1" parent="1"><mxGeometry x="35.4" y="458" width="1089.1" height="234" as="geometry"/></mxCell>
