@@ -1,96 +1,7 @@
 """Dynamic Graphical Mind-Map / System Atlas Navigator GUI (atlas.html + embedded stage)."""
 from html import escape
 from project_pages import BRAND_MARK_HTML
-from rag_reading import INDIVIDUAL_PATHS
-
-
-ATLAS_PILLARS = (
-    {
-        'id': 'rag',
-        'short': 'Full-Spectrum RAG',
-        'label': 'Full-Spectrum Production & Browser RAG',
-        'color': '#002fa7',
-        'soft': '#e6edfa',
-        'hub_href': 'browser-rag/index.html',
-        'summary': 'Ten articles follow document preparation, retrieval, and evaluation across local and distributed runtimes.',
-        'chapters': (
-            ('01-two-lifecycles', '01 · Two Lifecycles', '01-two-lifecycles.html', 'Separate offline artifact preparation from online per-query verification.'),
-            ('02-contracts-before-services', '02 · Service Contracts', '02-contracts-before-services.html', 'Request-ID scoping, timeouts, and REFUSE vs transport outage separation.'),
-            ('03-ranking-is-not-confidence', '03 · Ranking & Hybrid RRF', '03-ranking-is-not-confidence.html', 'Metadata pre-filters, BM25 + Dense RRF fusion, and cross-encoder thresholds.'),
-            ('04-preserve-evidence-before-embedding', '04 · UTF-16 Ingestion', '04-preserve-evidence-before-embedding.html', 'Preserve exact UTF-16 character offsets and atomic Markdown/SEC tables.'),
-            ('05-generation-is-not-verification', '05 · Generation & Self-Check', '05-generation-is-not-verification.html', 'Edges-first context ordering and citation-to-chunk verification.'),
-            ('06-evaluation-labels-before-scores', '06 · Eval & Batch Ray', '06-evaluation-labels-before-scores.html', 'RAG Triad rubrics, 4 failure buckets, and offline Ray batch judges.'),
-            ('07-operational-receipts', '07 · Browser Ops Lab', '07-operational-receipts.html', 'Dedicated worker ownership, cancellation, and pinned model receipts.'),
-            ('08-source-bound-startup', '08 · Source-Bound Startup', '08-source-bound-startup.html', 'Load immutable document snapshots and distinguish disabled vs bad config.'),
-            ('09-structured-data-rag', '09 · Structured SQL & Tables', '09-structured-data-rag.html', 'Route exact arithmetic, shares, and fiscal joins to deterministic SQL tools.'),
-            ('10-production-scalability', '10 · Production Scalability', '10-production-scalability.html', 'Ray CPU/GPU pipelines, KV prefix affinity, and qualifier-safe caches.'),
-        ),
-    },
-    {
-        'id': 'weflow',
-        'short': 'WeFlow-Harness',
-        'label': 'WeFlow-Harness',
-        'color': '#c2410c',
-        'soft': '#fee8de',
-        'hub_href': 'projects/weflow-harness.html',
-        'summary': 'Follow scoped context, role-aware retrieval, candidate tool selection, and job handoff.',
-        'chapters': (
-            ('blog-weflow-harness', 'Ch 01 · Harness boundaries', 'blog-weflow-harness.html', 'Trace the boundary between an adapter, a protected scope, and a durable result.'),
-            ('blog-weflow-02-rbac-ledger', 'Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'Trace the lexical role filter and the rules for saving evidence.'),
-            ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'Inspect a narrowed tool list and a static caller check before merging.'),
-            ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
-        ),
-    },
-    {
-        'id': 'strata',
-        'short': 'Local LLM Systems',
-        'label': 'Heterogeneous Local LLM & Strata Cutover',
-        'color': '#4a6400',
-        'soft': '#f2f8e1',
-        'hub_href': 'projects/heterogeneous-systems.html',
-        'summary': 'Follow the weight placement, context budget and request queue of a local model service.',
-        'chapters': (
-            ('blog-strata-01-moe-offload', 'Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', 'Distinguish capacity, host-memory pressure and disk reads during generation.'),
-            ('blog-strata-02-kv-mtp-262k', 'Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'Calculate attention-cache memory and trace which draft tokens the verifier accepts.'),
-            ('qwen-serving-cutover', 'Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'Hot-standby cutover, compatibility routing aliases, and strict JSON tool checks.'),
-        ),
-    },
-    {
-        'id': 'agent-continue',
-        'short': 'Agent Continue',
-        'label': 'Agent Continue v5.9.1 Bridge',
-        'color': '#4f46e5',
-        'soft': '#eef2ff',
-        'hub_href': 'agent-continue.html',
-        'summary': 'Follow the extension, Windows bridge, relay, and recovery checks across their separate boundaries.',
-        'chapters': (
-            ('agent-continue-blog', 'Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'First-principles Windows-Linux bridge keeping private GPU nodes off the internet.'),
-            ('blog-ac-02-security-relay', 'Ch 02 · Where permission is checked', 'blog-ac-02-security-relay.html', 'Follow one request from the relay to the local decision.'),
-            ('blog-ac-03-l1-l6-recovery', 'Ch 03 · L1-L6 Recovery', 'blog-ac-03-l1-l6-recovery.html', 'Distinguish process readiness, pairing state, and revocation.'),
-        ),
-    },
-    {
-        'id': 'email-mcp',
-        'short': 'Universal Email MCP',
-        'label': 'Universal Email MCP',
-        'color': '#0e6b82',
-        'soft': '#e6f4f7',
-        'hub_href': 'blog-universal-email-mcp.html',
-        'summary': 'Trace the local and hosted email tools, draft approval, and account linking.',
-        'chapters': (
-            ('blog-universal-email-mcp', 'Ch 01 · 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'Unified provider-agnostic email discovery, drafting, and bounded MIME reads.'),
-            ('blog-email-02-sha256-approval', 'Ch 02 · Approval follows the draft', 'blog-email-02-sha256-approval.html', 'See why editing an approved draft changes what must be approved.'),
-            ('blog-email-03-oauth-cloud-deploy', 'Ch 03 · OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'Trace authorization and separate isolated tests from deployment evidence.'),
-        ),
-    },
-) + tuple(
-    {
-        'id': pid, 'short': short, 'label': label, 'color': color, 'soft': soft,
-        'hub_href': href, 'summary': summary,
-        'chapters': ((slug, lesson, f'{slug}.html', summary),),
-    }
-    for pid, label, short, color, soft, href, summary, lesson, slug in INDIVIDUAL_PATHS
-)
+from project_paths import PROJECT_PATHS
 
 
 ATLAS_LABS = (
@@ -110,6 +21,23 @@ CROSS_PROBLEM_EDGES = (
     ('debate', 'reviewreceipt', 'Review evidence'),
     ('agent-continue', 'email-mcp', 'OAuth 2.1 & Fail-Closed Consent'),
 )
+
+
+def render_project_picker(available_pages):
+    links = []
+    for pillar in PROJECT_PATHS:
+        chapters = _filter_chapters(pillar['chapters'], available_pages)
+        if not chapters:
+            continue
+        first_page = chapters[0][2]
+        links.append(
+            f'<li style="--route-accent:{escape(pillar["color"], quote=True)}">'
+            f'<a href="{escape(first_page, quote=True)}" data-project-path="{escape(pillar["id"], quote=True)}">'
+            f'{escape(pillar["short"])}</a></li>'
+        )
+    if not links:
+        return ''
+    return f'<ul class="reading-routes project-picker" aria-label="Start with a project">{"".join(links)}</ul>'
 
 
 def _resolve_href(rel_path, path_prefix=''):
@@ -141,9 +69,9 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     fallback_groups = []
     total_chapters = 0
 
-    visible_ids = {path['id'] for path in ATLAS_PILLARS if _filter_chapters(path['chapters'], available_pages)}
+    visible_ids = {path['id'] for path in PROJECT_PATHS if _filter_chapters(path['chapters'], available_pages)}
     path_count = len(visible_ids)
-    names_by_id = {path['id']: path['short'] for path in ATLAS_PILLARS}
+    names_by_id = {path['id']: path['short'] for path in PROJECT_PATHS}
     related = []
     for src_id, dst_id, edge_label in CROSS_PROBLEM_EDGES:
         if src_id not in visible_ids or dst_id not in visible_ids:
@@ -160,7 +88,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'{escape(names_by_id[src_id])} ↔ {escape(names_by_id[dst_id])}</li>'
         )
 
-    for pillar in ATLAS_PILLARS:
+    for pillar in PROJECT_PATHS:
         pid = pillar['id']
         px, py = hub_positions[pid]
         chapters = _filter_chapters(pillar['chapters'], available_pages)
@@ -300,7 +228,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     filter_pills = [
         '<button type="button" class="atlas-pill" data-atlas-filter="all" aria-pressed="true">All projects</button>'
     ]
-    for pillar in ATLAS_PILLARS:
+    for pillar in PROJECT_PATHS:
         if pillar['id'] not in visible_ids:
             continue
         filter_pills.append(

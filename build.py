@@ -22,8 +22,8 @@ from visual_flows import render_flow, calculation_spec
 from visual_exports import write_exports
 from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
-from rag_reading import CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
-from atlas import render_atlas_page, render_atlas_stage
+from rag_reading import render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
+from atlas import render_atlas_page, render_atlas_stage, render_project_picker
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -594,43 +594,13 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if has_portfolio else ''
 
-    reading_routes = (
-        ('Retrieval and evidence', 'Follow one question from source text to a cited result.', '#002fa7', '01-two-lifecycles.html'),
-        ('Agent workflows', 'Trace a task as tools, context and permissions change.', '#c2410c', 'blog-weflow-harness.html'),
-        ('Model serving', 'See what happens when a long prompt delays the next request.', '#4a6400', 'qwen-serving-cutover.html'),
-        ('Agent Continue', 'Follow a reconnect from the browser to the local bridge.', '#4f46e5', 'agent-continue-blog.html'),
-        ('Email tools', 'Follow a message from provider search to a reviewable draft.', '#0e6b82', 'blog-universal-email-mcp.html'),
-        ('Video and evaluation', 'Read the OSEF paper figures to see how an action plan gets its evidence.', '#7a5f00', 'blog-osef-video-evidence.html'),
-    )
-    visible_urls = {entry[0] for entry in catalog_entries}
-    routes = ''.join(
-        f'<li style="--route-accent:{color}"><a href="{escape(href, quote=True)}">'
-        f'<strong>{escape(label)}</strong><span>{escape(description)}</span></a></li>'
-        for label, description, color, href in reading_routes if href in visible_urls
-    )
-
-    example_routes = (
-        ('03-ranking-is-not-confidence.html', 'Find the right financial evidence', 'Filtering by period, row, and unit helps you check whether the passage answers the question.'),
-        ('blog-weflow-02-rbac-ledger.html', 'Search within a worker’s permission', 'Follow what different callers can retrieve when the same query crosses a role boundary.'),
-        ('blog-cs496-evidence-agent.html', 'Check device compatibility before drafting', 'Filter support evidence by the operating system, firmware, and requested operation.'),
-        ('blog-osef-video-evidence.html', 'Match a plan to a video and time window', 'See how a video evidence task evaluates the selected recording, interval, and actions together.'),
-    )
-    evidence_paths = ''.join(
-        f'<li><a href="{href}">{escape(label)}</a><p>{escape(description)}</p></li>'
-        for href, label, description in example_routes if href in visible_urls
-    )
-    evidence_track = (
-        '<section class="journal-track" id="track-evidence" aria-labelledby="track-evidence-title">'
-        '<h2 id="track-evidence-title">How projects choose evidence</h2>'
-        '<p>Relevance helps a system find candidates. The project determines what makes a candidate usable.</p>'
-        f'<ul class="evidence-paths">{evidence_paths}</ul></section>'
-        if evidence_paths else ''
-    )
+    project_picker = render_project_picker(all_atlas_pages) if has_portfolio else ''
+    evidence_track = render_evidence_routes(available_blog_pages) if has_portfolio else ''
     intro = (
         '<h1>Engineering notes</h1>'
         '<p class="journal-lead">Follow a real engineering problem from the first symptom to a test you can try. Start with one project, then look up related work as you need it.</p>'
-        f'<ul class="reading-routes" aria-label="Start with a project">{routes}</ul>'
-        '<nav class="journal-track-nav" aria-label="Explore the library">'
+        + project_picker
+        + '<nav class="journal-track-nav" aria-label="Explore the library">'
         + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')
         + ('<a href="#track-atlas">Explore the project map</a>' if atlas_hub_section else '')
         + ('<a href="#track-evidence">Compare evidence tasks</a>' if evidence_track else '')
@@ -790,7 +760,8 @@ def render_site(root, output, *, public_release=False):
         )
         (output / 'browser-rag' / 'index.html').write_text(render_page(
             'A field guide to retrieval-augmented generation',
-            render_guide(public_release=public_release, has_notebook=has_rag_notebook, has_triad_figure=has_triad_figure),
+            render_guide(public_release=public_release, has_notebook=has_rag_notebook,
+                         has_triad_figure=has_triad_figure, available_project_blogs=available_blog_pages),
             section='RAG',
             public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
             stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',

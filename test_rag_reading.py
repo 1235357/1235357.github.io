@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 import markdown
 import build
+from project_paths import PROJECT_PATHS
 from rag_reading import BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, render_guide
 
 ROOT = Path(__file__).resolve().parent
@@ -159,6 +160,19 @@ class RAGReadingTest(unittest.TestCase):
                     html.index('class="mobile-outline"'),
                     html.index('class="docs-tree"', html.index('class="mobile-outline"')),
                 )
+
+    def test_project_picker_map_and_sidebar_use_the_same_reading_paths(self):
+        expected = [project['id'] for project in PROJECT_PATHS]
+        library = parsed((self.output / 'blog.html').read_text(encoding='utf-8')).elements
+        atlas = parsed((self.output / 'atlas.html').read_text(encoding='utf-8')).elements
+        picker = [a['data-project-path'] for tag, a in library if tag == 'a' and 'data-project-path' in a]
+        filters = [a['data-atlas-filter'] for tag, a in atlas
+                   if tag == 'button' and a.get('data-atlas-filter') not in (None, 'all')]
+        branches = [a['data-pillar'] for tag, a in library
+                    if tag == 'details' and 'data-pillar' in a]
+        self.assertEqual(picker, expected)
+        self.assertEqual(filters, expected)
+        self.assertEqual(branches, expected * 2)
 
     def test_each_individual_project_opens_only_its_branch_in_the_sidebar_and_has_a_map_node(self):
         individual_pages = {

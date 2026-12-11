@@ -64,6 +64,50 @@ The control surface, API, scheduler and worker can be separate processes. When a
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
+## Show a successful read even when another source is blocked
+
+A December operator-console integration brought a different waiting problem. Two independent summaries shared one loading path. When one upstream stalled, the completed read from the other source could stay hidden. The team split the reads and showed their origins and statuses independently. A completed read established what the source returned for that request. It did not establish that an outgoing action had happened.
+
+Try the two schedules below with Node.js. The transport and values are invented for this exercise. Both schedules receive the same first successful response and the same second failure.
+
+```js
+function pending() {
+  let finish;
+  const response = new Promise(resolve => { finish = resolve; });
+  return { response, finish };
+}
+
+async function replay(independent) {
+  const a = pending();
+  const b = pending();
+  const visible = new Map();
+  const show = receipt => visible.set(receipt.source, receipt.status);
+  const both = independent
+    ? Promise.all([a.response.then(show), b.response.then(show)])
+    : Promise.all([a.response, b.response]).then(receipts => receipts.forEach(show));
+
+  a.finish({ source: 'notes', status: 'ready' });
+  await Promise.resolve();
+  const first = visible.get('notes') ?? 'still waiting';
+
+  b.finish({ source: 'catalog', status: 'upstream unavailable' });
+  await both;
+  return { first, completed: Object.fromEntries(visible) };
+}
+
+(async () => {
+  console.log('combined', await replay(false));
+  console.log('independent', await replay(true));
+})();
+```
+
+Before opening the result, predict what the reader sees between the two responses. Then ask what would happen if the second source never answered.
+
+<details class="chapter-note">
+<summary>Check both schedules</summary>
+<p>The combined path first shows <strong>still waiting</strong>. The independent path already shows <strong>ready</strong> for the notes. Both finish with the notes ready and the catalog unavailable. A request that never settles needs its own timeout or cancellation. Its status cannot justify clearing a successful result from the other source.</p>
+</details>
+
 ## Try it on a different job
 
 A worker starts exporting an invoice and temporarily loses its connection. A second worker picks it up. The first worker reconnects after already sending an invoice email. Does rejecting its late job completion prevent the duplicate email?

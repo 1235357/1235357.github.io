@@ -1,6 +1,8 @@
 """Additive reading aids for the existing RAG notes. No runtime or model work."""
 from html import escape
 
+from project_paths import PROJECT_PATHS
+
 # Order is pedagogical, not the original publication numbering.
 BEGINNER_PATH = (
     '01-two-lifecycles', '04-preserve-evidence-before-embedding',
@@ -178,99 +180,29 @@ READING_META = {
 }
 
 
-PROJECT_BLOG_LINKS = (
-    ('WeFlow-Harness · Ch 01: 8-Stage Harness', 'blog-weflow-harness.html', 'blog-weflow-harness'),
-    ('WeFlow-Harness · Ch 02: SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'blog-weflow-02-rbac-ledger'),
-    ('WeFlow-Harness · Ch 03: Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
-    ('WeFlow-Harness · Ch 04: WAL & Staging Ops', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
-    ('Strata LLM · Ch 01: 24GB+250GB MoE Offload', 'blog-strata-01-moe-offload.html', 'blog-strata-01-moe-offload'),
-    ('Strata · Chapter 2: Context memory', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
-    ('Strata LLM · Ch 03: Dual-Node Cutover', 'qwen-serving-cutover.html', 'qwen-serving-cutover'),
-    ('Agent Continue · Ch 01: 4-Layer Bridge', 'agent-continue-blog.html', 'agent-continue-blog'),
-    ('Agent Continue · Ch 02: Where permission is checked', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
-    ('Agent Continue · Ch 03: L1–L6 Recovery', 'blog-ac-03-l1-l6-recovery.html', 'blog-ac-03-l1-l6-recovery'),
-    ('Email MCP · Ch 01: 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'blog-universal-email-mcp'),
-    ('Email MCP · Ch 02: Approval follows the draft', 'blog-email-02-sha256-approval.html', 'blog-email-02-sha256-approval'),
-    ('Email MCP · Ch 03: OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'blog-email-03-oauth-cloud-deploy'),
-    ('OSEF Video Evidence', 'blog-osef-video-evidence.html', 'blog-osef-video-evidence'),
-    ('LLaVA-GI Medical VQA', 'blog-llava-gi.html', 'blog-llava-gi'),
-    ('Forge × Zebra TechDocs', 'blog-zebra-techdocs.html', 'blog-zebra-techdocs'),
-    ('CS 496 Evidence Agent', 'blog-cs496-evidence-agent.html', 'blog-cs496-evidence-agent'),
-    ('DebateEngine v0.2.0', 'blog-debate-engine.html', 'blog-debate-engine'),
-    ('ReviewReceipt (/blind)', 'blog-reviewreceipt-blind.html', 'blog-reviewreceipt-blind'),
-    ('NewsPulse CS 310 Pipeline', 'blog-newspulse-cs310.html', 'blog-newspulse-cs310'),
-    ('Academic Writing Skill', 'blog-academic-writing-skill.html', 'blog-academic-writing-skill'),
+PROJECT_BLOG_LINKS = tuple(
+    (f'{project["short"]} · {label}' if len(project["chapters"]) > 1 else project["label"], href, key)
+    for project in PROJECT_PATHS if project['id'] != 'rag'
+    for key, label, href, _ in project['chapters']
 )
 
-# Published project, concise graph label, colors, overview, and its authored lesson.
-INDIVIDUAL_PATHS = (
-    ('osef', 'OSEF Video Evidence', 'OSEF', '#7a5f00', '#fbf6e1',
-     'projects/osef-video-evidence.html', 'Read the paper through its original figures and results.',
-     'Combining evidence across video intervals', 'blog-osef-video-evidence'),
-    ('llava-gi', 'LLaVA-GI', 'LLaVA-GI', '#0e6b82', '#e6f4f7',
-     'projects/llava-gi.html', 'Join answers to questions, then audit train and validation for shared images.',
-     'What counts as held-out data?', 'blog-llava-gi'),
-    ('zebra', 'Zebra TechDocs', 'Zebra TechDocs', '#002fa7', '#e6edfa',
-     'projects/zebra-techdocs.html', 'Trace a documentation question to the exact vendor guide and version.',
-     'When should the guide change?', 'blog-zebra-techdocs'),
-    ('cs496', 'CS 496 Evidence Agent', 'CS 496 Evidence Agent', '#0e6b82', '#e6f4f7',
-     'projects/cs496-support-evidence-gate.html', 'Check device prerequisites and inspect the resulting support receipt.',
-     'Does the evidence apply to this device?', 'blog-cs496-evidence-agent'),
-    ('debate', 'DebateEngine', 'DebateEngine', '#4f46e5', '#eef2ff',
-     'projects/debate-engine.html', 'Follow a critique through a revision, a computed measure, and a SARIF export.',
-     'Counting adopted critiques', 'blog-debate-engine'),
-    ('reviewreceipt', 'ReviewReceipt', 'ReviewReceipt', '#4f46e5', '#eef2ff',
-     'blog-reviewreceipt-blind.html', 'Trace two independently recorded votes through opposite display orders.',
-     'Comparing blind-review ballots', 'blog-reviewreceipt-blind'),
-    ('newspulse', 'NewsPulse', 'NewsPulse', '#c2410c', '#fee8de',
-     'projects/newspulse-cs310.html', 'Follow the earlier fit, daily sentiment, and later return on a single timeline.',
-     'What did the model know that day?', 'blog-newspulse-cs310'),
-    ('writing', 'Academic Writing Skill', 'Academic Writing Skill', '#4a6400', '#f2f8e1',
-     'blog-academic-writing-skill.html', 'Run a title check and trace a scientific claim to its supporting table.',
-     'What can a title check tell you?', 'blog-academic-writing-skill'),
-)
-
-PILLAR_TREE = (
-    ('rag', 'Full-Spectrum RAG', '#002fa7', (
+_LAB_LINKS = {
+    'rag': (
         ('RAG Field Guide', 'browser-rag/index.html', 'rag-guide'),
         ('Jupyter RAG Notebook', 'browser-rag/notebook.html', 'rag-notebook'),
         ('WebGPU PDF Lab', 'browser-rag/inspector.html', 'rag-lab'),
-        ('01 · Two Lifecycles', '01-two-lifecycles.html', '01-two-lifecycles'),
-        ('02 · Service Contracts', '02-contracts-before-services.html', '02-contracts-before-services'),
-        ('03 · Retrieval & Hybrid RRF', '03-ranking-is-not-confidence.html', '03-ranking-is-not-confidence'),
-        ('04 · Data Ingestion & UTF-16', '04-preserve-evidence-before-embedding.html', '04-preserve-evidence-before-embedding'),
-        ('05 · Generation & Citations', '05-generation-is-not-verification.html', '05-generation-is-not-verification'),
-        ('06 · Evaluation & Batch Ray', '06-evaluation-labels-before-scores.html', '06-evaluation-labels-before-scores'),
-        ('07 · Browser Operational Lab', '07-operational-receipts.html', '07-operational-receipts'),
-        ('08 · Source-Bound Startup', '08-source-bound-startup.html', '08-source-bound-startup'),
-        ('09 · Structured Data & SQL', '09-structured-data-rag.html', '09-structured-data-rag'),
-        ('10 · Production Scalability', '10-production-scalability.html', '10-production-scalability'),
-    )),
-    ('weflow', 'WeFlow-Harness', '#c2410c', (
-        ('Ch 01 · Harness boundaries', 'blog-weflow-harness.html', 'blog-weflow-harness'),
-        ('Ch 02 · Search and context access', 'blog-weflow-02-rbac-ledger.html', 'blog-weflow-02-rbac-ledger'),
-        ('Ch 03 · Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
-        ('Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
-    )),
-    ('strata', 'Heterogeneous LLM & Strata Cutover', '#4a6400', (
-        ('Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', 'blog-strata-01-moe-offload'),
-        ('Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
-        ('Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'qwen-serving-cutover'),
-        ('Try the systems lab', 'browser-rag/systems-lab.html', 'systems-lab'),
-    )),
-    ('agent-continue', 'Agent Continue v5.9.1', '#4f46e5', (
-        ('Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'agent-continue-blog'),
-        ('Ch 02 · Where permission is checked', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
-        ('Ch 03 · Diagnose the recovery layer', 'blog-ac-03-l1-l6-recovery.html', 'blog-ac-03-l1-l6-recovery'),
-    )),
-    ('email-mcp', 'Universal Email MCP', '#0e6b82', (
-        ('Ch 01 · 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'blog-universal-email-mcp'),
-        ('Ch 02 · Approval follows the draft', 'blog-email-02-sha256-approval.html', 'blog-email-02-sha256-approval'),
-        ('Ch 03 · OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'blog-email-03-oauth-cloud-deploy'),
-    )),
-) + tuple(
-    (pid, label, color, ((lesson, f'{slug}.html', slug),))
-    for pid, label, _, color, _, _, _, lesson, slug in INDIVIDUAL_PATHS
+    ),
+    'strata': (('Try the systems lab', 'browser-rag/systems-lab.html', 'systems-lab'),),
+}
+
+PILLAR_TREE = tuple(
+    (
+        project['id'], project['short'], project['color'],
+        (_LAB_LINKS.get('rag', ()) if project['id'] == 'rag' else ())
+        + tuple((label, href, key) for key, label, href, _ in project['chapters'])
+        + (_LAB_LINKS.get(project['id'], ()) if project['id'] != 'rag' else ()),
+    )
+    for project in PROJECT_PATHS
 )
 
 
@@ -530,7 +462,43 @@ def guide_teaser():
             '<a class="reading-button" href="browser-rag/index.html">Explore the reading guide</a></section>')
 
 
-def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=True):
+def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence'):
+    rows = (
+        ('blog-weflow-02-rbac-ledger.html', 'weflow-rbac-prefilter-figure',
+         'WeFlow-Harness · Filter by the caller',
+         'A customer and a sales colleague ask the same question. Compare the SQLite role gate and the hybrid search path, then switch roles in the browser exercise.'),
+        ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
+         'Operator console · Show each source independently',
+         'Replay the scheduling change behind a real integration fault. See why a blocked upstream should not erase an independent result.'),
+        ('blog-cs496-evidence-agent.html', 'try-three-versions-against-the-same-reviewed-rule',
+         'CS 496 Evidence Agent · Check whether a rule applies',
+         'Hold the reviewed source fixed and change the reported software version. Predict when the prototype asks for clarification or stops before drafting.'),
+        ('blog-zebra-techdocs.html', 'work-the-same-check-on-two-real-cases',
+         'Forge × Zebra TechDocs · Compare the report with the source',
+         'Use the StageNow examples to decide whether a forum report calls for a documentation change. Trace the product version, the documented behavior and the shared evidence.'),
+        ('blog-osef-video-evidence.html', 'follow-two-saved-predictions',
+         'OSEF · Find the recording behind the plan',
+         'Read the original paper examples and check whether the recording, time window and action sequence agree. This is video procedure planning.'),
+        ('blog-strata-02-kv-mtp-262k.html', 'try-a-cache-miss-on-a-second-turn',
+         'Local LLM Systems · Budget the context that arrives',
+         'Compare memory and prompt reuse after passages reach the model. The cache experiment measures serving behavior. Retrieval quality has its own checks.'),
+    )
+    routes = ''.join(
+        f'<li><a href="{escape(path_prefix + page, quote=True)}#{anchor}">{escape(label)}</a>'
+        f'<p>{escape(description)}</p></li>'
+        for page, anchor, label, description in rows if page in available_pages
+    )
+    if not routes:
+        return ''
+    return (
+        '<section class="journal-track evidence-routes" id="track-evidence" aria-labelledby="track-evidence-title">'
+        f'<h2 id="track-evidence-title">{escape(heading)}</h2>'
+        '<p>Evidence changes what happens next. Follow how each project uses it to decide what it can show, say or run.</p>'
+        f'<ul class="evidence-paths">{routes}</ul></section>'
+    )
+
+
+def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=True, available_project_blogs=()):
     browser_scope = (
         'MiniLM retrieval + optional Qwen answer drafts in this public build.'
         if public_release else
@@ -590,7 +558,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">THE RAG FIELD GUIDE / ZHENTONG YE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
-<p class="rag-intro">Learn retrieval-augmented generation (RAG) across Anyscale’s 4 engineering pillars: follow a document through preparation, retrieval, structured tools, generation verification, evaluation, and production scaling.</p>
+<p class="rag-intro">Start with the financial document lab to learn how passages become evidence. Then follow the same decisions into agent permissions, product support and local model serving.</p>
 <div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start the first lesson</a><a href="#reading-path">See the five-step path</a></div>
 <p class="rag-meta">5 foundation lessons · 5 deeper dives''' + notebook_summary_line + ''' · No setup to read</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Separate Python paths:</strong> BGE evidence-only baseline; installed TF-IDF retrieval and optional source-cell selection, not generated answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
@@ -599,7 +567,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <li><span class="map-number">02</span><div><strong>Retrieved passages</strong><p>Find candidates for one question.</p><span class="map-tag">Source page + exact quote</span></div></li>
 <li><span class="map-number">03</span><div><strong>An answer draft</strong><p>Check the claim against its source.</p><span class="map-tag map-warning">Still needs verification</span></div></li></ol>
 <p class="map-caption">Concept map only. No model runs on this page.</p></figure></section>
-''' + notebook_hero_card + '''
+''' + render_evidence_routes(available_project_blogs, path_prefix='../', heading='Where else does retrieved evidence matter?') + notebook_hero_card + '''
 
 <section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">TRY THE IDEA BEFORE THE CODE</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04. These are not NVIDIA figures or model output.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>The candidate is <strong>240 million dollars (currency code unspecified)</strong>. The value 180 belongs to the previous year. A passage can mention the right metric while carrying the wrong period. Keep the row, date, and unit together when you inspect the source.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
 <section class="rag-guide-section" id="reading-path" aria-labelledby="path-title">

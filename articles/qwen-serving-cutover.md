@@ -47,6 +47,12 @@ An alias is the stable model name your clients request. It keeps them working du
 
 Record the tier that served the request and compare its loaded checkpoint and quantization with a trusted engine release record. Then repeat the short-request test with overlapping work. The code example below shows how the first check works with fixture data.
 
+### Check the running model before comparing versions
+
+On December 11, 2026, the engine's own metadata reported the Qwen3.8-Flash-Next label on a six-shard `UD-Q5_K_XL` GGUF, one configured request slot, and a context setting of 262,144 tokens. The read-only inspection checked the loaded configuration. It did not run a prompt at that length or benchmark the queue.
+
+For the next cutover, record the loaded checkpoint and quantization next to the slot count and context setting, then run the capacity and contention probes above. Treat earlier Qwen4 timings as observations of that earlier runtime. A document retrieval experiment changes the evidence that reaches the model. A cutover experiment holds the input fixed and measures what happens after arrival.
+
 ## Part 2: Lifting Frozen `Qwen2.5-3B` from `0 / 7` to `7 / 7` with a Typed Controller
 
 One course task asked for a statistic called *zorp* on a 200-row CSV. Take every fifth price, square those values, add the squares, and divide by 1,000. The direct model response stated the right procedure and reported `2.248888`. The expected answer was `5.88666`.
