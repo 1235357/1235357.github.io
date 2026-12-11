@@ -3,11 +3,13 @@ import ast
 import re
 import tempfile
 import unittest
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 import markdown
 import build
+from atlas import render_project_picker
 from project_paths import PROJECT_PATHS
 from rag_reading import BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, render_guide
 
@@ -35,6 +37,28 @@ def original_html(slug):
         raw = raw.split('---\n', 2)[2]
     return markdown.markdown(raw, extensions=['fenced_code', 'tables', 'toc'],
         extension_configs={'toc': {'toc_depth': '2-3'}})
+
+class LatestProjectNoteTest(unittest.TestCase):
+    def test_latest_note_follows_available_authored_dates_with_chapter_order_as_tie_breaker(self):
+        older = 'blog-weflow-harness'
+        newer = 'blog-weflow-02-rbac-ledger'
+        final = 'blog-weflow-06-durable-draft'
+        april = date(2026, 4, 1)
+        may = date(2026, 5, 1)
+        hrefs = {f'{slug}.html' for slug in (older, newer, final)}
+
+        def links(available, dates):
+            elements = parsed(render_project_picker(available, dates)).elements
+            return {attrs['data-latest-project']: attrs['href'] for tag, attrs in elements
+                    if tag == 'a' and 'data-latest-project' in attrs}
+
+        self.assertEqual(links(hrefs, {older: april, newer: may, final: may}),
+                         {'weflow': f'{final}.html'})
+        self.assertEqual(links(hrefs - {f'{final}.html'}, {older: april, newer: may, final: may}),
+                         {'weflow': f'{newer}.html'})
+        self.assertEqual(links(hrefs, {older: may, newer: april}), {})
+        self.assertEqual(links(hrefs, {}), {})
+
 
 class RAGReadingTest(unittest.TestCase):
     def setUp(self):
@@ -171,6 +195,15 @@ class RAGReadingTest(unittest.TestCase):
         branches = [a['data-pillar'] for tag, a in library
                     if tag == 'details' and 'data-pillar' in a]
         self.assertEqual(picker, expected)
+        latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
+                  if tag == 'a' and 'data-latest-project' in attrs}
+        self.assertEqual(latest['weflow'], 'blog-weflow-06-durable-draft.html')
+        self.assertEqual(latest['agent-continue'], 'blog-ac-04-rollback-evidence.html')
+        self.assertNotIn('zebra', latest)
+        index = (self.output / 'blog.html').read_text(encoding='utf-8')
+        zebra_card = next(card for card in index.split('</article>') if 'data-blog-project="zebra"' in card)
+        self.assertIn('datetime="2026-12-02"', zebra_card)
+        self.assertNotIn('datetime="2026-12-11"', zebra_card)
         self.assertEqual(filters, expected)
         self.assertEqual(branches, expected * 2)
         cards = [a['data-blog-project'] for tag, a in library

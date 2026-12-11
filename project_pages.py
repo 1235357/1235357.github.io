@@ -38,7 +38,7 @@ PROJECT_BRIEFS = (
         'metrics': (
             ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#002fa7'),
             ('10 Chapters', 'Decision-by-decision field guide with luminous Qingzhi Draw.io figures', '#ff6b35'),
-            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#4a6400'),
+            ('Contract Tests', 'Browser retrieval, source integrity, and release checks', '#4a6400'),
             ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#c59b00'),
         ),
         'actions': (
@@ -113,7 +113,7 @@ export function assembleProvenanceContext(input) {
                 '03 · Explicit Failure Contracts & Pinned Same-Origin Assets',
                 'Every public model and ONNX runtime file is verified by exact byte length and SHA-256 hash before release; '
                 'semantic refusals remain distinct from dependency or transport failures.',
-                'Enforced by scripts/release-manifest.py and 3,184 JS + 268 Python automated contracts.',
+                'Checked by the release manifest and the repository’s browser and Python contract suites.',
             ),
         ),
         'extra_sections': (
@@ -161,6 +161,7 @@ export function assembleProvenanceContext(input) {
         ),
         'actions': (
             ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
+            ('Trace a failed upgrade', '../blog-ac-04-rollback-evidence.html', False),
             ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
             ('Download v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy & Security Model', '../agent-continue/privacy.html', False),
@@ -268,7 +269,7 @@ function syncPolicyFromDisk() {
         'actions': (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
             ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
-            ('Reconcile a timed-out delivery', '../blog-weflow-05-evidence-and-completion.html', False),
+            ('Replay a staged draft', '../blog-weflow-06-durable-draft.html', False),
             ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
             ('Systems Case Study', 'heterogeneous-systems.html', False),

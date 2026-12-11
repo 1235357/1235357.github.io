@@ -23,17 +23,31 @@ CROSS_PROBLEM_EDGES = (
 )
 
 
-def render_project_picker(available_pages):
+def render_project_picker(available_pages, article_dates):
     links = []
     for pillar in PROJECT_PATHS:
         chapters = _filter_chapters(pillar['chapters'], available_pages)
         if not chapters:
             continue
         first_page = chapters[0][2]
+        # When chapters share a writing date, follow the declared reading order.
+        latest = max(
+            (chapter for chapter in reversed(chapters) if chapter[0] in article_dates),
+            key=lambda chapter: article_dates[chapter[0]],
+            default=None,
+        )
+        latest_link = ''
+        if latest is not None and latest[2] != first_page:
+            latest_label = f'Latest note for {pillar["short"]}, {latest[1]}'
+            latest_link = (
+                f'<a class="project-picker-latest" href="{escape(latest[2], quote=True)}" '
+                f'data-latest-project="{escape(pillar["id"], quote=True)}" '
+                f'aria-label="{escape(latest_label, quote=True)}">Latest note <span aria-hidden="true">→</span></a>'
+            )
         links.append(
             f'<li style="--route-accent:{escape(pillar["color"], quote=True)}">'
             f'<a href="{escape(first_page, quote=True)}" data-project-path="{escape(pillar["id"], quote=True)}">'
-            f'{escape(pillar["short"])}</a></li>'
+            f'{escape(pillar["short"])}</a>{latest_link}</li>'
         )
     if not links:
         return ''

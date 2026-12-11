@@ -3,7 +3,7 @@ from pathlib import Path
 from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from itertools import zip_longest
 import stat
 import shutil
@@ -227,6 +227,24 @@ def validate_local_references(output):
                 raise ValueError(f'Missing HTML fragment in {path.name}: {reference}')
 
 
+def read_article_source(source):
+    raw = source.read_text(encoding='utf-8')
+    if not raw.startswith('---\n'):
+        return raw, None
+    end = raw.find('\n---\n', 3)
+    if end == -1:
+        raise ValueError(f'Unclosed front matter in {source.name}')
+    header, body = raw[4:end], raw[end + 5:]
+    match = re.search(r"""^created:[ \t]*(?P<quote>['"]?)(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})(?P=quote)[ \t]*$""",
+                      header, re.MULTILINE)
+    if match:
+        try:
+            return body, date.fromisoformat(match['date'])
+        except ValueError:
+            pass
+    return body, None
+
+
 def render_site(root, output, *, public_release=False):
     profile_path = root / 'portfolio.json'
     has_portfolio = profile_path.is_file()
@@ -261,6 +279,7 @@ def render_site(root, output, *, public_release=False):
     has_systems_lab = (output / 'browser-rag' / 'systems-lab.html').is_file()
     blog_source = root / 'agent-continue-blog.md'
     has_agent_continue_blog = has_portfolio and blog_source.is_file()
+    agent_blog = read_article_source(guard_path(blog_source, root)) if has_agent_continue_blog else None
     project_blogs_dir = root / 'project_blogs'
     project_blog_sources = (
         sorted(guard_path(project_blogs_dir, root).glob('*.md'))
@@ -276,6 +295,15 @@ def render_site(root, output, *, public_release=False):
 
     links = []
     links_by_stem = {}
+    article_dates = {}
+    project_blog_content = {}
+    if agent_blog and agent_blog[1]:
+        article_dates[blog_source.stem] = agent_blog[1]
+    for source in project_blog_sources:
+        article, created = read_article_source(guard_path(source, root))
+        project_blog_content[source.stem] = article
+        if created:
+            article_dates[source.stem] = created
     has_rag_guide = (all((root / 'articles' / (slug + '.md')).is_file() for slug in CHAPTERS)
                      and (output / 'browser-rag' / 'inspector.html').is_file())
     reader_questions = {
@@ -287,18 +315,15 @@ def render_site(root, output, *, public_release=False):
         '06-evaluation-labels-before-scores': 'Which judgments are needed before a quality score means anything?',
         '07-operational-receipts': 'How does the reader-owned lab keep each computation inspectable?',
         '08-source-bound-startup': 'How does an installed package become a service with explicit source boundaries?',
-        '09-structured-data-rag': 'When must semantic chunks yield to schemas, metadata filters, and deterministic table or SQL tools?',
-        '10-production-scalability': 'How do Ray CPU/GPU pipelines, KV prefix caching, and versioned multi-level caches scale RAG cleanly?',
+        '09-structured-data-rag': 'What should you check when a table calculation returns a result for the wrong year?',
+        '10-production-scalability': 'Which stage limits ingestion, and what work does a cache actually let the service skip?',
         'qwen-serving-cutover': 'How do you verify the loaded model and latency during a local inference cutover?',
     }
     for source in sorted(guard_path(root / 'articles', root).glob('*.md')):
         guard_path(source, root)
-        raw = source.read_text(encoding='utf-8')
-        if raw.startswith('---\n'):
-            parts = raw.split('---\n', 2)
-            if len(parts) != 3:
-                raise ValueError(f'Unclosed front matter in {source.name}')
-            raw = parts[2]
+        raw, created = read_article_source(source)
+        if created:
+            article_dates[source.stem] = created
         title = next((line[2:] for line in raw.splitlines() if line.startswith('# ')), None)
         if title is None:
             raise ValueError(f'Missing title heading in {source.name}')
@@ -459,7 +484,8 @@ def render_site(root, output, *, public_release=False):
     catalog_by_project = [
         [
             (href, project['catalog_category'], project['short'], label, summary, project['color'],
-             f'{project["label"]} {label} {summary} {slug}', project['id'])
+             f'{project["label"]} {label} {summary} {slug}', project['id'],
+             article_dates.get(slug))
             for slug, label, href, summary in project['chapters']
             if href in all_atlas_pages
         ]
@@ -492,9 +518,11 @@ def render_site(root, output, *, public_release=False):
             f'<p class="blog-post-kicker">{escape(kicker)}</p>'
             f'<h3><a href="{escape(href, quote=True)}">{escape(headline)}</a></h3>'
             f'<p class="blog-post-summary">{escape(summary)}</p>'
-            f'<div class="blog-post-meta"><a href="{escape(href, quote=True)}">Read article →</a></div>'
-            '</article>'
-            for href, cat, kicker, headline, summary, bar, search_blob, project_id in catalog_entries
+            f'<div class="blog-post-meta"><a href="{escape(href, quote=True)}">Read article →</a>'
+            + (f'<time datetime="{created.isoformat()}">Written {created:%b} {created.day}, {created.year}</time>'
+               if created else '')
+            + '</div></article>'
+            for href, cat, kicker, headline, summary, bar, search_blob, project_id, created in catalog_entries
         )
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
@@ -545,7 +573,7 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if has_portfolio else ''
 
-    project_picker = render_project_picker(all_atlas_pages) if has_portfolio else ''
+    project_picker = render_project_picker(all_atlas_pages, article_dates) if has_portfolio else ''
     evidence_track = render_evidence_routes(available_blog_pages) if has_portfolio else ''
     intro = (
         '<h1>Engineering notes</h1>'
@@ -610,13 +638,7 @@ def render_site(root, output, *, public_release=False):
             ) if has_rag_guide else ''
         )
         if has_agent_continue_blog:
-            guard_path(blog_source, root)
-            blog_raw = blog_source.read_text(encoding='utf-8')
-            if blog_raw.startswith('---\n'):
-                blog_parts = blog_raw.split('---\n', 2)
-                if len(blog_parts) != 3:
-                    raise ValueError(f'Unclosed front matter in {blog_source.name}')
-                blog_raw = blog_parts[2]
+            blog_raw, _ = agent_blog
             blog_title = next((line[2:] for line in blog_raw.splitlines() if line.startswith('# ')), 'Agent Continue Engineering Blog')
             blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                         extension_configs={'toc': {'toc_depth': '2-3'}})
@@ -638,12 +660,7 @@ def render_site(root, output, *, public_release=False):
                 ), encoding='utf-8')
         project_crumb_labels = {key: label for label, _, key in PROJECT_BLOG_LINKS}
         for pb_source in project_blog_sources:
-            pb_raw = pb_source.read_text(encoding='utf-8')
-            if pb_raw.startswith('---\n'):
-                pb_parts = pb_raw.split('---\n', 2)
-                if len(pb_parts) != 3:
-                    raise ValueError(f'Unclosed front matter in {pb_source.name}')
-                pb_raw = pb_parts[2]
+            pb_raw = project_blog_content[pb_source.stem]
             pb_title = next((line[2:] for line in pb_raw.splitlines() if line.startswith('# ')), pb_source.stem)
             pb_crumb = project_crumb_labels.get(pb_source.stem, pb_title)
             pb_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],

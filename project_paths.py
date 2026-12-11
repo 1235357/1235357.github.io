@@ -38,14 +38,14 @@ PROJECT_PATHS = (
         'chapters': (
             ('01-two-lifecycles', '01 · Two Lifecycles', '01-two-lifecycles.html', 'Separate offline artifact preparation from online per-query verification.'),
             ('02-contracts-before-services', '02 · Service Contracts', '02-contracts-before-services.html', 'Request-ID scoping, timeouts, and REFUSE vs transport outage separation.'),
-            ('03-ranking-is-not-confidence', '03 · Retrieval & Hybrid RRF', '03-ranking-is-not-confidence.html', 'Metadata pre-filters, BM25 + Dense RRF fusion, and cross-encoder thresholds.'),
+            ('03-ranking-is-not-confidence', '03 · Retrieval & Hybrid RRF', '03-ranking-is-not-confidence.html', 'Compare dense and lexical candidates, then inspect how rank fusion changes the order.'),
             ('04-preserve-evidence-before-embedding', '04 · UTF-16 Ingestion', '04-preserve-evidence-before-embedding.html', 'Preserve exact UTF-16 character offsets and atomic Markdown/SEC tables.'),
             ('05-generation-is-not-verification', '05 · Generation & Citations', '05-generation-is-not-verification.html', 'Edges-first context ordering and citation-to-chunk verification.'),
-            ('06-evaluation-labels-before-scores', '06 · Eval & Batch Ray', '06-evaluation-labels-before-scores.html', 'RAG Triad rubrics, 4 failure buckets, and offline Ray batch judges.'),
+            ('06-evaluation-labels-before-scores', '06 · Eval & Batch Ray', '06-evaluation-labels-before-scores.html', 'Choose a retrieval metric, then independently judge whether a draft uses the right source and period.'),
             ('07-operational-receipts', '07 · Browser Ops Lab', '07-operational-receipts.html', 'Dedicated worker ownership, cancellation, and pinned model receipts.'),
             ('08-source-bound-startup', '08 · Source-Bound Startup', '08-source-bound-startup.html', 'Load immutable document snapshots and distinguish disabled vs bad config.'),
-            ('09-structured-data-rag', '09 · Structured SQL & Tables', '09-structured-data-rag.html', 'Route exact arithmetic, shares, and fiscal joins to deterministic SQL tools.'),
-            ('10-production-scalability', '10 · Production Scalability', '10-production-scalability.html', 'Ray CPU/GPU pipelines, KV prefix affinity, and qualifier-safe caches.'),
+            ('09-structured-data-rag', '09 · Structured Data & Tools', '09-structured-data-rag.html', 'Recompute a share from all rows and catch a tool result drawn from the wrong year.'),
+            ('10-production-scalability', '10 · Production Scalability', '10-production-scalability.html', 'Calculate the ingestion bottleneck and compare simulated cache effects with an archived serving observation.'),
         ),
     },
     {
@@ -63,6 +63,7 @@ PROJECT_PATHS = (
             ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · Tool selection and merge checks', 'blog-weflow-03-mcp-pruner-ast.html', 'Inspect a narrowed tool list and a static caller check before merging.'),
             ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
             ('blog-weflow-05-evidence-and-completion', 'Ch 05 · Reconcile a delivery', 'blog-weflow-05-evidence-and-completion.html', 'Distinguish a timed-out request from an independently observed event for the same action.'),
+            ('blog-weflow-06-durable-draft', 'Ch 06 · Replay a draft', 'blog-weflow-06-durable-draft.html', 'Reopen the draft database and see when the same key returns the original text or hits the queue limit.'),
         ),
     },
     {
@@ -94,6 +95,7 @@ PROJECT_PATHS = (
             ('agent-continue-blog', 'Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'First-principles Windows-Linux bridge keeping private GPU nodes off the internet.'),
             ('blog-ac-02-security-relay', 'Ch 02 · Where permission is checked', 'blog-ac-02-security-relay.html', 'Follow one request from the relay to the local decision.'),
             ('blog-ac-03-l1-l6-recovery', 'Ch 03 · Diagnose the recovery layer', 'blog-ac-03-l1-l6-recovery.html', 'Distinguish process readiness, pairing state, and revocation.'),
+            ('blog-ac-04-rollback-evidence', 'Ch 04 · Recover a failed upgrade', 'blog-ac-04-rollback-evidence.html', 'Use a temporary-directory fixture to see which two release pointers a failed upgrade must restore.'),
         ),
     },
     {

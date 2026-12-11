@@ -267,6 +267,10 @@ PROJECT_BLOG_REFERENCES = {
         ('blog-weflow-03-mcp-pruner-ast.html', 'Ch 03 · Tool selection and merge checks'),
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
     ),
+    'blog-weflow-06-durable-draft': (
+        ('blog-weflow-05-evidence-and-completion.html', 'Ch 05 · Reconcile a delivery'),
+        ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
+    ),
     'blog-strata-01-moe-offload': (
         ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
         ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
@@ -282,6 +286,10 @@ PROJECT_BLOG_REFERENCES = {
     'blog-ac-03-l1-l6-recovery': (
         ('blog-ac-02-security-relay.html', 'Ch 02 · Where permission is checked'),
         ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+    ),
+    'blog-ac-04-rollback-evidence': (
+        ('blog-ac-03-l1-l6-recovery.html', 'Ch 03 · Diagnose the recovery layer'),
+        ('projects/agent-continue.html', 'Agent Continue Project Brief'),
     ),
     'blog-email-02-sha256-approval': (
         ('blog-universal-email-mcp.html', 'Ch 01 · 9+27 Dual Transport'),
@@ -303,13 +311,17 @@ def project_blog_aids(slug, *, available_blog_pages=None):
     if not references:
         hub = (project['hub_href'], f'{project["short"]} project')
         references = hub, hub
-    prereq, brief = references
+    chapter_pages = {href for _, _, href, _ in project['chapters']}
+    distinct_references = references[:1] if references[0][0] == references[1][0] else references
+    relevant_links = ''.join(
+        f'<a href="{escape(href, quote=True)}">{escape(label)}</a>'
+        for href, label in distinct_references
+        if (available_blog_pages is None or href not in chapter_pages or href in available_blog_pages)
+    )
     opening = (
         '<nav class="chapter-guide-meta project-article-links" aria-label="Related project">'
-        f'<a href="{escape(prereq[0], quote=True)}">{escape(prereq[1])}</a>'
-        + (f'<a href="{escape(brief[0], quote=True)}">{escape(brief[1])}</a>' if brief[0] != prereq[0] else '')
-        + '</nav>'
-    )
+        f'{relevant_links}</nav>'
+    ) if relevant_links else ''
     all_articles = [
         item[2] for item in PROJECT_BLOG_LINKS
         if available_blog_pages is None or item[1] in available_blog_pages
