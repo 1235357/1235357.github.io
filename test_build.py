@@ -849,9 +849,9 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.assertEqual(links[3]['attrs']['href'], 'blog-zebra-techdocs.html')
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
-        self.assertIn('Delivered Dec 2026 · 54 forum patterns + 9 SHA-256-pinned live findings', content)
+        self.assertIn('Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings', content)
         self.assertIn('54 retrospective developer forum friction patterns', content)
-        self.assertIn('live techdocs.zebra.com findings pinned by SHA-256', content)
+        self.assertIn('9 separately verified findings from live TechDocs', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements

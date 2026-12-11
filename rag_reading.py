@@ -305,7 +305,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-academic-writing-skill': (
         ('blog.html#track-systems', 'Systems & Tools Hub'),
-        ('https://github.com/1235357/research-english-academic-paper-writing-guide', 'View Skill v4.7.5'),
+        ('https://github.com/1235357/research-english-academic-paper-writing-guide', 'Open the writing guide'),
     ),
     'blog-weflow-02-rbac-ledger': (
         ('blog-weflow-harness.html', 'Ch 01 · 8-Stage Harness'),

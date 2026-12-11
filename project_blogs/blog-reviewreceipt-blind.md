@@ -1,5 +1,5 @@
 ---
-title: "ReviewReceipt (DeepSpace): Order-Masked Blind Evaluation and Tamper-Evident Human Adjudication Ballots"
+title: "ReviewReceipt: What does a two-person preference tell you?"
 category: "Evaluation & Systems"
 domain: "blind-human-evaluation"
 status: "published"
@@ -16,112 +16,70 @@ tags:
   - Hono
 ---
 
-# ReviewReceipt (DeepSpace): Order-Masked Blind Evaluation and Tamper-Evident Human Adjudication Ballots
+<a id="reviewreceipt-deepspace-order-masked-blind-evaluation-and-tamper-evident-human-adjudication-ballots"></a>
 
-> **Scope guardrail:** Personal open-source web application (`1235357/reviewreceipt-deepspace`, live at `scopecheck-zye.app.space`). ReviewReceipt removes presentation-order bias and model-identity bias during pairwise human review; a blinded preference win records relative human rater judgment on the supplied prompts, not an absolute universal benchmark claim.
+# ReviewReceipt: What does a two-person preference tell you?
 
-Start with a subtle bias that ruins almost every ad-hoc "human eval spreadsheet" in AI engineering teams.
+Two people review the same pair of answers. One picks Answer A and the other picks Answer B. They may agree because they saw the candidates in different orders. ReviewReceipt records each choice against the reviewer's own order, then maps both choices back to the original candidates.
 
-Suppose your team evaluates two RAG architectures—your new `Candidate B` against the incumbent `Baseline A`—by pasting both answers into a shared Google Doc and asking two engineers to vote. Even well-intentioned reviewers fall into three measurable traps:
-1. **Brand / authorship anchoring:** Seeing *"New Pipeline"* vs *"Old Baseline"* (or *"Model X"* vs *"Model Y"*) primes reviewers before they read sentence two.
-2. **Presentation-order (primacy) bias:** When both answers are reasonably good, reviewers disproportionately pick whichever answer sits on the left (`Column A`)—especially after reading 15 items in a row.
-3. **Post-hoc vote drift:** When the spreadsheet shows who voted for what before everyone finishes, the second reviewer glances at the first reviewer's score or edits their own rationale after seeing the model reveal.
+Try the public example with a real question about an on-screen barcode trigger. The two proposed documentation edits and the two review slots are illustrative. Freeze the question and rubric before voting, then see how swapping the order changes the meaning of A and B. [ReviewReceipt example](https://scopecheck-zye.app.space/) · [Example packet and order mapping](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/blind-demo.ts)
 
-**ReviewReceipt (DeepSpace)** turns the Elephant–Goldfish cold-review principle into a lightweight **React + TypeScript + Hono** blind comparison workspace: it seals candidate identities server-side, assigns **complementary presentation orders (`order1 !== order2`)** across paired raters, locks votes irreversibly with mandatory rationales, and exports a tamper-evident **Review Receipt** only after blind ballots close.
+<a id="1-architecture-server-sealed-identities-complementary-order-masking"></a>
 
----
+## Give each reviewer the same question and a different order
 
-## 1. Architecture: Server-Sealed Identities & Complementary Order Masking
-
-Read **Figure 1** to trace where candidate identities stay sealed (server-side vault) versus what the browser `/blind` workspace actually receives:
+The signed-in workspace assigns two distinct registered reviewers and stores one random first order plus its opposite. While either ballot is pending, the owner can see progress. Each reviewer can see the frozen question, criteria and answers labeled A and B in their assigned order. The candidate identity fields, the other reviewer's choice and their reasons are withheld until both votes are locked. [Room creation and reader-specific view](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44)
 
 <figure class="kunling-figure" id="reviewreceipt-blind-ballot-flow-figure">
-<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-blind-ballot-flow.svg" alt="ReviewReceipt architecture showing Room and Identity Vault sealing identity1 and identity2 server-side, Complementary Order Mask enforcing order1 not equal to order2 across Rater 1 and Rater 2, stripped neutral Answer A and Answer B comparator, immutable submitBlindVote ballot lock, and unmask receipt export" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — ReviewReceipt Blind Adjudication Architecture.</strong> Candidate identities remain sealed behind server-side room tokens until immutable ballots lock, preventing browser DevTools inspection from leaking model labels. <a href="figures/reviewreceipt-blind-ballot-flow.svg">Open full-size SVG →</a> · <a href="figures/reviewreceipt-blind-ballot-flow.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-blind-ballot-flow.svg" alt="Two reviewers receive the same answer pair in opposite orders. Only after both choices and reasons are stored does the application map those choices back to the original candidates and show a result." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1. From assigned answer order to a review result.</strong> Compare the assigned slots in the middle with the mapped result on the right. The exported receipt records the comparison. <a href="figures/reviewreceipt-blind-ballot-flow.svg">Open full-size SVG</a> · <a href="figures/reviewreceipt-blind-ballot-flow.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-| Stage | Subsystem Component | Source Boundary | Input / Output Contract | Failure Mode Prevented |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | **Room & Identity Vault** | `src/actions/blind.ts` (`createRoom`) | Stores `identity1`, `identity2` sealed away from rater invite tokens | Leaking vendor/author names in JSON payloads or DOM attributes |
-| **2** | **Complementary Order Mask** | `order1 !== order2` invariant | Assigns `('0', '1')` to Rater 1 and `('1', '0')` to Rater 2 deterministically | Systematic left-column primacy bias skewing pairwise totals |
-| **3** | **Stripped `/blind` Comparator** | React side-by-side workspace | Renders neutral `Answer A` & `Answer B` with rubric criteria only | Formatting tells, model headers, or live peer vote visibility |
-| **4** | **Immutable Ballot Lock** | `submitBlindVote()` | Commits `A` / `B` / `tie` + non-empty written rationale irreversibly | Retroactive vote editing after seeing the reveal or peer verdict |
-| **5** | **Unmask & Receipt Export** | Server-side permutation inverter | Maps `Answer A/B` back through each rater's mask into an auditable receipt | Manual copy-paste transposition errors when unblinding spreadsheets |
+<a id="2-worked-permutation-trace-why-order1-order2-cancels-column-bias"></a>
 
----
-
-## 2. Worked Permutation Trace: Why `order1 !== order2` Cancels Column Bias
-
-Look at **Figure 2** to trace how one comparison room guarantees balanced exposure and clean server-side unblinding:
+## Map two visible answers back to the candidates
 
 <figure class="kunling-figure" id="reviewreceipt-permutation-unmask-figure">
-<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-permutation-unmask.svg" alt="Micro execution trace showing Candidate X and Candidate Y mapped to Rater 1 as Answer A equals X and Answer B equals Y while Rater 2 receives Answer A equals Y and Answer B equals X, followed by immutable ballot submission and server-side permutation unmasking into one canonical ballot receipt" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Micro Execution Trace: Complementary Permutation Masking &amp; Server-Side Unmasking.</strong> Because Rater 1 and Rater 2 receive opposite column orders, a reviewer who blindly clicks the left column cancels out rather than inflating either candidate. <a href="figures/reviewreceipt-permutation-unmask.svg">Open full-size SVG →</a> · <a href="figures/reviewreceipt-permutation-unmask.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-permutation-unmask.svg" alt="Illustrative trace. Reviewer 1 sees Candidate 2 in slot B and votes B. Reviewer 2 sees Candidate 2 in slot A and votes A. Both votes therefore map to Candidate 2." loading="lazy" decoding="async"></div>
+<figcaption><strong>Figure 2. Follow the same candidate through the swap.</strong> Circle Candidate 2 in both reviewer rows. After the two votes lock, trace each chosen label to the candidate it actually identifies. The example uses two hypothetical votes. <a href="figures/reviewreceipt-permutation-unmask.svg">Open full-size SVG</a> · <a href="figures/reviewreceipt-permutation-unmask.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-Trace one concrete ballot room comparing `Candidate X` (`BM25 + RRF`) and `Candidate Y` (`Dense Only`):
+| Reviewer | Visible Answer A | Visible Answer B | Example vote | Mapped choice |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Candidate 1 | Candidate 2 | B | Candidate 2 |
+| 2 | Candidate 2 | Candidate 1 | A | Candidate 2 |
 
-| Step | Rater 1 (`/blind?token=r1`) | Rater 2 (`/blind?token=r2`) | Server Vault State |
-| :--- | :--- | :--- | :--- |
-| **1. Mask Assignment** | `mask = [X, Y]` (`Answer A = X`, `Answer B = Y`) | `mask = [Y, X]` (`Answer A = Y`, `Answer B = X`) | Enforces `order1 !== order2`; neither browser JSON contains `"BM25"` or `"Dense"` |
-| **2. Blind Vote** | Picks **`Answer A`** + rationale: *"Cites exact Q4 revenue row."* | Picks **`Answer B`** + rationale: *"Avoided conflating FY24/FY25."* | Both ballots locked irreversibly; unsubmitted rater still cannot view peer choice |
-| **3. Server Unmask** | `mask[0]` -> **`Candidate X`** | `mask[1]` -> **`Candidate X`** | Unanimous **`2–0` for `Candidate X`** despite opposite UI button clicks (`A` vs `B`)! |
+Now give both reviewers an A vote. The first vote maps to Candidate 1 and the second to Candidate 2. Both candidates occupy the first position once. This balances position exposure for that pair. It cannot tell you how much position, answer style or prior familiarity influenced either reviewer. A tie stays separate from a vote for either candidate. [Mapping logic and order tests](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32)
 
-Now contrast what happens if both raters are lazy and blindly click **`Answer A`** (left-column bias): Rater 1 maps to `Candidate X`, Rater 2 maps to `Candidate Y`, yielding an honest **`1–1` split** instead of a fake **`2–0` landslide**!
+<a id="3-concrete-server-to-client-payload-boundary-srcactionsblindts"></a>
 
----
+## Separate a saved vote from a progress update
 
-## 3. Concrete Server-to-Client Payload Boundary (`src/actions/blind.ts`)
+After a reviewer locks a choice and a reason, another action cannot overwrite it with a different choice or rationale. The separate progress receipt carries the room and reviewer identifiers for participants. It has no choice or reason. If progress fails to sync after the ballot saves, the ballot remains recorded and the reviewer can resync without voting again. [Vote and progress actions](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L45-L62) · [Progress receipt schema](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/schemas/blind-schema.ts)
 
-Why is server-side sealing mandatory when evaluating AI outputs? Because any reviewer who opens Chrome DevTools -> Network (or inspects React component props) immediately sees any field included in the HTTP response. Compare the sealed server vault record against the stripped payload actually sent to Rater 2's browser:
+| Moment | What the reader can use |
+| :--- | :--- |
+| One vote is locked | Submitted count and their own locked state. |
+| Both votes are locked | The candidate identities, original answers, both visible choices, mapped choices and reasons. |
+| Results are exported | Raw result JSON for inspection or a readable receipt showing the question, criteria, result and reasons. |
 
-```json
-// 1. Server-side Vault (NEVER transmitted before both blind ballots lock)
-{
-  "roomId": "rm_9f2a7c",
-  "prompt": "Compare FY2025 gross margin drivers across both RAG pipelines.",
-  "identity1": "hybrid_bm25_rrf_k60",
-  "identity2": "dense_only_top5",
-  "raterMasks": {
-    "tok_rater_1": ["identity1", "identity2"],
-    "tok_rater_2": ["identity2", "identity1"]
-  }
-}
+The readable receipt is a text export of the revealed review. The app also offers a raw JSON export. These describe the result and its reasoning. They provide no cryptographic attestation. [Workspace export and result view](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/pages/%28app%29/%28protected%29/blind.tsx) · [Readable receipt formatter](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts)
 
-// 2. HTTP Response to Rater 2 (/api/blind/room?token=tok_rater_2)
-{
-  "roomId": "rm_9f2a7c",
-  "prompt": "Compare FY2025 gross margin drivers across both RAG pipelines.",
-  "answerA": "Data Center gross margin expanded to 75.0% in FY2025...",
-  "answerB": "NVIDIA revenue grew significantly across AI segments...",
-  "peerStatus": "hidden_until_locked",
-  "ballotLocked": false
-}
-```
+<a id="4-honest-operational-boundaries-statistical-limits"></a>
 
-Notice three structural invariants in Payload 2:
-1. **Zero identity leakage:** Neither `identity1`, `identity2`, nor `raterMasks` appears anywhere in the JSON response or HTML DOM.
-2. **Symmetric peer isolation:** `peerStatus` never reveals whether Rater 1 voted `A`, `B`, or `tie` until Rater 2 commits an irreversible ballot with a non-empty written rationale.
-3. **Deterministic unmasking:** Once all assigned rater tokens have submitted, the server inverts `raterMasks[token][choiceIndex]` and writes an immutable receipt containing timestamps, verbatim rationales, and per-candidate vote totals.
-4. **Tamper-evident audit export:** Each exported Review Receipt includes a canonical JSON summary binding the prompt, both anonymized candidate texts, each rater's assigned permutation mask, their locked rationale, and the unmasked tally. Because the receipt records both the raw UI choice (`A`/`B`/`tie`) and the server-side mask that produced the unmasked winner, an external reviewer can re-verify every room tally independently without trusting the UI frontend or asking raters to re-vote.
+## Decide what the agreement supports
 
----
+The result tells you what two reviewers preferred under a particular question and rubric. To adopt the barcode note, check the selected claims against the versioned Soft Scan Trigger guide and the supported device configuration. The no-account comparison runs in two slots on the same device. The authenticated workspace has registered reviewers and membership checks. The public repository records local validation scope and leaves full production multi-account collaboration unverified. [Official Soft Scan Trigger guide](https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/) · [Project verification scope](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/README.md)
 
-## 4. Honest Operational Boundaries & Statistical Limits
+<a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-- **Relative pairwise judgment, not absolute truth:** A blinded `2–0` preference win proves that two human raters preferred Candidate X over Candidate Y on a specific rubric without order or label bias. It does **not** prove Candidate X is factually error-free on unseen queries.
-- **Formatting tells require upstream normalization:** If Candidate X always emits Markdown tables with bold headers while Candidate Y emits plain paragraphs, attentive raters may still infer authorship from visual style. ReviewReceipt strips model headers, but teams should also normalize output formatting before creating rooms.
-- **Small-sample variance:** Complementary masking (`order1 !== order2`) eliminates systematic column primacy bias across paired raters, yet statistical significance still requires enough distinct prompts (e.g., `>= 30` representative queries) rather than extrapolating from 3 cherry-picked examples.
+## Try a new review pair
 
----
+Reviewer 1 sees `[K, L]` and votes B. Reviewer 2 sees `[L, K]` and selects tie because the two answers cite different SDK versions. Predict what the receipt can say when both votes have been recorded. What evidence would you seek before shipping?
 
-## 5. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+<details>
+<summary>Check yourself</summary>
 
-> **Check your model on an unseen scenario:**
->
-> A developer builds a blind A/B UI in React by fetching `{ candidateA: { model: "gpt-new", text: "..." }, candidateB: { model: "baseline", text: "..." } }` from `/api/room`, randomly shuffling the array inside `useEffect()` in the browser, and simply not rendering the `.model` property in JSX.
->
-> 1. Why does this design fail ReviewReceipt's blind-evaluation boundary even though the UI displays neutral labels `"Option 1"` and `"Option 2"`?
-> 2. If 10 pairs are evaluated by 2 raters using independent coin-flips (`Math.random() < 0.5`) instead of complementary masks (`order1 !== order2`), what failure can still occur on small review sets?
->
-> *Check yourself:* (1) Sending `.model` to the browser leaks candidate identity in the Network tab and React state, and client-side shuffling cannot prove server-enforced permutation integrity. (2) Independent coin flips across 2 raters give both raters the exact same column order 50% of the time—allowing left-column primacy bias to double-count rather than cancel out as guaranteed by `order1 !== order2`.
+The first vote maps to L. The second records no candidate, so the outcomes differ. Neither visible slot label can settle which SDK version the prompt concerns. Verify the requested version and the relevant official sections under the same frozen rubric before deciding.
+
+</details>

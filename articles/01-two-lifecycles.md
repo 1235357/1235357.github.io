@@ -199,7 +199,7 @@ The two-lifecycle split introduced here—offline representation preparation vs.
 | RAG Regime | Primary Store & Boundary | Key Guard Before LLM Inference | Deep-Dive & Lab |
 | :--- | :--- | :--- | :--- |
 | **1. Client-Side Browser Evidence RAG** | PDF.js + pure-JS BM25 + optional WebGPU MiniLM | Exact UTF-16 character offsets + pinned SHA-256 model bytes | [Browser Inspector](browser-rag/inspector.html) · [Jupyter Notebook](browser-rag/notebook.html) |
-| **2. 4-Tier SQL RBAC Hybrid RAG** | SQLite WAL + FTS5 + `bge-m3` (`5,562` chunks) | `WHERE domain IN (...)` applied strictly *before* BM25/Dense RRF (`k=60`) | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) · [Glass-Box Lab](browser-rag/systems-lab.html) |
+| **2. 4-Tier SQL RBAC Hybrid RAG** | SQLite WAL + FTS5 + `bge-m3` | Role-scoped lexical reference and dense candidates. The hybrid text branch filters shared FTS candidates before fusion. | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) · [Glass-Box Lab](browser-rag/systems-lab.html) |
 | **3. 4-Scope Lossless Context Ledger** | Append-only SQLite turns + linked summaries | Symmetric two-way privacy matrix + monotonic `PROVENANCE_RANK` lock | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) |
 | **4. Precondition-Gated Technical Docs** | Live HTML SHA-256 archive + SKU/OS spans | 3-valued `MISSING / FAILED / MET` gate runs at `0` tokens before retrieval | [CS 496 Agent](blog-cs496-evidence-agent.html) · [Zebra TechDocs](blog-zebra-techdocs.html) |
 | **5. Anyscale Ray Distributed & SQL RAG** | Heterogeneous CPU/GPU pipelines + typed SQL | Prefix-cache-stable prompt routing + deterministic table arithmetic | [Ch. 09](09-structured-data-rag.html) · [Ch. 10](10-production-scalability.html) |

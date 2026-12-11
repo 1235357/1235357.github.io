@@ -1,33 +1,86 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="academic-writing-skill-diagnostics" name="Academic Writing Skill v4.7.5">
+  <diagram id="academic-writing-skill-diagnostics" name="What can a title checker tell you?">
     <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="Academic Paper Writing Skill (v4.7.5) — Zero-Dependency Python Diagnostics" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="Runs deterministic stdlib audits over LaTeX &amp; Markdown before AI revision so every edited sentence stays bound to verified evidence." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zone_diag" value="Zero-Dependency Deterministic Audits (Python Stdlib Only — Zero PyPI)" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=13;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="86.9" width="1084.9" height="252.3" as="geometry"/></mxCell>
-        <mxCell id="zone_rev" value="Evidence-Bound Revision &amp; Digit-Multiset Freeze Gate" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=13;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="366.8" width="1084.9" height="233.2" as="geometry"/></mxCell>
-        <mxCell id="sb_aw1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="51.2" y="120.8" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="aw_in" value="&lt;b&gt;LaTeX / MD&lt;br&gt;Manuscript&lt;/b&gt;" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#0a0a0a;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="54.6" y="150.5" width="148.4" height="116.6" as="geometry"/></mxCell>
-        <mxCell id="aw_run" value="&lt;b&gt;Stdlib AST Parser&lt;/b&gt;&lt;br&gt;&lt;i&gt;tex_diagnostics.py&lt;/i&gt;" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="259" y="150.5" width="152.3" height="114.5" as="geometry"/></mxCell>
-        <mxCell id="aw_d1" value="&lt;b&gt;Title &amp;amp; Abstract&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Filler + 5-move balance&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=top;icon=eval;badge=01;" vertex="1" parent="1"><mxGeometry x="477.8" y="146.3" width="165.2" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="aw_d2" value="&lt;b&gt;Claim &amp;amp; Hedge&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Hype + vague verbs&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4f46e5;cardAccentPos=top;icon=filter;badge=02;" vertex="1" parent="1"><mxGeometry x="703" y="146.3" width="165.2" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="aw_d3" value="&lt;b&gt;Citation &amp;amp; Figure&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Numbers + table refs&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=03;" vertex="1" parent="1"><mxGeometry x="930" y="146.3" width="168.4" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="sb_aw2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="51.2" y="402.8" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="aw_gate" value="&lt;b&gt;Numbers &amp;amp; Scope&lt;br&gt;Preserved?&lt;/b&gt;" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="73.4" y="421.9" width="168.9" height="131.4" as="geometry"/></mxCell>
-        <mxCell id="aw_patch" value="&lt;b&gt;Evidence-Bound Revision&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Polishes prose; freezes digits&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=04;specChip=digits_frozen;" vertex="1" parent="1"><mxGeometry x="312.4" y="428.2" width="224.8" height="116.6" as="geometry"/></mxCell>
-        <mxCell id="aw_flag" value="&lt;b&gt;Flag Unsupported Claim&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Blocks SOTA exaggeration&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=top;icon=filter;specChip=no_hallucination;" vertex="1" parent="1"><mxGeometry x="625.5" y="428.2" width="195.6" height="116.6" as="geometry"/></mxCell>
-        <mxCell id="aw_pkg" value="&lt;b&gt;SKILL.md v4.7.5&lt;/b&gt;&lt;br&gt;&lt;i&gt;13-Lecture Curriculum&lt;/i&gt;&lt;br&gt;offline rubric bundle" style="shape=note;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="905" y="428.2" width="189.2" height="116.6" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="&lt;b&gt;Artifact:&lt;/b&gt; 1235357/research-english-academic-paper-writing-guide v4.7.5 packaged skill + 13 lectures + zero-dep Python diagnostics." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="619" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="ea1" source="aw_in" target="aw_run" value="Parse" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ea2" source="aw_run" target="aw_d1" value="Run" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ea3" source="aw_d1" target="aw_d2" value="Next" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ea4" source="aw_d2" target="aw_d3" value="Verify" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ea5" source="aw_d3" target="aw_gate" value="Findings" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.65;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1014.1" y="351.9"/><mxPoint x="183.4" y="351.9"/></Array></mxGeometry></mxCell>
-        <mxCell id="ea6" source="aw_gate" target="aw_patch" value="Pass" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ea7" source="aw_patch" target="aw_flag" value="Gap" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.9;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ea8" source="aw_flag" target="aw_pkg" value="Bundle" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="What can a title checker tell you?" style="text;html=1;fontFamily=Manrope,'Segoe UI',system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="One deterministic text check, followed by the author’s review" style="text;html=1;fontFamily=Manrope,'Segoe UI',system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_diag" value="Run the implemented text check" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=13;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="86.9" width="1084.9" height="252.3" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_rev" value="Review claims with source material" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=13;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="366.8" width="1084.9" height="233.2" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_aw1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="51.2" y="120.8" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_in" value="&lt;b&gt;Title string&lt;/b&gt;&lt;br&gt;One input at a time" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#0a0a0a;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="54.6" y="150.5" width="148.4" height="116.6" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_run" value="&lt;b&gt;check_title.py&lt;/b&gt;&lt;br&gt;Python standard library" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="259" y="150.5" width="152.3" height="114.5" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_d1" value="&lt;b&gt;Count words&lt;/b&gt;&lt;br&gt;Check title length" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=top;icon=eval;badge=01;" vertex="1" parent="1">
+          <mxGeometry x="477.8" y="146.3" width="165.2" height="118.7" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_d2" value="&lt;b&gt;Search rules&lt;/b&gt;&lt;br&gt;Match filler phrases" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4f46e5;cardAccentPos=top;icon=filter;badge=02;" vertex="1" parent="1">
+          <mxGeometry x="703" y="146.3" width="165.2" height="118.7" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_d3" value="&lt;b&gt;Report findings&lt;/b&gt;&lt;br&gt;List matched patterns" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=03;" vertex="1" parent="1">
+          <mxGeometry x="930" y="146.3" width="168.4" height="118.7" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_aw2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="51.2" y="402.8" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_gate" value="&lt;b&gt;Does wording match&lt;br&gt;the evidence?&lt;/b&gt;" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="73.4" y="421.9" width="168.9" height="131.4" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_patch" value="&lt;b&gt;Revise the title&lt;/b&gt;&lt;br&gt;Name the method and task" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=04;specChip=digits_frozen;" vertex="1" parent="1">
+          <mxGeometry x="312.4" y="428.2" width="224.8" height="116.6" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_flag" value="&lt;b&gt;Read original sources&lt;/b&gt;&lt;br&gt;Resolve any missing support" style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=top;icon=filter;specChip=no_hallucination;" vertex="1" parent="1">
+          <mxGeometry x="625.5" y="428.2" width="195.6" height="116.6" as="geometry" />
+        </mxCell>
+        <mxCell id="aw_pkg" value="&lt;b&gt;Course and playbooks&lt;/b&gt;&lt;br&gt;Guide the author’s review" style="shape=note;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="905" y="428.2" width="189.2" height="116.6" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="A rule match concerns the input text. The author checks the substance against original evidence." style="text;html=1;fontFamily=Manrope,'Segoe UI',system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="619" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="ea1" source="aw_in" target="aw_run" value="input" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea2" source="aw_run" target="aw_d1" value="Run" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea3" source="aw_d1" target="aw_d2" value="rules" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea4" source="aw_d2" target="aw_d3" value="print" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea5" source="aw_d3" target="aw_gate" value="Findings" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.65;entryY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1014.1" y="351.9" />
+              <mxPoint x="183.4" y="351.9" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ea6" source="aw_gate" target="aw_patch" value="Pass" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea7" source="aw_patch" target="aw_flag" value="Gap" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.9;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea8" source="aw_flag" target="aw_pkg" value="review" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

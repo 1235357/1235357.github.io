@@ -36,7 +36,7 @@ ATLAS_PILLARS = (
         'summary': 'Decoupled 3-tier multi-agent runtime: 4-tier SQL RBAC pre-filter, Context Ledger, RoleToolPruner, and WAL ops.',
         'chapters': (
             ('blog-weflow-harness', 'Ch 01 · 8-Stage Harness', 'blog-weflow-harness.html', 'Edge/Hub isolation, PEP 562 lazy imports, and fail-closed RAG contracts.'),
-            ('blog-weflow-02-rbac-ledger', 'Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'Pre-scoring SQL WHERE domain filters and 4-scope Lossless Context Ledger.'),
+            ('blog-weflow-02-rbac-ledger', 'Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'Trace the lexical role filter and the rules for saving evidence.'),
             ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · 34->11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'RoleToolPruner schema compaction, AST merge gates, and 0-token SOP loops.'),
             ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
         ),
@@ -93,13 +93,13 @@ ATLAS_PILLARS = (
         'summary': 'OSEF video evidence fusion, LLaVA-GI medical VQA, Forge x Zebra TechDocs, CS496, DebateEngine, ReviewReceipt, NewsPulse.',
         'chapters': (
             ('blog-osef-video-evidence', 'OSEF Video Evidence', 'blog-osef-video-evidence.html', 'Compatible-Mass interval pooling (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).'),
-            ('blog-llava-gi', 'LLaVA-GI Medical VQA', 'blog-llava-gi.html', 'LoRA adaptation of LLaVA-13B on Kvasir-VQA within non-clinical bounds.'),
+            ('blog-llava-gi', 'LLaVA-GI Medical VQA', 'blog-llava-gi.html', 'Join each answer to a question, then audit image-level overlap.'),
             ('blog-zebra-techdocs', 'Forge x Zebra TechDocs', 'blog-zebra-techdocs.html', '54 retrospective forum checks separated from 9 live human-verified findings.'),
             ('blog-cs496-evidence-agent', 'CS 496 Evidence Agent', 'blog-cs496-evidence-agent.html', 'Deterministic OS/hardware precondition gates before LLM synthesis.'),
             ('blog-debate-engine', 'DebateEngine v0.2.0', 'blog-debate-engine.html', 'Pydantic v2 typed claims, Devil Advocate rotation, and CI SARIF exports.'),
-            ('blog-reviewreceipt-blind', 'ReviewReceipt (/blind)', 'blog-reviewreceipt-blind.html', 'Per-rater order masking and tamper-evident locked ballot receipts.'),
-            ('blog-newspulse-cs310', 'NewsPulse CS 310', 'blog-newspulse-cs310.html', '3-stage serverless walk-forward pipeline preventing same-day leakage.'),
-            ('blog-academic-writing-skill', 'Academic Writing Skill', 'blog-academic-writing-skill.html', 'Zero-dependency Python rubrics catching vague claim verbs and drift.'),
+            ('blog-reviewreceipt-blind', 'ReviewReceipt (/blind)', 'blog-reviewreceipt-blind.html', 'Show opposite candidate orders, then map choices to canonical candidates.'),
+            ('blog-newspulse-cs310', 'NewsPulse CS 310', 'blog-newspulse-cs310.html', 'Follow the date cutoff and separate descriptive relationships from the predictive fit.'),
+            ('blog-academic-writing-skill', 'Academic Writing Skill', 'blog-academic-writing-skill.html', 'Run one deterministic title check, then review a claim against its table.'),
         ),
     },
 )

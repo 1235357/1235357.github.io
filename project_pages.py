@@ -261,7 +261,7 @@ function syncPolicyFromDisk() {
         'period': '2026 – Present',
         'metrics': (
             ('34 MCP Tools', 'JSON-RPC 2.0 server with RoleToolPruner least-privilege projection', '#ff6b35'),
-            ('4-Tier RBAC', 'SQL-level role filtering applied strictly before BM25/Dense RRF', '#002fa7'),
+            ('4-Tier RBAC', 'Role-scoped lexical reference and filtering before hybrid rank fusion', '#002fa7'),
             ('5-Stage Lab', 'Zero-dependency ES module browser lab with Python test parity', '#047857'),
             ('6-Chapter Guide', 'Published showcase docs & collision-free Draw.io architecture SVGs', '#ffd500'),
         ),
@@ -489,8 +489,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         },
         'subsystems': (
             ('1', 'Live TechDocs Source Capture', 'zebra-public-site-archive (techdocs.zebra.com)',
-             'Versioned public vendor pages pinned with capture timestamps & SHA-256 hashes',
-             'Prevents silent vendor doc edits from invalidating reproducibility audits'),
+             'Links to public vendor pages and source excerpts for human review',
+             'Separates the recorded finding from later changes to the vendor page'),
             ('2', '54 Retrospective Forum Cases', 'Browser verification harness · guidance-planner.js',
              'Retrospective review of 54 public forum developer questions alongside 9 separate live TechDocs audit findings',
              'Identifies recurring device-version discrepancies without conflating forum review with synthetic leaderboards'),
@@ -500,7 +500,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('4', 'Exclusive Workbench Bundle', 'cs496-evidence-agent/case_workbench.py',
              'Writes immutable COMPLETE.json receipt with network_called=False on inspect',
              'Separates local case review from unapproved publication or silent model calls'),
-            ('5', 'Signed SHA Exhibition Manifest', 'DELIVERY.md · forge-2026-exhibition release',
+            ('5', 'Exhibition Handoff Artifacts', 'DELIVERY.md · forge-2026-exhibition release',
              'Pins 4-page executive PDF (e9eb3a0c...), 56s screen capture & Draw.io SVG',
              'Separates frozen exhibition handoff artifacts from ongoing lab iterations'),
             ('6', '4-Tab Plain-English Portal', 'zebra-techdocs-practicum.vercel.app',
@@ -675,7 +675,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('PyPI v0.2.0', 'Installable Python package + drop-in GitHub Action with SARIF', '#047857'),
             ('Pydantic v2', 'Strict typed claim/risk schemas reject unstructured prose drift', '#002fa7'),
             ('Minority Kept', 'Dissenting critiques survive synthesis alongside consensus verdicts', '#ff6b35'),
-            ('Blind /blind', 'Per-reviewer randomized order masking eliminates position bias', '#ffd500'),
+            ('Blind /blind', 'Complementary candidate order and a two-ballot reveal gate', '#ffd500'),
         ),
         'actions': (
             ('Open DebateEngine Live Demo', 'https://1235357.github.io/debate-engine/', True),
@@ -689,8 +689,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             'stem': 'debate-engine-architecture',
             'heading': 'Adversarial structured critique paired with order-masked blind evaluation',
             'caption': (
-                'Read the diagram first: typed Pydantic v2 claims dispatch downward into the parallel critic hexagon pool before identity stripping emits '
-                'CI SARIF and passes blinded candidate pairs across into the /blind order-masked receipt store.'
+                'The left lane follows structured critiques into synthesis and SARIF export. '
+                'The right lane follows a separate ReviewReceipt ballot through review and reveal.'
             ),
             'requires_file': True,
         },
@@ -698,21 +698,21 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('1', 'Pydantic v2 Task & Claim Schema', 'debate_engine/schemas/ (config · critique · consensus)',
              'Enforces TaskType, target_area, evidence, and severity enums on every round',
              'Rejects unstructured prose critiques before synthesis or SARIF formatting runs'),
-            ('2', 'Adversarial Multi-Round Debate', 'debate_engine/orchestration/debate.py (DebateOrchestrator)',
-             'Round 1 Proposals -> Cross-Critique -> Quorum -> Round 2 Revisions -> Judge',
-             'Forces an explicit Devil’s Advocate role rather than sycophantic agreement'),
-            ('3', 'Identity Stripping & Dissent', 'orchestration/base.py (anonymize_critiques)',
-             'Masks critic identities before consensus while preserving minority dissent',
-             'Computes Conformity Impact Score (CIS) and retains non-consensus risk flags'),
-            ('4', 'Deterministic CI SARIF Output', 'debate_engine/output/sarif.py · eval/metrics.py',
-             'Exports CritiqueSchema results into GitHub Code Scanning SARIF & 7 Eval metrics',
-             'Surfaces high-severity findings directly inside pull-request review diffs'),
+            ('2', 'Multi-Round Debate', 'debate_engine/orchestration/debate.py (DebateOrchestrator)',
+             'Collects proposals, peer critiques, and revisions for a judge to synthesize',
+             'Uses structured critique fields across rounds'),
+            ('3', 'Critic Labels and Disagreement', 'orchestration/base.py (anonymize_critiques)',
+             'Replaces critic labels before peer review and retains the adversarial role flag',
+             'The judge can record disagreements and minority opinions'),
+            ('4', 'Evaluation and SARIF Export', 'debate_engine/output/sarif.py · eval/metrics.py',
+             'Measures serious critique uptake among meaningful revisions with CIS',
+             'Exports selected summary critiques as code-scanning records'),
             ('5', 'Order-Masked /blind Room', 'reviewreceipt-deepspace/src/actions/blind.ts',
              'Assigns complementary order1 != order2 display masks per registered reviewer',
-             'Eliminates left/right position bias and vendor name anchoring across raters'),
+             'Shows the candidates in opposite positions for the two reviewers'),
             ('6', 'Locked Ballot & Canonical Receipt', 'src/actions/blind.ts (submitBlindVote · syncBlindReceipt)',
-             'Locks A/B/tie + rationale before syncing verifiable receipt & revealing identity',
-             'Keeps blinded preference ballots tamper-evident and distinct from factual truth'),
+             'Records an A/B/tie choice and rationale before the reveal',
+             'Exports the ballots and their original-to-displayed candidate mapping'),
         ),
         'contract_snippet': (
             'Position-masked /blind room permutation and locked ballot reveal contract',
@@ -727,10 +727,10 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
         ),
         'decisions': (
             (
-                '01 · Mandatory Devil’s Advocate Rotation & Minority Preservation',
-                'Naive multi-agent voting collapses rapidly into sycophantic consensus that erases valid edge-case warnings. '
-                'Assigning an explicit adversarial role each round and serializing minority dissent preserves concrete risk signals for human decision-makers.',
-                'Shipped in DebateEngine v0.2.0 with typed Pydantic v2 contracts and SARIF output.',
+                '01 · Keep a concrete disagreement visible',
+                'The judge can keep a minority opinion with the conclusion. For a concern such as a duplicate export, '
+                'the recorded critique gives a reviewer a specific behavior to test.',
+                'The DebateEngine lesson traces a reproducible example through the v0.2.0 scoring and export functions.',
             ),
             (
                 '02 · Schema-First Critique Directly Inside Pull-Request CI',
@@ -739,9 +739,9 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                 'Demonstrated in the live DebateEngine interactive walkthrough and GitHub Action.',
             ),
             (
-                '03 · Neutralizing Position & Brand Bias in Human Adjudication',
-                'When evaluators know which model produced Candidate A vs. Candidate B, preference scores track brand expectations rather than evidence quality. '
-                'ReviewReceipt strips provenance labels, randomizes presentation order per rater, and exports tamper-evident ballot receipts.',
+                '03 · Counterbalancing candidate order in human review',
+                'Candidate labels and position can influence a reviewer’s choice. '
+                'ReviewReceipt masks identity during review, uses opposite order for the two reviewers, and exports the completed ballots.',
                 'Deployed publicly at scopecheck-zye.app.space with React + Hono.',
             ),
         ),
@@ -754,7 +754,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                     (
                         'Try ReviewReceipt Web App',
                         'https://scopecheck-zye.app.space/',
-                        'Order-masked side-by-side candidate comparator exporting verifiable human adjudication ballots.',
+                        'Side-by-side candidate comparison with complementary order and an export of recorded ballots.',
                     ),
                     (
                         'ReviewReceipt Source Code',

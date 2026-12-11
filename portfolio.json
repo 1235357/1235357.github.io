@@ -260,7 +260,7 @@
       "summary": "Decoupled 3-tier multi-agent runtime enforcing symmetric two-way privacy ledgers, pre-scoring 4-tier SQL RBAC hybrid RAG, and a 34-tool MCP server with AST merge gates.",
       "description": "Isolates desktop edge telemetry (<1 MB stdlib heartbeat), symmetric inbound/outbound scope isolation, SQLite WAL+FTS5 role-scoped retrieval, and least-privilege MCP tool pruning—backed by a zero-dependency 5-stage browser lab and dual-OS (Ubuntu + Windows) CI.",
       "details": [
-        "Applies role-domain SQL filtering strictly before BM25/Dense RRF (k=60) scoring, preventing unauthorized existence leaks and enforcing monotonic provenance locks plus 0-token abstention.",
+        "Uses domain-scoped lexical queries in the SQLite reference and filters hybrid text candidates before rank fusion. A separate context ledger controls which messages can enter or leave a role scope.",
         "Ships 8 deterministic Sunlit Paper architecture diagrams (including single-main ops hardening), a 6-chapter guide, and an interactive ES-module lab matching the Python gate suite."
       ],
       "stack": [
@@ -372,8 +372,8 @@
       "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
       "role": "Team contributor · Northwestern The Forge",
       "period": "Fall 2026",
-      "phase": "Delivered Dec 2026 · 54 forum patterns + 9 SHA-256-pinned live findings",
-      "summary": "Separates 54 retrospective developer forum friction patterns from 9 human-verified live techdocs.zebra.com findings pinned by SHA-256 HTML snapshots—presented in a plain-English 4-tab portal with zero confounded cross-model leaderboards.",
+      "phase": "Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings",
+      "summary": "Separates 54 retrospective developer forum friction patterns from 9 separately verified findings from live TechDocs. The public portal links readers to the vendor documentation.",
       "description": "Northwestern Forge × Zebra practicum evaluation.",
       "details": [],
       "stack": [
@@ -435,7 +435,7 @@
       "role": "Open-source author · Python package & GitHub Action",
       "period": "2026",
       "phase": "PyPI v0.2.0 · Typed multi-agent critique, CIS telemetry & SARIF CI",
-      "summary": "Replaces sycophantic LLM group chats with Pydantic v2 claim schemas, identity-stripped anonymized cross-critique, mandatory Devil's Advocate rotation, Conformity Index (CIS) scoring, verbatim minority preservation, and GitHub SARIF 2.1.0 annotations.",
+      "summary": "Runs multi-agent critique over typed claims. The Conformity Impact Score summarizes the uptake of serious critiques among meaningful revisions, and the SARIF exporter turns selected findings into code-review annotations.",
       "description": "Typed multi-agent critique and consensus engine.",
       "details": [],
       "stack": [
@@ -468,7 +468,7 @@
       "title": "ReviewReceipt (DeepSpace)",
       "role": "Builder · blind evaluation & review handoff",
       "period": "2026",
-      "phase": "Public React + Hono app · /blind comparator & tamper-evident ballots",
+      "phase": "React + Hono app · masked comparison and exported votes",
       "summary": "Seals candidate identities server-side, enforces complementary presentation orders (order1 !== order2) across paired raters to cancel column bias, locks written rationales irreversibly, and exports auditable unmasked receipts.",
       "description": "Blinded comparison and receipt exporter.",
       "details": [],
@@ -560,8 +560,8 @@
       "title": "NewsPulse CS 310 Pipeline Demo",
       "role": "Course architecture frontend · Northwestern CS 310",
       "period": "Fall 2026",
-      "phase": "Northwestern CS 310 · 3-op AWS Lambda + strictly causal backtest",
-      "summary": "Three-stage serverless pipeline (Sentiment -> Correlation -> Walk-Forward Backtest) enforcing strict τ <= t-1 causal scaling and Always-Up baseline comparisons, paired with a zero-credential public HTML/JS demo console.",
+      "phase": "Northwestern CS 310 · Three serverless operations and a walk-forward backtest",
+      "summary": "The course pipeline separates sentiment, correlation, and signal analysis. It fits lag and normalization using earlier observations, scores forecasts against a later trading date, and compares against an always-up baseline.",
       "description": "CS 310 serverless architecture demo.",
       "details": [],
       "stack": [
@@ -590,9 +590,9 @@
       "title": "Research & English Academic Paper Writing Guide",
       "role": "Author & maintainer · Open-source Agent Skill",
       "period": "2026",
-      "phase": "Release v4.7.5 (3 Stars) · 13 lectures & stdlib Python manuscript auditor",
-      "summary": "Executable Agent Skill and 13-lecture scholarly writing curriculum running zero-dependency .tex/.md diagnostics (title filler, 5-move abstracts, hype calibration, bare This, orphan figure/table refs) before bounded revision.",
-      "description": "Executable academic writing skill and diagnostics.",
+      "phase": "Course-based writing guide with optional Python tools",
+      "summary": "Writing playbooks and optional standard-library tools for checking title wording and measuring sentence length.",
+      "description": "Writing playbooks paired with small, reproducible text checks.",
       "details": [],
       "stack": [
         "Python",
@@ -604,7 +604,7 @@
           "href": "https://github.com/1235357/research-english-academic-paper-writing-guide"
         },
         {
-          "label": "Release v4.7.5",
+          "label": "Releases",
           "href": "https://github.com/1235357/research-english-academic-paper-writing-guide/releases/latest"
         },
         {

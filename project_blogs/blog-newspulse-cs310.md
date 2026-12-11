@@ -1,5 +1,5 @@
 ---
-title: "NewsPulse CS 310 Pipeline: Staged AWS Lambda Execution, Walk-Forward Backtests, and Honest Demo Boundaries"
+title: "When NewsPulse can use a headline in its backtest"
 category: "Evaluation & Systems"
 domain: "serverless-time-series"
 status: "published"
@@ -16,126 +16,95 @@ tags:
   - Serverless
 ---
 
-# NewsPulse CS 310 Pipeline: Staged AWS Lambda Execution, Walk-Forward Backtests, and Honest Demo Boundaries
+<a id="newspulse-cs-310-pipeline-staged-aws-lambda-execution-walk-forward-backtests-and-honest-demo-boundaries"></a>
 
-> **Scope & attribution guardrail:** Northwestern CS 310 team cloud-computing project (`hhhhaa19/newspulse`, 22/31 commits authored on the Python AWS Lambda signal/backtest engine and staged CLI, plus standalone public educational frontend `1235357/newspulse-cs310-demo`). This is a course architecture study—not financial advice, live trading software, or an alpha claim.
+# When NewsPulse can use a headline in its backtest
 
-Start with the classic silent bug that makes almost every student "AI news trading bot" look magically profitable in a slide deck—and crash immediately in real time.
+A company announcement and a closing price can share a calendar date even when the announcement came later. A database join on those dates looks right, but it can make the backtest count information the rule would not have had. NewsPulse addresses that problem by choosing a later trading date for the outcome and fitting the rule anew for each historical decision.
 
-Suppose you download 180 days of financial headlines and daily stock returns, compute the mean $\mu$ and standard deviation $\sigma$ of sentiment across the **entire 180-day dataset**, and evaluate whether a day's news headline predicts that same day's closing return $r_t$. Your notebook prints a dazzling `68%` directional accuracy!
+NewsPulse was a three-person Northwestern CS 310 project with Hong-ming Tan, Jintao Wang, and me. My part was the signal and backtest handler and the Python command-line client. The independent public browser console is an educational frontend that lets you follow the three operations with fixed example data. [Public demo source](https://github.com/1235357/newspulse-cs310-demo)
 
-It is completely fake—for two independent reasons:
-1. **Full-sample normalization leakage:** Using day `180`'s sentiment to compute the $\mu$ and $\sigma$ that z-scores day `12` smuggles future market regimes backward in time.
-2. **Same-day timestamp leakage:** A headline published at `16:05 EST` *after* the market closes explains *why* the stock already moved today—using it to "predict" today's close $r_t$ is reading tomorrow's newspaper.
+<a id="1-three-stage-serverless-architecture-op-1-op-3"></a>
 
-In **NewsPulse (CS 310)**, we engineered both the **3-stage AWS Lambda pipeline** (`Sentiment -> Correlation -> Signal & Backtest`) and a **strictly causal walk-forward evaluation boundary** so every prediction on day $t$ sees *only* news and normalization statistics strictly up to $\tau \le t - 1$, compared honestly against an **Always-Up** naive baseline—and we separated the live authenticated AWS API from a zero-credential public HTML/JS demo console so anyone can inspect the pipeline safely offline.
+## What crosses each service boundary?
 
----
+The Python client calls the operations in order and checks each response before moving on. The AWS handlers exchange stored inputs through DynamoDB. The client uses each response to decide whether to proceed.
 
-## 1. Three-Stage Serverless Architecture (`Op 1 -> Op 3`)
+| Operation | What it reads or writes | What the client learns |
+| --- | --- | --- |
+| **Analyze** | Fetches and scores headlines, then stores articles and daily sentiment. | How many articles were analyzed and how they were summarized. |
+| **Correlation** | Reads stored sentiment and obtains daily prices. The price snapshot is available to the signal handler. | How sentiment and returns were associated within the requested period, including descriptive lag zero. |
+| **Signal** | Reads sentiment and the price snapshot. It fits its own predictive rule on prior data with lags of one to three trading days. | The latest heuristic label and how frequently the rule and an always-up baseline matched realized directions over the same evaluated cases. |
 
-Read **Figure 1** to see why the system splits work across three explicit stateless AWS Lambda stages coordinated by a staged CLI / API Gateway boundary instead of one monolithic timeout-prone script:
+Read the upper lane in Figure 1 from left to right. The client validates each response. The signal handler applies the chronological rules.
 
 <figure class="kunling-figure" id="newspulse-serverless-pipeline-figure">
-<div class="diagram-scroll-frame"><img src="figures/newspulse-serverless-pipeline.svg" alt="NewsPulse CS 310 three-operation AWS Lambda architecture showing Staged CLI Orchestrator, Op 1 Sentiment Lambda, Op 2 Prior-Window Correlation Lambda, Op 3 Walk-Forward Signal and Backtest Lambda, and standalone Synthetic versus Live API educational frontend" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — NewsPulse 3-Operation Serverless Pipeline &amp; Honest Demo Boundary.</strong> Separating headline sentiment scoring, strictly causal lag-1 correlation, and walk-forward backtesting keeps each Lambda bounded, inspectable, and testable offline. <a href="figures/newspulse-serverless-pipeline.svg">Open full-size SVG →</a> · <a href="figures/newspulse-serverless-pipeline.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/newspulse-serverless-pipeline.svg" alt="A client calls Analyze, Correlation, and Signal in order. The lower lane distinguishes the signal handler’s prior-data fit from the two browser console modes." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1 — Three requests, two modes.</strong> The upper lane shows the request sequence. The lower lane separates the signal's date rules, the caller's AWS integration, and the local example. <a href="figures/newspulse-serverless-pipeline.svg">Full-size SVG</a> · <a href="figures/newspulse-serverless-pipeline.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-| Stage | Subsystem Component | Boundary | Input / Output Contract | Failure Mode Prevented |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | **Staged CLI Orchestrator** | Python 3-op CLI runner | Validates JSON schema, date watermarks, and HTTP status between hops | Silently feeding truncated or stale Stage 1 data into Stage 2 |
-| **2** | **Op 1 · Sentiment Lambda** | Headline batch scorer | Emits dated raw sentiment $S_\tau$ pinned to UTC publication timestamp | Unbounded article HTML scraping blowing Lambda memory/timeouts |
-| **3** | **Op 2 · Correlation Lambda** | Prior-window lag aligner | Computes rolling $\mu_{t-1}, \sigma_{t-1}$ and lag-1 correlation strictly on $\tau \le t - 1$ | Full-sample look-ahead leakage during feature normalization |
-| **4** | **Op 3 · Signal & Backtest** | Walk-forward Python engine | Predicts $\mathrm{sign}(r_t)$ excluding same-day headlines vs. Always-Up baseline | Same-day after-hours headline leakage and uncalibrated headline claims |
-| **5** | **Dual-Mode Demo Console** | `newspulse-cs310-demo` (HTML/JS) | Switches explicitly between labeled `Synthetic Mode` and user-supplied API URL | Hardcoding AWS credentials or disguising mock data as live market feeds |
+<a id="2-worked-causal-boundary-walk-forward-window-at-day-t"></a>
 
----
+## Follow one decision across the cutoff
 
-## 2. Worked Causal Boundary: Walk-Forward Window at Day $t$
+Take a hypothetical Monday, July 20, and suppose that the fit selects lag 1. The 30-calendar-day window ends on Monday. Lag fitting uses only news observations and realized return dates strictly before Monday. The normalization baseline also uses only earlier sentiment days. The recent sentiment feature can include the Monday UTC news bucket. The prediction therefore targets the first later trading date, Tuesday in this example, and receives its score only from the return for that date.
 
-Look closely at **Figure 2** to see the exact causal cutoff enforced inside `Op 2` and `Op 3`:
+| Record | Use at the Monday decision |
+| --- | --- |
+| Earlier sentiment and known returns within the window | Eligible for fitting the lag |
+| Monday UTC sentiment | Eligible for the recent sentiment feature |
+| Monday return | Excluded from the prior fit |
+| Tuesday return when Tuesday is the lag-1 target | Used later to score the prediction |
+
+Lag counts trading dates in the available price series. The lookback counts calendar days. Figure 2 places the fit, feature, and outcome on separate parts of the timeline so you can see which information is available at each step.
 
 <figure class="kunling-figure" id="newspulse-walkforward-window-figure">
-<div class="diagram-scroll-frame"><img src="figures/newspulse-walkforward-window.svg" alt="Micro execution trace of NewsPulse walk-forward backtest window showing historical days tau less than or equal to t-1 used for rolling mean mu, standard deviation sigma, and lag-1 correlation, separated by a strict causal barrier from target return day t" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Micro Execution Trace: Strictly Causal Walk-Forward Barrier (<code>τ ≤ t − 1</code>).</strong> All z-score statistics and lag correlations are computed strictly left of the day-<code>t</code> cutoff before predicting <code>sign(r_t)</code>. <a href="figures/newspulse-walkforward-window.svg">Open full-size SVG →</a> · <a href="figures/newspulse-walkforward-window.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/newspulse-walkforward-window.svg" alt="Prior observations feed the fit, the current UTC sentiment bucket can feed the signal, and a later trading-day return scores it." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 2 — A decision and its later outcome.</strong> Read the top lane from the historical window to scoring. The lower lane shows why date buckets cannot establish a same-day forecast and why the statistics must remain inside the prior window. <a href="figures/newspulse-walkforward-window.svg">Full-size SVG</a> · <a href="figures/newspulse-walkforward-window.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-Trace one concrete evaluation step for target trading day $t = \text{2026-10-15}$ with rolling window $W = 20$:
+<a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
 
-1. **Admissible history (`τ ∈ [t-20, t-1]`):** Collect ONLY dated sentiment scores $S_\tau$ whose UTC publication timestamp precedes market close on `t-1` (`2026-10-14`).
-2. **Causal z-score normalization:** Compute $\mu_{t-1}$ and $\sigma_{t-1}$ exclusively over that prior 20-day slice—never touching `2026-10-15` or later:
-   $$z_{t-1} = \frac{S_{t-1} - \mu_{t-1}}{\max(\sigma_{t-1}, \varepsilon)}$$
-3. **Lag-1 directional sign & honest benchmark:** Compare the predicted direction $\hat{y}_t = \mathrm{sign}(\rho_{t-1} \cdot z_{t-1})$ against realized return $\mathrm{sign}(r_t)$, and print accuracy side-by-side with the **Always-Up** baseline (`predict +1 every day`). On strongly trending equities, Always-Up alone often exceeds `55%`—so any news signal that beats `50%` coin-flip while trailing Always-Up is immediately exposed as weak rather than celebrated.
+## Walk the public browser example
 
-| Backtest Practice | Information Available for Predicting Day $t$ | Typical Apparent Accuracy | Real-World Validity |
-| :--- | :--- | :---: | :--- |
-| **Leaky full-sample pipeline** | Global $\mu, \sigma$ over `[1..N]` + same-day headlines at `t` | Artificially inflated (`60–70%+`) | **Invalid** — collapses live because future stats & post-close news do not exist at market open |
-| **NewsPulse causal walk-forward** | Rolling $\mu_{t-1}, \sigma_{t-1}$ & lag-1 $\rho_{t-1}$ strictly on `τ <= t-1` | Modest, often near or below Always-Up on noisy stocks | **Honest** — reflects genuine out-of-sample difficulty of headline-only daily prediction |
+Open the public console source or its rendered page and keep **Synthetic example** selected. With the default `AAPL` and 90 days, run the operations one at a time. Expand **Response fields** after each step. Analyze shows 270 articles, Correlation shows 72 pairs, and Signal shows 20 example predictions. Those numbers come from fixed browser responses and illustrate what the interface displays.
 
----
+The public console describes excluding same-day news. In the course backend, the reference date matters. The news feature can include the decision date, and the measured return is from a later trading date. For live use, the console makes requests through an AWS endpoint supplied by an authorized caller. The import option checks the shape of pasted responses and labels them as imported. [Public console implementation at the reviewed commit](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html)
 
-## 3. Why the Public Demo Separates `Synthetic Mode` from Live AWS API Mode
+<a id="4-concrete-stage-to-stage-json-contracts-op-1-op-2-op-3"></a>
 
-Cloud coursework often dies the day the AWS student sandbox expires or credentials get rotated—or worse, students accidentally commit API keys into public frontend JavaScript. The standalone [`newspulse-cs310-demo`](https://github.com/1235357/newspulse-cs310-demo) solves both problems cleanly:
+## Read the denominator before reading the score
 
-- **Zero hardcoded secrets:** No AWS keys or private endpoints appear anywhere in the public repository.
-- **Explicit mode banner:** By default the page runs in clearly badged **`Synthetic Demo Mode`**, walking readers interactively through `Op 1 -> Op 2 -> Op 3` JSON payloads with zero backend cost; anyone deploying their own CS 310 AWS API Gateway can paste their endpoint URL at runtime to switch to Live API mode.
-
----
-
-## 4. Concrete Stage-to-Stage JSON Contracts (`Op 1 -> Op 2 -> Op 3`)
-
-Splitting NewsPulse across three stateless AWS Lambda functions forced us to define explicit JSON handoff contracts with UTC watermarks so no stage could silently mix time zones or stale cache files:
+In the default browser example, the final card displays this subset of the response fields:
 
 ```json
-// Op 1 (Sentiment Lambda) -> Op 2 (Correlation Lambda)
 {
-  "ticker": "NVDA",
-  "window_end_utc": "2026-10-14T20:00:00Z",
-  "daily_sentiment": [
-    { "date": "2026-10-13", "headline_count": 14, "mean_score": 0.18, "cutoff_verified": true },
-    { "date": "2026-10-14", "headline_count": 19, "mean_score": 0.41, "cutoff_verified": true }
-  ]
-}
-
-// Op 3 (Walk-Forward Signal & Backtest Lambda) Output for target day t = 2026-10-15
-{
-  "target_date": "2026-10-15",
-  "causal_window_days": 20,
-  "mu_prior": 0.12,
-  "sigma_prior": 0.19,
-  "z_t_minus_1": 1.526,
-  "lag1_rho_prior": 0.14,
-  "predicted_direction": 1,
-  "realized_direction": 1,
-  "always_up_baseline_acc": 0.562,
-  "walk_forward_acc": 0.548
+  "ticker": "AAPL",
+  "signal": "neutral",
+  "backtest_days": 20,
+  "backtest_accuracy": 0.45,
+  "baseline_accuracy": 0.55
 }
 ```
 
-Inspecting that `Op 3` receipt makes the core lesson impossible to hide: even when `2026-10-15` happens to predict correctly (`+1 == +1`), the rolling summary immediately surfaces `walk_forward_acc: 0.548` next to `always_up_baseline_acc: 0.562`, preventing false confidence.
+These values illustrate the response shape. A separate offline test runs the Python signal handler against generated rows and an in-memory database substitute. Its weekday-history case checks 14 evaluated predictions and the exact fractions 11/14 for the rule and 5/14 for the baseline. The expected counts verify the test fixture's accounting. In the handler, a neutral prediction, a missing later target, or a flat target return is excluded from both counts. The latest signal label can be neutral even when historical predictions were scorable.
 
-### Failure-Mode Guards Across Serverless Hops
+<a id="failure-mode-guards-across-serverless-hops"></a>
 
-- **Missing trading-day alignment:** Weekends and market holidays have news headlines but no closing return $r_t$. `Op 2` aggregates weekend headlines strictly into the prior causal bucket before Monday's open rather than dropping them or aligning them to Friday's already-closed bar.
-- **Zero-variance protection:** When a quiet ticker has identical neutral scores across a 20-day window ($\sigma_{t-1} = 0$), $\max(\sigma_{t-1}, \varepsilon)$ prevents `NaN`/`Infinity` z-scores from crashing `Op 3` and routes the day to a neutral `0` hold signal.
+### What happens when the input window is incomplete?
 
----
+The backend requires a complete price snapshot before evaluating the signal and can return an error asking the caller to run Correlation again. Too few observations or a constant prior sentiment series can leave the normalization baseline unavailable. In a historical pass that decision is skipped. The staged client stops dependent requests if the preceding response fails validation.
 
-## 5. Honest Operational Boundaries & Course Scope
+<a id="5-honest-operational-boundaries-course-scope"></a>
 
-- **Educational cloud systems study only:** NewsPulse was built for Northwestern CS 310 to practice stateless AWS Lambda orchestration, API Gateway staging, and leakage-free time-series evaluation. It omits transaction costs, bid-ask slippage, intraday order-book microstructure, and portfolio risk limits—and is **never** intended for live trading.
-- **Headline-only signal ceiling:** Daily aggregated news sentiment is a coarse, noisy feature that rarely beats strong market-trend baselines after costs. Publishing honest modest numbers alongside the Always-Up baseline is an intentional engineering standard, not a bug.
+## What the results establish
 
----
+The code and offline fixtures exercise date handling, cache coverage, output validation, and the shared denominator. The public console lets a reader follow those interfaces without connecting to AWS. Directional accuracy is a comparison over eligible outcomes in the selected sample. An evaluation of trading performance would need a different design, including costs and an independently observed market run.
 
-## 6. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+<a id="6-unseen-diagnostic-self-check-transfer-test"></a>
 
-> **Check your model on an unseen scenario:**
->
-> A classmate modifies `Op 2` so that before the walk-forward loop starts, they run `sklearn.preprocessing.StandardScaler().fit_transform(all_sentiment_scores)` once on the full year of headlines to "save Lambda compute time," while still correctly lagging the scaled feature by 1 day (`tau = t - 1`) inside `Op 3`.
->
-> 1. Did lagging `tau = t - 1` eliminate look-ahead bias? Why or why not?
-> 2. Suppose their backtest achieves `53.2%` directional accuracy on a stock that rose on `57.0%` of trading days that year. Did their news signal beat the naive benchmark?
->
-> *Check yourself:* (1) **No** — calling `fit_transform` across the whole year leaks future sentiment means and variances (`t .. N`) into every earlier day's z-score, even when the feature is lagged by 1 day; scaling MUST be recomputed inside the causal rolling window `τ <= t - 1`. (2) **No** — `53.2%` trails the `57.0%` Always-Up baseline by `-3.8` percentage points, which is why comparing only against `50%` hides underperformance.
+## Try a new case
+
+> A classmate uses one mean and standard deviation from the whole year, then shifts the feature back one day before scoring each prediction. Where can future information still enter?
+
+**Check yourself.** The mean and standard deviation already contain observations that were unavailable on earlier decision dates. Lagging the feature leaves that dependency in place. To check the boundary, set aside a later observation and confirm that changing it cannot alter the earlier fitted statistics.
