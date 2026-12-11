@@ -410,7 +410,7 @@ if (typeof document !== 'undefined') {
       chip(`VRAM: ${res.breakdownMiB.totalVramMiB.toLocaleString()} / ${res.vramBudgetMiB.toLocaleString()} MiB`, res.fitsVram ? 'sl-chip-ok' : 'sl-chip-danger'),
       chip(`DDR5 Spill KV: ${res.ddr5KvGiB} GiB`, 'sl-chip-ikb'),
       chip(`Hot-Expert Hit: ${res.hotHitRatePct}%`),
-      chip(`Strata: ${res.strataTps} tok/s (${res.speedupRatio}x vs llama.cpp)`, 'sl-chip-ok'),
+      chip(`Modeled Strata: ${res.strataTps} tok/s (${res.speedupRatio}x against scenario baseline)`, 'sl-chip-ok'),
       chip(`TTFT Saved: ${res.ttftSavedPct}%`, 'sl-chip-warn'),
     );
 
