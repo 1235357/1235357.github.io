@@ -281,11 +281,11 @@ class RAGReadingTest(unittest.TestCase):
                 if slug == '01-two-lifecycles':
                     self.assertIn('Follow the top lane from one filing to saved passages', html)
                     self.assertIn('href="browser-rag/notebook.html#first-search"', html)
-                else:
-                    self.assertIn('Read the diagram first', html)
-                self.assertIn('System Functional Decomposition (Diagram Nodes 1-6)', html)
+                self.assertIn('id="system-functional-decomposition-diagram-nodes-1-6"', html)
+                captions = re.findall(r'<figcaption>.*?</figcaption>', html, re.S)
+                self.assertTrue(any(f'href="figures/{fig_stem}.drawio"' in c for c in captions))
                 self.assertNotIn('\u2197', html)
-                for cap in re.findall(r'<figcaption>.*?</figcaption>', html, re.S):
+                for cap in captions:
                     self.assertNotIn('`', cap)
                 drawio_path = ROOT / 'figures' / f'{fig_stem}.drawio'
                 svg_text = (ROOT / 'figures' / f'{fig_stem}.svg').read_text(encoding='utf-8')

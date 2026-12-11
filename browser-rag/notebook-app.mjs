@@ -2365,15 +2365,15 @@ function renderTriadSvg(host, metrics) {
 
   const W = 540;
   const H = 195;
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Anyscale RAG Triad diagram' });
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'RAG triad proxy scores, not claim verification' });
   svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
 
   const pts = { top: [270, 32], left: [125, 160], right: [415, 160] };
   svg.appendChild(svgEl('polygon', { points: `${pts.top[0]},${pts.top[1]} ${pts.left[0]},${pts.left[1]} ${pts.right[0]},${pts.right[1]}`, fill: '#f7f8fa', stroke: '#002fa7', 'stroke-width': 2 }));
   const nodes = [
     { x: pts.top[0], y: pts.top[1] - 4, lbl: `Context Relevance: ${ctxRel.toFixed(1)}%`, col: '#002fa7' },
-    { x: pts.left[0] - 12, y: pts.left[1] + 20, lbl: `Groundedness: ${grounded.toFixed(1)}%`, col: '#047857' },
-    { x: pts.right[0] + 12, y: pts.right[1] + 20, lbl: `Answer Precision: ${ansMatch.toFixed(1)}%`, col: '#4f46e5' },
+    { x: pts.left[0] - 12, y: pts.left[1] + 20, lbl: `Groundedness proxy: ${grounded.toFixed(1)}%`, col: '#047857' },
+    { x: pts.right[0] + 12, y: pts.right[1] + 20, lbl: `Answer-match proxy: ${ansMatch.toFixed(1)}%`, col: '#4f46e5' },
   ];
   nodes.forEach(n => {
     svg.appendChild(svgEl('circle', { cx: n.x, cy: n.y > 100 ? pts.left[1] : pts.top[1], r: 7, fill: n.col, stroke: '#ffffff', 'stroke-width': 2 }));
@@ -2931,5 +2931,12 @@ function setupControls() {
 document.addEventListener('DOMContentLoaded', () => {
   initEmbedMode();
   setupControls();
-  runAllCells();
+  const presetId = new URLSearchParams(window.location.search).get('preset');
+  const preset = PRESET_QUESTIONS.find(question => question.id === presetId);
+  if (preset) {
+    document.getElementById('nb-preset').value = preset.id;
+    applyPreset(preset);
+  } else {
+    runAllCells();
+  }
 });
