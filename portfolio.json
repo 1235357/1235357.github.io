@@ -324,12 +324,12 @@
       "title": "OSEF: One-Step Evidence Fusion",
       "role": "First author · Wenzhou-Kean University",
       "period": "September 2025–present",
-      "phase": "First-author arXiv preprint · v3 · Author's Guided Walkthrough (6 paper figures)",
-      "summary": "Given only start–goal text and candidate videos, predicts the ordered action plan together with its supporting video and time interval—pooling compatible overlapping intervals without retraining.",
-      "description": "Introduces Cross-Video Scene Procedure Planning (CVSPP) across an audited 11-source benchmark (25,750 eligible T=3 videos), a token-global evidence-to-plan adapter, and compatible-mass decoding—paired with an author's guided walkthrough showcasing 6 authentic paper figures and transparent external real-video diagnostics.",
+      "phase": "First-author arXiv preprint · v3 · Three reader guides",
+      "summary": "Predicts an ordered action sequence and the video interval that supports it from a start–goal query and candidate videos.",
+      "description": "Introduces Cross-Video Scene Procedure Planning (CVSPP), an 11-source benchmark with 25,750 eligible videos at the three-action setting, and compatible-mass decoding. The reader guides use four figures from the main paper and three from the supplement.",
       "details": [
-        "Compatible-mass decoding raises 3-seed mean joint success (J_0.5) by +2.40 to +6.79 percentage points without retraining across four matched NIV, CrossTask, and COIN cohorts, while input controls expose why query-only guessing scores 71.87% plan accuracy yet only 8.01% joint success.",
-        "Explicitly preserves negative and mixed diagnostics: temporal-reference sensitivity (+2.40 vs -3.10 pp reversal under unsnapped endpoints), 5 matched visual banks on 103 original NIV videos, DaRA natural opposite-order warehouse pairs, and EventKitchen local-recognition vs linked-retrieval gaps."
+        "Compatible-mass decoding improves mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN. The three-action NIV query-only control reaches 71.87% plan accuracy and 8.01% joint success.",
+        "With the three-action NIV predictions fixed, the gain changes from +2.40 to −3.10 percentage points when scoring uses unsnapped annotation endpoints. The supplement also reports visual-feature comparisons on 103 NIV training recordings and separate diagnostics on DaRA and EventKitchen."
       ],
       "stack": [
         "Multimodal Retrieval",

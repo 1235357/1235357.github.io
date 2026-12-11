@@ -15,6 +15,23 @@ BRAND_MARK_HTML = (
     '</span>'
 )
 
+
+def render_main_navigation(*, path_prefix='', home_page=False, current=''):
+    """Render the same destinations in every portfolio header."""
+    home = '' if home_page else f'{path_prefix}index.html'
+    destinations = (
+        ('projects', 'Projects', f'{home}#projects'),
+        ('map', 'Project map', f'{path_prefix}atlas.html'),
+        ('labs', 'Browser labs', f'{home}#demo'),
+        ('notes', 'Engineering notes', f'{path_prefix}blog.html'),
+    )
+    links = []
+    for key, label, href in destinations:
+        current_attr = ' aria-current="true"' if key == current else ''
+        links.append(f'<a href="{escape(href, quote=True)}"{current_attr}>{label}</a>')
+    return f'<nav aria-label="Main navigation">{"".join(links)}</nav>'
+
+
 ARROW_DIAG_SVG = (
     '<svg class="gz-arrow-svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">'
     '<path d="M2.5 9.5L9.5 2.5M4.5 2.5H9.5V7.5" stroke="currentColor" stroke-width="1.6" '
@@ -354,7 +371,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'theme': 'lemon',
         'accent_bar': '#ca8a04',
         'eyebrow': 'FIRST-AUTHOR RESEARCH · ARXIV:2607.29401V3 · VIDEO EVIDENCE GROUNDING',
-        'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Procedure Planning',
+        'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Scene Procedure Planning',
         'subtitle': (
             'Given only a redacted start–goal text query and K shuffled candidate videos, OSEF predicts an ordered action sequence '
             'linked to its supporting video and time interval—pooling compatible overlapping intervals at decode time without retraining.'
@@ -369,13 +386,14 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'period': 'September 2025 – Present · arXiv v3 (November 28, 2026)',
         'metrics': (
             ('+2.40–6.79 pp', '3-seed J_0.5 gain from Compatible-Mass decoding without retraining', '#002fa7'),
-            ('11 Sources', '25,750 eligible T=3 videos audited fail-closed (3 native + 8 diagnostic)', '#4a6400'),
+            ('11 sources', '25,750 eligible videos at the three-action setting', '#4a6400'),
             ('71.87% vs 8.01%', 'NIV T=3 query-only plan accuracy vs joint success (grounding gap)', '#ff6b35'),
-            ('6 Paper Figures', 'Authentic vector/RGB manuscript figures + NIV/DaRA/EventKitchen diagnostics', '#c59b00'),
+            ('7 original figures', 'Four from the main paper and three from the supplement', '#c59b00'),
         ),
         'actions': (
             ("Read Author's Guided Paper Walkthrough", '../blog-osef-video-evidence.html', True),
             ('Read the benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
+            ('Read the scoring-rule study', '../blog-osef-03-reference-sensitivity.html', False),
             ('Read arXiv Preprint (v3)', 'https://arxiv.org/abs/2607.29401v3', False),
             ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
@@ -384,8 +402,8 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             'eyebrow': 'ORIGINAL PAPER FIGURE 3 · ARCHITECTURE & COMPATIBLE-MASS DECODING',
             'heading': 'Token-global E2P adapter & Compatible-Mass decoding (arXiv v3)',
             'caption': (
-                'Authentic manuscript figure: OSEF evaluates 544 interval hypotheses across 64 clip tokens without early hard retrieval, '
-                'then pools probability mass across IoU-compatible intervals supporting the exact same complete plan (0.30 + 0.29 > 0.31).'
+                'The illustrated four-video setting uses 64 clip tokens and 544 interval conditions. '
+                'Panel (b) shows two overlapping intervals supporting the same complete plan (0.30 + 0.29 > 0.31). Figure from OSEF v3 by Zhentong Ye and co-authors (CC BY 4.0).'
             ),
             'requires_file': True,
             'archived': False,
@@ -393,10 +411,10 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'secondary_figure': {
             'png': 'osef-paper-fig2-benchmark-audit.png',
             'eyebrow': 'ORIGINAL PAPER FIGURE 2 · BENCHMARK AUDIT',
-            'heading': 'Fail-closed 11-source benchmark census (25,750 eligible T=3 videos)',
+            'heading': 'Benchmark inventory by source and label type',
             'caption': (
-                'Separates 3 native procedural sources (COIN, CrossTask, NIV: 38.8%) from 5 label-degenerate converted sources (48.6%) '
-                'and withholds GUIDE (8.9%) from ranking because 72.3% of validation pairs appear in training.'
+                'Counts recordings and three-action windows by label source. The paper withholds GUIDE from ranking after finding that '
+                '933 of 1,291 validation query–plan pairs occur in training. Figure from OSEF v3 by Zhentong Ye and co-authors (CC BY 4.0).'
             ),
         },
         'decisions_heading': 'Method, evaluation, and reference sensitivity',
@@ -412,12 +430,12 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
              'Distinguishes conflicting action sequences supported by different spans in the same video'),
             ('4', 'Compatible-Mass Decoding', 'arXiv v3 overlap probability pooling',
              'Pools mass across overlapping same-video spans predicting the same plan (+2.40 to +6.79 pp without retraining on matched dev comparisons across NIV, CrossTask & COIN)',
-             'Reduces sensitivity to single-interval boundary noise without changing trained model weights'),
+             'Lets several eligible intervals contribute before the model chooses one'),
             ('5', '11-Source · 14-Setting Benchmark', 'Matched dev comparisons across NIV, CrossTask & COIN',
              'Evaluates 14 settings spanning 9 planner families drawn from 11 distinct video sources',
              'Keeps model comparisons aligned to matched datasets and explicit planner controls'),
-            ('6', 'Single-Reference NIV Diagnostic', '16-bin intervals vs. original endpoints (predictions fixed)',
-             'Mean joint success shifts from +2.40 pp (16-bin reference) to -3.10 pp (original annotation endpoints) under fixed predictions',
+            ('6', 'Fixed-Prediction NIV Diagnostic', '16-bin intervals vs. original endpoints (predictions fixed)',
+             'The joint-success gain shifts from +2.40 to −3.10 percentage points when only the scoring reference changes',
              'Surfaces temporal endpoint alignment sensitivity under strict single-reference joint evaluation'),
         ),
         'contract_snippet': (
@@ -1027,13 +1045,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header">
 <a class="wordmark" href="../index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation">
-<a href="../index.html#projects" aria-current="page">Projects</a>
-<a href="../atlas.html">Mind-Map Atlas</a>
-<a href="{"../browser-rag/notebook.html" if has_rag_guide else "../index.html#demo"}">Notebook RAG Lab</a>
-<a href="../blog.html">Engineering Blogs</a>
-<a href="../agent-continue.html">Agent Continue</a>
-</nav></header>
+{render_main_navigation(path_prefix='../', current='projects')}</header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero showcase-hero project-brief-hero" aria-labelledby="brief-title">
 <div class="project-brief-hero-copy">

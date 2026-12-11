@@ -1,13 +1,12 @@
 """Public personal homepage; authored copy is separate from the static builder."""
 from html import escape
-from project_pages import BRAND_MARK_HTML
+from project_pages import BRAND_MARK_HTML, render_main_navigation
 from atlas import render_atlas_stage
 from rag_reading import CHAPTERS
 
 
 def render_home(profile, *, public_release=False, stylesheet_href='style.css', demo_script_href='portfolio-demo.mjs',
-                has_rag_guide=False, has_agent_continue_blog=False, has_rag_notebook=False,
-                has_systems_lab=False, available_blog_pages=None):
+                has_agent_continue_blog=False, has_systems_lab=False, available_blog_pages=None):
     def text(value):
         return escape(value, quote=True)
 
@@ -124,7 +123,6 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     if len(demos) == 1:
         demo_choices = ''
     switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
-    notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else '#demo'
     all_atlas_pages = None
     if available_blog_pages is not None:
         all_atlas_pages = set(available_blog_pages) | {f'{slug}.html' for slug in CHAPTERS}
@@ -159,7 +157,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="atlas.html">Mind-Map Atlas</a><a href="{text(notebook_href)}">Notebook RAG Lab</a><a href="blog.html">Engineering Blogs</a><a href="agent-continue.html">Agent Continue</a></nav></header>
+{render_main_navigation(home_page=True)}</header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
 <div><p class="eyebrow">Northwestern MSCS · {text(profile['location'])}</p>

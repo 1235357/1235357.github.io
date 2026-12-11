@@ -16,7 +16,7 @@ import hashlib
 import browser_release_assets as release
 from portfolio import render_home
 from agent_continue_pages import render_agent_continue_showcase, render_agent_continue_home, render_agent_continue_privacy
-from project_pages import BRAND_MARK_HTML, write_project_pages
+from project_pages import BRAND_MARK_HTML, render_main_navigation, write_project_pages
 from readable_architecture import render_reading_map, render_calculation_reading
 from visual_architecture import render_owned_graph
 from visual_flows import render_flow, calculation_spec
@@ -33,8 +33,7 @@ PUBLIC_SITE_MAX_BYTES = 1_000_000_000
 
 
 def render_page(title, content, *, section='SERIES', outline='', public_release=False, has_portfolio=False,
-                stylesheet_href='style.css', path_prefix='', has_rag_guide=False, page_class='',
-                demo_script_href='', has_agent_continue=False,
+                stylesheet_href='style.css', path_prefix='', page_class='', demo_script_href='',
                 back_href=None, back_label='Series index →',
                 active_nav='', breadcrumb_items=None, docs_tree_html='', canonical_href=''):
     desktop_outline_block = (
@@ -43,19 +42,22 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         if outline else ''
     )
     if outline or docs_tree_html:
-        mobile_summary = 'On this page' if outline else 'Reading paths'
-        mobile_location = '<span class="mobile-outline-location" data-reading-location hidden></span>' if outline else ''
-        mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
-        mobile_tree = docs_tree_html.replace('name="reading-project"', 'name="mobile-reading-project"')
-        mobile_series = (
-            f'<details class="mobile-series-drawer"><summary>Browse all reading paths</summary>{mobile_tree}</details>'
-            if (outline and mobile_tree) else mobile_tree
+        mobile_outline = (
+            '<details class="mobile-outline"><summary>On this page'
+            '<span class="mobile-outline-location" data-reading-location hidden></span></summary>'
+            f'<nav aria-label="Article sections (mobile)">{outline}</nav></details>'
+            if outline else ''
         )
-        mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}{mobile_location}</summary>{mobile_nav}{mobile_series}</details>'
-        if outline and '</h1>' in content:
-            content = content.replace('</h1>', '</h1>' + mobile_outline, 1)
+        mobile_tree = docs_tree_html.replace('name="reading-project"', 'name="mobile-reading-project"')
+        mobile_projects = (
+            f'<details class="mobile-project-nav"><summary>Project chapters</summary>{mobile_tree}</details>'
+            if mobile_tree else ''
+        )
+        mobile_reading_nav = f'<div class="mobile-reading-nav">{mobile_outline}{mobile_projects}</div>'
+        if '</h1>' in content:
+            content = content.replace('</h1>', '</h1>' + mobile_reading_nav, 1)
         else:
-            content = mobile_outline + content
+            content = mobile_reading_nav + content
     # Wide authored figures (archify and Kunling 2-panel diagrams) are main-grid stages, not 780px text-column children.
     # Keep the prose before/after each stage in normal article columns.
     parts = re.split(r'(<figure\b[^>]*\bclass="(?:[^"]*\b)?(?:architecture-figure|kunling-figure)(?:\b[^"]*)?"[^>]*>.*?</figure>)',
@@ -79,22 +81,9 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     series_url = path_prefix + ('blog.html' if has_portfolio else 'index.html')
     resolved_back = back_href if back_href is not None else series_url
     series_link = f'<a href="{escape(resolved_back, quote=True)}">{escape(back_label)}</a>' if (section != 'SERIES' or back_href is not None) else ''
-    def nav_current(key):
-        if key == 'blog' and active_nav in ('blog', 'journal'):
-            return ' aria-current="page"'
-        if key == 'rag-lab' and active_nav in ('rag-lab', 'rag-guide'):
-            return ' aria-current="page"'
-        return ' aria-current="page"' if active_nav == key else ''
-    notebook_nav_href = f'{path_prefix}browser-rag/notebook.html' if has_rag_guide else f'{path_prefix}index.html#demo'
     reading_navigation = (
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects"{nav_current("work")}>Projects</a>'
-        + f'<a href="{path_prefix}atlas.html"{nav_current("atlas")}>Mind-Map Atlas</a>'
-        + f'<a href="{notebook_nav_href}"{nav_current("rag-lab")}>Notebook RAG Lab</a>'
-        + f'<a href="{series_url}"{nav_current("blog")}>Engineering Blogs</a>'
-        + (f'<a href="{path_prefix}agent-continue.html"{nav_current("agent-continue")}>Agent Continue</a>' if has_agent_continue else '')
-        + '</nav>'
-        if has_portfolio else
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Engineering Blogs</a></nav>'
+        render_main_navigation(path_prefix=path_prefix, current=active_nav)
+        if has_portfolio else f'<nav aria-label="Main navigation"><a href="{series_url}">Engineering Blogs</a></nav>'
     )
     footer_html = (
         '© 2026 Zhentong Ye · '
@@ -278,7 +267,6 @@ def render_site(root, output, *, public_release=False):
         demo_script = guard_path(root / 'portfolio-demo.mjs', root)
         script_version = hashlib.sha256(demo_script.read_text(encoding='utf-8').encode('utf-8')).hexdigest()[:16]
         demo_script_href = f'portfolio-demo.mjs?v={script_version}'
-    has_agent_continue = has_portfolio
     has_rag_notebook = (output / 'browser-rag' / 'notebook.html').is_file()
     has_systems_lab = (output / 'browser-rag' / 'systems-lab.html').is_file()
     blog_source = root / 'agent-continue-blog.md'
@@ -396,10 +384,9 @@ def render_site(root, output, *, public_release=False):
         )
         (output / name).write_text(render_page(title, html, section=source.stem.split('-', 1)[0],
                                               outline=renderer.toc, public_release=public_release,
-                                              has_portfolio=has_portfolio, has_rag_guide=has_rag_guide,
+                                              has_portfolio=has_portfolio,
                                               stylesheet_href=stylesheet_href, demo_script_href=demo_script_href,
-                                              has_agent_continue=has_agent_continue,
-                                              active_nav=('blog' if has_portfolio else ''),
+                                              active_nav='notes',
                                               breadcrumb_items=article_crumbs,
                                               docs_tree_html=article_docs_tree), encoding='utf-8')
         question = reader_questions.get(source.stem)
@@ -607,17 +594,14 @@ def render_site(root, output, *, public_release=False):
         demo_ref = demo_script_href or f'portfolio-demo.mjs?v={script_version}'
         (output / 'index.html').write_text(render_home(profile, public_release=public_release,
             stylesheet_href=stylesheet_href,
-            demo_script_href=demo_ref, has_rag_guide=has_rag_guide,
+            demo_script_href=demo_ref,
             has_agent_continue_blog=has_agent_continue_blog,
-            has_rag_notebook=has_rag_notebook,
             has_systems_lab=has_systems_lab,
             available_blog_pages=available_blog_pages), encoding='utf-8')
         (output / 'atlas.html').write_text(render_atlas_page(
             public_release=public_release,
             stylesheet_href=stylesheet_href,
             demo_script_href=demo_ref,
-            has_rag_guide=has_rag_guide,
-            has_rag_notebook=has_rag_notebook,
             has_systems_lab=has_systems_lab,
             available_pages=all_atlas_pages,
         ), encoding='utf-8')
@@ -626,7 +610,7 @@ def render_site(root, output, *, public_release=False):
         (output / 'agent-continue.html').write_text(
             render_agent_continue_showcase(
                 public_release=public_release, stylesheet_href=stylesheet_href,
-                demo_script_href=demo_ref, has_rag_guide=has_rag_guide, has_arch_figure=has_arch_figure,
+                demo_script_href=demo_ref, has_arch_figure=has_arch_figure,
                 has_agent_continue_blog=has_agent_continue_blog,
             ), encoding='utf-8')
         ac_dir = output / 'agent-continue'
@@ -634,13 +618,13 @@ def render_site(root, output, *, public_release=False):
         (ac_dir / 'index.html').write_text(
             render_agent_continue_home(
                 public_release=public_release, stylesheet_href='../' + stylesheet_href,
-                demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
+                demo_script_href='../' + demo_ref,
                 has_agent_continue_blog=has_agent_continue_blog,
             ), encoding='utf-8')
         (ac_dir / 'privacy.html').write_text(
             render_agent_continue_privacy(
                 public_release=public_release, stylesheet_href='../' + stylesheet_href,
-                demo_script_href='../' + demo_ref, has_rag_guide=has_rag_guide,
+                demo_script_href='../' + demo_ref,
             ), encoding='utf-8')
         project_docs_tree = (
             lambda key: render_docs_tree(
@@ -662,11 +646,10 @@ def render_site(root, output, *, public_release=False):
             (output / 'agent-continue-blog.html').write_text(
                 render_page(
                     blog_title, blog_html, section='AGENT CONTINUE', outline=blog_md.toc,
-                    public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+                    public_release=public_release, has_portfolio=True,
                     stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-                    has_agent_continue=has_agent_continue,
                     back_href='agent-continue.html', back_label='Agent Continue showcase →',
-                    active_nav='agent-continue',
+                    active_nav='notes',
                     breadcrumb_items=[('Home', 'index.html'), ('Agent Continue', 'agent-continue.html'), ('Engineering Blog', None)],
                     docs_tree_html=project_docs_tree('agent-continue-blog'),
                 ), encoding='utf-8')
@@ -685,11 +668,10 @@ def render_site(root, output, *, public_release=False):
             (output / f'{pb_source.stem}.html').write_text(
                 render_page(
                     pb_title, pb_html, section='DEEP DIVE', outline=pb_md.toc,
-                    public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+                    public_release=public_release, has_portfolio=True,
                     stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-                    has_agent_continue=has_agent_continue,
                     back_href='blog.html', back_label='Series index →',
-                    active_nav='blog',
+                    active_nav='notes',
                     breadcrumb_items=[('Home', 'index.html'), ('Blog', 'blog.html'), (pb_crumb, None)],
                     docs_tree_html=project_docs_tree(pb_source.stem),
                 ), encoding='utf-8')
@@ -702,16 +684,16 @@ def render_site(root, output, *, public_release=False):
             if has_rag_guide else ''
         )
         blog_hub_html = render_page('Engineering blog', intro,
-            public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+            public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-            has_agent_continue=has_agent_continue, active_nav='blog',
+            active_nav='notes',
             breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else '')
         (output / 'blog.html').write_text(blog_hub_html, encoding='utf-8')
         journal_hub_html = render_page('Engineering blog', intro,
-            public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
+            public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-            has_agent_continue=has_agent_continue, active_nav='blog',
+            active_nav='notes',
             breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else 'blog.html')
         (output / 'journal.html').write_text(journal_hub_html, encoding='utf-8')
@@ -743,10 +725,9 @@ def render_site(root, output, *, public_release=False):
             render_guide(public_release=public_release, has_notebook=has_rag_notebook,
                          has_triad_figure=has_triad_figure, available_project_blogs=all_atlas_pages),
             section='RAG',
-            public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
+            public_release=public_release, has_portfolio=has_portfolio,
             stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',
-            demo_script_href=guide_script, has_agent_continue=has_agent_continue,
-            active_nav=('rag-guide' if has_portfolio else ''),
+            demo_script_href=guide_script, active_nav='labs',
             breadcrumb_items=guide_crumbs, docs_tree_html=guide_docs_tree), encoding='utf-8')
         inspector = output / 'browser-rag' / 'inspector.html'
         inspector_html = inspector.read_text(encoding='utf-8')

@@ -1,13 +1,12 @@
 """Dedicated Agent Continue showcase, public extension home, and privacy pages."""
 from html import escape
-from project_pages import BRAND_MARK_HTML
+from project_pages import BRAND_MARK_HTML, render_main_navigation
 
 
-def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_href='style.css',
-                demo_script_href='portfolio-demo.mjs', public_release=False, has_rag_guide=False, main_html=''):
+def _page_shell(title, description, *, path_prefix='', stylesheet_href='style.css',
+                demo_script_href='portfolio-demo.mjs', public_release=False, main_html=''):
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = f' · <a href="{path_prefix}SITE-LICENSE.txt">Site license</a>' if public_release else ''
-    notebook_nav_href = f'{path_prefix}browser-rag/notebook.html' if has_rag_guide else f'{path_prefix}index.html#demo'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
@@ -18,13 +17,7 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header">
 <a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation">
-<a href="{path_prefix}index.html#projects">Projects</a>
-<a href="{path_prefix}atlas.html">Mind-Map Atlas</a>
-<a href="{notebook_nav_href}">Notebook RAG Lab</a>
-<a href="{path_prefix}blog.html">Engineering Blogs</a>
-<a href="{path_prefix}agent-continue.html"{' aria-current="page"' if active_nav == 'showcase' else ''}>Agent Continue</a>
-</nav></header>
+{render_main_navigation(path_prefix=path_prefix, current='projects')}</header>
 <main class="portfolio-main" id="main-content">{main_html}</main>
 <footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://github.com/Spartina-Technology/agent-continue">Agent Continue</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''
@@ -32,7 +25,7 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 
 def render_agent_continue_showcase(*, public_release=False, stylesheet_href='style.css',
                                   demo_script_href='portfolio-demo.mjs',
-                                  has_rag_guide=False, has_arch_figure=False,
+                                  has_arch_figure=False,
                                   has_agent_continue_blog=False):
     blog_action = '<a href="agent-continue-blog.html">Engineering Blog →</a>' if has_agent_continue_blog else ''
     arch_action = '<a href="figures/agent-continue-architecture.html">Full Architecture Explorer →</a>' if has_arch_figure else ''
@@ -126,18 +119,16 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
     return _page_shell(
         'Agent Continue — Architecture & Setup',
         '6-layer Windows-Linux execution bridge, cross-platform AI connectors, and reboot-resilient extension onboarding.',
-        active_nav='showcase',
         path_prefix='',
         stylesheet_href=stylesheet_href,
         demo_script_href=demo_script_href,
         public_release=public_release,
-        has_rag_guide=has_rag_guide,
         main_html=main_html,
     )
 
 
 def render_agent_continue_home(*, public_release=False, stylesheet_href='../style.css',
-                               demo_script_href='../portfolio-demo.mjs', has_rag_guide=False,
+                               demo_script_href='../portfolio-demo.mjs',
                                has_agent_continue_blog=False):
     blog_link = '<a href="../agent-continue-blog.html">Engineering Blog →</a>' if has_agent_continue_blog else ''
     main_html = f'''
@@ -180,18 +171,16 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
     return _page_shell(
         'Agent Continue — Extension Home',
         'Public extension portal for Agent Continue, Chrome/Edge/Firefox MV3 extension and Windows-Linux MCP bridge.',
-        active_nav='home',
         path_prefix='../',
         stylesheet_href=stylesheet_href,
         demo_script_href=demo_script_href,
         public_release=public_release,
-        has_rag_guide=has_rag_guide,
         main_html=main_html,
     )
 
 
 def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../style.css',
-                                  demo_script_href='../portfolio-demo.mjs', has_rag_guide=False):
+                                  demo_script_href='../portfolio-demo.mjs'):
     main_html = '''
 <section class="personal-hero showcase-hero" aria-labelledby="ac-priv-title">
 <div>
@@ -227,11 +216,9 @@ def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../s
     return _page_shell(
         'Agent Continue — Privacy & Security',
         'Privacy, data handling, credential boundaries, and optional permissions for Agent Continue.',
-        active_nav='privacy',
         path_prefix='../',
         stylesheet_href=stylesheet_href,
         demo_script_href=demo_script_href,
         public_release=public_release,
-        has_rag_guide=has_rag_guide,
         main_html=main_html,
     )

@@ -180,10 +180,15 @@ class RAGReadingTest(unittest.TestCase):
                 self.assertNotIn('Qwen2.5-3B Serving', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('aria-current="page"', html)
-                self.assertIn('class="mobile-outline"', html)
+                self.assertIn('class="mobile-reading-nav"', html)
+                self.assertIn('class="mobile-project-nav"', html)
+                if rel in ('blog.html', 'journal.html', 'browser-rag/index.html'):
+                    self.assertNotIn('class="mobile-outline"', html)
+                else:
+                    self.assertIn('class="mobile-outline"', html)
                 self.assertLess(
-                    html.index('class="mobile-outline"'),
-                    html.index('class="docs-tree"', html.index('class="mobile-outline"')),
+                    html.index('class="mobile-project-nav"'),
+                    html.index('class="docs-tree"', html.index('class="mobile-project-nav"')),
                 )
 
     def test_project_picker_map_and_sidebar_use_the_same_reading_paths(self):
@@ -198,7 +203,8 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(picker, expected)
         latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
                   if tag == 'a' and 'data-latest-project' in attrs}
-        self.assertEqual(latest['weflow'], 'blog-weflow-08-qualify-one-record.html')
+        self.assertEqual(latest['weflow'], 'blog-weflow-09-project-hint-and-scope.html')
+        self.assertEqual(latest['osef'], 'blog-osef-03-reference-sensitivity.html')
         self.assertEqual(latest['strata'], 'blog-strata-06-serving-identity.html')
         self.assertEqual(latest['llava-gi'], 'blog-llava-gi-02-question-through-inference.html')
         self.assertEqual(latest['debate'], 'blog-debate-engine-02-quorum-and-partial-review.html')
@@ -266,8 +272,8 @@ class RAGReadingTest(unittest.TestCase):
     def test_nested_header_footer_and_styles_point_to_the_root(self):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
         links = [attrs.get('href') for tag, attrs in parsed(html).elements if tag in ('a', 'link')]
-        for required in ('../index.html', '../index.html#projects', '../blog.html',
-                         '../SITE-LICENSE.txt', '../browser-rag/notebook.html', 'inspector.html', 'notebook.html'):
+        for required in ('../index.html', '../index.html#projects', '../atlas.html', '../index.html#demo',
+                         '../blog.html', '../SITE-LICENSE.txt', 'inspector.html', 'notebook.html'):
             self.assertIn(required, links)
         self.assertTrue(any(x.startswith('../style.css?v=') for x in links if x))
         self.assertNotIn('style.css', links)

@@ -76,7 +76,7 @@ test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunk
 });
 
 test('public project questions retrieve their source-backed summaries outside the fixture benchmark', () => {
-  assert.equal(PROJECT_SOURCE_DOCUMENTS.length, 11);
+  assert.equal(PROJECT_SOURCE_DOCUMENTS.length, 14);
   const ids = new Set(PROJECT_SOURCE_DOCUMENTS.map(doc => doc.id));
   assert.equal(ids.size, PROJECT_SOURCE_DOCUMENTS.length);
   assert.ok(DOCUMENTS.every(doc => !ids.has(doc.id)));

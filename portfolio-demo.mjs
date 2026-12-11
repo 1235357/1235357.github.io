@@ -269,7 +269,7 @@ if (canEnhanceReading) {
     for (const chapter of activeChapters) {
       // At widths with an inline outline, showing that same list again inside the
       // mobile drawer would duplicate the visitor's current location.
-      if (chapter.closest('.mobile-outline')) continue;
+      if (!chapter.closest('.reading-sidebar')) continue;
       const trail = document.createElement('ul');
       trail.className = 'docs-active-trail';
       trail.setAttribute('aria-label', 'Current chapter sections');

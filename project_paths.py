@@ -99,6 +99,7 @@ PROJECT_PATHS = (
             ('blog-weflow-06-durable-draft', 'Ch 06 · Replay a draft', 'blog-weflow-06-durable-draft.html', 'Reopen the draft database and see when the same key returns the original text or hits the queue limit.'),
             ('blog-weflow-07-context-in-a-real-workflow', 'Ch 07 · What can the assistant recall?', 'blog-weflow-07-context-in-a-real-workflow.html', 'Follow a project question from Forge to Grass and compare the evidence available in private and group conversations.'),
             ('blog-weflow-08-qualify-one-record', 'Ch 08 · When a lead-screening batch is empty', 'blog-weflow-08-qualify-one-record.html', 'Follow each company record through the optional model assessment and distinguish a real zero score from a missing result.'),
+            ('blog-weflow-09-project-hint-and-scope', 'Ch 09 · A project hint and the room’s scope', 'blog-weflow-09-project-hint-and-scope.html', 'Run the same question through a keyword preference and a room-scoped lookup, then explain which record supports the decision.'),
         ),
     },
     {
@@ -162,6 +163,7 @@ PROJECT_PATHS = (
         'chapters': (
             ('blog-osef-video-evidence', 'Ch 01 · Follow the video evidence', 'blog-osef-video-evidence.html', 'Read two saved predictions and see how the method combines overlapping intervals.'),
             ('blog-osef-02-benchmark-audit', 'Ch 02 · Audit the benchmark', 'blog-osef-02-benchmark-audit.html', 'Recount the paper’s videos and action windows, then inspect why some sources were held out of ranking.'),
+            ('blog-osef-03-reference-sensitivity', 'Ch 03 · When the scoring rule changes the winner', 'blog-osef-03-reference-sensitivity.html', 'Replay fixed video predictions under three interval conventions and separate scoring sensitivity from decoder tuning.'),
         ),
     },
 ) + tuple(
