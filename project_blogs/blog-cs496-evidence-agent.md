@@ -93,7 +93,33 @@ The workbench avoids that trap with two tiny stdlib guarantees:
 
 ---
 
-## 4. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+## 4. Worked Corpus Admission Trace: Why High Cosine Fails Without Metadata Bounds
+
+Consider a concrete index slice of three passages retrieved for the query *"Enable Zero-Touch Wi-Fi Enterprise Enrollment on ET40"* when the user declares `{"sku": "ET40", "os_major": 13, "ram_gb": 4}`:
+
+| Passage ID | Dense Cosine | Declared Applicability `[min_os, max_os]` & SKU | Standard Vector Top-3 | CS 496 Precondition-Scoped Filter |
+| :--- | :---: | :--- | :---: | :--- |
+| `doc_et40_a11_legacy` | **`0.92`** | `sku: ["ET40"]`, `os: [11, 12]` (deprecated intent) | **Rank #1 (Leaks obsolete steps!)** | **Rejected before ranking** (`13 > max_os=12`) |
+| `doc_tc53_a13_wifi` | `0.89` | `sku: ["TC53"]`, `os: [13, 14]` (different radio HAL) | **Rank #2 (Wrong device SKU!)** | **Rejected before ranking** (`"ET40" not in sku`) |
+| `doc_et40_a13_current` | `0.84` | `sku: ["ET40", "ET45"]`, `os: [13, 14]` | Rank #3 (buried below 2 traps) | **Rank #1 (Only admitted evidence!)** |
+
+In a standard top-3 RAG pipeline, `0.92` and `0.89` dominate the prompt window—and the generator blends the Android 11 deprecated intent API with the Android 13 steps, producing a plausible-looking command sequence that fails on the warehouse floor. By evaluating `sku in chunk.skus` and `chunk.min_os <= os_major <= chunk.max_os` deterministically *before* similarity ranking, the two traps never reach the prompt at all.
+
+### What Happens When `MET` Still Yields Zero Admitted Chunks?
+
+Passing the precondition gate (`MET`) does **not** force the agent to write an answer. If the user's device satisfies `os_major >= 13` and `ram_gb >= 4`, yet zero indexed passages cover that exact SKU/OS intersection (`chunks_admitted == 0`), the synthesizer stays bypassed and emits an explicit `NO_APPLICABLE_EVIDENCE` receipt rather than falling back to parametric memory.
+
+---
+
+## 5. Honest Operational Boundaries & Scope Limits
+
+- **Prototype scope, not enterprise deployment:** `cs496-evidence-agent` is an individual Northwestern CS 496 research codebase (`offline_inspect` mode defaults to `network_called=False`), distinct from the team Zebra practicum deliverables.
+- **Metadata quality ceiling:** Precondition filtering is only as accurate as the `[min_os, max_os]` and SKU tags extracted during ingestion. If an upstream manual omits its minimum OS version in prose, the ingestion parser must flag `APPLICABILITY_UNKNOWN` for human review rather than guessing an open-ended range `[0, 99]`.
+- **Approval separation:** Generating a grounded draft sets `answer_approved=False` and `publication_approved=False` by construction; external publishing requires an out-of-band human sign-off step outside the prototype.
+
+---
+
+## 6. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
 
 > **Check your model on an unseen scenario:**
 >
