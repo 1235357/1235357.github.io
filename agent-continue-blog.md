@@ -206,3 +206,14 @@ Instead of guessing why a remote session stalled after a Windows update or netwo
 </aside>
 
 *Next:* [Agent Continue Showcase](agent-continue.html) · [Privacy & Trust](agent-continue/privacy.html) · [Multi-Assistant Guide](https://github.com/Spartina-Technology/agent-continue/blob/main/docs/ASSISTANTS.md) · [Windows Bridge Reference](https://github.com/Spartina-Technology/agent-continue/blob/main/bridge/README.md) · [Back to Engineering Blog](blog.html)
+
+## First-Principles 4-Layer Windows–Linux Derivation (Pillar 4 Series Map)
+
+Every design choice in Agent Continue derives from four strictly orthogonal layers—never conflated into one opaque "connection" toggle: **(1) Network & Split-Route Layer**, **(2) Transport Tunnel Layer** (persistent Cloudflare Workers OAuth 2.1 vs. OpenAI Official Tunnel stdio), **(3) Streamable HTTP / MCP Tool Protocol Layer** (`18 core + 8 toggleable Computer Use` tools), and **(4) Authorization & Server Policy Layer** (`mcp-security.mjs` Kill Switch + DPAPI + OpenSSH Agent Forwarding).
+
+<figure class="kunling-figure" id="ac-4layer-derivation-figure">
+<div class="diagram-scroll-frame"><img src="figures/ac-4layer-workflow-derivation.svg" alt="First-principles 4-layer Windows-to-Linux derivation separating Network and Split-Route, Transport Tunnel, Streamable HTTP MCP Protocol, and OAuth/Policy Authorization across browser MV3, Windows bridge, and private Linux GPU nodes" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure — First-Principles 4-Layer Windows–Linux Derivation.</strong> Keeping network routing, transport tunnels, MCP tool schemas, and server authorization strictly orthogonal makes every failure diagnosable in seconds. <a href="figures/ac-4layer-workflow-derivation.svg">Open full-size SVG →</a> · <a href="figures/ac-4layer-workflow-derivation.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+Continue the Agent Continue series: [Ch. 02 — MV3 Scheduler, Gemini Consent Guard & 26-Tool Unified Security Gate](blog-ac-02-security-relay.html) · [Ch. 03 — L1–L6 Reboot Recovery Ladder & `<5s` `/ext/self-test`](blog-ac-03-l1-l6-recovery.html) · [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).
