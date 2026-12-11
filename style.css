@@ -911,9 +911,11 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
 .atlas-hub-edge{stroke-width:2;opacity:0.75}
 .atlas-leaf-edge{stroke-width:1.25;opacity:0.45}
 .atlas-cross-edge{fill:none;stroke:#737370;stroke-width:1.35;stroke-dasharray:5 5;opacity:0.65}
-.atlas-relationships{margin:0 0 14px;padding:10px 16px 10px 32px;border-left:2px solid var(--accent);background:var(--tint);font:500 13px/1.55 var(--ui);color:var(--ink)}
-.atlas-relationships li+li{margin-top:4px}
-.atlas-relationships strong{display:inline-block;margin-right:.3em}
+.atlas-relationships{margin:14px 0;padding:12px 16px 12px 30px;border-left:2px solid var(--accent);background:var(--tint);font:500 13px/1.55 var(--ui);color:var(--ink)}
+.atlas-relationships li+li{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-subtle)}
+.atlas-relationships strong{display:block;margin-bottom:2px}
+.atlas-related-lessons{display:flex;flex-wrap:wrap;gap:4px 16px}
+.atlas-related-lessons a{display:inline-flex;align-items:center;min-height:28px}
 .atlas-svg.is-cross-hidden .atlas-cross-layer{display:none}
 .atlas-pillar-node{cursor:pointer}
 .atlas-pillar-title{font:700 13px/1 var(--ui)}
@@ -968,8 +970,6 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
 }
 .reading-page article .project-article-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px;font:650 13px/1.5 var(--ui)}
 .reading-page article .project-article-links a{display:inline-flex;align-items:center;min-height:32px}
-.portfolio-page .portfolio-main>.case-reading-nav{grid-column:content;display:flex;flex-wrap:wrap;gap:6px 20px;min-width:0;margin:-8px 0 20px;padding:4px 0;border-block:1px solid var(--line)}
-.case-reading-nav a{display:inline-flex;align-items:center;min-height:40px;font:650 14px/1.4 var(--ui)}
 .project-brief-nav details{margin-top:8px}
 .project-brief-nav summary{min-height:36px;cursor:pointer}
 /* Chapter 05: reflowable recorded-evidence trace. */
@@ -1055,3 +1055,13 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
   .portfolio-page .home-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .portfolio-page .home-kpi-card{padding:12px}
 }
+
+.project-brief-page .case-path-link{margin:14px 0 0;font:650 .95rem/1.5 var(--ui)}
+.project-brief-page .case-reading-content{grid-column:content;min-width:0}
+.project-brief-page .case-reading-nav{
+  position:sticky;inset-block-start:0;z-index:5;display:flex;gap:4px;margin:0 0 20px;
+  padding:4px 8px;border-block:1px solid var(--line);background:var(--panel);overflow-x:auto;scrollbar-width:thin;
+}
+.project-brief-page .case-reading-nav a{display:inline-flex;align-items:center;flex:none;min-height:40px;padding:0 9px;font:650 14px/1.4 var(--ui);white-space:nowrap}
+.project-brief-page .case-reading-nav a[aria-current="location"]{background:var(--tint);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.project-brief-page :is(.portfolio-section[id],#project-summary,#subsystems-title,#decisions-title){scroll-margin-top:4.5rem}

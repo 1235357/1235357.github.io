@@ -114,6 +114,27 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertIn('class="gz-brand-mark"', html)
                 self.assertIsNone(PRIVACY_LEAK_RE.search(html))
 
+        case_paths = {
+            'weflow-harness': 'blog-weflow-harness.html',
+            'osef-video-evidence': 'blog-osef-video-evidence.html',
+            'cs496-support-evidence-gate': 'blog-cs496-evidence-agent.html',
+            'agent-continue': 'agent-continue-blog.html',
+            'financial-rag': '01-two-lifecycles.html',
+            'browser-rag-evidence-inspector': '01-two-lifecycles.html',
+            'wku-ecommerce-agent': 'blog.html',
+        }
+        for slug, reading_entry in case_paths.items():
+            with self.subTest(case_reading=slug):
+                html = (dist / 'projects' / f'{slug}.html').read_text(encoding='utf-8')
+                self.assertEqual(re.findall(r'data-case-reading-entry href="([^"]+)"', html), ['../' + reading_entry])
+                self.assertTrue((dist / reading_entry).is_file())
+                nav = re.search(r'<nav class="case-reading-nav"[^>]*>(.*?)</nav>', html)
+                anchors = re.findall(r'href="#([^"]+)"', nav.group(1))
+                self.assertEqual(anchors[0], 'project-summary')
+                self.assertEqual(anchors[-1], 'project-scope')
+                section_offsets = [html.index(f'id="{anchor}"') for anchor in anchors]
+                self.assertEqual(section_offsets, sorted(set(section_offsets)))
+
         zebra_html = (dist / 'projects' / 'zebra-techdocs.html').read_text(encoding='utf-8')
         self.assertIn('id="cs496-precondition-gate"', zebra_html)
         debate_html = (dist / 'projects' / 'debate-engine.html').read_text(encoding='utf-8')

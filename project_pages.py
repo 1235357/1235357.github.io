@@ -2,6 +2,7 @@
 from html import escape
 from pathlib import Path
 
+from project_paths import PROJECT_PATHS
 from resume_case_studies import RESUME_CASE_STUDIES
 
 
@@ -779,11 +780,12 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
 )
 
 
-def _render_figure_block(figure_info, *, output_dir):
+def _render_figure_block(figure_info, *, output_dir, section_id):
+    section = f'<section class="portfolio-section project-figure-section" id="{section_id}">'
     png_name = figure_info.get('png')
     if png_name and (output_dir / 'figures' / png_name).is_file():
         return (
-            '<section class="portfolio-section project-figure-section">'
+            section +
             f'<div class="section-heading"><p class="eyebrow">{escape(figure_info.get("eyebrow", "ORIGINAL PAPER FIGURE"))}</p>'
             f'<h2>{escape(figure_info["heading"])}</h2></div>'
             '<figure class="kunling-figure">'
@@ -810,7 +812,7 @@ def _render_figure_block(figure_info, *, output_dir):
             f'<a href="../figures/{escape(stem)}.drawio" download="{escape(stem)}.drawio">Download {archive_label}editable Draw.io XML →</a>'
         )
     return (
-        '<section class="portfolio-section project-figure-section">'
+        section +
         f'<div class="section-heading"><p class="eyebrow">{escape(figure_info.get("eyebrow", "ARCHITECTURE AT A GLANCE"))}</p>'
         f'<h2>{escape(figure_info["heading"])}</h2></div>'
         '<figure class="kunling-figure">'
@@ -869,8 +871,26 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="../SITE-LICENSE.txt">Site license</a>' if public_release else ''
 
+    case_href = f'projects/{brief["slug"]}.html'
+    standalone_hubs = {
+        'projects/financial-rag.html': 'browser-rag/index.html',
+        'projects/browser-rag-evidence-inspector.html': 'browser-rag/index.html',
+        'projects/agent-continue.html': 'agent-continue.html',
+    }
+    hub_href = standalone_hubs.get(case_href, case_href)
+    reading_path = next((project for project in PROJECT_PATHS if project['hub_href'] == hub_href), None)
+    reading_href = '../blog.html' if (output_dir / 'blog.html').is_file() else ''
+    reading_label = 'Browse the engineering articles'
+    if reading_path:
+        for _, _, chapter_href, _ in reading_path['chapters']:
+            if (output_dir / chapter_href).is_file():
+                reading_href = '../' + chapter_href
+                reading_label = f'Read the {reading_path["short"]} articles'
+                break
+
     # Keep action links strictly valid in partial synthetic builds (e.g., FreshBuildTest without browser-rag or blog)
     actions_html = []
+    has_reading_entry = False
     for act_label, href, is_primary in brief['actions']:
         if not has_rag_guide and ('browser-rag/' in href or href in ('../journal.html', '../blog.html')):
             continue
@@ -885,8 +905,15 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         if href.startswith('../figures/') and not (output_dir / href.removeprefix('../').split('?', 1)[0]).is_file():
             continue
         cls = ' class="primary-link"' if is_primary else ''
+        entry = ' data-case-reading-entry' if href == reading_href else ''
+        has_reading_entry = has_reading_entry or bool(entry)
         suffix = ' <span>→</span>' if is_primary else ' →'
-        actions_html.append(f'<a{cls} href="{escape(href, quote=True)}">{escape(act_label)}{suffix}</a>')
+        actions_html.append(f'<a{cls}{entry} href="{escape(href, quote=True)}">{escape(act_label)}{suffix}</a>')
+    reading_link = (
+        f'<p class="case-path-link"><a data-case-reading-entry href="{escape(reading_href, quote=True)}">'
+        f'{escape(reading_label)}</a></p>'
+        if reading_href and not has_reading_entry else ''
+    )
 
     stats_html = ''.join(
         f'<div class="gz-stat-cell" style="--stat-bar:{"#047857" if bar == "#1f5b42" else bar}">'
@@ -896,15 +923,15 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     )
 
     figure = brief.get('figure')
-    primary_fig = _render_figure_block(figure, output_dir=output_dir) if figure else ''
+    primary_fig = _render_figure_block(figure, output_dir=output_dir, section_id='project-figure') if figure else ''
     subsystems_html = _render_subsystems_block(brief)
     archived_fig = ''
     archived_subsystems = ''
     if figure and figure.get('archived'):
-        archived_fig, primary_fig = f'{primary_fig}\n', ''
-        archived_subsystems, subsystems_html = f'{subsystems_html}\n', ''
+        archived_fig, primary_fig = primary_fig, ''
+        archived_subsystems, subsystems_html = subsystems_html, ''
     secondary_fig = (
-        _render_figure_block(brief['secondary_figure'], output_dir=output_dir)
+        _render_figure_block(brief['secondary_figure'], output_dir=output_dir, section_id='related-figure')
         if brief.get('secondary_figure') else ''
     )
 
@@ -917,9 +944,14 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         for head, body, proof in brief['decisions']
     )
 
-    sections = [('decisions-title', 'Design decisions')]
-    if subsystems_html or archived_subsystems:
-        sections.insert(0, ('subsystems-title', 'System components'))
+    sections = [('project-summary', 'Overview')]
+    if primary_fig:
+        sections.append(('project-figure', 'Paper figure' if figure.get('png') else 'Architecture'))
+    if secondary_fig:
+        sections.append(('related-figure', 'Related figure'))
+    if subsystems_html:
+        sections.append(('subsystems-title', 'System components'))
+    sections.append(('decisions-title', 'Design decisions'))
     extra_html = ''
     for sec in brief.get('extra_sections', ()):
         items = []
@@ -943,6 +975,10 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                 f'<ul class="archive-index">{"".join(items)}</ul></section>'
             )
 
+    if archived_fig:
+        sections.append(('project-figure', 'Archived figure'))
+    if archived_subsystems:
+        sections.append(('subsystems-title', 'System components'))
     sections.append(('project-scope', 'Scope and evidence'))
     section_links = ''.join(
         f'<a href="#{escape(anchor, quote=True)}">{escape(label)}</a>' for anchor, label in sections
@@ -1003,10 +1039,12 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <p class="hero-intro">{escape(brief["subtitle"])}</p>
 <p class="availability"><strong>{escape(brief["role"])}</strong> · {escape(brief["period"])}</p>
 <div class="hero-actions">{"".join(actions_html)}</div>
+{reading_link}
 </div>
 </section>
+<div class="case-reading-content">
 <nav class="case-reading-nav" aria-label="On this case study">{section_links}</nav>
-<section class="gz-stats" aria-label="Key verified evidence">{stats_html}</section>
+<section class="gz-stats" id="project-summary" aria-label="Key verified evidence">{stats_html}</section>
 {primary_fig}
 {secondary_fig}
 {subsystems_html}
@@ -1024,6 +1062,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <p><a href="../index.html#projects">Project overview</a> · <a href="../atlas.html">Project map</a></p>
 <details><summary>All project briefs</summary><div class="project-links">{sibling_links}</div></details>
 </section>
+</div>
 </main>
 <footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''

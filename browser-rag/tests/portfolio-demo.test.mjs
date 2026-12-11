@@ -22,3 +22,65 @@ test('unsupported fullscreen stays hidden and a rejected request gives a safe li
   const unsupported=fixture({supported:false});assert.equal(unsupported.button.hidden,true);assert.equal(unsupported.listeners.click,undefined);
   const f=fixture({reject:true});await f.listeners.click();assert.match(f.status.textContent,/Open in a full page/);assert.doesNotMatch(f.status.textContent,/private exception/);assert.equal(f.attrs['aria-expanded'],'false');assert.equal(f.writes,0);await f.listeners.click();assert.equal(f.requests,2);
 });
+
+test('a case study follows the reading position and keeps the current section link in view', () => {
+  const scheduledFrames = [];
+  const listeners = new Map();
+  const window = {
+    innerHeight: 400,
+    scrollY: 0,
+    addEventListener: (event, callback) => listeners.set(event, callback),
+    requestAnimationFrame: callback => scheduledFrames.push(callback),
+  };
+  const rail = {
+    clientHeight: 48,
+    scrollLeft: 0,
+    getBoundingClientRect: () => ({ left: 0, right: 145 }),
+  };
+  const stops = [['project-summary', 100], ['decisions-title', 640], ['project-scope', 1110]];
+  const headings = new Map(stops.map(([id, offset]) => [
+    id, { getBoundingClientRect: () => ({ top: offset - window.scrollY }) },
+  ]));
+  const links = stops.map(([id], index) => {
+    const attributes = new Map();
+    const left = () => index * 100 - rail.scrollLeft;
+    return {
+      attributes,
+      hash: '#' + id,
+      classList: { toggle() {} },
+      closest: () => rail,
+      setAttribute: (key, value) => attributes.set(key, value),
+      removeAttribute: key => attributes.delete(key),
+      getClientRects: () => [{}],
+      getBoundingClientRect: () => ({ left: left(), right: left() + 100 }),
+    };
+  });
+  const document = {
+    body: { classList: { contains: () => false } },
+    documentElement: { scrollHeight: 1250 },
+    createElement() {},
+    getElementById: id => headings.get(id),
+    querySelector: selector => selector === '.case-reading-nav' ? rail : null,
+    querySelectorAll: selector => selector.includes('.case-reading-nav a') ? links : [],
+  };
+  const active = () => links.filter(link => link.attributes.get('aria-current') === 'location');
+  const scroll = offset => {
+    window.scrollY = offset;
+    listeners.get('scroll')();
+    scheduledFrames.shift()();
+  };
+
+  vm.runInNewContext(script, { document, window });
+  scheduledFrames.shift()();
+  assert.deepEqual(active(), [links[0]]);
+  scroll(560);
+  assert.deepEqual(active(), [links[1]]);
+  assert.ok(rail.scrollLeft > 0);
+  const previousRailScroll = rail.scrollLeft;
+  scroll(850);
+  assert.deepEqual(active(), [links[2]]);
+  assert.ok(rail.scrollLeft > previousRailScroll);
+  scroll(0);
+  assert.deepEqual(active(), [links[0]]);
+  assert.ok(rail.scrollLeft < previousRailScroll);
+});

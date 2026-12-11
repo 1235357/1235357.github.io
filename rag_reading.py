@@ -508,6 +508,9 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
         ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
          'Operator console · Show each source independently',
          'Replay the scheduling change behind a real integration fault. See why a blocked upstream should not erase an independent result.'),
+        ('blog-weflow-08-qualify-one-record.html', '',
+         'Forge · Recover an incomplete lead assessment',
+         'Follow company records through a batch failure and a per-company replay. Check what a source, a model judgment and an empty result each establish.'),
         ('blog-cs496-evidence-agent.html', 'try-three-versions-against-the-same-reviewed-rule',
          'CS 496 Evidence Agent · Check whether a rule applies',
          'Hold the reviewed source fixed and change the reported software version. Predict when the prototype asks for clarification or stops before drafting.'),
@@ -531,7 +534,8 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
     return (
         '<section class="journal-track evidence-routes" id="track-evidence" aria-labelledby="track-evidence-title">'
         f'<h2 id="track-evidence-title">{escape(heading)}</h2>'
-        '<p>Evidence changes what happens next. Follow how each project uses it to decide what it can show, say or run.</p>'
+        '<p>Open a real case to see what must be verified before the system can show, say or run something. '
+        'Some cases feed retrieved text to a model. Others check a structured source or a video interval.</p>'
         f'<ul class="evidence-paths">{routes}</ul></section>'
     )
 
@@ -570,7 +574,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
         '</ol>'
         '<div class="reading-actions">'
         '<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook (64 Docs) →</a>'
-        '<a class="reading-button reading-button-secondary" href="inspector.html">Open Local PDF / WebGPU Inspector →</a>'
+        '<a class="reading-button reading-button-secondary" href="notebook.html#nb-source-example">Try public project notes</a><a class="reading-button reading-button-secondary" href="inspector.html">Open Local PDF / WebGPU Inspector →</a>'
         '</div>'
         '<p class="rag-launch-note">Static field guide page — no model runs on this page. Launching the notebook runs instant deterministic JS cells locally; optional WebGPU models download only on explicit click inside the lab.</p>'
         '</section>'
@@ -580,6 +584,10 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
                          if has_notebook else '<a class="reading-button" href="../01-two-lifecycles.html">Start the first lesson</a>')
     notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Explore 8-cell Jupyter Notebook →</a>'
                              if has_notebook else '')
+    evidence_track = render_evidence_routes(
+        available_project_blogs, path_prefix='../', heading='Where else does retrieved evidence matter?',
+    )
+    evidence_jump = '<a href="#track-evidence">Compare real projects</a>' if evidence_track else ''
     notebook_summary_line = (' · 64-doc 8-cell notebook' if has_notebook else '')
     triad_figure = (
         '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
@@ -596,8 +604,8 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">THE RAG FIELD GUIDE / ZHENTONG YE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
-<p class="rag-intro">Start with the financial document lab to learn how passages become evidence. Then follow the same decisions into agent permissions, product support and local model serving.</p>
-<div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start the first lesson</a><a href="#reading-path">See the five-step path</a></div>
+<p class="rag-intro">Follow the financial lab for a worked example of document RAG. The projects below show how the same idea changes when evidence must respect a chat scope, match a product version or reach a separate model service.</p>
+<div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start the first lesson</a><a href="#reading-path">See the five-step path</a>''' + evidence_jump + '''</div>
 <p class="rag-meta">5 foundation lessons · 5 deeper dives''' + notebook_summary_line + ''' · No setup to read</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Separate Python paths:</strong> BGE evidence-only baseline; installed TF-IDF retrieval and optional source-cell selection, not generated answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
 <figcaption id="evidence-map-title">THE IDEA IN THREE STAGES</figcaption>
@@ -605,7 +613,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <li><span class="map-number">02</span><div><strong>Retrieved passages</strong><p>Find candidates for one question.</p><span class="map-tag">Source page + exact quote</span></div></li>
 <li><span class="map-number">03</span><div><strong>An answer draft</strong><p>Check the claim against its source.</p><span class="map-tag map-warning">Still needs verification</span></div></li></ol>
 <p class="map-caption">Concept map only. No model runs on this page.</p></figure></section>
-''' + render_evidence_routes(available_project_blogs, path_prefix='../', heading='Where else does retrieved evidence matter?') + notebook_hero_card + '''
+''' + evidence_track + notebook_hero_card + '''
 
 <section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">TRY THE IDEA BEFORE THE CODE</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04. These are not NVIDIA figures or model output.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>The candidate is <strong>240 million dollars (currency code unspecified)</strong>. The value 180 belongs to the previous year. A passage can mention the right metric while carrying the wrong period. Keep the row, date, and unit together when you inspect the source.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
 <section class="rag-guide-section" id="reading-path" aria-labelledby="path-title">
