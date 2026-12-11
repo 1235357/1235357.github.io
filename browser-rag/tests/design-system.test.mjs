@@ -7,7 +7,12 @@ const root = new URL('../../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, root), 'utf8');
 const figures = fs.readdirSync(new URL('figures/', root))
   .filter(name => name.endsWith('.archify.html')).sort();
-const roles = {
+const siteRoles = {
+  paper: '#f6f5f0', panel: '#fffdf9', ink: '#1b1e23',
+  muted: '#525b6b', accent: '#1e6b4b', line: '#e2ded5',
+  code: '#efece4', scope: '#8a4b08',
+};
+const archifyRoles = {
   paper: '#fafaf8', panel: '#ffffff', ink: '#0a0a0a',
   muted: '#525252', accent: '#002fa7', line: '#d4d4d2',
   code: '#f0f0ee', scope: '#7a4f0e',
@@ -51,9 +56,9 @@ function color(value) {
     (_, r, g, b) => '#' + r + r + g + g + b + b);
 }
 
-function assertRoles(actual, aliases, label) {
+function assertRoles(actual, aliases, label, palette = siteRoles) {
   for (const [role, variable] of Object.entries(aliases)) {
-    assert.equal(color(actual[variable]), roles[role], `${label}: ${role}`);
+    assert.equal(color(actual[variable]), palette[role], `${label}: ${role}`);
   }
 }
 
@@ -107,18 +112,23 @@ test('profile, articles and lab retain the same semantic colors and UI family', 
     muted: '--muted', accent: '--accent', line: '--line'};
   for (const selector of [':root', '.portfolio-page']) {
     const vars = declarations(style, selector);
-    assertRoles(vars, siteAliases, selector);
+    assertRoles(vars, siteAliases, selector, siteRoles);
     assert.equal(vars['color-scheme'], 'light');
     assert.match(vars['--ui'], /^Manrope\s*,/);
   }
   const lab = declarations(read('browser-rag/inspector.css'), ':root');
   assertRoles(lab, {paper: '--bg', panel: '--surface', ink: '--text',
-    muted: '--muted', accent: '--accent', line: '--line'}, 'lab');
+    muted: '--muted', accent: '--accent', line: '--line'}, 'lab', siteRoles);
   assert.equal(lab['color-scheme'], 'light');
   assert.match(lab['--ui'], /^Manrope\s*,/);
-  assertRoles(declarations(style, ':root'), {code: '--soft', scope: '--scope-ink'}, 'reading');
-  assertRoles(lab, {code: '--code', scope: '--warm'}, 'lab');
-  for (const path of ['build.py', 'portfolio.py', 'browser-rag/inspector.html']) {
+  const notebook = declarations(read('browser-rag/notebook.css'), ':root');
+  assertRoles(notebook, {paper: '--bg', panel: '--surface', ink: '--text',
+    muted: '--muted', accent: '--accent', line: '--line', code: '--code', scope: '--warm'}, 'notebook', siteRoles);
+  assert.equal(notebook['color-scheme'], 'light');
+  assert.match(notebook['--ui'], /^Manrope\s*,/);
+  assertRoles(declarations(style, ':root'), {code: '--soft', scope: '--scope-ink'}, 'reading', siteRoles);
+  assertRoles(lab, {code: '--code', scope: '--warm'}, 'lab', siteRoles);
+  for (const path of ['build.py', 'portfolio.py', 'browser-rag/inspector.html', 'browser-rag/notebook.html']) {
     assert.match(read(path), /<meta name="color-scheme" content="light">/, path);
   }
 });
@@ -133,10 +143,10 @@ test('every tracked figure carries the shared light palette and interface policy
       paper: '--bg', panel: '--panel', ink: '--text', muted: '--text-muted',
       accent: '--arrow-emphasis', line: '--panel-border',
     };
-    assertRoles(base, aliases, name);
+    assertRoles(base, aliases, name, archifyRoles);
     for (const preset of ['signal-flow', 'blueprint', 'editorial']) {
       const override = declarations(html, `[data-preset="${preset}"][data-theme="light"]`);
-      assertRoles({...base, ...override}, aliases, `${name}/${preset}`);
+      assertRoles({...base, ...override}, aliases, `${name}/${preset}`, archifyRoles);
     }
     const policy = html.match(/<style id="site-light-policy">([\s\S]*?)<\/style>/)?.[1];
     assert.ok(policy, `${name}: missing site light policy after generation`);
@@ -197,7 +207,7 @@ for (const name of figures) {
       {theme: 'dark', autoTheme: true}]) {
       const output = serializedPolicy(html, options);
       assert.equal(output.clone.attrs['data-theme'], 'light');
-      assert.equal(output.background.attrs.fill, roles.paper);
+      assert.equal(output.background.attrs.fill, archifyRoles.paper);
       assert.match(output.style.textContent, /:root, svg \{ --bg: #fafaf8; --text: #0a0a0a; \}/);
       assert.doesNotMatch(output.style.textContent, /@media\s*\(prefers-color-scheme/);
     }

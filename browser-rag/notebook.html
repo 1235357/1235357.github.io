@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#f6f5f0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Interactive RAG Notebook — Tony Ye</title>
   <script src="lab-presentation.js"></script>
@@ -36,7 +36,7 @@
     <div class="nb-hero-copy">
       <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
       <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
-      <p class="nb-hero-desc">Step live from a 48-document, 6-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 32-query failure diagnosis, and Ray scaling.</p>
+      <p class="nb-hero-desc">Step live from a 64-document, 7-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d vs. 384-d vector projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 48-query failure diagnosis, and Ray scaling.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
@@ -56,6 +56,7 @@
     </div>
     <div class="nb-toolbar-meta">
       <span id="nb-kernel-status" class="nb-status-pill" role="status" aria-live="polite">Initializing notebook engine...</span>
+      <span class="nb-shortcut-hint">Shift+Enter runs active cell</span>
       <nav class="nb-embed-links" aria-label="Related lab entry points">
         <a href="index.html" target="_top">Reading guide</a>
         <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
@@ -115,7 +116,7 @@
           <aside class="nb-doc-master" aria-label="Document list">
             <div class="nb-master-head">
               <span>Reference Corpus Index</span>
-              <span id="nb-master-count" class="nb-badge">48 docs</span>
+              <span id="nb-master-count" class="nb-badge">64 docs</span>
             </div>
             <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
           </aside>
@@ -138,6 +139,7 @@
                 <option value="multimodal">multimodal</option>
                 <option value="hardware">hardware</option>
                 <option value="policy">policy</option>
+                <option value="agent_mcp_ops">agent_mcp_ops</option>
               </select>
             </label>
             <label class="nb-field">
@@ -153,6 +155,11 @@
             <button id="nb-add-doc-btn" type="button" class="nb-btn nb-btn-primary">Add to Corpus &amp; Re-Run All</button>
             <span id="nb-add-doc-msg" class="nb-hint" role="status" aria-live="polite"></span>
           </div>
+        </details>
+
+        <details class="nb-json-drawer" data-json-cell="1">
+          <summary>Inspect Raw Intermediate JSON · Cell [1]</summary>
+          <pre id="nb-json-1" class="nb-json-pre"></pre>
         </details>
 
         <details class="nb-code-drawer" data-code-cell="1">
@@ -222,6 +229,11 @@
           </div>
         </div>
 
+        <details class="nb-json-drawer" data-json-cell="2">
+          <summary>Inspect Raw Intermediate JSON · Cell [2]</summary>
+          <pre id="nb-json-2" class="nb-json-pre"></pre>
+        </details>
+
         <details class="nb-code-drawer" data-code-cell="2">
           <summary>View Code · Python (Section Splitter) &amp; Browser JS</summary>
           <div id="nb-code-2" class="nb-code-grid"></div>
@@ -247,6 +259,14 @@
           </div>
         </header>
 
+        <div class="nb-encoder-bar">
+          <div class="nb-seg-group" role="group" aria-label="Vector encoder comparison mode">
+            <button id="nb-encoder-64d" type="button" class="nb-seg-btn" data-encoder="hash64" aria-pressed="true">64-d Instant Concept Hash</button>
+            <button id="nb-encoder-384d" type="button" class="nb-seg-btn" data-encoder="neural384" aria-pressed="false">384-d Local Neural MiniLM / High-Dim Compare</button>
+          </div>
+          <span id="nb-encoder-status" class="nb-hint" role="status" aria-live="polite">Active: 64-d deterministic concept/unigram/trigram L2 projection.</span>
+        </div>
+        <div id="nb-encoder-delta" class="nb-chip-row"></div>
         <div id="nb-vector-stats" class="nb-chip-row"></div>
         <div id="nb-query-idf-chips" class="nb-chip-row"></div>
 
@@ -275,6 +295,11 @@
           </div>
           <div id="nb-cosine-dot-svg" class="nb-svg-host"></div>
         </div>
+
+        <details class="nb-json-drawer" data-json-cell="3">
+          <summary>Inspect Raw Intermediate JSON · Cell [3]</summary>
+          <pre id="nb-json-3" class="nb-json-pre"></pre>
+        </details>
 
         <details class="nb-code-drawer" data-code-cell="3">
           <summary>View Code · Python (Ray Data Embed) &amp; Browser JS</summary>
@@ -395,6 +420,11 @@
         </div>
         <div id="nb-math-proofs" class="nb-math-proofs"></div>
 
+        <details class="nb-json-drawer" data-json-cell="4">
+          <summary>Inspect Raw Intermediate JSON · Cell [4]</summary>
+          <pre id="nb-json-4" class="nb-json-pre"></pre>
+        </details>
+
         <details class="nb-code-drawer" data-code-cell="4">
           <summary>View Code · Python (HyDE + BM25 + RRF) &amp; Browser JS</summary>
           <div id="nb-code-4" class="nb-code-grid"></div>
@@ -471,6 +501,11 @@
           <pre id="nb-rendered-prompt" class="nb-pre"></pre>
         </details>
 
+        <details class="nb-json-drawer" data-json-cell="5">
+          <summary>Inspect Raw Intermediate JSON · Cell [5]</summary>
+          <pre id="nb-json-5" class="nb-json-pre"></pre>
+        </details>
+
         <details class="nb-code-drawer" data-code-cell="5">
           <summary>View Code · Python (U-Curve Edges-First) &amp; Browser JS</summary>
           <div id="nb-code-5" class="nb-code-grid"></div>
@@ -497,6 +532,11 @@
         </header>
 
         <div id="nb-structured-view" class="nb-structured-grid"></div>
+
+        <details class="nb-json-drawer" data-json-cell="6">
+          <summary>Inspect Raw Intermediate JSON · Cell [6]</summary>
+          <pre id="nb-json-6" class="nb-json-pre"></pre>
+        </details>
 
         <details class="nb-code-drawer" data-code-cell="6">
           <summary>View Code · Python (SQL Schema Router) &amp; Browser JS</summary>
@@ -533,6 +573,11 @@
 
         <div id="nb-generation-out"></div>
 
+        <details class="nb-json-drawer" data-json-cell="7">
+          <summary>Inspect Raw Intermediate JSON · Cell [7]</summary>
+          <pre id="nb-json-7" class="nb-json-pre"></pre>
+        </details>
+
         <details class="nb-code-drawer" data-code-cell="7">
           <summary>View Code · Python (Abstention + Grounding Audit) &amp; Browser JS</summary>
           <div id="nb-code-7" class="nb-code-grid"></div>
@@ -550,7 +595,7 @@
         <header class="nb-cell-header">
           <div>
             <p class="eyebrow">STAGE 08 · EVALUATION TAXONOMY &amp; RAY SCALING ESTIMATOR</p>
-            <h2 id="h-cell-8">32-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
+            <h2 id="h-cell-8">48-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../06-evaluation-labels-before-scores.html" target="_top">Ch 06</a>
@@ -621,7 +666,7 @@
         </div>
 
         <details class="nb-disclosure nb-mt">
-          <summary>Inspect All 32 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
+          <summary>Inspect All 48 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
           <div id="nb-eval-table" class="nb-table-wrap"></div>
         </details>
 
@@ -632,6 +677,11 @@
           </div>
           <div id="nb-quiz-list" class="nb-quiz-grid"></div>
         </section>
+
+        <details class="nb-json-drawer" data-json-cell="8">
+          <summary>Inspect Raw Intermediate JSON · Cell [8]</summary>
+          <pre id="nb-json-8" class="nb-json-pre"></pre>
+        </details>
 
         <details class="nb-code-drawer" data-code-cell="8">
           <summary>View Code · Python (RAG Triad + Ray Scale) &amp; Browser JS</summary>
