@@ -205,3 +205,16 @@ When migrating a single-workstation MoE tier or wrapping a small local model in 
 </aside>
 
 *Explore further:* [Heterogeneous Systems Case Study](projects/heterogeneous-systems.html) · [Qwen2.5-3B Controller Case Study](projects/qwen-tool-call-controller.html) · [Browse All 22 Blogs](blog.html)
+
+## Dual-Node Hot-Standby Cutover & Vision Sidecar (Pillar 3 · Ch. 03)
+
+This chapter is **Part 3 of the Heterogeneous Local LLM & Multimodal Serving series** (following [Ch. 01: Strata MoE Offload on 24 GB VRAM + 250 GiB DDR5](blog-strata-01-moe-offload.html) and [Ch. 02: 262K Context Budgeting, INT8 KV & 4-Token MTP](blog-strata-02-kv-mtp-262k.html)).
+
+In continuous multi-agent operation, `Node-A Primary` (multi-GPU tensor-parallel serving) and `Node-B A5000 Standby` (Strata single-GPU + `250 GiB` DDR5 heterogeneous MoE + `strata-vision` BF16 multimodal sidecar) sit behind one OpenAI-compatible gateway supporting three explicit failover profiles (`flash_primary`, `a5000_primary`, and `dual_262k`). Strict TLS CA verification (never disabling certificate checks) and aligned `300s` proxy timeouts eliminate `HTTP 499` storm cascades during long prefill cutovers.
+
+<figure class="kunling-figure" id="strata-dual-node-hot-standby-figure">
+<div class="diagram-scroll-frame"><img src="figures/strata-dual-node-hot-standby.svg" alt="Dual-node hot-standby local LLM serving architecture routing OpenAI-compatible agent requests across Node-A Primary and Node-B A5000 Strata Standby with vision sidecar, strict CA TLS, 300s timeout alignment, and three-layer failover" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure — Dual-Node Hot-Standby Cutover &amp; Multimodal Vision Sidecar.</strong> Separating primary multi-GPU serving from single-GPU + 250 GiB DDR5 Strata standby keeps 262K agent sessions alive across maintenance or campus-route blips. <a href="figures/strata-dual-node-hot-standby.svg">Open full-size SVG →</a> · <a href="figures/strata-dual-node-hot-standby.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+Explore the live VRAM/DDR5/MTP budget calculator in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).

@@ -159,3 +159,7 @@ On templated, low-temperature RAG generation, output openings often repeat words
 <summary>Check your prediction: semantic cache qualifier collisions</summary>
 <p>Because the two embeddings score <code>0.97 &gt; 0.95</code>, bare cosine lookup serves the cached 2024 risk factors directly to the 2025 user with zero retrieval! Fix both risks cleanly by <strong>(1)</strong> keying cache entries by extracted temporal/version qualifiers (<code>fiscal_year</code> + <code>tenant_scope</code>) alongside semantic distance, and <strong>(2)</strong> embedding <code>dataset_version</code> inside every key so knowledge-base updates force clean invalidation.</p>
 </details>
+
+## Real Single-Node Scaling: Heterogeneous MoE Offload & Prefix-Cache Discipline
+
+When teams move from cloud Ray clusters to self-hosted local inference, the exact same prefix-cache and hardware-budgeting laws govern throughput. On our standby single-GPU workstation (`1× 24 GiB RTX A5000 + 250 GiB DDR5`), combining **adaptive VRAM hot-expert residency**, **two-tier INT8 KV caching (`32K` VRAM + `32 GiB` DDR5 prefix cache -> `99.47%` VRAM hit rate)**, and **4-token MTP speculation** sustains `262K` context at `56.3 / 44.4 tok/s` with `0.0 MB` decode disk I/O—provided the harness never mutates leading prompt bytes! Explore the interactive hardware calculator in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html) or read [Heterogeneous Local LLM Ch. 01](blog-strata-01-moe-offload.html) and [Ch. 02](blog-strata-02-kv-mtp-262k.html).

@@ -203,3 +203,12 @@ Normalizing two fundamentally different mail protocols behind one deterministic 
 </aside>
 
 *Explore further:* [Spartina Universal Email MCP Repository](https://github.com/Spartina-Technology/universal-email-mcp) · [Agent Continue Ecosystem Showcase](agent-continue.html) · [Browse All 22 Blogs](blog.html)
+
+## Dual-Transport Router Map (Pillar 5 Series Navigation)
+
+<figure class="kunling-figure" id="email-mcp-9stdio-27cloud-figure">
+<div class="diagram-scroll-frame"><img src="figures/email-mcp-9stdio-27cloud-router.svg" alt="Universal Email MCP dual-transport router comparing 9 local stdio tools for single-user desktop workflows against 27 cloud Streamable HTTP tools with OAuth 2.1 PKCE, multi-account routing, and 3-gate SHA-256 send approval" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure — Universal Email MCP Dual-Transport Router (<code>9</code> Local Stdio vs. <code>27</code> Cloud Streamable HTTP Tools).</strong> Both transports enforce the same provider-agnostic envelope and fail-closed approval policy. <a href="figures/email-mcp-9stdio-27cloud-router.svg">Open full-size SVG →</a> · <a href="figures/email-mcp-9stdio-27cloud-router.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+Continue the Universal Email MCP series: [Ch. 02 — 3-Gate Out-of-Band Approval & SHA-256 Single-Use Draft Binding](blog-email-02-sha256-approval.html) · [Ch. 03 — OAuth 2.1 `PKCE S256` & 323-Test Isolated Cloud Deployment](blog-email-03-oauth-cloud-deploy.html) · [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).

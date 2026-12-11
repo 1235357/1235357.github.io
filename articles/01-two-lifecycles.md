@@ -191,3 +191,15 @@ In the embedded lab below, your own browser runs the same two-phase discipline l
 <summary>Check your prediction: cross-encoder space mismatch</summary>
 <p>Vectors from <code>bge-large</code> (1024-d) and <code>bge-small</code> (384-d) live in incompatible geometric spaces (and even same-dimension models have unaligned axes). Cosine similarity silently returns garbage unless startup asserts <code>snapshot.encoder_name == runtime.encoder_name</code> (plus exact dimension and SHA-256 weight lock) before accepting requests.</p>
 </details>
+
+## Beyond Financial PDFs: Five Production RAG Regimes
+
+The two-lifecycle split introduced here—offline representation preparation vs. per-question verification—scales far beyond single-filing financial Q&A. Across this portfolio's six engineering pillars, the exact same discipline recurs across **five distinct production RAG regimes**:
+
+| RAG Regime | Primary Store & Boundary | Key Guard Before LLM Inference | Deep-Dive & Lab |
+| :--- | :--- | :--- | :--- |
+| **1. Client-Side Browser Evidence RAG** | PDF.js + pure-JS BM25 + optional WebGPU MiniLM | Exact UTF-16 character offsets + pinned SHA-256 model bytes | [Browser Inspector](browser-rag/inspector.html) · [Jupyter Notebook](browser-rag/notebook.html) |
+| **2. 4-Tier SQL RBAC Hybrid RAG** | SQLite WAL + FTS5 + `bge-m3` (`5,562` chunks) | `WHERE domain IN (...)` applied strictly *before* BM25/Dense RRF (`k=60`) | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) · [Glass-Box Lab](browser-rag/systems-lab.html) |
+| **3. 4-Scope Lossless Context Ledger** | Append-only SQLite turns + linked summaries | Symmetric two-way privacy matrix + monotonic `PROVENANCE_RANK` lock | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) |
+| **4. Precondition-Gated Technical Docs** | Live HTML SHA-256 archive + SKU/OS spans | 3-valued `MISSING / FAILED / MET` gate runs at `0` tokens before retrieval | [CS 496 Agent](blog-cs496-evidence-agent.html) · [Zebra TechDocs](blog-zebra-techdocs.html) |
+| **5. Anyscale Ray Distributed & SQL RAG** | Heterogeneous CPU/GPU pipelines + typed SQL | Prefix-cache-stable prompt routing + deterministic table arithmetic | [Ch. 09](09-structured-data-rag.html) · [Ch. 10](10-production-scalability.html) |
