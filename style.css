@@ -927,6 +927,7 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
 .atlas-related-lessons a{display:inline-flex;align-items:center;min-height:28px}
 .atlas-svg.is-cross-hidden .atlas-cross-layer{display:none}
 .atlas-pillar-node{cursor:pointer}
+.atlas-svg.is-overview .atlas-pillar-node[aria-pressed="true"]>rect:first-child{stroke:var(--ink);stroke-width:3}
 .atlas-pillar-title{font:700 13px/1 var(--ui)}
 .atlas-pillar-count{font:550 11px/1 var(--ui);font-variant-numeric:tabular-nums}
 .atlas-root-title{font:800 13.5px/1 var(--ui);letter-spacing:.06em}

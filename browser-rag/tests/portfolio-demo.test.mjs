@@ -132,10 +132,13 @@ test('project comparison keeps both selected projects and shows only their paire
   assert.deepEqual(selected(), ['rag', 'zebra']);
   assert.deepEqual(rows.map(row => row.hidden), [true, false]);
   assert.equal(relationships.hidden, false);
-  zebra.click();
   writing.click();
+  assert.deepEqual(selected(), ['rag', 'writing']);
   assert.equal(relationships.hidden, true);
   assert.match(status.textContent, /no paired lesson yet/);
+  zebra.click();
+  assert.deepEqual(selected(), ['rag', 'zebra']);
+  assert.equal(relationships.hidden, false);
   compare.click();
   assert.deepEqual(selected(), ['all']);
   assert.equal(status.hidden, true);

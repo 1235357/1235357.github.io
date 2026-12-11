@@ -754,7 +754,7 @@ if (canInspectManagedFrames) {
         ? []
         : compared.includes(id)
           ? compared.filter(project => project !== id)
-          : [...compared.slice(-1), id];
+          : [...compared.slice(0, 1), id];
       renderComparison();
     };
     for (const btn of filterBtns) {
