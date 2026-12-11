@@ -723,6 +723,8 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   border-radius: 8px;
 }
 
+#nb-chunk-hist svg { min-width: 33.75rem; }
+#nb-chunk-hist svg text { font-size: .75rem; }
 #nb-score-chart svg, #nb-token-meter svg, #nb-prefix-kv-svg svg { min-width: 46rem; }
 
 /* Inline document span viewer */
@@ -961,7 +963,7 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
 .nb-math-table {
   width: 100%;
   border-collapse: collapse;
-  font: 550 12.5px/1.4 var(--ui);
+  font: 550 .875rem/1.45 var(--ui);
   font-variant-numeric: tabular-nums;
 }
 .nb-math-table th, .nb-math-table td {
