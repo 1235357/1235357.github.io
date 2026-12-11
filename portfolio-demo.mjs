@@ -155,31 +155,30 @@ if (expand && stage && (canInspectManagedFrames || (typeof stage.requestFullscre
     bindFrameEscape();
   }
   expand.addEventListener('click', async () => {
+    expandStatus.textContent = '';
+    if (canInspectManagedFrames) {
+      if (document.fullscreenElement === stage || fallbackExpanded) {
+        fallbackExpanded = false;
+        updateExpansion();
+        if (document.fullscreenElement === stage) {
+          Promise.resolve(document.exitFullscreen?.()).catch(() => {});
+        }
+      } else {
+        fallbackExpanded = true;
+        updateExpansion();
+        if (typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled) {
+          try {
+            Promise.resolve(stage.requestFullscreen()).then(() => updateExpansion(), () => {});
+          } catch {}
+        }
+      }
+      return;
+    }
     if (pending) return;
     pending = true;
-    expandStatus.textContent = '';
     try {
-      if (document.fullscreenElement === stage) {
-        fallbackExpanded = false;
-        await document.exitFullscreen();
-      } else if (fallbackExpanded) {
-        fallbackExpanded = false;
-      } else if (typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled) {
-        try {
-          await stage.requestFullscreen();
-          if (canInspectManagedFrames && document.fullscreenElement !== stage) {
-            fallbackExpanded = true;
-          }
-        } catch (err) {
-          if (canInspectManagedFrames) {
-            fallbackExpanded = true;
-          } else {
-            throw err;
-          }
-        }
-      } else if (canInspectManagedFrames) {
-        fallbackExpanded = true;
-      }
+      if (document.fullscreenElement === stage) await document.exitFullscreen();
+      else await stage.requestFullscreen();
     } catch {
       expandStatus.textContent = 'This browser could not expand the workspace. Use Open in a full page.';
     } finally {
