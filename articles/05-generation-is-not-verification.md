@@ -80,7 +80,7 @@ Inspect the live archived browser trace `d75` directly. Even when retrieval, pro
     </aside>
   </div>
   <p class="trace-legend"><span><i class="trace-solid-key" aria-hidden="true"></i>Solid arrows: recorded processing</span><span><i class="trace-dashed-key" aria-hidden="true"></i>Dashed link: unresolved evidence relationship, not a running verifier</span></p>
-  <p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/277970edafe4c06075a6d0ee5ddf12d124602c9d/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/277970edafe4c06075a6d0ee5ddf12d124602c9d/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
+  <p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
 
 ## Reordering for the U-shaped attention curve
@@ -126,7 +126,7 @@ Following Anyscale's [Generation strategies guide](https://docs.anyscale.com/rag
 
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="Two-lane verification diagram: Path A handles conflicting chunks via Acknowledge, Metadata Recency Priority, or Clarify; Path B delegates arithmetic to a Python/SQL sandbox followed by programmatic sanity check (1.5M / 10k == avg)." loading="lazy">
+<img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="Two-lane verification diagram: Path A handles conflicting chunks via Acknowledge, Metadata Recency Priority, or Clarify; Path B delegates arithmetic to a Python/SQL sandbox followed by programmatic sanity check (1.5M / 10k == avg)." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 4 · Resolving conflicting retrieved evidence cleanly and delegating arithmetic to sandboxed Python/SQL verification tools. <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

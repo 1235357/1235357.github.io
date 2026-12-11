@@ -14,7 +14,7 @@ If you have ever wired a browser AI assistant to a local developer machine, you 
 </div>
 
 <figure class="kunling-figure" id="agent-continue-architecture-diagram">
-<div class="diagram-scroll-frame"><img src="figures/agent-continue-system-architecture.svg" alt="Agent Continue v5.9.1 end-to-end 3-swimlane architecture, L1–L6 self-test gates, and mcp-security.mjs parity across 18 core + 8 toggleable Computer Use tools" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-system-architecture.svg" alt="Agent Continue v5.9.1 end-to-end 3-swimlane architecture, L1–L6 self-test gates, and mcp-security.mjs parity across 18 core + 8 toggleable Computer Use tools" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 1 — End-to-End v5.9.1 Architecture &amp; Unified Security Gate (1440×760).</strong> Browser MV3 automation, OS-persistent Windows Bridge, 6-layer diagnostics, OpenSSH jump-host routing, and shared <code>mcp-security.mjs</code> parity across HTTP and OpenAI Tunnel stdio. <a href="figures/agent-continue-system-architecture.svg" download="agent-continue-system-architecture.svg">Download SVG →</a> · <a href="figures/agent-continue-system-architecture.drawio" download="agent-continue-system-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -59,7 +59,7 @@ If you have ever wired a browser AI assistant to a local developer machine, you 
 ## Dual Transport, `120s` Stand-Down Cooldown & Targeted Reboot Ladder
 
 <figure class="kunling-figure" id="agent-continue-transport-diagram">
-<div class="diagram-scroll-frame"><img src="figures/agent-continue-transport-recovery.svg" alt="Agent Continue v5.9.1 dual transport plane, Workers default, TUN Fake-IP diagnostics, DPAPI secrets, and 120-second failover recovery tree" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-transport-recovery.svg" alt="Agent Continue v5.9.1 dual transport plane, Workers default, TUN Fake-IP diagnostics, DPAPI secrets, and 120-second failover recovery tree" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 2 — Dual Transport, DPAPI Secrets &amp; 120s Failover Stand-Down (1440×760).</strong> Official OpenAI Tunnel stdio + default Cloudflare Worker Durable Object WebSocket Hibernation relay, <code>198.18.0.0/15</code> Fake-IP diagnostics, and <code>39140..39150</code> port discovery. <a href="figures/agent-continue-transport-recovery.svg" download="agent-continue-transport-recovery.svg">Download SVG →</a> · <a href="figures/agent-continue-transport-recovery.drawio" download="agent-continue-transport-recovery.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -86,7 +86,7 @@ On the remote ingress path, **v5.9.1** defaults onboarding to a persistent **`cl
 A static "connected" indicator cannot detect a stale session map or a broken policy file. Clicking **Run Self-Test** triggers a bounded `<5s` live probe sequence across `L1–L6` without disturbing user pause custody:
 
 <figure class="kunling-figure" id="agent-continue-selftest-diagram">
-<div class="diagram-scroll-frame"><img src="figures/agent-continue-l1-l6-selftest.svg" alt="Step-by-step execution trace of Agent Continue v5.9.1 bounded under-5-second POST /ext/self-test across 401 auth fence, 404 unknown session guard, live echo and windows_status probe, public relay check, and non-destructive 423 pause verification" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-l1-l6-selftest.svg" alt="Step-by-step execution trace of Agent Continue v5.9.1 bounded under-5-second POST /ext/self-test across 401 auth fence, 404 unknown session guard, live echo and windows_status probe, public relay check, and non-destructive 423 pause verification" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 3 — Micro Execution Trace: Bounded <code>&lt;5s</code> <code>POST /ext/self-test</code> Across L1–L6.</strong> Six deterministic probes verify auth rejection (<code>401</code>), unknown session fencing (<code>404</code>), live tool round-trips, OAuth metadata, and pause custody (<code>423</code>). <a href="figures/agent-continue-l1-l6-selftest.svg">Open full-size SVG →</a> · <a href="figures/agent-continue-l1-l6-selftest.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -185,6 +185,16 @@ Instead of guessing why a remote session stalled after a Windows update or netwo
   <summary>Check your prediction: non-destructive pause custody &amp; 423 verification</summary>
   <p>No: both <code>syncNativeProfileShaIfUnpaused()</code> and boot verification fail closed whenever <code>paused === true</code>, leaving managed tunnels stopped so an update never overrides manual user pause custody. When <code>POST /ext/self-test</code> observes an already-paused bridge, it keeps the Kill Switch paused and verifies <code>423 Locked</code> (<code>BRIDGE_PAUSED</code>), while child stdio calls enforce the exact same policy via <code>mcp-security.mjs</code>.</p>
 </details>
+
+<figure class="kunling-figure" id="agent-continue-26tool-bridge-figure">
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-26tool-mcp-bridge.svg" alt="Agent Continue v5.9.1 26-tool MCP bridge separating 18 core lifecycle tools and 8 toggleable Computer Use UIA tools across Chrome MV3, Native Messaging stdio, and OpenSSH tunnels" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 4 — 26-Tool (<code>18+8</code>) MCP Bridge &amp; MV3 Native Host Boundary.</strong> Isolating browser tab capture, length-prefixed native stdio, loopback SSH tunnels, and toggleable Computer Use tools behind one unified security gate. <a href="figures/agent-continue-26tool-mcp-bridge.svg">Open full-size SVG →</a> · <a href="figures/agent-continue-26tool-mcp-bridge.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<figure class="kunling-figure" id="agent-continue-session-handoff-figure">
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-session-handoff.svg" alt="Agent Continue v5.9.1 L1-L6 layered probe and deterministic session handoff flow isolating browser, host, SSH, and daemon faults in under 5 seconds" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 5 — Deterministic L1–L6 Fault Localization &amp; Session Handoff.</strong> Bounded <code>&lt;5s</code> probes pinpoint the exact failing layer before emitting a clean checkpoint handoff packet. <a href="figures/agent-continue-session-handoff.svg">Open full-size SVG →</a> · <a href="figures/agent-continue-session-handoff.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 <aside class="summary-card" aria-label="Key engineering takeaways">
   <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>
