@@ -94,6 +94,6 @@ A developer using DataWedge 15.0 asks which result key to read for Get Config. F
 <details>
 <summary>Check yourself</summary>
 
-The return section lists `com.symbol.datawedge.api.GET_CONFIG_RESULT` and the receiver example reads `com.symbol.datawedge.api.RESULT_GET_CONFIG`. Record both strings and their sections in the writer's issue. Ask engineering to confirm the key for the applicable release using an authoritative contract or an authorized device observation before giving a definitive support answer. Then align both sections with that result. [Official Get Config reference](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/) · [December 8 decision brief](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md)
+<p>The return section lists <code>com.symbol.datawedge.api.GET_CONFIG_RESULT</code> and the receiver example reads <code>com.symbol.datawedge.api.RESULT_GET_CONFIG</code>. Record both strings and their sections in the writer's issue. Ask engineering to confirm the key for the applicable release using an authoritative contract or an authorized device observation before giving a definitive support answer. Then align both sections with that result. <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/">Official Get Config reference</a> · <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md">December 8 decision brief</a></p>
 
 </details>
