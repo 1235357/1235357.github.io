@@ -4,6 +4,7 @@ import fs from 'node:fs';
 
 import {
   CANONICAL_APPROVED_DRAFT,
+  compareContextSearch,
   computeIntervalIoU,
   computeOsefCompatibleMass,
   computePrunerAndSha256Gate,
@@ -14,6 +15,24 @@ import {
 
 const root = new URL('../../', import.meta.url);
 const read = rel => fs.readFileSync(new URL(rel, root), 'utf8');
+
+test('A high ranking outside a room cannot supply the room’s answer', () => {
+  const direct = compareContextSearch('Release，window', 'Packaging', 'Packaging');
+  assert.deepEqual(direct.preferred.map(row => [row.id, row.base, row.score]), [['T1', 6, 6], ['P1', 2, 4]]);
+  assert.deepEqual(direct.scoped.map(row => row.id), ['P1']);
+
+  const boosted = compareContextSearch('release window', 'Training', 'Packaging');
+  assert.equal(boosted.preferred[0].score, 12);
+  assert.deepEqual(boosted.scoped, direct.scoped);
+
+  const outOfScope = compareContextSearch('onboarding', 'Packaging', 'Packaging');
+  assert.deepEqual(outOfScope.preferred.map(row => row.id), ['T1']);
+  assert.deepEqual(outOfScope.scoped, []);
+
+  const anotherRoom = compareContextSearch('window', 'Packaging', 'Training');
+  assert.deepEqual(anotherRoom.scoped.map(row => row.id), ['T1']);
+  assert.deepEqual(compareContextSearch(' ', 'Training', 'Training'), { preferred: [], scoped: [] });
+});
 
 test('Cell 1: 4-Tier SQL RBAC pre-filter eliminates existence leaks vs broken post-filter', () => {
   const pre = computeRbacRrf({ role: 'public_client', mode: 'pre_filter' });

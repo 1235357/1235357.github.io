@@ -1,6 +1,6 @@
 """Dynamic Graphical Mind-Map / System Atlas Navigator GUI (atlas.html + embedded stage)."""
 from html import escape
-from project_pages import BRAND_MARK_HTML
+from project_pages import BRAND_MARK_HTML, render_main_navigation
 from project_paths import PROJECT_PATHS
 
 
@@ -66,7 +66,7 @@ def render_project_picker(available_pages, article_dates):
         links.append(
             f'<li style="--route-accent:{escape(pillar["color"], quote=True)}">'
             f'<a href="{escape(first_page, quote=True)}" data-project-path="{escape(pillar["id"], quote=True)}">'
-            f'{escape(pillar["short"])}</a>{latest_link}</li>'
+            f'{escape(pillar["short"])} <span>First article</span></a>{latest_link}</li>'
         )
     if not links:
         return ''
@@ -261,7 +261,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         f'<g class="atlas-root-node" data-node-title="Zhentong (Tony) Ye — Engineering Atlas" '
         f'data-node-pillar="{path_count} projects · {total_chapters} articles" '
         f'data-node-desc="Choose a project to read its articles or show relationships between projects." '
-        'data-node-link-label="Browse Engineering Blogs →" '
+        'data-node-link-label="Browse engineering notes →" '
         f'data-node-href="{escape(_resolve_href("blog.html", path_prefix), quote=True)}">'
         f'<rect x="{cx - 102}" y="{cy - 28}" width="204" height="56" rx="0" fill="#0a0a0a" stroke="#002fa7" stroke-width="2.5"/>'
         f'<text class="atlas-root-title" x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#ffffff">SYSTEMS ATLAS</text>'
@@ -281,7 +281,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         )
 
     full_link = (
-        f'<a class="atlas-full-link" href="{escape(_resolve_href("atlas.html", path_prefix), quote=True)}">Open full Mind-Map Atlas →</a>'
+        f'<a class="atlas-full-link" href="{escape(_resolve_href("atlas.html", path_prefix), quote=True)}">Open project map →</a>'
         if compact else ''
     )
 
@@ -329,7 +329,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     <strong class="atlas-preview-title" data-atlas-preview-title>Choose a project or lab</strong>
     <p class="atlas-preview-desc" data-atlas-preview-desc></p>
   </div>
-  <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse Engineering Blogs →</a>
+  <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse engineering notes →</a>
 </div>
 {related_list}
 {cards_block}
@@ -337,12 +337,10 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 
 
 def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
-                      demo_script_href='portfolio-demo.mjs', has_rag_guide=True,
-                      has_rag_notebook=True, has_systems_lab=False, available_pages=None):
+                      demo_script_href='portfolio-demo.mjs', has_systems_lab=False, available_pages=None):
     """Render standalone dist/atlas.html with exact swiss-ikb Qingzhi header & full Mind-Map Atlas."""
     label = 'SYSTEM ATLAS' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="SITE-LICENSE.txt">Site license</a>' if public_release else ''
-    notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else 'index.html#demo'
     atlas_html = render_atlas_stage(
         path_prefix='',
         current_key='atlas',
@@ -360,13 +358,7 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header">
 <a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation">
-<a href="index.html#projects">Projects</a>
-<a href="atlas.html" aria-current="page">Mind-Map Atlas</a>
-<a href="{escape(notebook_href, quote=True)}">Notebook RAG Lab</a>
-<a href="blog.html">Engineering Blogs</a>
-<a href="agent-continue.html">Agent Continue</a>
-</nav></header>
+{render_main_navigation(current='map')}</header>
 <main class="portfolio-main" id="main-content">
 {atlas_html}
 </main>

@@ -500,6 +500,9 @@ def guide_teaser():
 def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence'):
     questions = (
         ('Which sources may the system use?', '#047857', (
+            ('blog-weflow-09-project-hint-and-scope.html', '',
+             'Grass · Prefer one project or restrict the room',
+             'Run the same phrase in two lookup modes. Inspect the matched words and see which passage is eligible to support the answer.'),
             ('blog-weflow-07-context-in-a-real-workflow.html', '',
              'Forge and Grass · Recall a project decision',
              'Ask the same question in two rooms. Check which room may read the handoff and which revision gives the current decision.'),

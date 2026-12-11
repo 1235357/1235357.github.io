@@ -674,6 +674,13 @@ class NavigationTest(unittest.TestCase):
         mobile_summary = '<summary>On this page<span class="mobile-outline-location"'
         self.assertIn(mobile_summary, article)
         self.assertLess(article.index('</h1>'), article.index(mobile_summary))
+        self.assertRegex(
+            article,
+            r'(?s)<div class="mobile-reading-nav"><details class="mobile-outline">.*?'
+            r'</nav></details><details class="mobile-project-nav"><summary>Project chapters</summary>',
+        )
+        self.assertIn('name="mobile-reading-project"', article)
+        self.assertIn('name="reading-project"', article)
         index = (build.ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('aria-label="Article sections"', index)
 
@@ -724,7 +731,7 @@ class ProfileHierarchyTest(unittest.TestCase):
 
     def setUp(self):
         self.profile = json.loads(Path(__file__).with_name('portfolio.json').read_text(encoding='utf-8'))
-        self.output = build.render_home(self.profile, public_release=True, has_rag_guide=True, has_rag_notebook=True)
+        self.output = build.render_home(self.profile, public_release=True)
 
         class Structure(HTMLParser):
             def __init__(self):
@@ -930,6 +937,8 @@ class MainNavExtractor(HTMLParser):
         self.in_main_nav = False
         self.in_link = False
         self.labels = []
+        self.hrefs = []
+        self.current_links = []
         self.current = []
 
     def handle_starttag(self, tag, attrs):
@@ -939,6 +948,10 @@ class MainNavExtractor(HTMLParser):
         elif self.in_main_nav and tag == 'a':
             self.in_link = True
             self.current = []
+            href = attributes.get('href')
+            self.hrefs.append(href)
+            if attributes.get('aria-current'):
+                self.current_links.append(href)
 
     def handle_endtag(self, tag):
         if self.in_main_nav and tag == 'a' and self.in_link:
@@ -1024,13 +1037,19 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
             *(p.name for p in sorted(dist.glob('blog-*.html'))),
             *(f'projects/{p.name}' for p in sorted((dist / 'projects').glob('*.html'))),
         ]
-        expected_nav = ['Projects', 'Mind-Map Atlas', 'Notebook RAG Lab', 'Engineering Blogs', 'Agent Continue']
+        expected_nav = ['Projects', 'Project map', 'Browser labs', 'Engineering notes']
         for rel in nav_pages:
             html = (dist / rel).read_text(encoding='utf-8')
             with self.subTest(page=rel):
                 extractor = MainNavExtractor()
                 extractor.feed(html)
                 self.assertEqual(extractor.labels, expected_nav, f'Nav mismatch in {rel}')
+                prefix = '../' if '/' in rel else ''
+                home = '' if rel == 'index.html' else prefix + 'index.html'
+                self.assertEqual(extractor.hrefs, [
+                    home + '#projects', prefix + 'atlas.html', home + '#demo', prefix + 'blog.html',
+                ])
+                self.assertEqual(len(extractor.current_links), 0 if rel == 'index.html' else 1)
                 self.assertNotIn('\u2197', html, f'Unexpected U+2197 in {rel}')
 
         rag_index = (dist / 'browser-rag/index.html').read_text(encoding='utf-8')

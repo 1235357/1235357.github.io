@@ -4,6 +4,31 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+const CONTEXT_EXAMPLE = Object.freeze([
+  { id: 'P1', project: 'Packaging', text: 'The release window moved to Thursday. Approval is pending.' },
+  { id: 'P2', project: 'Packaging', text: 'The rollback owner will review the migration.' },
+  { id: 'T1', project: 'Training', text: '# Release window\nTuesday is reserved for onboarding.' },
+]);
+
+export function compareContextSearch(query, projectHint, roomScope) {
+  const tokens = query.toLowerCase().split(/[\s,，、;；]+/u).filter(Boolean);
+  const matches = CONTEXT_EXAMPLE.map(record => {
+    const lowerText = record.text.toLowerCase();
+    const matched = tokens.filter(token => lowerText.includes(token));
+    const base = matched.length * (record.text.startsWith('#') ? 3 : 1);
+    return { ...record, matched, base };
+  }).filter(row => row.base > 0);
+
+  return {
+    preferred: matches.map(row => {
+      const multiplier = row.project === projectHint ? 2 : 1;
+      return { ...row, multiplier, score: row.base * multiplier };
+    })
+      .sort((a, b) => b.score - a.score),
+    scoped: matches.filter(row => row.project === roomScope).sort((a, b) => b.base - a.base),
+  };
+}
+
 // ==================== CELL 1: 4-TIER SQL RBAC + PROVENANCE_RANK RRF ====================
 export const RBAC_ALLOWED_DOMAINS = Object.freeze({
   public_client: Object.freeze(['public_docs']),
@@ -356,6 +381,26 @@ if (typeof document !== 'undefined') {
     if (pre) pre.textContent = JSON.stringify(data, null, 2);
   }
 
+  function renderContextSearch() {
+    const form = document.getElementById('sl-context-form');
+    const { preferred, scoped } = compareContextSearch(form.elements.term.value, form.elements.hint.value, form.elements.scope.value);
+    const table = document.getElementById('sl-context-scores');
+    const status = document.getElementById('sl-context-summary');
+    status.textContent = preferred.length
+      ? `Project preference: ${preferred.map(row => row.id).join(' → ')}. Room scope: ${scoped.map(row => row.id).join(' → ') || 'no eligible match'}.`
+      : 'Neither search found a matching passage.';
+    const scopeRanks = new Map(scoped.map((row, index) => [row.id, index + 1]));
+    table.replaceChildren(...preferred.map(row => {
+      const tr = el('tr');
+      const source = el('th', '', `${row.id} · ${row.project}`);
+      source.scope = 'row';
+      const scopedResult = scopeRanks.has(row.id) ? `#${scopeRanks.get(row.id)} · score ${row.base}` : 'Excluded by scope';
+      tr.append(source, el('td', 'sl-context-passage', row.text), el('td', '', row.matched.join(', ')),
+        el('td', '', `${row.base} × ${row.multiplier} = ${row.score}`), el('td', '', scopedResult));
+      return tr;
+    }));
+  }
+
   function runCell1() {
     const t0 = performance.now();
     document.querySelectorAll('[data-rbac-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rbacRole === state.rbacRole)));
@@ -392,6 +437,7 @@ if (typeof document !== 'undefined') {
     tbl.append(thead, tbody);
     tblHost.replaceChildren(tbl);
 
+    renderContextSearch();
     writeJson(1, res);
     markDone(1, performance.now() - t0);
   }
@@ -560,7 +606,14 @@ if (typeof document !== 'undefined') {
     });
 
     document.getElementById('sl-run-all')?.addEventListener('click', runAll);
+    const contextForm = document.getElementById('sl-context-form');
+    contextForm.addEventListener('submit', event => {
+      event.preventDefault();
+      renderContextSearch();
+      syncEmbedHeight();
+    });
     document.getElementById('sl-reset')?.addEventListener('click', () => {
+      contextForm.reset();
       state.rbacRole = 'public_client'; state.rbacMode = 'pre_filter';
       state.contextK = 262; state.hotExpertSlots = 192; state.kvDtype = 'INT8'; state.mtpAcceptPct = 72;
       state.prunerRole = 'researcher';

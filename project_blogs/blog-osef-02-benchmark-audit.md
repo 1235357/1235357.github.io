@@ -67,4 +67,4 @@ In this fictional audit, a new source yields **240 validation windows from 60 re
 <p>Record <strong>90/240 = 37.5%</strong> exact query–plan overlap, zero repeated video IDs under the stated comparison, and seven shared feature-row hashes. Each rate needs its own unit. Map shared feature rows back to the candidate recordings before reporting how many cases they affect. Eleven versus nine shows that the simple plan is competitive on these saved locations and this cohort. Retain the source for diagnosis. Before ranking methods on new procedures, define an evaluation cohort separated by recording and query family, check for near duplicates, and report whether its labels distinguish the procedures being compared.</p>
 </details>
 
-[Return to the main OSEF walkthrough](blog-osef-video-evidence.html) · [Read the public preprint](https://arxiv.org/abs/2607.29401v3)
+[Return to the main OSEF walkthrough](blog-osef-video-evidence.html) · [Continue to the reference-sensitivity study](blog-osef-03-reference-sensitivity.html) · [Read the public preprint](https://arxiv.org/abs/2607.29401v3)

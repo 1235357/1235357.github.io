@@ -105,6 +105,27 @@
           <summary>Inspect Raw Intermediate JSON · Cell [1]</summary>
           <pre id="sl-json-1" class="sl-json-pre"></pre>
         </details>
+
+        <section class="sl-subcard sl-context-compare" id="sl-context-scope" aria-labelledby="sl-context-title">
+          <h3 id="sl-context-title">A search preference and a room's access scope</h3>
+          <p>Search three invented passages. Compare a project preference over all sample passages with a simulated lookup restricted to the allowed room.</p>
+          <form id="sl-context-form" class="sl-param-grid">
+            <label class="sl-field"><span>Search words</span><input name="term" type="search" value="release window" maxlength="120"></label>
+            <label class="sl-field"><span>Project preference</span><select name="hint"><option>Packaging</option><option>Training</option><option value="">None</option></select></label>
+            <label class="sl-field"><span>Allowed room</span><select name="scope"><option>Packaging</option><option>Training</option></select></label>
+            <button type="submit" class="sl-btn sl-btn-sm">Compare searches</button>
+          </form>
+          <p id="sl-context-summary" role="status" aria-live="polite"></p>
+          <div class="sl-table-wrap" tabindex="0" role="region" aria-label="Search score details">
+            <table class="sl-table">
+              <thead>
+                <tr><th scope="col">Record</th><th scope="col">Example passage</th><th scope="col">Matched words</th><th scope="col">Project preference</th><th scope="col">Room scope</th></tr>
+              </thead>
+              <tbody id="sl-context-scores"></tbody>
+            </table>
+          </div>
+          <p><a class="sl-doc-link" href="../blog-weflow-09-project-hint-and-scope.html" target="_top">Read the engineering case</a></p>
+        </section>
       </div>
     </article>
 

@@ -187,6 +187,39 @@ export const PROJECT_SOURCE_DOCUMENTS = Object.freeze([
     text: 'The local approval ledger checks the account, draft identifier, approved content hash, expiry, and prior use. A token for a different content hash fails the check. A token already consumed is rejected on replay. These ledger tests use local fixtures. Provider submission and mailbox receipt are separate events.',
   }),
   publicProjectNote({
+    id: 'public-weflow-hybrid-text-cutoff',
+    title: 'WeFlow hybrid search: an eligible passage can miss the lexical cutoff',
+    system: 'Hybrid candidate coverage',
+    query: 'What does the shared forty-match lexical cutoff do before WeFlow rank fusion?',
+    source: {
+      section: 'WeFlow public hybrid source · Bound text candidates before fusion',
+      url: 'https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/engine.py#L410-L476',
+    },
+    text: 'The public hybrid store builds a scoped dense ranking and reads up to forty lexical matches from the shared text index. It intersects the lexical matches with the eligible row IDs before rank fusion. A permissible passage below the shared lexical cutoff does not enter through that branch, although dense ranking can still retrieve it. The separate lexical-only reader places the allowed domain in the query before its result limit.',
+  }),
+  publicProjectNote({
+    id: 'public-serving-fallback-alias',
+    title: 'The completed model route identifies the responding service',
+    system: 'Model routing receipts',
+    query: 'Which responding alias does the public failover router return after primary failure?',
+    source: {
+      section: 'WeFlow public reference · Failover response and model alias',
+      url: 'https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110',
+    },
+    text: 'The public failover router tries a primary service and falls back when that request fails. A successful call returns the alias of the service whose response the router used. Use that alias when reading a completed routing receipt. A configured name and a completed response answer different questions, and the alias alone does not identify the model weights loaded by a particular server.',
+  }),
+  publicProjectNote({
+    id: 'public-cs496-snapshot-binding',
+    title: 'CS 496 Evidence Agent: verify an exact passage against its capture',
+    system: 'Evidence snapshot integrity',
+    query: 'How does a unique candidate verify its passage SHA-256 and raw capture identity?',
+    source: {
+      section: 'CS 496 Evidence Agent · Selection and raw capture checks',
+      url: 'https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/retrieval_review.py#L23-L68',
+    },
+    text: 'The reviewed passage must match a unique candidate under the evidence selection. The retrieval review checks the source lane, URL, anchor, passage SHA-256 and raw capture identity, then verifies the original bytes. A valid binding identifies the captured evidence for that case. Determining whether it supports a proposed answer is a separate review.',
+  }),
+  publicProjectNote({
     id: 'public-zebra-datawedge-ranking',
     title: 'Zebra TechDocs: trace the NFC and reboot FAQ ranks',
     system: 'Lexical retrieval evaluation',

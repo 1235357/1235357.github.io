@@ -78,12 +78,11 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         self.assertIn('href="../agent-continue.html"', portal)
         self.assertIn('href="privacy.html"', portal)
         self.assertIn('127.0.0.1:39140', privacy)
-        self.assertIn('href="../browser-rag/notebook.html">Notebook RAG Lab</a>', privacy)
+        self.assertIn('href="../index.html#demo">Browser labs</a>', privacy)
         for page_name, html in (('showcase', showcase), ('portal', portal), ('privacy', privacy)):
             with self.subTest(nav=page_name):
-                self.assertIn('>Notebook RAG Lab</a>', html)
-                self.assertIn('>Engineering Blogs</a>', html)
-                self.assertNotIn('>Labs</a>', html)
+                self.assertIn('>Browser labs</a>', html)
+                self.assertIn('>Engineering notes</a>', html)
         self.assertIn('src="figures/03-ranking-vs-threshold.svg"', ch03)
         self.assertIn('href="figures/03-ranking-vs-threshold.drawio"', ch03)
 

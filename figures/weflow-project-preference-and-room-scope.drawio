@@ -1,0 +1,24 @@
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="weflow-project-preference-and-room-scope" name="Project preference and room scope">
+    <mxGraphModel dx="900" dy="448" grid="1" gridSize="10" page="1" pageWidth="900" pageHeight="448" background="#fafaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Where does Training leave the search?" style="text;html=1;align=left;verticalAlign=middle;fontSize=25;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="24" y="14" width="852" height="36" as="geometry"/></mxCell>
+        <mxCell id="subtitle" value="Query: release window · Project preference: Packaging · Allowed room: Packaging" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="24" y="50" width="852" height="26" as="geometry"/></mxCell>
+        <mxCell id="rank" value="KEYWORD LOOKUP WITH A PREFERENCE" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="24" y="90" width="852" height="155" as="geometry"/></mxCell>
+        <mxCell id="access" value="LOOKUP INSIDE THE ROOM’S SCOPE" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#f2f8e1;strokeColor=#4a6400;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="24" y="267" width="852" height="155" as="geometry"/></mxCell>
+        <mxCell id="r1" value="&lt;b&gt;Match both passages&lt;/b&gt;&lt;br&gt;T1 · Training heading&lt;br&gt;P1 · Packaging prose" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;fontSize=15;align=left;spacingLeft=13;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="42" y="137" width="230" height="87" as="geometry"/></mxCell>
+        <mxCell id="r2" value="&lt;b&gt;Double Packaging’s score&lt;/b&gt;&lt;br&gt;Training: (3 + 3) × 1 = 6&lt;br&gt;Packaging: (1 + 1) × 2 = 4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;fontSize=15;align=left;spacingLeft=13;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="335" y="137" width="230" height="87" as="geometry"/></mxCell>
+        <mxCell id="r3" value="&lt;b&gt;Rank all matches&lt;/b&gt;&lt;br&gt;1. T1 · Training&lt;br&gt;2. P1 · Packaging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6edfa;strokeColor=#002fa7;fontSize=15;align=left;spacingLeft=13;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="628" y="137" width="230" height="87" as="geometry"/></mxCell>
+        <mxCell id="a1" value="&lt;b&gt;Resolve allowed room&lt;/b&gt;&lt;br&gt;Packaging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;fontSize=15;align=left;spacingLeft=13;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="42" y="314" width="230" height="87" as="geometry"/></mxCell>
+        <mxCell id="a2" value="&lt;b&gt;Restrict the candidates&lt;/b&gt;&lt;br&gt;T1 belongs to Training.&lt;br&gt;P1 remains eligible." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;fontSize=15;align=left;spacingLeft=13;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="335" y="314" width="230" height="87" as="geometry"/></mxCell>
+        <mxCell id="a3" value="&lt;b&gt;Use the eligible match&lt;/b&gt;&lt;br&gt;1. P1 · Packaging&lt;br&gt;Check the saved revision." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2f8e1;strokeColor=#4a6400;fontSize=15;align=left;spacingLeft=13;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="628" y="314" width="230" height="87" as="geometry"/></mxCell>
+        <mxCell id="r12" source="r1" target="r2" style="endArrow=block;strokeColor=#002fa7;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r23" source="r2" target="r3" style="endArrow=block;strokeColor=#002fa7;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a12" source="a1" target="a2" style="endArrow=block;strokeColor=#4a6400;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a23" source="a2" target="a3" style="endArrow=block;strokeColor=#4a6400;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
