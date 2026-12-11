@@ -24,7 +24,7 @@ Four repair videos show someone working on a laptop. Which one shows a disk bein
 
 Start with the marked clips in Figure 1, then compare the saved soap and salmon predictions. Figure 3 explains how the model makes its final choice. The tables and supplementary figures show where that choice helps and where it still fails.
 
-This guide follows the public preprint by Zhentong Ye and co-authors. It uses the paper's original figures and distinguishes diagrams that explain the method from results measured on recordings. [Read arXiv v3](https://arxiv.org/abs/2607.29401v3) · [Open the full paper and supplement](https://arxiv.org/pdf/2607.29401v3)
+This guide follows the public preprint by Zhentong Ye and co-authors. Figure 1 uses schematic footage to define the task. Figure 4 traces two saved model outputs, and Figure S3 shows how the evaluation changes when the reference endpoints change. [Read arXiv v3](https://arxiv.org/abs/2607.29401v3) · [Open the full paper and supplement](https://arxiv.org/pdf/2607.29401v3)
 
 <a id="1-what-cross-video-scene-procedure-planning-cvspp-actually-demands"></a>
 
@@ -39,7 +39,7 @@ In Figure 1(b), start at the box on the left. It describes a laptop with the dis
 
 With the start and end frames already provided, a model can focus on predicting the steps. A moment-retrieval system instead locates a described event. In **cross-video scene procedure planning** (CVSPP), the model gets a text description of the start and goal, candidate videos, and a requested number of actions. It must return all three outputs together: the video, the time window, and the ordered action labels.
 
-We count a **joint success** only when one annotated reference supports all three. For the interval we use intersection over union (IoU), which divides the shared duration by the duration covered by either interval. At a threshold of 0.5, an overlap of one bin out of two passes if the bins come from the same recording and the entire ordered label sequence matches that reference. Mixing the video from one reference with the plan from another earns no joint credit. [Task formulation and joint evaluation](https://arxiv.org/html/2607.29401v3#S4)
+We count a **joint success** only when one annotated reference supports all three. For the interval we use intersection over union (IoU), which divides the shared duration by the duration covered by either interval. At a threshold of 0.5, an overlap of one bin out of two passes if the bins come from the same recording and the entire ordered label sequence matches that reference. Suppose one annotated example has video V2 and plan (A, B, C), and a second has video V3 and plan (A, D, C). If the model selects the correct window in V2 with (A, D, C), the video–interval and complete-plan scores can each pass. The joint score is zero because no single example supports that combination. [Task formulation and joint evaluation](https://arxiv.org/html/2607.29401v3#S4)
 
 > Does the plan have evidence? Ask whether one annotated example supports the recording, the time window, and every ordered action.
 
@@ -56,7 +56,7 @@ Figure 4 shows two COIN cases in which the evidence branch chooses one video and
 
 **Make Soap, sample 1496.** The selected video is V1, the reference video. The prediction covers one of the two inclusive reference bins, so its IoU is 1 ÷ 2 = 0.5. The three predicted labels match three consecutive COIN annotation records that share an action label. This is agreement with the released annotations.
 
-**Make Salmon, sample 742.** V4 wins the evidence score while the reference video V2 ranks fourth. The planner's attention is highest on V2, but it cannot change which video the evidence branch returned in this hard-selection run. The second action label also differs. Matching bin numbers across two different videos supplies no temporal evidence for joint success. [Case analysis and attention definitions](https://arxiv.org/html/2607.29401v3#S6.SS6)
+**Make Salmon, sample 742.** V4 wins the evidence score while the reference video V2 ranks fourth. The planner's attention is highest on V2, but it cannot change which video the evidence branch returned in this hard-selection run. The second action label also differs. Matching bin numbers across two different videos supplies no temporal evidence for joint success. Both cases are from the saved hard-selection baseline. The attention bars summarize where the planner looked. The results section below uses separate paired comparisons to measure the effect of compatible mass. [Case analysis and attention definitions](https://arxiv.org/html/2607.29401v3#S6.SS6)
 
 <a id="3-inside-osef-token-global-evidence-fusion-compatible-mass-decoding"></a>
 <a id="step-by-step-walkthrough-of-panel-a"></a>
@@ -64,7 +64,7 @@ Figure 4 shows two COIN cases in which the evidence branch chooses one video and
 
 ## Keep the evidence until it is time to choose
 
-The failure above motivates delaying the final choice. In Figure 3(a), the evidence branch scores where an interval could begin and end. In the example configuration, each of four videos has 16 bins. Each video has 16 × 17 ÷ 2 = 136 possible inclusive intervals, so there are 544 candidate intervals in all. The interval-conditioned planner can read the candidate clip features while estimating an ordered plan for each interval. The model combines an interval's probability and the probabilities of the actions in its complete plan.
+The failure above motivates delaying the final choice. In Figure 3(a), the evidence branch scores where an interval could begin and end. In the example configuration, each of four videos has 16 bins. Each video has 16 × 17 ÷ 2 = 136 possible inclusive intervals, so there are 544 candidate intervals in all. For each of those 544 interval choices, the Figure 3(a) planner can still read all 64 clip features. Those are the four videos times 16 bins. Each clip carries its position relative to the proposed interval and whether it belongs to the proposed video. The model multiplies the interval probability by the probabilities of the actions in that interval's complete plan. This is the primary NIV configuration. The CrossTask comparison uses a separate locator and window planner, and the COIN comparison combines local and global representations.
 
 <figure class="kunling-figure" id="osef-paper-fig3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig3-architecture-cm.png"><img src="figures/osef-paper-fig3-architecture-cm.png" alt="Figure 3. Panel a goes from query and video features to interval scores and complete action plans. Panel b illustrates two overlapping intervals in V1 that share a plan and one higher-scoring individual hypothesis in V2." width="2481" height="2142" loading="lazy" decoding="async"></a></div>
@@ -86,7 +86,7 @@ A video source can have many clips but provide little evidence that a system dis
 <figcaption><strong>Paper Figure 2.</strong> Panel (a) shows a wording check for native queries. Panel (b) accounts for all 25,750 eligible videos across the eleven sources, including categories that were unsuitable for model ranking. <a href="https://arxiv.org/html/2607.29401v3#S3.F2">Figure 2 in the paper</a></figcaption>
 </figure>
 
-Native procedural labels from COIN, CrossTask, and NIV form the foundation of the ranking comparisons. Converted sources illustrate different failure modes. For example, converting broad captions into discrete labels can leave many clips sharing the same plan. GUIDE was withheld from ranking after the audit found that 72.3% of validation pairs already appeared in training. The census includes those videos so readers can see how much material each decision affected. [Benchmark construction and source inventory](https://arxiv.org/html/2607.29401v3#S3)
+Native procedural labels from COIN, CrossTask, and NIV form the foundation of the ranking comparisons. Converted sources illustrate different failure modes. For example, converting broad captions into discrete labels can leave many clips sharing the same plan. GUIDE was withheld from ranking after the audit found that 72.3% of validation pairs already appeared in training. The census includes those videos so readers can see how much material each decision affected. The companion audit calculates the overlap from the published counts and tests what changes when a frequent plan replaces a model's prediction. [Read the benchmark audit](blog-osef-02-benchmark-audit.html) · [Benchmark construction and source inventory](https://arxiv.org/html/2607.29401v3#S3)
 
 <a id="4-what-the-numbers-actually-show-and-where-evaluation-can-trick-you"></a>
 <a id="41-nine-adapted-planner-families-vs-shared-plan-osef-paper-table-3a"></a>
@@ -111,7 +111,14 @@ If you compare planner families in Table 3(a), read its video–plan column as a
 
 ### The timestamps can reverse the result
 
-Keep the NIV three-action predictions and reference examples fixed. With references projected onto 16 bins, compatible mass gains 2.40 points over MAP. Evaluate against the original annotation endpoints and the same predictions score 19.42% with MAP and 16.32% with compatible mass, so compatible mass trails MAP by 3.10 points. Near the overlap threshold, changing the reference representation can change which predictions pass. For a new dataset, record the time base along with the model, decoder, and threshold. [Temporal-reference analysis](https://arxiv.org/html/2607.29401v3#S6.SS5)
+In supplementary Figure S3, start in the upper-left panel and find 0.5 on the horizontal axis. Each curve uses the same three-action NIV predictions and the same annotated examples. The blue circle uses references projected onto 16 bins. The orange square uses the annotation endpoints before projecting them onto the grid.
+
+<figure class="kunling-figure" id="osef-paper-fig-s3">
+<div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img src="figures/osef-paper-fig-s3-reference-sensitivity.png" alt="Supplementary Figure S3. In the upper-left three-action OSEF panel, the blue original-grid curve is above zero at evaluation IoU 0.5 while the orange curve for unsnapped boundaries is below zero." width="1700" height="1057" loading="lazy" decoding="async"></a></div>
+<figcaption><strong>Paper supplementary Figure S3.</strong> The dashed line marks a tie between compatible mass and MAP. At an evaluation threshold of 0.5, the three-action OSEF gain changes from +2.40 to −3.10 percentage points when only the reference intervals change. The horizontal axis varies the threshold used to score the fixed outputs. Compatible-mass decoding itself used 0.5 in all panels. <a href="https://arxiv.org/pdf/2607.29401v3#page=49">Figure S3 in the supplement</a></figcaption>
+</figure>
+
+On the 16-bin reference, MAP scores 26.93% and compatible mass scores 29.33%. At the original annotation endpoints they score 19.42% and 16.32%, respectively. Imagine that a prediction originally covered one of two reference bins. If the reference moves slightly, the overlap can fall just below 0.5 even though the model returned the same output. For a new evaluation, record the annotation time base and explicitly state how the reference intervals are projected. [Temporal-reference analysis](https://arxiv.org/html/2607.29401v3#S6.SS5)
 
 <a id="6-external-real-video-diagnostics-retaining-negative-mixed-evidence-honestly"></a>
 <a id="61-five-matched-visual-banks-on-103-original-niv-recordings-figure-5"></a>
@@ -131,23 +138,23 @@ On 103 historical NIV training recordings, the local probes receive the annotate
 
 <figure class="kunling-figure" id="osef-paper-fig6">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig6-dara-natural-orders.png"><img src="figures/osef-paper-fig6-dara-natural-orders.png" alt="Two pairs of DaRA warehouse recordings. Within each pair the first and last action labels are shared, while adding filling material and removing an elastic band occur in opposite orders." width="1900" height="1510" loading="lazy" decoding="async"></a></div>
-<figcaption><strong>Paper supplementary Figure A.19.</strong> The middle two actions swap order even though the outer action labels match. These are credited DaRA v1 frames with document regions masked, reproduced from the public supplement under the dataset's CC BY-NC 4.0 attribution. <a href="https://arxiv.org/pdf/2607.29401v3#page=31">DaRA examples in the supplement</a></figcaption>
+<figcaption><strong>Paper supplementary Figure A.19.</strong> The middle two actions swap order even though the outer action labels match. The frames come from <a href="https://doi.org/10.5281/zenodo.10468174">DaRA v1 by Friedrich Niemann and colleagues</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). The paper masks document regions, and this reproduction preserves those masks. <a href="https://arxiv.org/pdf/2607.29401v3#page=31">DaRA examples in the supplement</a></figcaption>
 </figure>
 
 In a separate warehouse corpus, order-aware features identified the observed assignment for 25 of 31 opposite-order pairs when given the correct recordings and outer windows. The pairs reuse recordings and are development diagnostics. Once the system has to find its own recording and interval, the ordered visual variant achieves 11 of 639 joint successes, compared with 46 of 639 for the text prior plus a visual locator. Selecting between two supplied orders is easier to test and yields a different result from finding the entire linked answer.
 
 <a id="63-eventkitchen-cooking-stress-test-local-semantic-recognition-vs-linked-retrieval"></a>
 
-In a separate cooking stress test, image–text alignment recognizes 46 of 233 locally unseen action instances on the native time grid. With the recording, interval, and intermediate plan all unknown, the calibrated system scores 3 joint successes in 450 proxy retrieval queries. Together these examples show which inputs a local probe supplies and which work a retrieval system still has to do. [Supplementary diagnostics](https://arxiv.org/pdf/2607.29401v3#page=51)
+In a separate EventKitchen stress test, a frozen model compares sampled images with action text. When each action is already located, it recognizes 46 of 233 instances whose labels were absent from that pair's calibration fit. Exposure to those labels during pretraining is unknown. When the recording, interval, and intermediate plan are all unknown, the calibrated system finds 3 joint successes in 450 proxy retrieval queries. Try applying the same distinction to another benchmark. Does the model receive the window, or must it find and justify it? [DaRA and EventKitchen diagnostics](https://arxiv.org/pdf/2607.29401v3#page=52)
 
 <a id="7-unseen-diagnostic-self-check-transfer-test"></a>
 
 ## Try a new case
 
-In a new example, two intervals from the same recording overlap above 0.5. The first gives the plan (A, B, C) mass 0.24. The second gives (A, B, C) mass 0.22 and (A, D, C) mass 0.05. A different recording gives its best plan mass 0.38, with no other compatible support. Which plan wins under MAP? Which wins under compatible mass? Should the 0.05 be pooled?
+In a new example, two intervals from the same recording overlap above 0.5. The first gives the plan (A, B, C) mass 0.24. The second gives (A, B, C) mass 0.22 and (A, D, C) mass 0.05. A different recording gives its best plan mass 0.38, with no other compatible support. Which plan wins under MAP? Which wins under compatible mass? Should the 0.05 be pooled? Now score a returned interval with a matching video and plan. Its IoU is 0.52 on the 16-bin reference. On the original endpoints, it intersects the reference for 2 seconds and their union spans 4.1 seconds. Does it still pass at 0.5?
 
 <details>
 <summary>Check yourself and reveal the reasoning</summary>
 <p>MAP picks the 0.38 hypothesis. Compatible mass can sum 0.24 and 0.22 because the intervals meet the overlap rule and agree on the video and every label. The pooled 0.46 beats 0.38. The 0.05 supports a different plan and stays separate.</p>
-<p>If the two 0.24 and 0.22 hypotheses were in different recordings, neither would receive credit for the other's mass. A system reporting a high plan-only score would still need a joint-success check on the recording, interval, and ordered actions.</p>
+<p>The first scoring convention passes at 0.52. With the original endpoints, 2 ÷ 4.1 ≈ 0.488, so the same prediction fails because the overlap is below 0.5. Matching the video and every action stays necessary in both conventions.</p>
 </details>

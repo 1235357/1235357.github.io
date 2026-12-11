@@ -1,5 +1,13 @@
 @import url("assets/typography/atkinson.css");
 
+@font-face {
+  font-family:"Manrope";
+  src:url("assets/typography/Manrope-Variable.ttf") format("truetype");
+  font-style:normal;
+  font-weight:200 800;
+  font-display:swap;
+}
+
 :root{color-scheme:light;--paper:#fafaf8;--canvas:#f2f2ef;--panel:#ffffff;--soft:#f0f0ee;--surface-hover:#e8e8e4;--ink:#0a0a0a;--body:#252524;--muted:#525250;--text-helper:#737370;--line-subtle:#e2e2de;--line:#d4d4d0;--line-strong:#a3a39f;--accent:#002fa7;--accent-hover:#001d6b;--accent-on:#ffffff;--tint:#e6edfa;--scope-ink:#7a4f0e;--emerald:#047857;--coral:#c2410c;--violet:#4f46e5;--cyan:#0e6b82;--ikb:#002fa7;--safety-orange:#ff6b35;--lemon-green:#c5e803;--lemon:#ffd500;--terracotta:#c2410c;--ochre:#7a5f00;--ease-out:cubic-bezier(0.23,1,0.32,1);--ui:var(--font-reading);--mono:var(--font-code);--site-gutter:clamp(22px,4vw,48px);--site-measure:1120px;--paper-wash:#f2f2ef;--hairline:#e2e2de;--shadow-card:none}
 article{overflow-wrap:anywhere}
 figure{max-width:100%;margin:24px 0;overflow-x:auto}
@@ -119,7 +127,7 @@ html:has(>body.portfolio-page){color-scheme:light}
 .portfolio-page .portfolio-main>section{grid-column:content;min-width:0}
 .portfolio-page .eyebrow{font:700 14px/1.7 var(--ui);letter-spacing:.07em;color:var(--accent);margin:0 0 20px}
 .portfolio-page .personal-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.4fr);gap:6vw;align-items:center;padding:52px 0 44px}
-.portfolio-page .personal-hero h1{font-size:clamp(56px,6.1vw,84px);font-weight:800;line-height:1.06;letter-spacing:-.045em;margin:14px 0 20px}
+.portfolio-page .personal-hero h1{font-family:"Manrope",var(--ui);font-size:clamp(56px,6.1vw,84px);font-weight:800;line-height:1.06;letter-spacing:-.045em;margin:14px 0 20px}
 .portfolio-page .personal-hero h1 span{color:var(--accent);font-style:normal}
 .portfolio-page .personal-hero:not(.showcase-hero){padding:36px 0 25px}
 .portfolio-page #personal-title{font-size:clamp(46px,5.35vw,72px);margin:10px 0 12px;text-wrap:balance}
@@ -772,7 +780,9 @@ dialog.diagram-lightbox::backdrop{background:rgba(27,30,35,0.68)}
 .docs-pillar-dot{width:8px;height:8px;background:var(--pillar-color,var(--accent));display:block}
 .docs-pillar-name{min-width:0;overflow-wrap:anywhere}
 .docs-pillar-count{font:650 11.5px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--text-helper);padding:2px 5px;border:1px solid var(--line-subtle);background:var(--paper)}
-.docs-pillar>ul{margin:2px 0 6px;padding:0 0 0 6px;border-left:2px solid var(--pillar-color,var(--line))}
+.docs-pillar>ul,.docs-path-more>ul{margin:2px 0 6px;padding:0 0 0 6px;border-left:2px solid var(--pillar-color,var(--line))}
+.docs-path-more{margin:0 0 6px 8px}
+.docs-path-more>summary{padding:6px;cursor:pointer;font:650 .82rem/1.4 var(--ui);color:var(--muted)}
 .docs-active-trail{list-style:none;margin:4px 0 6px 10px !important;padding:2px 0 2px 8px !important;border-left:1px solid var(--line) !important}
 .docs-active-trail li{margin:1px 0 !important}
 .docs-active-trail a{padding:3px 6px !important;font-size:.8125rem !important;line-height:1.45 !important;color:var(--muted) !important;border-left:2px solid transparent !important}

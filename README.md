@@ -6,7 +6,7 @@ The homepage introduces four systems and research projects with direct links to 
 
 The Forge × Zebra record links directly to the public, read-only [case-study site](https://zebra-techdocs-practicum.vercel.app/) and [archive repository](https://github.com/1235357/zebra-public-site-archive), keeps model comparisons explicitly pending, and distinguishes individual contributions from team progress.
 
-The single Qingzhi light theme uses neutral paper (#fafaf8), a recessed canvas (#f2f2ef), ink (#0a0a0a), and International Klein Blue (#002fa7) for the primary action. Project accents, self-hosted Atkinson Hyperlegible Next for reading, Atkinson Hyperlegible Mono for code, and editable Draw.io diagrams support the editorial layout.
+The single Qingzhi light theme uses neutral paper (#fafaf8), a recessed canvas (#f2f2ef), ink (#0a0a0a), and International Klein Blue (#002fa7) for the primary action. Project accents and Manrope give the portfolio’s display headings a distinct voice. Atkinson Hyperlegible Next is used for long reading and navigation, and Atkinson Hyperlegible Mono for code. All three fonts are served from the site.
 
 My first-author preprint [OSEF: One-Step Evidence Fusion](https://arxiv.org/abs/2607.29401v3) studies how to predict an ordered action sequence and identify its supporting video and time interval. In v3, compatible-mass decoding improved mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN.
 
@@ -15,6 +15,8 @@ Open the [personal profile](https://1235357.github.io/), [Agent Continue showcas
 For a first source check, choose a short PDF you have permission to use. Find one answer-bearing sentence and its physical page before asking your question. Build its chunks without a model, then explicitly embed and retrieve if your device supports WebGPU. Compare the returned quote and page with your prediction. Downloading assets, retrieving a passage and generating an unverified draft are separate steps; the workspace starts no model automatically.
 
 New to RAG? Follow [the two lifecycles](articles/01-two-lifecycles.md), [source preservation](articles/04-preserve-evidence-before-embedding.md), [ranking](articles/03-ranking-is-not-confidence.md), [generation](articles/05-generation-is-not-verification.md) and [evaluation](articles/06-evaluation-labels-before-scores.md). For operating the lab, use [the execution walkthrough](articles/07-operational-receipts.md). For Python integration, read [service contracts](articles/02-contracts-before-services.md) and [verified startup](articles/08-source-bound-startup.md).
+
+See how each workflow changes what evidence means in [Forge–Grass scoped recall](project_blogs/blog-weflow-07-context-in-a-real-workflow.md), [routed model serving](project_blogs/blog-strata-05-context-to-generation.md), [Zebra version checks](project_blogs/blog-zebra-02-versioned-triage.md), and [support answer receipts](project_blogs/blog-cs496-02-audit-the-receipt.md). The reading library keeps the written date and uses the latest substantive update to select the newest note for each project. Adding a chapter to the [project catalog](project_paths.py) brings the same source into the library, sidebar, and project map.
 
 <details>
 <summary>Design and runtime release history: dated observations and their limits</summary>
