@@ -1,28 +1,28 @@
 <mxfile host="app.diagrams.net" modified="2026-12-10T18:00:00.000Z" agent="Spartina Forge v6" version="24.7.17">
   <diagram id="rag-hybrid-03b" name="Query Rewrite, Hybrid Retrieval &amp; RRF">
-    <mxGraphModel dx="960" dy="410" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="410" background="#F7F5F0" canvasBorder="0">
+    <mxGraphModel dx="960" dy="410" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="410" background="#fafaf8" canvasBorder="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="hdr_title" value="Hybrid Search — Query Rewrite, Parallel Dense + BM25 &amp; Reciprocal Rank Fusion" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
           <mxGeometry x="20" y="10" width="920" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="q" value="&lt;b&gt;Query&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFDF9;strokeColor=#1B1E23;strokeWidth=1.8;fontColor=#1B1E23;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="q" value="&lt;b&gt;Query&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0a0a0a;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="22" y="174" width="114" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="rew" value="&lt;b&gt;Query&lt;/b&gt;&lt;br&gt;&lt;b&gt;Rewriter&lt;/b&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4338CA;strokeWidth=1.8;fontColor=#1B1E23;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="rew" value="&lt;b&gt;Query&lt;/b&gt;&lt;br&gt;&lt;b&gt;Rewriter&lt;/b&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="180" y="168" width="152" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="dense" value="&lt;b&gt;Dense&lt;/b&gt;&lt;br&gt;&lt;b&gt;Vector DB&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Semantic Recall&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4338CA;strokeWidth=1.8;fontColor=#1B1E23;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="dense" value="&lt;b&gt;Dense&lt;/b&gt;&lt;br&gt;&lt;b&gt;Vector DB&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Semantic Recall&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="394" y="68" width="160" height="108" as="geometry" />
         </mxCell>
-        <mxCell id="bm25" value="&lt;b&gt;BM25&lt;/b&gt;&lt;br&gt;&lt;b&gt;Lexical Index&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Exact IDs / Codes&lt;/span&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#ECFDF3;strokeColor=#15803D;strokeWidth=1.8;fontColor=#1B1E23;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="bm25" value="&lt;b&gt;BM25&lt;/b&gt;&lt;br&gt;&lt;b&gt;Lexical Index&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Exact IDs / Codes&lt;/span&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="394" y="244" width="160" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="rrf" value="&lt;b&gt;RRF&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;1 / (k + rank)&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#FFF3EC;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#1B1E23;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="rrf" value="&lt;b&gt;RRF&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;1 / (k + rank)&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#fee8de;strokeColor=#ff6b35;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=15.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="614" y="168" width="138" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="out" value="&lt;b&gt;Top-K&lt;/b&gt;&lt;br&gt;&lt;b&gt;Context&lt;/b&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=5;backFill=#ffffff;frontCount=3;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#CA8A04;strokeWidth=1.8;fontColor=#1B1E23;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="out" value="&lt;b&gt;Top-K&lt;/b&gt;&lt;br&gt;&lt;b&gt;Context&lt;/b&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=5;backFill=#ffffff;frontCount=3;whiteSpace=wrap;html=1;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="802" y="166" width="136" height="86" as="geometry" />
         </mxCell>
         <mxCell id="brk_11" value="" style="shape=curlyBracket;direction=left;fillColor=none;strokeColor=#475569;strokeWidth=2.4;" vertex="1" parent="1">
@@ -37,10 +37,10 @@
         <mxCell id="step_14" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="576" y="152" width="26.0" height="26.0" as="geometry" />
         </mxCell>
-        <mxCell id="e_15" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="q" target="rew">
+        <mxCell id="e_15" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#252524;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="q" target="rew">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_16" value="Vectors" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.35;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="rew" target="dense">
+        <mxCell id="e_16" value="Vectors" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#252524;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.35;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="rew" target="dense">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="362" y="198" />
@@ -49,7 +49,7 @@
             <mxPoint x="-10" y="-24" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_17" value="Terms" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.65;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="rew" target="bm25">
+        <mxCell id="e_17" value="Terms" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#252524;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.65;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="rew" target="bm25">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="362" y="222" />
@@ -58,7 +58,7 @@
             <mxPoint x="-10" y="24" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_18" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.35;" edge="1" parent="1" source="dense" target="rrf">
+        <mxCell id="e_18" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#252524;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.35;" edge="1" parent="1" source="dense" target="rrf">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="580" y="122" />
@@ -66,7 +66,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_19" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.65;" edge="1" parent="1" source="bm25" target="rrf">
+        <mxCell id="e_19" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#252524;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.65;" edge="1" parent="1" source="bm25" target="rrf">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="580" y="292" />
@@ -74,7 +74,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_20" value="Blend" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#2E3440;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="rrf" target="out">
+        <mxCell id="e_20" value="Blend" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#252524;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="rrf" target="out">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="txt_21" value="&lt;code&gt;rank-only fusion avoids normalizing uncalibrated cosine [0..1] vs unbounded BM25 scores&lt;/code&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#166534;fillColor=none;strokeColor=none;" vertex="1" parent="1">

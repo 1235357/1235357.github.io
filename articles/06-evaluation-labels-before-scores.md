@@ -170,3 +170,10 @@ In financial filings, valid JSON or high cosine similarity cannot rescue an extr
 <summary>Check your prediction: faithful yet irrelevant answer</summary>
 <p>Retrieval succeeded (<code>0.91</code>) and the LLM did not invent external facts (<code>0.94</code> Faithfulness), yet failed to address the actual question asked (<code>0.32</code> Answer Relevance) — for example, answering <em>"What was FY2025 Net Income?"</em> with <em>"The company manufactures data-center GPUs and networking switches,"</em> which is completely grounded in retrieved passages yet misses the metric.</p>
 </details>
+
+## Cross-System Verification: From Financial Rubrics to Blind & Multimodal Audits
+
+The rule **"adjudicate labels before computing aggregate scores"** generalizes directly across our other evaluation systems:
+- **Blind Human Pairwise Adjudication ([ReviewReceipt](blog-reviewreceipt-blind.html)):** Seals candidate identities server-side and enforces complementary column orders (`order1 !== order2`) so primacy bias cancels instead of inflating preference totals.
+- **Enterprise Documentation Audits ([Forge × Zebra](blog-zebra-techdocs.html)):** Keeps `54` retrospective forum patterns strictly separate from `9` human-verified live `techdocs.zebra.com` findings pinned by SHA-256 snapshots.
+- **Multimodal Video Evidence ([OSEF Walkthrough](blog-osef-video-evidence.html)):** Audits `25,750` `T=3` videos fail-closed, quarantining label-degenerate sources and withholding `GUIDE` (`72.3%` train/val pair overlap) before reporting a single headline metric.

@@ -21,6 +21,13 @@
       "src": "browser-rag/notebook.html?embed=1"
     },
     {
+      "id": "systems-lab",
+      "title": "Multi-System Glass-Box Lab",
+      "tab_label": "Multi-System Glass-Box Lab",
+      "subtitle": "Run 4 live computation cells: 4-Tier SQL RBAC Pre-Filter RRF, Strata 24GB/250GB MoE + 262K KV + 4-Token MTP, WeFlow 34->11 Pruner + Email MCP SHA-256 Gate, and OSEF Compatible-Mass Lattice.",
+      "src": "browser-rag/systems-lab.html?embed=1"
+    },
+    {
       "id": "agent-continue",
       "title": "Agent Continue · 6-Layer Bridge",
       "tab_label": "Agent Continue Bridge",

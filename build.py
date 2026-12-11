@@ -23,6 +23,7 @@ from visual_exports import write_exports
 from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
 from rag_reading import CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
+from atlas import render_atlas_page, render_atlas_stage
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -45,7 +46,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         mobile_summary = 'On this page' if outline else 'RAG documentation'
         mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
         mobile_series = (
-            f'<details class="mobile-series-drawer"><summary>Browse full 22-post series</summary>{docs_tree_html}</details>'
+            f'<details class="mobile-series-drawer"><summary>Browse 6-pillar engineering library</summary>{docs_tree_html}</details>'
             if (outline and docs_tree_html) else docs_tree_html
         )
         mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{mobile_nav}{mobile_series}</details>'
@@ -85,6 +86,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     notebook_nav_href = f'{path_prefix}browser-rag/notebook.html' if has_rag_guide else f'{path_prefix}index.html#demo'
     reading_navigation = (
         f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects"{nav_current("work")}>Projects</a>'
+        + f'<a href="{path_prefix}atlas.html"{nav_current("atlas")}>Mind-Map Atlas</a>'
         + f'<a href="{notebook_nav_href}"{nav_current("rag-lab")}>Notebook RAG Lab</a>'
         + f'<a href="{series_url}"{nav_current("blog")}>Engineering Blogs</a>'
         + (f'<a href="{path_prefix}agent-continue.html"{nav_current("agent-continue")}>Agent Continue</a>' if has_agent_continue else '')
@@ -108,13 +110,13 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     return f'''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f6f5f0">
+<meta name="theme-color" content="#fafaf8">
 {canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
-<main id="main-content" tabindex="-1"><aside><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
-{series_link}{desktop_sidebar_nav}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
+<main id="main-content" tabindex="-1"><aside><div class="docs-aside-head"><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
+{series_link}</div>{desktop_sidebar_nav}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
 
@@ -256,6 +258,7 @@ def render_site(root, output, *, public_release=False):
         demo_script_href = f'portfolio-demo.mjs?v={script_version}'
     has_agent_continue = has_portfolio
     has_rag_notebook = (output / 'browser-rag' / 'notebook.html').is_file()
+    has_systems_lab = (output / 'browser-rag' / 'systems-lab.html').is_file()
     blog_source = root / 'agent-continue-blog.md'
     has_agent_continue_blog = has_portfolio and blog_source.is_file()
     project_blogs_dir = root / 'project_blogs'
@@ -346,6 +349,7 @@ def render_site(root, output, *, public_release=False):
                 current_key=source.stem,
                 path_prefix='',
                 has_notebook=has_rag_notebook,
+                has_systems_lab=has_systems_lab,
                 available_project_blogs=(available_blog_pages if has_portfolio else None),
             )
             if has_rag_guide else ''
@@ -456,45 +460,63 @@ def render_site(root, output, *, public_release=False):
     catalog_entries = []
     if has_portfolio:
         rag_catalog_specs = (
-            ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#1e6b4b', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
-            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#1e6b4b', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
-            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#1e6b4b', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
-            ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#1e6b4b', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
-            ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#1e6b4b', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
-            ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#1e6b4b', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
-            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#1e6b4b', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
-            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#1e6b4b', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
-            ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#1e6b4b', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
-            ('10-production-scalability', 'Ch 10 · Production Scalability', '#1e6b4b', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
+            ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#002fa7', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
+            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#002fa7', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
+            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#002fa7', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
+            ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#002fa7', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
+            ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#002fa7', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
+            ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#002fa7', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
+            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#002fa7', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
+            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#002fa7', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
+            ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#002fa7', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
+            ('10-production-scalability', 'Ch 10 · Production Scalability', '#002fa7', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
         )
         for slug, kicker, bar, summary in rag_catalog_specs:
             if slug in links_by_stem:
                 catalog_entries.append((f'{slug}.html', 'rag-series', kicker, kicker.split(' · ', 1)[1], summary, bar, f'ch01-10 rag {slug} {summary}'))
         project_catalog_specs = (
-            ('qwen-serving-cutover.html', 'eval-systems', 'Systems · Inference Cutover', 'Qwen2.5-3B Tool-Call & Local Serving Cutover',
-             'Compare local decode cutover throughput, compatibility aliases, and strict JSON validation.', '#d95d24'),
-            ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.9.1', 'Agent Continue v5.9.1: L1–L6 Security-Unified Control Plane',
-             '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#1d4ed8'),
-            ('blog-weflow-harness.html', 'agents-mcp', 'Agents & MCP · v6.5.0', 'WeFlow-Harness v6.5.0: SQL RBAC RAG & RoleToolPruner',
-             'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, 0-token gates, and AST cross-file merge gates.', '#d95d24'),
-            ('blog-universal-email-mcp.html', 'agents-mcp', 'Agents & MCP · Protocol', 'Universal Email MCP: 9 Local + 27 Cloud Tools & OAuth 2.1',
-             'Provider-agnostic Gmail & IMAP/SMTP MCP server with 3-gate approval, SHA-256 draft binding, and OAuth 2.1 PKCE.', '#0e6b82'),
-            ('blog-academic-writing-skill.html', 'agents-mcp', 'Agents & MCP · Skill v4.7.5', 'Research & Academic Paper Writing Skill Diagnostics',
-             'Zero-dependency Python rubrics catching vague claim verbs and preserving factual scope.', '#1e6b4b'),
-            ('blog-zebra-techdocs.html', 'eval-systems', 'Evaluation · Practicum', 'Northwestern Forge × Zebra: TechDocs AI Evaluation',
-             'Separate 54 retrospective forum cases from 9 human-verified live TechDocs findings cleanly.', '#1d4ed8'),
-            ('blog-cs496-evidence-agent.html', 'eval-systems', 'Evaluation · CS 496', 'CS 496 Evidence Agent: Hardware Precondition Gates',
-             'Enforce OS/model preconditions before LLM synthesis inside immutable COMPLETE.json audit bundles.', '#1d4ed8'),
-            ('blog-debate-engine.html', 'eval-systems', 'Evaluation · v0.2.0', 'DebateEngine: Pydantic v2 Critique & SARIF Output',
-             'Rotate mandatory Devil’s Advocate critics, preserve dissenting risks, and emit CI SARIF.', '#4338ca'),
-            ('blog-reviewreceipt-blind.html', 'eval-systems', 'Evaluation · Blind Review', 'ReviewReceipt: Order-Masked /blind Evaluation',
-             'Eliminate position and brand bias using per-rater complementary permutations and locked ballots.', '#4338ca'),
-            ('blog-newspulse-cs310.html', 'eval-systems', 'Evaluation · Serverless', 'NewsPulse CS 310: Walk-Forward News-to-Signal Pipeline',
-             'Enforce strict temporal walk-forward bounds across Sentiment, Correlation, and Signal stages.', '#d95d24'),
+            ('blog-weflow-harness.html', 'agents-mcp', 'WeFlow · Ch 01 · v6.5.0', 'WeFlow-Harness v6.5.0: 8-Stage Harness & Edge/Hub Isolation',
+             'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, 0-token gates, and AST cross-file merge gates.', '#ff6b35'),
+            ('blog-weflow-02-rbac-ledger.html', 'agents-mcp', 'WeFlow · Ch 02 · RBAC & Ledger', 'WeFlow-Harness: 4-Tier SQL RBAC Pre-Filter & Lossless Context Ledger',
+             'Push ALLOWED_DOMAINS_BY_ROLE into SQL WHERE before RRF scoring and lock monotonic PROVENANCE_RANK.', '#ff6b35'),
+            ('blog-weflow-03-mcp-pruner-ast.html', 'agents-mcp', 'WeFlow · Ch 03 · Pruner & AST', 'WeFlow-Harness: 34→11 RoleToolPruner & AST Merge Gates',
+             'Compact role-scoped MCP tool schemas for KV prefix stability and enforce cross-file AST symbol gates.', '#ff6b35'),
+            ('blog-weflow-04-production-ops.html', 'agents-mcp', 'WeFlow · Ch 04 · Production Ops', 'WeFlow-Harness: WAL Single-Lease Claim, Staging Swap & OOM Guards',
+             'Eliminate split-brain task claims and clobbered Next.js deploys with atomic WAL leases and dual timers.', '#ff6b35'),
+            ('blog-strata-01-moe-offload.html', 'eval-systems', 'Strata LLM · Ch 01 · MoE Offload', 'Strata Heterogeneous Serving: 24 GB VRAM + 250 GB DDR5 MoE Offload',
+             'Pin hot MoE experts in 24 GB VRAM while streaming cold experts from 250 GB DDR5 at 228.6 vs 69.1 tok/s.', '#4a6400'),
+            ('blog-strata-02-kv-mtp-262k.html', 'eval-systems', 'Strata LLM · Ch 02 · 262K KV & MTP', '262K Context Budgeting: Gated DeltaNet, INT8 KV & 4-Token MTP',
+             'Budget 262K context across INT8 KV residency, 32 GiB DDR5 prefix caching, and 4-token speculative decode.', '#4a6400'),
+            ('qwen-serving-cutover.html', 'eval-systems', 'Strata LLM · Ch 03 · Cutover', 'Heterogeneous LLM Cutover: Dual-Node Standby & Tool-Call Contracts',
+             'Compare dual-node hot-standby cutover telemetry, compatibility aliases, and strict JSON tool validation.', '#4a6400'),
+            ('agent-continue-blog.html', 'agents-mcp', 'Agent Continue · Ch 01 · v5.9.1', 'Agent Continue v5.9.1: 4-Layer Windows–Linux Workflow Derivation',
+             '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#4f46e5'),
+            ('blog-ac-02-security-relay.html', 'agents-mcp', 'Agent Continue · Ch 02 · Security', 'Agent Continue: MV3 Gemini Consent Guard & 26-Tool Unified Gate',
+             'Paired Deny+Allow gem-banner validation, Workers OAuth 2.1 relay defaults, and 198.18.0.0/15 TUN diagnostics.', '#4f46e5'),
+            ('blog-ac-03-l1-l6-recovery.html', 'agents-mcp', 'Agent Continue · Ch 03 · L1–L6', 'Agent Continue: L1–L6 Reboot Recovery Ladder & <5s /ext/self-test',
+             'Targeted /readyz vs /ext/status recovery, live 401/404/423 round-trip probes, and clean token revocation.', '#4f46e5'),
+            ('blog-universal-email-mcp.html', 'agents-mcp', 'Email MCP · Ch 01 · Dual Transport', 'Universal Email MCP: 9 Local Stdio + 27 Cloud Streamable HTTP Tools',
+             'Provider-agnostic Gmail & IMAP/SMTP MCP server with unified search, drafting, and bounded MIME reads.', '#0e6b82'),
+            ('blog-email-02-sha256-approval.html', 'agents-mcp', 'Email MCP · Ch 02 · Tamper Gate', 'Universal Email MCP: 3-Gate Approval & SHA-256 Draft Binding',
+             'Fail-closed 403 DRAFT_HASH_MISMATCH protection binding every outbound email send to SHA-256(to|subject|body).', '#0e6b82'),
+            ('blog-email-03-oauth-cloud-deploy.html', 'agents-mcp', 'Email MCP · Ch 03 · OAuth & CI', 'Universal Email MCP: OAuth 2.1 PKCE S256 & Isolated Postgres CI',
+             'Per-tenant OAuth 2.1 PKCE isolation, preview/prod Postgres separation, and 323/323 deterministic Vitest CI.', '#0e6b82'),
             ('blog-osef-video-evidence.html', 'multimodal-vision', 'Multimodal · arXiv v3', 'OSEF: Compatible-Mass Video Evidence Fusion',
-             'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#ca8a04'),
+             'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#7a5f00'),
             ('blog-llava-gi.html', 'multimodal-vision', 'Multimodal · Medical VQA', 'Fine-Tuning LLaVA-GI for Gastrointestinal VQA',
              'Adapt LLaVA-13B with LoRA on Kvasir-VQA under explicit non-clinical evaluation boundaries.', '#0e6b82'),
+            ('blog-zebra-techdocs.html', 'eval-systems', 'Evaluation · Practicum', 'Northwestern Forge × Zebra: TechDocs AI Evaluation',
+             'Separate 54 retrospective forum cases from 9 human-verified live TechDocs findings cleanly.', '#002fa7'),
+            ('blog-cs496-evidence-agent.html', 'eval-systems', 'Evaluation · CS 496', 'CS 496 Evidence Agent: Hardware Precondition Gates',
+             'Enforce OS/model preconditions before LLM synthesis inside immutable COMPLETE.json audit bundles.', '#002fa7'),
+            ('blog-debate-engine.html', 'eval-systems', 'Evaluation · v0.2.0', 'DebateEngine: Pydantic v2 Critique & SARIF Output',
+             'Rotate mandatory Devil’s Advocate critics, preserve dissenting risks, and emit CI SARIF.', '#4f46e5'),
+            ('blog-reviewreceipt-blind.html', 'eval-systems', 'Evaluation · Blind Review', 'ReviewReceipt: Order-Masked /blind Evaluation',
+             'Eliminate position and brand bias using per-rater complementary permutations and locked ballots.', '#4f46e5'),
+            ('blog-newspulse-cs310.html', 'eval-systems', 'Evaluation · Serverless', 'NewsPulse CS 310: Walk-Forward News-to-Signal Pipeline',
+             'Enforce strict temporal walk-forward bounds across Sentiment, Correlation, and Signal stages.', '#ff6b35'),
+            ('blog-academic-writing-skill.html', 'agents-mcp', 'Agents & MCP · Skill v4.7.5', 'Research & Academic Paper Writing Skill Diagnostics',
+             'Zero-dependency Python rubrics catching vague claim verbs and preserving factual scope.', '#4a6400'),
         )
         for href, cat, kicker, headline, summary, bar in project_catalog_specs:
             if (href == 'qwen-serving-cutover.html' and 'qwen-serving-cutover' in links_by_stem) or href in available_blog_pages:
@@ -564,15 +586,29 @@ def render_site(root, output, *, public_release=False):
         curriculum_track = '<h2>Choose a question to explore</h2>' + reading_path + '<ol class="series-list">' + ''.join(links) + '</ol>'
         systems_track = ''
 
+    all_atlas_pages = ({f'{stem}.html' for stem in links_by_stem} | available_blog_pages) if has_portfolio else None
+    atlas_hub_section = (
+        f'<section class="journal-track" id="track-atlas" aria-label="Dynamic Mind-Map Atlas">'
+        + render_atlas_stage(
+            path_prefix='',
+            current_key='blog',
+            available_pages=all_atlas_pages,
+            has_systems_lab=has_systems_lab,
+            compact=True,
+        )
+        + '</section>'
+    ) if has_portfolio else ''
+
     intro = ('<h1>Engineering blog.<br>From chunks to production.</h1>'
-        '<p>Follow RAG workflows from source evidence and structured tables to hybrid retrieval, grounded verification, Ray scaling, and all twelve system deep-dives.</p>'
+        f'<p>Follow 6 balanced engineering pillars ({len(catalog_entries)} chapters) across Full-Spectrum RAG, WeFlow-Harness, Strata Heterogeneous LLM Serving, Agent Continue, Universal Email MCP, and Multimodal Vision Research.</p>'
         '<div class="journal-track-nav" aria-label="Track directory">'
-        + ('<a href="#blog-directory">Browse all 22 blogs</a>' if blog_catalog_section else '')
+        + (f'<a href="#blog-directory">Browse all {len(catalog_entries)} chapters</a>' if blog_catalog_section else '')
+        + ('<a href="#track-atlas">Mind-Map Atlas</a>' if atlas_hub_section else '')
         + ('<a href="#track-curriculum">Architecture triad</a>' if (blog_catalog_section and curriculum_track) else '')
         + ('<a href="#track-labs">Interactive labs</a>' if labs_track else '')
         + ('<a href="#track-systems">Project briefs</a>' if systems_track else '')
         + '</div>'
-        + blog_catalog_section + curriculum_track + labs_track + systems_track)
+        + blog_catalog_section + atlas_hub_section + curriculum_track + labs_track + systems_track)
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
         copy_portrait_assets(root, output)
@@ -584,7 +620,17 @@ def render_site(root, output, *, public_release=False):
             demo_script_href=demo_ref, has_rag_guide=has_rag_guide,
             has_agent_continue_blog=has_agent_continue_blog,
             has_rag_notebook=has_rag_notebook,
+            has_systems_lab=has_systems_lab,
             available_blog_pages=available_blog_pages), encoding='utf-8')
+        (output / 'atlas.html').write_text(render_atlas_page(
+            public_release=public_release,
+            stylesheet_href=stylesheet_href,
+            demo_script_href=demo_ref,
+            has_rag_guide=has_rag_guide,
+            has_rag_notebook=has_rag_notebook,
+            has_systems_lab=has_systems_lab,
+            available_pages=all_atlas_pages,
+        ), encoding='utf-8')
         shutil.copyfile(demo_script, output / 'portfolio-demo.mjs')
         has_arch_figure = (output / 'figures' / 'agent-continue-architecture.html').is_file()
         (output / 'agent-continue.html').write_text(
@@ -609,6 +655,7 @@ def render_site(root, output, *, public_release=False):
         project_docs_tree = (
             lambda key: render_docs_tree(
                 current_key=key, path_prefix='', has_notebook=has_rag_notebook,
+                has_systems_lab=has_systems_lab,
                 available_project_blogs=available_blog_pages,
             ) if has_rag_guide else ''
         )
@@ -674,6 +721,7 @@ def render_site(root, output, *, public_release=False):
         blog_docs_tree = (
             render_docs_tree(
                 current_key='blog', path_prefix='', has_notebook=has_rag_notebook,
+                has_systems_lab=has_systems_lab,
                 available_project_blogs=available_blog_pages,
             )
             if has_rag_guide else ''
@@ -708,6 +756,7 @@ def render_site(root, output, *, public_release=False):
         guide_script = ('../' + demo_ref) if (has_portfolio and demo_ref) else ''
         guide_docs_tree = render_docs_tree(
             current_key='rag-guide', path_prefix='../', has_notebook=has_rag_notebook,
+            has_systems_lab=has_systems_lab,
             available_project_blogs=(available_blog_pages if has_portfolio else None),
         )
         guide_crumbs = (
@@ -848,6 +897,18 @@ def copy_browser_assets(root, output, *, public_release=False):
             nb_pres_version = hashlib.sha256(nb_pres_body).hexdigest()[:16]
             notebook_markup = notebook_markup.replace(nb_pres_ref, f'src="lab-presentation.js?v={nb_pres_version}"')
         notebook_entry.write_text(notebook_markup, encoding='utf-8')
+    if (guard_path(browser / 'systems-lab.html', root)).is_file():
+        for name in ('systems-lab.html', 'systems-lab.css', 'systems-lab.mjs'):
+            if (guard_path(browser / name, root)).is_file():
+                copy(browser / name, target / name)
+        sl_entry = target / 'systems-lab.html'
+        sl_markup = sl_entry.read_text(encoding='utf-8')
+        sl_css_ref = 'href="systems-lab.css"'
+        if sl_markup.count(sl_css_ref) == 1 and (target / 'systems-lab.css').is_file():
+            sl_css_body = (target / 'systems-lab.css').read_bytes().replace(b'\r\n', b'\n')
+            sl_css_version = hashlib.sha256(sl_css_body).hexdigest()[:16]
+            sl_markup = sl_markup.replace(sl_css_ref, f'href="systems-lab.css?v={sl_css_version}"')
+        sl_entry.write_text(sl_markup, encoding='utf-8')
     if public_release:
         copy_public_generation_assets(browser, target, root)
 

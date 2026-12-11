@@ -213,3 +213,7 @@ Remember our architectural boundary inside the embedded lab below: **WebGPU embe
 <summary>Check your prediction: RRF arithmetic step-by-step</summary>
 <p>For <code>P_a</code>: <code>1 / (60 + 1) + 1 / (60 + 10) = 0.01639 + 0.01429 = 0.03068</code>. For <code>P_b</code>: <code>1 / (60 + 4) + 1 / (60 + 2) = 0.01563 + 0.01613 = 0.03176</code>. Passage <code>P_b</code> wins (<code>0.03176 &gt; 0.03068</code>) because balanced strength across semantic + exact lexical matching beats a single-signal <code>#1</code> spike.</p>
 </details>
+
+## Pre-Scoring Authorization: Why RBAC Must Run Before RRF
+
+Just as cosine rank order cannot prove factual confidence, **post-filtering after top-k retrieval cannot enforce access control safely**. In our production `bge-m3` + SQLite FTS5 hybrid index (`5,562` multi-domain chunks), injecting `WHERE domain IN (...)` *before* BM25 and dense RRF (`k = 60`) prevents unauthorized internal documents from occupying top-k slots, starving low-privilege callers, or leaking document existence. Try toggling pre-filter vs. post-filter live in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html) and read the full derivation in [WeFlow-Harness Ch. 02](blog-weflow-02-rbac-ledger.html).

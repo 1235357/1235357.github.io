@@ -21,18 +21,18 @@ import xml.etree.ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIGURES_DIR = REPO_ROOT / "figures"
 
-# Sunlit Paper (晴纸) semantic palettes (fill, stroke, ink)
-PAL_COMPUTE = ("#EEF4FF", "#1D4ED8", "#1B1E23")
-PAL_PERIWINKLE = ("#EEF2FF", "#4338CA", "#1B1E23")
-PAL_AMBER_STACK = ("#FEF9E7", "#CA8A04", "#1B1E23")
-PAL_DATA = ("#ECFDF3", "#15803D", "#1B1E23")
-PAL_STORAGE = ("#FFF3EC", "#EA580C", "#1B1E23")
-PAL_LLM = ("#EEF2FF", "#4338CA", "#1B1E23")
-PAL_GUARD = ("#FEF2F2", "#B91C1C", "#7F1D1D")
-PAL_NOTE = ("#FEF9E7", "#CA8A04", "#1B1E23")
-PAL_DOC = ("#FFFDF9", "#1B1E23", "#1B1E23")
-PAL_NEUTRAL = ("#EFECE4", "#525B6B", "#1B1E23")
-INK_EDGE = "#2E3440"
+# Luminous :3001 "晴纸" (swiss-ikb) semantic palettes (fill, stroke, ink)
+PAL_COMPUTE = ("#e6edfa", "#002fa7", "#0a0a0a")
+PAL_PERIWINKLE = ("#eef2ff", "#4f46e5", "#0a0a0a")
+PAL_AMBER_STACK = ("#fbf6e1", "#7a5f00", "#0a0a0a")
+PAL_DATA = ("#f2f8e1", "#4a6400", "#0a0a0a")
+PAL_STORAGE = ("#fee8de", "#ff6b35", "#0a0a0a")
+PAL_LLM = ("#eef2ff", "#4f46e5", "#0a0a0a")
+PAL_GUARD = ("#fef2f2", "#b91c1c", "#7f1d1d")
+PAL_NOTE = ("#fbf6e1", "#7a5f00", "#0a0a0a")
+PAL_DOC = ("#ffffff", "#0a0a0a", "#0a0a0a")
+PAL_NEUTRAL = ("#f0f0ee", "#525250", "#0a0a0a")
+INK_EDGE = "#252524"
 
 
 @dataclass
@@ -287,8 +287,8 @@ class DiagramBuilder:
         node_fill, node_stroke, node_sw = fill, stroke, "1.8"
         if kind == "rect" and not flat_rect:
             eff_accent = card_accent or (stroke if stroke != "#1E293B" else "#002fa7")
-            node_fill = "#FFFDF9" if palette != PAL_GUARD else "#FEF2F2"
-            node_stroke = "#D6D1C4" if palette != PAL_GUARD else "#FCA5A5"
+            node_fill = "#ffffff" if palette != PAL_GUARD else "#fef2f2"
+            node_stroke = "#d4d4d0" if palette != PAL_GUARD else "#fca5a5"
             node_sw = "1.3"
             v5_chrome += f"cardAccent={eff_accent};cardAccentPos={accent_pos};"
             if icon:
@@ -398,7 +398,7 @@ class DiagramBuilder:
             f'  <diagram id="{escape(self.diagram_id)}" name="{escape(self.title)}">\n'
             f'    <mxGraphModel dx="{self.width}" dy="{self.height}" grid="1" gridSize="10" guides="1" tooltips="1" '
             f'connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="{self.width}" pageHeight="{self.height}" '
-            f'background="#F7F5F0" canvasBorder="0">\n'
+            f'background="#fafaf8" canvasBorder="0">\n'
             f'      <root>\n'
             f'        <mxCell id="0" />\n'
             f'        <mxCell id="1" parent="0" />\n'

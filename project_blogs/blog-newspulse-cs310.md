@@ -83,7 +83,53 @@ Cloud coursework often dies the day the AWS student sandbox expires or credentia
 
 ---
 
-## 4. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+## 4. Concrete Stage-to-Stage JSON Contracts (`Op 1 -> Op 2 -> Op 3`)
+
+Splitting NewsPulse across three stateless AWS Lambda functions forced us to define explicit JSON handoff contracts with UTC watermarks so no stage could silently mix time zones or stale cache files:
+
+```json
+// Op 1 (Sentiment Lambda) -> Op 2 (Correlation Lambda)
+{
+  "ticker": "NVDA",
+  "window_end_utc": "2026-10-14T20:00:00Z",
+  "daily_sentiment": [
+    { "date": "2026-10-13", "headline_count": 14, "mean_score": 0.18, "cutoff_verified": true },
+    { "date": "2026-10-14", "headline_count": 19, "mean_score": 0.41, "cutoff_verified": true }
+  ]
+}
+
+// Op 3 (Walk-Forward Signal & Backtest Lambda) Output for target day t = 2026-10-15
+{
+  "target_date": "2026-10-15",
+  "causal_window_days": 20,
+  "mu_prior": 0.12,
+  "sigma_prior": 0.19,
+  "z_t_minus_1": 1.526,
+  "lag1_rho_prior": 0.14,
+  "predicted_direction": 1,
+  "realized_direction": 1,
+  "always_up_baseline_acc": 0.562,
+  "walk_forward_acc": 0.548
+}
+```
+
+Inspecting that `Op 3` receipt makes the core lesson impossible to hide: even when `2026-10-15` happens to predict correctly (`+1 == +1`), the rolling summary immediately surfaces `walk_forward_acc: 0.548` next to `always_up_baseline_acc: 0.562`, preventing false confidence.
+
+### Failure-Mode Guards Across Serverless Hops
+
+- **Missing trading-day alignment:** Weekends and market holidays have news headlines but no closing return $r_t$. `Op 2` aggregates weekend headlines strictly into the prior causal bucket before Monday's open rather than dropping them or aligning them to Friday's already-closed bar.
+- **Zero-variance protection:** When a quiet ticker has identical neutral scores across a 20-day window ($\sigma_{t-1} = 0$), $\max(\sigma_{t-1}, \varepsilon)$ prevents `NaN`/`Infinity` z-scores from crashing `Op 3` and routes the day to a neutral `0` hold signal.
+
+---
+
+## 5. Honest Operational Boundaries & Course Scope
+
+- **Educational cloud systems study only:** NewsPulse was built for Northwestern CS 310 to practice stateless AWS Lambda orchestration, API Gateway staging, and leakage-free time-series evaluation. It omits transaction costs, bid-ask slippage, intraday order-book microstructure, and portfolio risk limits—and is **never** intended for live trading.
+- **Headline-only signal ceiling:** Daily aggregated news sentiment is a coarse, noisy feature that rarely beats strong market-trend baselines after costs. Publishing honest modest numbers alongside the Always-Up baseline is an intentional engineering standard, not a bug.
+
+---
+
+## 6. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
 
 > **Check your model on an unseen scenario:**
 >

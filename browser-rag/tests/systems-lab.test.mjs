@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+import {
+  CANONICAL_APPROVED_DRAFT,
+  computeIntervalIoU,
+  computeOsefCompatibleMass,
+  computePrunerAndSha256Gate,
+  computeRbacRrf,
+  computeStrataMoe,
+  sha256Hex,
+} from '../systems-lab.mjs';
+
+const root = new URL('../../', import.meta.url);
+const read = rel => fs.readFileSync(new URL(rel, root), 'utf8');
+
+test('Cell 1: 4-Tier SQL RBAC pre-filter eliminates existence leaks vs broken post-filter', () => {
+  const pre = computeRbacRrf({ role: 'public_client', mode: 'pre_filter' });
+  assert.equal(pre.existenceLeaks, 0);
+  assert.ok(pre.ranked.every(r => r.domain === 'public_docs'));
+  assert.match(pre.sqlPredicate, /WHERE domain IN \('public_docs'\)/);
+
+  const post = computeRbacRrf({ role: 'public_client', mode: 'post_filter' });
+  assert.ok(post.existenceLeaks >= 3, 'Broken post-filter must expose private rows');
+
+  const owner = computeRbacRrf({ role: 'owner', mode: 'pre_filter' });
+  assert.equal(owner.existenceLeaks, 0);
+  assert.equal(owner.ranked.length, 6);
+  assert.ok(owner.ranked[0].provenanceRank >= 2);
+});
+
+test('Cell 2: Strata 24GB VRAM + 250GB DDR5 MoE simulator computes budget and MTP-4 speedup', () => {
+  const int8 = computeStrataMoe({ contextK: 262, hotExpertSlots: 192, kvDtype: 'INT8', mtpAcceptPct: 72 });
+  assert.equal(int8.fitsVram, true);
+  assert.ok(int8.breakdownMiB.totalVramMiB <= int8.vramBudgetMiB);
+  assert.ok(int8.strataTps > int8.llamaCppTps);
+  assert.ok(int8.ddr5KvGiB > 0);
+
+  const fp16 = computeStrataMoe({ contextK: 262, hotExpertSlots: 256, kvDtype: 'FP16', mtpAcceptPct: 72 });
+  assert.ok(fp16.breakdownMiB.totalVramMiB > int8.breakdownMiB.totalVramMiB);
+});
+
+test('Cell 3: WeFlow 34->11 RoleToolPruner and Email MCP SHA-256 tamper rejection', () => {
+  assert.equal(sha256Hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+
+  const pass = computePrunerAndSha256Gate({
+    role: 'researcher',
+    approvedDraft: CANONICAL_APPROVED_DRAFT,
+    outboundDraft: CANONICAL_APPROVED_DRAFT,
+  });
+  assert.equal(pass.exposedCount, 11);
+  assert.equal(pass.prunedCount, 23);
+  assert.equal(pass.hashMatches, true);
+  assert.equal(pass.httpStatus, 200);
+
+  const tampered = computePrunerAndSha256Gate({
+    role: 'researcher',
+    approvedDraft: CANONICAL_APPROVED_DRAFT,
+    outboundDraft: { ...CANONICAL_APPROVED_DRAFT, body: `${CANONICAL_APPROVED_DRAFT.body}!` },
+  });
+  assert.equal(tampered.hashMatches, false);
+  assert.equal(tampered.httpStatus, 403);
+  assert.equal(tampered.gateVerdict, '403 DRAFT_HASH_MISMATCH');
+});
+
+test('Cell 4: OSEF Compatible-Mass interval pooling flips naive MAP winner when IoU >= tau', () => {
+  const iou = computeIntervalIoU({ start: 10, end: 22 }, { start: 12, end: 24 });
+  assert.ok(iou > 0.7 && iou < 0.75);
+
+  const pooled = computeOsefCompatibleMass({ tau: 0.50, massV1A: 0.30, massV1B: 0.29, massV2: 0.31 });
+  assert.equal(pooled.v1Compatible, true);
+  assert.equal(pooled.naiveMapWinner.video, 'V2');
+  assert.equal(pooled.cmWinner.video, 'V1');
+  assert.equal(pooled.cmWinner.compatibleMass, 0.59);
+  assert.equal(pooled.winnerFlipped, true);
+
+  const strict = computeOsefCompatibleMass({ tau: 0.80, massV1A: 0.30, massV1B: 0.29, massV2: 0.31 });
+  assert.equal(strict.v1Compatible, false);
+  assert.equal(strict.cmWinner.video, 'V2');
+  assert.equal(strict.winnerFlipped, false);
+});
+
+test('systems-lab.html obeys strict CSP, zero inline code, and swiss-ikb Qingzhi theme', () => {
+  const html = read('browser-rag/systems-lab.html');
+  assert.match(html, /<meta name="theme-color" content="#fafaf8">/);
+  assert.doesNotMatch(html, /<[^>]+\bon[a-zA-Z]+\s*=/);
+  assert.doesNotMatch(html, /<[^>]+\bstyle\s*=|<style\b/);
+  assert.doesNotMatch(read('browser-rag/systems-lab.mjs'), /\binnerHTML\b/);
+  for (const id of ['sl-cell-rbac', 'sl-cell-strata', 'sl-cell-pruner', 'sl-cell-osef', 'sl-json-1', 'sl-json-4']) {
+    assert.ok(html.includes(`id="${id}"`), `Missing ${id}`);
+  }
+});

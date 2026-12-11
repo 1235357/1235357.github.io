@@ -644,7 +644,17 @@ class NavigationTest(unittest.TestCase):
         journal = (build.ROOT / 'dist' / 'journal.html').read_text(encoding='utf-8')
         self.assertIn('FIELD NOTES / SERIES</p>', blog_hub)
         self.assertIn('<link rel="canonical" href="blog.html">', journal)
-        self.assertEqual(blog_hub.count('class="blog-post-card"'), 22)
+        expected_cards = (
+            len(list((build.ROOT / 'articles').glob('*.md')))
+            + len(list((build.ROOT / 'project_blogs').glob('*.md')))
+            + (1 if (build.ROOT / 'agent-continue-blog.md').is_file() else 0)
+        )
+        self.assertEqual(blog_hub.count('class="blog-post-card"'), expected_cards)
+        self.assertTrue((build.ROOT / 'dist' / 'atlas.html').is_file())
+        atlas_html = (build.ROOT / 'dist' / 'atlas.html').read_text(encoding='utf-8')
+        self.assertIn('data-atlas-root', atlas_html)
+        self.assertNotIn('Qwen2.5-3B Serving', blog_hub)
+        self.assertIn('data-tip=', output)
         self.assertNotIn('class="series-list"', blog_hub)
         self.assertNotIn('class="home-quick-nav"', output)
         self.assertIn('loading="eager" decoding="async"', blog_hub)
@@ -870,7 +880,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                       if element['tag'] == 'a' and hero in element['ancestors']
                       and any('hero-actions' in ancestor['attrs'].get('class', '').split()
                               for ancestor in element['ancestors'])]
-        self.assertEqual(hero_links, ['browser-rag/notebook.html', 'projects/financial-rag.html'])
+        self.assertEqual(hero_links, ['browser-rag/notebook.html', 'atlas.html', 'projects/financial-rag.html'])
         frames = [element for element in self.dom.elements if element['tag'] == 'iframe']
         self.assertEqual(len(frames), 1)
         self.assertEqual(frames[0]['attrs']['id'], 'project-demo')
@@ -950,16 +960,16 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         ink = re.search(r':root\{[^}]*--ink:(#[0-9a-fA-F]{6})', css).group(1)
         muted = re.search(r':root\{[^}]*--muted:(#[0-9a-fA-F]{6})', css).group(1)
         flagship = re.search(r'\.flagship-phase\{[^}]*color:(#[0-9a-fA-F]{6})', css).group(1)
-        self.assertEqual(flagship.lower(), '#1e6b4b')
-        self.assertEqual(forest.lower(), '#1e6b4b')
+        self.assertEqual(flagship.lower(), '#002fa7')
+        self.assertEqual(forest.lower(), '#002fa7')
         self.assertNotIn('html[data-accent=', css)
         self.assertNotIn('.accent-dot', css)
         for name, hex_color in (
-            ('forest', forest), ('ikb', ikb), ('coral', coral),
+            ('accent', forest), ('ikb', ikb), ('coral', coral),
             ('violet', violet), ('ink', ink), ('muted', muted),
             ('flagship-phase', flagship),
         ):
-            for surface in ('#f6f5f0', '#efece4', '#fffdf9'):
+            for surface in ('#fafaf8', '#f2f2ef', '#ffffff'):
                 with self.subTest(token=name, surface=surface):
                     self.assertGreaterEqual(_contrast_ratio(hex_color, surface), 4.5)
         self.assertIn('min-height:44px', css)
@@ -1004,7 +1014,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         build.build()
         dist = build.ROOT / 'dist'
         nav_pages = [
-            'index.html', 'agent-continue.html', 'agent-continue-blog.html',
+            'index.html', 'atlas.html', 'agent-continue.html', 'agent-continue-blog.html',
             'agent-continue/index.html', 'agent-continue/privacy.html',
             'blog.html', 'journal.html', 'browser-rag/index.html',
             *(p.name for p in sorted(dist.glob('0[1-9]-*.html'))),
@@ -1012,7 +1022,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
             *(p.name for p in sorted(dist.glob('blog-*.html'))),
             *(f'projects/{p.name}' for p in sorted((dist / 'projects').glob('*.html'))),
         ]
-        expected_nav = ['Projects', 'Notebook RAG Lab', 'Engineering Blogs', 'Agent Continue']
+        expected_nav = ['Projects', 'Mind-Map Atlas', 'Notebook RAG Lab', 'Engineering Blogs', 'Agent Continue']
         for rel in nav_pages:
             html = (dist / rel).read_text(encoding='utf-8')
             with self.subTest(page=rel):

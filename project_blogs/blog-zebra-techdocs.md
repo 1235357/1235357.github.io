@@ -69,7 +69,45 @@ Every retained live finding must pass two deterministic checks before human adju
 
 ---
 
-## 3. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+## 3. Worked Snapshot Record & MV3 Power-Loss Guard
+
+To make the separation between Track A (`54` retrospective forum cases) and Track B (`9` human-verified live findings) auditable months after delivery, every live discrepancy is stored as a pinned JSON record rather than a free-form slide bullet. Notice how the record pins the exact archive SHA-256 digest, the verbatim substring (`>= 16` chars), the character offset span inside the archived HTML, and the human adjudication verdict:
+
+```json
+{
+  "finding_id": "LIVE-DW-04",
+  "track": "track_b_live_techdocs",
+  "source_url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+  "captured_utc": "2026-11-19T18:42:11Z",
+  "html_sha256": "8d4a2f1c9b0e7d6c5a4b3f2e1d0c9b8a7f6e5d4c3b2a10987654321fedcba987",
+  "quote_span": [14820, 14889],
+  "verbatim_quote": "decoder_code128 parameter expects string boolean in DataWedge 15.0",
+  "parser_flag": "parameter_casing_mismatch",
+  "human_adjudication": {
+    "status": "VERIFIED_LIVE_DEFECT",
+    "excluded_header_or_changelog": true,
+    "writer_action": "Align table key casing with XML example block on line 412."
+  }
+}
+```
+
+### Why MV3 Service Workers Need `OUTCOME_UNKNOWN`
+
+Running the nine-role research harness inside a zero-backend Chrome Manifest V3 extension exposed a subtle browser reliability trap. Chrome can suspend an MV3 service worker after ~30 seconds of idle wait while an upstream LLM request is still in flight. If the extension simply restarts the request blindly on wake-up, it duplicates findings or silently corrupts the local `IndexedDB` queue; if it marks the job `FAILED`, reviewers lose partial work.
+
+Our harness persists a write-ahead checkpoint *before* dispatching each role (`Planner` through `Writer`). If the service worker terminates mid-call, recovery marks the step `OUTCOME_UNKNOWN` and forces an explicit idempotent re-check of the pinned snapshot instead of guessing whether the previous write landed.
+
+---
+
+## 4. Honest Operational Boundaries & What This Audit Does Not Claim
+
+- **No commercial model ranking:** Even though campus vLLM runs assisted candidate extraction (`32/32` retained quotes aligned verbatim to live HTML), we intentionally refused to publish cross-model accuracy charts. A model's recall on historical developer forum posts is confounded by training-data cutoff dates and does not measure live documentation quality.
+- **No automated auto-patching:** The 4-tab client portal (`default-src 'none'` CSP) surfaces human-adjudicated findings and four reusable pre-publish checks for technical writers; it never opens automated pull requests against Zebra's internal CMS.
+- **Point-in-time live validity:** Live web documentation evolves weekly. Every Track B finding is guaranteed accurate *for the exact UTC timestamp and SHA-256 snapshot* archived in `zebra-public-site-archive`; once Zebra updates a page, the digest changes and re-verification is required.
+
+---
+
+## 5. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
 
 > **Check your model on an unseen scenario:**
 >

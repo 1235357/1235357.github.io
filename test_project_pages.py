@@ -56,7 +56,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertTrue(path.is_file(), f'Missing {rel}')
                 html = path.read_text(encoding='utf-8')
                 self.assertIn('<meta name="color-scheme" content="light">', html)
-                self.assertIn('<meta name="theme-color" content="#f6f5f0">', html)
+                self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
                 self.assertNotIn('data-theme="light"', html)
                 self.assertNotIn('data-accent-pick', html)
                 self.assertNotIn('data-theme-toggle', html)
@@ -125,7 +125,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
         self.assertNotIn('class="gz-stats"', home_html)
         self.assertIn('class="gz-art-banner"', home_html)
         self.assertIn('class="gz-art-badge"', home_html)
-        self.assertNotIn('gz-metaball-canvas', home_html)
+        self.assertIn('class="gz-metaball-canvas"', home_html)
         self.assertNotIn('data-accent-pick', home_html)
         self.assertNotIn('appearance-controls', home_html)
 
