@@ -44,6 +44,18 @@ node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/
 
 Look for one passing test. The assertions also check that a failed first install leaves the current pointer absent, and that explicit rollback refuses a previous release whose files fail verification. The test covers the release manager's response to controlled failures. A real upgrade also needs a startup observation from the selected release. [Test assertions](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L217-L316)
 
+## Check which release is running
+
+An installer can finish preparing an update while a working daemon continues to serve requests. That was the next question for the Windows installer. In the December 11 public source snapshot, the installer reports preparation and process identity separately. [Versioned installer notes](https://github.com/Spartina-Technology/agent-continue/blob/24947e58d184251ec5b4889327b19db2fb25367a/bridge/README.md#L39-L54)
+
+| Observation | Supported conclusion |
+| :--- | :--- |
+| The installer reports the prepared release ID. | The release is staged and has an identity to compare with a process readback. |
+| The installer reuses an existing authenticated daemon. | An existing daemon is available. Check its release identity before counting it as an upgrade. |
+| A newly launched daemon reports the prepared ID through authenticated loopback. | The local process that answered matches the prepared release. |
+
+Run the rollback exercise above at v5.9.1. The later source snapshot has its own Windows fixtures for release readback and tunnel evidence. Those four checks passed in Windows PowerShell 5.1 and PowerShell 7. To verify operation from a hosted client or after a cold restart, collect a result from that particular path. [Windows release-identity workflow](https://github.com/Spartina-Technology/agent-continue/actions/runs/48757975447)
+
 ## Apply the checks to an interrupted install
 
 A machine loses power after the current pointer changes to a candidate but before anyone records the startup check's result. When it restarts, the pointer still names the candidate. What can the operator conclude, and what evidence would settle whether the upgrade succeeded?
