@@ -84,3 +84,61 @@ test('a case study follows the reading position and keeps the current section li
   assert.deepEqual(active(), [links[0]]);
   assert.ok(rail.scrollLeft < previousRailScroll);
 });
+
+test('project comparison keeps both selected projects and shows only their paired lessons', () => {
+  function button(id, pressed = 'false') {
+    return {
+      dataset: { atlasFilter: id },
+      getAttribute: () => pressed,
+      setAttribute: (_, value) => { pressed = value; },
+      addEventListener(event, listener) {
+        if (event === 'click') this.click = listener;
+      },
+    };
+  }
+
+  const filters = ['all', 'rag', 'weflow', 'zebra', 'writing'].map(id => button(id));
+  const [, rag, weflow, zebra, writing] = filters;
+  const compare = button();
+  const status = { hidden: true, textContent: '' };
+  const relationships = { hidden: true };
+  const rows = [
+    { dataset: { from: 'rag', to: 'weflow' } },
+    { dataset: { from: 'rag', to: 'zebra' } },
+  ];
+  const root = {
+    querySelector: selector => ({
+      '[data-atlas-cross]': compare,
+      '[data-atlas-relationships]': relationships,
+      '[data-atlas-compare-status]': status,
+    })[selector] ?? null,
+    querySelectorAll: selector => ({
+      '[data-atlas-filter]': filters,
+      '[data-atlas-relationships] [data-from][data-to]': rows,
+    })[selector] ?? [],
+  };
+  const document = {
+    createElement() {},
+    querySelector: () => null,
+    querySelectorAll: selector => selector === '[data-atlas-root]' ? [root] : [],
+  };
+  const selected = () => filters.filter(filter => filter.getAttribute('aria-pressed') === 'true')
+    .map(filter => filter.dataset.atlasFilter);
+
+  vm.runInNewContext(script, { document, window: { addEventListener() {} } });
+  compare.click();
+  rag.click();
+  zebra.click();
+  assert.deepEqual(selected(), ['rag', 'zebra']);
+  assert.deepEqual(rows.map(row => row.hidden), [true, false]);
+  assert.equal(relationships.hidden, false);
+  zebra.click();
+  writing.click();
+  assert.equal(relationships.hidden, true);
+  assert.match(status.textContent, /no paired lesson yet/);
+  compare.click();
+  assert.deepEqual(selected(), ['all']);
+  assert.equal(status.hidden, true);
+  weflow.click();
+  assert.deepEqual(selected(), ['weflow']);
+});
