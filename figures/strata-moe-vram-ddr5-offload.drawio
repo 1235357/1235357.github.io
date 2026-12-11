@@ -43,14 +43,6 @@
         <mxCell id="e2" source="c2" target="c3" value="fetch" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" source="c3" target="c4" value="compare the three tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="964" y="326" />
-              <mxPoint x="196" y="326" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
         <mxCell id="e4" source="c4" target="c5" value="trace" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
