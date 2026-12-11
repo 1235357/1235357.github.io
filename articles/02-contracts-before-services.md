@@ -35,7 +35,7 @@ Read the diagram first to trace a single `POST /v1/query` or `POST /v1/statement
 
 <figure class="kunling-figure" id="contract-api-flow-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/02-contract-api-flow.svg" alt="FastAPI contract boundary diagram showing client POST /v1/* passing step 1 Bearer auth and Pydantic extra='forbid' validation (401/422 on reject), step 2 route switch (/query or /statement), step 3 Evidence Service with >= 0.78 threshold (503/504 keeps evidence), and step 4 cited 200 OK JSON." loading="lazy">
+<img src="figures/02-contract-api-flow.svg" alt="FastAPI contract boundary diagram showing client POST /v1/* passing step 1 Bearer auth and Pydantic extra='forbid' validation (401/422 on reject), step 2 route switch (/query or /statement), step 3 Evidence Service with >= 0.78 threshold (503/504 keeps evidence), and step 4 cited 200 OK JSON." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Typed FastAPI contract boundary separating schema/auth rejection (401/422), runtime outage (503/504), and cited 200 OK responses. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -144,6 +144,31 @@ The exact same principle applies inside the single-browser lab (`browser-rag/pdf
     <div class="summary-item"><strong>3. Epoch Locks Browser State</strong><p>Finishing background computation never confers write permission after cancellation.</p></div>
   </div>
 </aside>
+
+## Concrete Worked Trace: Validating an Untrusted Query Payload Before Retrieval
+
+Before examining service boundaries, trace what happens when a cold-start client sends two payloads to `POST /query`—one valid and one containing a silent key typo (`"max_results": 8` instead of `"top_k": 8`):
+
+```json
+// Payload A (Valid contract -> accepted)
+{"question": "What was FY2025 Data Center revenue?", "top_k": 5, "corpus_version": "fy25-10k-v1"}
+
+// Payload B (Unknown field typo -> fail-closed HTTP 422 before retrieval starts)
+{"question": "What was FY2025 Data Center revenue?", "max_results": 8, "corpus_version": "fy25-10k-v1"}
+```
+
+Without `extra="forbid"`, Payload B silently falls back to `top_k=3`, drops two critical footnote chunks, and returns a confident HTTP `200` answer that looks healthy in logs while silently under-retrieving evidence. With a typed fail-closed contract, Payload B aborts at the entry boundary in `< 1 ms` with an explicit field-level error (`extra_forbidden: max_results`), keeping retrieval metrics clean and debuggable.
+
+<figure class="kunling-figure" id="contract-failure-modes-figure">
+<div class="diagram-scroll-frame"><img src="figures/02b-contract-failure-modes.svg" alt="Typed contract boundary comparing raw request validation, immutable chunk span evidence records, corpus version pinning, and fail-closed HTTP 422 rejection" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 2 — Fail-Closed Contract Boundary Before Service Wiring.</strong> Rejecting unknown fields, out-of-range <code>top_k</code> values, and mismatched corpus versions at entry prevents silent recall degradation downstream. <a href="figures/02b-contract-failure-modes.svg">Open full-size SVG →</a> · <a href="figures/02b-contract-failure-modes.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+| Contract Failure Scenario | Loose Dict / Permissive API Behavior | Fail-Closed Typed Contract Behavior |
+| :--- | :--- | :--- |
+| **Typo in query key (`max_results`)** | Silently ignored; defaults to `top_k=3` and hides recall loss | Rejects immediately with `422 extra_forbidden` before touching index |
+| **Index / Embedder version mismatch** | Computes cosine scores across incompatible vector spaces | Halts startup/query on `model_sha256` mismatch |
+| **Missing source span offset** | Returns floating text quote impossible to verify in source PDF | Rejects record unless `(doc_id, page, start_utf16, end_utf16)` is present |
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>

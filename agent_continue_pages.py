@@ -7,10 +7,10 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
                 demo_script_href='portfolio-demo.mjs', public_release=False, has_rag_guide=False, main_html=''):
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = f' · <a href="{path_prefix}SITE-LICENSE.txt">Site license</a>' if public_release else ''
-    rag_guide_link = f'<a href="{path_prefix}browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
+    notebook_nav_href = f'{path_prefix}browser-rag/notebook.html' if has_rag_guide else f'{path_prefix}index.html#demo'
     return f'''<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f5f0">
 <title>{escape(title)} — Zhentong Ye</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
@@ -19,11 +19,10 @@ def _page_shell(title, description, *, active_nav, path_prefix='', stylesheet_hr
 <header class="site-header portfolio-header">
 <a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
-<a href="{path_prefix}index.html#projects">Work</a>
-<a href="{path_prefix}blog.html">Blog</a>
+<a href="{path_prefix}index.html#projects">Projects</a>
+<a href="{notebook_nav_href}">Notebook RAG Lab</a>
+<a href="{path_prefix}blog.html">Engineering Blogs</a>
 <a href="{path_prefix}agent-continue.html"{' aria-current="page"' if active_nav == 'showcase' else ''}>Agent Continue</a>
-{rag_guide_link}
-<a href="{path_prefix}index.html#demo">RAG lab</a>
 </nav></header>
 <main class="portfolio-main" id="main-content">{main_html}</main>
 <footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://github.com/Spartina-Technology/agent-continue">Agent Continue</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>
@@ -43,7 +42,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p>Interactive diagram: select any layer to inspect authentication, restart resilience, and where privileges intentionally stop.</p>
 </div>
 <div class="demo-frame-shell showcase-frame-shell">
-<iframe title="Agent Continue 6-layer interactive architecture" src="figures/agent-continue-architecture.html?theme=light&amp;embed=1" loading="lazy"></iframe>
+<iframe title="Agent Continue 6-layer interactive architecture" src="figures/agent-continue-architecture.html?embed=1" loading="lazy"></iframe>
 </div>
 <div class="project-links showcase-asset-links">
 <a href="figures/agent-continue-architecture.html">Open explorer in full page →</a>

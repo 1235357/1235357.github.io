@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 import markdown
 import build
-from rag_reading import BEGINNER_PATH, CHAPTERS, chapter_aids, render_guide
+from rag_reading import BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, render_guide
 
 ROOT = Path(__file__).resolve().parent
 
@@ -81,6 +81,10 @@ class RAGReadingTest(unittest.TestCase):
         self.assertIn('not generated answers', html)
         self.assertIn('Fictional teaching example', html)
         self.assertIn('unseen financial questions', html)
+        self.assertIn('class="rag-launch-card"', html)
+        self.assertIn('Launch 8-Cell Jupyter RAG Notebook (64 Docs)', html)
+        self.assertIn('loading="eager" decoding="async"', html)
+        self.assertNotIn('loading="lazy"', html)
 
     def test_guide_matches_the_build_generation_profile(self):
         local = render_guide()
@@ -147,7 +151,7 @@ class RAGReadingTest(unittest.TestCase):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
         links = [attrs.get('href') for tag, attrs in parsed(html).elements if tag in ('a', 'link')]
         for required in ('../index.html', '../index.html#projects', '../blog.html',
-                         '../SITE-LICENSE.txt', '../browser-rag/index.html', 'inspector.html'):
+                         '../SITE-LICENSE.txt', '../browser-rag/notebook.html', 'inspector.html', 'notebook.html'):
             self.assertIn(required, links)
         self.assertTrue(any(x.startswith('../style.css?v=') for x in links if x))
         self.assertNotIn('style.css', links)
@@ -155,6 +159,10 @@ class RAGReadingTest(unittest.TestCase):
 
     def test_reading_order_is_distinct_from_publication_numbering(self):
         self.assertEqual([slug[:2] for slug in BEGINNER_PATH], ['01', '04', '03', '05', '06'])
+        sidebar_chapters = [
+            key[:2] for _, items in DOCS_TREE_GROUPS for _, _, key in items if key[:2].isdigit()
+        ]
+        self.assertEqual(sidebar_chapters, [f'{n:02d}' for n in range(1, 11)])
         html = render_guide()
         self.assertIn("not the lab's operation stages", html)
         for n, slug in enumerate(BEGINNER_PATH[:-1]):
@@ -210,7 +218,7 @@ class RAGReadingTest(unittest.TestCase):
     def test_guide_without_portfolio_prefixes_its_journal_link(self):
         html = build.render_page('Guide', render_guide(), path_prefix='../',
                                  stylesheet_href='../style.css')
-        self.assertIn('href="../index.html">Blog', html)
+        self.assertIn('href="../index.html">Engineering Blogs', html)
 
     def test_kunling_diagrams_and_anyscale_references_across_chapters_01_to_06(self):
         guide = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')

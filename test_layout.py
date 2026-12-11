@@ -71,7 +71,7 @@ class LayoutContractsTest(unittest.TestCase):
         self.assertNotIn('class="lead-actions"', html)
         self.assertNotIn('class="lead-note"', html)
         self.assertIn('<a href="#lab-workspace">Workspace</a>', html)
-        self.assertIn('<a href="#computation-notebook">Notebook</a>', html)
+        self.assertNotIn('<a href="#computation-notebook">Notebook</a>', html)
         self.assertIn('Your PDF stays on this device. Choose a document with readable text.', html)
         self.assertIn('Missing files download when you choose Embed passages.', html)
         self.assertIn('Privacy &amp; browser requirements', html)
@@ -96,6 +96,15 @@ class LayoutContractsTest(unittest.TestCase):
         self.assertIn('.portfolio-page .demo-stage:fullscreen{display:flex;', home)
         self.assertIn('width:100%;height:100%;min-height:0;margin:0;', home)
         self.assertIn('if len(demos) == 1:', (ROOT / 'portfolio.py').read_text(encoding='utf-8'))
+
+    def test_sunlit_paper_reading_measure_and_scroll_margin(self):
+        css = (ROOT / 'style.css').read_text(encoding='utf-8')
+        self.assertIn('--paper:#f6f5f0', css)
+        self.assertIn('--panel:#fffdf9', css)
+        self.assertIn('--accent:#1e6b4b', css)
+        self.assertIn('grid-template-columns:232px minmax(0,880px) 204px', css)
+        self.assertIn('grid-template-columns:230px minmax(0,900px)', css)
+        self.assertIn('scroll-margin-top:84px', css)
 
 
 if __name__ == '__main__':

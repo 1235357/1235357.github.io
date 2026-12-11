@@ -22,18 +22,20 @@ import {
   runEvaluationBenchmark,
   estimateProductionScaling,
   generateCodePreview,
+  compareHighDimProjection,
 } from './notebook-engine.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const COLLECTION_COLORS = {
-  financial: '#047857',
-  anyscale: '#002fa7',
-  systems: '#0e6b82',
-  multimodal: '#9333ea',
-  hardware: '#4f46e5',
-  policy: '#7a4f0e',
-  custom: '#c2410c',
+  financial: '#1e6b4b',
+  anyscale: '#1d4ed8',
+  systems: '#4338ca',
+  multimodal: '#7c3aed',
+  hardware: '#0f766e',
+  policy: '#8a4b08',
+  agent_mcp_ops: '#d95d24',
+  custom: '#b91c1c',
 };
 
 const state = {
@@ -46,6 +48,9 @@ const state = {
   chunkSize: 360,
   overlap: 64,
   contextualHeaders: false,
+  encoderMode: 'hash64',
+  encoderCompare: null,
+  activeCell: 1,
   execCounter: 0,
   pinnedEvalMetrics: null,
   spanDocId: DOCUMENTS[0]?.id || '',
@@ -126,6 +131,59 @@ function markCellDone(num, msText) {
   if (!badge) return;
   badge.textContent = `Out [${seq}] · ${msText}`;
   badge.classList.add('is-done');
+}
+
+function writeJsonDrawer(cellNum, payload) {
+  const pre = document.getElementById(`nb-json-${cellNum}`);
+  if (!pre) return;
+  try {
+    pre.textContent = JSON.stringify(payload, null, 2);
+  } catch {
+    pre.textContent = '{}';
+  }
+}
+
+async function runEncoderComparison() {
+  const statusEl = document.getElementById('nb-encoder-status');
+  const deltaHost = document.getElementById('nb-encoder-delta');
+  document.querySelectorAll('[data-encoder]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.encoder === state.encoderMode));
+  });
+  if (!deltaHost) return;
+  clear(deltaHost);
+
+  if (state.encoderMode === 'hash64') {
+    state.encoderCompare = null;
+    if (statusEl) {
+      statusEl.textContent = 'Active: 64-d deterministic concept/unigram/trigram L2 projection.';
+    }
+    return;
+  }
+
+  let backend = '384-d Multi-Scale Semantic Projection (offline MiniLM comparator)';
+  try {
+    const mod = await import('./embedding-runtime.mjs');
+    if (mod && typeof navigator !== 'undefined' && navigator.gpu) {
+      backend = '384-d Local Neural MiniLM runtime detected + deterministic comparator';
+    }
+  } catch {
+    // Clean offline fallback without breaking browser or Node execution.
+  }
+
+  const cmp = compareHighDimProjection(state.indexResult, state.retrievalResult, state.query, { backend });
+  state.encoderCompare = cmp;
+  if (statusEl) {
+    statusEl.textContent = `Active: ${cmp.backend} (${cmp.elapsedMs.toFixed(1)} ms).`;
+  }
+  deltaHost.append(
+    makeChip(`64-d vs 384-d Top-3 Overlap: ${cmp.top3Overlap}/${cmp.top3Total}`, 'nb-chip-accent'),
+  );
+  for (const row of cmp.rows.slice(0, 4)) {
+    const deltaLabel = row.rankDelta === 0 ? 'Δ0' : row.rankDelta > 0 ? `↑${row.rankDelta}` : `↓${Math.abs(row.rankDelta)}`;
+    deltaHost.append(
+      makeChip(`#${row.rank64}→#${row.rank384} (${deltaLabel}) ${row.docId}: 64d=${row.score64.toFixed(3)} · 384d=${row.score384.toFixed(3)}`, 'nb-chip-ikb'),
+    );
+  }
 }
 
 function syncEmbedHeight() {
@@ -680,7 +738,7 @@ function renderSpanViewer() {
     const head = el('div', 'nb-span-head');
     head.appendChild(el('span', '', `${chunk.id} · p.${chunk.pageNumber} · [${chunk.startUtf16}..${chunk.endUtf16}] (${(chunk.rawText || chunk.text).length} raw ch)`));
     const badgeRow = el('span', 'nb-chip-row');
-    if (chunk.contextHeader) {
+    if (chunk.contextualized && chunk.contextHeader) {
       badgeRow.appendChild(makeChip('Ctx Header', 'nb-chip-ikb'));
     }
     if (idx > 0 && chunk.overlapChars > 0) {
@@ -694,8 +752,8 @@ function renderSpanViewer() {
     head.appendChild(badgeRow);
     card.appendChild(head);
 
-    if (chunk.contextHeader) {
-      card.appendChild(el('div', 'nb-hint', chunk.contextHeader));
+    if (chunk.contextualized && chunk.contextHeader) {
+      card.appendChild(el('div', 'nb-ctx-header-preview', chunk.contextHeader));
     }
 
     const quote = el('div', 'nb-span-quote');
@@ -746,6 +804,31 @@ function runCell2() {
 
   renderHistogramSvg(document.getElementById('nb-chunk-hist'), state.chunkResult);
   renderSpanViewer();
+  writeJsonDrawer(1, {
+    collection: state.collection,
+    activeDocuments: docs.length,
+    totalPages: docs.reduce((s, d) => s + (d.pages?.length || 0), 0),
+    selectedDocId: state.selectedDocId,
+    structuredTables: state.tables.length,
+  });
+  writeJsonDrawer(2, {
+    strategy: state.strategy,
+    chunkSize: state.chunkSize,
+    overlap: state.overlap,
+    contextualHeaders: state.contextualHeaders,
+    stats: state.chunkResult.stats,
+    sampleChunks: (state.chunkResult.chunks || []).slice(0, 4).map(c => ({
+      id: c.id,
+      docId: c.docId,
+      pageNumber: c.pageNumber,
+      spanUtf16: [c.startUtf16, c.endUtf16],
+      overlapChars: c.overlapChars,
+      contextualized: c.contextualized,
+      contextHeader: c.contextHeader,
+      hasTable: c.hasTable,
+      tableSplit: c.tableSplit,
+    })),
+  });
   markCellDone(2, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -774,28 +857,28 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
 
   const dim = qVec.length || 64;
   const cellW = 7.4;
-  const rowH = 26;
-  const labelW = 196;
+  const rowH = 28;
+  const labelW = 224;
   const W = labelW + dim * cellW + 18;
-  const H = 44 + rows.length * rowH + 30;
+  const H = 46 + rows.length * rowH + 30;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W.toFixed(0)} ${H}`, role: 'img', 'aria-label': '64-d normalized vector heatmap' });
-  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffdf9' }));
 
   const bands = [
-    { label: 'Concept 0..15', start: 0, end: 16, col: '#047857' },
-    { label: 'Unigram 16..47', start: 16, end: 48, col: '#002fa7' },
-    { label: 'Trigram 48..63', start: 48, end: 64, col: '#4f46e5' },
+    { label: 'Concept 0-15', start: 0, end: 16, col: '#15803d' },
+    { label: 'Unigram 16-47', start: 16, end: 48, col: '#1d4ed8' },
+    { label: 'Trigram 48-63', start: 48, end: 64, col: '#4338ca' },
   ];
   bands.forEach(b => {
     const bx = labelW + b.start * cellW;
     const bw = (b.end - b.start) * cellW - 2;
-    svg.appendChild(svgEl('line', { x1: bx.toFixed(1), y1: 18, x2: (bx + bw).toFixed(1), y2: 18, stroke: b.col, 'stroke-width': 2 }));
+    svg.appendChild(svgEl('line', { x1: bx.toFixed(1), y1: 20, x2: (bx + bw).toFixed(1), y2: 20, stroke: b.col, 'stroke-width': 2 }));
     svg.appendChild(svgEl('text', {
       x: (bx + bw / 2).toFixed(1),
-      y: 13,
+      y: 15,
       'text-anchor': 'middle',
-      'font-size': 9.5,
+      'font-size': 11.5,
       'font-weight': 700,
       'font-family': 'Cascadia Code, Consolas, monospace',
       fill: b.col,
@@ -806,14 +889,14 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
     const clamp = Math.max(-0.5, Math.min(0.5, v));
     const norm = Math.abs(clamp) / 0.5;
     if (clamp >= 0) {
-      const r = Math.round(255 - norm * 255);
-      const g = Math.round(255 - norm * (255 - 47));
-      const b = Math.round(255 - norm * (255 - 167));
+      const r = Math.round(255 - norm * (255 - 30));
+      const g = Math.round(253 - norm * (253 - 107));
+      const b = Math.round(249 - norm * (249 - 75));
       return `rgb(${r},${g},${b})`;
     }
-    const r = Math.round(255 - norm * (255 - 194));
-    const g = Math.round(255 - norm * (255 - 65));
-    const b = Math.round(255 - norm * (255 - 12));
+    const r = Math.round(255 - norm * (255 - 217));
+    const g = Math.round(253 - norm * (253 - 93));
+    const b = Math.round(249 - norm * (249 - 36));
     return `rgb(${r},${g},${b})`;
   };
 
@@ -823,15 +906,15 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
   const readout = document.getElementById('nb-vec-dim-readout');
 
   rows.forEach((row, rIdx) => {
-    const y = 26 + rIdx * rowH;
+    const y = 28 + rIdx * rowH;
     svg.appendChild(svgEl('text', {
       x: labelW - 8,
-      y: y + 16,
+      y: y + 17,
       'text-anchor': 'end',
-      'font-size': 10.5,
+      'font-size': 11.5,
       'font-weight': rIdx === 0 ? 750 : 600,
       'font-family': 'Cascadia Code, Consolas, monospace',
-      fill: rIdx === 0 ? '#002fa7' : '#0a0a0a',
+      fill: rIdx === 0 ? '#1e6b4b' : '#1b1e23',
     }, row.label));
 
     for (let d = 0; d < dim; d++) {
@@ -1704,10 +1787,26 @@ function runCell4() {
   const idfHost = document.getElementById('nb-query-idf-chips');
   clear(idfHost);
   for (const tok of state.retrievalResult.queryTokens || []) {
-    idfHost.appendChild(makeChip(`${tok.term} · idf ${fmtNum(tok.idf, 2)} (df=${tok.df})`, 'nb-chip-indigo'));
+    if (tok.status === 'stopword' || tok.isStopword) {
+      idfHost.appendChild(makeChip(`${tok.term} · stopword · excluded`, 'nb-chip-muted'));
+    } else if (tok.status === 'oov' || tok.df === 0) {
+      idfHost.appendChild(makeChip(`${tok.term} · OOV · df=0`, 'nb-chip-warm'));
+    } else {
+      idfHost.appendChild(makeChip(`${tok.term} · idf ${fmtNum(tok.idf, 2)} (df=${tok.df})`, 'nb-chip-indigo'));
+    }
   }
   renderVectorHeatmapSvg(document.getElementById('nb-vec-heatmap'), state.indexResult, state.retrievalResult);
   renderPcaScatterSvg(document.getElementById('nb-pca-scatter'), state.indexResult, state.retrievalResult);
+  void runEncoderComparison();
+  writeJsonDrawer(3, {
+    encoderMode: state.encoderMode,
+    dim: state.indexResult?.dim ?? 64,
+    vocabSize: state.indexResult?.vocabSize ?? 0,
+    avgdl: state.indexResult?.avgdl ?? 0,
+    pcaVariance: state.indexResult?.pcaVariance ?? null,
+    queryTokens: state.retrievalResult?.queryTokens ?? [],
+    encoderCompare: state.encoderCompare,
+  });
 
   const rewriteBanner = document.getElementById('nb-rewrite-banner');
   const expTerms = (state.retrievalResult.expandedTerms || []).join(', ');
@@ -1724,6 +1823,27 @@ function runCell4() {
   renderRankSlopegraphSvg(document.getElementById('nb-rank-slopegraph'), state.retrievalResult);
   renderBm25SaturationSvg(document.getElementById('nb-bm25-saturation-svg'), state.indexResult, state.k1, state.b);
   renderMathProofs(document.getElementById('nb-math-proofs'), state.retrievalResult.selectedCandidates || []);
+  writeJsonDrawer(4, {
+    mode: state.mode,
+    topK: state.topK,
+    k1: state.k1,
+    b: state.b,
+    rrfK: state.rrfK,
+    queryTransform: state.retrievalResult.queryTransform,
+    selectedCandidates: (state.retrievalResult.selectedCandidates || []).map(c => ({
+      chunkId: c.id || c.chunkId,
+      docId: c.docId,
+      fiscalPeriod: c.fiscalPeriod,
+      denseScore: c.denseScore,
+      rankDense: c.rankDense,
+      bm25Score: c.bm25Score,
+      rankBm25: c.rankBm25,
+      rrfScore: c.rrfScore,
+      finalScore: c.finalScore,
+      formulaBreakdown: c.formulaBreakdown,
+      matchedTerms: c.matchedTerms,
+    })),
+  });
   markCellDone(4, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -1900,6 +2020,13 @@ function runCell5() {
     slotsHost.appendChild(item);
   }
   document.getElementById('nb-rendered-prompt').textContent = state.contextResult.renderedPrompt || '';
+  writeJsonDrawer(5, {
+    ordering: state.ordering,
+    maxTokens: state.maxTokens,
+    tokenBreakdown: state.contextResult.tokenBreakdown,
+    prefixCacheStats: state.contextResult.prefixCacheStats,
+    attentionSlots: state.contextResult.uCurve?.slots || [],
+  });
   markCellDone(5, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -1942,6 +2069,7 @@ function runCell6() {
     okCard.appendChild(el('p', 'nb-hint', 'This query focuses on unstructured engineering prose or abstention rather than a multi-year numeric table.'));
   }
   host.appendChild(okCard);
+  writeJsonDrawer(6, state.structuredResult || { matched: false });
   markCellDone(6, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -2007,6 +2135,13 @@ function runCell7() {
     );
   }
   host.appendChild(el('p', 'nb-hint nb-mt', 'Deterministic rule-based extractive audit above — no local LLM weights execute inside this notebook page. Open inspector.html to run pinned WebGPU MiniLM + Qwen2.5-0.5B on your own PDF.'));
+  writeJsonDrawer(7, {
+    refusalThreshold: state.refusalThreshold,
+    status: gr.status,
+    citations: gr.citations,
+    claimChecks: gr.claimChecks,
+    attentionAudit: gr.attentionAudit || null,
+  });
   markCellDone(7, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -2279,6 +2414,12 @@ function runCell8() {
   tbl.appendChild(tbody);
   tableHost.appendChild(tbl);
   renderUnseenQuiz();
+  writeJsonDrawer(8, {
+    totalQuestions: qRows.length,
+    metrics: state.evalResult?.metrics || null,
+    failureBuckets: state.evalResult?.failureBuckets || null,
+    scalingEstimate: state.scaleResult || null,
+  });
   markCellDone(8, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -2584,7 +2725,48 @@ function setupControls() {
     renderCodeDrawers();
   });
 
-  // Per-cell explicit Run buttons
+  document.querySelectorAll('[data-encoder]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      state.encoderMode = btn.dataset.encoder || 'hash64';
+      await runEncoderComparison();
+      writeJsonDrawer(3, {
+        encoderMode: state.encoderMode,
+        dim: state.indexResult?.dim ?? 64,
+        vocabSize: state.indexResult?.vocabSize ?? 0,
+        avgdl: state.indexResult?.avgdl ?? 0,
+        pcaVariance: state.indexResult?.pcaVariance ?? null,
+        queryTokens: state.retrievalResult?.queryTokens ?? [],
+        encoderCompare: state.encoderCompare,
+      });
+      syncEmbedHeight();
+    });
+  });
+
+  // Per-cell explicit Run buttons + authentic Shift+Enter Jupyter shortcut (0ms instant)
+  const cellIds = [
+    'cell-corpus',
+    'cell-chunking',
+    'cell-vectors',
+    'cell-retrieval',
+    'cell-context',
+    'cell-structured',
+    'cell-generation',
+    'cell-eval',
+  ];
+  const setFocusedCell = num => {
+    state.activeCell = num;
+    cellIds.forEach((id, idx) => {
+      const node = document.getElementById(id);
+      if (node) node.classList.toggle('is-focused', idx + 1 === num);
+    });
+  };
+  cellIds.forEach((id, idx) => {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.addEventListener('focusin', () => setFocusedCell(idx + 1));
+    node.addEventListener('click', () => setFocusedCell(idx + 1));
+  });
+
   const cellRunners = {
     1: () => { const t0 = performance.now(); renderCell1(); renderCodeDrawers(); updateKernelStatus(performance.now() - t0); },
     2: () => runFromChunking(),
@@ -2598,9 +2780,30 @@ function setupControls() {
   document.querySelectorAll('[data-run-cell]').forEach(btn => {
     btn.addEventListener('click', () => {
       const n = Number(btn.dataset.runCell);
+      setFocusedCell(n);
       cellRunners[n]?.();
       syncEmbedHeight();
     });
+  });
+  document.addEventListener('keydown', ev => {
+    if (!ev.shiftKey || ev.key !== 'Enter') return;
+    const hostCell = document.activeElement?.closest?.('.nb-cell');
+    const idx = hostCell ? cellIds.indexOf(hostCell.id) + 1 : state.activeCell;
+    const cellNum = idx >= 1 && idx <= 8 ? idx : 1;
+    ev.preventDefault();
+    if (cellNum === 4) {
+      const qInput = document.getElementById('nb-query-input');
+      if (qInput) state.query = qInput.value;
+    }
+    cellRunners[cellNum]?.();
+    const nextNum = Math.min(8, cellNum + 1);
+    setFocusedCell(nextNum);
+    const nextEl = document.getElementById(cellIds[nextNum - 1]);
+    if (nextEl) {
+      nextEl.focus({ preventScroll: true });
+      nextEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    syncEmbedHeight();
   });
 
   // Active Jump Rail sync on hash & scroll

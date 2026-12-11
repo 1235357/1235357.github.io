@@ -25,14 +25,14 @@ If you only track a single end-to-end answer accuracy number, you are guessing i
 </div>
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the full 32-query golden benchmark in <code>In [8]</code> across Baseline vs. Edges-First configs and watch the <code>4</code> failure buckets <code>[A..D]</code> update live.</span>
+<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Run the full 48-query golden benchmark in <code>In [8]</code> across Baseline vs. Edges-First configs and watch the <code>4</code> failure buckets <code>[A..D]</code> update live.</span>
 <a href="browser-rag/notebook.html#cell-eval">Open In [8] RAG Triad &amp; Eval Suite →</a>
 </div>
 
 <figure class="architecture-figure" id="quarterly-source-selection" aria-label="Source-only quarterly income-statement index and literal query selection">
 <div class="figure-heading"><span class="figure-status">08 / SOURCE-PINNED PYTHON PATH · DEVELOPMENT CANDIDATES</span><h3>A value travels with its row and column.</h3><p>Build the source index first. Parse the original question and report scope. Select one candidate, or expose the reason it cannot be selected.</p></div>
 <iframe src="figures/structured-income-selection.archify.html?theme=light" title="Quarterly source index and literal selection architecture" loading="lazy"></iframe>
-<figcaption>Figure 8 · Quarterly checkpoint <code>224d02d</code>: logical responsibilities inside the opt-in Python source-selection path. Source locations are pinned to that reviewed implementation; the illustration is not a financial verdict, a deployment topology or a browser execution trace. <a href="figures/structured-income-selection.archify.html?theme=light">Open full-size →</a> · <a href="figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
+<figcaption>Figure 8 · Reviewed implementation checkpoint: logical responsibilities inside the opt-in Python source-selection path. Source locations are pinned to that reviewed implementation; the illustration is not a financial verdict, a deployment topology or a browser execution trace. <a href="figures/structured-income-selection.archify.html?theme=light">Open full-size →</a> · <a href="figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
 By the end of this chapter, you should be able to take a saved ranking, name the unit each metric counts, calculate its numerator and denominator by hand, and diagnose whether a failure sits in ingestion, retrieval, or synthesis before picking an optimization.
@@ -43,7 +43,7 @@ Read the diagram first to see how one golden benchmark splits cleanly into **Ret
 
 <figure class="kunling-figure" id="evaluation-taxonomy-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06-evaluation-taxonomy.svg" alt="Decoupled evaluation diagram routing a Golden Eval Set into two lanes: 1. Retrieval Evaluation (P@K, R@K, MRR, NDCG, MAP -> Buckets A/B -> Index Gate) and 2. Generation Evaluation (Faithfulness & Answer Relevance -> Buckets C/D -> Release Gate)." loading="lazy">
+<img src="figures/06-evaluation-taxonomy.svg" alt="Decoupled evaluation diagram routing a Golden Eval Set into two lanes: 1. Retrieval Evaluation (P@K, R@K, MRR, NDCG, MAP -> Buckets A/B -> Index Gate) and 2. Generation Evaluation (Faithfulness & Answer Relevance -> Buckets C/D -> Release Gate)." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Decoupled evaluation taxonomy separating Retrieval gates (Buckets A/B) from Generation gates (Buckets C/D). <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -91,7 +91,7 @@ Once retrieval metrics confirm the evidence reaches Top-K, evaluate the generato
 
 <figure class="kunling-figure" id="rag-triad-metrics-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06c-rag-triad-metrics.svg" alt="The RAG Triad diagram connecting User Query, Retrieved Context (R@K, P@K, NDCG), and Generated Answer via Context Relevance, Faithfulness/Groundedness, and Answer Relevance alongside Judge Calibration." loading="lazy">
+<img src="figures/06c-rag-triad-metrics.svg" alt="The RAG Triad diagram connecting User Query, Retrieved Context (R@K, P@K, NDCG), and Generated Answer via Context Relevance, Faithfulness/Groundedness, and Answer Relevance alongside Judge Calibration." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · The RAG Triad (Context Relevance, Faithfulness, Answer Relevance) calibrated against human golden audits. <a href="figures/06c-rag-triad-metrics.svg">Open full-size SVG →</a> · <a href="figures/06c-rag-triad-metrics.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -110,7 +110,7 @@ Automated LLM judges scale evaluations to thousands of queries quickly, yet syst
 | **ARES** | Synthetic query gen + local fine-tuned PPI judges | High-confidence statistical calibration | Confidence intervals with minimal manual labels |
 
 <div class="hchart" role="img" aria-label="Failure taxonomy share comparing baseline vs calibrated hybrid pipeline">
-  <p class="hchart-title">FAILURE SHARE · 32-QUERY GOLDEN BENCHMARK (BEFORE VS. AFTER HYBRID+RRF+TOOL)</p>
+  <p class="hchart-title">FAILURE SHARE · 48-QUERY GOLDEN BENCHMARK (BEFORE VS. AFTER HYBRID+RRF+TOOL)</p>
   <div class="hchart-row"><span class="hchart-label">[A] Index Miss</span><div class="hchart-track"><span class="hchart-fill" style="--w:25%"></span></div><strong class="hchart-val">25% → 0%</strong></div>
   <div class="hchart-row"><span class="hchart-label">[B] Period Drift</span><div class="hchart-track"><span class="hchart-fill" style="--w:38%"></span></div><strong class="hchart-val">38% → 3%</strong></div>
   <div class="hchart-row is-hi"><span class="hchart-label">[C] Math / Unit Error</span><div class="hchart-track"><span class="hchart-fill" style="--w:22%"></span></div><strong class="hchart-val">22% → 0%</strong></div>
@@ -123,7 +123,7 @@ Never run slow LLM judges synchronously inside live user serving threads. Separa
 
 <figure class="kunling-figure" id="eval-online-vs-batch-ray-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06b-eval-online-vs-batch-ray.svg" alt="Anyscale RAG Evaluation Pipeline with Ray Data: CSV 64 Requests -> Embed Model -> Chroma -> Prompt Template -> 64 Prompts -> Ray Data LLM Batch Judge -> CSV Out, backed by CPU Worker Pool and GPU Worker Pool." loading="lazy">
+<img src="figures/06b-eval-online-vs-batch-ray.svg" alt="Anyscale RAG Evaluation Pipeline with Ray Data: CSV 64 Requests -> Embed Model -> Chroma -> Prompt Template -> 64 Prompts -> Ray Data LLM Batch Judge -> CSV Out, backed by CPU Worker Pool and GPU Worker Pool." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 3 · Offline RAG batch evaluation pipeline on Ray Data CPU workers and Ray Data LLM GPU actors. <a href="figures/06b-eval-online-vs-batch-ray.svg">Open full-size SVG →</a> · <a href="figures/06b-eval-online-vs-batch-ray.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

@@ -29,45 +29,47 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import render_drawio_svg as renderer  # noqa: E402
 
-PAPER_BG = "#ffffff"
-PANEL_IVORY = "#f8fafc"
-SOFT_SAND = "#f1f5f9"
-INK = "#0f172a"
-MUTED = "#475569"
+PAPER_BG = "#F7F5F0"
+PANEL_IVORY = "#FFFDF9"
+SOFT_SAND = "#EFECE4"
+INK = "#1B1E23"
+MUTED = "#525B6B"
 
-# Rich v6 Anyscale / Clear-Paper semantic palette
-PERIWINKLE = "#c9daf8"
-PERIWINKLE_STROKE = "#2b4c8c"
-CYL_BLUE = "#d5deef"
-CYL_GREEN = "#bbf7d0"
-CYL_AMBER = "#fde68a"
-CYL_INDIGO = "#ddd6fe"
-STACK_AMBER = "#fad7ac"
-STACK_CREAM = "#fff2cc"
-STACK_BLUE = "#d5deef"
-NOTE_BG = "#fefce8"
-NOTE_STROKE = "#ca8a04"
-NOTE_GREEN_BG = "#f0fdf4"
-NOTE_GREEN_STROKE = "#15803d"
+# Harmonious Sunlit Paper (晴纸) semantic palette
+PERIWINKLE = "#EEF2FF"
+PERIWINKLE_STROKE = "#4338CA"
+CYL_BLUE = "#EEF4FF"
+CYL_GREEN = "#ECFDF3"
+CYL_AMBER = "#FEF9E7"
+CYL_INDIGO = "#EEF2FF"
+STACK_AMBER = "#FFF3EC"
+STACK_CREAM = "#FEF9E7"
+STACK_BLUE = "#EEF4FF"
+NOTE_BG = "#FEF9E7"
+NOTE_STROKE = "#CA8A04"
+NOTE_GREEN_BG = "#ECFDF3"
+NOTE_GREEN_STROKE = "#15803D"
 
-SWIM_BLUE = "#dbeafe"
-SWIM_GREEN = "#dcfce7"
-SWIM_INDIGO = "#ede9fe"
-SWIM_AMBER = "#fef3c7"
-SWIM_RED = "#ffe4e6"
-SWIM_SLATE = "#e2e8f0"
+SWIM_BLUE = "#EEF4FF"
+SWIM_GREEN = "#ECFDF3"
+SWIM_INDIGO = "#EEF2FF"
+SWIM_AMBER = "#FEF9E7"
+SWIM_RED = "#FEF2F2"
+SWIM_SLATE = "#EFECE4"
 
-GREEN = "#047857"
-GREEN_BG = "#ecfdf5"
-BLUE = "#002fa7"
-BLUE_BG = "#eef2ff"
-INDIGO = "#6d28d9"
-INDIGO_BG = "#f5f3ff"
-AMBER = "#b45309"
-AMBER_BG = "#fffbeb"
-RED = "#dc2626"
-RED_BG = "#fff1f2"
-BORDER_WARM = "#94a3b8"
+GREEN = "#15803D"
+GREEN_BG = "#ECFDF3"
+BLUE = "#1D4ED8"
+BLUE_BG = "#EEF4FF"
+INDIGO = "#4338CA"
+INDIGO_BG = "#EEF2FF"
+AMBER = "#CA8A04"
+AMBER_BG = "#FEF9E7"
+TERRACOTTA = "#EA580C"
+TERRACOTTA_BG = "#FFF3EC"
+RED = "#B91C1C"
+RED_BG = "#FEF2F2"
+BORDER_WARM = "#D6D1C4"
 
 FONT_STACK = "Manrope,'Segoe UI',system-ui,sans-serif"
 SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
@@ -132,7 +134,69 @@ def _vertex_el(spec: VertexSpec) -> str:
     )
 
 
+def _fit_doc_to_1160(doc: DiagramDoc) -> DiagramDoc:
+    """Proportionally fit oversized (>1160px) project diagrams onto a crisp 1160px Sunlit Paper canvas."""
+    if doc.width <= 1160:
+        return doc
+    sx = 1160.0 / float(doc.width)
+    sy = 1.06 if doc.height <= 700 else 1.0
+    new_h = int(round(doc.height * sy / 10.0) * 10)
+    scaled_verts: list[VertexSpec] = []
+    for v in doc.vertices:
+        is_cont = (
+            v.id.startswith(("lane", "zone", "pool", "hdr", "ftr"))
+            or v.id in ("panel", "tiers", "legend", "title", "sub")
+            or "swimlane" in v.style
+            or "text;" in v.style
+            or v.style.startswith("text;")
+            or "stepBadge=1" in v.style
+            or "curlyBracket" in v.style
+        )
+        nx = v.x * sx
+        nw = v.w * sx
+        ny = v.y * sy
+        nh = v.h * sy
+        # Gently trim wide non-container cards around their center to preserve generous pill gutters
+        if not is_cont and nw >= 150.0 and "shape=cloud" not in v.style and "rhombus" not in v.style:
+            trim = min(14.0, nw * 0.06)
+            nx += trim / 2.0
+            nw -= trim
+        scaled_verts.append(
+            VertexSpec(
+                id=v.id,
+                value=v.value,
+                style=v.style,
+                x=round(nx, 1),
+                y=round(ny, 1),
+                w=round(nw, 1),
+                h=round(nh, 1),
+            )
+        )
+    scaled_e = tuple(
+        EdgeSpec(
+            id=e.id,
+            source=e.source,
+            target=e.target,
+            value=e.value,
+            style=e.style,
+            points=tuple((round(px * sx, 1), round(py * sy, 1)) for px, py in e.points),
+            offset=(round(e.offset[0] * sx, 1), round(e.offset[1] * sy, 1)) if e.offset is not None else None,
+        )
+        for e in doc.edges
+    )
+    return DiagramDoc(
+        stem=doc.stem,
+        diagram_id=doc.diagram_id,
+        title=doc.title,
+        width=1160,
+        height=new_h,
+        vertices=tuple(scaled_verts),
+        edges=scaled_e,
+    )
+
+
 def build_drawio_xml(doc: DiagramDoc) -> str:
+    doc = _fit_doc_to_1160(doc)
     lines = [
         '<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">',
         f'  <diagram id="{escape(doc.diagram_id)}" name="{escape(doc.title)}">',
@@ -417,7 +481,7 @@ def _v5_card(
 # 1. WeFlow-Harness v6.3.0 Macro Architecture
 def build_weflow_harness() -> DiagramDoc:
     h1, h2 = _hdr(
-        "WeFlow-Harness v6.3.0 — Scope Matrix, 4-Tier SQL RBAC & 5-Stage Browser Lab",
+        "WeFlow-Harness v6.5.0 — Scope Matrix, 4-Tier SQL RBAC & 5-Stage Browser Lab",
         "Zero-import edge adapters feed fail-closed SQLite WAL+FTS5 RBAC pre-filtering, hybrid RRF, 34->11 MCP pruning & AST gates.",
     )
     vertices = (
@@ -553,7 +617,7 @@ def build_weflow_harness() -> DiagramDoc:
         EdgeSpec("l3", "lab_3", "lab_4", "", _s_edge(INDIGO, 1.8, 1.0, 0.5, 0.0, 0.5)),
         EdgeSpec("l4", "lab_4", "lab_5", "", _s_edge(GREEN, 1.8, 1.0, 0.5, 0.0, 0.5)),
     )
-    return DiagramDoc("weflow-harness-architecture", "weflow-harness-architecture", "WeFlow-Harness v6.3.0 Architecture", 1440, 760, vertices, edges)
+    return DiagramDoc("weflow-harness-architecture", "weflow-harness-architecture", "WeFlow-Harness v6.5.0 Architecture", 1440, 760, vertices, edges)
 
 
 # 2. OSEF Evidence Fusion Macro Architecture
@@ -913,7 +977,7 @@ def build_agent_continue_system() -> DiagramDoc:
             302,
             110,
         ),
-        VertexSpec("p_start", "<b>tools/list</b> or <b>tools/call</b> (HTTP / Stdio)", _s_shape("ellipse", GREEN_BG, GREEN, 11), 976, 122, 300, 48),
+        VertexSpec("p_start", "<b>tools/list</b> · <b>tools/call</b>", _s_shape("ellipse", GREEN_BG, GREEN, 13), 976, 122, 300, 48),
         VertexSpec("p_d1", "<b>Kill Switch Gate</b><br><i>paused == true?</i>", _s_shape("rhombus", BLUE_BG, BLUE, 11), 906, 196, 286, 96),
         VertexSpec("p_d2", "<b>Computer Use Consent</b><br><i>UIA tools disabled?</i>", _s_shape("rhombus", BLUE_BG, BLUE, 11), 906, 328, 286, 96),
         VertexSpec("p_d3", "<b>Path &amp; Shell Guard</b><br><i>.ssh · workspace check</i>", _s_shape("rhombus", BLUE_BG, BLUE, 11), 906, 460, 286, 86),
@@ -926,7 +990,7 @@ def build_agent_continue_system() -> DiagramDoc:
         ),
     )
     edges = (
-        EdgeSpec("ae_tab", "ac_tabs", "ac_1", "DOM guard", _s_edge(GREEN, 2.0, 1.0, 0.5, 0.0, 0.5)),
+        EdgeSpec("ae_tab", "ac_tabs", "ac_1", "DOM", _s_edge(GREEN, 2.0, 1.0, 0.5, 0.0, 0.5)),
         EdgeSpec("e1", "ac_1", "ac_2", "[01] /ext/* 39140..39150", _s_edge(INK, 2.6, 0.25, 1.0, 0.9026, 0.0)),
         EdgeSpec("e2", "ac_2", "ac_5", "[02] mcp-stdio.env", _s_edge(INK, 2.6, 0.42, 1.0, 0.58, 0.0), ((278, 370), (295, 370)), (0, 0)),
         EdgeSpec("e_dpapi", "ac_5", "ac_dpapi", "", _s_edge(AMBER, 1.8, 1.0, 0.5, 0.0, 0.5)),
@@ -1019,7 +1083,7 @@ def build_agent_continue_transport() -> DiagramDoc:
         VertexSpec("t_d1", "<b>Watchdog Alive?</b><br><i>bridge-port.json live</i>", _s_shape("rhombus", BLUE_BG, BLUE, 11), 906, 194, 286, 96),
         VertexSpec("t_d2", "<b>Primary Healthy?</b><br><i>paused=false &amp; Relay up</i>", _s_shape("rhombus", BLUE_BG, BLUE, 11), 906, 326, 286, 96),
         VertexSpec("t_d3", "<b>Backup Holding?</b><br><i>Quick Tunnel active</i>", _s_shape("rhombus", BLUE_BG, BLUE, 11), 906, 458, 286, 86),
-        VertexSpec("t_ok", "<b>120s Stand-Down</b><br><i>failoverStandDownDelayMs</i><br>clean drain -> standby", _s_note(NOTE_GREEN_BG, NOTE_GREEN_STROKE, 11), 890, 590, 228, 100),
+        VertexSpec("t_ok", "<b>120s Stand-Down</b><br><i>standDownDelayMs</i><br>clean drain -> standby", _s_note(NOTE_GREEN_BG, NOTE_GREEN_STROKE, 13), 890, 590, 228, 100),
         VertexSpec("t_fail", "<b>Failover / Pause</b><br><i>promote Quick Tunnel OR</i><br>stop on paused=true", _s_note(RED_BG, RED, 11), 1154, 592, 230, 96),
         _legend(
             "ftr_legend",
@@ -1030,7 +1094,7 @@ def build_agent_continue_transport() -> DiagramDoc:
     edges = (
         EdgeSpec("re_c1", "r_clients", "r1_stdio", "[01] Tunnel stdio · OAuth 2.1", _s_edge(INK, 2.4, 0.22, 1.0, 0.5, 0.0)),
         EdgeSpec("re_conv", "r2_relay", "r_parity", "relay frames", _s_edge(BLUE, 2.0, 0.0, 0.5, 1.0, 0.5), ((444, 278), (444, 417)), (0, 36)),
-        EdgeSpec("re_fail", "r1_stdio", "r5_backup", "[04] Outage -> Failover", _s_edge(RED, 2.2, 0.88, 1.0, 0.5, 0.0, dashed=True), ((367, 350), (655, 350)), (0, 0)),
+        EdgeSpec("re_fail", "r1_stdio", "r5_backup", "[04] Failover", _s_edge(RED, 2.2, 0.88, 1.0, 0.5, 0.0, dashed=True), ((367, 350), (655, 350)), (-40, 0)),
         EdgeSpec("re_dp", "r3_dpapi", "r_parity", "[02] DPAPI + policy", _s_edge(INK, 2.4, 0.5, 0.0, 0.5, 1.0)),
         EdgeSpec("re_port", "r5_backup", "r4_watchdog", "[03] 39140..39150", _s_edge(INK, 2.4, 0.45, 1.0, 0.505, 0.0)),
         EdgeSpec("re_link", "r3_dpapi", "r4_watchdog", "", _s_edge(AMBER, 1.8, 1.0, 0.5, 0.0, 0.5)),
@@ -1293,7 +1357,7 @@ def build_llava_gi_lora_pipeline() -> DiagramDoc:
         _step_badge("sb_lg4", 4, 62, 378),
         VertexSpec("lg_pair", "<b>Paired Zero-Shot Run</b><br><i>ROUGE-1 Recall + CIDEr</i><br>error category breakdown", _s_manual(PERIWINKLE, PERIWINKLE_STROKE, "east", 11, 12), 86, 408, 306, 110),
         VertexSpec("lg_gate", "<b>Research vs<br>Clinical?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 12), 494, 396, 198, 132),
-        _v5_card("lg_res", 784, 374, 496, 80, "Approved Research Benchmark Only", "Validates Kvasir-VQA CIDEr delta & concise phrasing", accent=GREEN, accent_pos="left", icon="eval", badge="05", spec_chip="research_benchmark", fsize=13),
+        _v5_card("lg_res", 784, 368, 496, 92, "Approved Research Benchmark Only", "Validates Kvasir-VQA CIDEr delta & concise phrasing", accent=GREEN, accent_pos="left", icon="eval", badge="05", spec_chip="research_benchmark", fsize=13),
         _v5_card("lg_hold", 784, 470, 496, 80, "Blocked for Clinical Deployment", "No prospective trials, calibration shift checks, or MD sign-off", accent=RED, accent_pos="left", alert=True, dashed=True, icon="shield", spec_chip="non_clinical_scope", fsize=13),
         _legend("ftr_legend", "<b>Attribution &amp; Guardrail:</b> Collaborative Wenzhou-Kean University study (2024-2025). Strictly non-clinical educational VQA research prototype.", 584, width=1360),
     )
@@ -1449,7 +1513,7 @@ def build_qwen_kv_speculative_serving() -> DiagramDoc:
         VertexSpec("qk_moe", "<b>MoE Tiered Offload</b><br><i>Hot experts in 24 GB VRAM</i><br>cold experts in 250 GiB DDR5", _s_manual(PERIWINKLE, PERIWINKLE_STROKE, "east", 11, 11), 382, 152, 252, 116),
         VertexSpec("qk_kv", "<b>INT8 KV Cache</b><br><i>262,144-tok limit</i><br>56.3 / 44.4 tok/s", _s_cyl(CYL_BLUE, BLUE, 15, 11), 700, 146, 210, 126),
         _step_badge("sb_qk3", 3, 976, 122),
-        _v5_card("qk_alias", 982, 150, 304, 120, "Model-ID Cutover Receipt", "Verify engine loaded weights != stale alias\nRecord rollback manifest before traffic", accent=GREEN, accent_pos="top", icon="shield", badge="AUDIT", spec_chip="weights_verified", fsize=12),
+        _v5_card("qk_alias", 982, 150, 304, 120, "Model-ID Cutover Receipt", "Verify weights != stale alias\nRecord rollback manifest", accent=GREEN, accent_pos="top", icon="shield", badge="AUDIT", spec_chip="weights_verified", fsize=13),
         _step_badge("sb_qk4", 4, 62, 386),
         VertexSpec("qk_task", "<b>User Tool Task</b><br><i>7 fixed + 10 exploratory</i>", _s_docs(STACK_CREAM, INK, 3, 2, 11), 64, 416, 198, 108),
         VertexSpec("qk_prop", "<b>Qwen2.5-3B Proposal</b><br><i>Strict JSON action</i><br>no raw shell eval", _s_manual(PERIWINKLE, BLUE, "east", 11, 11), 328, 416, 224, 108),
@@ -1494,7 +1558,7 @@ def build_agent_continue_l1_l6_selftest() -> DiagramDoc:
         _step_badge("sb_st4", 4, 62, 378),
         VertexSpec("st_p4", "<b>Probe 4 · Public Relay</b><br><i>cloudflare-worker /readyz</i><br>+ OAuth <code>.well-known</code> + TUN check", _s_shape("shape=cloud", BLUE_BG, BLUE, 11), 64, 408, 294, 118),
         _step_badge("sb_st5", 5, 400, 372),
-        VertexSpec("st_p5", "<b>Probe 5 · Pause Gate</b><br><i>paused ? keep 423 Locked</i><br>else transient 423 -> restore", _s_shape("rhombus", AMBER_BG, AMBER, 11), 426, 400, 256, 134),
+        VertexSpec("st_p5", "<b>Probe 5 · Pause</b><br><i>paused ? 423</i><br>else -> restore", _s_shape("rhombus", AMBER_BG, AMBER, 13), 426, 400, 256, 134),
         _step_badge("sb_st6", 6, 750, 378),
         VertexSpec("st_aud", "<b>audit.jsonl Receipt</b><br><i>principal='self-test'</i><br>redacted args + latency", _s_cyl(CYL_GREEN, GREEN, 15, 11), 756, 406, 224, 122),
         VertexSpec("st_mat", "<b>L1–L6 Health Matrix</b><br><code>L1 Browser · L2 AtLogOn</code><br><code>L3 Relay   · L4 OAuth</code><br><code>L5 26 Tools · L6 KillSwitch</code>", _s_note(NOTE_GREEN_BG, NOTE_GREEN_STROKE, 11), 1036, 406, 254, 122),
@@ -1515,7 +1579,7 @@ def build_agent_continue_l1_l6_selftest() -> DiagramDoc:
 # 17. Micro 3: WeFlow-Harness Pre-Scoring SQL RBAC & RoleToolPruner Trace
 def build_weflow_rbac_query_trace() -> DiagramDoc:
     h1, h2 = _hdr(
-        "WeFlow-Harness v6.3.0 — Pre-Scoring SQL RBAC Trace & RoleToolPruner Funnel",
+        "WeFlow-Harness v6.5.0 — Pre-Scoring SQL RBAC Trace & RoleToolPruner Funnel",
         "Walkthrough for role='welcoming': private_company rows are excluded inside SQLite BEFORE BM25/Dense RRF or 34->11 MCP pruning.",
         width=1360,
     )
@@ -1536,8 +1600,8 @@ def build_weflow_rbac_query_trace() -> DiagramDoc:
         _step_badge("sb_wr4", 4, 62, 388),
         VertexSpec("wr_cat", "<b>Full 34-Tool Catalog</b><br><i>read + write + git_pool</i>", _s_cyl(CYL_INDIGO, INDIGO, 14, 11), 68, 416, 226, 116),
         VertexSpec("wr_prn", "<b>RoleToolPruner</b><br><i>Strip 23 mutating tools</i><br>before schema JSON send", _s_trap(PERIWINKLE, BLUE, "east", 14, 11), 370, 420, 258, 108),
-        _v5_card("wr_11", 704, 416, 268, 114, "11 Pure-Read Tools", "WEFLOW_PURE_READ_TOOLS only\nWrite tools unreachable", accent=GREEN, accent_pos="top", icon="shield", badge="11/34", spec_chip="least_privilege", fsize=12),
-        _v5_card("wr_ast", 1038, 416, 250, 114, "AST Cross-File Gate", "0-token symbol & import audit\nbefore git_pool branch merge", accent=BLUE, accent_pos="top", icon="terminal", badge="AST", spec_chip="exit_code=0", fsize=12),
+        _v5_card("wr_11", 704, 412, 268, 122, "11 Pure-Read Tools", "PURE_READ_TOOLS only\nWrite tools blocked", accent=GREEN, accent_pos="top", icon="shield", badge="11/34", spec_chip="least_privilege", fsize=13),
+        _v5_card("wr_ast", 1038, 412, 250, 122, "AST Cross-File Gate", "0-token AST symbol audit\nbefore git_pool merge", accent=BLUE, accent_pos="top", icon="terminal", badge="AST", spec_chip="exit_code=0", fsize=13),
         _legend("ftr_legend", "<b>Trace:</b> Unauthorized domains never enter BM25/cosine heaps, and read-only roles never receive write tool schemas.", 586, width=1360),
     )
     edges = (
@@ -1719,7 +1783,7 @@ def build_reviewreceipt_permutation_unmask() -> DiagramDoc:
         VertexSpec("rp_pair", "<b>True Candidates</b><br><code>1: Baseline-v1</code><br><code>2: Challenger-v2</code>", _s_cyl(CYL_BLUE, BLUE, 14, 11), 64, 152, 210, 116),
         _v5_card("rp_r1", 356, 120, 420, 88, "Rater 1 View · order1 = '0'", "Slot A = Cand 1  |  Slot B = Cand 2  ->  Votes 'B'", accent=BLUE, accent_pos="left", icon="browser", badge="RATER 1", fsize=12),
         _v5_card("rp_r2", 356, 224, 420, 88, "Rater 2 View · order2 = '1' (Swapped)", "Slot A = Cand 2  |  Slot B = Cand 1  ->  Votes 'A'", accent=INDIGO, accent_pos="left", icon="browser", badge="RATER 2", fsize=12),
-        VertexSpec("rp_lock", "<b>Both Locked?</b><br><code>ballots.length == 2</code>", _s_shape("rhombus", AMBER_BG, AMBER, 11), 844, 152, 196, 124),
+        VertexSpec("rp_lock", "<b>Both Locked?</b><br><code>ballots == 2</code>", _s_shape("rhombus", AMBER_BG, AMBER, 11), 844, 152, 196, 124),
         VertexSpec("rp_wait", "<b>Sealed Pending State</b><br><i>1st voter sees locked stub;</i><br><i>0 vendor names revealed</i>", _s_note(NOTE_BG, NOTE_STROKE, 11), 1114, 158, 182, 112),
         _step_badge("sb_rp2", 2, 62, 396),
         VertexSpec("rp_fn", "<b>Canonical Unmasker</b><br><code>(choice === 'A') ===</code><br><code>(order === '0') ? 1 : 2</code>", _s_manual(PERIWINKLE, PERIWINKLE_STROKE, "east", 11, 11), 68, 424, 286, 110),
@@ -1884,10 +1948,372 @@ def build_academic_skill_diagnostic_pass() -> DiagramDoc:
     return DiagramDoc("academic-skill-diagnostic-pass", "academic-skill-diagnostic-pass", "Academic Writing Skill 4-Pass Diagnostic Trace", 1360, 620, vertices, edges)
 
 
+def _sunlit_6step_doc(
+    stem: str,
+    title: str,
+    subtitle: str,
+    zone_top: tuple[str, str, str],
+    zone_bot: tuple[str, str, str],
+    cards: tuple[tuple[str, str, str, str, str, str], ...],
+    edge_labels: tuple[str, str, str, str, str],
+    legend: str,
+) -> DiagramDoc:
+    """Build a crisp 1160x640 Sunlit Paper 2-zone 6-step architecture diagram (0 overlaps, >=13px)."""
+    # cards: 6 tuples of (badge_num, card_title, line1, line2, accent_hex, fill_hex)
+    zt_lbl, zt_fill, zt_stroke = zone_top
+    zb_lbl, zb_fill, zb_stroke = zone_bot
+    verts: list[VertexSpec] = [
+        VertexSpec("hdr_title", title, f"text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor={INK};", 28, 16, 1104, 30),
+        VertexSpec("hdr_sub", subtitle, f"text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor={MUTED};", 28, 48, 1104, 22),
+        VertexSpec("zone_top", zt_lbl, f"swimlane;html=1;startSize=32;rounded=1;fillColor={zt_fill};strokeColor={zt_stroke};strokeWidth=1.5;fontColor={INK};fontSize=14;fontStyle=1;align=left;spacingLeft=14;", 28, 84, 1104, 212),
+        VertexSpec("zone_bot", zb_lbl, f"swimlane;html=1;startSize=32;rounded=1;fillColor={zb_fill};strokeColor={zb_stroke};strokeWidth=1.5;fontColor={INK};fontSize=14;fontStyle=1;align=left;spacingLeft=14;", 28, 356, 1104, 212),
+        VertexSpec("ftr_legend", legend, f"text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor={MUTED};", 28, 594, 1104, 30),
+    ]
+    xs = (48, 432, 816)
+    ys = (134, 406)
+    cids = ("c1", "c2", "c3", "c4", "c5", "c6")
+    for idx, (bnum, ctitle, l1, l2, acc, cfill) in enumerate(cards):
+        row = idx // 3
+        col = idx % 3
+        x, y = xs[col], ys[row]
+        html_body = f"<b><font data-size='15'>{escape(ctitle)}</font></b><br>{escape(l1)}<br>{escape(l2)}"
+        verts.append(
+            VertexSpec(
+                cids[idx],
+                html_body,
+                f"rounded=1;whiteSpace=wrap;html=1;fillColor={cfill};strokeColor={acc};strokeWidth=1.6;cardAccent={acc};cardAccentPos=top;badge={bnum};fontColor={INK};fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;",
+                x,
+                y,
+                296,
+                142,
+            )
+        )
+    e1, e2, e3, e4, e5 = edge_labels
+    edges = (
+        EdgeSpec("e1", "c1", "c2", e1, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={BLUE};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e2", "c2", "c3", e2, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={INDIGO};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e3", "c3", "c4", e3, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={TERRACOTTA};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;", points=((964, 326), (196, 326))),
+        EdgeSpec("e4", "c4", "c5", e4, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={GREEN};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e5", "c5", "c6", e5, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor={RED};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+    )
+    return DiagramDoc(stem=stem, diagram_id=stem, title=title, width=1160, height=640, vertices=tuple(verts), edges=edges)
+
+
+def _v7_extra_builders() -> tuple:
+    specs = [
+        (
+            "universal-email-mcp-oauth-and-modes",
+            "Universal Email MCP: 9-Tool Stdio vs. 27-Tool Cloud HTTP & OAuth 2.1 PKCE",
+            "Dual-transport MCP separation isolating local desktop triage from multi-tenant Vercel Streamable HTTP",
+            ("ZONE A · TRANSPORT & AUTH BOUNDARY (LOCAL STDIO vs. CLOUD HTTP)", BLUE_BG, BLUE),
+            ("ZONE B · PROVIDER ADAPTERS, ISOLATED VERCEL DEPLOY & FAIL-CLOSED GATES", GREEN_BG, GREEN),
+            (
+                ("01", "Local Stdio (9 Tools)", "IDE & desktop MCP client", "Zero public HTTP surface", BLUE, PANEL_IVORY),
+                ("02", "Cloud HTTP (27 Tools)", "Streamable HTTP + SSE", "Isolated Vercel project", INDIGO, PANEL_IVORY),
+                ("03", "OAuth 2.1 PKCE Gate", "Per-tenant scoped token", "Rejects stale bearer reuse", TERRACOTTA, PANEL_IVORY),
+                ("04", "Provider Normalizer", "Gmail REST + IMAP/SMTP", "Unified thread/draft schema", GREEN, PANEL_IVORY),
+                ("05", "SHA-256 Draft Bind", "Binds to + subject + body", "323/323 Vitest contract", AMBER, PANEL_IVORY),
+                ("06", "Fail-Closed Egress", "Missing approval -> 403", "Zero unconfirmed send", RED, RED_BG),
+            ),
+            ("9/27", "PKCE", "authorized MCP call", "draft", "deny"),
+            "Solid arrows: verified transport & staging flow | Dashed crimson: fail-closed egress block without human approval.",
+        ),
+        (
+            "universal-email-mcp-3gate-approval",
+            "Universal Email MCP: 3-Gate Out-of-Band Human Approval Lifecycle",
+            "Every external send crosses MIME bounding, SHA-256 draft binding, and out-of-band confirmation before SMTP/Gmail send",
+            ("ZONE A · UNTRUSTED INBOX INTAKE & IDEMPOTENT DRAFT STAGING", TERRACOTTA_BG, TERRACOTTA),
+            ("ZONE B · 3-GATE CRYPTOGRAPHIC APPROVAL & AUDITED DISPATCH", GREEN_BG, GREEN),
+            (
+                ("01", "Untrusted MIME Read", "Clips 2.4 MB HTML -> 4 KB", "Tags untrusted_content=true", TERRACOTTA, PANEL_IVORY),
+                ("02", "Idempotent Draft", "Writes provider Drafts", "0 outbound bytes sent", BLUE, PANEL_IVORY),
+                ("03", "Digest & Policy Gate", "SHA-256(to|subj|body)", "Blocks silent recipient edit", AMBER, PANEL_IVORY),
+                ("04", "Out-of-Band Approve", "Human clicks signed UI", "LLM cannot forge token", INDIGO, PANEL_IVORY),
+                ("05", "Audited Send Call", "Verifies digest + token", "Records provider msg_id", GREEN, PANEL_IVORY),
+                ("06", "Timeout Reconcile", "UNKNOWN -> status query", "Zero blind retry send", RED, RED_BG),
+            ),
+            ("4 KB", "hash", "signed human approval", "send", "hold"),
+            "Solid arrows: deterministic 3-gate progression | Dashed crimson: UNKNOWN timeout reconciliation without blind resend.",
+        ),
+        (
+            "weflow-harness-v650-ops",
+            "WeFlow-Harness v6.5.0: Single-main Unification & Production Ops Guards",
+            "Four deterministic invariants preventing branch drift, kernel bloat, UI clobbers, and dual-timer double sends",
+            ("ZONE A · CANONICAL GIT TOPOLOGY & ANTI-BLOAT PROJECT PACKS", BLUE_BG, BLUE),
+            ("ZONE B · ZERO-CLOBBER UI STAGING & DUAL-TIMER PREVENTION", GREEN_BG, GREEN),
+            (
+                ("01", "Pre-Unify Tags", "archive/<subsys>-YYYYMMDD", "Immutable SHA anchor", BLUE, PANEL_IVORY),
+                ("02", "Single main Merge", "--allow-unrelated-histories", "Root-anchored .gitignore", INDIGO, PANEL_IVORY),
+                ("03", "forge.project_pack", "8 immutable kernel primitives", "when(ctx) <= 12 MCP tools", GREEN, PANEL_IVORY),
+                ("04", "Staging UI Swap", "Build .next-staging off-line", "Atomic swap + .next-prev", AMBER, PANEL_IVORY),
+                ("05", "Honest null != 0", "Missing API -> JSON null", "Non-sticky ?embed=0 exit", TERRACOTTA, PANEL_IVORY),
+                ("06", "Single-Timer Lock", "Mask legacy cron first", "BEGIN IMMEDIATE + check", RED, RED_BG),
+            ),
+            ("tag", "pack", "verified build artifact", "swap", "gate"),
+            "Solid arrows: verified v6.5.0 operational progression | Dashed crimson: server-side env-only fail-closed cutover.",
+        ),
+        (
+            "weflow-harness-context-ledger",
+            "WeFlow-Harness: 4-Scope Lossless Context Ledger & Privacy-Fenced RSI",
+            "Append-only SQLite WAL history preserves verbatim turns while isolating private DMs from outer-loop learning",
+            ("ZONE A · 4-SCOPE CLASSIFICATION & LOSSLESS WAL APPEND", BLUE_BG, BLUE),
+            ("ZONE B · PREFIX-STABLE COMPACTION & PRIVACY-FENCED RSI", GREEN_BG, GREEN),
+            (
+                ("01", "Scope Classifier", "Group / Forward / DM / Org", "Exact token allowlist", TERRACOTTA, PANEL_IVORY),
+                ("02", "SQLite WAL Ledger", "Full raw turns retained", "rsi_eligible = 0 or 1", BLUE, PANEL_IVORY),
+                ("03", "Immutable Prefix", "16-hex prefix_hash pinned", "Preserves KV cache hits", INDIGO, PANEL_IVORY),
+                ("04", "Verbatim Tail Keep", "Older turns -> [system]", "Recent turns untouched", GREEN, PANEL_IVORY),
+                ("05", "Cold-Read Query", "WHERE rsi_eligible = 1", "Feeds Draft-PR RSI only", AMBER, PANEL_IVORY),
+                ("06", "Private DM Fence", "BEFORE INSERT -> elig=0", "Zero DM leak to RSI", RED, RED_BG),
+            ),
+            ("tag", "pin", "eligible=1 ledger view", "tail", "block"),
+            "Solid arrows: lossless storage & compaction flow | Dashed crimson: SQL trigger fencing private 1-on-1 DMs.",
+        ),
+        (
+            "agent-continue-26tool-mcp-bridge",
+            "Agent Continue v5.9.1: 26-Tool (18+8) MCP Bridge & MV3 Native Host",
+            "Separating 18 core lifecycle tools and 8 extension tools across Chrome MV3, Native Messaging, and SSH tunnels",
+            ("ZONE A · CHROME MV3 EXTENSION & NATIVE MESSAGING HOST", BLUE_BG, BLUE),
+            ("ZONE B · 26-TOOL MCP ROUTER & BOUNDED FAIL-CLOSED RECOVERY", GREEN_BG, GREEN),
+            (
+                ("01", "MV3 Browser Relay", "Captures active IDE tabs", "Zero raw token in DOM", TERRACOTTA, PANEL_IVORY),
+                ("02", "Native Host Pipe", "Length-prefixed stdio", "Pinned manifest allowlist", BLUE, PANEL_IVORY),
+                ("03", "SSH Tunnel Guard", "Loopback-only port bind", "Auto-detects stale sock", INDIGO, PANEL_IVORY),
+                ("04", "18 Core MCP Tools", "Session, diff, checkpoint", "Deterministic JSON schema", GREEN, PANEL_IVORY),
+                ("05", "8 Extension Tools", "Remote probe & logs", "Scoped per workspace", AMBER, PANEL_IVORY),
+                ("06", "L1-L6 Self-Test", "<5s bounded diagnostic", "Fails closed on mismatch", RED, RED_BG),
+            ),
+            ("stdio", "SSH", "verified bridge channel", "route", "check"),
+            "Solid arrows: verified v5.9.1 MV3-to-MCP transport | Dashed crimson: <5s L1-L6 bounded diagnostic gate.",
+        ),
+        (
+            "agent-continue-session-handoff",
+            "Agent Continue v5.9.1: Deterministic Session Handoff & Fault Isolation",
+            "How L1-L6 layered probes isolate browser, host, SSH, and daemon faults in under 5 seconds without silent retries",
+            ("ZONE A · LAYERED L1-L6 PROBE & FAULT LOCALIZATION", INDIGO_BG, INDIGO),
+            ("ZONE B · CHECKPOINT RECEIPT & CLEAN HANDOFF RECOVERY", GREEN_BG, GREEN),
+            (
+                ("01", "L1-L2 Local Check", "MV3 service worker + pipe", "Confirms host PID alive", BLUE, PANEL_IVORY),
+                ("02", "L3-L4 Tunnel Probe", "Loopback RTT & auth key", "Distinguishes net vs auth", INDIGO, PANEL_IVORY),
+                ("03", "L5-L6 Daemon Ping", "Remote MCP tools/list", "Verifies 26-tool schema", GREEN, PANEL_IVORY),
+                ("04", "State Snapshot", "Captures branch + diff", "Zero unverified claims", AMBER, PANEL_IVORY),
+                ("05", "Handoff Packet", "Bounded markdown brief", "Next agent resumes fast", TERRACOTTA, PANEL_IVORY),
+                ("06", "Fail-Closed Halt", "Exact failing layer code", "No blind loop restart", RED, RED_BG),
+            ),
+            ("L2->3", "L4->6", "all 6 layers green", "pack", "halt"),
+            "Solid arrows: L1-L6 probe progression | Dashed crimson: deterministic failure stop reporting exact broken layer.",
+        ),
+        (
+            "qwen-dual-node-failover-trace",
+            "Qwen Serving Cutover: Dual-Node 262K Failover & KV Prefix Pinning",
+            "Primary multi-slot master handles interactive turns while a single-slot standby preempts background work in <1s",
+            ("ZONE A · PRIMARY 262K MASTER & KV PREFIX STABILITY", BLUE_BG, BLUE),
+            ("ZONE B · PRIORITY SLOT BUS & SINGLE-SLOT STANDBY FAILOVER", INDIGO_BG, INDIGO),
+            (
+                ("01", "Canonical Prompt", "Pinned system header", "Maximizes KV prefix reuse", BLUE, PANEL_IVORY),
+                ("02", "Primary Master", "Multi-slot 262K serving", "Low-latency interactive", INDIGO, PANEL_IVORY),
+                ("03", "Circuit Breaker", "Detects timeout / 5xx", "Trips cleanly on stall", TERRACOTTA, PANEL_IVORY),
+                ("04", "Priority Queue", "P0 FAILOVER > P1 > P2", "Cross-process slot lock", AMBER, PANEL_IVORY),
+                ("05", "Standby Worker", "Strict total_slots = 1", "Preserves 262K context", GREEN, PANEL_IVORY),
+                ("06", "Preempt P2 RSI", "Cancels idle batch <1s", "Zero interactive starve", RED, RED_BG),
+            ),
+            ("KV", "probe", "failover P0 ticket", "lock", "abort"),
+            "Solid arrows: active dual-node inference path | Dashed crimson: sub-second preemption of idle background jobs.",
+        ),
+        (
+            "llava-gi-grounding-eval",
+            "LLaVA-GI: Endoscopic Region Grounding & Faithfulness Evaluation",
+            "Aligning multimodal vision-language outputs with anatomical bounding boxes and clinician verification checks",
+            ("ZONE A · ENDOSCOPIC FRAME INTAKE & LORA ADAPTATION", BLUE_BG, BLUE),
+            ("ZONE B · GROUNDED VQA DECODING & CLINICAL AUDIT", GREEN_BG, GREEN),
+            (
+                ("01", "GI Frame Intake", "Normalized RGB endoscopy", "De-identified metadata", TERRACOTTA, PANEL_IVORY),
+                ("02", "Vision Projector", "CLIP patch embeddings", "Preserves spatial grid", BLUE, PANEL_IVORY),
+                ("03", "LoRA Adapter", "Low-rank clinical tuning", "Base weights frozen", INDIGO, PANEL_IVORY),
+                ("04", "Region Grounding", "Predicts lesion bbox", "IoU spatial alignment", GREEN, PANEL_IVORY),
+                ("05", "Structured Report", "Finding + location tag", "Cites visual region ID", AMBER, PANEL_IVORY),
+                ("06", "Abstain / Flag", "Low IoU -> clinician QA", "Never guesses pathology", RED, RED_BG),
+            ),
+            ("embed", "LoRA", "spatial visual tokens", "score", "flag"),
+            "Solid arrows: multimodal GI grounding pipeline | Dashed crimson: low-confidence clinical escalation gate.",
+        ),
+        (
+            "cs496-primary-source-audit",
+            "CS496 Evidence Agent: Primary-Source Claim Binding & Abstention",
+            "Every generated factual claim must link to an exact primary-document span before passing verification",
+            ("ZONE A · CLAIM DECOMPOSITION & PRIMARY-SOURCE RETRIEVAL", BLUE_BG, BLUE),
+            ("ZONE B · SPAN VERIFICATION & FAIL-CLOSED ABSTENTION", GREEN_BG, GREEN),
+            (
+                ("01", "Atomic Claims", "Splits answer into units", "Tracks numeric + entity", BLUE, PANEL_IVORY),
+                ("02", "Source Pinning", "Primary PDF / HTML only", "Drops secondary blogs", INDIGO, PANEL_IVORY),
+                ("03", "Span Alignment", "Exact quote + page offset", "Checks unit & sign", GREEN, PANEL_IVORY),
+                ("04", "Precondition Check", "Version & date match", "Prevents stale citations", AMBER, PANEL_IVORY),
+                ("05", "Verified Output", "Inline [doc:page] proof", "100% bound claims", TERRACOTTA, PANEL_IVORY),
+                ("06", "Abstain Unbound", "Missing span -> reject", "Zero fabricated support", RED, RED_BG),
+            ),
+            ("pin", "align", "span-checked claims", "cite", "drop"),
+            "Solid arrows: primary-source verification path | Dashed crimson: fail-closed rejection of unsupported claims.",
+        ),
+        (
+            "debate-engine-blind-judge",
+            "DebateEngine: Blind Multi-Agent Critique & SARIF Verdict Pipeline",
+            "Separating proponent, critic, and anonymized judge rounds so model identity never biases security verdicts",
+            ("ZONE A · ADVERSARIAL PROPOSAL & BLIND CRITIQUE ROUNDS", TERRACOTTA_BG, TERRACOTTA),
+            ("ZONE B · ANONYMIZED SCORING & SARIF ARTIFACT EXPORT", INDIGO_BG, INDIGO),
+            (
+                ("01", "Target Artifact", "Code diff or policy spec", "SHA-256 frozen input", BLUE, PANEL_IVORY),
+                ("02", "Proponent Agent", "Defends invariant proof", "Cites exact file lines", GREEN, PANEL_IVORY),
+                ("03", "Critic Agent", "Hunts edge-case failures", "Generates repro test", TERRACOTTA, PANEL_IVORY),
+                ("04", "Blind Masking", "Strips model/agent IDs", "Shuffles argument order", INDIGO, PANEL_IVORY),
+                ("05", "Judge Verdict", "Scores evidence rubric", "Requires line citations", AMBER, PANEL_IVORY),
+                ("06", "SARIF Export", "Emits CI-readable JSON", "Blocks merge on High", RED, RED_BG),
+            ),
+            ("arg", "rebut", "anonymized transcript", "score", "fail"),
+            "Solid arrows: blind debate evaluation flow | Dashed crimson: CI-blocking SARIF severity gate.",
+        ),
+        (
+            "newspulse-backtest-pipeline",
+            "NewsPulse: Serverless Ingestion & Zero-Lookahead Walk-Forward Backtest",
+            "Strict timestamp fencing ensures market features only consume news published prior to each decision window",
+            ("ZONE A · SERVERLESS NEWS INGESTION & TIMESTAMP NORMALIZATION", BLUE_BG, BLUE),
+            ("ZONE B · WALK-FORWARD SPLITS & ZERO-LOOKAHEAD AUDIT", GREEN_BG, GREEN),
+            (
+                ("01", "Feed Collectors", "Scheduled RSS / API poll", "Deduplicates by URL hash", TERRACOTTA, PANEL_IVORY),
+                ("02", "UTC Timestamp", "Normalizes publish time", "Freezes ingest cutoff", BLUE, PANEL_IVORY),
+                ("03", "Entity Tagger", "Maps ticker + sentiment", "Versioned feature row", INDIGO, PANEL_IVORY),
+                ("04", "Walk-Forward Split", "Train [t0..tk) -> Test tk", "Rolling window advance", GREEN, PANEL_IVORY),
+                ("05", "Metrics Report", "Sharpe, drawdown, hit%", "Per-window breakdown", AMBER, PANEL_IVORY),
+                ("06", "Lookahead Guard", "Rejects pub_ts >= decision", "Zero future data leak", RED, RED_BG),
+            ),
+            ("UTC", "tag", "time-fenced features", "eval", "block"),
+            "Solid arrows: serverless ingestion to walk-forward eval | Dashed crimson: strict anti-lookahead timestamp gate.",
+        ),
+        (
+            "reviewreceipt-tamper-ledger",
+            "ReviewReceipt: Cryptographic Blind Ballot & Permutation Audit Trail",
+            "Issuing verifiable SHA-256 review receipts while masking reviewer identity until tally unmasking",
+            ("ZONE A · BLIND SUBMISSION & PERMUTATION COMMITMENT", INDIGO_BG, INDIGO),
+            ("ZONE B · RECEIPT VERIFICATION & DETERMINISTIC UNMASKING", GREEN_BG, GREEN),
+            (
+                ("01", "Ballot Payload", "Scores + written rubric", "Canonical JSON sorted", BLUE, PANEL_IVORY),
+                ("02", "Permute & Salt", "Randomizes candidate slot", "Prevents position bias", INDIGO, PANEL_IVORY),
+                ("03", "Receipt Hash", "SHA-256(ballot || salt)", "Returned to reviewer", GREEN, PANEL_IVORY),
+                ("04", "Append Ledger", "Immutable hash chain", "Detects post-hoc edits", AMBER, PANEL_IVORY),
+                ("05", "Unmask & Tally", "Verifies salt + chain", "Publishes audit summary", TERRACOTTA, PANEL_IVORY),
+                ("06", "Tamper Reject", "Hash mismatch -> invalid", "Halts tally release", RED, RED_BG),
+            ),
+            ("salt", "hash", "chained ballot receipt", "tally", "halt"),
+            "Solid arrows: blind ballot commitment & tally | Dashed crimson: cryptographic tamper-detection abort.",
+        ),
+        (
+            "zebra-techdocs-diff-guard",
+            "Zebra TechDocs: Source-Pinned Documentation & Spec-Drift Guard",
+            "Detecting stale flags, removed endpoints, and broken code samples before documentation ships to developers",
+            ("ZONE A · VERSION-PINNED SOURCE INDEX & DOC EXTRACTION", BLUE_BG, BLUE),
+            ("ZONE B · SYMBOL DIFF AUDIT & RELEASE GATE", GREEN_BG, GREEN),
+            (
+                ("01", "Code AST Scan", "Extracts CLI flags + APIs", "Pins exact repo version", BLUE, PANEL_IVORY),
+                ("02", "Doc Parser", "Pulls fenced code blocks", "Maps linked file paths", INDIGO, PANEL_IVORY),
+                ("03", "Cross-Ref Join", "Matches doc -> AST symbol", "Flags orphan references", AMBER, PANEL_IVORY),
+                ("04", "Snippet Runner", "Executes offline examples", "Asserts exit_code == 0", GREEN, PANEL_IVORY),
+                ("05", "Diff Summary", "Lists exact stale lines", "Zero false positives", TERRACOTTA, PANEL_IVORY),
+                ("06", "Drift Blocker", "Unmatched symbol -> fail", "Blocks stale doc publish", RED, RED_BG),
+            ),
+            ("AST", "join", "verified symbol pairs", "diff", "fail"),
+            "Solid arrows: source-pinned doc verification | Dashed crimson: fail-closed drift blocker on stale symbols.",
+        ),
+        (
+            "academic-writing-skim-gate",
+            "Academic Writing Skill: Figure-First Skim Audit & Citation Gate",
+            "Structuring technical manuscripts so a 30-second figure + table skim conveys problem, mechanism, and proof",
+            ("ZONE A · FIGURE-FIRST STRUCTURE & SKIM SELF-TEST", TERRACOTTA_BG, TERRACOTTA),
+            ("ZONE B · CLAIM-EVIDENCE ALIGNMENT & INTEGRITY AUDIT", GREEN_BG, GREEN),
+            (
+                ("01", "Figure Backbone", "Concrete data in figures", "Clear input -> output", BLUE, PANEL_IVORY),
+                ("02", "Skim Self-Test", "Title + Figs + Tables only", "Fails if story is unclear", TERRACOTTA, PANEL_IVORY),
+                ("03", "Worked Trace", "Concrete before abstract", "Positive + negative pair", INDIGO, PANEL_IVORY),
+                ("04", "Attr-Value Table", "Real values, no checkmarks", "Shows explicit trade-off", AMBER, PANEL_IVORY),
+                ("05", "Citation Audit", "Verifies every BibTeX key", "Checks claim support", GREEN, PANEL_IVORY),
+                ("06", "Slop Blocker", "Strips filler & overclaim", "Enforces human register", RED, RED_BG),
+            ),
+            ("skim", "trace", "evidence-aligned draft", "audit", "strip"),
+            "Solid arrows: academic manuscript craft pipeline | Dashed crimson: overclaim & AI-slop rejection gate.",
+        ),
+        (
+            "02b-contract-failure-modes",
+            "Chapter 02: Typed Contract Failure Modes Before Service Wiring",
+            "Comparing silent schema drift against fail-closed typed contracts on retrieval and evidence payloads",
+            ("ZONE A · INPUT VALIDATION & SCHEMA CONTRACT BOUNDARY", BLUE_BG, BLUE),
+            ("ZONE B · DETERMINISTIC ERROR CODES & TRACEABILITY", GREEN_BG, GREEN),
+            (
+                ("01", "Raw Request", "Query, top_k, role, date", "Untrusted JSON payload", TERRACOTTA, PANEL_IVORY),
+                ("02", "Schema Validator", "Rejects unknown fields", "Enforces type & bounds", BLUE, PANEL_IVORY),
+                ("03", "Typed Evidence", "Chunk ID + page + offset", "Immutable span record", INDIGO, PANEL_IVORY),
+                ("04", "Version Pin", "Matches corpus + model", "Prevents vector mismatch", GREEN, PANEL_IVORY),
+                ("05", "Audit Envelope", "Returns score + reason", "Reproducible locally", AMBER, PANEL_IVORY),
+                ("06", "Fail-Closed 422", "Invalid contract -> stop", "Zero silent coercion", RED, RED_BG),
+            ),
+            ("check", "bind", "validated contract object", "emit", "422"),
+            "Solid arrows: contract-first validation path | Dashed crimson: explicit 422 fail-closed contract rejection.",
+        ),
+        (
+            "07b-browser-wasm-memory-budget",
+            "Chapter 07: Browser RAG Memory Budget (64 Docs, Instant vs. ONNX)",
+            "Balancing zero-download 64-d instant retrieval against opt-in 384-d local ONNX MiniLM inside browser RAM",
+            ("ZONE A · ZERO-DOWNLOAD INSTANT PATH (64 DOCS · 1,200+ CHUNKS)", GREEN_BG, GREEN),
+            ("ZONE B · OPT-IN LOCAL ONNX WEBGPU/WASM & MEMORY GUARD", INDIGO_BG, INDIGO),
+            (
+                ("01", "64-Doc Corpus", "7 collections in ES mod", "Zero server round-trip", BLUE, PANEL_IVORY),
+                ("02", "Instant 64-d Vec", "Concept projection + BM25", "Runs in <20ms offline", GREEN, PANEL_IVORY),
+                ("03", "Glass-Box Cell", "Per-cell Run + JSON view", "Exact RRF & TF-IDF math", AMBER, PANEL_IVORY),
+                ("04", "Opt-In 384-d Load", "User clicks ONNX toggle", "Streams quantized model", INDIGO, PANEL_IVORY),
+                ("05", "Rank-Delta Diff", "Compares 64-d vs 384-d", "Shows rank shifts live", TERRACOTTA, PANEL_IVORY),
+                ("06", "Fallback Guard", "No WebGPU -> WASM/64-d", "Zero broken dead-end", RED, RED_BG),
+            ),
+            ("hash", "trace", "optional neural compare", "diff", "safe"),
+            "Solid arrows: instant 64-doc notebook & opt-in ONNX flow | Dashed crimson: graceful fallback without WebGPU.",
+        ),
+        (
+            "08c-startup-readiness-probe",
+            "Chapter 08: Source-Bound Startup & Fail-Fast Readiness Probes",
+            "Verifying index manifest, embedding dimension, and corpus checksum before serving the first query",
+            ("ZONE A · ARTIFACT CHECKSUM & DIMENSION COMPATIBILITY", BLUE_BG, BLUE),
+            ("ZONE B · READINESS PROBE & ZERO-SILENT-CORRUPTION STARTUP", GREEN_BG, GREEN),
+            (
+                ("01", "Load Manifest", "Reads corpus + model SHA", "Pins exact chunk schema", BLUE, PANEL_IVORY),
+                ("02", "Checksum Audit", "Verifies index file bytes", "Catches partial writes", INDIGO, PANEL_IVORY),
+                ("03", "Dim & Metric Check", "384-d cosine == embedder", "Blocks vector mismatch", AMBER, PANEL_IVORY),
+                ("04", "Warmup Query", "Runs 1 golden canary", "Verifies top-1 citation", GREEN, PANEL_IVORY),
+                ("05", "Ready Endpoint", "Flips /ready -> HTTP 200", "Opens live traffic gate", TERRACOTTA, PANEL_IVORY),
+                ("06", "Fail-Fast Exit", "Mismatch -> exit non-zero", "Never serves bad index", RED, RED_BG),
+            ),
+            ("hash", "dim", "verified index handle", "200", "exit"),
+            "Solid arrows: source-bound startup checks | Dashed crimson: fail-fast exit on manifest or dimension drift.",
+        ),
+        (
+            "10d-canary-eval-and-observability",
+            "Chapter 10: Production RAG Canary Evaluation & Trace Observability",
+            "Closing the loop from live latency/faithfulness traces back into offline 48-query regression gates",
+            ("ZONE A · LIVE TRACE CAPTURE & CANARY TRAFFIC SPLIT", INDIGO_BG, INDIGO),
+            ("ZONE B · COMPONENT METRICS & AUTOMATED ROLLBACK GATE", GREEN_BG, GREEN),
+            (
+                ("01", "Canary Split", "Routes 5% traffic to v2", "Logs prompt + chunk IDs", BLUE, PANEL_IVORY),
+                ("02", "Span Telemetry", "Embed / search / gen ms", "Tracks prefix cache hit", INDIGO, PANEL_IVORY),
+                ("03", "Retrieval Metrics", "Recall@5 & MRR on 48 Qs", "Isolates retriever drop", GREEN, PANEL_IVORY),
+                ("04", "Faithfulness Gate", "Checks claim-to-span %", "Flags ungrounded digits", AMBER, PANEL_IVORY),
+                ("05", "Promote Release", "All thresholds green", "Shifts 100% traffic", TERRACOTTA, PANEL_IVORY),
+                ("06", "Auto Rollback", "Recall or faith regresses", "Reverts to v1 cleanly", RED, RED_BG),
+            ),
+            ("span", "eval", "component score report", "ship", "halt"),
+            "Solid arrows: canary observability & promotion path | Dashed crimson: automated rollback on metric regression.",
+        ),
+    ]
+    return tuple((lambda s=sp: _sunlit_6step_doc(*s)) for sp in specs)
+
+
 BUILDERS = (
-    # 14 Macro Architecture Diagrams
+    # 13 Non-OSEF Macro Architecture Diagrams (OSEF handled exclusively by WS-P3B)
     build_weflow_harness,
-    build_osef_evidence,
     build_heterogeneous_control_plane,
     build_debate_engine,
     build_agent_continue_architecture,
@@ -1900,11 +2326,10 @@ BUILDERS = (
     build_universal_email_mcp_router,
     build_newspulse_serverless_pipeline,
     build_academic_writing_skill_diagnostics,
-    # 12 Micro Execution-Trace Diagrams
+    # 11 Non-OSEF Micro Execution-Trace Diagrams
     build_qwen_kv_speculative_serving,
     build_agent_continue_l1_l6_selftest,
     build_weflow_rbac_query_trace,
-    build_osef_compatible_mass_pooling,
     build_zebra_source_pinned_audit,
     build_cs496_precondition_decision_tree,
     build_debate_cis_sarif_pipeline,
@@ -1913,6 +2338,8 @@ BUILDERS = (
     build_email_mcp_dispatch_fence,
     build_newspulse_walkforward_window,
     build_academic_skill_diagnostic_pass,
+    # 18 New v7 Sunlit Paper 1160px Architecture & Deep-Dive Diagrams (Total non-OSEF = 74)
+    *_v7_extra_builders(),
 )
 
 

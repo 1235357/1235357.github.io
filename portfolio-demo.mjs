@@ -34,18 +34,21 @@ const calibratedHeightFor = (iframe, fallbackId = '') => {
   return 720;
 };
 
+let fallbackExpanded = false;
+const isStageExpanded = () => Boolean(stage && (document.fullscreenElement === stage || fallbackExpanded));
+
 const applyShellHeight = (shell, height) => {
   if (!shell || !Number.isFinite(height) || height <= 0) return;
   const next = Math.max(320, Math.ceil(height));
   shellHeights.set(shell, next);
-  if (stage && document.fullscreenElement === stage && shell === frameShell) return;
+  if (isStageExpanded() && shell === frameShell) return;
   if (shell.style) shell.style.height = `${next}px`;
 };
 
 const measureSameOriginFrame = iframe => {
   if (!canInspectManagedFrames) return;
   const shell = iframe?.closest?.('.demo-frame-shell');
-  if (!shell || (stage && document.fullscreenElement === stage && shell === frameShell)) return;
+  if (!shell || (isStageExpanded() && shell === frameShell)) return;
   try {
     const doc = iframe.contentDocument;
     if (!doc) return;
@@ -78,155 +81,11 @@ if (document.documentElement?.dataset && canInspectManagedFrames) {
       localStorage.removeItem('portfolioAccent');
     }
   } catch {}
-  document.documentElement.dataset.theme = 'light';
+  delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.accent;
 }
 
-// Swiss Bauhaus ASCII-metaball canvas hydration: 1 static frame at rest, smooth flow on hover/focus.
-if (canInspectManagedFrames) {
-  const banners = [...document.querySelectorAll('.gz-art-banner')];
-  const GLYPHS = ' .·:-=+*#';
-  const motionQuery = typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null;
-  const isReducedMotion = () => Boolean(motionQuery?.matches);
-  const canAnimate = typeof window.requestAnimationFrame === 'function'
-    && typeof window.cancelAnimationFrame === 'function';
-
-  for (const banner of banners) {
-    const canvas = banner.querySelector('.gz-metaball-canvas');
-    const ctx = canvas?.getContext?.('2d');
-    if (!canvas || !ctx) continue;
-    const hostCard = banner.closest('.portfolio-project') || banner;
-    const theme = banner.dataset.gzTheme || 'ikb';
-    const seed = Number(banner.dataset.gzSeed || 1) || 1;
-    // High-contrast ink mapping: white on IKB blue (10.69:1); deep forest ink on coral/lemon-green/yellow (>6:1).
-    const rgb = theme === 'ikb' ? [255, 255, 255] : [17, 24, 18];
-    const cell = 8;
-    const rnd = idx => {
-      const v = Math.sin(seed * 97.13 + idx * 12.9898) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const blobs = Array.from({ length: 5 }, (_, idx) => ({
-      bx: 0.22 + rnd(idx) * 0.56,
-      by: 0.28 + rnd(idx + 9) * 0.44,
-      ax: 0.12 + rnd(idx + 3) * 0.14,
-      ay: 0.12 + rnd(idx + 5) * 0.16,
-      sp: 0.35 + rnd(idx + 7) * 0.45,
-      ph: rnd(idx + 11) * 6.28,
-      r: 0.11 + rnd(idx + 13) * 0.08,
-    }));
-
-    let t = 4 + seed * 2.3;
-    let speed = 0;
-    let target = 0;
-    let raf = 0;
-    let last = 0;
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-
-    const measure = () => {
-      const rect = banner.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.round(rect.width);
-      height = Math.round(rect.height);
-      if (width <= 0 || height <= 0) return;
-      canvas.width = Math.max(1, width * dpr);
-      canvas.height = Math.max(1, height * dpr);
-    };
-
-    const draw = () => {
-      if (!width || !height) return;
-      const scale = Math.min(width, height * 1.6);
-      const pts = blobs.map(b => [
-        width * (b.bx + b.ax * Math.sin(t * b.sp + b.ph)),
-        height * (b.by + b.ay * Math.cos(t * b.sp * 0.8 + b.ph * 1.3)),
-        (b.r * scale) ** 2,
-      ]);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      ctx.font = '600 8px "Cascadia Code", Consolas, ui-monospace, monospace';
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      for (let y = cell / 2; y < height; y += cell) {
-        for (let x = cell / 2; x < width; x += cell) {
-          let field = 0;
-          for (const [bx, by, r2] of pts) {
-            const dx = x - bx;
-            const dy = y - by;
-            field += r2 / (dx * dx + dy * dy + 1);
-          }
-          if (field < 0.58) continue;
-          const intensity = Math.min(1, (field - 0.58) / 2.5);
-          const alpha = (0.38 + intensity * 0.58).toFixed(3);
-          ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
-          const glyphIndex = 1 + Math.min(GLYPHS.length - 2, Math.floor(Math.sqrt(intensity) * (GLYPHS.length - 1)));
-          ctx.fillText(GLYPHS[glyphIndex], x, y);
-        }
-      }
-    };
-
-    const loop = now => {
-      if (isReducedMotion() || document.hidden) {
-        raf = 0;
-        speed = 0;
-        target = 0;
-        last = 0;
-        return;
-      }
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-      last = now;
-      speed += (target - speed) * Math.min(1, dt * 4);
-      t += dt * speed;
-      draw();
-      if (target > 0 || speed > 0.01) {
-        raf = window.requestAnimationFrame(loop);
-      } else {
-        raf = 0;
-        last = 0;
-      }
-    };
-
-    const setActive = on => {
-      if (!canAnimate || isReducedMotion()) return;
-      target = on ? 1 : 0;
-      if (on && !raf) {
-        last = 0;
-        raf = window.requestAnimationFrame(loop);
-      }
-    };
-
-    hostCard.addEventListener('mouseenter', () => setActive(true));
-    hostCard.addEventListener('mouseleave', () => setActive(false));
-    hostCard.addEventListener('focusin', () => setActive(true));
-    hostCard.addEventListener('focusout', () => setActive(false));
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && raf && canAnimate) {
-        window.cancelAnimationFrame(raf);
-        raf = 0;
-        speed = 0;
-        target = 0;
-        last = 0;
-      }
-    });
-
-    if (typeof window.ResizeObserver === 'function') {
-      const ro = new window.ResizeObserver(() => {
-        measure();
-        draw();
-      });
-      ro.observe(banner);
-    } else {
-      window.addEventListener('resize', () => {
-        measure();
-        draw();
-      });
-    }
-    measure();
-    draw();
-  }
-}
+// Project card headers use zero-CPU static Sunlit Paper Swiss dot-matrix CSS art (no canvas loop).
 
 // Smoothly resize same-origin demo/showcase shells via postMessage and load fallback.
 if (canInspectManagedFrames) {
@@ -252,12 +111,18 @@ if (canInspectManagedFrames) {
 }
 
 // Expand the existing document, so its PDF, workers and accepted records stay
-// in the same session. Browser Escape and this button both exit fullscreen.
-if (expand && typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled) {
+// in the same session. Browser Escape and this button both exit fullscreen or
+// the seamless in-window viewport fallback (webviews, iOS Safari, headless Chromium).
+if (expand && stage && (canInspectManagedFrames || (typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled))) {
   expand.hidden = false;
   let pending = false;
   const updateExpansion = () => {
-    const expanded = document.fullscreenElement === stage;
+    if (document.fullscreenElement === stage) fallbackExpanded = false;
+    const expanded = isStageExpanded();
+    if (canInspectManagedFrames) {
+      stage.classList?.toggle?.('is-expanded', fallbackExpanded);
+      if (document.body?.style) document.body.style.overflow = fallbackExpanded ? 'hidden' : '';
+    }
     expand.textContent = expanded ? 'Exit expanded workspace' : 'Expand workspace';
     expand.setAttribute('aria-expanded', String(expanded));
     if (frameShell?.style) {
@@ -266,11 +131,51 @@ if (expand && typeof stage.requestFullscreen === 'function' && document.fullscre
       else measureSameOriginFrame(frame);
     }
   };
+  const collapseFallback = () => {
+    if (!fallbackExpanded) return;
+    fallbackExpanded = false;
+    updateExpansion();
+  };
   document.addEventListener('fullscreenchange', updateExpansion);
+  if (canInspectManagedFrames) {
+    const onEscape = event => {
+      if (event?.key === 'Escape' && fallbackExpanded) {
+        event.preventDefault?.();
+        collapseFallback();
+      }
+    };
+    window.addEventListener('keydown', onEscape);
+    const bindFrameEscape = () => {
+      try {
+        frame?.contentWindow?.removeEventListener?.('keydown', onEscape);
+        frame?.contentWindow?.addEventListener?.('keydown', onEscape);
+      } catch {}
+    };
+    frame?.addEventListener?.('load', bindFrameEscape);
+    bindFrameEscape();
+  }
   expand.addEventListener('click', async () => {
+    expandStatus.textContent = '';
+    if (canInspectManagedFrames) {
+      if (document.fullscreenElement === stage || fallbackExpanded) {
+        fallbackExpanded = false;
+        updateExpansion();
+        if (document.fullscreenElement === stage) {
+          Promise.resolve(document.exitFullscreen?.()).catch(() => {});
+        }
+      } else {
+        fallbackExpanded = true;
+        updateExpansion();
+        if (typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled) {
+          try {
+            Promise.resolve(stage.requestFullscreen()).then(() => updateExpansion(), () => {});
+          } catch {}
+        }
+      }
+      return;
+    }
     if (pending) return;
     pending = true;
-    expandStatus.textContent = '';
     try {
       if (document.fullscreenElement === stage) await document.exitFullscreen();
       else await stage.requestFullscreen();
@@ -290,7 +195,7 @@ for (const choice of choices) {
     if (source.origin !== window.location.origin || !['http:', 'https:'].includes(source.protocol)) return;
     const isInteractiveFigure = source.pathname.includes('/figures/') && !source.pathname.endsWith('.archify.html');
     if (isInteractiveFigure) {
-      source.searchParams.set('theme', 'light');
+      source.searchParams.delete('theme');
       source.searchParams.delete('accent');
     }
     const demoId = choice.dataset.demoId || '';
@@ -466,7 +371,9 @@ if (canEnhanceReading) {
       titleEl.textContent = img.getAttribute('alt') || 'Architecture Diagram';
       capEl.textContent = captionText || '';
       capEl.hidden = !captionText;
+      const isPng = /\.png(?:$|\?)/i.test(src);
       svgLink.href = src;
+      svgLink.textContent = isPng ? 'Open full-resolution paper figure (PNG) →' : 'Open full-size SVG →';
       if (drawioHref) {
         const cleanDrawio = drawioHref.replace(/^(\.\.\/)+/, '');
         drawioLink.href = drawioHref;
@@ -504,16 +411,19 @@ if (canEnhanceReading) {
         zoomBtn.textContent = 'Zoom diagram';
         zoomBtn.addEventListener('click', () => openLightbox(img, captionText, drawioHref, zoomBtn));
         tools.append(zoomBtn);
-        if (rawSrc && !fig.querySelector('.showcase-asset-links')) {
-          const openSvg = document.createElement('a');
-          openSvg.href = rawSrc;
-          openSvg.target = '_blank';
-          openSvg.rel = 'noopener';
-          openSvg.textContent = 'SVG →';
-          tools.append(openSvg);
+        const isPng = /\.png(?:$|\?)/i.test(rawSrc);
+        const captionHasAsset = Boolean(figcaption?.querySelector('a[href$=".svg"], a[href$=".png"]'));
+        const captionHasDrawio = Boolean(figcaption?.querySelector('a[href$=".drawio"]'));
+        if (rawSrc && !captionHasAsset && !fig.querySelector('.showcase-asset-links')) {
+          const openAsset = document.createElement('a');
+          openAsset.href = rawSrc;
+          openAsset.target = '_blank';
+          openAsset.rel = 'noopener';
+          openAsset.textContent = isPng ? 'Open full-resolution paper figure (PNG) →' : 'SVG →';
+          tools.append(openAsset);
         }
         if (drawioHref) {
-          if (!fig.querySelector('.showcase-asset-links')) {
+          if (!captionHasDrawio && !fig.querySelector('.showcase-asset-links')) {
             const dlDrawio = document.createElement('a');
             dlDrawio.href = drawioHref;
             dlDrawio.setAttribute('download', drawioHref.split('/').pop() || 'diagram.drawio');

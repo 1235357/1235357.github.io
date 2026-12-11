@@ -644,6 +644,10 @@ class NavigationTest(unittest.TestCase):
         journal = (build.ROOT / 'dist' / 'journal.html').read_text(encoding='utf-8')
         self.assertIn('FIELD NOTES / SERIES</p>', blog_hub)
         self.assertIn('<link rel="canonical" href="blog.html">', journal)
+        self.assertEqual(blog_hub.count('class="blog-post-card"'), 22)
+        self.assertNotIn('class="series-list"', blog_hub)
+        self.assertNotIn('class="home-quick-nav"', output)
+        self.assertIn('loading="eager" decoding="async"', blog_hub)
         for source in (build.ROOT / 'articles').glob('*.md'):
             self.assertIn(f'href="{source.stem}.html"', blog_hub)
             self.assertIn(f'href="{source.stem}.html"', journal)
@@ -708,7 +712,7 @@ class ProfileHierarchyTest(unittest.TestCase):
 
     def setUp(self):
         self.profile = json.loads(Path(__file__).with_name('portfolio.json').read_text(encoding='utf-8'))
-        self.output = build.render_home(self.profile, public_release=True, has_rag_guide=True)
+        self.output = build.render_home(self.profile, public_release=True, has_rag_guide=True, has_rag_notebook=True)
 
         class Structure(HTMLParser):
             def __init__(self):
@@ -835,9 +839,9 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.assertEqual(links[3]['attrs']['href'], 'blog-zebra-techdocs.html')
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
-        self.assertIn('Delivered Dec 2026 · 9 verified live findings & 4-tab portal', content)
-        self.assertIn('54 retrospective forum cases', content)
-        self.assertIn('separate live TechDocs audit', content)
+        self.assertIn('Delivered Dec 2026 · 54 forum patterns + 9 SHA-256-pinned live findings', content)
+        self.assertIn('54 retrospective developer forum friction patterns', content)
+        self.assertIn('live techdocs.zebra.com findings pinned by SHA-256', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements
@@ -866,7 +870,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                       if element['tag'] == 'a' and hero in element['ancestors']
                       and any('hero-actions' in ancestor['attrs'].get('class', '').split()
                               for ancestor in element['ancestors'])]
-        self.assertEqual(hero_links, ['browser-rag/inspector.html', 'projects/financial-rag.html'])
+        self.assertEqual(hero_links, ['browser-rag/notebook.html', 'projects/financial-rag.html'])
         frames = [element for element in self.dom.elements if element['tag'] == 'iframe']
         self.assertEqual(len(frames), 1)
         self.assertEqual(frames[0]['attrs']['id'], 'project-demo')
@@ -946,7 +950,8 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         ink = re.search(r':root\{[^}]*--ink:(#[0-9a-fA-F]{6})', css).group(1)
         muted = re.search(r':root\{[^}]*--muted:(#[0-9a-fA-F]{6})', css).group(1)
         flagship = re.search(r'\.flagship-phase\{[^}]*color:(#[0-9a-fA-F]{6})', css).group(1)
-        self.assertEqual(flagship.lower(), '#047857')
+        self.assertEqual(flagship.lower(), '#1e6b4b')
+        self.assertEqual(forest.lower(), '#1e6b4b')
         self.assertNotIn('html[data-accent=', css)
         self.assertNotIn('.accent-dot', css)
         for name, hex_color in (
@@ -954,7 +959,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
             ('violet', violet), ('ink', ink), ('muted', muted),
             ('flagship-phase', flagship),
         ):
-            for surface in ('#fafaf8', '#f4f4f2', '#ffffff'):
+            for surface in ('#f6f5f0', '#efece4', '#fffdf9'):
                 with self.subTest(token=name, surface=surface):
                     self.assertGreaterEqual(_contrast_ratio(hex_color, surface), 4.5)
         self.assertIn('min-height:44px', css)
@@ -1007,7 +1012,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
             *(p.name for p in sorted(dist.glob('blog-*.html'))),
             *(f'projects/{p.name}' for p in sorted((dist / 'projects').glob('*.html'))),
         ]
-        expected_nav = ['Work', 'Blog', 'Agent Continue', 'RAG guide', 'RAG lab']
+        expected_nav = ['Projects', 'Notebook RAG Lab', 'Engineering Blogs', 'Agent Continue']
         for rel in nav_pages:
             html = (dist / rel).read_text(encoding='utf-8')
             with self.subTest(page=rel):

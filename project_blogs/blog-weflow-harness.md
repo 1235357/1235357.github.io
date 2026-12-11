@@ -1,10 +1,10 @@
-# Designing WeFlow-Harness v6.3.0: Fail-Closed SQL RBAC RAG, Symmetric Scope Ledgers, and AST Merge Gates
+# Designing WeFlow-Harness v6.5.0: Fail-Closed SQL RBAC RAG, Lossless Context Ledgers, and Production Ops Hardening
 
 > **Scope guardrail:** Architectural foundation authored by Yingda Yu &amp; Spartina Technology contributors; Zhentong Ye contributed verification-harness engineering, collision-free diagram compilation, dual-OS CI, and the live 5-stage showcase under Apache-2.0.
 
 When teams connect a multi-agent runtime to workplace messaging channels and internal knowledge bases, most prototypes rely on two fragile assumptions: they fetch `top-k` vector chunks globally and filter restricted documents *after* retrieval, and they pass all available tools into every subagent prompt while asking the model politely not to run destructive writes. Both shortcuts fail under real adversarial or multi-role traffic.
 
-**WeFlow-Harness v6.3.0** enforces multi-tenant isolation deterministically in code rather than prompts: desktop communication adapters stay isolated behind zero-import envelopes, visibility domains filter rows *inside* SQLite before BM25 or dense scoring runs, lower-trust AI summaries cannot overwrite verified human facts, and read-only subagents receive a pruned 11-tool schema projected down from the full 34-tool MCP server.
+**WeFlow-Harness (`v6.3.0` runnable Python runtime · `v6.4.0`–`v6.5.0` production ops hardening)** enforces multi-tenant isolation deterministically in code rather than prompts: desktop communication adapters stay isolated behind zero-import envelopes, visibility domains filter rows *inside* SQLite before BM25 or dense scoring runs, lower-trust AI summaries cannot overwrite verified human facts, read-only subagents receive a pruned 11-tool schema projected down from the full 34-tool MCP server, and `v6.5.0` production ops guards prevent branch drift, mid-build UI clobbers, and dual-timer double sends across dual-OS CI.
 
 <div class="def-card-swiss">
   <div class="def-meta"><span class="def-kicker">CONCEPT · RETRIEVAL SECURITY</span><strong class="def-term">Pre-Scoring SQL RBAC vs. Post-Retrieval Filtering</strong></div>
@@ -12,7 +12,7 @@ When teams connect a multi-agent runtime to workplace messaging channels and int
 </div>
 
 <figure class="kunling-figure" id="weflow-harness-architecture-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-harness-architecture.svg" alt="WeFlow-Harness v6.3.0 3-tier architecture separating zero-import Edge adapters, Hub Scope Matrix and LosslessContextLedger, 4-tier SQLite WAL+FTS5 RBAC, Hybrid RRF with provenance rank, RoleToolPruner over 34 MCP tools, AST merge gates, and the 5-stage browser parity lab" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/weflow-harness-architecture.svg" alt="WeFlow-Harness v6.3.0 3-tier architecture separating zero-import Edge adapters, Hub Scope Matrix and LosslessContextLedger, 4-tier SQLite WAL+FTS5 RBAC, Hybrid RRF with provenance rank, RoleToolPruner over 34 MCP tools, AST merge gates, and the 5-stage browser parity lab" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 1 — WeFlow-Harness v6.3.0 Decoupled Multi-Agent &amp; Fail-Closed RBAC Architecture.</strong> Edge isolation, symmetric two-way scope checks, SQL pre-filter visibility, 34-to-11 MCP tool pruning, and the 5-stage browser parity lab. <a href="figures/weflow-harness-architecture.svg">Open full-size SVG →</a> · <a href="figures/weflow-harness-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -48,7 +48,7 @@ Imagine an index with `topK = 3` where a low-privilege `welcoming` bot asks *"Wh
 <div class="math-formula"><code>RRF<sub>role</sub>(q, d) = &Sigma;<sub>m &isin; {BM25, Dense}</sub> [ 1 / (60 + rank<sub>m</sub>(d | D<sub>role</sub>)) ] &nbsp;&nbsp;where&nbsp;&nbsp; D<sub>role</sub> = { d &isin; D : domain(d) &isin; Allow(role) }</code></div>
 
 <figure class="kunling-figure" id="weflow-rbac-query-trace-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-rbac-query-trace.svg" alt="Execution trace for a welcoming role query showing SQL WHERE domain pre-filtering dropping 3 private_company rows before FTS5 BM25 and Dense RRF scoring, followed by RoleToolPruner projecting 34 MCP tools down to 11 pure-read tools" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/weflow-rbac-query-trace.svg" alt="Execution trace for a welcoming role query showing SQL WHERE domain pre-filtering dropping 3 private_company rows before FTS5 BM25 and Dense RRF scoring, followed by RoleToolPruner projecting 34 MCP tools down to 11 pure-read tools" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 2 — Micro Execution Trace: Pre-Scoring SQL RBAC &amp; <code>RoleToolPruner</code> Funnel.</strong> Tracing <code>role='welcoming'</code> from parameterized SQL domain filtering to 34-to-11 MCP schema projection and 0-token AST merge verification. <a href="figures/weflow-rbac-query-trace.svg">Open full-size SVG →</a> · <a href="figures/weflow-rbac-query-trace.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -181,6 +181,27 @@ When two background coding agents modify separate files in isolated git worktree
   <summary>Check your prediction: SQL visibility precedes retrieval ranking</summary>
   <p>No. Because <code>ALLOWED_DOMAINS_BY_ROLE["welcoming"]</code> permits only <code>("public_client", "welcoming_showcase")</code> inside the initial SQL <code>WHERE</code> clause, the <code>private_company</code> rows are excluded before scoring runs—eliminating both existence side-channel leaks and wasted <code>topK</code> slots.</p>
 </details>
+
+## Production Operations Hardening (`v6.5.0`) & Lossless Context Ledger
+
+Even when core Python modules pass unit tests, real 24/7 multi-agent deployments break at operational seams: diverged branches re-introduce deleted config, in-place frontend rebuilds return `404` for hashed chunks, private 1-on-1 chats leak into automated self-improvement loops, and overlapping cron/systemd timers double-send outbound messages. `WeFlow-Harness v6.5.0` codifies four deterministic ops invariants verified under 0-token dual-OS CI (`ubuntu-latest` + `windows-latest`):
+
+<figure class="kunling-figure" id="weflow-harness-v650-ops-figure">
+<div class="diagram-scroll-frame"><img src="figures/weflow-harness-v650-ops.svg" alt="WeFlow-Harness v6.5.0 production operational boundaries covering single-main archive tags, declarative forge.project_pack.v1 manifests, zero-clobber .next-staging atomic swaps, null != 0 truthfulness, and dual-timer double-send prevention" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 3 — WeFlow-Harness v6.5.0 Single-<code>main</code> Unification &amp; Production Ops Hardening.</strong> Separating canonical Git topology, declarative project packs, atomic UI staging swaps, and single-authority timer locks. <a href="figures/weflow-harness-v650-ops.svg">Open full-size SVG →</a> · <a href="figures/weflow-harness-v650-ops.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<figure class="kunling-figure" id="weflow-harness-context-ledger-figure">
+<div class="diagram-scroll-frame"><img src="figures/weflow-harness-context-ledger.svg" alt="WeFlow-Harness 4-scope LosslessContextLedger preserving verbatim SQLite WAL turns, 16-hex KV prefix stability, and SQL BEFORE INSERT privacy fencing blocking private DMs from RSI" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 4 — 4-Scope <code>LosslessContextLedger</code> &amp; Privacy-Fenced RSI Boundary.</strong> Verbatim SQLite WAL turns keep prompt prefixes cache-stable while a SQLite trigger forces <code>rsi_eligible=0</code> on every private DM. <a href="figures/weflow-harness-context-ledger.svg">Open full-size SVG →</a> · <a href="figures/weflow-harness-context-ledger.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+| Production Seam | Failure Without Guard | `v6.5.0` Deterministic Guard | Offline Verification Signal |
+| :--- | :--- | :--- | :--- |
+| **Monorepo Git Topology** | Diverged release forks and unanchored `.gitignore` rules silently swallow nested package directories. | Immutable `archive/<subsys>-pre-unify-YYYYMMDD` tags, `--allow-unrelated-histories --no-ff` merges, and root-anchored `.gitignore` verified via `git check-ignore -v`. | Clean `git status` + zero untracked cache artifacts on fresh clone |
+| **Core vs. Vertical Logic** | Customer-specific modules bloat core packages and break multi-tenant isolation. | `8` immutable Option-B kernel primitives + declarative `forge.project_pack.v1` JSON manifests + `when(ctx)` dynamic MCP tool filtering (`<= 12` core tools). | Static AST + schema validation rejects path traversal and duplicate `pack_id` |
+| **Live Console Deploys &amp; UX** | Rebuilding Next.js in-place over `.next/` breaks active tabs; missing APIs silently render `0`. | Build into `.next-staging` off-line, swap atomically with `.next-prev` rollback, serialize outages strictly as JSON `null` (`null != 0`), and reset embed chrome via `?embed=0`. | `BUILD_ID` check + `null` preservation unit assertions |
+| **Scheduled Side Effects** | Legacy cron and unified scheduler fire together, double-sending external emails on timeouts. | Mask legacy timers first, enforce `UNIQUE(project_id, business_date, workflow_version)` + `BEGIN IMMEDIATE` quota locks + read-only `UNKNOWN` status reconciliation + env-only `dry_run=True` defaults. | `pytest -q tests` (`125+` tests) + `7/7` Node parity tests across Ubuntu &amp; Windows |
 
 <aside class="summary-card" aria-label="Key engineering takeaways">
   <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>

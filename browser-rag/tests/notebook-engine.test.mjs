@@ -15,6 +15,7 @@ import {
   buildCosineHeatbarData,
   buildVectorIndex,
   chunkDocuments,
+  compareHighDimProjection,
   computeAttentionUCurve,
   estimateProductionScaling,
   explainCandidateMath,
@@ -26,25 +27,33 @@ import {
   transformQueryPipeline,
 } from '../notebook-engine.mjs';
 
-test('notebook-corpus exports 48 multi-domain documents (192 pages, >=900 chunks), 20 tables, 12 presets, and 32 benchmark items cleanly', () => {
+test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunks), 28 tables, 14 presets, and 48 benchmark items cleanly', () => {
   assert.match(CORPUS_DISCLAIMER, /not audited SEC filings/i);
   assert.deepEqual(
     CORPUS_COLLECTIONS.map((c) => c.id),
-    ['all', 'financial', 'anyscale', 'systems', 'multimodal', 'hardware', 'policy'],
+    ['all', 'financial', 'anyscale', 'systems', 'multimodal', 'hardware', 'policy', 'agent_mcp_ops'],
   );
-  assert.equal(DOCUMENTS.length, 48);
+  assert.equal(DOCUMENTS.length, 64);
   const byCol = {};
   for (const d of DOCUMENTS) byCol[d.collection] = (byCol[d.collection] || 0) + 1;
-  assert.deepEqual(byCol, { financial: 12, anyscale: 10, systems: 8, multimodal: 6, hardware: 6, policy: 6 });
-  assert.equal(STRUCTURED_TABLES.length, 20);
-  assert.equal(PRESET_QUESTIONS.length, 12);
-  assert.equal(EVAL_BENCHMARK.length, 32);
+  assert.deepEqual(byCol, {
+    financial: 15,
+    anyscale: 10,
+    systems: 11,
+    multimodal: 6,
+    hardware: 6,
+    policy: 6,
+    agent_mcp_ops: 10,
+  });
+  assert.equal(STRUCTURED_TABLES.length, 28);
+  assert.equal(PRESET_QUESTIONS.length, 14);
+  assert.equal(EVAL_BENCHMARK.length, 48);
 
   const totalPages = DOCUMENTS.reduce((sum, d) => sum + d.pages.length, 0);
-  assert.ok(totalPages >= 192, `Expected >= 192 total corpus pages, got ${totalPages}`);
+  assert.ok(totalPages >= 256, `Expected >= 256 total corpus pages, got ${totalPages}`);
 
   const defaultChunked = chunkDocuments(DOCUMENTS, { strategy: 'section-table', chunkSize: 360, overlap: 64 });
-  assert.ok(defaultChunked.stats.totalChunks >= 900, `Expected >= 900 default chunks, got ${defaultChunked.stats.totalChunks}`);
+  assert.ok(defaultChunked.stats.totalChunks >= 1200, `Expected >= 1200 default chunks, got ${defaultChunked.stats.totalChunks}`);
 
   const totalChars = DOCUMENTS.reduce(
     (sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0),
@@ -475,13 +484,37 @@ test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, comp
   assert.equal(bm25Matrix.candidates.length, hydeRet.selectedCandidates.length);
   assert.ok(bm25Matrix.candidates[0].bm25Total >= 0);
 
-  // 7. Phase 9 telemetry: contextualHeaders raw UTF-16 invariance, pcaVariance, transformShift, prefixCacheStats, causal In [5]->In [8], and new structured tables
+  // 7. Phase 9 + WS-P2 telemetry: contextualHeaders toggle & non-truncation, df=0 OOV/stopword classification, 384-d high-dim comparator, and extended 64-doc tables
   const rawChunks = chunkDocuments(DOCUMENTS.slice(0, 6), { strategy: 'section-table', chunkSize: 360, overlap: 64, contextualHeaders: false });
   const ctxChunks = chunkDocuments(DOCUMENTS.slice(0, 6), { strategy: 'section-table', chunkSize: 360, overlap: 64, contextualHeaders: true });
   assert.equal(ctxChunks.chunks.length, rawChunks.chunks.length);
+  assert.equal(rawChunks.chunks[0].contextualized, false);
+  assert.equal(rawChunks.chunks[0].contextHeader, null);
+  assert.equal(ctxChunks.chunks[0].contextualized, true);
   assert.ok(ctxChunks.chunks[0].contextHeader && ctxChunks.chunks[0].rawText === rawChunks.chunks[0].text);
   assert.equal(ctxChunks.chunks[0].startUtf16, rawChunks.chunks[0].startUtf16);
   assert.equal(ctxChunks.chunks[0].endUtf16, rawChunks.chunks[0].endUtf16);
+
+  // Stage 03 df=0 OOV and stopword classification must never assign fake high IDF
+  const oovRet = runRetrievalPipeline(index, 'What was revenue for zxqvnonexistenttoken in FY2025?', {
+    mode: 'hybrid-rerank',
+    queryRewrite: false,
+  });
+  const tokByTerm = Object.fromEntries(oovRet.queryTokens.map((t) => [t.term, t]));
+  assert.equal(tokByTerm.what.status, 'stopword');
+  assert.equal(tokByTerm.what.idf, 0);
+  assert.equal(tokByTerm.zxqvnonexistenttoken.status, 'oov');
+  assert.equal(tokByTerm.zxqvnonexistenttoken.df, 0);
+  assert.equal(tokByTerm.zxqvnonexistenttoken.idf, 0);
+  assert.equal(tokByTerm.revenue.status, 'matched');
+  assert.ok(tokByTerm.revenue.df > 0 && tokByTerm.revenue.idf > 0);
+
+  // 384-d High-Dim comparator returns bounded overlap & per-rank delta
+  const cmp384 = compareHighDimProjection(index, hydeRet, 'What bottlenecks affect CPO-800G?');
+  assert.equal(cmp384.dim, 384);
+  assert.ok(cmp384.rows.length > 0);
+  assert.ok(cmp384.top3Overlap >= 0 && cmp384.top3Overlap <= cmp384.top3Total);
+  assert.ok(cmp384.rows.every((r) => Number.isFinite(r.score384) && Number.isInteger(r.rank384)));
 
   assert.ok(index.pcaVariance && Number.isFinite(index.pcaVariance.pc1Pct) && index.pcaVariance.totalExplainedPct > 0);
   assert.ok(hydeRet.transformShift && Number.isFinite(hydeRet.transformShift.baselineCosine) && Number.isFinite(hydeRet.transformShift.hydeCosine));
@@ -500,4 +533,12 @@ test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, comp
   const osef = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Baseline Joint (%) and OSEF Fusion (%) on CrossTask Matched Dev-B.');
   assert.equal(osef.matched, true);
   assert.equal(osef.tableId, 'tbl-osef-dev-metrics');
+
+  const oob = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Gate 1 Deterministic Draft Render, Gate 2 Out-of-Band Human Sign-Off, and Gate 3 Pre-Send Digest Re-Hash.');
+  assert.equal(oob.matched, true);
+  assert.equal(oob.tableId, 'tbl-oob-approval-gates');
+
+  const emailMcp = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Exposed Tools and Auth Boundary across Local Stdio CLI Server and Cloud Streamable HTTP MCP in Universal Email MCP.');
+  assert.equal(emailMcp.matched, true);
+  assert.equal(emailMcp.tableId, 'tbl-email-mcp-tools');
 });

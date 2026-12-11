@@ -31,7 +31,7 @@ Embedding models optimize for **semantic similarity**, not relational logic or e
 
 <figure class="kunling-figure" id="structured-data-rag-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/09-structured-data-rag.svg" alt="Structured data RAG routing diagram: Query -> Intent Router rhombus splitting into Vector Search (narrative prose), Metadata Filter + Serialized Key:Val, and Table / SQL Tool (Live DB / pandas) -> Unit ($M) Audit -> Cited Reply." loading="lazy">
+<img src="figures/09-structured-data-rag.svg" alt="Structured data RAG routing diagram: Query -> Intent Router rhombus splitting into Vector Search (narrative prose), Metadata Filter + Serialized Key:Val, and Table / SQL Tool (Live DB / pandas) -> Unit ($M) Audit -> Cited Reply." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Separating semantic passage lookup (serialization + metadata filters) from sandboxed structured tool execution (<a href="https://docs.anyscale.com/rag/structured-data">Anyscale Structured Data RAG guide</a>). <a href="figures/09-structured-data-rag.svg">Open full-size SVG →</a> · <a href="figures/09-structured-data-rag.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -86,7 +86,7 @@ def serialize_order_row(row: dict) -> dict:
 
 <figure class="kunling-figure" id="text-to-sql-tool-loop-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/09b-text-to-sql-tool-loop.svg" alt="Programmatic text-to-SQL and Python tool loop linking numeric queries to Schema Prompts (Tables + Units), structured SQL/Python tool plans, Read-Only DB sandbox execution, error repair retries, and unit/sign sanity checks." loading="lazy">
+<img src="figures/09b-text-to-sql-tool-loop.svg" alt="Programmatic text-to-SQL and Python tool loop linking numeric queries to Schema Prompts (Tables + Units), structured SQL/Python tool plans, Read-Only DB sandbox execution, error repair retries, and unit/sign sanity checks." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Programmatic Text-to-SQL and table-tool loop pairing explicit table schemas and unit contracts with sandbox execution and repair feedback. <a href="figures/09b-text-to-sql-tool-loop.svg">Open full-size SVG →</a> · <a href="figures/09b-text-to-sql-tool-loop.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -134,6 +134,28 @@ Notice how cleanly every boundary aligns across the site:
     <div class="summary-item"><strong>3. Propagate Units &amp; Cell IDs</strong><p>Return currency units (<code>USD M</code> vs <code>USD B</code>) and source coordinates alongside computed results.</p></div>
   </div>
 </aside>
+
+## Concrete Worked Trace: Why Vector-Only Retrieval Fails Multi-Row Financial Aggregation
+
+Consider a real beginner question on an annual filing: *"What share of FY2025 total revenue ($130,497M) came from Data Center ($115,186M), and how did that share shift from FY2024 ($47,525M / $60,922M)?"*
+
+1. **Vector-only prose retrieval (`topK=4`)** retrieves narrative paragraphs celebrating "record Data Center growth" plus one partial FY2025 excerpt, omitting the FY2024 total row from the consolidated table. The LLM then estimates or hallucinates the denominator.
+2. **Structured hybrid routing (SQL / typed table lookup + prose explanation)** routes exact numeric fields to the verified table store and reserves dense/BM25 retrieval strictly for qualitative drivers:
+
+```json
+{
+  "route": "HYBRID_TABLE_PLUS_PROSE",
+  "sql_lookup": {"fy25_dc": 115186, "fy25_total": 130497, "fy24_dc": 47525, "fy24_total": 60922, "unit": "USD_millions"},
+  "deterministic_calc": {"fy25_share_pct": 88.27, "fy24_share_pct": 78.01, "delta_pp": 10.26},
+  "prose_citations": ["10-K p.42: Hopper/Blackwell rack demand"]
+}
+```
+
+| Query Pattern | Pure Vector RAG Outcome | Hybrid Structured + Semantic Outcome |
+| :--- | :--- | :--- |
+| **Exact ID, date range, or fiscal-year filter** | Semantic neighbor drift mixes FY2024 and FY2025 rows | Deterministic SQL `WHERE fiscal_year = 2025` isolates exact period |
+| **Sum / ratio / percentage across rows** | LLM mental arithmetic drifts by `0.3–4.0` percentage points | Python/SQL computes `88.27%` (`+10.26 pp`) with exact unit provenance |
+| **Qualitative driver ("why did margin change?")** | Strong recall on MD&amp;A narrative paragraphs | Semantic search supplies cited narrative paired with verified table rows |
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>

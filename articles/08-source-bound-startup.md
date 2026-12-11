@@ -35,7 +35,7 @@ Read the diagram first to see how `Manifest & Chunks`, `Byte Match SHA-256`, and
 
 <figure class="kunling-figure" id="source-bound-startup-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/08-source-bound-startup.svg" alt="Source-bound startup pipeline: Artifact Inputs (Manifest & Chunks) -> Byte Match (Pinned SHA-256) -> No Links Dangling? rhombus -> Corpus Registry -> Bind /readyz, with dashed fail-closed Abort Startup branch on mismatch." loading="lazy">
+<img src="figures/08-source-bound-startup.svg" alt="Source-bound startup pipeline: Artifact Inputs (Manifest & Chunks) -> Byte Match (Pinned SHA-256) -> No Links Dangling? rhombus -> Corpus Registry -> Bind /readyz, with dashed fail-closed Abort Startup branch on mismatch." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Fail-closed startup closure verifying SHA-256 checksums and link integrity before binding /readyz. <a href="figures/08-source-bound-startup.svg">Open full-size SVG →</a> · <a href="figures/08-source-bound-startup.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -56,7 +56,7 @@ Read the diagram first to see how `Manifest & Chunks`, `Byte Match SHA-256`, and
 Notice a critical boundary highlighted inside the interactive Archify startup graph below: if an operator provides **neither** the optional statement index nor its lookup flag, that capability stays cleanly **disabled** (`OFF`) while core retrieval still serves. However, supplying a path that fails hash verification **aborts startup immediately** — never silently degrading a configured capability into "disabled":
 
 <figure class="architecture-figure" aria-label="Installed corpus API startup and optional statement snapshot">
-<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP / SOURCE B94C92F</span><p>Follow accepted settings through verified passage data, the optional statement snapshot and a final input check. The dashed branch leaves statement selection unconfigured.</p></div>
+<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP / VERIFIED CONTRACT</span><p>Follow accepted settings through verified passage data, the optional statement snapshot and a final input check. The dashed branch leaves statement selection unconfigured.</p></div>
 <iframe src="figures/corpus-startup.archify.html?theme=light" title="Archify map of the installed corpus startup path" loading="lazy"></iframe>
 <figcaption>Startup composition, with each component linked to its pinned source. Only accepted inputs advance; a failed startup check prevents listening. Original PDFs can produce retained layout omissions without invalidating startup. Editable <a href="figures/corpus-startup.archify.json">JSON</a> · <a href="figures/corpus-startup.archify.html?theme=light">Open full-size →</a>. This diagram explains the installed corpus launcher; it does not depict a GPU model run.</figcaption>
 </figure>
@@ -91,7 +91,7 @@ Using **query decomposition**, an orchestrator splits the multi-hop query into s
 
 <figure class="kunling-figure" id="multihop-decomposition-loop-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/08b-multihop-decomposition-loop.svg" alt="Multi-hop reasoning loop: Multi-Hop Question -> Query Decomposer -> parallel Sub-Query q1 and Sub-Query q2 -> Pinned Corpus -> All Hops Found? rhombus branching to Synthesized Cited Reply or Missing-Hop Refusal." loading="lazy">
+<img src="figures/08b-multihop-decomposition-loop.svg" alt="Multi-hop reasoning loop: Multi-Hop Question -> Query Decomposer -> parallel Sub-Query q1 and Sub-Query q2 -> Pinned Corpus -> All Hops Found? rhombus branching to Synthesized Cited Reply or Missing-Hop Refusal." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Query decomposition loop checking each sub-hop independently against a pinned index before synthesis. <a href="figures/08b-multihop-decomposition-loop.svg">Open full-size SVG →</a> · <a href="figures/08b-multihop-decomposition-loop.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -134,6 +134,32 @@ def run_multihop_rag(question: str, decomposer, retriever) -> dict:
     <div class="summary-item"><strong>3. Audit Every Hop in Multi-Hop RAG</strong><p>Decompose compound questions and abstain explicitly whenever any sub-query lacks support.</p></div>
   </div>
 </aside>
+
+## Concrete Worked Trace: Fail-Fast Readiness Probe on Startup
+
+Suppose a deployment container boots with a freshly rebuilt `384`-dimension MiniLM chunk index (`index_manifest.json`), but an outdated environment variable still points the online query encoder to a `768`-dimension checkpoint. Without source-bound startup checks, the server binds port `8000`, passes a naive `GET /health -> 200` liveness check, and only crashes (or worse, truncates vectors silently) when the first real user query arrives.
+
+With source-bound startup, boot executes four deterministic checks *before* flipping `/ready` to `200`:
+
+```json
+{
+  "step1_manifest_sha256": "matched (64 docs, 1,240 chunks)",
+  "step2_embedding_dim": "FAIL (index=384 vs query_encoder=768)",
+  "step3_canary_query": "SKIPPED (halted at step2)",
+  "startup_decision": "EXIT_NON_ZERO (refuse live traffic)"
+}
+```
+
+<figure class="kunling-figure" id="startup-readiness-probe-figure">
+<div class="diagram-scroll-frame"><img src="figures/08c-startup-readiness-probe.svg" alt="Source-bound startup pipeline verifying manifest checksum, 384-d embedding dimension parity, and golden canary citation before exposing HTTP 200 readiness" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 3 — Source-Bound Startup &amp; Fail-Fast Readiness Probe.</strong> Verifying manifest checksums, vector dimensions, and a golden canary citation before opening traffic eliminates silent index-encoder drift. <a href="figures/08c-startup-readiness-probe.svg">Open full-size SVG →</a> · <a href="figures/08c-startup-readiness-probe.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+| Startup Verification Gate | Failure Caught at Boot | Consequence If Skipped |
+| :--- | :--- | :--- |
+| **Manifest &amp; File Checksum** | Truncated index upload or half-written disk snapshot | Intermittent runtime `KeyError` or silent missing filings |
+| **Dimension &amp; Metric Parity** | `384-d` index paired with `768-d` or unnormalized query model | Shape crash on first request or garbage cosine rankings |
+| **Golden Canary Citation** | Empty BM25 table or broken tokenizer config after upgrade | Live users receive 100% abstentions despite `HTTP 200` health |
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>

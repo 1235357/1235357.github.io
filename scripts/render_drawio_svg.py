@@ -39,11 +39,44 @@ FORBIDDEN_LEAK_RE = re.compile(
     r"(?<!\d)(?:192\.168\.\d+|10\.33\.\d+|/(?:data|home|opt)/[A-Za-z0-9._-]+|(?i:[a-z]:\\(?:Users|Desktop)\\[^\s\"'<>]+)|(?<![0-9a-zA-Z])\.(?:18|141|15)(?=[:/\s\"',)\x60]|$))"
     r"|EasyConnect|elephant-goldfish|c3dgx\d*",
 )
-LEGACY_BEIGE_RE = re.compile(r"#(?:f2f0e9|f5f1e8|faf7f0|eee8dc|f8f7f4)\b", re.IGNORECASE)
+LEGACY_BEIGE_RE = re.compile(r"#(?:f2f0e9|f5f1e8|faf7f0|eee8dc|f8f7f4|e8dcc8)\b", re.IGNORECASE)
 
 CONTAINER_PREFIXES = ("lane", "zone", "pool", "hdr", "ftr")
 CONTAINER_IDS = frozenset(("panel", "tiers", "legend", "title", "hdr_title", "hdr_sub", "ftr_legend"))
-LEGACY_UNMANAGED_STEMS = frozenset(("04-evidence-to-calculation", "two-lifecycles"))
+LEGACY_UNMANAGED_STEMS = frozenset()
+OSEF_OWNED_STEMS = frozenset(("osef-compatible-mass-pooling", "osef-evidence-fusion"))
+
+SUNLIT_BG = "#F7F5F0"
+SUNLIT_CARD = "#FFFDF9"
+SUNLIT_SOFT = "#EFECE4"
+SUNLIT_BORDER = "#D6D1C4"
+SUNLIT_INK = "#1B1E23"
+SUNLIT_MUTED = "#525B6B"
+
+
+def _sunlit_map(color: str, role: str = "fill") -> str:
+    low = (color or "").strip().lower()
+    if role == "bg":
+        if low in ("", "#ffffff", "#fff", "#f8fafc", "#f7f8fa", "#fafaf8"):
+            return SUNLIT_BG
+        return color
+    if role == "fill":
+        if low in ("#ffffff", "#fff"):
+            return SUNLIT_CARD
+        if low in ("#f8fafc", "#f1f5f9", "#f7f8fa", "#fafaf8"):
+            return SUNLIT_SOFT
+        return color
+    if role == "stroke":
+        if low in ("#cbd5e1", "#e2e8f0", "#94a3b8", "#d8dfeb"):
+            return SUNLIT_BORDER
+        return color
+    if role == "ink":
+        if low in ("#0f172a", "#172033", "#0a0a0a", "#111827"):
+            return SUNLIT_INK
+        if low in ("#475569", "#64748b", "#46536b"):
+            return SUNLIT_MUTED
+        return color
+    return color
 
 DEFAULT_STEMS = [
     "00-rag-vs-finetuning-longcontext",
@@ -394,6 +427,55 @@ def _choose_edge_pill(
     return _clamp_pill_center(mx, my, lbl_w, lbl_h, width, height)
 
 
+def _wrap_spans_to_width(
+    lines: list[list[TextSpan]],
+    max_w: float,
+    font_size: float,
+    base_bold: bool = False,
+) -> list[list[TextSpan]]:
+    """Word-wrap overflowing lines cleanly at whitespace so text never clips outside narrow cards."""
+    if max_w <= 24.0:
+        return lines
+    out: list[list[TextSpan]] = []
+    for line in lines:
+        if not line or _estimate_line_width(line, font_size, base_bold=base_bold) <= max_w * 1.04:
+            out.append(line)
+            continue
+        # Flatten into word/space tokens preserving span formatting
+        tokens: list[TextSpan] = []
+        for sp in line:
+            for part in re.findall(r"\S+|\s+", sp.text):
+                tokens.append(
+                    TextSpan(
+                        text=part,
+                        bold=sp.bold,
+                        italic=sp.italic,
+                        code=sp.code,
+                        color=sp.color,
+                        font_size=sp.font_size,
+                    )
+                )
+        cur: list[TextSpan] = []
+        for tok in tokens:
+            if not cur and not tok.text.strip():
+                continue
+            cand = [*cur, tok]
+            if cur and _estimate_line_width(cand, font_size, base_bold=base_bold) > max_w * 1.02:
+                # Trim trailing whitespace on wrapped line
+                while cur and not cur[-1].text.strip():
+                    cur.pop()
+                if cur:
+                    out.append(cur)
+                cur = [] if not tok.text.strip() else [tok]
+            else:
+                cur = cand
+        while cur and not cur[-1].text.strip():
+            cur.pop()
+        if cur:
+            out.append(cur)
+    return out or lines
+
+
 def _render_tspans(
     line: list[TextSpan],
     default_color: str,
@@ -415,8 +497,10 @@ def _render_tspans(
             attrs.append(f'fill="{escape(span.color)}"')
         elif span.code and not base_bold:
             attrs.append(f'fill="{escape(default_color)}"')
-        if span.font_size is not None and (base_fsize is None or abs(span.font_size - base_fsize) > 0.2):
-            attrs.append(f'font-size="{span.font_size:.1f}"'.replace(".0", ""))
+        if span.font_size is not None:
+            eff_span_fs = max(12.0, span.font_size)
+            if base_fsize is None or abs(eff_span_fs - base_fsize) > 0.2:
+                attrs.append(f'font-size="{eff_span_fs:.1f}"'.replace(".0", ""))
         attr_str = (" " + " ".join(attrs)) if attrs else ""
         sub_parts = re.split(r"([\u2460-\u2473])", span.text)
         for sub in sub_parts:
@@ -1009,15 +1093,15 @@ def _render_shape_geometry(
         def _pt(nx: float, ny: float) -> str:
             return f"{x + nx * w:.1f},{y + ny * h:.1f}"
         d = (
-            f"M {_pt(0.25, 0.28)} "
-            f"C {_pt(0.06, 0.28)} {_pt(0.02, 0.52)} {_pt(0.16, 0.62)} "
-            f"C {_pt(0.04, 0.76)} {_pt(0.18, 0.94)} {_pt(0.34, 0.86)} "
-            f"C {_pt(0.42, 0.96)} {_pt(0.64, 0.96)} {_pt(0.72, 0.86)} "
-            f"C {_pt(0.88, 0.92)} {_pt(0.98, 0.74)} {_pt(0.88, 0.60)} "
-            f"C {_pt(0.98, 0.44)} {_pt(0.84, 0.24)} {_pt(0.70, 0.28)} "
-            f"C {_pt(0.66, 0.08)} {_pt(0.36, 0.06)} {_pt(0.25, 0.28)} Z"
+            f"M {_pt(0.16, 0.08)} "
+            f"C {_pt(-0.04, 0.06)} {_pt(-0.10, 0.36)} {_pt(-0.02, 0.52)} "
+            f"C {_pt(-0.10, 0.72)} {_pt(0.02, 1.04)} {_pt(0.24, 0.98)} "
+            f"C {_pt(0.36, 1.08)} {_pt(0.66, 1.08)} {_pt(0.76, 0.98)} "
+            f"C {_pt(0.98, 1.04)} {_pt(1.10, 0.72)} {_pt(1.02, 0.52)} "
+            f"C {_pt(1.10, 0.32)} {_pt(0.96, 0.04)} {_pt(0.78, 0.08)} "
+            f"C {_pt(0.70, -0.10)} {_pt(0.30, -0.10)} {_pt(0.16, 0.08)} Z"
         )
-        return (f'<path d="{d}" {stroke_attr}/>', (x + w * 0.17, y + h * 0.24, w * 0.66, h * 0.54), w * 0.17)
+        return (f'<path d="{d}" {stroke_attr}/>', (x + w * 0.05, y + h * 0.08, w * 0.90, h * 0.84), w * 0.05)
 
     if shape_kind == "rhombus":
         cx, cy = x + w / 2.0, y + h / 2.0
@@ -1032,9 +1116,9 @@ def _render_shape_geometry(
     accent = style.get("cardAccent", "").strip()
     if accent and shape_kind == "rect" and not _is_container("", style):
         card_rx = float(style.get("cardRadius", "10"))
-        card_stroke = style.get("strokeColor", "#cbd5e1")
-        card_sw = style.get("strokeWidth", "1.3")
-        card_fill = "#ffffff" if fill == "none" else fill
+        card_stroke = _sunlit_map(style.get("strokeColor", SUNLIT_BORDER), "stroke")
+        card_sw = style.get("strokeWidth", "1.4")
+        card_fill = SUNLIT_CARD if fill == "none" else _sunlit_map(fill, "fill")
         parts = [
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{card_rx:.1f}" '
             f'fill="{escape(card_fill)}" stroke="{escape(card_stroke)}" stroke-width="{escape(card_sw)}"{dash_attr}/>'
@@ -1062,15 +1146,15 @@ def _render_shape_geometry(
                 pad_left_extra += 18.0
 
         if badge_txt:
-            bw = max(24.0, len(badge_txt) * 7.2 + 12.0)
+            bw = max(28.0, len(badge_txt) * 7.8 + 14.0)
             bx = x + w - bw - 8.0
-            by = y + 7.0 + pad_top_extra
+            by = y + 6.0 + pad_top_extra
             parts.append(
-                f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="18.0" rx="4" '
-                f'fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>'
-                f'<text x="{bx + bw / 2.0:.1f}" y="{by + 12.4:.1f}" text-anchor="middle" '
-                f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="10" font-weight="700" '
-                f'fill="#334155">{escape(badge_txt)}</text>'
+                f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="20.0" rx="4" '
+                f'fill="{SUNLIT_SOFT}" stroke="{SUNLIT_BORDER}" stroke-width="1"/>'
+                f'<text x="{bx + bw / 2.0:.1f}" y="{by + 14.0:.1f}" text-anchor="middle" '
+                f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="12" font-weight="700" '
+                f'fill="{SUNLIT_INK}">{escape(badge_txt)}</text>'
             )
         if header_row:
             pad_top_extra += 22.0
@@ -1078,17 +1162,17 @@ def _render_shape_geometry(
         spec_chip = style.get("specChip", "").strip()
         pad_bot_extra = 4.0
         if spec_chip:
-            cw = min(w - 20.0, max(54.0, len(spec_chip) * 6.5 + 14.0))
+            cw = min(w - 16.0, max(60.0, len(spec_chip) * 7.4 + 16.0))
             cx_c = x + (w - cw) / 2.0
-            cy_c = y + h - 24.0
+            cy_c = y + h - 25.0
             parts.append(
-                f'<rect x="{cx_c:.1f}" y="{cy_c:.1f}" width="{cw:.1f}" height="17.0" rx="4" '
-                f'fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>'
-                f'<text x="{cx_c + cw / 2.0:.1f}" y="{cy_c + 12.0:.1f}" text-anchor="middle" '
-                f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="10" '
-                f'fill="#334155">{escape(spec_chip)}</text>'
+                f'<rect x="{cx_c:.1f}" y="{cy_c:.1f}" width="{cw:.1f}" height="19.0" rx="4" '
+                f'fill="{SUNLIT_SOFT}" stroke="{SUNLIT_BORDER}" stroke-width="1"/>'
+                f'<text x="{cx_c + cw / 2.0:.1f}" y="{cy_c + 13.5:.1f}" text-anchor="middle" '
+                f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="12" '
+                f'fill="{SUNLIT_INK}">{escape(spec_chip)}</text>'
             )
-            pad_bot_extra = 26.0
+            pad_bot_extra = 27.0
 
         pad_l = max(12.0, float(style.get("spacingLeft", style.get("spacing", "10")))) + pad_left_extra
         pad_r = max(12.0, float(style.get("spacingRight", style.get("spacing", "10"))))
@@ -1170,13 +1254,13 @@ def render_drawio_to_svg(
     if model is None:
         raise ValueError(f"Missing mxGraphModel in {drawio_path}")
 
-    width = int(float(model.attrib.get("pageWidth", "1440")))
+    width = int(float(model.attrib.get("pageWidth", "1160")))
     height = int(float(model.attrib.get("pageHeight", "720")))
-    bg = model.attrib.get("background", "#ffffff")
+    bg = _sunlit_map(model.attrib.get("background", SUNLIT_BG), "bg")
     canvas_border = model.attrib.get("canvasBorder", "1") != "0"
     is_v4_compact = drawio_path.stem in V4_COMPACT_STEMS
-    if overflow_warnings is not None and is_v4_compact and width > 1040:
-        overflow_warnings.append(f"canvas width {width}px exceeds v4 compact limit (<= 1040px)")
+    if overflow_warnings is not None and width > 1160:
+        overflow_warnings.append(f"canvas width {width}px exceeds Sunlit Paper limit (<= 1160px)")
 
     raw_cells: dict[str, ET.Element] = {}
     all_cells = root.findall(".//mxCell")
@@ -1336,16 +1420,20 @@ def render_drawio_to_svg(
         *defs_lines,
         "</defs>",
         f'<rect x="0" y="0" width="{width}" height="{height}" fill="{escape(bg)}"/>',
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="10" fill="none" stroke="{SUNLIT_BORDER}" stroke-width="1.2"/>',
     ])
 
     obstacle_rects: list[tuple[float, float, float, float]] = []
+    top_badge_parts: list[str] = []
 
     for cid, val, style, x, y, w, h in vertices:
-        fill = style.get("fillColor", "#ffffff")
-        stroke = style.get("strokeColor", "#6c8ebf")
+        fill = _sunlit_map(style.get("fillColor", SUNLIT_CARD), "fill")
+        stroke = _sunlit_map(style.get("strokeColor", "#1D4ED8"), "stroke")
         stroke_w = style.get("strokeWidth", "1.8")
-        ink = style.get("fontColor", "#172033")
-        fsize = float(style.get("fontSize", "12"))
+        ink = _sunlit_map(style.get("fontColor", SUNLIT_INK), "ink")
+        raw_fs = float(style.get("fontSize", "13"))
+        is_badge_shape = style.get("stepBadge") == "1" or style.get("shape") == "stepBadge"
+        fsize = max(12.0 if is_badge_shape else 13.0, raw_fs)
         is_bold = style.get("fontStyle") == "1"
         dash_pat = style.get("dashPattern", "8 4").strip()
         is_dashed = style.get("dashed") == "1"
@@ -1425,6 +1513,12 @@ def render_drawio_to_svg(
 
         tx_b, ty_b, tw_b, th_b = text_box
         lines = _parse_html_lines(val) if val else []
+        if (
+            lines
+            and not is_container
+            and shape_kind not in ("flexArrow", "stepBadge", "curlyBracket", "rhombus", "ellipse")
+        ):
+            lines = _wrap_spans_to_width(lines, tw_b, fsize, base_bold=is_bold)
         text_nodes: list[str] = []
         if lines and (_line_plain_text(lines[0]) or len(lines) > 1):
             align = style.get("align", "center")
@@ -1439,7 +1533,8 @@ def render_drawio_to_svg(
                 else fsize
                 for line in lines
             ]
-            line_heights = [lfs * 1.32 for lfs in line_sizes]
+            lh_mult = 1.20 if len(lines) >= 4 else 1.28
+            line_heights = [lfs * lh_mult for lfs in line_sizes]
             total_h = sum(line_heights)
             if valign == "top":
                 cur_top = ty_b + pad_top
@@ -1478,16 +1573,16 @@ def render_drawio_to_svg(
             if is_container and shape_kind == "rect" and style.get("zonePill"):
                 zp_txt = style.get("zonePill", "").strip()
                 if zp_txt:
-                    zp_fill = style.get("zonePillFill", "#eef2ff")
+                    zp_fill = _sunlit_map(style.get("zonePillFill", "#EEF4FF"), "fill")
                     zp_col = style.get("zonePillColor", stroke)
-                    zp_w = max(72.0, len(zp_txt) * 6.5 + 16.0)
+                    zp_w = max(84.0, len(zp_txt) * 7.6 + 18.0)
                     zp_x = x + w - zp_w - 10.0
-                    zp_y = y + 6.0
+                    zp_y = y + 5.0
                     geom_svg += (
-                        f'<rect x="{zp_x:.1f}" y="{zp_y:.1f}" width="{zp_w:.1f}" height="18.0" rx="4" '
-                        f'fill="{escape(zp_fill)}" stroke="{escape(zp_col)}" stroke-width="0.8"/>'
-                        f'<text x="{zp_x + zp_w / 2.0:.1f}" y="{zp_y + 12.2:.1f}" text-anchor="middle" '
-                        f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="9.5" font-weight="700" '
+                        f'<rect x="{zp_x:.1f}" y="{zp_y:.1f}" width="{zp_w:.1f}" height="20.0" rx="4" '
+                        f'fill="{escape(zp_fill)}" stroke="{escape(zp_col)}" stroke-width="0.9"/>'
+                        f'<text x="{zp_x + zp_w / 2.0:.1f}" y="{zp_y + 14.0:.1f}" text-anchor="middle" '
+                        f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="12" font-weight="700" '
                         f'fill="{escape(zp_col)}">{escape(zp_txt)}</text>'
                     )
 
@@ -1508,12 +1603,17 @@ def render_drawio_to_svg(
             if not is_container
             else ""
         )
-        svg_parts.append(f'<g data-vertex="{escape(cid)}"{bbox_attrs}>{geom_svg}{"".join(text_nodes)}</g>')
+        vertex_el = f'<g data-vertex="{escape(cid)}"{bbox_attrs}>{geom_svg}{"".join(text_nodes)}</g>'
+        if shape_kind == "stepBadge":
+            top_badge_parts.append(vertex_el)
+        else:
+            svg_parts.append(vertex_el)
         if not is_container:
             obstacle_rects.append((x, y, x + w, y + h))
 
-    # Render edges & collision-free pills
+    # Render edges first, then collision-free edge pills, then top-layer step badges
     placed_pills: list[tuple[float, float, float, float]] = []
+    top_pill_parts: list[str] = []
     for cid, val, style, pts, offset in resolved_edges:
         col = style.get("strokeColor", "#333333")
         stroke_w = float(style.get("strokeWidth", "2.5"))
@@ -1536,14 +1636,23 @@ def render_drawio_to_svg(
                 mx += offset[0]
                 my += offset[1]
 
-            efont = float(style.get("fontSize", "11"))
+            efont = max(13.0, float(style.get("fontSize", "13")))
             is_plain = style.get("plainEdgeLabel") == "1" or style.get("labelBackgroundColor") == "none"
             is_ebold = style.get("fontStyle") == "1"
-            efont_col = style.get("fontColor", "#1E293B" if is_plain else "#1a2e1f")
+            efont_col = _sunlit_map(style.get("fontColor", SUNLIT_INK), "ink")
+            # Auto-wrap wide edge pills when longest segment is narrower than pill
+            if len(lines) == 1 and best_len > 0:
+                seg_dx = max(abs(p2[0] - p1[0]) for p1, p2 in zip(pts, pts[1:]))
+                seg_dy = max(abs(p2[1] - p1[1]) for p1, p2 in zip(pts, pts[1:]))
+                raw_w = _estimate_line_width(lines[0], efont, base_bold=is_ebold)
+                if seg_dx >= seg_dy and seg_dx < raw_w + 18.0:
+                    lines = _wrap_spans_to_width(lines, max(44.0, seg_dx - 16.0), efont, base_bold=is_ebold)
+                elif raw_w > 110.0:
+                    lines = _wrap_spans_to_width(lines, 96.0, efont, base_bold=is_ebold)
             max_line_w = max(_estimate_line_width(line, efont, base_bold=is_ebold) for line in lines)
-            lbl_w = max(42.0 if is_plain else 62.0, max_line_w + (10.0 if is_plain else 18.0))
-            line_h = efont * 1.34
-            lbl_h = max(18.0 if is_plain else 22.0, len(lines) * line_h + (4.0 if is_plain else 10.0))
+            lbl_w = max(36.0 if is_plain else 42.0, max_line_w + (6.0 if is_plain else 10.0))
+            line_h = efont * 1.18
+            lbl_h = max(18.0 if is_plain else 20.0, len(lines) * line_h + (2.0 if is_plain else 6.0))
 
             has_offset = offset is not None and (abs(offset[0]) > 0.5 or abs(offset[1]) > 0.5)
             cx, cy = _choose_edge_pill(
@@ -1589,8 +1698,8 @@ def render_drawio_to_svg(
             else:
                 pill_svg = (
                     f'<rect x="{px0:.1f}" y="{py0:.1f}" '
-                    f'width="{lbl_w:.1f}" height="{lbl_h:.1f}" rx="4" fill="#ffffff" '
-                    f'stroke="#cbd5e1" stroke-width="1"/>' + "".join(text_els)
+                    f'width="{lbl_w:.1f}" height="{lbl_h:.1f}" rx="4" fill="{SUNLIT_CARD}" '
+                    f'stroke="{SUNLIT_BORDER}" stroke-width="1"/>' + "".join(text_els)
                 )
 
         if style.get("shape") == "flexArrow":
@@ -1602,7 +1711,9 @@ def render_drawio_to_svg(
                 str(stroke_w),
                 style,
             )
-            svg_parts.append(f'<g data-edge="{escape(cid)}"{pill_bbox_attr}>{flex_poly}{pill_svg}</g>')
+            svg_parts.append(f'<g data-edge="{escape(cid)}"{pill_bbox_attr}>{flex_poly}</g>')
+            if pill_svg:
+                top_pill_parts.append(f'<g data-edge-pill="{escape(cid)}">{pill_svg}</g>')
             continue
 
         start_arrow = style.get("startArrow", "none")
@@ -1614,9 +1725,13 @@ def render_drawio_to_svg(
             f'<g data-edge="{escape(cid)}"{pill_bbox_attr}>'
             f'<path d="{d_path}" fill="none" stroke="{escape(col)}" '
             f'stroke-width="{stroke_w:.1f}" stroke-linejoin="round"{dash_attr}{m_start}{m_end}/>'
-            f'{pill_svg}</g>'
+            f'</g>'
         )
+        if pill_svg:
+            top_pill_parts.append(f'<g data-edge-pill="{escape(cid)}">{pill_svg}</g>')
 
+    svg_parts.extend(top_pill_parts)
+    svg_parts.extend(top_badge_parts)
     svg_parts.append("</svg>")
     svg_text = "\n".join(svg_parts) + "\n"
     ET.fromstring(svg_text)
@@ -1697,7 +1812,11 @@ def compile_directory(
     targets = (
         [figures_dir / f"{stem}.drawio" for stem in names]
         if names
-        else [p for p in sorted(figures_dir.glob("*.drawio")) if p.stem not in LEGACY_UNMANAGED_STEMS]
+        else [
+            p
+            for p in sorted(figures_dir.glob("*.drawio"))
+            if p.stem not in LEGACY_UNMANAGED_STEMS and p.stem not in OSEF_OWNED_STEMS
+        ]
     )
     outputs: list[Path] = []
     all_errors: list[str] = []

@@ -35,7 +35,7 @@ Read the diagram first before reading the recorded `d75` generation trace. Notic
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05-prompt-budget-verifier.svg" alt="Generation pipeline: Vector DB hits -> Prompt Template -> <=1,920 token Budget Gate trapezoid -> temp=0 JSON Mode LLM -> Support Verified? rhombus separating Cited Answer from UNVERIFIED Refusal." loading="lazy">
+<img src="figures/05-prompt-budget-verifier.svg" alt="Generation pipeline: Vector DB hits -> Prompt Template -> <=1,920 token Budget Gate trapezoid -> temp=0 JSON Mode LLM -> Support Verified? rhombus separating Cited Answer from UNVERIFIED Refusal." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Prompt assembly, token budget truncation guard, and independent support verification gate. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -80,7 +80,7 @@ Inspect the live archived browser trace `d75` directly. Even when retrieval, pro
     </aside>
   </div>
   <p class="trace-legend"><span><i class="trace-solid-key" aria-hidden="true"></i>Solid arrows: recorded processing</span><span><i class="trace-dashed-key" aria-hidden="true"></i>Dashed link: unresolved evidence relationship, not a running verifier</span></p>
-  <p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/277970edafe4c06075a6d0ee5ddf12d124602c9d/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/277970edafe4c06075a6d0ee5ddf12d124602c9d/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
+  <p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
 
 ## Reordering for the U-shaped attention curve
@@ -89,7 +89,7 @@ Even when the right evidence sits in your Top-K candidates, models attend strong
 
 <figure class="kunling-figure" id="lost-in-the-middle-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05b-lost-in-the-middle-reordering.svg" alt="Diagram showing Ranked Chunks -> Context Compression trapezoid -> Edges-First Reordering [E1, E3, E4, E2] -> Grounded LLM, alongside the U-shaped attention curve across Start, Middle, and End positions." loading="lazy">
+<img src="figures/05b-lost-in-the-middle-reordering.svg" alt="Diagram showing Ranked Chunks -> Context Compression trapezoid -> Edges-First Reordering [E1, E3, E4, E2] -> Grounded LLM, alongside the U-shaped attention curve across Start, Middle, and End positions." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Countering the U-shaped attention dip using sentence compression and edges-first reordering ([E1, E3, E4, E2]). <a href="figures/05b-lost-in-the-middle-reordering.svg">Open full-size SVG →</a> · <a href="figures/05b-lost-in-the-middle-reordering.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -115,7 +115,7 @@ Adding strict Pydantic/JSON schemas and explicit grounding instructions (`temp=0
 
 <figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05c-grounding-citation-selfcheck.svg" alt="Two-stage grounding control diagram: Grounding Prompt (temp=0) -> JSON Schema Draft -> Independent Verifier checking span and math support -> Cited Final or Abstain/Hold." loading="lazy">
+<img src="figures/05c-grounding-citation-selfcheck.svg" alt="Two-stage grounding control diagram: Grounding Prompt (temp=0) -> JSON Schema Draft -> Independent Verifier checking span and math support -> Cited Final or Abstain/Hold." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 3 · Grounded JSON mode paired with an independent verification agent auditing span and numerical proof. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -126,7 +126,7 @@ Following Anyscale's [Generation strategies guide](https://docs.anyscale.com/rag
 
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="Two-lane verification diagram: Path A handles conflicting chunks via Acknowledge, Metadata Recency Priority, or Clarify; Path B delegates arithmetic to a Python/SQL sandbox followed by programmatic sanity check (1.5M / 10k == avg)." loading="lazy">
+<img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="Two-lane verification diagram: Path A handles conflicting chunks via Acknowledge, Metadata Recency Priority, or Clarify; Path B delegates arithmetic to a Python/SQL sandbox followed by programmatic sanity check (1.5M / 10k == avg)." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 4 · Resolving conflicting retrieved evidence cleanly and delegating arithmetic to sandboxed Python/SQL verification tools. <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

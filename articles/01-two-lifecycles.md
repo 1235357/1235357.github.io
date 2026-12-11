@@ -42,7 +42,7 @@ Before writing an ingestion pipeline, decide whether your workload actually need
 
 <figure class="kunling-figure" id="rag-vs-finetuning-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/00-rag-vs-finetuning-longcontext.svg" alt="Decision diagram comparing RAG pipelines (live updates, zero weight retraining, audited spans), fine-tuning (weight updates for style and jargon, stale after training cutoff), and long-context prompting (quadratic prefill cost and lost-in-the-middle risk)." loading="lazy">
+<img src="figures/00-rag-vs-finetuning-longcontext.svg" alt="Decision diagram comparing RAG pipelines (live updates, zero weight retraining, audited spans), fine-tuning (weight updates for style and jargon, stale after training cutoff), and long-context prompting (quadratic prefill cost and lost-in-the-middle risk)." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Architecture selection across RAG, fine-tuning, and long-context prompting. <a href="figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · <a href="figures/00-rag-vs-finetuning-longcontext.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -54,7 +54,7 @@ Before writing an ingestion pipeline, decide whether your workload actually need
 | **Long Context Prompting** | Ad-hoc inspection of one or two small documents | Quadratic attention prefill and middle-context drop | Linear/quadratic prompt token bill on every query |
 
 <div class="hchart" role="img" aria-label="Estimated per-query prompt token budget comparison">
-  <p class="hchart-title">PROMPT PREFILL TOKENS PER QUERY · 48-DOC CORPUS</p>
+  <p class="hchart-title">PROMPT PREFILL TOKENS PER QUERY · 64-DOC CORPUS</p>
   <div class="hchart-row is-hi"><span class="hchart-label">RAG Top-5 Passages</span><div class="hchart-track"><span class="hchart-fill" style="--w:8%"></span></div><strong class="hchart-val">1,450 tok</strong></div>
   <div class="hchart-row"><span class="hchart-label">Stuff Full Single 10-Q</span><div class="hchart-track"><span class="hchart-fill" style="--w:48%"></span></div><strong class="hchart-val">42,000 tok</strong></div>
   <div class="hchart-row"><span class="hchart-label">Stuff Multi-Year Corpus</span><div class="hchart-track"><span class="hchart-fill" style="--w:100%"></span></div><strong class="hchart-val">320,000 tok</strong></div>
@@ -66,7 +66,7 @@ Read the diagram first before tracing individual helper functions. The top swiml
 
 <figure class="kunling-figure" id="rag-anyscale-architecture-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-phase Anyscale RAG architecture diagram separating offline build time (filings cloud, stacked pages, stacked chunks, sloped embedding model, shared vector DB) from the five-step online request path ending in a threshold gate, cited answer, or safe refusal." loading="lazy">
+<img src="figures/01-rag-anyscale-architecture.svg" alt="Two-phase Anyscale RAG architecture diagram separating offline build time (filings cloud, stacked pages, stacked chunks, sloped embedding model, shared vector DB) from the five-step online request path ending in a threshold gate, cited answer, or safe refusal." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Two-phase Anyscale RAG blueprint separating offline indexing from the guarded online request path (<a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a>). <a href="figures/01-rag-anyscale-architecture.svg">Open full-size SVG →</a> · <a href="figures/01-rag-anyscale-architecture.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -84,7 +84,7 @@ Read the diagram first before tracing individual helper functions. The top swiml
 
 <figure class="kunling-figure" id="online-vs-offline-lifecycles-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/01b-online-vs-offline-lifecycles.svg" alt="Lifecycle boundary diagram comparing offline SHA-256 versioned snapshot builds against bounded-latency online queries reading the immutable snapshot without reparsing PDFs." loading="lazy">
+<img src="figures/01b-online-vs-offline-lifecycles.svg" alt="Lifecycle boundary diagram comparing offline SHA-256 versioned snapshot builds against bounded-latency online queries reading the immutable snapshot without reparsing PDFs." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 3 · Offline corpus build versus stateless online query over an immutable SHA-256 snapshot. <a href="figures/01b-online-vs-offline-lifecycles.svg">Open full-size SVG →</a> · <a href="figures/01b-online-vs-offline-lifecycles.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -129,7 +129,7 @@ Look closely at `query_online(...)` above and Anyscale's canonical five-step que
 
 <figure class="kunling-figure" id="anyscale-quickstart-e2e-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/01c-anyscale-quickstart-e2e.svg" alt="Anyscale 5-step RAG blueprint: Query -> Embedding Model -> Vector DB top-k tuple stack -> Prompt Template -> Ray Serve LLM -> Cited Response." loading="lazy">
+<img src="figures/01c-anyscale-quickstart-e2e.svg" alt="Anyscale 5-step RAG blueprint: Query -> Embedding Model -> Vector DB top-k tuple stack -> Prompt Template -> Ray Serve LLM -> Cited Response." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 4 · End-to-end 5-step Anyscale RAG flow; steps 1 through 3 remain inspectable even when step 4 generation is switched off. <a href="figures/01c-anyscale-quickstart-e2e.svg">Open full-size SVG →</a> · <a href="figures/01c-anyscale-quickstart-e2e.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

@@ -38,7 +38,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         gz_seed = project.get('gz_seed', number)
         art_banner = (
             f'<div class="gz-art-banner" data-gz-theme="{text(gz_theme)}" data-gz-seed="{text(str(gz_seed))}" aria-hidden="true">'
-            '<canvas class="gz-metaball-canvas" aria-hidden="true"></canvas>'
+            '<span class="gz-art-pattern" aria-hidden="true"></span>'
             '<span class="gz-art-badge" aria-hidden="true">→</span>'
             '</div>'
         )
@@ -117,53 +117,43 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     if len(demos) == 1:
         demo_choices = ''
     switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
-    rag_guide_nav = '<a href="browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
-    guide_href = 'browser-rag/index.html' if has_rag_guide else 'blog.html'
     notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else '#demo'
-    inspector_href = 'browser-rag/inspector.html' if has_rag_guide else '#demo'
-    curriculum_href = 'blog.html#track-curriculum' if has_rag_guide else 'blog.html'
+    diagrams_href = 'blog.html#rag-vs-finetuning-longcontext-figure' if has_rag_guide else 'blog.html'
     home_kpi_strip = (
         '<section class="home-kpi-strip" aria-label="Portfolio overview metrics">'
-        f'<a class="home-kpi-card" href="blog.html" style="--kpi-bar:#002fa7">'
+        '<a class="home-kpi-card" href="blog.html" style="--kpi-bar:#1e6b4b">'
         '<span class="home-kpi-kicker">ENGINEERING BLOGS</span>'
         '<strong class="home-kpi-value">22 Blogs</strong>'
         '<span class="home-kpi-label">10 RAG chapters + all 12 project deep-dives</span></a>'
-        f'<a class="home-kpi-card" href="{curriculum_href}" style="--kpi-bar:#e05a2b">'
+        f'<a class="home-kpi-card" href="{diagrams_href}" style="--kpi-bar:#1d4ed8">'
         '<span class="home-kpi-kicker">ARCHITECTURE</span>'
-        '<strong class="home-kpi-value">56 Diagrams</strong>'
-        '<span class="home-kpi-label">Editable Draw.io + crisp SVG visual flows</span></a>'
-        f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#6d9e0f">'
+        '<strong class="home-kpi-value">81 Figures</strong>'
+        '<span class="home-kpi-label">74 Sunlit Paper SVGs &amp; 7 authentic paper figs</span></a>'
+        f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#d95d24">'
         '<span class="home-kpi-kicker">JUPYTER RAG LAB</span>'
-        '<strong class="home-kpi-value">48 Docs · 900+ Chunks</strong>'
+        '<strong class="home-kpi-value">64 Docs · 1,200+ Chunks</strong>'
         '<span class="home-kpi-label">8 interactive glass-box pipeline cells</span></a>'
-        '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#e6b800">'
+        '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#ca8a04">'
         '<span class="home-kpi-kicker">OPEN-SOURCE BRIDGE</span>'
         '<strong class="home-kpi-value">Agent Continue v5.9.1</strong>'
         '<span class="home-kpi-label">6-layer L1–L6 diagnostics &amp; 26-tool (18+8) MCP bridge</span></a>'
         '</section>'
-        '<nav class="home-quick-nav" aria-label="Start here paths">'
-        '<span class="home-quick-label">Start here</span>'
-        f'<a href="blog.html">Read 22 Blogs →</a>'
-        f'<a href="{notebook_href}">Launch 8-Cell Notebook →</a>'
-        f'<a href="{curriculum_href}">Inspect 56 SVGs →</a>'
-        f'<a href="{inspector_href}">Try WebGPU Lab →</a>'
-        '</nav>'
     )
     return f'''<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f5f0">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
 <meta name="description" content="Northwestern MSCS student. AI engineering, multimodal research, interactive financial RAG and multi-agent runtimes.">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
-<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="blog.html">Blog</a><a href="agent-continue.html">Agent Continue</a>{rag_guide_nav}<a href="#demo">RAG lab</a></nav></header>
+<nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="{text(notebook_href)}">Notebook RAG Lab</a><a href="blog.html">Engineering Blogs</a><a href="agent-continue.html">Agent Continue</a></nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
 <div><p class="eyebrow">NORTHWESTERN MSCS · {text(profile['location']).upper()}</p>
 <h1 id="personal-title">Zhentong <span>(Tony) Ye</span></h1><p class="hero-intro">{text(profile['intro'])}</p>
 <p class="availability">{text(profile['availability'])}</p>
-<div class="hero-actions"><a class="primary-link" href="{text(rag_demo['src'])}">Open the Financial RAG lab</a><a href="{text(by_id['nvidia-rag']['brief_href'])}">Read the Financial RAG case study →</a></div></div>
+<div class="hero-actions"><a class="primary-link" href="{text(notebook_href)}">Open Interactive Jupyter RAG Lab</a><a href="{text(by_id['nvidia-rag']['brief_href'])}">Read the Financial RAG case study →</a></div></div>
 <figure class="portrait-card"><a href="{text(portrait['profile'])}" aria-label="Visit Zhentong Ye on LinkedIn">
 <img class="portrait-photo" src="{text(portrait['src'])}" width="2048" height="2048" alt="Portrait of Zhentong Ye" decoding="async"></a>
 <figcaption><a href="{text(portrait['profile'])}">LinkedIn →</a></figcaption></figure></section>

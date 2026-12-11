@@ -20,7 +20,7 @@ This tutorial walks through both layers end to end: how we tier **125B-A6B spars
 </div>
 
 <figure class="kunling-figure" id="heterogeneous-control-plane-figure">
-<div class="diagram-scroll-frame"><img src="figures/heterogeneous-inference-control-plane.svg" alt="Heterogeneous inference control plane routing OpenAI-compatible requests across Tier 2 125B-A6B MoE on 24 GB GPU plus 250 GiB DDR5, Tier 3 local continuity and constrained JSON controller, and on-demand media pools gated by 0-token checks" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/heterogeneous-inference-control-plane.svg" alt="Heterogeneous inference control plane routing OpenAI-compatible requests across Tier 2 125B-A6B MoE on 24 GB GPU plus 250 GiB DDR5, Tier 3 local continuity and constrained JSON controller, and on-demand media pools gated by 0-token checks" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 1 — Heterogeneous Inference Control Plane &amp; Tiered Failover Bus.</strong> Unified <code>/v1/chat/completions</code> routing across hot-VRAM + DDR5 MoE serving, local continuity tool controllers, and 0-token worktree merge gates. <a href="figures/heterogeneous-inference-control-plane.svg">Open full-size SVG →</a> · <a href="figures/heterogeneous-inference-control-plane.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -56,7 +56,7 @@ During that cutover, we hit a second production lesson: **an API model name can 
 Small local models (`3B`–`7B` parameters) are ideal for low-latency Tier 3 continuity lanes, yet fail miserably when asked to orchestrate multi-step tools in raw prose. In my Northwestern CS 461 study using a frozen **`Qwen2.5-3B-Instruct`** checkpoint across 7 multi-step tool tasks, direct prompting scored **`0 / 7`**: the model wrapped JSON in conversational text, corrupted intermediate arrays when copying previous tool outputs, and fabricated numbers when an operation was unsupported.
 
 <figure class="kunling-figure" id="qwen-kv-speculative-serving-figure">
-<div class="diagram-scroll-frame"><img src="figures/qwen-kv-speculative-serving.svg" alt="Execution trace showing single-slot 160k prefill contention versus tiered VRAM+DDR5 INT8 KV serving in Lane A, and the frozen Qwen2.5-3B constrained JSON tool-call controller with typed reference store in Lane B" loading="lazy"></div>
+<div class="diagram-scroll-frame"><img src="figures/qwen-kv-speculative-serving.svg" alt="Execution trace showing single-slot 160k prefill contention versus tiered VRAM+DDR5 INT8 KV serving in Lane A, and the frozen Qwen2.5-3B constrained JSON tool-call controller with typed reference store in Lane B" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 2 — Execution Trace: VRAM+DDR5 MoE Cutover Audit &amp; Constrained JSON Controller.</strong> Lane A isolates prefill queue blocking and loaded-weight identity checks; Lane B validates strict JSON proposals against a host-owned reference store. <a href="figures/qwen-kv-speculative-serving.svg">Open full-size SVG →</a> · <a href="figures/qwen-kv-speculative-serving.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
@@ -182,13 +182,18 @@ When migrating a single-workstation MoE tier or wrapping a small local model in 
 <div class="gz-callout is-verify">
   <p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
   <p>You upgrade a single-slot 24 GB GPU workstation from Model A to quantized Model B while keeping the client-facing model name <code>local-default</code>. A single 15-token smoke test returns <code>HTTP 200</code> at <code>55 tok/s</code>.</p>
-  <p><strong>Question:</strong> Which two failure modes remain completely untested by that smoke probe before you declare the cutover production-ready?</p>
+  <p><strong>Question:</strong> Which two failure modes remain completely untested by that smoke probe before you promote the cutover to live traffic?</p>
 </div>
 
 <details class="chapter-note">
   <summary>Check your prediction: weight-identity verification and mixed-traffic queuing</summary>
   <p>First, <code>HTTP 200</code> on a shared alias like <code>local-default</code> does not prove Model B's weights handled the request unless you inspect the runtime engine's loaded artifact digest. Second, a single 15-token probe measures empty-queue decode speed but completely hides head-of-line blocking when a 160k-token prefill arrives alongside interactive callers.</p>
 </details>
+
+<figure class="kunling-figure" id="qwen-dual-node-failover-trace-figure">
+<div class="diagram-scroll-frame"><img src="figures/qwen-dual-node-failover-trace.svg" alt="Dual-node 262K failover and KV prefix pinning architecture routing interactive turns to the primary master while a single-slot standby preempts background batch jobs in under 1 second" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 3 — Dual-Node 262K Failover &amp; Turn-Boundary KV Prefix Pinning.</strong> Isolating interactive turns from single-slot background jobs behind a priority slot bus and sub-second failover preemption. <a href="figures/qwen-dual-node-failover-trace.svg">Open full-size SVG →</a> · <a href="figures/qwen-dual-node-failover-trace.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 <aside class="summary-card" aria-label="Key engineering takeaways">
   <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>

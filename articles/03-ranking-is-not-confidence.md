@@ -35,7 +35,7 @@ Read the diagram first. Follow how the worked threshold (`0.78`) and explicit qu
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03-ranking-vs-threshold.svg" alt="Decision diagram showing query Q1 FY26 Revenue ranked by vector Top-K (#1 FY25 decoy at 0.84, #2 Q1 FY26 at 0.79), gated by >= 0.78 score floor and exact Quarter Match gate, approving #2 while holding 0.61 noise and the FY25 decoy." loading="lazy">
+<img src="figures/03-ranking-vs-threshold.svg" alt="Decision diagram showing query Q1 FY26 Revenue ranked by vector Top-K (#1 FY25 decoy at 0.84, #2 Q1 FY26 at 0.79), gated by >= 0.78 score floor and exact Quarter Match gate, approving #2 while holding 0.61 noise and the FY25 decoy." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Worked period-decoy trace: why a cosine score of 0.84 still requires metadata and floor adjudication. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -73,7 +73,7 @@ Real users rarely phrase queries in crisp 10-K heading syntax. As detailed in An
 
 <figure class="kunling-figure" id="query-transformation-hyde-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03c-query-transformation-hyde.svg" alt="Diagram showing Raw Query branching into Query Rewrite (expand acronyms), Multi-Query (3 intent angles), and HyDE (embed hypothetical answer draft), merging results from Vector + BM25 index with Reverse HyDE runtime tradeoffs." loading="lazy">
+<img src="figures/03c-query-transformation-hyde.svg" alt="Diagram showing Raw Query branching into Query Rewrite (expand acronyms), Multi-Query (3 intent angles), and HyDE (embed hypothetical answer draft), merging results from Vector + BM25 index with Reverse HyDE runtime tradeoffs." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Query transformation pathways: lightweight Rewrite, Multi-Query expansion, and HyDE vs. offline Reverse HyDE. <a href="figures/03c-query-transformation-hyde.svg">Open full-size SVG →</a> · <a href="figures/03c-query-transformation-hyde.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -86,7 +86,7 @@ Real users rarely phrase queries in crisp 10-K heading syntax. As detailed in An
 
 <figure class="kunling-figure" id="query-intent-hybrid-rerank-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03b-query-intent-hybrid-rerank.svg" alt="Hybrid retrieval diagram routing rewritten query to parallel Dense Vector DB (semantic vectors) and BM25 Lexical Index (exact terms/IDs) merged via Reciprocal Rank Fusion k=60 into top-k context." loading="lazy">
+<img src="figures/03b-query-intent-hybrid-rerank.svg" alt="Hybrid retrieval diagram routing rewritten query to parallel Dense Vector DB (semantic vectors) and BM25 Lexical Index (exact terms/IDs) merged via Reciprocal Rank Fusion k=60 into top-k context." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 3 · Parallel Dense + Okapi BM25 retrieval fused cleanly via parameter-free Reciprocal Rank Fusion (k = 60). <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -129,7 +129,7 @@ Suppose first-pass retrieval retrieves the top `50` candidates (`high num_chunks
 
 <figure class="kunling-figure" id="biencoder-to-crossencoder-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03d-biencoder-to-crossencoder-rerank.svg" alt="Anyscale two-stage retrieval and reranking architecture: Query flows to Embedding Model and Vector DB producing high num_chunks=50 retrieved contexts, while Reranker predicts relevance tags to reorder them into amber top_k=5 Reranked contexts for the LLM." loading="lazy">
+<img src="figures/03d-biencoder-to-crossencoder-rerank.svg" alt="Anyscale two-stage retrieval and reranking architecture: Query flows to Embedding Model and Vector DB producing high num_chunks=50 retrieved contexts, while Reranker predicts relevance tags to reorder them into amber top_k=5 Reranked contexts for the LLM." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 4 · Two-stage recall to reranking: retrieve broadly (num_chunks = 50), rerank via deep token interaction, and feed top_k = 5 to the LLM. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -140,7 +140,7 @@ Teams frequently ask whether to deploy a **Cross-Encoder**, **ColBERT late inter
 
 <figure class="kunling-figure" id="reranking-paradigms-colbert-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03f-reranking-paradigms-colbert.svg" alt="Three-column comparison diagram contrasting Listwise LLM-as-a-Reranker (zero-shot JSON ranking), Deep Cross-Encoder BGE ([CLS] Query [SEP] Doc full cross-attention), and ColBERT Late Interaction (precomputed document token matrices + MaxSim scoring)." loading="lazy">
+<img src="figures/03f-reranking-paradigms-colbert.svg" alt="Three-column comparison diagram contrasting Listwise LLM-as-a-Reranker (zero-shot JSON ranking), Deep Cross-Encoder BGE ([CLS] Query [SEP] Doc full cross-attention), and ColBERT Late Interaction (precomputed document token matrices + MaxSim scoring)." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 5 · Three reranking architectures: Listwise LLM zero-shot flexibility, BGE Cross-Encoder accuracy, and ColBERT precomputable MaxSim speed. <a href="figures/03f-reranking-paradigms-colbert.svg">Open full-size SVG →</a> · <a href="figures/03f-reranking-paradigms-colbert.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -151,7 +151,7 @@ If domain terminology causes semantic mismatch — for instance, internal filing
 
 <figure class="kunling-figure" id="embedding-finetuning-mnrl-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03e-embedding-finetuning-mnrl.svg" alt="Domain embedding adaptation pipeline: an open-source LLM synthesizes (query, positive_doc) pairs from domain chunks, fine-tunes a base MTEB encoder with MultipleNegativesRankingLoss using in-batch negatives, and aligns domain terms in production Vector DB." loading="lazy">
+<img src="figures/03e-embedding-finetuning-mnrl.svg" alt="Domain embedding adaptation pipeline: an open-source LLM synthesizes (query, positive_doc) pairs from domain chunks, fine-tunes a base MTEB encoder with MultipleNegativesRankingLoss using in-batch negatives, and aligns domain terms in production Vector DB." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 6 · Domain embedding fine-tuning using LLM-synthesized (query, positive_document) pairs and contrastive MultipleNegativesRankingLoss. <a href="figures/03e-embedding-finetuning-mnrl.svg">Open full-size SVG →</a> · <a href="figures/03e-embedding-finetuning-mnrl.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

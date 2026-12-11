@@ -17,7 +17,7 @@
       "id": "rag-notebook",
       "title": "Interactive RAG Notebook",
       "tab_label": "Jupyter RAG Notebook",
-      "subtitle": "Step through 8 live visual cells covering corpus ingestion, table-aware chunking, 64-d vector PCA, Dense/BM25/Hybrid RRF, context ordering, SQL tables, claim checks, and Ray eval.",
+      "subtitle": "Step through 8 live visual cells across a 64-document corpus: table-aware chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, context ordering, SQL tables, claim checks, and 48-query eval.",
       "src": "browser-rag/notebook.html?embed=1"
     },
     {
@@ -25,14 +25,14 @@
       "title": "Agent Continue · 6-Layer Bridge",
       "tab_label": "Agent Continue Bridge",
       "subtitle": "Select any layer to inspect authentication, reboot recovery, and privilege boundaries.",
-      "src": "figures/agent-continue-architecture.html?theme=light&embed=1"
+      "src": "figures/agent-continue-architecture.html?embed=1"
     },
     {
       "id": "forge-docs",
       "title": "Forge Docs · Verification Workflow",
       "tab_label": "Forge Docs Pipeline",
       "subtitle": "Explore the team's 54 retrospective forum cases and nine human-verified findings from a separate live TechDocs audit.",
-      "src": "figures/forge-docs-workflow.html?theme=light&embed=1"
+      "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
   "intro": "I build retrieval and agent systems. My Financial RAG lab traces retrieved passages to the exact text in a PDF.",
@@ -124,12 +124,12 @@
       "title": "NVIDIA Financial RAG",
       "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
-      "phase": "Working browser lab · 10-chapter field guide & 30 RAG diagrams",
-      "summary": "Ask a PDF locally and trace UTF-16 source spans via pure-JS BM25, optional WebGPU retrieval, 30 RAG diagrams, and a 10-chapter guide.",
-      "description": "Inspect source pages, passage rankings, UTF-16 spans, and assembled context directly in the browser without requiring a server. A separately packaged Python API explores service integration with request-scoped failure contracts.",
+      "phase": "Browser-native lab · 10-chapter guide & 64-doc / 48-query notebook",
+      "summary": "Upload any PDF locally and trace every answer to exact UTF-16 character spans using pure-JS Okapi BM25, optional WebGPU MiniLM/Qwen, and a 10-chapter field guide.",
+      "description": "Separates offline evidence preparation from per-question verification directly in the browser with zero server upload. Inspect token-level BM25 weights, dense cosine scores, RRF fusion, and explicit refusal gates alongside a separately packaged Python FastAPI contract.",
       "details": [
-        "Built an offline Python document index and a browser inspection lab pairing client-side PDF.js parsing with pure-JS Lexical BM25 + optional WebGPU MiniLM/Qwen execution.",
-        "Documented two-lifecycle isolation, contract APIs, ranking vs threshold limits, and operational receipts across a 10-chapter series with Draw.io/SVG architecture figures."
+        "Preserves exact page numbers and UTF-16 character offsets from PDF.js parsing through chunking, Lexical BM25, and optional WebGPU retrieval so near-miss fiscal years are immediately visible.",
+        "Pairs an interactive 8-cell Jupyter-style browser notebook (64-document corpus, 48 evaluation queries) with a 10-chapter engineering guide and deterministic Sunlit Paper architecture diagrams."
       ],
       "stack": [
         "Python",
@@ -185,12 +185,12 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "Public release v5.9.1 · MV3 scheduler + 26-tool (18+8) MCP bridge",
-      "summary": "Autonomous multi-turn MV3 scheduler paired with a 6-layer (L1–L6) diagnostic Windows/OpenSSH MCP bridge, bounded /ext/self-test, and 18 core + 8 toggleable tools.",
-      "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports official OpenAI Tunnel stdio, default persistent Cloudflare Workers OAuth 2.1 relays, and targeted post-reboot diagnostics.",
+      "phase": "Public release v5.9.1 · MV3 scheduler + 26-tool (18+8) Windows/SSH MCP bridge",
+      "summary": "Cross-browser MV3 multi-turn automation paired with a 6-layer diagnostic Windows/OpenSSH MCP bridge (18 core + 8 toggleable Computer Use tools) keeping Linux GPU nodes off the public internet.",
+      "description": "Routes browser agents through one shared fail-closed security gate across both OpenAI Official Tunnel stdio and persistent Cloudflare Workers OAuth 2.1 relays, while forwarding Windows OpenSSH agent identity cleanly to private Linux hosts without exposing keys or ports.",
       "details": [
-        "Combines Chrome/Edge/Firefox MV3 automation (with paired-button Gemini consent gating) and targeted L1–L6 reboot probing across 127.0.0.1:39140..39150.",
-        "Enforces shared security gating across 18 core + 8 toggleable Computer Use tools (26 total), bounded <5s /ext/self-test verification, DPAPI secrets, and redacted audit.jsonl parity."
+        "Combines Chrome/Edge/Firefox MV3 automation (with paired-button Gemini consent gating and receipt-boundary dedup) with targeted L1–L6 reboot probing across loopback ports 39140–39150.",
+        "Enforces identical pause, Computer Use toggle, DPAPI secret storage, <5s /ext/self-test verification, and redacted audit.jsonl logging on both HTTP relay and stdio channels."
       ],
       "stack": [
         "MV3 Extension",
@@ -249,12 +249,12 @@
       "title": "WeFlow-Harness",
       "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
       "period": "2026–present",
-      "phase": "v6.3.0 open-source showcase · live 5-stage browser lab",
-      "summary": "Decoupled 3-tier multi-agent runtime with symmetric two-way scope ledgers and 4-tier fail-closed SQL RBAC hybrid retrieval.",
-      "description": "Organizes Edge telemetry, Hub PowerContextEngine / LosslessContextLedger isolation, and a 34-tool JSON-RPC 2.0 MCP server with RoleToolPruner and AST merge gates, alongside a zero-dependency 5-stage ES module browser lab and 6-chapter guide.",
+      "phase": "v6.5.0 ops hardening · 0-token CI gates & live 5-stage browser lab",
+      "summary": "Decoupled 3-tier multi-agent runtime enforcing symmetric two-way privacy ledgers, pre-scoring 4-tier SQL RBAC hybrid RAG, and a 34-tool MCP server with AST merge gates.",
+      "description": "Isolates desktop edge telemetry (<1 MB stdlib heartbeat), symmetric inbound/outbound scope isolation, SQLite WAL+FTS5 role-scoped retrieval, and least-privilege MCP tool pruning—backed by a zero-dependency 5-stage browser lab and dual-OS (Ubuntu + Windows) CI.",
       "details": [
-        "Enforces role-scoped domain filtering inside SQL before BM25/Dense RRF (k=60) scoring, plus calibrated 0-token abstention and monotonic provenance ranking.",
-        "Ships a live static showcase and Python-parity 5-stage lab covering Scope Matrix, RBAC RAG, Context Ledger, MCP Pruner, and Growth Dispatch."
+        "Applies role-domain SQL filtering strictly before BM25/Dense RRF (k=60) scoring, preventing unauthorized existence leaks and enforcing monotonic provenance locks plus 0-token abstention.",
+        "Ships 8 deterministic Sunlit Paper architecture diagrams (including single-main ops hardening), a 6-chapter guide, and an interactive ES-module lab matching the Python gate suite."
       ],
       "stack": [
         "Python",
@@ -313,12 +313,12 @@
       "title": "OSEF: One-Step Evidence Fusion",
       "role": "First author · Wenzhou-Kean University",
       "period": "September 2025–present",
-      "phase": "First-author arXiv preprint · v3 (November 2026)",
-      "summary": "Predicts an ordered action sequence and its supporting video and time interval from descriptions of the starting and goal states.",
-      "description": "An evidence-to-plan adapter conditions action-sequence predictions on candidate video intervals. Compatible-mass decoding pools probability mass from sufficiently overlapping intervals in the same video that support the same complete action sequence.",
+      "phase": "First-author arXiv preprint · v3 · Author's Guided Walkthrough (6 paper figures)",
+      "summary": "Given only start–goal text and candidate videos, predicts the ordered action plan together with its supporting video and time interval—pooling compatible overlapping intervals without retraining.",
+      "description": "Introduces Cross-Video Scene Procedure Planning (CVSPP) across an audited 11-source benchmark (25,750 eligible T=3 videos), a token-global evidence-to-plan adapter, and compatible-mass decoding—paired with an author's guided walkthrough showcasing 6 authentic paper figures and transparent external real-video diagnostics.",
       "details": [
-        "Compatible-mass decoding improved mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN.",
-        "Joint success requires the predicted video and complete action sequence to match one reference, with sufficient overlap against that reference’s time interval."
+        "Compatible-mass decoding raises 3-seed mean joint success (J_0.5) by +2.40 to +6.79 percentage points without retraining across four matched NIV, CrossTask, and COIN cohorts, while input controls expose why query-only guessing scores 71.87% plan accuracy yet only 8.01% joint success.",
+        "Explicitly preserves negative and mixed diagnostics: temporal-reference sensitivity (+2.40 vs -3.10 pp reversal under unsnapped endpoints), 5 matched visual banks on 103 original NIV videos, DaRA natural opposite-order warehouse pairs, and EventKitchen local-recognition vs linked-retrieval gaps."
       ],
       "stack": [
         "Multimodal Retrieval",
@@ -332,16 +332,12 @@
           "href": "projects/osef-video-evidence.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Author's paper walkthrough",
           "href": "blog-osef-video-evidence.html"
         },
         {
           "label": "arXiv preprint (v3)",
           "href": "https://arxiv.org/abs/2607.29401v3"
-        },
-        {
-          "label": "v1 inference diagram",
-          "href": "figures/osef-inference.archify.html?theme=light"
         },
         {
           "label": "July 2026 archive (v1)",
@@ -354,7 +350,7 @@
           "href": "projects/osef-video-evidence.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Author's paper walkthrough",
           "href": "blog-osef-video-evidence.html"
         },
         {
@@ -369,8 +365,8 @@
       "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
       "role": "Team contributor · Northwestern The Forge",
       "period": "Fall 2026",
-      "phase": "Delivered Dec 2026 · 9 verified live findings & 4-tab portal",
-      "summary": "The team reviewed 54 retrospective forum cases and verified nine findings in a separate live TechDocs audit. The four-tab public portal presents both, with cross-model leaderboard claims intentionally excluded.",
+      "phase": "Delivered Dec 2026 · 54 forum patterns + 9 SHA-256-pinned live findings",
+      "summary": "Separates 54 retrospective developer forum friction patterns from 9 human-verified live techdocs.zebra.com findings pinned by SHA-256 HTML snapshots—presented in a plain-English 4-tab portal with zero confounded cross-model leaderboards.",
       "description": "Northwestern Forge × Zebra practicum evaluation.",
       "details": [],
       "stack": [
@@ -402,8 +398,8 @@
       "title": "CS496 Evidence-Oriented Documentation Agent",
       "role": "Course research prototype · Northwestern CS 496",
       "period": "Fall 2026",
-      "phase": "Version-scoped review & precondition gates",
-      "summary": "Version-scoped documentation agent enforcing typed hardware preconditions before any LLM call.",
+      "phase": "Northwestern CS 496 · 3-valued precondition gate & crash-safe workbench",
+      "summary": "Enforces a deterministic MISSING / FAILED / MET OS, SKU, and RAM gate before any retrieval chunk enters an LLM prompt, preventing high-cosine obsolete documentation from leaking into support drafts.",
       "description": "Version-aware documentation evidence agent.",
       "details": [],
       "stack": [
@@ -431,8 +427,8 @@
       "title": "DebateEngine",
       "role": "Open-source author · Python package & GitHub Action",
       "period": "2026",
-      "phase": "PyPI v0.2.0 & live demo",
-      "summary": "Typed Pydantic v2 multi-agent cross-critique loop with mandatory Devil's Advocate rotation, SARIF export, and minority preservation.",
+      "phase": "PyPI v0.2.0 · Typed multi-agent critique, CIS telemetry & SARIF CI",
+      "summary": "Replaces sycophantic LLM group chats with Pydantic v2 claim schemas, identity-stripped anonymized cross-critique, mandatory Devil's Advocate rotation, Conformity Index (CIS) scoring, verbatim minority preservation, and GitHub SARIF 2.1.0 annotations.",
       "description": "Typed multi-agent critique and consensus engine.",
       "details": [],
       "stack": [
@@ -465,8 +461,8 @@
       "title": "ReviewReceipt (DeepSpace)",
       "role": "Builder · blind evaluation & review handoff",
       "period": "2026",
-      "phase": "Public web app & /blind workspace",
-      "summary": "React/Hono blind AI candidate comparator masking order across reviewers and exporting verifiable ballot receipts.",
+      "phase": "Public React + Hono app · /blind comparator & tamper-evident ballots",
+      "summary": "Seals candidate identities server-side, enforces complementary presentation orders (order1 !== order2) across paired raters to cancel column bias, locks written rationales irreversibly, and exports auditable unmasked receipts.",
       "description": "Blinded comparison and receipt exporter.",
       "details": [],
       "stack": [
@@ -499,8 +495,8 @@
       "title": "Fine-Tuning LLaVA-GI",
       "role": "Collaborative research · WKU Student Partnering with Faculty",
       "period": "2024–2025",
-      "phase": "Medical VQA prototype (Kvasir-VQA)",
-      "summary": "Collaboratively LoRA fine-tuned LLaVA-13B on Kvasir-VQA with PyTorch and Hugging Face; non-clinical research study.",
+      "phase": "Collaborative WKU research · Kvasir-VQA LoRA (non-clinical scope)",
+      "summary": "Collaboratively adapted LLaVA-13B (CLIP ViT-L/14-336 + Vicuna-13B) to Kvasir-VQA with PyTorch PEFT LoRA (r=128, α=256) on small-scale GPUs, pairing ROUGE-1 Recall with length-penalized CIDEr under strict non-clinical bounds.",
       "description": "Collaborative LLaVA-13B LoRA study.",
       "details": [],
       "stack": [
@@ -532,8 +528,8 @@
       "title": "Universal Email MCP",
       "role": "Ecosystem integration & audit · Spartina Technology (authored by Yingda Yu)",
       "period": "2026",
-      "phase": "Open-source MCP server (1 Star)",
-      "summary": "Provider-agnostic JavaScript MCP server letting agents read, search, draft, and send emails across providers.",
+      "phase": "Open-source MCP · 9 local stdio + 27 cloud HTTP tools · 323/323 CI",
+      "summary": "Provider-agnostic email MCP server (authored by Yingda Yu; ecosystem docs & audit integration) enforcing 3-gate send approval, SHA-256 draft binding, OAuth 2.1 PKCE, and isolated serverless deployment.",
       "description": "Provider-agnostic email MCP server.",
       "details": [],
       "stack": [
@@ -557,8 +553,8 @@
       "title": "NewsPulse CS 310 Pipeline Demo",
       "role": "Course architecture frontend · Northwestern CS 310",
       "period": "Fall 2026",
-      "phase": "Educational serverless frontend",
-      "summary": "Standalone HTML/JS console illustrating a three-operation serverless news-to-signal pipeline in synthetic or API modes.",
+      "phase": "Northwestern CS 310 · 3-op AWS Lambda + strictly causal backtest",
+      "summary": "Three-stage serverless pipeline (Sentiment -> Correlation -> Walk-Forward Backtest) enforcing strict τ <= t-1 causal scaling and Always-Up baseline comparisons, paired with a zero-credential public HTML/JS demo console.",
       "description": "CS 310 serverless architecture demo.",
       "details": [],
       "stack": [
@@ -587,8 +583,8 @@
       "title": "Research & English Academic Paper Writing Guide",
       "role": "Author & maintainer · Open-source Agent Skill",
       "period": "2026",
-      "phase": "Release v4.7.5 (3 GitHub Stars)",
-      "summary": "Agent Skill and 13-lecture academic research writing curriculum with zero-dependency Python title and prose diagnostics.",
+      "phase": "Release v4.7.5 (3 Stars) · 13 lectures & stdlib Python manuscript auditor",
+      "summary": "Executable Agent Skill and 13-lecture scholarly writing curriculum running zero-dependency .tex/.md diagnostics (title filler, 5-move abstracts, hype calibration, bare This, orphan figure/table refs) before bounded revision.",
       "description": "Executable academic writing skill and diagnostics.",
       "details": [],
       "stack": [

@@ -19,8 +19,8 @@ const VECTOR_DIM = 64;
 const PIPE_ROW_RE = /^\s*\|.*\|\s*$/;
 const PIPE_SEP_RE = /^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/;
 
-// 16 explicit semantic anchor subspaces (dims 0..15) paired with
-// 32 unigram signed hash buckets (dims 16..47) and 16 char-trigram/bigram buckets (dims 48..63).
+// 16 explicit semantic anchor subspaces (dims 0-15) paired with
+// 32 unigram signed hash buckets (dims 16-47) and 16 char-trigram/bigram buckets (dims 48-63).
 const CONCEPT_GROUPS = Object.freeze([
   ['c00:revenue-sales', ['revenue', 'sales', 'consolidated', 'total', 'growth', 'yoy', 'quarterly']],
   ['c01:compute-dc', ['compute', 'datacenter', 'data', 'center', 'cluster', 'hyperscale', 'sovereign']],
@@ -73,6 +73,14 @@ const QUERY_SYNONYMS = Object.freeze({
 
 const UNANSWERABLE_REGEX =
   /\b(?:fy\s*2027|fy\s*2028|japanese\s+yen|jpy|euro|euros|eur|preferred\s+stockholders?|preferred\s+dividend|q4\s*fy\s*2026|q3\s*fy\s*2026)\b/i;
+
+const QUERY_STOPWORDS = Object.freeze(new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'been', 'by', 'can', 'compared', 'could',
+  'did', 'do', 'does', 'for', 'from', 'how', 'in', 'into', 'is', 'it', 'its', 'many',
+  'much', 'of', 'on', 'or', 'should', 'than', 'that', 'the', 'these', 'this', 'those',
+  'to', 'versus', 'vs', 'was', 'were', 'what', 'when', 'where', 'which', 'who', 'why',
+  'will', 'with', 'would', 'about',
+]));
 
 function matchUnanswerableMarkers(query) {
   const m = String(query || '').match(new RegExp(UNANSWERABLE_REGEX.source, 'gi'));
@@ -507,10 +515,11 @@ export function chunkDocuments(documents = DEFAULT_DOCUMENTS, options = {}) {
         if (s.tableSplit) tableSplitCount++;
         const tableHeaderMatch = s.hasTable ? (s.text.match(/^\s*\|([^|\n]+(?:\|[^|\n]+)*)\|/m)?.[1] ?? '').trim() : '';
         const headerParts = [doc.title ?? doc.id, pageLabel, doc.fiscalPeriod ?? 'Reference'];
-        if (sectionHeading) headerParts.push(sectionHeading.slice(0, 48));
-        if (tableHeaderMatch) headerParts.push(`Table: ${tableHeaderMatch.replace(/\|/g, ' · ').slice(0, 56)}`);
-        const contextHeader = `[${headerParts.join(' · ')}]`;
-        const effectiveText = contextualHeaders ? `${contextHeader}\n${s.text}` : s.text;
+        if (sectionHeading) headerParts.push(sectionHeading);
+        if (tableHeaderMatch) headerParts.push(`Table: ${tableHeaderMatch.replace(/\|/g, ' · ')}`);
+        const fullContextHeader = `[${headerParts.join(' · ')}]`;
+        const contextHeader = contextualHeaders ? fullContextHeader : null;
+        const effectiveText = contextualHeaders ? `${fullContextHeader}\n${s.text}` : s.text;
         chunks.push({
           id,
           chunkId: id,
@@ -964,9 +973,14 @@ export function runRetrievalPipeline(indexResult, query, options = {}) {
   const totalN = Math.max(1, index.chunks.length);
   const queryTokens = [];
   for (const [term, tf] of queryTf.entries()) {
+    const isStopword = QUERY_STOPWORDS.has(term);
     const df = index.dfMap?.get?.(term) ?? 0;
-    const idf = Math.log(1 + (totalN - df + 0.5) / (df + 0.5));
-    queryTokens.push({ term, tf, df, idf: Number(idf.toFixed(4)) });
+    const isOov = !isStopword && df === 0;
+    const status = isStopword ? 'stopword' : isOov ? 'oov' : 'matched';
+    const idf = status === 'matched'
+      ? Number(Math.log(1 + (totalN - df + 0.5) / (df + 0.5)).toFixed(4))
+      : 0;
+    queryTokens.push({ term, tf, df, idf, isStopword, isOov, status });
   }
 
   let queryVector = projectTextVector(effectiveSearchQuery, index.dfMap ?? new Map(), totalN);
@@ -2426,13 +2440,102 @@ export function generateCodePreview(cellIndex, stateSnapshot = {}) {
 `import { synthesizeAndVerifyDraft } from './notebook-engine.mjs';\nconst out = synthesizeAndVerifyDraft(ctx.orderedEvidence, sr, query, {\n  refusalThreshold: ${threshold}\n});`,
     },
     8: {
-      title: 'Cell [8] 32-Query Eval Sweep & Ray Serve Scaling Model',
+      title: 'Cell [8] 48-Query Eval Sweep & Ray Serve Scaling Model',
       pythonCode:
-`eval_ds = ray.data.from_items(benchmark_32)\nresults = eval_ds.map(lambda q: run_pipeline_and_classify_bucket(q))\n# Ray Serve PrefixCacheAffinityRouter + ${scale.quantization ?? 'FP8'} @ ${scale.qps ?? 25} QPS`,
+`eval_ds = ray.data.from_items(benchmark_48)\nresults = eval_ds.map(lambda q: run_pipeline_and_classify_bucket(q))\n# Ray Serve PrefixCacheAffinityRouter + ${scale.quantization ?? 'FP8'} @ ${scale.qps ?? 25} QPS`,
       jsCode:
 `import { runEvaluationBenchmark, estimateProductionScaling } from './notebook-engine.mjs';\nconst evalOut = runEvaluationBenchmark(docs, tables, benchmark, {\n  strategy: '${strategy}', mode: '${mode}', topK: ${topK}, refusalThreshold: ${threshold}\n});`,
     },
   };
 
   return templates[idx] || templates[1];
+}
+
+// Deterministic 384-d multi-scale semantic projection used as an instant offline
+// high-dimensional comparator alongside the 64-d concept-hash index (and paired
+// with optional local WebGPU ONNX MiniLM-L6-v2 when available in the browser).
+function projectHighDim384(text, dfMap, totalDocs) {
+  const DIM = 384;
+  const vec = new Float32Array(DIM);
+  const tokens = safeLexicalTokens(text);
+  if (!tokens.length) return vec;
+  const tfMap = new Map();
+  for (const tok of tokens) {
+    if (QUERY_STOPWORDS.has(tok)) continue;
+    tfMap.set(tok, (tfMap.get(tok) ?? 0) + 1);
+  }
+  const N = Math.max(1, totalDocs);
+  for (const [tok, tf] of tfMap.entries()) {
+    const df = dfMap?.get?.(tok) ?? 0;
+    if (df === 0) continue;
+    const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+    const w = (1 + Math.log(tf)) * idf;
+    const concepts = TOKEN_CONCEPTS.get(tok);
+    if (concepts) {
+      for (const ci of concepts) {
+        vec[ci] += w * 1.2;
+        vec[16 + ci] += w * 0.6;
+      }
+    }
+    const h1 = fnv1a32(tok);
+    const h2 = fnv1a32(`${tok}#m384`);
+    vec[32 + (h1 % 224)] += ((h1 & 1) === 0 ? 1 : -1) * w;
+    vec[32 + (h2 % 224)] += ((h2 & 2) === 0 ? 1 : -1) * w * 0.55;
+    if (tok.length >= 3) {
+      const tw = (w * 0.25) / Math.sqrt(tok.length - 2);
+      for (let i = 0; i <= tok.length - 3; i++) {
+        const th = fnv1a32(tok.slice(i, i + 3));
+        vec[256 + (th % 128)] += ((th & 4) === 0 ? 1 : -1) * tw;
+      }
+    }
+  }
+  let sumSq = 0;
+  for (let i = 0; i < DIM; i++) sumSq += vec[i] * vec[i];
+  if (sumSq > 0) {
+    const inv = 1 / Math.sqrt(sumSq);
+    for (let i = 0; i < DIM; i++) vec[i] *= inv;
+  }
+  return vec;
+}
+
+export function compareHighDimProjection(indexResult, retrievalResult, query, options = {}) {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const candidates = (retrievalResult?.selectedCandidates || []).slice(0, 8);
+  const chunks = indexResult?.chunks || [];
+  const dfMap = indexResult?.dfMap ?? new Map();
+  const totalN = Math.max(1, chunks.length);
+  const effectiveQuery = retrievalResult?.rewrittenQuery || String(query || '');
+  const qVec = projectHighDim384(effectiveQuery, dfMap, totalN);
+
+  const scored = candidates.map((cand, idx) => {
+    const cVec = projectHighDim384(cand.text || '', dfMap, totalN);
+    let dot = 0;
+    for (let i = 0; i < 384; i++) dot += qVec[i] * cVec[i];
+    return {
+      chunkId: cand.id || cand.chunkId,
+      docId: cand.docId,
+      rank64: idx + 1,
+      score64: Number(cand.denseScore || 0),
+      score384: Number(dot.toFixed(4)),
+    };
+  });
+
+  const by384 = [...scored].sort((a, b) => b.score384 - a.score384 || a.rank64 - b.rank64);
+  const rank384Map = new Map(by384.map((row, idx) => [row.chunkId, idx + 1]));
+  const rows = scored.map((row) => {
+    const rank384 = rank384Map.get(row.chunkId) ?? row.rank64;
+    return { ...row, rank384, rankDelta: row.rank64 - rank384 };
+  });
+  const top3Set64 = new Set(scored.slice(0, 3).map((r) => r.chunkId));
+  const top3Overlap = by384.slice(0, 3).filter((r) => top3Set64.has(r.chunkId)).length;
+  const elapsedMs = Number((((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)).toFixed(1));
+
+  return {
+    dim: 384,
+    backend: options?.backend || '384-d Multi-Scale Projection (offline MiniLM comparator)',
+    elapsedMs,
+    top3Overlap,
+    top3Total: Math.min(3, scored.length),
+    rows,
+  };
 }

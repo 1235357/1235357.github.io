@@ -52,6 +52,33 @@ class StaticFigureTypographyTest(unittest.TestCase):
             with self.subTest(resource=resource[:60]):
                 self.assertTrue(resource.startswith(('#', 'data:font/ttf;base64,')))
 
+    def test_all_non_osef_figures_meet_sunlit_paper_v7_contract(self):
+        """Verify >=72 non-OSEF .drawio/.svg pairs at <=1160px on #F7F5F0 Sunlit Paper with zero 9.5px micro-text."""
+        osef_owned = {'osef-compatible-mass-pooling', 'osef-evidence-fusion'}
+        drawios = {p.stem for p in (ROOT / 'figures').glob('*.drawio') if p.stem not in osef_owned}
+        svgs = {p.stem for p in (ROOT / 'figures').glob('*.svg') if p.stem not in osef_owned}
+        self.assertGreaterEqual(len(drawios), 72, f'Expected >=72 non-OSEF .drawio diagrams, got {len(drawios)}')
+        self.assertEqual(drawios, svgs, f'Mismatched .drawio/.svg stems: {drawios ^ svgs}')
+        self.assertIn('two-lifecycles', svgs)
+
+        for stem in sorted(svgs):
+            svg_path = ROOT / 'figures' / f'{stem}.svg'
+            raw = svg_path.read_text(encoding='utf-8')
+            with self.subTest(svg=svg_path.name):
+                self.assertNotIn('<foreignObject', raw)
+                self.assertNotIn('font-size="9.5"', raw)
+                m_vb = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', raw)
+                self.assertIsNotNone(m_vb, f'{svg_path.name}: missing viewBox')
+                vb_w = float(m_vb.group(1))
+                self.assertLessEqual(vb_w, 1160.0, f'{svg_path.name}: width {vb_w} > 1160')
+                self.assertTrue(
+                    '#f7f5f0' in raw.lower() or '#f6f5f0' in raw.lower(),
+                    f'{svg_path.name}: missing Sunlit Paper #F7F5F0 ground',
+                )
+                font_sizes = [float(x) for x in re.findall(r'font-size="(\d+(?:\.\d+)?)"', raw)]
+                self.assertTrue(font_sizes, f'{svg_path.name}: no font-size attributes found')
+                self.assertGreaterEqual(min(font_sizes), 12.0, f'{svg_path.name}: micro font {min(font_sizes)}px < 12px')
+
 
 if __name__ == '__main__':
     unittest.main()
