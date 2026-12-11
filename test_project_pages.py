@@ -1,5 +1,4 @@
 """Contracts for canonical resume deep-link project pages, singular Sunlit Paper theme, and collision-free SVGs."""
-import base64
 import math
 from pathlib import Path
 import re
@@ -9,7 +8,6 @@ import xml.etree.ElementTree as ET
 import build
 from project_pages import PROJECT_BRIEFS
 from resume_case_studies import RESUME_CASE_STUDIES
-from site_typography_assets import TYPOGRAPHY_FILES
 
 ROOT = Path(__file__).resolve().parent
 SVG_NS = {'svg': 'http://www.w3.org/2000/svg'}
@@ -129,11 +127,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
         self.assertNotIn('data-accent-pick', home_html)
         self.assertNotIn('appearance-controls', home_html)
 
-    def test_project_and_showcase_svgs_embed_manrope_with_zero_pill_overlaps(self):
-        expected_font = (ROOT / 'assets' / 'typography' / 'Manrope-Variable.ttf').read_bytes()
-        expected_ofl = (ROOT / 'assets' / 'typography' / 'Manrope-OFL.txt').read_text(encoding='utf-8')
-        pin = TYPOGRAPHY_FILES['Manrope-Variable.ttf']
-
+    def test_project_and_showcase_svgs_have_zero_pill_overlaps(self):
         stems = (
             'weflow-harness-architecture',
             'heterogeneous-inference-control-plane',
@@ -152,14 +146,6 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertNotIn('\u2197', svg_text)
                 self.assertIsNone(PRIVACY_LEAK_RE.search(svg_text), f'Privacy leak in {stem}.svg')
                 root = ET.fromstring(svg_text)
-                self.assertIn('data:font/ttf;base64,', svg_text)
-                b64 = svg_text.split('data:font/ttf;base64,', 1)[1].split('"', 1)[0]
-                font_bytes = base64.b64decode(b64)
-                self.assertEqual(len(font_bytes), pin['bytes'])
-                self.assertEqual(font_bytes, expected_font)
-                meta = root.find('{http://www.w3.org/2000/svg}metadata[@id="manrope-font-license"]')
-                self.assertIsNotNone(meta)
-                self.assertEqual(''.join(meta.itertext()), expected_ofl)
 
                 boxes = []
                 pills = []

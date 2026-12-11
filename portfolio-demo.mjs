@@ -75,7 +75,7 @@ const measureSameOriginFrame = iframe => {
   } catch {}
 };
 
-// Singular signature Sunlit Paper + Forest Ink light theme: clear legacy overrides.
+// Single Qingzhi light theme: clear legacy overrides.
 if (document.documentElement?.dataset && canInspectManagedFrames) {
   try {
     if (typeof localStorage !== 'undefined') {
@@ -220,9 +220,11 @@ for (const choice of choices) {
 // Phase 6: Reading progress bar, right-rail IntersectionObserver TOC scroll-spy & SVG Lightbox
 if (canEnhanceReading) {
   const isReadingPage = document.body?.classList?.contains('reading-page');
-  const rightTocLinks = [...document.querySelectorAll('.reading-toc a[href^="#"]')];
+  const outlineLinks = [...document.querySelectorAll(
+    '.reading-toc a[href^="#"], .mobile-outline > nav a[href^="#"]'
+  )];
 
-  if (isReadingPage && (rightTocLinks.length > 0 || document.querySelector('.docs-tree') || document.querySelector('.mobile-outline'))) {
+  if (isReadingPage && (outlineLinks.length > 0 || document.querySelector('.docs-tree') || document.querySelector('.mobile-outline'))) {
     const bar = document.createElement('div');
     bar.className = 'reading-progress';
     bar.setAttribute('aria-hidden', 'true');
@@ -251,50 +253,87 @@ if (canEnhanceReading) {
     syncProgress();
   }
 
-  if (rightTocLinks.length > 0) {
-    const linkById = new Map();
-    const sections = [];
-    for (const link of rightTocLinks) {
-      const rawHash = link.getAttribute('href') || '';
-      const id = rawHash.startsWith('#') ? rawHash.slice(1) : '';
-      const target = id ? document.getElementById(id) : null;
-      if (id && target) {
-        linkById.set(id, link);
-        sections.push(target);
-      }
+  if (outlineLinks.length > 0) {
+    const headingFor = link => document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const activeChapters = [...document.querySelectorAll('.docs-tree [data-doc-key][aria-current="page"]')];
+    const sectionLinks = new Map();
+    const chapterLinks = new Map();
+    for (const link of outlineLinks) {
+      const heading = headingFor(link);
+      if (!heading) continue;
+      if (!sectionLinks.has(heading)) sectionLinks.set(heading, []);
+      sectionLinks.get(heading).push(link);
     }
-    let activeId = sections[0]?.id || '';
-    const applyActiveToc = id => {
-      if (!id || !linkById.has(id)) return;
-      activeId = id;
-      for (const [secId, anchor] of linkById) {
-        const match = secId === id;
-        anchor.classList.toggle('is-active', match);
-        if (match) anchor.setAttribute('aria-current', 'location');
-        else anchor.removeAttribute('aria-current');
+    for (const chapter of activeChapters) {
+      // At widths with an inline outline, showing that same list again inside the
+      // mobile drawer would duplicate the visitor's current location.
+      if (chapter.closest('.mobile-outline')) continue;
+      const trail = document.createElement('ul');
+      trail.className = 'docs-active-trail';
+      trail.setAttribute('aria-label', 'Current chapter sections');
+      for (const heading of sectionLinks.keys()) {
+        if (heading.tagName !== 'H2') continue;
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#' + encodeURIComponent(heading.id);
+        link.textContent = heading.textContent.trim();
+        item.append(link);
+        trail.append(item);
+        chapterLinks.set(heading, link);
+      }
+      if (trail.childElementCount) chapter.after(trail);
+    }
+
+    const headings = [...sectionLinks.keys()];
+    const markCurrent = (link, current) => {
+      link.classList.toggle('is-active', current);
+      if (current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    };
+    let currentHeading;
+    let scheduled = false;
+    const syncOutline = () => {
+      scheduled = false;
+      let section = headings[0];
+      let chapter = headings.find(heading => heading.tagName === 'H2');
+      const readingLine = Math.min(160, window.innerHeight / 3);
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > readingLine) break;
+        section = heading;
+        if (heading.tagName === 'H2') chapter = heading;
+      }
+      if (!section || currentHeading === section) return;
+      const wasReading = Boolean(currentHeading);
+      currentHeading = section;
+      for (const [heading, links] of sectionLinks) {
+        for (const link of links) markCurrent(link, heading === section);
+      }
+      for (const [heading, link] of chapterLinks) markCurrent(link, heading === chapter);
+      for (const link of activeChapters) {
+        const branch = link.closest('.docs-pillar');
+        const exploring = branch?.parentElement?.querySelector('.docs-pillar[open]');
+        if (wasReading && branch && !exploring?.contains(document.activeElement)) branch.open = true;
+      }
+      for (const link of [chapterLinks.get(chapter), ...sectionLinks.get(section)]) {
+        const rail = link?.closest('.docs-tree-scroll, .reading-toc');
+        if (!rail?.clientHeight || !link.getClientRects().length) continue;
+        const bounds = rail.getBoundingClientRect();
+        const position = link.getBoundingClientRect();
+        if (position.top < bounds.top) rail.scrollTop += position.top - bounds.top - 8;
+        else if (position.bottom > bounds.bottom) rail.scrollTop += position.bottom - bounds.bottom + 8;
       }
     };
-    applyActiveToc(activeId);
-    if (typeof window.IntersectionObserver === 'function' && sections.length > 0) {
-      const visible = new Set();
-      const observer = new window.IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        const firstVisible = sections.find(sec => visible.has(sec.id));
-        if (firstVisible) {
-          applyActiveToc(firstVisible.id);
-        } else {
-          let passed = sections[0];
-          for (const sec of sections) {
-            if (sec.getBoundingClientRect().top <= 140) passed = sec;
-          }
-          if (passed) applyActiveToc(passed.id);
-        }
-      }, { rootMargin: '-72px 0px -65% 0px', threshold: [0, 0.25] });
-      for (const sec of sections) observer.observe(sec);
-    }
+    const scheduleOutline = () => {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(syncOutline);
+    };
+    window.addEventListener('scroll', scheduleOutline, { passive: true });
+    window.addEventListener('resize', scheduleOutline, { passive: true });
+    window.addEventListener('hashchange', scheduleOutline);
+    window.addEventListener('pageshow', scheduleOutline);
+    window.addEventListener('load', scheduleOutline, { once: true });
+    scheduleOutline();
   }
 
   const kunlingFigures = [...document.querySelectorAll('.kunling-figure')];
@@ -561,50 +600,14 @@ if (canInspectManagedFrames) {
     }
   }
 
-  // Phase R1: Auto-syncing 6-pillar sidebar accordion + live scroll-synced H2 trail
-  const accordions = [...document.querySelectorAll('[data-pillar-accordion]')];
-  for (const acc of accordions) {
-    const pillars = [...acc.querySelectorAll('details.docs-pillar')];
-    for (const det of pillars) {
-      det.addEventListener('toggle', () => {
-        if (!det.open) return;
-        for (const other of pillars) {
-          if (other !== det && other.open) other.open = false;
-        }
-      });
-    }
-  }
-
-  const desktopActiveDoc = document.querySelector('aside .docs-tree a[aria-current="page"]');
-  const articleH2s = [...document.querySelectorAll('main article h2[id]')];
-  if (desktopActiveDoc && articleH2s.length > 0 && typeof document.createElement === 'function') {
-    const trail = document.createElement('ul');
-    trail.className = 'docs-active-trail';
-    trail.setAttribute('aria-label', 'Current chapter sections');
-    const trailMap = new Map();
-    for (const h2 of articleH2s) {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = `#${h2.id}`;
-      a.textContent = h2.textContent.trim();
-      li.append(a);
-      trail.append(li);
-      trailMap.set(h2.id, a);
-    }
-    desktopActiveDoc.after(trail);
-    const setTrailActive = id => {
-      for (const [hid, anchor] of trailMap) {
-        anchor.classList.toggle('is-active', hid === id);
+  for (const accordion of document.querySelectorAll('[data-pillar-accordion]')) {
+    accordion.addEventListener('toggle', event => {
+      const branch = event.target;
+      if (!branch.matches('details.docs-pillar[open]')) return;
+      for (const peer of accordion.querySelectorAll('details.docs-pillar[open]')) {
+        if (peer !== branch) peer.open = false;
       }
-    };
-    setTrailActive(articleH2s[0].id);
-    if (typeof window.IntersectionObserver === 'function') {
-      const obs = new window.IntersectionObserver(entries => {
-        const hit = entries.find(e => e.isIntersecting);
-        if (hit) setTrailActive(hit.target.id);
-      }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
-      for (const h2 of articleH2s) obs.observe(h2);
-    }
+    }, true);
   }
 
   // Phase R1: Dynamic Mind-Map / System Atlas interactive controller
@@ -615,6 +618,7 @@ if (canInspectManagedFrames) {
     const viewport = root.querySelector('[data-atlas-viewport]');
     const filterBtns = [...root.querySelectorAll('[data-atlas-filter]')];
     const crossBtn = root.querySelector('[data-atlas-cross]');
+    const relationships = root.querySelector('[data-atlas-relationships]');
     const zoomBtns = [...root.querySelectorAll('[data-atlas-zoom]')];
     const pillarNodes = [...root.querySelectorAll('[data-pillar-toggle]')];
     const inspectables = [...root.querySelectorAll('[data-node-title]')];
@@ -629,10 +633,28 @@ if (canInspectManagedFrames) {
     let panY = 0;
 
     const applyTransform = () => {
-      if (layer) layer.setAttribute('transform', `translate(${panX.toFixed(1)} ${panY.toFixed(1)}) scale(${scale.toFixed(3)})`);
+      if (!layer || !svg) return;
+      const box = svg.viewBox.baseVal;
+      const centerX = box.x + box.width / 2;
+      const centerY = box.y + box.height / 2;
+      const x = panX + centerX * (1 - scale);
+      const y = panY + centerY * (1 - scale);
+      layer.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
     };
 
-    const applyPillarFilter = next => {
+    const showPreview = node => {
+      if (!node) return;
+      if (previewKicker) previewKicker.textContent = node.dataset.nodePillar;
+      if (previewTitle) previewTitle.textContent = node.dataset.nodeTitle;
+      if (previewDesc) previewDesc.textContent = node.dataset.nodeDesc;
+      if (previewLink) {
+        previewLink.href = node.dataset.nodeHref;
+        previewLink.textContent = node.dataset.nodeLinkLabel || 'Open →';
+      }
+    };
+
+    const applyPillarFilter = (next, moveFocus = false) => {
+      const previous = activePillar;
       activePillar = next || 'all';
       const isOverview = activePillar === 'all';
       for (const btn of filterBtns) {
@@ -650,10 +672,32 @@ if (canInspectManagedFrames) {
           const match = isOverview || el.dataset.pillar === activePillar;
           el.classList.toggle('is-dimmed', !match);
           el.classList.toggle('is-focused-hub', !isOverview && el.dataset.pillar === activePillar);
+          if (el.matches('.atlas-pillar-node')) el.setAttribute('aria-pressed', String(!isOverview && match));
         }
       }
       for (const card of root.querySelectorAll('.atlas-pillar-card')) {
         card.hidden = !isOverview && card.dataset.pillar !== activePillar;
+      }
+      const selected = isOverview
+        ? svg?.querySelector('.atlas-root-node')
+        : pillarNodes.find(node => node.classList.contains('atlas-focus-hub') && node.dataset.pillar === activePillar);
+      if (svg) {
+        const viewBox = selected?.dataset.focusViewbox || svg.dataset.overviewViewbox;
+        svg.setAttribute('viewBox', viewBox);
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        applyTransform();
+        if (viewport) viewport.scrollLeft = 0;
+      }
+      if (relationships) relationships.hidden = !isOverview || crossBtn?.getAttribute('aria-pressed') !== 'true';
+      showPreview(selected);
+      if (moveFocus) {
+        const target = isOverview
+          ? pillarNodes.find(node => node.classList.contains('atlas-pillar-node') && node.dataset.pillar === previous)
+          : selected;
+        target?.focus();
+        if (isOverview) showPreview(selected);
       }
     };
 
@@ -661,22 +705,24 @@ if (canInspectManagedFrames) {
       btn.addEventListener('click', () => applyPillarFilter(btn.dataset.atlasFilter));
     }
     for (const node of pillarNodes) {
-      const toggle = () => {
+      const toggle = (moveFocus = false) => {
         const pid = node.dataset.pillarToggle;
-        applyPillarFilter(activePillar === pid ? 'all' : pid);
+        applyPillarFilter(activePillar === pid ? 'all' : pid, moveFocus);
       };
-      node.addEventListener('click', toggle);
+      node.addEventListener('click', () => toggle());
       node.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          toggle();
+          toggle(true);
         }
       });
     }
     crossBtn?.addEventListener('click', () => {
-      const on = crossBtn.getAttribute('aria-pressed') === 'true';
-      crossBtn.setAttribute('aria-pressed', String(!on));
-      svg?.classList.toggle('is-cross-hidden', on);
+      const show = activePillar !== 'all' || crossBtn.getAttribute('aria-pressed') !== 'true';
+      crossBtn.setAttribute('aria-pressed', String(show));
+      svg?.classList.toggle('is-cross-hidden', !show);
+      if (activePillar !== 'all') applyPillarFilter('all');
+      if (relationships) relationships.hidden = !show;
     });
     for (const btn of zoomBtns) {
       btn.addEventListener('click', () => {
@@ -692,7 +738,7 @@ if (canInspectManagedFrames) {
       let sx = 0;
       let sy = 0;
       viewport.addEventListener('pointerdown', e => {
-        if (e.target.closest('a,button,[data-pillar-toggle]')) return;
+        if (e.pointerType === 'touch' || e.target.closest('a,button,[data-pillar-toggle]')) return;
         dragging = true;
         sx = e.clientX - panX;
         sy = e.clientY - panY;
@@ -703,18 +749,12 @@ if (canInspectManagedFrames) {
         panY = Math.max(-160, Math.min(160, e.clientY - sy));
         applyTransform();
       });
-      window.addEventListener('pointerup', () => { dragging = false; });
+      const stopDragging = () => { dragging = false; };
+      window.addEventListener('pointerup', stopDragging);
+      window.addEventListener('pointercancel', stopDragging);
     }
     for (const node of inspectables) {
-      const show = () => {
-        if (previewKicker && node.dataset.nodePillar) previewKicker.textContent = node.dataset.nodePillar;
-        if (previewTitle && node.dataset.nodeTitle) previewTitle.textContent = node.dataset.nodeTitle;
-        if (previewDesc && node.dataset.nodeDesc) previewDesc.textContent = node.dataset.nodeDesc;
-        if (previewLink && node.dataset.nodeHref) {
-          previewLink.href = node.dataset.nodeHref;
-          previewLink.textContent = 'Open →';
-        }
-      };
+      const show = () => showPreview(node);
       node.addEventListener('mouseenter', show);
       node.addEventListener('focus', show);
     }

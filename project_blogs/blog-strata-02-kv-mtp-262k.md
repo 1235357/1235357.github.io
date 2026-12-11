@@ -1,5 +1,5 @@
 ---
-title: "Heterogeneous Local LLM Ch. 02 — 262K Context Budgeting: DeltaNet, INT8 KV & 4-Token MTP"
+title: "Strata: How much memory does a longer prompt need?"
 category: "Systems & Serving"
 domain: "long-context-kv-and-mtp"
 status: "published"
@@ -16,63 +16,55 @@ tags:
   - Prefix Cache
 ---
 
-# Heterogeneous Local LLM Ch. 02 — 262K Context Budgeting: DeltaNet, INT8 KV & 4-Token MTP
+<a id="heterogeneous-local-llm-ch-02-262k-context-budgeting-deltanet-int8-kv-4-token-mtp"></a>
 
-> **Interactive workbench:** Experiment with context length (`8K` to `262K`), INT8 vs FP16 KV memory, and 4-token MTP acceptance rate in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).
+# Strata context: How much memory does a longer prompt need?
 
-Start with a second hardware wall that hits right after your MoE weights fit in memory: **long-context KV cache explosion and decode-latency drag.**
+A request with a short prompt fits on the GPU. A much longer one arrives with the same model weights, but it leaves less room to generate. What grew? Start with the state that attention keeps for earlier tokens. Then ask which parts of the request a prefix cache or speculative decoding could make faster.
 
-In a multi-turn coding agent session, your prompt quickly grows past `64K` tokens—repo tree, tool schemas, file diffs, and test logs. On a traditional full-attention Transformer with FP16 KV cache, `262,144` tokens can easily consume **`40–80+ GiB` of KV cache alone**, instantly blowing past a `24 GiB` GPU even if the model weights were free! Worse, even if the KV cache fits, single-token autoregressive decode is strictly memory-bandwidth-bound: every generated token has to stream gigabytes of active expert weights for just **one** output token.
+> Budget memory, time to the first token, and generation speed separately. Each can improve without the others.
 
-Chapter 02 traces the **three exact mechanisms** running live on `Node-B A5000 Standby` that sustain `262,144`-token context and `56.3 / 44.4 tok/s` decode without collapsing VRAM: **(1) Hybrid Gated DeltaNet + sparse attention KV paging**, **(2) INT8 KV quantization (`32K` VRAM resident + `32 GiB` DDR5 prefix cache)**, and **(3) 4-token Multi-Token Prediction (`MTP`) speculative decoding**.
+<a id="1-hybrid-deltanet-two-tier-int8-kv-paging-4-token-mtp"></a>
 
----
+## Trace three mechanisms through a long request
 
-## 1. Hybrid DeltaNet + Two-Tier INT8 KV Paging + 4-Token MTP
-
-Read **Figure 1** to trace how a `262K` prompt flows through fixed-state DeltaNet layers, tiered INT8 KV pages, and 4-token MTP verification:
+The top row budgets cache for two example prompt lengths. The bottom row follows a four-token draft through verification. The calculation uses assumed model dimensions and excludes runtime buffers.
 
 <figure class="kunling-figure" id="strata-kv-mtp-figure">
-<div class="diagram-scroll-frame"><img src="figures/strata-deltanet-kv-mtp-262k.svg" alt="Strata 262K context architecture combining fixed-size Gated DeltaNet recurrent state layers, sparse attention INT8 KV cache split between 32K VRAM resident pages and 32 GiB DDR5 conversation prefix cache, and 4-token Multi-Token Prediction speculative drafting achieving 71.4 to 74.1 percent acceptance" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — 262K Context Budgeting: DeltaNet State, Two-Tier INT8 KV, and 4-Token MTP Speculation.</strong> Combining fixed-size recurrent state with INT8 paged attention and 4-token speculative verification converts bandwidth-bound single-token decode into multi-token commits. <a href="figures/strata-deltanet-kv-mtp-262k.svg">Open full-size SVG →</a> · <a href="figures/strata-deltanet-kv-mtp-262k.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/strata-deltanet-kv-mtp-262k.svg" alt="Illustrative design combining recurrent and attention state, two memory tiers, and candidate-token verification." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1.</strong> Follow the longer prompt to the state it allocates, then follow the draft tokens into verification. The worked examples are specified below. <a href="figures/strata-deltanet-kv-mtp-262k.svg">Open full-size SVG</a> · <a href="figures/strata-deltanet-kv-mtp-262k.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### Exact Context & Speculation Flags on `Node-B A5000 Standby`
+<a id="exact-context-speculation-flags-on-node-b-a5000-standby"></a>
 
-```bash
---max-context 262144 \
---kv int8 \
---kv-resident 32768 \
---conversation-cache-mib 32000 \
---conversation-cache-min-tokens 1024 \
---mtp ../model/mtp-rt --spec 4 --spec-min-p 0.5
-```
+### Calculate a cache budget by hand
 
-Trace the exact memory and speed math behind each knob:
+For one request with a full-history key and value cache, estimated payload bytes equal **attention layers × tokens × KV heads × head width × 2 tensors × bytes per element**. Assume 16 attention layers, eight KV heads, and a head width of 128 elements. At 32,768 tokens, that is 1 GiB if each cache value occupies one byte, or 2 GiB if it occupies two. At 262,144 tokens, the same calculation gives 8 GiB or 16 GiB. These are teaching inputs, excluding metadata, quantization scales, and workspace. Use the actual model and runtime to estimate those costs.
 
-1. **Gated DeltaNet vs. Full Attention (`O(1)` vs. `O(L)` state):** In hybrid architectures (such as `Qwen3.8` / `Qwen4` where `30` of `40` layers use Gated DeltaNet linear recurrence and only `10` layers use full attention), `75%` of layers hold a **fixed-size recurrent state** that does *not* grow with sequence length `L`. Only the remaining sparse attention layers allocate growing KV pages.
-2. **INT8 KV + `32K` VRAM Resident + `32 GiB` DDR5 Prefix Cache:** Quantizing KV tensors from FP16 to **`INT8`** cuts KV memory in half immediately. Keeping the hottest `32,768` KV tokens resident in VRAM while spilling older conversation prefix pages (`>= 1,024` tokens) into a `32 GiB` pinned host DDR5 prefix cache achieved **`99.47%` KV VRAM hit rate** across real multi-turn agent sessions—and avoided re-prefilling static system/tool prefixes!
-3. **4-Token Multi-Token Prediction (`--spec 4 --spec-min-p 0.5`):** Instead of running a separate smaller draft model, MTP uses lightweight built-in draft heads (`IQ4_NL` / `Q8_0`) to propose `4` candidate tokens ahead and verifies all `4` in **one** target forward pass! On our live workload, MTP achieved **`74.1%` acceptance rate (non-thinking)** and **`71.4%` acceptance rate (thinking)**—amortizing the cost of streaming cold DDR5 experts across ~`3` committed tokens per pass!
+Recurrent layers maintain a state whose size can stay fixed as the sequence grows. Only apply the full-history calculation to layers that maintain that cache. Paying for an attention cache is also different from reusing an earlier request’s prefix. The former affects allocated bytes, while the latter can avoid recomputing tokens that the runtime recognizes as unchanged.
 
----
+<a id="2-worked-trade-off-table-where-each-knob-pays-off-and-where-it-hurts"></a>
 
-## 2. Worked Trade-Off Table: Where Each Knob Pays Off (and Where It Hurts)
+## Measure the effect that each setting can change
 
-| Mechanism | Concrete Setting | Measured Gain on `Node-B` | Failure Mode / Ceiling to Watch |
-| :--- | :--- | :--- | :--- |
-| **INT8 KV quantization** | `--kv int8` | `2×` KV memory reduction vs. FP16 | Extreme needle-in-a-haystack precision at `1M` ctx still needs NIAH regression checks |
-| **Two-tier KV + Prefix Cache** | `--kv-resident 32768` + `32 GiB` RAM | `99.47%` VRAM KV hit rate; instant multi-turn prefix reuse | If your harness mutates timestamps inside `messages[0]`, prefix cache hit rate drops to `0%`! |
-| **4-Token MTP Speculation** | `--spec 4 --spec-min-p 0.5` | `74.1%` / `71.4%` acceptance -> `56.3` / `44.4 tok/s` | High-temperature creative sampling (`temp > 0.9`) drops acceptance rate; best on code/JSON/structured reasoning |
-| **`parallel = 1` Long Prefill** | `160K` single-request prefill | `100%` NIAH accuracy verified | **Head-of-line blocking:** a single `160K` prefill stalls queued short requests for `~57s` unless chunked prefill or a dedicated primary node handles bursts |
+| Mechanism | What it changes | What to measure |
+| --- | --- | --- |
+| Lower-precision KV | Bytes per cache value | Actual allocated memory, then accuracy on a long-context test set. |
+| Prefix reuse | Amount of prompt that must be recomputed | Reused tokens and time to first token, compared on cold and warm requests. |
+| Speculative decoding | How many consecutive candidate tokens can be accepted per round | Accepted-prefix lengths and total wall-clock cost, including draft and verification work. |
+| Longer prefill | Amount of input that must be processed before generation | Time to first token and queue delays on a shared endpoint. |
 
----
+For a four-token illustrative draft, suppose the verifier accepts the first two positions and rejects the third. The accepted prefix contains **two** draft tokens, even if the fourth would look plausible in isolation. A four-token proposal therefore says nothing on its own about how many tokens commit or how fast they arrive. The [systems lab](browser-rag/systems-lab.html#sl-cell-strata) exposes a modeled acceptance input. Use it to examine the assumptions, then collect a matched trace for a real comparison.
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-**Honest boundary:** `--conversation-cache-mib 32000` only accelerates multi-turn sessions when the client harness keeps the leading prompt bytes **byte-for-byte identical** across turns. Inserting a changing `"Current time: 14:22:07"` or shuffling tool definitions at the top of `messages[0]` invalidates the entire prefix cache every single turn—turning a `0.4s` cached turn back into a `25s` full prefill.
+## Try a cache miss on a second turn
 
-> **Unseen transfer check:** An agent developer turns on Strata's `32 GiB` conversation prefix cache and `4-token MTP`, but notices two regressions in production: (a) every turn still takes `18 seconds` to start generating (`0%` prefix cache hits), and (b) their assistant's JSON tool calls fail because `max_tokens = 128` gets completely consumed by `reasoning_content`, leaving `content = ""`.
-> 1. What is the most likely client-side prompt bug causing `0%` prefix-cache hits?
-> 2. Why did `max_tokens = 128` return an empty `content` string even though the model generated 128 tokens?
->
-> *Check yourself:* (1) Mutating dynamic state (such as wall-clock timestamps, random request IDs, or unsorted MCP tool arrays) inside the leading system prompt invalidates the prefix hash; move dynamic `Runtime Context` to the *tail* of the conversation. (2) In thinking/reasoning models, `max_tokens` caps `reasoning_content + content` combined—setting a tiny `128`-token budget lets internal reasoning consume every token before the final answer begins.
+Two requests have identical conversation history except for a changing timestamp near the start. Their time to first token looks like a cold request. Separately, a four-token proposal frequently fails at its first position. What do you check in each case?
+
+<details>
+<summary>Check yourself</summary>
+<p>Inspect the serialized prefix and the runtime’s measured reused-token count. A timestamp early in the serialized prompt can shorten the matching prefix. For speculation, record the length of the accepted prefix and the combined draft and verification times. Frequent first-position failures can add work without adding accepted draft tokens.</p>
+</details>
+
+[Revisit the model-weight budget](blog-strata-01-moe-offload.html)

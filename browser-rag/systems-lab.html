@@ -21,7 +21,7 @@
       <span class="bm-c3"></span><span class="bm-c4"></span>
     </span>
     <span class="brand-name">Multi-System Glass-Box Lab</span>
-    <span class="brand-byline">4 Production Computation Engines · Tony Ye</span>
+    <span class="brand-byline">Four browser experiments · Tony Ye</span>
   </a>
   <nav class="lab-navigation" aria-label="Lab navigation">
     <a href="notebook.html" target="_top">RAG Notebook</a>
@@ -35,11 +35,10 @@
 <main class="sl-shell">
   <section class="sl-hero" aria-labelledby="sl-title">
     <div class="sl-hero-copy">
-      <p class="eyebrow">[ MULTI-SYSTEM GLASS-BOX JUPYTER WORKBENCH ]</p>
-      <h1 id="sl-title">Inspect real production math across RAG, MoE serving, MCP gates, and video grounding.</h1>
-      <p class="sl-hero-desc">Four deterministic client-side computation cells modeling real production contracts: 4-tier SQL RBAC pre-filter RRF, Strata 24 GB VRAM + 250 GB DDR5 MoE offload, WeFlow 34→11 tool pruning + Email MCP SHA-256 tamper rejection, and OSEF Compatible-Mass interval pooling.</p>
+      <h1 id="sl-title">Change an input. Follow the result.</h1>
+      <p class="sl-hero-desc">Try four small models of real engineering decisions. Compare two search filters, estimate serving memory, change an approved draft, or decide which video interval has stronger evidence.</p>
     </div>
-    <p class="sl-disclaimer" role="note">100% deterministic browser ES modules — zero network calls, zero private host data, exact inspectable JSON state per cell.</p>
+    <p class="sl-disclaimer" role="note">Each exercise runs in your browser using example inputs. Open its intermediate results to see the inputs and computed values.</p>
   </section>
 
   <section id="sl-toolbar" class="sl-toolbar" aria-label="Computation lab toolbar" tabindex="-1">
@@ -59,10 +58,10 @@
   </section>
 
   <nav class="sl-jump-rail" aria-label="Systems lab cells">
-    <a href="#sl-cell-rbac" data-cell-link="sl-cell-rbac"><span class="rail-num">[1]</span> SQL RBAC RRF</a>
-    <a href="#sl-cell-strata" data-cell-link="sl-cell-strata"><span class="rail-num">[2]</span> Strata MoE 262K</a>
-    <a href="#sl-cell-pruner" data-cell-link="sl-cell-pruner"><span class="rail-num">[3]</span> Tool Pruner &amp; SHA-256</a>
-    <a href="#sl-cell-osef" data-cell-link="sl-cell-osef"><span class="rail-num">[4]</span> OSEF Interval Lattice</a>
+    <a href="#sl-cell-rbac" data-cell-link="sl-cell-rbac"><span class="rail-num">[1]</span> Search permissions</a>
+    <a href="#sl-cell-strata" data-cell-link="sl-cell-strata"><span class="rail-num">[2]</span> Model memory</a>
+    <a href="#sl-cell-pruner" data-cell-link="sl-cell-pruner"><span class="rail-num">[3]</span> Tool and draft checks</a>
+    <a href="#sl-cell-osef" data-cell-link="sl-cell-osef"><span class="rail-num">[4]</span> Video evidence</a>
   </nav>
 
   <div class="sl-notebook" id="sl-cells">
@@ -76,8 +75,8 @@
       <div class="sl-cell-body">
         <header class="sl-cell-header">
           <div>
-            <p class="eyebrow">[ CELL 01 · PRODUCTION BGE-M3 4-TIER SQL RBAC + PROVENANCE_RANK RRF ]</p>
-            <h2 id="h-sl-1">Pre-Scoring SQL RBAC Fence vs. Broken Post-Filter Leak</h2>
+            <p class="eyebrow">Cell 1</p>
+            <h2 id="h-sl-1">Which search candidates can this role see?</h2>
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../blog-weflow-harness.html" target="_top">WeFlow Docs →</a>
@@ -93,8 +92,8 @@
             <button type="button" class="sl-seg-btn" data-rbac-role="owner" aria-pressed="false">owner</button>
           </div>
           <div class="sl-seg-group" role="group" aria-label="RBAC enforcement mode">
-            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Pre-Scoring SQL WHERE domain IN (...)</button>
-            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Broken Post-Filter (Existence Leak)</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Filter roles before ranking</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Rank first, filter afterward</button>
           </div>
         </div>
 
@@ -118,8 +117,8 @@
       <div class="sl-cell-body">
         <header class="sl-cell-header">
           <div>
-            <p class="eyebrow">[ CELL 02 · STRATA HETEROGENEOUS MOE (24 GB VRAM + 250 GB DDR5) ]</p>
-            <h2 id="h-sl-2">262K Context VRAM Budget, Expert Offload &amp; 4-Token MTP Simulator</h2>
+            <p class="eyebrow">Cell 2</p>
+            <h2 id="h-sl-2">What fits in the model’s GPU memory?</h2>
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../qwen-serving-cutover.html" target="_top">Serving Docs →</a>
@@ -137,11 +136,11 @@
             <input id="sl-experts" type="range" min="32" max="256" step="16" value="192">
           </label>
           <label class="sl-range-field">
-            <span>MTP-4 Accept Rate: <strong id="sl-mtp-val">72</strong>%</span>
+            <span>Assumed draft acceptance: <strong id="sl-mtp-val">72</strong>%</span>
             <input id="sl-mtp" type="range" min="30" max="95" step="1" value="72">
           </label>
           <div class="sl-seg-group" role="group" aria-label="KV cache precision">
-            <button type="button" class="sl-seg-btn" data-kv-dtype="INT8" aria-pressed="true">INT8 KV (32K VRAM + 32 GiB DDR5)</button>
+            <button type="button" class="sl-seg-btn" data-kv-dtype="INT8" aria-pressed="true">INT8 KV</button>
             <button type="button" class="sl-seg-btn" data-kv-dtype="FP16" aria-pressed="false">FP16 KV (No Quant)</button>
           </div>
         </div>
@@ -157,8 +156,8 @@
           </div>
           <div class="sl-subcard">
             <div class="sl-subcard-head">
-              <h3>Decode Throughput: Strata vs. Naive llama.cpp</h3>
-              <span class="sl-hint">tok/s (PCIe cold-expert penalty + MTP speedup)</span>
+              <h3>Modeled decode rates</h3>
+              <span class="sl-hint">Illustrative tokens/s using the selected assumptions</span>
             </div>
             <div id="sl-strata-tps-svg" class="sl-svg-host"></div>
           </div>
@@ -180,8 +179,8 @@
       <div class="sl-cell-body">
         <header class="sl-cell-header">
           <div>
-            <p class="eyebrow">[ CELL 03 · WEFLOW 34→11 TOOL PRUNER + EMAIL MCP SHA-256 DRAFT GATE ]</p>
-            <h2 id="h-sl-3">Least-Privilege Schema Pruning &amp; Cryptographic Out-of-Band Binding</h2>
+            <p class="eyebrow">Cell 3</p>
+            <h2 id="h-sl-3">What happens when an approved draft changes?</h2>
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../blog-universal-email-mcp.html" target="_top">Email MCP Docs →</a>
@@ -204,14 +203,14 @@
           <div class="sl-subcard">
             <div class="sl-subcard-head">
               <h3>Pruned Tool Schema &amp; Prefix-Cache Stability</h3>
-              <span class="sl-hint">Unadvertised tools fail closed at dispatcher</span>
+              <span class="sl-hint">Example list of tools shown to the agent</span>
             </div>
             <div id="sl-pruner-tools" class="sl-chip-row"></div>
           </div>
           <div class="sl-subcard">
             <div class="sl-subcard-head">
-              <h3>Gate 3 Pre-Send SHA-256(to | subject | body)</h3>
-              <span id="sl-gate-badge" class="sl-hint">Live hash verification</span>
+              <h3>Compare two draft fingerprints</h3>
+              <span id="sl-gate-badge" class="sl-hint">Computed locally from example fields</span>
             </div>
             <div class="sl-draft-fields">
               <label class="sl-field">
@@ -223,7 +222,7 @@
                 <input id="sl-draft-subject" type="text" value="Q1 FY2026 Audit Package Ready">
               </label>
               <label class="sl-field">
-                <span>Body (edit 1 character to trigger 403 DRAFT_HASH_MISMATCH)</span>
+                <span>Body (change a word and compare the fingerprints)</span>
                 <textarea id="sl-draft-body" rows="2">Approved canonical summary attached. Zero unverified figures included.</textarea>
               </label>
             </div>
@@ -247,8 +246,8 @@
       <div class="sl-cell-body">
         <header class="sl-cell-header">
           <div>
-            <p class="eyebrow">[ CELL 04 · OSEF COMPATIBLE-MASS (CM) OVERLAPPING INTERVAL LATTICE ]</p>
-            <h2 id="h-sl-4">Compatible-Mass Pooling (0.30 + 0.29 = 0.59 &gt; 0.31) vs. Naive MAP</h2>
+            <p class="eyebrow">Cell 4</p>
+            <h2 id="h-sl-4">When can two video intervals support the same plan?</h2>
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../blog-osef-video-evidence.html" target="_top">OSEF Paper Walkthrough →</a>
@@ -289,7 +288,7 @@
 </main>
 
 <footer class="sl-footer">
-  <span>All four production system simulators run deterministically in local browser ES modules with zero external network calls.</span>
+  <span>The four exercises use example inputs and run in your browser.</span>
   <a href="notebook.html" target="_top">Open 8-Cell 64-Doc RAG Notebook →</a>
 </footer>
 </body>

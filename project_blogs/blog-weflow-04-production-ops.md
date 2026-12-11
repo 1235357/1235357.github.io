@@ -1,5 +1,5 @@
 ---
-title: "WeFlow-Harness Ch. 04 — Production Ops Battles: WAL Single-Lease, Zero-Clobber Staging Swap & OOM Guards"
+title: "WeFlow-Harness: When a Worker Goes Quiet, Who Owns the Job?"
 category: "Agents & MCP"
 domain: "production-agent-ops"
 status: "published"
@@ -16,82 +16,105 @@ tags:
   - Production Ops
 ---
 
-# WeFlow-Harness Ch. 04 — Production Ops Battles: WAL Single-Lease, Zero-Clobber Staging Swap & OOM Guards
+<a id="weflow-harness-ch-04-production-ops-battles-wal-single-lease-zero-clobber-staging-swap-oom-guards"></a>
 
-> **Scope note:** Every mechanism below was forged from a real production failure on our multi-agent Linux workstation (`Node-A Primary`), sanitized for public readers (zero internal IPs, hostnames, or private identifiers).
+# When a worker goes quiet, who owns the job?
 
-Most multi-agent architectures look clean on a whiteboard and break in the first 72 hours of 24/7 operation—not because the LLM got dumber, but because of **operating-system and concurrency physics**.
+A worker picks up a queued task and stops checking in. Another worker eventually claims it. Then the first worker comes back with a result. Which result should the controller accept?
 
-Over months of running continuous autonomous workers, schedulers, and a Next.js control console on one shared GPU host, we hit **four concrete production outages**:
-1. **Duplicate job execution:** Two overlapping scheduler ticks read the same `"queued"` task row from SQLite at the same millisecond and launched duplicate work.
-2. **Live Next.js `.next` clobbering:** Running `next build` inside the same directory serving the live `:3001` console overwrote `.next/static/chunks/*` mid-flight, causing connected browsers to throw `ChunkLoadError 404` while the build was still compiling.
-3. **Runaway host OOM:** A rogue multi-worker spike exhausted host RAM and triggered the Linux kernel OOM killer, taking down unrelated inference and database daemons.
-4. **Dual-timer race storms:** A legacy cron job and a new `systemd` timer both fired the same maintenance sweep concurrently, double-posting status alerts and thrashing disk locks.
+A task ID tells us which job finished. It cannot tell us which attempt produced the result. The public WeFlow federation hub keeps an owner and a lease token on the row. A lease gives a worker a temporary claim on a job. When a second worker reclaims it, the hub issues a different token. That small change lets us tell the two attempts apart. [Read the pinned hub implementation](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224)
 
-**WeFlow-Harness (`v6.5.0`)** turns each post-mortem into a small, deterministic OS-level guard.
+<a id="1-sqlite-begin-immediate-single-lease-zero-clobber-staging-swap"></a>
 
----
+<a id="atomic-lease-claim-begin-immediate-120s-stale-reclaim"></a>
 
-## 1. SQLite `BEGIN IMMEDIATE` Single-Lease & Zero-Clobber Staging Swap
+## Follow one task through two attempts
 
-Read **Figure 1** to see how both state-claiming and frontend deployments become atomic:
+The times and token names in this trace are examples. The transitions follow the linked local hub, including the explicit reclaim step.
+
+| Time | Event | What the controller knows |
+| --- | --- | --- |
+| 0 seconds | Worker A claims task 42. | Task 42 is claimed by A and has token A. |
+| 30 seconds | A's lease expires. | The recorded expiry has passed. Nothing has proved that A stopped. |
+| 31 seconds | Worker B asks for work. The hub requeues expired claims, then assigns task 42 to B. | Task 42 now belongs to B with token B. |
+| 32 seconds | A sends a completion using token A. | The worker and token no longer match the row. The hub rejects the result. |
+| 33 seconds | B sends a completion using token B. | The row moves to completed and records B's summary and proof references. |
+
+The ownership check happens at completion. It keeps the stale result out of the job record after reassignment. If the job already sent an email or wrote to another service, the hub's check cannot undo that side effect. The receiving service needs a stable idempotency key or its own guard against stale attempts.
 
 <figure class="kunling-figure" id="weflow-wal-staging-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-wal-lease-and-staging-swap.svg" alt="WeFlow-Harness production operations architecture showing SQLite WAL BEGIN IMMEDIATE atomic single-lease task claim with 120s stale heartbeat reclaim alongside zero-clobber Next.js staging build on port 3200 verified before atomic swap to production port 3001" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — Atomic SQLite WAL Single-Lease &amp; Zero-Clobber Next.js Staging Swap.</strong> Separating staging compilation (<code>:3200</code>) from live serving (<code>:3001</code>) eliminates mid-build chunk 404s, while <code>BEGIN IMMEDIATE</code> guarantees at most one worker claims any task row. <a href="figures/weflow-wal-lease-and-staging-swap.svg">Open full-size SVG →</a> · <a href="figures/weflow-wal-lease-and-staging-swap.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/weflow-wal-lease-and-staging-swap.svg" alt="Top row: worker A claims a task, worker B reclaims it, and the hub accepts only B's matching token. Bottom row: build a separate release, test its assets, then switch the active release if checks pass." loading="eager" decoding="async"></div>
+<figcaption><strong>Two places where a result becomes visible.</strong> The top row follows one task through handoff. The bottom row shows the corresponding release principle: prepare and check a candidate before changing the live reference. The two sequences run independently. <a href="figures/weflow-wal-lease-and-staging-swap.svg">Full-size SVG</a> · <a href="figures/weflow-wal-lease-and-staging-swap.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### Atomic Lease Claim (`BEGIN IMMEDIATE` + `120s` Stale Reclaim)
+### Keep the running console's files available
 
-Under SQLite's default `DEFERRED` transaction, two workers can both execute `SELECT id FROM tasks WHERE status='queued' LIMIT 1`, see task `#42`, and then race on `UPDATE`. Switching the claim transaction to **`BEGIN IMMEDIATE`** acquires the `RESERVED` write lock *before* reading, serializing claims cleanly across processes:
+The browser loads HTML before it requests all of the JavaScript named in that HTML. If a build overwrites a running release directory, an open page can request an old chunk after that file has disappeared. The root URL may still respond with HTTP 200. Check one chunk linked from the old page and one linked from the candidate page before choosing to switch releases. Keep the previous release while its pages may still need those files.
 
-```sql
-BEGIN IMMEDIATE;
-UPDATE tasks
-   SET status = 'running',
-       owner_id = :worker_id,
-       lease_expires_at = :now + 120
- WHERE id = (
-       SELECT id FROM tasks
-        WHERE status = 'queued'
-           OR (status = 'running' AND lease_expires_at < :now)
-        ORDER BY priority DESC, created_at ASC
-        LIMIT 1
- )
-RETURNING id, payload_json;
-COMMIT;
-```
+<a id="2-host-oom-guard-high-water-mark-circuit-breaker-dual-timer-fence"></a>
 
-Meanwhile, for the web console, we **never** run `next build` in the live serving directory. Builds compile inside an isolated staging checkout (`:3200`, `DRAFT_ONLY`), pass live HTTP `200` + asset-hash checks, and only then promote via an atomic directory swap + `systemd` reload on `:3001`.
+## Where to look when the queue slows down
 
----
-
-## 2. Host OOM Guard, High-Water-Mark Circuit Breaker & Dual-Timer Fence
-
-Read **Figure 2** to trace how background schedulers stay bounded under load:
+The control surface, API, scheduler and worker can be separate processes. When a queue stalls, check what the component actually proves. A healthy console can show you the job, but it cannot confirm a worker returned a result. A running timer proves that a tick fired, while the queue record tells you whether it accepted work. Memory pressure can justify deferring new jobs even while the service is healthy.
 
 <figure class="kunling-figure" id="weflow-oom-timer-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-oom-and-dual-timer-guard.svg" alt="WeFlow-Harness OOM memory ceiling guard, single-owner systemd timer lockfile preventing duplicate cron execution, and LoopForge high-water-mark circuit breaker returning idle no-op when queue pressure or memory ceiling is breached" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Host OOM Ceiling Guard, Single-Timer Lock &amp; High-Water-Mark Circuit Breaker.</strong> Deterministic pre-flight checks pause non-critical bursts before memory exhaustion and prevent duplicate timer dispatches. <a href="figures/weflow-oom-and-dual-timer-guard.svg">Open full-size SVG →</a> · <a href="figures/weflow-oom-and-dual-timer-guard.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/weflow-oom-and-dual-timer-guard.svg" alt="Design sketch showing that low memory and overlapping timer invocations are separate reasons to defer background work." loading="lazy" decoding="async"></div>
+<figcaption><strong>Separate admission from execution.</strong> Check resource pressure and whether a maintenance job already holds its lock before launching another worker. This is a design sketch; it does not measure outage frequency. <a href="figures/weflow-oom-and-dual-timer-guard.svg">Full-size SVG</a> · <a href="figures/weflow-oom-and-dual-timer-guard.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-| Production Incident | Root Cause Observed | Deterministic Guard Shipped (`v6.5.0`) | Measurable Effect |
-| :--- | :--- | :--- | :--- |
-| **Duplicate task dispatch** | `SELECT` then `UPDATE` under `DEFERRED` SQLite tx | `BEGIN IMMEDIATE` single-lease + `RETURNING` + `120s` lease expiry | `0` double-claimed jobs across `731` observed scheduled runs |
-| **`ChunkLoadError 404` on deploy** | In-place `next build` overwriting live `.next/` | Isolated staging build (`:3200`) + probe + atomic swap (`:3001`) | Zero broken client chunks during live UI upgrades |
-| **Host OOM kills inference** | Uncapped parallel workers exhausting host RAM | Dedicated `oom-guard` daemon + `MemoryMax` cgroup ceiling + watermark brake | Non-critical jobs defer cleanly before kernel OOM killer triggers |
-| **Duplicate cron/timer alerts** | Legacy crontab + `systemd` timer firing concurrently | Single-owner `systemd` timer + `flock` exclusive lockfile + idempotency key | Duplicate ticks exit `0` (`SKIPPED_LOCK_HELD`) cleanly |
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-Notice also the **High-Water-Mark Circuit Breaker** (borrowed from LoopForge's scheduler design): when a scheduled tick inspects the queue and sees zero eligible deltas—or sees host memory above the safety watermark—the right answer is **`IDLE_NO_OP` ("nothing to do this cycle")**, never inventing busywork!
+## Show a successful read even when another source is blocked
 
----
+A December operator-console integration brought a different waiting problem. Two independent summaries shared one loading path. When one upstream stalled, the completed read from the other source could stay hidden. The team split the reads and showed their origins and statuses independently. A completed read established what the source returned for that request. It did not establish that an outgoing action had happened.
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+Try the two schedules below with Node.js. The transport and values are invented for this exercise. Both schedules receive the same first successful response and the same second failure.
 
-**Honest boundary:** SQLite WAL single-lease works cleanly on a single host with local NVMe/SSD storage, where all workers share one kernel filesystem lock table. If you scale workers across *multiple physical machines* over NFS, SQLite file locks are unsafe and the lease store must move to Postgres (`SELECT ... FOR UPDATE SKIP LOCKED`) or Redis with fencing tokens.
+```js
+function pending() {
+  let finish;
+  const response = new Promise(resolve => { finish = resolve; });
+  return { response, finish };
+}
 
-> **Unseen transfer check:** A team deploys a Next.js dashboard and a Python worker on one Linux server. To "make deploys faster," they write a script that runs `git pull && npm run build && systemctl restart dashboard` directly inside `/srv/dashboard` while users are actively browsing. Halfway through `npm run build`, users see broken pages and 404 JS errors.
-> 1. Why did `404` errors happen *before* `systemctl restart` even ran?
-> 2. What minimal two-directory workflow fixes this without buying a second server?
->
-> *Check yourself:* (1) `npm run build` deletes and regenerates `.next/` in place, erasing the hashed JS chunk filenames that the still-running old Node process is referencing in HTML! (2) Build in a separate staging release directory (verified on a staging port like `:3200`), then atomically flip the `current` symlink (or swap the built directory) and restart `:3001` only after the build succeeds.
+async function replay(independent) {
+  const a = pending();
+  const b = pending();
+  const visible = new Map();
+  const show = receipt => visible.set(receipt.source, receipt.status);
+  const both = independent
+    ? Promise.all([a.response.then(show), b.response.then(show)])
+    : Promise.all([a.response, b.response]).then(receipts => receipts.forEach(show));
+
+  a.finish({ source: 'notes', status: 'ready' });
+  await Promise.resolve();
+  const first = visible.get('notes') ?? 'still waiting';
+
+  b.finish({ source: 'catalog', status: 'upstream unavailable' });
+  await both;
+  return { first, completed: Object.fromEntries(visible) };
+}
+
+(async () => {
+  console.log('combined', await replay(false));
+  console.log('independent', await replay(true));
+})();
+```
+
+Before opening the result, predict what the reader sees between the two responses. Then ask what would happen if the second source never answered.
+
+<details class="chapter-note">
+<summary>Check both schedules</summary>
+<p>The combined path first shows <strong>still waiting</strong>. The independent path already shows <strong>ready</strong> for the notes. Both finish with the notes ready and the catalog unavailable. A request that never settles needs its own timeout or cancellation. Its status cannot justify clearing a successful result from the other source.</p>
+</details>
+
+## Try it on a different job
+
+A worker starts exporting an invoice and temporarily loses its connection. A second worker picks it up. The first worker reconnects after already sending an invoice email. Does rejecting its late job completion prevent the duplicate email?
+
+<details>
+<summary>Check your prediction</summary>
+<p>The ownership check protects the job record after reassignment. The send happened in another service. To prevent a duplicate send, carry a stable key for the invoice and message through both attempts, and make the receiving operation treat the second request with that key as already handled.</p>
+</details>
+
+For a different boundary that can look healthy while the work is still wrong, follow [the model-serving cutover](qwen-serving-cutover.html). For the earlier checks that decide which evidence and tools a worker can use, read [the WeFlow walkthrough](blog-weflow-harness.html).

@@ -1,14 +1,12 @@
 """Contracts for Jupyter RAG Notebook, 24 Anyscale diagrams, 3-column reading UI, Ch 09-10, Docs Tree, and Clear-Paper theme."""
-import base64
 import re
 import sys
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import build
 from test_build import MainNavExtractor
-from site_typography_assets import TYPOGRAPHY_FILES
+from project_paths import PROJECT_PATHS
 
 ROOT = Path(__file__).resolve().parent
 
@@ -122,17 +120,18 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         for sl_id in ('sl-cell-rbac', 'sl-cell-strata', 'sl-cell-pruner', 'sl-cell-osef', 'sl-json-1', 'sl-json-2', 'sl-json-3', 'sl-json-4'):
             self.assertIn(f'id="{sl_id}"', sl_html)
 
-    def test_homepage_and_inspector_wire_notebook_preserving_default_stage(self):
+    def test_homepage_offers_both_rag_workspaces_and_starts_with_systems_lab(self):
         home = (self.dist / 'index.html').read_text(encoding='utf-8')
         self.assertIn('data-demo-id="rag-notebook"', home)
         self.assertIn('data-demo-src="browser-rag/notebook.html?embed=1"', home)
         self.assertIn('>Jupyter RAG Notebook</button>', home)
-        self.assertIn('src="browser-rag/inspector.html" loading="lazy"', home)
+        self.assertIn('data-demo-src="browser-rag/inspector.html"', home)
+        self.assertIn('src="browser-rag/systems-lab.html?embed=1" loading="lazy"', home)
         self.assertIn('class="gz-art-badge"', home)
         self.assertNotIn('class="home-quick-nav"', home)
-        self.assertIn('64 Docs · 4 Labs', home)
-        self.assertRegex(home, r'(?:22|3[0-9]\+?)\s+(?:Blogs|Chapters)')
-        self.assertRegex(home, r'(?:58|7[0-9]\+|8[0-9]\+?|9[0-9]\+?)\s+(?:Diagrams|Figures|SVGs)')
+        self.assertIn('aria-label="Explore the portfolio"', home)
+        for label in ('Project case studies', 'Engineering notes', 'Browser labs', 'Project map'):
+            self.assertIn(f'>{label}</strong>', home)
         self.assertIn('v5.9.1', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
@@ -197,7 +196,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             pb = (self.dist / project_blog).read_text(encoding='utf-8')
             with self.subTest(project_blog=project_blog):
                 self.assertIn('class="reading-toc"', pb)
-                self.assertIn('class="chapter-guide-meta"', pb)
+                self.assertIn('aria-label="Related project"', pb)
                 self.assertTrue(
                     'class="compare-pair"' in pb or 'class="reading-table"' in pb,
                     f'Expected contrastive comparison or data table in {project_blog}',
@@ -208,7 +207,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 )
                 self.assertIn('class="kunling-figure"', pb)
                 self.assertIn('loading="eager" decoding="async"', pb)
-                self.assertIn('<blockquote>', pb)
+                self.assertRegex(pb, r'<h2(?:\s|>)')
 
         osef_blog = (self.dist / 'blog-osef-video-evidence.html').read_text(encoding='utf-8')
         for fig_png in (
@@ -225,7 +224,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('src="figures/llava-gi-authentic-pipeline-eval.png"', llava_blog)
 
         ch09 = (self.dist / '09-structured-data-rag.html').read_text(encoding='utf-8')
-        self.assertIn('FIELD NOTES / 09</p>', ch09)
+        self.assertIn('data-reading-section="09"', ch09)
         self.assertIn('src="figures/09-structured-data-rag.svg"', ch09)
         self.assertIn('src="figures/09b-text-to-sql-tool-loop.svg"', ch09)
         self.assertIn('href="browser-rag/notebook.html#cell-structured"', ch09)
@@ -234,7 +233,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('class="compare-pair"', ch09)
 
         ch10 = (self.dist / '10-production-scalability.html').read_text(encoding='utf-8')
-        self.assertIn('FIELD NOTES / 10</p>', ch10)
+        self.assertIn('data-reading-section="10"', ch10)
         self.assertIn('src="figures/10a-heterogeneous-ingestion-ray.svg"', ch10)
         self.assertIn('src="figures/10b-serving-prefix-multilevel-cache.svg"', ch10)
         self.assertIn('href="browser-rag/notebook.html#cell-eval"', ch10)
@@ -249,21 +248,28 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn(anchor, hub)
             for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
                 self.assertIn(label, hub)
-            for pill in ('All <span class="blog-filter-count">(31)', 'RAG Series <span class="blog-filter-count">(10)',
-                         'Agents &amp; MCP <span class="blog-filter-count">(11)', 'Evaluation &amp; Systems <span class="blog-filter-count">(8)',
-                         'Multimodal &amp; Vision <span class="blog-filter-count">(2)'):
-                self.assertIn(pill, hub)
-            self.assertEqual(hub.count('class="blog-post-card"'), 31)
+            categories = {
+                'rag-series': 'RAG Series',
+                'agents-mcp': 'Agents &amp; MCP',
+                'eval-systems': 'Evaluation &amp; Systems',
+                'multimodal-vision': 'Multimodal &amp; Vision',
+            }
+            counts = {
+                category: sum(len(path['chapters']) for path in PROJECT_PATHS
+                              if path['catalog_category'] == category)
+                for category in categories
+            }
+            total = sum(counts.values())
+            for category, label in categories.items():
+                self.assertIn(f'{label} <span class="blog-filter-count">({counts[category]})', hub)
+            self.assertIn(f'All <span class="blog-filter-count">({total})', hub)
+            self.assertEqual(hub.count('class="blog-post-card"'), total)
             self.assertIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', hub)
 
         guide = (self.dist / 'browser-rag' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('src="../figures/00-rag-vs-finetuning-longcontext.svg"', guide)
 
     def test_all_twenty_four_anyscale_diagrams_render_cleanly_and_embed_in_chapters(self):
-        expected_font = (ROOT / 'assets/typography/Manrope-Variable.ttf').read_bytes()
-        expected_ofl = (ROOT / 'assets/typography/Manrope-OFL.txt').read_text(encoding='utf-8')
-        pin = TYPOGRAPHY_FILES['Manrope-Variable.ttf']
-
         sys.path.insert(0, str(ROOT / 'scripts'))
         import render_drawio_svg as r4
 
@@ -281,15 +287,6 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn('data-bbox="', svg_text)
                 self.assertIn('data-shape="', svg_text)
                 self.assertNotIn('\u2197', svg_text)
-
-                root = ET.fromstring(svg_text)
-                b64 = svg_text.split('data:font/ttf;base64,', 1)[1].split('"', 1)[0]
-                font_bytes = base64.b64decode(b64)
-                self.assertEqual(len(font_bytes), pin['bytes'])
-                self.assertEqual(font_bytes, expected_font)
-                meta = root.find('{http://www.w3.org/2000/svg}metadata[@id="manrope-font-license"]')
-                self.assertIsNotNone(meta)
-                self.assertEqual(''.join(meta.itertext()), expected_ofl)
 
                 warnings = []
                 r4.render_drawio_to_svg(drawio_path, overflow_warnings=warnings)

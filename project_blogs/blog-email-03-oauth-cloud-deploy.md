@@ -1,5 +1,5 @@
 ---
-title: "Universal Email MCP Ch. 03 — OAuth 2.1 PKCE S256 & 323-Test Isolated Cloud Deployment"
+title: "Universal Email MCP 03 · What OAuth and preview isolation protect"
 category: "Agents & MCP"
 domain: "email-mcp-oauth-cloud"
 status: "published"
@@ -16,54 +16,56 @@ tags:
   - Vitest CI
 ---
 
-# Universal Email MCP Ch. 03 — OAuth 2.1 `PKCE S256` & 323-Test Isolated Cloud Deployment
+<a id="universal-email-mcp-ch-03-oauth-21-pkce-s256-323-test-isolated-cloud-deployment"></a>
 
-> **Scope & attribution note:** `Spartina-Technology/universal-email-mcp` is authored by Yingda Yu; this chapter traces the OAuth 2.1 PKCE and isolated preview/production cloud deployment verified across `323/323` Linux Vitest checks.
+# Universal Email MCP 03 · What OAuth and preview isolation protect
 
-Start with a cloud-deployment mistake that silently breaks production MCP servers the first time you open a pull request.
+An assistant connects to the test version of an email service to check whether it can list folders. Two things have to be right for that to be a safe test. The service needs to issue a token for the intended client, server, and tools. The test deployment needs to use its own mailbox configuration and data store. Each boundary needs its own evidence.
 
-Suppose you deploy a remote Streamable HTTP MCP server on serverless hosting (`Vercel`) connected to a cloud Postgres database (`Neon`). If your preview deployments share the **same** database connection string or the **same** OAuth client secrets as production—or if your OAuth callback accepts bare `code` exchanges without `PKCE S256`—two real incidents happen fast:
-1. **Preview-to-Prod state contamination:** A PR test run migrates a schema column or revokes a test OAuth refresh token inside the shared database, taking down live production users before the PR is even merged.
-2. **Authorization-code interception:** Without `PKCE S256` (`code_challenge = BASE64URL(SHA256(code_verifier))`) and strict `redirect_uri` / `state` validation, a leaked authorization code in browser history or logs can be redeemed by a third party.
+Yingda Yu authored the Universal Email MCP core server. This walkthrough follows the authorization route and deployment workflow at the pinned revision. Its OAuth cases run against a temporary local test database. [Pinned repository](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd)
 
-Chapter 03 walks through how **Universal Email MCP** isolates local stdio (`9` tools) from cloud Streamable HTTP (`27` tools), enforces **OAuth 2.1 `PKCE S256`**, separates Preview and Production Neon Postgres branches strictly, and gates every PR behind **`323/323` Vitest + TypeScript + lint checks**.
+<a id="1-oauth-21-pkce-s256-previewprod-environment-isolation"></a>
 
----
+## Follow one authorization code
 
-## 1. OAuth 2.1 `PKCE S256` & Preview/Prod Environment Isolation
-
-Read **Figure 1** to trace the full authentication and deployment isolation boundary:
+**PKCE** ties an authorization code to the client that started the request. The client keeps a random verifier and sends its SHA-256 challenge at authorization. The server later checks the submitted verifier against the saved challenge. **Scopes** describe which kinds of tool calls the resulting token can authorize.
 
 <figure class="kunling-figure" id="email-mcp-oauth-isolation-figure">
-<div class="diagram-scroll-frame"><img src="figures/email-mcp-oauth-pkce-neon-isolation.svg" alt="Universal Email MCP cloud architecture showing OAuth 2.1 PKCE S256 authorization flow, isolated Vercel preview versus production projects, separate Preview and Production Neon Postgres databases, and 323-test Linux CI gate" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — OAuth 2.1 <code>PKCE S256</code> Flow &amp; Strict Preview/Production Database Isolation.</strong> Preview builds validate against an isolated Neon branch and preview secrets, keeping production OAuth refresh tokens and approval ledgers completely unreachable from PR branches. <a href="figures/email-mcp-oauth-pkce-neon-isolation.svg">Open full-size SVG →</a> · <a href="figures/email-mcp-oauth-pkce-neon-isolation.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/email-mcp-oauth-pkce-neon-isolation.svg" alt="The upper row follows the PKCE challenge, code exchange, and scoped OAuth token. The lower row compares preview and production deployment settings and the tests that inspect them." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1 — A checked token exchange and separate deployment settings.</strong> Read the upper row for an authorization request. Read the lower row for what the repository configures in each environment and what its tests examine. <a href="figures/email-mcp-oauth-pkce-neon-isolation.svg">Full-size SVG</a> · <a href="figures/email-mcp-oauth-pkce-neon-isolation.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### Exact OAuth 2.1 `PKCE S256` Handshake Steps
+<a id="exact-oauth-21-pkce-s256-handshake-steps"></a>
 
-1. **Client generates secret verifier:** The MCP host creates a high-entropy `code_verifier` (43–128 chars) kept strictly in client memory and derives `code_challenge = BASE64URL(SHA256(code_verifier))`.
-2. **Authorization request:** Sends `code_challenge`, `code_challenge_method=S256` (`plain` rejected!), exact allowlisted `redirect_uri`, and single-use CSRF `state`.
-3. **Token exchange:** On callback, the server verifies `BASE64URL(SHA256(submitted_verifier)) === stored_challenge` in constant time, burns the authorization code immediately (single-use), and issues scoped short-lived Bearer tokens.
-4. **Encrypted refresh storage:** Upstream provider refresh tokens (Gmail / Outlook) are encrypted before persisting into the isolated Neon Postgres database—never returned in MCP tool outputs or server logs.
+### Compare a successful exchange with three rejections
 
----
+The test client registers a callback URL and requests read scopes for the server’s resource. The authorization route checks the callback against the registration, requires `S256`, and returns the code with the client’s `state` at the callback. The token route checks the client, redirect, expiry, verifier, and resource before it consumes the code and creates the tokens.
 
-## 2. Deployment & Verification Matrix (Local vs. Preview vs. Production)
+| Change in the local test | Result |
+| --- | --- |
+| Exchange the valid code for the registered client with the matching verifier and resource | HTTP 200 with a Bearer access token, a one-hour lifetime, and read scopes. |
+| Try to exchange the same code again | HTTP 400 with `invalid_grant`. |
+| Use a fresh code with a different verifier | HTTP 400 with `invalid_grant`. |
+| Use a fresh code for a different resource | HTTP 400 with `invalid_grant`. |
 
-| Environment | Transport / Tools | Database Boundary | Secret Scope | Verification Gate |
-| :--- | :--- | :--- | :--- | :--- |
-| **Local Stdio** | `9` core tools over stdin/stdout | Local config / OS keychain | Local user `.env` (never committed) | `npm run lint && npm run typecheck && npm run build` |
-| **PR Preview (Vercel)** | `27` Streamable HTTP tools | **Dedicated Preview Neon DB branch** | Preview-only OAuth test client | `Verify (Node 22)`: **`323/323` Vitest** + Vercel preview `success` |
-| **Production (Vercel)** | `27` Streamable HTTP tools | **Isolated Production Neon DB** | Production-only encrypted secrets | Post-merge `main` CI green + live `HTTP 200` health probe |
+The server stores hashes of the tokens it issues for access to its MCP API. These tokens govern this client’s access to MCP tools. The server’s connections to mail providers are a separate boundary. Run the test from a checkout with its locked dependencies installed using `npm test -- test/unit/oauth.test.ts`. [OAuth route](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/auth/oauth-routes.ts) · [OAuth fixture](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/oauth.test.ts)
 
----
+<a id="2-deployment-verification-matrix-local-vs-preview-vs-production"></a>
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+## See where each version reads its state
 
-**Honest boundary:** `323/323` Vitest tests verify protocol contracts, OAuth PKCE validation, MIME sanitization, and SHA-256 approval gates deterministically using mocked provider responses—they do not replace periodic live sandbox checks against real Gmail/IMAP rate limits or upstream OAuth policy changes.
+| Mode | Where it runs | What the configuration checks |
+| --- | --- | --- |
+| Local `stdio` | A local subprocess that talks to its MCP client through stdin and stdout. | Local account settings and local persistence apply. |
+| Vercel preview | A remote service using Streamable HTTP. | The deployment workflow checks the Email Engine project identity and sets `EMAIL_PREVIEW_DB_URL` to the preview database. Smoke checks verify the preview database identity, disabled global send, initialization, and tool discovery. |
+| Vercel production | The production target of the Email Engine project. | The production job takes an explicit manual opt-in and uses `EMAIL_ENGINE_DB_URL`. Enabling production send has its own opt-in, which defaults to off. |
 
-> **Unseen transfer check:** A developer configures a Vercel project for an OAuth 2.1 MCP server and sets `DATABASE_URL` once at the "All Environments (Production + Preview + Development)" level so PR previews "just work." During a PR test, a migration script resets the `oauth_tokens` table.
-> 1. What happens to live production users immediately upon opening that PR?
-> 2. If the same developer allows `code_challenge_method=plain` "for easier curl debugging," what security property of `PKCE S256` is broken?
->
-> *Check yourself:* (1) Because Preview and Production share `DATABASE_URL`, the PR preview wipes the live production `oauth_tokens` table before any human even reviews the PR! Preview MUST use a separate Neon branch/database. (2) Under `plain`, `code_challenge == code_verifier`, so any attacker who intercepts the authorization URL or server access log immediately possesses the raw `code_verifier` needed to redeem the stolen code.
+The preview and production jobs reference separate database names. Sharing that workflow code is compatible with keeping their state apart. The local workflow tests inspect the configuration. The Node 22 CI job runs the test suite along with type checking, lint, and a build. Runtime checks establish the configuration of a specific hosted deployment. [Deployment workflow](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/.github/workflows/vercel-deploy-email-engine.yml) · [Workflow tests](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/deploy-workflow.test.ts)
+
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
+
+## What to check when the token test passes
+
+> **Try a new case.** A preview deployment passes the verifier test and lists the expected tools. A deployment setting now points preview at the production database. Which evidence would reveal the problem?
+
+The verifier test says that the authorization exchange checked the client’s verifier. To detect the configuration mistake, inspect which database the preview deployment actually uses and verify independently that it is the designated preview state store. The two checks answer different questions even when the same request exercises both.

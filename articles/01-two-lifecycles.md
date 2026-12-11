@@ -13,16 +13,11 @@ tags: [nu-mscs, type/article, domain/financial-rag, architecture, learning]
 
 # One financial question, two software lifecycles
 
-> **Scope guardrail:** Separating offline indexing from online retrieval proves which source passages were prepared and returned; turning those passages into an audited financial figure still requires row, column, period, and unit verification.
+A reader asks, “What was NVIDIA's annual revenue in FY2025?” The search returns three passages: the right number, a note about that number, and a similarly titled table for the previous year. If the draft cites the wrong table, where do you start looking?
 
-**Question.** What was NVIDIA's annual revenue in FY2025?
+Start with what was already stored before anyone asked the question. Did the index preserve each table’s fiscal period, page, rows, and units? Then inspect the request. Which passages did it retrieve, and which made it into the prompt? Those two checks tell you whether the failure starts with the evidence already on disk or with how the question used it.
 
-Ask ten engineers how Retrieval-Augmented Generation (RAG) answers that question and most draw a single pipeline from PDF upload to chatbot reply. In production, combining PDF parsing, embedding math, and text generation inside every live HTTP request makes latency unpredictable and hides whether a wrong answer came from stale parsing, weak ranking, or hallucinated arithmetic. Splitting RAG into **two software lifecycles** — an **offline build path** that converts filings once into a hash-locked vector index, and an **online request path** that only encodes the user's question against that snapshot — turns a tangled demo into an inspectable system.
-
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">CORE ARCHITECTURE · LIFECYCLE SPLIT</span><strong class="def-term">Offline Build vs. Online Query</strong></div>
-  <div class="def-body">The <strong>offline lifecycle</strong> parses source files, preserves character spans, encodes passages, and persists an immutable snapshot once per corpus change. The <strong>online lifecycle</strong> embeds a single incoming question, ranks saved chunks, applies threshold and metadata gates, and either cites grounded passages or abstains.</div>
-</div>
+The project separates these jobs. **Preparing documents** happens when the collection changes. It produces searchable passages with pointers back to their sources. **Answering a question** searches that prepared collection and returns candidate evidence. To establish an audited number, a reader still has to check the original table’s row, column, period, and units.
 
 <details class="audit-drawer">
   <summary>Current runtime profile, October 4 refusal baseline &amp; generation policy</summary>
@@ -32,8 +27,8 @@ Ask ten engineers how Retrieval-Augmented Generation (RAG) answers that question
 </details>
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Inspect how an indexed corpus snapshot answers fresh queries without reparsing source documents inside <code>In [1]</code> and <code>In [3]</code>.</span>
-<a href="browser-rag/notebook.html#cell-corpus">Open In [1] Corpus Explorer →</a>
+<span><strong>Follow an actual search.</strong> In the notebook, run the source example about starting the service without the required fiscal declarations. Look at the first passage in Retrieval, then open its source. Next, lower the Context token budget and see which passages disappear while the retrieval result stays the same.</span>
+<a href="browser-rag/notebook.html#first-search">Open the guided search →</a>
 </div>
 
 ## Choosing RAG vs. fine-tuning vs. long context
@@ -53,16 +48,24 @@ Before writing an ingestion pipeline, decide whether your workload actually need
 | **Fine-Tuning (LoRA/SFT)** | Domain terminology, output tone, embedding alignment | Static weight cutoff; retrain needed on every new filing | GPU training run + still needs RAG for live facts |
 | **Long Context Prompting** | Ad-hoc inspection of one or two small documents | Quadratic attention prefill and middle-context drop | Linear/quadratic prompt token bill on every query |
 
-<div class="hchart" role="img" aria-label="Estimated per-query prompt token budget comparison">
-  <p class="hchart-title">PROMPT PREFILL TOKENS PER QUERY · 64-DOC CORPUS</p>
-  <div class="hchart-row is-hi"><span class="hchart-label">RAG Top-5 Passages</span><div class="hchart-track"><span class="hchart-fill" style="--w:8%"></span></div><strong class="hchart-val">1,450 tok</strong></div>
-  <div class="hchart-row"><span class="hchart-label">Stuff Full Single 10-Q</span><div class="hchart-track"><span class="hchart-fill" style="--w:48%"></span></div><strong class="hchart-val">42,000 tok</strong></div>
-  <div class="hchart-row"><span class="hchart-label">Stuff Multi-Year Corpus</span><div class="hchart-track"><span class="hchart-fill" style="--w:100%"></span></div><strong class="hchart-val">320,000 tok</strong></div>
+<div class="hchart" role="img" aria-label="Illustrative prompt of 500 tokens with two passages, or 2,640 tokens with the whole source">
+  <p class="hchart-title">A worked example of prompt size</p>
+  <div class="hchart-row is-hi"><span class="hchart-label">Two selected passages</span><div class="hchart-track"><span class="hchart-fill" style="--w:18.94%"></span></div><strong class="hchart-val">500 tokens</strong></div>
+  <div class="hchart-row"><span class="hchart-label">The whole source</span><div class="hchart-track"><span class="hchart-fill" style="--w:100%"></span></div><strong class="hchart-val">2,640 tokens</strong></div>
 </div>
+
+In this example the question and instructions need 140 tokens. Two passages at 180 tokens each bring the prompt to 500. Inserting the 2,500-token source would bring it to 2,640. The shorter prompt saves input space when its passages contain the answer. The full source can help when the required evidence is split across places the search misses.
+
+**Try another case.** A company posts a revised statement. Which work would you repeat before serving another question, and which work belongs to every question?
+
+<details class="chapter-note">
+  <summary>Check yourself</summary>
+  <p>Prepare a new snapshot when the source changes. Keep the revised statement’s location and period attached to its passages, then use the snapshot to answer each new question. If the figure is missing from the returned passages, check whether the new snapshot contains it before you change the ranking rules.</p>
+</details>
 
 ## Offline work creates a reusable representation
 
-Read the diagram first before tracing individual helper functions. The top swimlane runs strictly offline whenever source documents change; the bottom swimlane executes per user request.
+Follow the top lane from one filing to saved passages, then start again on the lower lane with one question. The shared index is where the paths meet. The paths run at different times, so you can ask which evidence was already present when a request arrived.
 
 <figure class="kunling-figure" id="rag-anyscale-architecture-figure">
 <div class="diagram-scroll-frame">
@@ -86,10 +89,10 @@ Read the diagram first before tracing individual helper functions. The top swiml
 <div class="diagram-scroll-frame">
 <img src="figures/01b-online-vs-offline-lifecycles.svg" alt="Lifecycle boundary diagram comparing offline SHA-256 versioned snapshot builds against bounded-latency online queries reading the immutable snapshot without reparsing PDFs." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 3 · Offline corpus build versus stateless online query over an immutable SHA-256 snapshot. <a href="figures/01b-online-vs-offline-lifecycles.svg">Open full-size SVG →</a> · <a href="figures/01b-online-vs-offline-lifecycles.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 3 · Follow the upper lane when a filing changes. For a new question, start at the lower left and follow the arrow from the same saved index into ranking. <a href="figures/01b-online-vs-offline-lifecycles.svg">Open full-size SVG →</a> · <a href="figures/01b-online-vs-offline-lifecycles.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-Notice why separating these two loops eliminates the most common prototype bug: an online query **never opens a PDF parser** and never modifies stored passage vectors. You can test a hundred prompt templates or similarity thresholds in seconds against the frozen artifact:
+In this small Python model, document preparation builds the tuple of chunks once. Two different calls to `query_online` can rank the same tuple with different questions. The shortened digest is a teaching label for the text, and the supplied encoder stands in for a real embedding model. The production startup chapter shows how the released package checks the files it opens.
 
 ```python
 import hashlib
@@ -125,7 +128,7 @@ def query_online(snapshot: IndexSnapshot, question: str, encoder, threshold: flo
 
 ## The actual request contract
 
-Look closely at `query_online(...)` above and Anyscale's canonical five-step query flow below: even when retrieval succeeds (`score >= 0.78`), returning `evidence` does **not** automatically constitute a generated answer. Keeping retrieval (`Steps 1–3`) inspectable separately from synthesis (`Steps 4–5`) lets callers examine exact source passages before invoking any LLM.
+In the Python model, the sample threshold decides whether the tool can return evidence. A response can still have `answer: None`. Anyscale's retrieval and generation overview separates those steps in the same way. Keeping retrieval (`Steps 1–3`) inspectable separately from synthesis (`Steps 4–5`) lets callers examine exact source passages before invoking any LLM.
 
 <figure class="kunling-figure" id="anyscale-quickstart-e2e-figure">
 <div class="diagram-scroll-frame">
@@ -199,7 +202,7 @@ The two-lifecycle split introduced here—offline representation preparation vs.
 | RAG Regime | Primary Store & Boundary | Key Guard Before LLM Inference | Deep-Dive & Lab |
 | :--- | :--- | :--- | :--- |
 | **1. Client-Side Browser Evidence RAG** | PDF.js + pure-JS BM25 + optional WebGPU MiniLM | Exact UTF-16 character offsets + pinned SHA-256 model bytes | [Browser Inspector](browser-rag/inspector.html) · [Jupyter Notebook](browser-rag/notebook.html) |
-| **2. 4-Tier SQL RBAC Hybrid RAG** | SQLite WAL + FTS5 + `bge-m3` (`5,562` chunks) | `WHERE domain IN (...)` applied strictly *before* BM25/Dense RRF (`k=60`) | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) · [Glass-Box Lab](browser-rag/systems-lab.html) |
+| **2. 4-Tier SQL RBAC Hybrid RAG** | SQLite WAL + FTS5 + `bge-m3` | Role-scoped lexical reference and dense candidates. The hybrid text branch filters shared FTS candidates before fusion. | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) · [Glass-Box Lab](browser-rag/systems-lab.html) |
 | **3. 4-Scope Lossless Context Ledger** | Append-only SQLite turns + linked summaries | Symmetric two-way privacy matrix + monotonic `PROVENANCE_RANK` lock | [WeFlow Ch. 02](blog-weflow-02-rbac-ledger.html) |
 | **4. Precondition-Gated Technical Docs** | Live HTML SHA-256 archive + SKU/OS spans | 3-valued `MISSING / FAILED / MET` gate runs at `0` tokens before retrieval | [CS 496 Agent](blog-cs496-evidence-agent.html) · [Zebra TechDocs](blog-zebra-techdocs.html) |
 | **5. Anyscale Ray Distributed & SQL RAG** | Heterogeneous CPU/GPU pipelines + typed SQL | Prefix-cache-stable prompt routing + deterministic table arithmetic | [Ch. 09](09-structured-data-rag.html) · [Ch. 10](10-production-scalability.html) |

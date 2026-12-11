@@ -1,5 +1,5 @@
 ---
-title: "WeFlow-Harness Ch. 02 — Pre-Scoring 4-Tier SQL RBAC & 4-Scope Lossless Context Ledger"
+title: "WeFlow-Harness: What Can the Search Return?"
 category: "Agents & MCP"
 domain: "rbac-rag-and-context-ledger"
 status: "published"
@@ -15,74 +15,58 @@ tags:
   - Provenance Rank
 ---
 
-# WeFlow-Harness Ch. 02 — Pre-Scoring 4-Tier SQL RBAC & 4-Scope Lossless Context Ledger
+<a id="weflow-harness-ch-02-pre-scoring-4-tier-sql-rbac-4-scope-lossless-context-ledger"></a>
 
-> **Interactive workbench:** Test the 4-tier SQL pre-filter versus post-filter existence-leak trace live in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).
+# WeFlow-Harness: What can the search return?
 
-Start with a real multi-tenant retrieval bug that looks completely harmless in unit tests—until a low-privilege caller asks one clever question.
+A customer and a sales teammate both search for a retention policy. The customer needs the public FAQ. The teammate may also need internal planning notes. Both searches can use the same words, so relevance alone cannot tell the system what either person may read. In WeFlow, the caller's role determines which document domains the search may return. A **domain** is a label on a document chunk such as public, onboarding, commercial, or engineering.
 
-Suppose your enterprise assistant indexes `5,562` chunks spanning public product sheets (`public_client`), onboarding guides (`welcoming_showcase`), internal pricing sheets (`private_company`), and engineering runbooks (`internal_dev`). A common shortcut is **post-filtering**: run BM25 + dense `bge-m3` cosine similarity across all `5,562` chunks, take `top_k = 5`, and then discard any chunk whose `domain` does not match the caller's role (`client` or `welcoming`).
+<a id="1-pre-filter-sql-rbac-before-bm25-dense-bge-m3-rrf-k-60"></a>
 
-Post-filtering fails in two concrete ways:
-1. **Top-K starvation & existence leakage:** If 4 of the top-5 semantic hits belong to `private_company` pricing docs and get stripped afterward, the `client` caller receives only 1 chunk (or an empty `0`-chunk refusal!)—telling an attentive user that hidden high-scoring internal documents exist on that topic while starving them of legitimate `public_client` answers ranked `#6`–`#10`.
-2. **Silent provenance overwrite:** When an agent summarizes a long conversation and writes its own AI-generated guess back into the same memory table as human-confirmed facts, a hallucinated draft can overwrite verified operational rules across sessions.
+## Follow the role through the search
 
-In **WeFlow-Harness (`v6.5.0`)**, we eliminated both failure classes by moving authorization **inside SQLite WAL + FTS5 before any score is computed** and separating session memory into a **4-scope Lossless Context Ledger** with monotonic provenance locks.
-
----
-
-## 1. Pre-Filter SQL RBAC Before BM25 + Dense `bge-m3` RRF (`k = 60`)
-
-Read **Figure 1** to compare what happens when `role = "welcoming"` queries `"pricing policy"` under post-filtering versus WeFlow's pre-scoring SQL gate:
+The pinned implementation has two retrieval paths. The lexical reference uses SQLite FTS5, a text search index, and requires an allowed domain in its SQL query before the ordered result limit. The separate hybrid store first selects scoped rows and uses just those rows for vector similarity. It reads up to 40 matches from the shared text index, intersects them with the allowed rows, then combines the remaining lexical and vector rankings. In both paths, an optional project filter narrows the eligible rows further. The lexical reference falls back to public scope for an unknown role. The hybrid store rejects an unknown role. [Lexical retrieval](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L111-L140) · [Hybrid retrieval](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/engine.py#L410-L516)
 
 <figure class="kunling-figure" id="weflow-rbac-prefilter-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-rbac-prefilter-vs-postfilter.svg" alt="Comparison of insecure post-filter RAG leaking existence via top-K truncation versus WeFlow-Harness pre-scoring 4-tier SQLite WAL and FTS5 RBAC WHERE domain IN filter applied strictly before BM25 and bge-m3 Reciprocal Rank Fusion" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — Pre-Scoring 4-Tier SQL RBAC vs. Post-Filter Top-K Truncation.</strong> Injecting <code>WHERE domain IN (...)</code> before FTS5 BM25 and dense cosine scoring guarantees unauthorized chunks never enter the candidate pool or distort rank normalization. <a href="figures/weflow-rbac-prefilter-vs-postfilter.svg">Open full-size SVG →</a> · <a href="figures/weflow-rbac-prefilter-vs-postfilter.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/weflow-rbac-prefilter-vs-postfilter.svg" alt="Two WeFlow retrieval paths. The lexical query applies the domain filter before its result limit. The hybrid store ranks scoped vectors and intersects shared text matches with eligible rows before fusion." loading="eager" decoding="async"></div>
+<figcaption><strong>Where each path applies the role filter.</strong> Both restrict returned rows. The hybrid text scan has its own candidate limit, so it can miss eligible text matches. Ranked results from a shared text index also do not establish statistical isolation. <a href="figures/weflow-rbac-prefilter-vs-postfilter.svg">Full-size SVG</a> · <a href="figures/weflow-rbac-prefilter-vs-postfilter.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">CONTRACT · AUTHORIZATION</span><strong class="def-term">Pre-Scoring Domain Boundary + Monotonic Provenance</strong></div>
-  <div class="def-body">Every retrieval query compiles an immutable SQL domain tuple from <code>ALLOWED_DOMAINS_BY_ROLE</code> before any lexical or vector dot product executes. Writes into long-term memory enforce <code>PROVENANCE_RANK</code> (<code>ai_candidate: 1 &lt; verified_system: 2 &lt; user_fact: 3</code>) so an AI draft can never overwrite a human-confirmed fact.</div>
-</div>
+<a id="exact-role-to-domain-matrix-worked-rrf-score"></a>
 
-### Exact Role-to-Domain Matrix & Worked RRF Score
+### Check the four roles
 
-| Caller Role | Admitted SQL `WHERE domain IN (...)` Tuple | Blocked Domains | `top_k = 5` Result Behavior |
-| :--- | :--- | :--- | :--- |
-| **`client`** | `("public_client",)` | `welcoming_showcase`, `private_company`, `internal_dev` | Ranks strictly among public docs; zero private starvation |
-| **`welcoming`** | `("public_client", "welcoming_showcase")` | `private_company`, `internal_dev` | Admits onboarding + public docs; pricing & dev runbooks invisible |
-| **`sales`** | `("public_client", "welcoming_showcase", "private_company")` | `internal_dev` | Full commercial scope; infrastructure secrets stay excluded |
-| **`dev` / `owner`** | All 4 domains | None | Full diagnostic + engineering runbook visibility |
+| Caller role | Domain labels in scope |
+| --- | --- |
+| `client` | `public_client` |
+| `welcoming` | `public_client`, `welcoming_showcase` |
+| `sales` | The welcoming domains and `private_company` |
+| `dev` | The sales domains and `internal_dev` |
 
-Once SQLite narrows the corpus to the caller's authorized slice, hybrid fusion combines lexical FTS5 rank $r_{\text{bm25}}(d)$ and dense `bge-m3` rank $r_{\text{dense}}(d)$ via Reciprocal Rank Fusion ($k = 60$):
-$$\mathrm{RRF}(d) = \frac{1}{60 + r_{\text{bm25}}(d)} + \frac{1}{60 + r_{\text{dense}}(d)}$$
-If the top fused candidate still falls below the calibrated abstention floor, the engine returns a **0-token abstention receipt** without invoking the LLM.
+In a local check using two invented records, the customer search returned the public FAQ. The same search under the sales role returned both the FAQ and the internal note. That check exercised the lexical implementation with a temporary SQLite database. The [Systems Lab](browser-rag/systems-lab.html#sl-cell-rbac) shows a separate browser exercise where you can change the filter order and inspect the candidate counts on sample data.
 
----
+Once rows are eligible, **reciprocal rank fusion**, or RRF, combines the two ranked lists. For example, an eligible passage in position 1 in the lexical list and position 3 in the vector list starts at `1/61 + 1/63 ≈ 0.0323`. The hybrid implementation then applies a small weight for provenance, the source category recorded on the chunk. A score measures a candidate's place in the search results. It does not verify the underlying claim. If the hybrid retrieval abstains, the answer function returns without calling its answer-model callback. A configured embedding service may already have encoded the query. [Fusion and abstention](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/engine.py#L469-L574)
 
-## 2. Four-Scope Lossless Context Ledger: Stopping Multi-Session Context Rot
+<a id="2-four-scope-lossless-context-ledger-stopping-multi-session-context-rot"></a>
 
-Long-running multi-agent ops hit a second failure wall: a single `47 MB` conversation history (`604` messages, `891` tool calls, `1,174` observations across `14` sessions) overflows prompt windows, yet naive rolling-window truncation erases yesterday's decisions, while mixing private chat and enterprise workspace memories creates cross-scope leakage.
+## Keep the conversation and the prompt separate
 
-**Figure 2** shows how WeFlow-Harness organizes durable state across **four isolated scopes** (`private_dm`, `enterprise_group`, `workspace_task`, `system_audit`) backed by append-only SQLite WAL ledgers and daily JSONL archives:
+A prompt has limited room. The context ledger keeps full conversation turns in SQLite and appends copies to daily JSONL files. When another component requests a shorter view, the ledger reads eligible turns and prepares a summary plus a recent tail, leaving the stored turns intact. The public fixture records 16 ordinary turns, creates a compacted view with four recent turns, and checks that the separately marked private turn is excluded from both search and the automated recurring-issue review. At intake, the enterprise chat channel rejects turns marked private. Other channels can retain them with an eligibility flag that excludes them from these readers. [Ledger implementation](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295) · [Ledger fixture](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L48-L81)
 
 <figure class="kunling-figure" id="weflow-lossless-ledger-figure">
-<div class="diagram-scroll-frame"><img src="figures/weflow-lossless-context-ledger.svg" alt="WeFlow-Harness 4-scope Lossless Context Ledger showing symmetric two-way scope matrix isolating private and enterprise sessions, append-only raw turn and observation tables in SQLite WAL, hierarchical compaction summaries with intact parent pointers, and monotonic PROVENANCE_RANK write guard" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Four-Scope Lossless Context Ledger &amp; Symmetric Privacy Matrix.</strong> Raw turns and observations stay immutable in SQLite WAL; compaction summaries link back to exact turn IDs so operators can audit or replay any decision without losing source history. <a href="figures/weflow-lossless-context-ledger.svg">Open full-size SVG →</a> · <a href="figures/weflow-lossless-context-ledger.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/weflow-lossless-context-ledger.svg" alt="The context ledger classifies incoming turns, saves full text and eligibility, then reads eligible rows when it needs to build a compacted prompt view or review recurring issues." loading="lazy" decoding="async"></div>
+<figcaption><strong>Durable storage and a compacted view.</strong> “Lossless” describes the retention of raw turns while a compacted view is being built. Readers with access to the underlying database or archive still need appropriate permissions. <a href="figures/weflow-lossless-context-ledger.svg">Full-size SVG</a> · <a href="figures/weflow-lossless-context-ledger.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-1. **Symmetric two-way isolation:** `is_private_scope` runs on *both* inbound retrieval and outbound memory writes—private DM turns cannot bleed into enterprise task retrieval, and enterprise summaries never write back into personal context.
-2. **Append-only raw turns + linked compaction:** Summarizing turns `1..80` writes a compact summary node pointing to `[turn_1..turn_80]` instead of deleting raw rows. When a later task needs exact tool output from turn `47`, the ledger hydrates the original bytes deterministically.
-3. **Monotonic overwrite lock:** A background summary (`ai_candidate = 1`) proposing `"deployment port = 8000"` is rejected automatically if a human already stored `user_fact = 3` (`"staging port = 3200"`).
+The retrieval store also checks the provenance of updates to an existing fact. It orders `user_fact` above `verified_system`, and `verified_system` above `ai_candidate`. An unreviewed rewrite of the same fact was rejected in the local lexical check after the fact was stored as `user_fact`. This is a write rule for the matching fact key. Choosing the key and assigning the source label remain upstream responsibilities. [Lexical ingestion](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L109)
 
----
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+## Check a missed result and an overwritten fact
 
-**Honest boundary:** SQLite WAL + FTS5 pre-filtering enforces exact domain isolation for structured metadata tags, but it cannot detect an administrator who accidentally uploads a confidential PDF into the `public_client` folder. Ingestion-time document classification and human review remain necessary upstream gates.
+A public FAQ appears in lexical search but is missing from a hybrid result. Separately, an automated summary proposes changing a verified fact. Which inputs or records would you inspect first?
 
-> **Unseen transfer check:** A teammate replaces WeFlow's `WHERE domain IN (...)` clause with an in-memory Python list comprehension `[doc for doc in vector_db.search(query, k=10) if doc.domain in allowed]` to "keep the vector index schema simpler."
-> 1. What happens when a `client` user searches for `"API rate limits"` and the top 10 global vector hits are all from `internal_dev` runbooks?
-> 2. Suppose an automated overnight summarizer (`provenance = "ai_candidate"`) tries to update a key currently marked `provenance = "verified_system"`. Should the write succeed or fail?
->
-> *Check yourself:* (1) Post-filtering strips all 10 hits and returns `0` results even if `public_client` holds an exact rate-limit FAQ at global rank `#12`, both starving the user and leaking that internal docs matched the query. (2) Fail closed (`1 < 2`): `PROVENANCE_RANK` is strictly monotonic, so `ai_candidate` cannot overwrite `verified_system` or `user_fact`.
+<details>
+<summary>Check yourself</summary>
+<p>For the missing FAQ, inspect its domain and project labels first, then check whether the bounded text scan and the vector list both missed it. An empty result describes that request and candidate set. For the summary, check that the two records use the same fact key and that the proposed write has a lower provenance rank. The provenance check protects that fact key while the domain check controls its retrieval scope.</p>
+</details>

@@ -14,14 +14,8 @@
       }
     })();
   </script>
+  <link rel="stylesheet" href="../assets/typography/atkinson.css">
   <style>
-    @font-face {
-      font-family: "Manrope";
-      src: url("../assets/typography/Manrope-Variable.ttf") format("truetype");
-      font-weight: 200 800;
-      font-style: normal;
-      font-display: swap;
-    }
     :root {
       color-scheme: light;
       --bg: #fafaf8;
@@ -40,13 +34,14 @@
       --focus: 2px solid #002fa7;
     }
     * { box-sizing: border-box; }
+    code, kbd, pre, samp { font-family: var(--font-code, 'Atkinson Hyperlegible Mono', Consolas, monospace); }
     body {
       margin: 0;
       padding: 0.85rem 1rem;
-      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      font-family: var(--font-reading, 'Atkinson Hyperlegible Next', Arial, sans-serif);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      line-height: 1.6;
     }
     [data-embed="true"] .standalone-bar,
     [data-embed="true"] .header-card { display: none; }
@@ -67,7 +62,7 @@
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
       padding: 0.85rem 1.15rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; align-items: center;
     }
-    .header-card h1 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -0.02em; }
+    .header-card h1 { margin: 0; font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 700; line-height: 1.2; }
     .header-card p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
     .pill-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .badge {
@@ -100,16 +95,16 @@
       display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
       color: var(--node-color, var(--cobalt)); margin-bottom: 0.2rem;
     }
-    .layer-title { display: block; font-size: 0.96rem; font-weight: 700; }
-    .layer-sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+    .layer-title { display: block; font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+    .layer-sub { display: block; font-size: 0.875rem; color: var(--muted); margin-top: 0.2rem; }
     .connector-arrow { text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; user-select: none; }
     .detail-panel {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
       padding: 1.15rem 1.25rem; position: sticky; top: 1rem; display: grid; gap: 0.75rem;
     }
-    .detail-panel h2 { margin: 0; font-size: 1.05rem; }
-    .detail-panel p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-    .detail-list { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.35rem; font-size: 0.86rem; }
+    .detail-panel h2 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+    .detail-panel p { margin: 0; font-size: 1rem; color: var(--muted); }
+    .detail-list { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.35rem; font-size: 0.9375rem; }
     .boundary-note {
       padding: 0.75rem 0.9rem; border-radius: 10px;
       background: color-mix(in oklch, var(--coral) 9%, var(--surface));

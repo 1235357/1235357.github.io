@@ -89,7 +89,9 @@ class ReleaseBoundaryTest(unittest.TestCase):
 
     def test_refuses_missing_and_same_size_corrupt_pinned_assets(self):
         names = (next(name for name in release.PINNED_ASSETS if name.endswith("model_q4.onnx")),
-                 "assets/typography/Manrope-Variable.ttf", "assets/typography/Manrope-OFL.txt")
+                 "assets/typography/Manrope-Variable.ttf",
+                 "assets/typography/AtkinsonHyperlegibleNext-Variable.woff2",
+                 "assets/typography/AtkinsonHyperlegibleMono-OFL.txt")
         for name in names:
             with self.subTest(name=name):
                 asset = self.dist / name

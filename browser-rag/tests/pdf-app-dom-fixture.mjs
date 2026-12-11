@@ -29,6 +29,7 @@ export function dom(){
   root.nodes.set('source-cell-lookup',new NodeDouble());
   root.nodes.set('retrieval-calculation-view',new NodeDouble());
   root.nodes.set('asset-preparation',new NodeDouble());
+  for(const id of ['run-bm25-query','bm25-comparison','instant-evidence-summary'])root.nodes.set(id,new NodeDouble());
   root.nodes.get('query-top-k').value='2';
   const document={createElement:tag=>new NodeDouble(tag),querySelector:selector=>root.querySelector(selector),defaultView:window};
   return {root,document,window,get:id=>root.nodes.get(id)};

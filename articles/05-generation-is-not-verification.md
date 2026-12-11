@@ -13,47 +13,40 @@ tags: [nu-mscs, type/article, domain/financial-rag, generation, verification, le
 
 # Generation is not verification
 
-> **Scope guardrail:** A generated response with valid JSON syntax, `temp = 0`, and a matching citation ID (`["E4"]`) proves format compliance only — never that the cited number belongs to the requested column, unit, or arithmetic rule.
+A draft says net income was **16,599 million dollars** and cites a passage where that number appears. The reader asked for **three months**, but the passage contains both three- and six-month figures. Before repeating the answer, match the value to the row, duration, date, and unit on the source page.
 
-**Question.** Why did a browser generation run pass JSON schema checks, cite real passage `E4`, set `"insufficient_evidence": false`, and return `16,599` cleanly — yet still leave financial truth **unestablished**?
-
-In this fictional FY2024/FY2025 exercise and its archived trace `d75` below, generation operates on flattened text where two durations (`Three Months Ended` and `Six Months Ended`) and four adjacent numbers (`16,599`, `6,188`, `31,480`, `8,232` in millions) appear on one line. Because language models excel at syntax and struggle with column alignment, **prompt structure** and **post-generation verification** must sit outside the LLM weights.
-
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">GENERATION BOUNDARY · FORMAT != TRUTH</span><strong class="def-term">Schema Validity vs. Evidentiary Support</strong></div>
-  <div class="def-body"><strong>Execution / JSON Mode</strong> guarantees parseable fields (<code>answer</code>, <code>citations[]</code>) from a frozen token budget. <strong>Support Verification</strong> independently proves that cited span offsets align with the requested row, fiscal duration, currency unit, and external arithmetic tool output.</div>
-</div>
+The notebook uses a fictional FY2024/FY2025 exercise to make this distinction testable. The archived browser run below is separate. Its JSON was accepted and its citation resolved to a retained passage, leaving support for the specific financial claim unestablished.
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Reorder chunks between Naive Linear vs. Edges-First <code>[E1, E3, E4, E2]</code> in <code>In [5]</code> and watch downstream numeric drift disappear in <code>In [7]</code> &amp; <code>In [8]</code>.</span>
-<a href="browser-rag/notebook.html#cell-context">Open In [5] Context &amp; U-Curve →</a>
+<span><strong>Try it in the Jupyter RAG Notebook.</strong> In <code>[5] Context</code>, switch between Score-Descending and Edges-First. Predict which citations move, then compare their prompt slots. In <code>In [7]</code>, use the status and the individual checks to see what the notebook accepts or refuses.</span>
+<a href="browser-rag/notebook.html?preset=preset-segment-fy2025#cell-context">Load the segment question in [5] Context →</a>
 </div>
 
 ## Read the prompt as a contract proposal
 
-Read the diagram first before reading the recorded `d75` generation trace. Notice how token budget packing (`<= 1,920` tokens) and low temperature feed structured generation, followed by a separate post-generation gate:
+Read the diagram first. Follow the selected passages into the prompt, then find the separate decision about support. The diagram shows a proposed release workflow. The browser Inspector stops at the unverified draft after accepting the response shape and citation identities.
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05-prompt-budget-verifier.svg" alt="Generation pipeline: Vector DB hits -> Prompt Template -> <=1,920 token Budget Gate trapezoid -> temp=0 JSON Mode LLM -> Support Verified? rhombus separating Cited Answer from UNVERIFIED Refusal." loading="eager" decoding="async">
+<img src="figures/05-prompt-budget-verifier.svg" alt="Ranked passages enter a budgeted prompt. A proposed support check separates a cited final answer from an unverified draft that is held or refused." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1 · Prompt assembly, token budget truncation guard, and independent support verification gate. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1. A proposed release workflow separates prompt assembly from the decision to publish a claim. The browser implements the prompt budget and output inspection. The independent support decision drawn on the right is a design proposal. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
 
 <ol class="process">
-  <li><strong>Reorder High-Signal Chunks Edges-First</strong><span>Place top candidates at the start and end of the prompt (<code>[E1, E3, E4, E2]</code>) and compress noisy lines to counter middle-context drop.</span></li>
-  <li><strong>Inject Context Summaries &amp; Headers</strong><span>Include document titles, period headers, and table schemas so partial chunks never lose their year or unit scope.</span></li>
-  <li><strong>Enforce Token Budget Ceiling</strong><span>Pack chunks up to the deterministic token ceiling (<code>&lt;= 1,920</code>) without truncating mid-sentence or splitting opening instructions.</span></li>
-  <li><strong>Decode Structured JSON (<code>temp=0</code>)</strong><span>Require strict JSON schema output (<code>answer</code>, <code>citations</code>, <code>insufficient_evidence</code>) with zero-temperature decoding.</span></li>
-  <li><strong>Verify Format != Support</strong><span>Run an independent verification agent or rule check confirming span, period, and contradiction safety before release.</span></li>
-  <li><strong>Delegate Arithmetic to Tools</strong><span>Route sums, shares, and year-over-year ratios to Python/SQL sandboxes instead of trusting token-level mental math.</span></li>
+  <li><strong>Keep the source attached.</strong><span>Give each retained passage an ID. Keep the source page and text ranges that let a reader find it again.</span></li>
+  <li><strong>Set the request and evidence apart.</strong><span>The Inspector puts the question and passages in a structured prompt and tells the model to use only supplied evidence.</span></li>
+  <li><strong>Reserve room for the reply.</strong><span>The native device window is at most 2,048 tokens. With the default 128 for output, at most 1,920 input tokens fit. The contract checks their combined length.</span></li>
+  <li><strong>Request one JSON object.</strong><span>The Inspector uses greedy decoding (<code>do_sample: false</code>) and asks for <code>answer</code>, <code>citations</code>, and <code>insufficient_evidence</code>. The diagram's <code>temp=0</code> label represents the design idea. The implementation disables sampling.</span></li>
+  <li><strong>Inspect the returned structure.</strong><span>The output inspector checks termination and JSON shape and binds citation IDs to passages in the supplied context. It marks accepted results as unverified.</span></li>
+  <li><strong>Review the claim before using it.</strong><span>Check the cited row, column and unit against the source. For a derived quantity, take the inputs from those checked locations and calculate it independently.</span></li>
 </ol>
 
 ## Recorded run `d75`: schema passed, support unestablished
 
-Inspect the live archived browser trace `d75` directly. Even when retrieval, prompt packing (`1,745 input IDs`), decoding (`33 output IDs`, normal EOS), and JSON schema validation all succeed cleanly, column-to-value alignment in `E4` still requires explicit source review:
+The archived WebGPU run used 1,745 input token IDs and returned 33 generated IDs with an end-of-sequence marker. It reached the draft stage. Read the cited source ranges to see which link a reader still needs to establish.
 
 <figure class="generation-trace" aria-labelledby="generation-trace-caption">
   <figcaption id="generation-trace-caption">Execution passed. The financial claim is still unverified.</figcaption>
@@ -83,85 +76,64 @@ Inspect the live archived browser trace `d75` directly. Even when retrieval, pro
   <p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
 
+### Check the column in the original filing
+
+Open the **Condensed Consolidated Statements of Comprehensive Income** on printed page 4. Find the **Net income** row and both July 28, 2024 columns. Which column and unit support the amount in the draft? [NVIDIA Form 10-Q on EDGAR](https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm)
+
+<details class="chapter-note">
+<summary>Check the two amounts</summary>
+<p>The original table reports <strong>16,599 million USD for three months</strong> and <strong>31,480 million USD for six months</strong>. This independent check confirms the amount in the three-month question. The archived run records that E4 reached the model and the response matched its schema. The column check comes from the filing.</p>
+</details>
+
 ## Reordering for the U-shaped attention curve
 
-Even when the right evidence sits in your Top-K candidates, models attend strongly to tokens near the **start** and **end** of the prompt while dropping crucial facts buried in the middle (*"Lost in the Middle"*). Before rendering prompts, prune irrelevant filler sentences via context compression and reorder chunks alternating edges-first:
+Liu and colleagues found that model performance on their long-context tasks was often stronger when relevant information appeared near the beginning or end of the input. The notebook illustrates this with a relative slot-weight curve. It does not measure attention from a running model. [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)
 
 <figure class="kunling-figure" id="lost-in-the-middle-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05b-lost-in-the-middle-reordering.svg" alt="Diagram showing Ranked Chunks -> Context Compression trapezoid -> Edges-First Reordering [E1, E3, E4, E2] -> Grounded LLM, alongside the U-shaped attention curve across Start, Middle, and End positions." loading="eager" decoding="async">
+<img src="figures/05b-lost-in-the-middle-reordering.svg" alt="Illustrative U-shaped position curve and a four-passage example that places E1 first and E2 last." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 2 · Countering the U-shaped attention dip using sentence compression and edges-first reordering ([E1, E3, E4, E2]). <a href="figures/05b-lost-in-the-middle-reordering.svg">Open full-size SVG →</a> · <a href="figures/05b-lost-in-the-middle-reordering.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2. With four retained passages, edges-first moves the two highest-ranked passages to opposite ends. The diagram illustrates a context-ordering heuristic. Its curve represents a teaching model of prompt position. <a href="figures/05b-lost-in-the-middle-reordering.svg">Open full-size SVG →</a> · <a href="figures/05b-lost-in-the-middle-reordering.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-```python
-def pack_edges_first(ranked_chunks: list[dict], max_tokens: int = 1920) -> list[dict]:
-    selected, used = [], 0
-    for chunk in ranked_chunks:
-        cost = chunk["token_count"]
-        if used + cost > max_tokens:
-            continue
-        selected.append(chunk)
-        used += cost
-    front, back = [], []
-    for idx, chunk in enumerate(selected):
-        (front if idx % 2 == 0 else back).append(chunk)
-    return front + list(reversed(back))  # [E1, E3, ..., E4, E2]
-```
+The figure uses four passages to explain the rule. In the linked Notebook example, leave the context budget at 1,200 and open **Slot Order &amp; Packed Evidence**. **Score-Descending** shows `[E1, E2, E3, E4, E5]`. **Edges-First** shows `[E1, E3, E5, E4, E2]`. The estimated 478 tokens and the five retained IDs stay the same. Lower the budget separately and look for dropped IDs to test what the draft can use.
 
 ## Understand what the validator actually rejects
 
-Adding strict Pydantic/JSON schemas and explicit grounding instructions (`temp=0`, *"respond 'insufficient evidence' when missing"*) eliminates formatting bugs and reduces random fabrication, yet **still only validates output structure**. A high-trust pipeline adds an independent second verifier pass checking span grounding, conflicting claims, and computed arithmetic:
+**Inspector.** The native path asks Qwen for structured output. The inspector rejects malformed output, wrong fields, duplicate or unknown citation IDs, and sequences that fail its termination check. Even when these pass, the interface shows **UNVERIFIED financial draft**. A nearby number or a model's claim of sufficient evidence cannot establish the row-to-column mapping. [Open the browser Inspector](browser-rag/inspector.html)
+
+**Notebook.** The notebook uses a deterministic extractive audit and runs without LLM weights. In `In [7]`, the period check compares the requested fiscal period with the retained passage's period metadata. The numeric check checks that the extracted numbers appear in the passage. That proves presence, with row, column, and unit still to be reviewed. **SUPPORTED**, **PARTIAL**, and **REFUSE** describe the notebook's own checks. [Open In [7] Verify](browser-rag/notebook.html#cell-generation)
 
 <figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05c-grounding-citation-selfcheck.svg" alt="Two-stage grounding control diagram: Grounding Prompt (temp=0) -> JSON Schema Draft -> Independent Verifier checking span and math support -> Cited Final or Abstain/Hold." loading="eager" decoding="async">
+<img src="figures/05c-grounding-citation-selfcheck.svg" alt="A draft can pass a schema check and still be held if an independent source or calculation check cannot support its claim." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 3 · Grounded JSON mode paired with an independent verification agent auditing span and numerical proof. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 3. A proposed verification pass checks the claim against its source and recomputes derived values. The Inspector's output check and the notebook's extractive audit each implement narrower checks. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
+
+**Worked failure.** In **[4] Retrieval**, ask “What was revenue in FY2025?”, select **FY2024** in the period filter, and run that cell. Under **[7] Verify**, the draft shows **PARTIAL**. Three passage claims have **Period OK: FAIL** and **Numeric OK: PASS**. The separate table lookup adds a fourth, verified row from the FY2025 fixture. Both outputs are visible because the filter limits retrieved passages while the table lookup runs independently. The narrower engine test supplies only the passages to isolate the three caution rows. Check each source path before accepting the whole answer. [Notebook engine test](https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330)
+
+To see a clean refusal in the notebook, [load Unanswerable Guardrail: Audited FY2027 Yen Outlook in In [7]](browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation). That case triggers an explicit out-of-scope rule. Expect **REFUSE** and zero citations.
 
 ## Resolving contradictions & delegating math outside weights
 
-Following Anyscale's [Generation strategies guide](https://docs.anyscale.com/rag/quality-improvement/generation-strategies), two recurring failure families demand explicit architectural policies rather than longer prompts:
+When retrieved passages disagree, check that they apply to the same entity, dates, and units. An effective-date or authority rule can resolve a conflict only when the evidence establishes which source governs. When a draft uses arithmetic, take the operands from verified sources and recompute using the stated units and denominator. [Anyscale generation strategies](https://docs.anyscale.com/rag/quality-improvement/generation-strategies)
 
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="Two-lane verification diagram: Path A handles conflicting chunks via Acknowledge, Metadata Recency Priority, or Clarify; Path B delegates arithmetic to a Python/SQL sandbox followed by programmatic sanity check (1.5M / 10k == avg)." loading="eager" decoding="async">
+<img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="One proposed path compares conflicting sources under an explicit policy. A second recomputes arithmetic using source-backed inputs." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 4 · Resolving conflicting retrieved evidence cleanly and delegating arithmetic to sandboxed Python/SQL verification tools. <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 4. Two proposed independent checks. The upper path resolves conflicts under a stated source policy or keeps the disagreement open. The lower path recomputes a derived amount. For example, USD 1.5 million divided by 10,000 orders is USD 150 per order. <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-1. **Contradiction Handling Policy:** Never silently pick or average conflicting sources (`Source A says 16,599 vs. Source B restatement says 16,640`). Apply one of three explicit modes: **Acknowledge** both claims with citations, **Prioritize** via filing date/authority metadata, or ask a **Clarifying question** in multi-turn chat.
-2. **Delegate Arithmetic to Sandboxed Tools + Consistency Checks:** Pre-compute aggregations where possible, use Python/SQL tool calls for sums/ratios (`total / count == mean`), and reject any LLM numerical draft that fails deterministic back-checks (for instance, asserting revenue is `USD 1.5M` across `10,000` orders alongside a `USD 95` average).
-
-<div class="compare-pair">
-  <div class="compare-card is-positive">
-    <p class="compare-badge">VERIFIED PATTERN · EDGES-FIRST + INDEPENDENT AUDIT</p>
-    <p class="compare-title">Pack highest-signal spans at prompt edges, delegate math, and verify spans</p>
-    <p>Combines <code>[E1, E3, E4, E2]</code> attention ordering, strict JSON citation schemas, Python tool arithmetic, and an independent support verifier before release.</p>
-  </div>
-  <div class="compare-card is-negative">
-    <p class="compare-badge">COMMON ANTI-PATTERN · TRUSTING VALID JSON AS TRUTH</p>
-    <p class="compare-title">Assuming <code>temp=0</code> + JSON Schema guarantees accurate numbers</p>
-    <p>Models happily format a valid JSON citation to the wrong table column (<code>31,480</code> Six Months instead of <code>16,599</code> Three Months) unless verified.</p>
-  </div>
-</div>
-
-<aside class="summary-card" aria-label="Key engineering takeaways">
-  <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>
-  <div class="summary-grid">
-    <div class="summary-item"><strong>1. JSON Mode Checks Shape Only</strong><p>Parseable output and real chunk IDs never prove the right column or period was selected.</p></div>
-    <div class="summary-item"><strong>2. Counter Middle Attention Loss</strong><p>Compress filler sentences and place top chunks at the prompt start and end.</p></div>
-    <div class="summary-item"><strong>3. Outsource Math &amp; Expose Conflicts</strong><p>Compute sums/shares in code sandboxes and follow an explicit contradiction resolution policy.</p></div>
-  </div>
-</aside>
-
 <div class="gz-callout is-verify">
-<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
-<p>Your retriever returns two high-scoring chunks for <em>"What is our warranty replacement period?"</em>: a 2023 brochure stating <code>12 months</code> (<code>chunk_old</code>, score <code>0.86</code>) and a January 2026 policy addendum stating <code>24 months</code> (<code>chunk_new</code>, score <code>0.82</code>). What fails if you rely only on <code>temp=0</code> JSON prompting, and which verification step resolves it deterministically?</p>
+<p class="gz-callout-title">Try an unseen case before opening the check</p>
+<p>A fictional shipping report is split into two retrieved passages. <code>E1</code> says the East depot shipped 21,000 parcels during May. <code>E2</code> says the West depot used 300 dispatch hours during May.</p>
+<pre><code>{"answer":"East depot shipped 70 parcels per dispatch hour in May","citations":["E1","E2"],"insufficient_evidence":false}</code></pre>
+<p>Would the native shape-and-citation check accept this JSON if both IDs were in the input? Would you release the claim after checking the calculation? Name the exact piece of evidence you would request next.</p>
 </div>
 
 <details class="chapter-note">
-<summary>Check your prediction: metadata priority vs. higher cosine score</summary>
-<p>A prompt-only LLM sees <code>chunk_old</code> at rank #1 with higher cosine similarity and often outputs <code>12 months</code> even though it is superseded. Enforcing a contradiction policy anchored on <code>effective_date</code> metadata (<code>2026 &gt; 2023</code>) deterministically selects <code>24 months</code> or surfaces both dated policies clearly.</p>
+<summary>Check the two decisions and the missing evidence</summary>
+<p>Well-formed JSON with both valid IDs can pass inspection and still appear as an <strong>UNVERIFIED financial draft</strong>. The division gives 70, but the numerator describes East and the denominator describes West. Hold the claim and find East depot's May dispatch hours measured on the same reporting basis. If the claim concerns both depots together, use parcels and hours for both depots. A valid calculation requires inputs that describe the same population and period.</p>
 </details>

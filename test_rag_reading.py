@@ -3,11 +3,14 @@ import ast
 import re
 import tempfile
 import unittest
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 import markdown
 import build
+from atlas import render_project_picker
+from project_paths import PROJECT_PATHS
 from rag_reading import BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, render_guide
 
 ROOT = Path(__file__).resolve().parent
@@ -34,6 +37,28 @@ def original_html(slug):
         raw = raw.split('---\n', 2)[2]
     return markdown.markdown(raw, extensions=['fenced_code', 'tables', 'toc'],
         extension_configs={'toc': {'toc_depth': '2-3'}})
+
+class LatestProjectNoteTest(unittest.TestCase):
+    def test_latest_note_follows_available_authored_dates_with_chapter_order_as_tie_breaker(self):
+        older = 'blog-weflow-harness'
+        newer = 'blog-weflow-02-rbac-ledger'
+        final = 'blog-weflow-06-durable-draft'
+        april = date(2026, 4, 1)
+        may = date(2026, 5, 1)
+        hrefs = {f'{slug}.html' for slug in (older, newer, final)}
+
+        def links(available, dates):
+            elements = parsed(render_project_picker(available, dates)).elements
+            return {attrs['data-latest-project']: attrs['href'] for tag, attrs in elements
+                    if tag == 'a' and 'data-latest-project' in attrs}
+
+        self.assertEqual(links(hrefs, {older: april, newer: may, final: may}),
+                         {'weflow': f'{final}.html'})
+        self.assertEqual(links(hrefs - {f'{final}.html'}, {older: april, newer: may, final: may}),
+                         {'weflow': f'{newer}.html'})
+        self.assertEqual(links(hrefs, {older: may, newer: april}), {})
+        self.assertEqual(links(hrefs, {}), {})
+
 
 class RAGReadingTest(unittest.TestCase):
     def setUp(self):
@@ -111,13 +136,13 @@ class RAGReadingTest(unittest.TestCase):
         answer = html.split('<summary>Check your reasoning</summary>', 1)[1]
         self.assertIn('240 million dollars', answer)
 
-    def test_wide_figure_chapters_have_section_returns_without_an_overlay(self):
+    def test_wide_figure_chapters_keep_outline_without_repeated_return_links(self):
         for slug in CHAPTERS:
             html = (self.output / (slug + '.html')).read_text(encoding='utf-8')
             h2_count = len(re.findall(r'<h2(?:[ >])', html))
             self.assertGreater(h2_count, 0)
-            self.assertEqual(html.count('class="section-return"'), h2_count)
-            self.assertIn('href="#main-content">Back to contents', html)
+            self.assertNotIn('class="section-return"', html)
+            self.assertIn('aria-label="Article sections"', html)
             self.assertIn('id="main-content"', html)
 
     def test_lab_has_a_way_back_to_the_reading_guide(self):
@@ -140,7 +165,17 @@ class RAGReadingTest(unittest.TestCase):
                 self.assertIn('class="docs-tree"', html)
                 self.assertIn('class="docs-utility-slot"', html)
                 self.assertIn('data-pillar-accordion', html)
-                self.assertIn('Try RAG Notebook →', html)
+                self.assertIn('>Reading library</a>', html)
+                self.assertIn('>Project map</a>', html)
+                expanded = {
+                    attrs['data-pillar'] for tag, attrs in parsed(html).elements
+                    if tag == 'details' and 'data-pillar' in attrs and 'open' in attrs
+                }
+                expected = ({
+                    'qwen-serving-cutover.html': 'strata',
+                    'agent-continue-blog.html': 'agent-continue',
+                }.get(rel, 'rag'))
+                self.assertEqual(expanded, set() if rel in ('blog.html', 'journal.html') else {expected})
                 self.assertNotIn('Qwen2.5-3B Serving', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('aria-current="page"', html)
@@ -149,6 +184,55 @@ class RAGReadingTest(unittest.TestCase):
                     html.index('class="mobile-outline"'),
                     html.index('class="docs-tree"', html.index('class="mobile-outline"')),
                 )
+
+    def test_project_picker_map_and_sidebar_use_the_same_reading_paths(self):
+        expected = [project['id'] for project in PROJECT_PATHS]
+        library = parsed((self.output / 'blog.html').read_text(encoding='utf-8')).elements
+        atlas = parsed((self.output / 'atlas.html').read_text(encoding='utf-8')).elements
+        picker = [a['data-project-path'] for tag, a in library if tag == 'a' and 'data-project-path' in a]
+        filters = [a['data-atlas-filter'] for tag, a in atlas
+                   if tag == 'button' and a.get('data-atlas-filter') not in (None, 'all')]
+        branches = [a['data-pillar'] for tag, a in library
+                    if tag == 'details' and 'data-pillar' in a]
+        self.assertEqual(picker, expected)
+        latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
+                  if tag == 'a' and 'data-latest-project' in attrs}
+        self.assertEqual(latest['weflow'], 'blog-weflow-06-durable-draft.html')
+        self.assertEqual(latest['agent-continue'], 'blog-ac-04-rollback-evidence.html')
+        self.assertNotIn('zebra', latest)
+        index = (self.output / 'blog.html').read_text(encoding='utf-8')
+        zebra_card = next(card for card in index.split('</article>') if 'data-blog-project="zebra"' in card)
+        self.assertIn('datetime="2026-12-02"', zebra_card)
+        self.assertNotIn('datetime="2026-12-11"', zebra_card)
+        self.assertEqual(filters, expected)
+        self.assertEqual(branches, expected * 2)
+        cards = [a['data-blog-project'] for tag, a in library
+                 if tag == 'article' and 'data-blog-project' in a]
+        self.assertEqual(cards[:len(expected)], expected)
+        self.assertEqual(len(cards), sum(len(project['chapters']) for project in PROJECT_PATHS))
+
+    def test_each_individual_project_opens_only_its_branch_in_the_sidebar_and_has_a_map_node(self):
+        individual_pages = {
+            'osef': 'blog-osef-video-evidence.html',
+            'llava-gi': 'blog-llava-gi.html',
+            'zebra': 'blog-zebra-techdocs.html',
+            'cs496': 'blog-cs496-evidence-agent.html',
+            'debate': 'blog-debate-engine.html',
+            'reviewreceipt': 'blog-reviewreceipt-blind.html',
+            'newspulse': 'blog-newspulse-cs310.html',
+            'writing': 'blog-academic-writing-skill.html',
+        }
+        atlas = parsed((self.output / 'atlas.html').read_text(encoding='utf-8')).elements
+        map_paths = {attrs['data-atlas-filter'] for tag, attrs in atlas
+                     if tag == 'button' and 'data-atlas-filter' in attrs}
+        self.assertTrue(individual_pages.keys() <= map_paths)
+        self.assertNotIn('research', map_paths)
+        for branch, page in individual_pages.items():
+            with self.subTest(page=page):
+                contents = (self.output / page).read_text(encoding='utf-8')
+                opened = {attrs['data-pillar'] for tag, attrs in parsed(contents).elements
+                          if tag == 'details' and 'data-pillar' in attrs and 'open' in attrs}
+                self.assertEqual(opened, {branch})
 
     def test_nested_header_footer_and_styles_point_to_the_root(self):
         html = (self.output / 'browser-rag/index.html').read_text(encoding='utf-8')
@@ -245,10 +329,14 @@ class RAGReadingTest(unittest.TestCase):
                 self.assertIn('class="diagram-scroll-frame"', html)
                 self.assertIn(f'src="figures/{fig_stem}.svg"', html)
                 self.assertIn(f'href="figures/{fig_stem}.drawio"', html)
-                self.assertIn('Read the diagram first', html)
-                self.assertIn('System Functional Decomposition (Diagram Nodes 1-6)', html)
+                if slug == '01-two-lifecycles':
+                    self.assertIn('Follow the top lane from one filing to saved passages', html)
+                    self.assertIn('href="browser-rag/notebook.html#first-search"', html)
+                self.assertIn('id="system-functional-decomposition-diagram-nodes-1-6"', html)
+                captions = re.findall(r'<figcaption>.*?</figcaption>', html, re.S)
+                self.assertTrue(any(f'href="figures/{fig_stem}.drawio"' in c for c in captions))
                 self.assertNotIn('\u2197', html)
-                for cap in re.findall(r'<figcaption>.*?</figcaption>', html, re.S):
+                for cap in captions:
                     self.assertNotIn('`', cap)
                 drawio_path = ROOT / 'figures' / f'{fig_stem}.drawio'
                 svg_text = (ROOT / 'figures' / f'{fig_stem}.svg').read_text(encoding='utf-8')

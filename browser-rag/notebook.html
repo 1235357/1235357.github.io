@@ -35,13 +35,24 @@
 <main class="nb-shell">
   <section class="nb-hero" aria-labelledby="nb-title">
     <div class="nb-hero-copy">
-      <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
-      <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
-      <p class="nb-hero-desc">Step live from a 64-document, 7-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d vs. 384-d vector projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 48-query failure diagnosis, and Ray scaling.</p>
+      <h1 id="nb-title">Follow a search from document to draft</h1>
+      <p class="nb-hero-desc">Pick a question and see which passages the browser finds, which ones fit into the prompt, and whether the draft has supporting evidence.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
 
+  <section class="nb-first-run" id="first-search" aria-labelledby="nb-first-run-title">
+    <div>
+      <h2 id="nb-first-run-title">Trace one answer</h2>
+      <p>Should the Financial RAG service start if it is asked to index statements without the required fiscal declarations? Run the question against a summary linked to the project’s startup guide.</p>
+      <button id="nb-source-example" type="button" class="nb-btn nb-btn-primary">Run the source example</button>
+    </div>
+    <ol>
+      <li><a href="#cell-retrieval">Find the top passage.</a> Open its source link and look for the condition that stops startup.</li>
+      <li><a href="#cell-context">Check the prompt.</a> See which passages fit and which were left out as you lower the token budget.</li>
+      <li><a href="#cell-generation">Inspect the draft.</a> Compare its claim with the cited passage. Would the same answer hold if statement indexing were off?</li>
+    </ol>
+  </section>
   <section id="nb-toolbar" class="nb-toolbar" aria-label="Notebook execution toolbar" tabindex="-1">
     <div class="nb-toolbar-controls">
       <button id="nb-run-all" type="button" class="nb-btn nb-btn-primary">▶ Run All Cells</button>
@@ -98,6 +109,7 @@
         </header>
 
         <div id="nb-corpus-stats" class="nb-chip-row"></div>
+        <p id="nb-collection-note" class="nb-hint" hidden>These notes paraphrase public project sources. Open an original to check the details, or try its question and inspect the ranked results. Cell 8 still scores the separate 48-question synthetic benchmark.</p>
 
         <div id="nb-dropzone" class="nb-dropzone" tabindex="0" aria-label="Local document drop zone">
           <div class="nb-dropzone-copy">
@@ -625,8 +637,8 @@
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Anyscale RAG Triad Diagnostic</h3>
-              <span class="nb-hint">Context Relevance · Faithfulness · Answer Match</span>
+              <h3>RAG Triad Proxies</h3>
+              <span class="nb-hint">Groundedness here averages table matching and refusal accuracy. Check source support in [7] Verify.</span>
             </div>
             <div id="nb-triad-svg" class="nb-svg-host"></div>
           </div>

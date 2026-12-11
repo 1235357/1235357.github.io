@@ -162,10 +162,11 @@ function renderBm25Comparison(){
   if(!bm25Host)return;
   bm25Host.replaceChildren();
   const chunks=session.chunks(),source=session.document();
-  if((!bm25Result&&!bm25Notice)||!chunks){bm25Host.hidden=true;scheduleFrameHeight();return;}
-  if(bm25Result&&bm25Result.sourceSha256&&chunks.source?.sha256&&bm25Result.sourceSha256!==chunks.source.sha256){
-    bm25Result=null;bm25Host.hidden=true;scheduleFrameHeight();return;
+  if(bm25Result&&bm25Result.sourceSha256&&chunks?.source?.sha256&&bm25Result.sourceSha256!==chunks.source.sha256){
+    bm25Result=null;
   }
+  renderInstantEvidenceSummary(chunks);
+  if((!bm25Result&&!bm25Notice)||!chunks){bm25Host.hidden=true;scheduleFrameHeight();return;}
   bm25Host.hidden=false;
   if(bm25Notice){
     bm25Host.append(element('p',bm25Notice,'bm25-guardrail'));
@@ -238,13 +239,11 @@ function renderBm25Comparison(){
     }catch{}
   }
   bm25Host.append(element('p','Incompatible score scales: BM25 scores, dense MiniLM cosines, and RRF sums never measure financial truth and carry no 0.78 threshold.','bm25-guardrail'));
-  renderInstantEvidenceSummary();
   scheduleFrameHeight();
 }
-function renderInstantEvidenceSummary(){
+function renderInstantEvidenceSummary(chunks){
   if(!instantEvidenceHost)return;
   instantEvidenceHost.replaceChildren();
-  const chunks=session.chunks();
   if(!chunks||!bm25Result||!bm25Result.candidates.length){
     instantEvidenceHost.hidden=true;
     return;

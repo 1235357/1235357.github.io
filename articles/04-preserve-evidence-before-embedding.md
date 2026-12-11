@@ -5,7 +5,7 @@ category: technical-article
 domain: financial-rag
 status: published
 created: 2026-10-04
-updated: 2026-12-10
+updated: 2026-12-11
 source_type: implementation-and-test-review
 metadata_version: 2
 tags: [nu-mscs, type/article, domain/financial-rag, ingestion, chunking, ocr]
@@ -13,165 +13,95 @@ tags: [nu-mscs, type/article, domain/financial-rag, ingestion, chunking, ocr]
 
 # Preserve evidence before embedding
 
-> **Scope guardrail:** Retraining or swapping an embedding model cannot repair text whose table columns, period headers, or UTF-16 character offsets were corrupted during document extraction and slicing.
+The sample PDF prints **In millions** above two years of Net income. After the Inspector cuts the page into passages, the passage containing both amounts starts with only ` millions)`. The complete heading is in the preceding passage. Both amounts survived the cut, but the passage lost the full unit and table title that explain them.
 
-**Question.** Why can an embedding retriever score `0.87` on an income-statement passage yet hand the generator isolated digits like `240` without telling it which fiscal year or column unit (`USD millions`) they belong to?
+You can reproduce this before running an embedding model. It uses the Inspector’s built-in Horizon Photonics sample, a synthetic document with selectable text.
 
-Consider this fictional teaching excerpt `(In millions, except per share data)`:
+<a id="trace-one-document-through-the-actual-code"></a>
 
-| Printed row | Year ended January 31, 2025 | Year ended January 31, 2024 |
+## Find the missing heading in the Inspector
+
+1. Open the [PDF Inspector](browser-rag/inspector.html). Select **Try sample financial PDF** and then **Build source-linked chunks**.
+2. Expand **Follow the evidence, step by step**. Under **Passages**, choose **#2 · p1 · [448, 960)** in **Current chunk**. It starts with ` millions)`. It also contains the column labels FY2025 and FY2024, the row label **Net income**, and the amounts `$5,310` and `$3,020`.
+3. In **Exact source/presentation mapping**, find **item 8 · [63, 73)**. It maps to `[0, 10)` in this chunk, including the leading space. Choose **#1 · p1 · [0, 512)** to see the complete table title. Under **Source pages**, select physical page 1 and open item 8 to see the full parser record.
+
+| Evidence on physical page 1 | Source item | What chunk #2 preserves |
 | --- | --- | --- |
-| Net income | 240 | 180 |
-| Basic earnings per share | 0.80 | 0.60 |
+| Consolidated income statement title and unit | 8 | The suffix ` millions)` |
+| FY2025 and FY2024 | 12 and 14 | Both column labels |
+| Net income | 54 | The complete row label |
+| `$5,310` and `$3,020` | 56 and 58 | Both amounts, with exact span mappings |
 
-The requested Net income candidate is `240` in millions. `180` has the right row but the wrong date; `0.80` has a different metric and a per-share unit. Slicing arbitrarily every 300–500 tokens cleanly severs header columns from data rows or splits multi-byte characters down the middle of UTF-16 surrogate pairs.
-
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">INGESTION FOUNDATION · PROVENANCE SPANS</span><strong class="def-term">Structure-Aware Extraction + Span Integrity</strong></div>
-  <div class="def-body">Preserving evidence means three guarantees before computing a single vector: <strong>(1)</strong> reading-order OCR or native PDF extraction preserving tables, <strong>(2)</strong> repeating headers across serialized row chunks alongside queryable metadata, and <strong>(3)</strong> never breaking UTF-16 surrogate pairs or discarding <code>[start, end)</code> source spans.</div>
-</div>
-
-<div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Switch between Fixed slicing, Sentence boundaries, and Section/Table-Aware atomic chunking live in <code>In [2]</code> and watch Contextual Headers prepend document metadata.</span>
-<a href="browser-rag/notebook.html#cell-chunking">Open In [2] Chunking Visualizer →</a>
-</div>
-
-## Trace one document through the actual code
-
-Read the diagram first before examining the offset math. Every chunk keeps its link back to PDF page indices and safe UTF-16 character boundaries before vectors ever enter the index:
+The exercise uses the PDF parser and chunker. The original source table provides the column order and full unit. A span in the passage tells you where to look for that evidence.
 
 <figure class="kunling-figure" id="utf16-span-chunking-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04-utf16-span-chunking.svg" alt="UTF-16 span-safe chunking pipeline: Filings cloud -> PDF.js Pages 1..N -> Surrogate Guard (insidePair?) -> dual-tone amber Chunk Tuple [start, end) -> Vector Store with locked character offsets." loading="eager" decoding="async">
+<img src="figures/04-utf16-span-chunking.svg" alt="The diagram follows PDF text through a UTF-16 boundary check to a source-linked chunk, then shows possible downstream embedding." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1 · Ingestion pipeline preserving exact UTF-16 [start, end) character offsets without breaking surrogate pairs. <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption><strong>Figure 1 — From PDF text to a source-linked passage.</strong> The exercise ends at the chunk stage. The diagram sketches the boundary guard. In the current Inspector the window end retreats when a cut would split a pair. <a href="figures/04-utf16-span-chunking.svg">Full-size SVG</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### System Functional Decomposition (Diagram Nodes 1-6)
+<a id="the-browser-variant-uses-a-different-explicit-chunking-contract"></a>
 
-<ol class="process">
-  <li><strong>Choose Native Text vs. Layout OCR</strong><span>Read embedded PDF text natively when clean; invoke deskewing, binarization, and layout-aware OCR (<code>PaddleOCR-VL</code> / <code>DeepSeek-OCR</code>) only on scanned or multi-column pages.</span></li>
-  <li><strong>Recover Table Headers &amp; Key-Values</strong><span>Export Markdown or CSV tables, serialize rows cleanly (<code>Metric: Net income | FY2025: 240</code>), and quarantine pages with high character error rates.</span></li>
-  <li><strong>Preserve Structure &amp; Dual Indexes</strong><span>Store both flattened text for dense embedding and structured rows/headers + coordinates (<code>page, table_id, bbox</code>) in metadata.</span></li>
-  <li><strong>Chunk on Semantic &amp; Table Boundaries</strong><span>Repeat column headers across row batches (at most 10 rows per chunk) and guard UTF-16 surrogate pairs during overlap slicing.</span></li>
-  <li><strong>Enrich with Parent-Child Context</strong><span>Index small child sentences (<code>128</code> tokens) for sharp retrieval similarity while returning full parent blocks (<code>512</code> tokens) to the LLM.</span></li>
-  <li><strong>Separate Mechanical Extraction from Answer Acceptance</strong><span>Keep byte-level candidate extraction explicitly distinct from downstream verification and calculation steps.</span></li>
-</ol>
+## Read the three offset spaces
 
-Notice how Anyscale's [Data ingestion quality strategies](https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies) separate **native extraction / OCR**, **layout schema gating**, and **dual-index storage**:
+The Inspector joins nonempty PDF.js text items in parser order using inserted newlines. Its default windows contain up to **512 UTF-16 code units**, with up to **64** units of overlap. JavaScript uses UTF-16 units as its string indices. A supplementary character can take two units. The chunker moves a window boundary when it would split a valid pair.
 
-<figure class="kunling-figure" id="ocr-table-dual-index-figure">
-<div class="diagram-scroll-frame">
-<img src="figures/04d-ocr-table-dual-index.svg" alt="Layout-aware OCR and dual-index pipeline: Scanned PDF -> Native Text or Deskew Prep -> PaddleOCR/VLM -> Schema & Confidence Gate routing low-confidence pages to HITL Re-Scan while persisting clean tables into both Vector Index and Structured Metadata DB." loading="eager" decoding="async">
-</div>
-<figcaption>Figure 2 · Mitigating poor OCR and schema drift using deskew preprocessing, layout-aware OCR, confidence gates, and dual-index storage. <a href="figures/04d-ocr-table-dual-index.svg">Open full-size SVG →</a> · <a href="figures/04d-ocr-table-dual-index.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
+For the title fragment, `[448, 960)` locates the whole window on the joined page, `[63, 73)` locates the fragment inside source item 8, and `[0, 10)` locates that fragment inside the passage. Each range includes its start and excludes its end. An inserted newline has a position inside the passage and is marked as presentation. The source offsets refer to PDF.js strings.
 
-Notice why serializing raw OCR or CSV strings with explicit headers prevents silent corruption during retrieval and reading:
-
-- **Never emit bare rows:** Converting `[12345, 'Net income', 240, 180]` to `Net income 240 180` loses units and years. Serialize explicitly: `"Table: Consolidated Income Statement | Units: USD millions | Metric: Net income | FY2025: 240 | FY2024: 180"`.
-- **Keep headers repeating on large tables:** If a multi-page financial statement has 45 rows, repeat the exact column header line atop every 10-row chunk window instead of trusting page boundaries.
+For a separate comparison, try **Fixed**, **Sentence**, and **Section / Table-Aware** in [Notebook In [2]](browser-rag/notebook.html#cell-chunking). This teaching cell works on prepared page text. Its **Contextual Headers** option adds a derived prefix, which you can compare with the original slice in the intermediate JSON. A table boundary in the prepared text can help keep a heading and row together. The PDF example shows why the heading first has to survive extraction.
 
 <figure class="kunling-figure" id="chunking-strategies-comparison-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04b-chunking-strategies-comparison.svg" alt="Five-row comparison of chunking strategies showing Fixed-Size slicing severing unit headers while Table-Aware and Parent-Child preserve exact cells, context, and USD million units." loading="eager" decoding="async">
+<img src="figures/04b-chunking-strategies-comparison.svg" alt="A comparison of arbitrary cuts, paragraph and topic splits, parent expansion, and slices that retain table headings." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 3 · Comparing Fixed, Recursive, Semantic, Parent-Child, and Table-Aware chunking strategies on financial tables. <a href="figures/04b-chunking-strategies-comparison.svg">Open full-size SVG →</a> · <a href="figures/04b-chunking-strategies-comparison.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption><strong>Figure 2 — Choose a cut that retains the qualifier.</strong> The diagram compares design patterns. The Inspector uses UTF-16 windows. The Notebook's strategy switch works on prepared text. <a href="figures/04b-chunking-strategies-comparison.svg">Full-size SVG</a> · <a href="figures/04b-chunking-strategies-comparison.drawio">Editable Draw.io source</a></figcaption>
+</figure>
+
+<a id="system-functional-decomposition-diagram-nodes-1-6"></a>
+
+## Preserve the table relationship during ingestion
+
+Return to the mismatch you observed. A reader can recover the heading by opening the original page. A pipeline can keep the relationship available by storing the table title, unit, column headings and row together or by retaining a reliable link between them. Use the page and source positions to let a reviewer check the serialization against the original. On a scanned page, first check the recovered reading order and column alignment.
+
+Anyscale’s ingestion guide describes native extraction, layout-aware OCR, structured table output and storing structural metadata alongside text. These are choices for an ingestion pipeline. The sample in this exercise comes from PDF.js text items on a selectable-text page. [Anyscale data ingestion strategies](https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies)
+
+<figure class="kunling-figure" id="ocr-table-dual-index-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/04d-ocr-table-dual-index.svg" alt="A proposed pipeline sends extracted text to a retrieval index and structured rows and headers to a second store after layout checks." loading="eager" decoding="async">
+</div>
+<figcaption><strong>Figure 3 — Preserve the row and heading in separate representations.</strong> The OCR tools, review gate, and paired stores illustrate a deployment design. The figure’s row count is an example configuration. <a href="figures/04d-ocr-table-dual-index.svg">Full-size SVG</a> · <a href="figures/04d-ocr-table-dual-index.drawio">Editable Draw.io source</a></figcaption>
+</figure>
+
+<a id="small-to-big-parent-child-retrieval"></a>
+
+### Retrieve a row and open its parent table
+
+A short passage containing **Net income** can be useful for search. The surrounding table makes the result useful for reading. In a parent-child design, the searchable passage has a link to its parent section. After retrieval, the reader can expand the hit to recover the unit and date headers. That works when the parent retained them during ingestion.
+
+<figure class="kunling-figure" id="metadata-enrichment-parent-child-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/04c-metadata-enrichment-parent-child.svg" alt="Short passages are indexed for retrieval and linked to larger parent records retaining date, unit and heading." loading="eager" decoding="async">
+</div>
+<figcaption><strong>Figure 4 — Expand a short hit to its parent.</strong> The token counts illustrate one choice of window sizes. The sample Inspector's result comes from a fixed UTF-16 window. <a href="figures/04c-metadata-enrichment-parent-child.svg">Full-size SVG</a> · <a href="figures/04c-metadata-enrichment-parent-child.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
 ## Walk one chunk back to the source
 
-When a retrieved chunk contains `240`, how does a reader or auditor inspect its provenance on the original statement? In the conceptual design below, retrieved candidates only authorize calculation or release after passing through an explicit **source-review** boundary — never directly from raw top-k fragments:
+Read the title, unit and year column together before using the amount. On this sample page, `$5,310` belongs to FY2025 Net income and `$3,020` to FY2024 Net income. A source span shows where the words came from. A review still has to establish what those words and cells mean together.
 
-<figure>
-<img src="figures/04-evidence-to-calculation.svg" alt="Document retrieval produces candidates. A separate proposed source-review path accepts explicit rows before reviewed-value lookup or calculation." style="display:block;width:100%;min-width:640px;height:auto">
-<figcaption>Solid arrows show the document-retrieval path. Dashed arrows describe a proposed independently reviewed values layer and calculation boundary. The implemented mechanical source-cell selectors below return candidates; they do not complete this diagram's review-and-calculation path. This is a conceptual design, not a deployed verified-values service.</figcaption>
-</figure>
-
-### Small-to-Big Parent-Child retrieval
-
-One of the cleanest patterns for balancing tight vector similarity against rich surrounding headers is **Parent-Child chunking**. You index compact child sentences (`~128` tokens) so query vectors match sharply without topic dilution, store a `parent_id` pointing to the surrounding section or full Markdown table (`~512` tokens + metadata), and expand back to the parent block before prompt assembly:
-
-<figure class="kunling-figure" id="metadata-enrichment-parent-child-figure">
+<figure class="kunling-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04c-metadata-enrichment-parent-child.svg" alt="Parent-child retrieval architecture indexing tight child sentence vectors linked via parent_id into a Parent Doc Store holding full financial tables and headers, returning expanded amber contexts to the LLM." loading="eager" decoding="async">
+<img src="figures/04-evidence-to-calculation.svg" alt="Retrieved passages lead to candidates. A separate proposed path reviews explicit source rows before lookup or calculation." loading="lazy" decoding="async">
 </div>
-<figcaption>Figure 4 · Small-to-big Parent-Child retrieval: search crisp child chunks, synthesize over enriched parent tables and section headers. <a href="figures/04c-metadata-enrichment-parent-child.svg">Open full-size SVG →</a> · <a href="figures/04c-metadata-enrichment-parent-child.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption><strong>Figure 5 — Review before calculation.</strong> Solid arrows show the retrieval path. The dashed arrows describe a proposed review and calculation layer. The Inspector supplies source-linked candidates for that review.</figcaption>
 </figure>
-
-```python
-def serialize_table_windows(headers: list[str], rows: list[list[str]], table_id: str, period: str, batch_size: int = 10):
-    header_line = " | ".join(headers)
-    divider = " | ".join("---" for _ in headers)
-    chunks = []
-    for start in range(0, len(rows), batch_size):
-        window_rows = rows[start : start + batch_size]
-        markdown_block = "\n".join([header_line, divider, *(" | ".join(r) for r in window_rows)])
-        chunks.append({
-            "chunk_id": f"{table_id}_r{start}_{start + len(window_rows)}",
-            "metadata": {"table_id": table_id, "fiscal_period": period, "row_start": start},
-            "text": f"[Table: {table_id} | Scope: {period}]\n{markdown_block}",
-        })
-    return chunks
-```
-
-## The browser variant uses a different, explicit chunking contract
-
-Inside the browser-only lab (`browser-rag/chunking.mjs`), JavaScript strings are sequences of **16-bit UTF-16 code units**. Characters outside the Basic Multilingual Plane (emojis, rare mathematical symbols) span **two** UTF-16 code units (`0xD800..0xDBFF` followed by `0xDC00..0xDFFF`). If a sliding-window cut lands on a low surrogate inside that pair, slice indices corrupt characters and shift downstream citation spans. The pure browser chunker advances the boundary past the low surrogate whenever `insidePair` is true, and emits **Chunked; not embedded** span records mapping every character back to its original PDF.js item:
-
-```javascript
-export function safeSliceEnd(text, targetEnd) {
-  let end = Math.min(text.length, targetEnd);
-  if (end > 0 && end < text.length) {
-    const prev = text.charCodeAt(end - 1);
-    const next = text.charCodeAt(end);
-    const insidePair = prev >= 0xd800 && prev <= 0xdbff && next >= 0xdc00 && next <= 0xdfff;
-    if (insidePair) end += 1;
-  }
-  return end;
-}
-```
-
-<div class="compare-pair">
-  <div class="compare-card is-positive">
-    <p class="compare-badge">VERIFIED PATTERN · HEADER-LOCKED + UTF-16 SAFE</p>
-    <p class="compare-title">Repeat table headers across row windows and guard UTF-16 surrogates</p>
-    <p>Every serialized chunk retains column headers, units, fiscal year metadata, and exact item-relative <code>[start, end)</code> spans back to source pages.</p>
-  </div>
-  <div class="compare-card is-negative">
-    <p class="compare-badge">COMMON ANTI-PATTERN · BLIND 512-CHAR SLICING</p>
-    <p class="compare-title">Chopping flat extracted PDF strings at fixed byte counts without metadata</p>
-    <p>Strips headers off financial tables, breaks multi-byte UTF-16 surrogates, and turns <code>240</code> into an orphan digit detached from its fiscal column.</p>
-  </div>
-</div>
-
-<aside class="summary-card" aria-label="Key engineering takeaways">
-  <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>
-  <div class="summary-grid">
-    <div class="summary-item"><strong>1. Garbage Extraction Kills Retrieval</strong><p>Use layout-aware OCR on scans and validate schemas before indexing a single vector.</p></div>
-    <div class="summary-item"><strong>2. Never Slice Table Rows Orphaned</strong><p>Prepend table headers + units on every window and link child hits to full parent tables.</p></div>
-    <div class="summary-item"><strong>3. Protect UTF-16 Span Offsets</strong><p>Preserve raw item spans and step past surrogate pairs before computing window overlaps.</p></div>
-  </div>
-</aside>
 
 ## Your learning task
 
-**Predict before opening the feedback.** A new synthetic page has item 0, `Revenue`, followed by item 1, ` 240` with one leading space. Set the browser window maximum to 9 UTF-16 units and overlap to 2. Write the joined text, each window's offsets and total output length. In the second window, which part has an original source span? Does its exact `240` authorize a dated, unit-qualified financial answer?
+A passage returns `Revenue | 240 | 180`. In the same file, another passage shows `FY2025 | FY2024`, but its title and unit are outside the window. What would you inspect before answering “What was FY2025 revenue in dollars?” What evidence would you keep together when you index the table again?
 
 <details>
-<summary>Check the new window and the missing financial relationships</summary>
-
-<p>The joined page is <code>Revenue\n\u0020240</code>, length 12. Here <code>\n</code> denotes one authored newline and <code>\u0020</code> one original space, rather than literal escape letters.</p>
-
-<table>
-<thead><tr><th>Window Range</th><th>Joined Text</th><th>Item-Relative Source Span Mapping</th></tr></thead>
-<tbody>
-<tr><td><code>[0, 9)</code></td><td><code>Revenue\n\u0020</code></td><td>Item 0 <code>[0, 7)</code> maps to chunk <code>[0, 7)</code>; authored newline has no ID at chunk <code>[7, 8)</code>; item 1 <code>[0, 1)</code> maps to chunk <code>[8, 9)</code>.</td></tr>
-<tr><td><code>[7, 12)</code></td><td><code>\n\u0020240</code></td><td>Authored newline maps to chunk <code>[0, 1)</code>; item 1 <code>[0, 4)</code> maps to chunk <code>[1, 5)</code>.</td></tr>
-</tbody>
-</table>
-
-<p>The total output is 14 UTF-16 units: 9 + 5. The overlap repeats both the authored newline and the original space. The newline has no original source-span ID in either window. Exact item-relative spans identify the source text, but these two items contain no dated column or unit heading. They therefore cannot establish which fiscal value <code>240</code> represents.</p>
-<p>The pure chunking module was run against this authored source record to check these windows and fragments. No PDF parser, encoder or generator ran for this example. Once feedback has been read, this case is a worked example; a reader's own prediction on a different page and configuration is still needed to assess understanding.</p>
-
+<summary>Check your reasoning</summary>
+<p>Open the source table and check that the heading belongs to the same Revenue row. Check the company and reporting scope, the FY2025 column, and the scale printed for the table. A value of <code>240</code> is only a candidate until you establish that relationship. If the scale is USD thousands, the answer is <code>$240,000</code>. If the scale is absent, leave the unit unresolved. Reindex the row alongside its period and unit, with source references for the row and heading.</p>
 </details>

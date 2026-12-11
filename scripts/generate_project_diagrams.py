@@ -2258,20 +2258,20 @@ def _v7_extra_builders() -> tuple:
         ),
         (
             "07b-browser-wasm-memory-budget",
-            "Chapter 07: Browser RAG Memory Budget (64 Docs, Instant vs. ONNX)",
-            "Balancing zero-download 64-d instant retrieval against opt-in 384-d local ONNX MiniLM inside browser RAM",
-            ("ZONE A · ZERO-DOWNLOAD INSTANT PATH (64 DOCS · 1,200+ CHUNKS)", GREEN_BG, GREEN),
-            ("ZONE B · OPT-IN LOCAL ONNX WEBGPU/WASM & MEMORY GUARD", INDIGO_BG, INDIGO),
+            "Two browser labs use two different workloads",
+            "Run score calculations on a teaching corpus, or trace retrieval back to a PDF you choose.",
+            ("RAG NOTEBOOK · BUNDLED SYNTHETIC CORPUS", GREEN_BG, GREEN),
+            ("BROWSER INSPECTOR · USER-SELECTED OR SAMPLE PDF", INDIGO_BG, INDIGO),
             (
-                ("01", "64-Doc Corpus", "7 collections in ES mod", "Zero server round-trip", BLUE, PANEL_IVORY),
-                ("02", "Instant 64-d Vec", "Concept projection + BM25", "Runs in <20ms offline", GREEN, PANEL_IVORY),
-                ("03", "Glass-Box Cell", "Per-cell Run + JSON view", "Exact RRF & TF-IDF math", AMBER, PANEL_IVORY),
-                ("04", "Opt-In 384-d Load", "User clicks ONNX toggle", "Streams quantized model", INDIGO, PANEL_IVORY),
-                ("05", "Rank-Delta Diff", "Compares 64-d vs 384-d", "Shows rank shifts live", TERRACOTTA, PANEL_IVORY),
-                ("06", "Fallback Guard", "No WebGPU -> WASM/64-d", "Zero broken dead-end", RED, RED_BG),
+                ("01", "Bundled Corpus", "64 sample documents", "Seven subject collections", BLUE, PANEL_IVORY),
+                ("02", "Run Retrieval", "Deterministic projections", "BM25 and rank fusion", GREEN, PANEL_IVORY),
+                ("03", "Inspect a Score", "Open a cell and its JSON", "See terms and rank inputs", AMBER, PANEL_IVORY),
+                ("04", "Build PDF Chunks", "PDF.js extracts page data", "Keep page and span IDs", INDIGO, PANEL_IVORY),
+                ("05", "Select Dense Retrieval", "Explicit MiniLM on WebGPU", "Prepare pinned model assets", TERRACOTTA, PANEL_IVORY),
+                ("06", "Report Backend Failure", "No implicit change of scorer", "BM25 is a separate action", RED, RED_BG),
             ),
-            ("hash", "trace", "optional neural compare", "diff", "safe"),
-            "Solid arrows: instant 64-doc notebook & opt-in ONNX flow | Dashed crimson: graceful fallback without WebGPU.",
+            ("load", "trace", "separate lab", "embed", "on failure"),
+            "The Notebook runs its own teaching calculations. Open the Inspector separately to work with actual PDF pages.",
         ),
         (
             "08c-startup-readiness-probe",
@@ -2653,7 +2653,6 @@ def _strict_node_and_pill_audit(stem: str, svg_text: str) -> list[str]:
 
 
 def main() -> None:
-    data_uri, ofl_text = renderer.load_pinned_typography()
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     all_errors: list[str] = []
     for builder in BUILDERS:
@@ -2666,9 +2665,6 @@ def main() -> None:
         warnings: list[str] = []
         svg_text = renderer.render_drawio_to_svg(
             drawio_path,
-            data_uri=data_uri,
-            ofl_text=ofl_text,
-            embed_font=True,
             overflow_warnings=warnings,
         )
         all_errors.extend(renderer.validate_svg_and_drawio(drawio_path, svg_text, warnings))

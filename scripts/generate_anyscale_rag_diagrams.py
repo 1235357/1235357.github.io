@@ -490,37 +490,28 @@ def build_01_rag_architecture() -> DiagramBuilder:
 
 
 def build_01b_two_lifecycles() -> DiagramBuilder:
-    d = DiagramBuilder("01b-online-vs-offline-lifecycles", "rag-two-lifecycles-01b", "Offline Index Prep vs Online Request Lifecycles", 960, 420)
-    d.add_title("Decoupled Lifecycles — Immutable Offline Snapshot vs. Stateless Online Query")
+    d = DiagramBuilder("01b-online-vs-offline-lifecycles", "rag-two-lifecycles-01b",
+                       "Prepare once, search again", 960, 354)
+    d.add_title("Prepare once, search again")
+    d.add_header(32, 58, 850, "When a source changes", color="#047857", size=17)
+    d.add_node("filing", 32, 89, 180, 70, "Revised filing", subtitle="One source changes", kind="process", palette=PAL_DOC, font_size=17)
+    d.add_node("passages", 264, 89, 180, 70, "Extract passages", subtitle="Keep page and period", kind="process", palette=PAL_AMBER_STACK, font_size=17)
+    d.add_node("encode", 496, 89, 180, 70, "Encode the text", subtitle="Create searchable vectors", kind="process", palette=PAL_DATA, font_size=17)
+    d.add_node("snapshot", 728, 89, 200, 70, "Save an index", subtitle="Passages + locations", kind="process", palette=PAL_PERIWINKLE, font_size=17)
+    d.add_edge("filing", "passages")
+    d.add_edge("passages", "encode")
+    d.add_edge("encode", "snapshot")
 
-    d.add_pool("pool_off", 20, 46, 690, 152, "Offline · Run Only When Source Documents Change", stroke="#047857", zone_pill="OFFLINE BUILD", zone_pill_fill="#ecfdf5")
-    d.add_node("o_docs", 36, 98, 126, 76, "PDFs", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
-    d.add_node("o_chunk", 198, 98, 134, 76, "Chunks", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=15)
-    d.add_node("o_enc", 368, 94, 152, 82, "Passage\nEmbedder", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
-    d.add_node("o_hash", 554, 98, 136, 76, "SHA-256", subtitle="Artifact Lock", kind="process", palette=PAL_DATA, font_size=14.5)
-
-    d.add_node("snapshot", 760, 126, 174, 118, "Versioned\nSnapshot", subtitle="Vectors + Spans", kind="cylinder", palette=PAL_PERIWINKLE, font_size=15)
-
-    d.add_edge("o_docs", "o_chunk")
-    d.add_edge("o_chunk", "o_enc")
-    d.add_edge("o_enc", "o_hash")
-    d.add_edge("o_hash", "snapshot", ex=1.0, ey=0.5, nx=0.0, ny=0.35, points=[(728, 136), (728, 167)], label="Write")
-
-    d.add_pool("pool_on", 20, 240, 682, 152, "Online · Bounded Latency", stroke="#002fa7", zone_pill="ONLINE", zone_pill_fill="#eef2ff")
-    d.add_node("q_in", 34, 298, 118, 70, "Request", kind="ellipse", palette=PAL_DOC, font_size=15)
-    d.add_node("q_enc", 190, 294, 150, 78, "Query\nEmbed", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
-    d.add_node("q_gate", 384, 288, 140, 90, "Gate\n>= 0.78", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("q_out", 554, 294, 128, 78, "Cited\nContext", kind="chunkStack", stack_count=4, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=14.5)
-
-    d.add_badge(158, 276, 1)
-    d.add_badge(318, 182, 2)
-    d.add_badge(496, 246, 3)
-
-    d.add_edge("q_in", "q_enc")
-    d.add_edge("q_enc", "snapshot", ex=0.5, ey=0.0, nx=0.0, ny=0.68, points=[(265, 214), (732, 214), (732, 206)], label="Read Only", offset=(-35, 0))
-    d.add_edge("snapshot", "q_gate", ex=0.5, ey=1.0, nx=0.5, ny=0.0, points=[(847, 273), (454, 273)], label="Top-K", offset=(36, 0))
-    d.add_edge("q_gate", "q_out")
-    d.add_mono(24, 394, 680, 22, "index_id + encoder_digest must match across offline snapshot and online request", align="left", size=12.5, color="#881337")
+    d.add_header(32, 221, 850, "For each question", color="#002fa7", size=17)
+    d.add_node("question", 32, 253, 180, 70, "New question", subtitle="Annual revenue in FY2025?", kind="process", palette=PAL_DOC, font_size=17)
+    d.add_node("query", 264, 253, 180, 70, "Encode the query", subtitle="Use the matching encoder", kind="process", palette=PAL_DATA, font_size=17)
+    d.add_node("rank", 496, 253, 180, 70, "Rank saved passages", subtitle="Check source and period", kind="process", palette=PAL_PERIWINKLE, font_size=17)
+    d.add_node("evidence", 728, 253, 200, 70, "Return evidence", subtitle="Show sources or abstain", kind="process", palette=PAL_AMBER_STACK, font_size=17)
+    d.add_edge("question", "query")
+    d.add_edge("query", "rank")
+    d.add_edge("rank", "evidence")
+    d.add_edge("snapshot", "rank", ex=0.5, ey=1.0, nx=0.5, ny=0.0,
+               points=[(828, 193), (586, 193)], label="Reuse for the next question")
     return d
 
 
@@ -566,66 +557,84 @@ def build_01c_quickstart_e2e() -> DiagramBuilder:
 
 
 def build_02_contract_api_flow() -> DiagramBuilder:
-    d = DiagramBuilder("02-contract-api-flow", "rag-contract-02", "FastAPI Typed Contract & Failure Envelopes", 960, 400)
-    d.add_title("API Contract Boundary — Strict Request Schema, Auth Gate & Explicit Envelopes")
+    d = DiagramBuilder("02-contract-api-flow", "rag-contract-02", "Observed query contract", 1100, 438)
+    d.add_title("Read the status and evidence before using an empty answer")
+    for x, width, text in (
+        (20, 220, "Request body"),
+        (277, 252, "Query service"),
+        (567, 253, "HTTP outcome"),
+        (858, 222, "Client response"),
+    ):
+        d.add_header(x, 49, width, text)
 
-    d.add_node("cli", 24, 108, 128, 76, "Client", subtitle="POST /v1/*", kind="ellipse", palette=PAL_DOC, font_size=15)
-    d.add_node("auth", 202, 104, 160, 84, "Bearer +\nPydantic", subtitle="extra='forbid'", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
-    d.add_node("route", 422, 100, 134, 92, "Route\nSwitch", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("evid", 614, 104, 156, 84, "Evidence\nService", subtitle=">= 0.78", kind="process", palette=PAL_DATA, font_size=15)
-    d.add_node("ok200", 818, 108, 118, 76, "200 OK", subtitle="Cited JSON", kind="ellipse", palette=PAL_DATA, font_size=15)
+    rows = (
+        ("Question and top_k", "Unsupported extra field",
+         "Not called", "Validation stopped the request",
+         "422", "detail: body / top_k",
+         "Correct the payload", "No query ran"),
+        ("Question only", "Valid request",
+         "Called once", "No usable evidence",
+         "200", "evidence_passed = false",
+         "Ask for a better source", "No service error"),
+        ("Question only", "Same valid request",
+         "Called once", "Dependency raised an error",
+         "503", "query_service_unavailable",
+         "Show a service error", "Keep the request ID"),
+    )
+    for i, row in enumerate(rows):
+        y = 85 + i * 103
+        request, input_note, service, service_note, status, field, action, reason = row
+        d.add_node(f"request_{i}", 20, y, 220, 77, request, subtitle=input_note, palette=PAL_DOC, font_size=14.5)
+        d.add_node(f"service_{i}", 277, y, 252, 77, service, subtitle=service_note, palette=PAL_PERIWINKLE, font_size=14.5)
+        d.add_node(f"status_{i}", 567, y, 253, 77, status, subtitle=field, font_size=15,
+                   palette=PAL_DATA if i == 1 else PAL_GUARD, dashed=i != 1)
+        d.add_node(f"action_{i}", 858, y, 222, 77, action, subtitle=reason, palette=PAL_DOC, font_size=14.5)
+        d.add_edge(f"request_{i}", f"service_{i}")
+        d.add_edge(f"service_{i}", f"status_{i}")
+        d.add_edge(f"status_{i}", f"action_{i}")
 
-    d.add_node("err4xx", 200, 276, 164, 78, "401 / 422", subtitle="Auth / Bad Shape", kind="rect", palette=PAL_GUARD, dashed=True, badge="FAIL", font_size=15)
-    d.add_node("stmt", 410, 276, 158, 78, "Statements", subtitle="Cell Catalog", kind="cylinder", palette=PAL_PERIWINKLE, font_size=15)
-    d.add_node("err5xx", 612, 276, 160, 78, "503 / 504", subtitle="Keep Evidence", kind="rect", palette=PAL_GUARD, dashed=True, badge="KEEP", font_size=15)
-
-    d.add_badge(164, 90, 1)
-    d.add_badge(384, 90, 2)
-    d.add_badge(578, 90, 3)
-    d.add_badge(784, 90, 4)
-
-    d.add_edge("cli", "auth")
-    d.add_edge("auth", "route", label="Valid")
-    d.add_edge("route", "evid", label="/query")
-    d.add_edge("evid", "ok200", label="Pass")
-
-    d.add_edge("auth", "err4xx", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#dc2626", dashed=True, label="Reject")
-    d.add_edge("route", "stmt", ex=0.5, ey=1.0, nx=0.5, ny=0.0, label="/statement")
-    d.add_edge("evid", "err5xx", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#dc2626", dashed=True, label="Timeout / Hold")
-    d.add_mono(24, 370, 912, 22, "typed error envelopes forbid silent prose fallback when retriever or runtime dependency fails", size=12.5, color="#881337")
+    d.add_mono(20, 401, 1060, 24, "In-process FastAPI fixture · All requests include a valid credential.", size=12.5)
     return d
 
 
 def build_03_ranking_vs_threshold() -> DiagramBuilder:
-    d = DiagramBuilder("03-ranking-vs-threshold", "rag-ranking-03", "Dense Ranking vs Threshold & Period Check", 1020, 420)
-    d.add_title("Cosine Ranking != Financial Truth — Worked Threshold (0.78) & Period-Decoy Trace")
+    d = DiagramBuilder("03-ranking-vs-threshold", "rag-ranking-03", "Observed ranking and evidence", 1100, 438)
+    d.add_title("Three runs of the same question about Horizon Photonics revenue")
+    for x, width, text in (
+        (20, 220, "Notebook settings"),
+        (277, 252, "Rank 1"),
+        (567, 253, "What the passage says"),
+        (858, 222, "Support check"),
+    ):
+        d.add_header(x, 49, width, text)
 
-    d.add_header(18, 52, 114, "Question")
-    d.add_header(170, 52, 168, "Top-K Candidates")
-    d.add_header(404, 52, 134, "Floor >= 0.78")
-    d.add_header(608, 52, 134, "Quarter Match")
-    d.add_header(816, 52, 184, "Adjudication")
+    rows = (
+        ("Dense / all periods", "1,204 eligible chunks",
+         "FY2025 annual note", "cosine 0.631381",
+         "Customer concentration", "6% limit",
+         "No requested total", "Wrong reporting scope"),
+        ("Dense / Q1 FY2026", "18 eligible chunks",
+         "Q1 FY2026 product note", "cosine 0.603122",
+         "Product shipments", "14% contribution",
+         "No requested total", "Right quarter, different metric"),
+        ("Hybrid + Rerank", "All periods",
+         "Q1 FY2026 segment table", "final score 0.042363",
+         "Data Center Compute", "3,560 vs 2,410 million USD",
+         "Supports the segment", "Read the dates above both cells"),
+    )
+    for i, row in enumerate(rows):
+        y = 85 + i * 103
+        setting, scope, hit, score, detail, amount, decision, reason = row
+        d.add_node(f"setting_{i}", 20, y, 220, 77, setting, subtitle=scope, palette=PAL_DOC, font_size=14.5)
+        d.add_node(f"hit_{i}", 277, y, 252, 77, hit, subtitle=score, palette=PAL_AMBER_STACK, font_size=14.5)
+        d.add_node(f"detail_{i}", 567, y, 253, 77, detail, subtitle=amount, palette=PAL_PERIWINKLE, font_size=14.5)
+        d.add_node(f"decision_{i}", 858, y, 222, 77, decision, subtitle=reason,
+                   palette=PAL_DATA if i == 2 else PAL_GUARD, dashed=i != 2, font_size=14.5)
+        d.add_edge(f"setting_{i}", f"hit_{i}")
+        d.add_edge(f"hit_{i}", f"detail_{i}")
+        d.add_edge(f"detail_{i}", f"decision_{i}")
 
-    d.add_node("q", 18, 112, 114, 78, "Q1 FY26\nRevenue?", kind="ellipse", palette=PAL_DOC, font_size=14.5)
-    d.add_node("vs", 172, 104, 164, 92, "Top-K Pool", subtitle="#1 0.84 · #2 0.79", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=14.5)
-    d.add_node("tg", 404, 102, 134, 94, "Score\n>= 0.78?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("pg", 610, 102, 134, 94, "Quarter\nMatch?", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("ok", 814, 104, 186, 90, "Cited Q1 Fact", subtitle="Rank #2 (0.79) Pass", kind="rect", palette=PAL_DATA, icon="shield", spec_chip="evidence=verified", font_size=15)
-
-    d.add_node("ref_low", 376, 274, 190, 92, "Safe Refusal", subtitle="Floor < 0.78 Blocked", kind="rect", palette=PAL_GUARD, dashed=True, icon="filter", spec_chip="refusal_mode", font_size=15)
-    d.add_node("ref_dec", 584, 274, 198, 92, "Period Decoy Held", subtitle="Rank #1 FY25 (0.84)", kind="rect", palette=PAL_GUARD, dashed=True, icon="shield", spec_chip="period_mismatch", font_size=15)
-
-    d.add_badge(140, 90, 1)
-    d.add_badge(360, 90, 2)
-    d.add_badge(568, 90, 3)
-
-    d.add_edge("q", "vs")
-    d.add_edge("vs", "tg", label="Top-5", offset=(0, -16))
-    d.add_edge("tg", "pg", label=">= 0.78", offset=(0, -16))
-    d.add_edge("pg", "ok", label="Exact Q1", offset=(0, -16))
-    d.add_edge("tg", "ref_low", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#dc2626", dashed=True, label="0.61 Hold")
-    d.add_edge("pg", "ref_dec", ex=0.5, ey=1.0, nx=0.5, ny=0.0, color="#dc2626", dashed=True, label="FY25 Decoy")
-    d.add_mono(20, 384, 980, 24, "cosine order sorts topic resemblance; metadata filters must isolate fiscal period BEFORE top-K cut", size=12.5, color="#881337")
+    d.add_mono(20, 401, 1060, 24, "Synthetic Notebook fixture · The consolidated total comes from a separate passage.", size=12.5)
     return d
 
 
@@ -1381,7 +1390,6 @@ def main() -> None:
     outputs, errors = compiler.compile_directory(
         FIGURES_DIR,
         names=stems,
-        embed_font=True,
         check=True,
     )
     for out_path in outputs:

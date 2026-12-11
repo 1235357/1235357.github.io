@@ -7,6 +7,8 @@ import {
   DOCUMENTS,
   EVAL_BENCHMARK,
   PRESET_QUESTIONS,
+  PROJECT_SOURCE_COLLECTION,
+  PROJECT_SOURCE_DOCUMENTS,
   STRUCTURED_TABLES,
 } from '../notebook-corpus.mjs';
 import {
@@ -71,6 +73,28 @@ test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunk
   const serialized = JSON.stringify({ DOCUMENTS, STRUCTURED_TABLES, PRESET_QUESTIONS, EVAL_BENCHMARK });
   assert.equal(serialized.includes('\u2197'), false);
   assert.equal(serialized.includes('学习观'), false);
+});
+
+test('public project questions retrieve their source-backed summaries outside the fixture benchmark', () => {
+  assert.equal(PROJECT_SOURCE_DOCUMENTS.length, 7);
+  const ids = new Set(PROJECT_SOURCE_DOCUMENTS.map(doc => doc.id));
+  assert.equal(ids.size, PROJECT_SOURCE_DOCUMENTS.length);
+  assert.ok(DOCUMENTS.every(doc => !ids.has(doc.id)));
+  assert.ok(chunkDocuments().chunks.every(chunk => !ids.has(chunk.docId)));
+  const index = buildVectorIndex(chunkDocuments(PROJECT_SOURCE_DOCUMENTS));
+  for (const doc of PROJECT_SOURCE_DOCUMENTS) {
+    assert.equal(doc.collection, PROJECT_SOURCE_COLLECTION.id);
+    assert.equal(new URL(doc.source.url).protocol, 'https:');
+    assert.ok(doc.source.section);
+    const results = runRetrievalPipeline(index, doc.query, {
+      collectionFilter: PROJECT_SOURCE_COLLECTION.id,
+      mode: 'hybrid-rerank',
+    });
+    assert.equal(results.selectedCandidates[0]?.docId, doc.id);
+    const context = assemblePromptContext(results.selectedCandidates, doc.query, {projectSources: true});
+    assert.match(context.renderedPrompt, /Match evidence to the named project/);
+    assert.doesNotMatch(context.renderedPrompt.split('BEGIN EVIDENCE', 1)[0], /currency units/);
+  }
 });
 
 test('chunkDocuments keeps tables atomic under section-table while detecting splits under fixed slicing', () => {

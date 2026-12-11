@@ -56,6 +56,105 @@ export const CORPUS_COLLECTIONS = Object.freeze([
   }),
 ]);
 
+// A separate collection preserves the original synthetic corpus and benchmark inputs.
+export const PROJECT_SOURCE_COLLECTION = Object.freeze({
+  id: 'project_sources',
+  label: 'Public project notes',
+});
+
+function publicProjectNote({ id, title, system, query, source, text }) {
+  return Object.freeze({
+    id,
+    title,
+    collection: PROJECT_SOURCE_COLLECTION.id,
+    fiscalPeriod: 'Reference',
+    docType: system,
+    query,
+    source: Object.freeze(source),
+    pages: Object.freeze([Object.freeze({ pageNumber: 1, label: 'Source summary', text })]),
+  });
+}
+
+export const PROJECT_SOURCE_DOCUMENTS = Object.freeze([
+  publicProjectNote({
+    id: 'public-financial-rag-startup',
+    title: 'Financial RAG: verify what the service will index',
+    system: 'Financial RAG',
+    query: 'What happens when statement PDFs are requested but the fiscal declarations are missing?',
+    source: {
+      section: 'Verified corpus startup · Start with the installed command',
+      url: 'https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/docs/verified-corpus-startup.md#start-with-the-installed-command',
+    },
+    text: 'The installed Financial RAG service applies selected document IDs to both lexical retrieval and the optional statement snapshot. A statement index uses reviewed PDFs plus fiscal declarations that bind those reports to their periods. If statement mode is requested but the PDFs or declarations are missing or inconsistent, startup stops before listening. Starting in lexical-only mode is a separate choice.',
+  }),
+  publicProjectNote({
+    id: 'public-weflow-role-retrieval',
+    title: 'WeFlow: filter eligible search results by role',
+    system: 'Role-scoped retrieval',
+    query: 'How does the WeFlow lexical reader apply a role filter before the ordered result limit?',
+    source: {
+      section: 'WeFlow public code · lexical retrieve()',
+      url: 'https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L111-L140',
+    },
+    text: 'The WeFlow lexical reader maps the caller to permitted document domains. Its SQLite FTS5 query limits matching rows to those domains, optionally restricts the project, orders by BM25 and then applies a result limit. An unrecognized role gets the public domain in this reader. The hybrid store has its own dense and lexical candidate logic.',
+  }),
+  publicProjectNote({
+    id: 'public-cs496-typed-prerequisites',
+    title: 'CS 496 evidence agent: ask for the missing prerequisite',
+    system: 'Documentation evidence and review',
+    query: 'What happens before inference when an installed release or hardware prerequisite is unknown?',
+    source: {
+      section: 'CS 496 evidence agent · Reviewed typed prerequisites',
+      url: 'https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/TYPED_PRECONDITIONS.md#reviewed-typed-prerequisites',
+    },
+    text: 'A reviewer can bind a version, numerical or hardware prerequisite to a selected official documentation passage. The installed release and target release come from the reviewed task scope, because a document edition does not identify a device installation. Workbench inference stops when an asserted prerequisite is unknown or unmet. The other review and approval gates remain after the comparison passes.',
+  }),
+  publicProjectNote({
+    id: 'public-osef-joint-video-evidence',
+    title: 'OSEF: link an action plan to a video and interval',
+    system: 'Video procedure planning',
+    query: 'How does OSEF compatible-mass decoding link the complete action plan to the video interval?',
+    source: {
+      section: 'OSEF arXiv v3 · Abstract',
+      url: 'https://arxiv.org/abs/2607.29401v3',
+    },
+    text: 'OSEF plans actions from candidate video evidence, a different task from document RAG. An early retrieval mistake can hide the right clip from a planner, so OSEF keeps candidate features while modeling the supporting interval and the action plan. Compatible-mass decoding pools probability for the same complete plan across overlapping intervals in the same video. The joint metric requires the video, interval and complete action plan to match a single reference.',
+  }),
+  publicProjectNote({
+    id: 'public-weflow-tool-candidates',
+    title: 'WeFlow: choose which candidate tools to show',
+    system: 'Tool selection',
+    query: 'What does the WeFlow candidate list do when a read-only context has no configured read-only names?',
+    source: {
+      section: 'WeFlow public code · Candidate pruning for read-only runs',
+      url: 'https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139',
+    },
+    text: 'The candidate selector filters tool names against the configured read-only names first when read-only mode is requested. If the read-only names are empty, the result is empty even when the candidate list is shorter than the pruning threshold. This function prepares the list of tools shown for a context. The MCP dispatch path is separate.',
+  }),
+  publicProjectNote({
+    id: 'public-ac-pairing-check',
+    title: 'Agent Continue: process readiness and pairing',
+    system: 'Bridge diagnostics',
+    query: 'Why does Agent Continue /ext/status return 403 invalid_extension_token when the Windows bridge is reachable?',
+    source: {
+      section: 'Agent Continue v5.9.1 · Extension status handler',
+      url: 'https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L3286-L3292',
+    },
+    text: 'The Agent Continue /ext/status handler checks the presented extension token and replies with HTTP 403 and invalid_extension_token when the token cannot be resolved. A reachability result for the Windows process answers a different question from the pairing check. Separating the observations helps identify why a running bridge can still deny the extension request.',
+  }),
+  publicProjectNote({
+    id: 'public-email-approval-binding',
+    title: 'Universal Email MCP: approval follows the reviewed draft',
+    system: 'Draft approval',
+    query: 'Why does the local draft approval ledger reject a token for a different content hash?',
+    source: {
+      section: 'Universal Email MCP · Local approval test cases',
+      url: 'https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/approval.test.ts',
+    },
+    text: 'The local approval ledger checks the account, draft identifier, approved content hash, expiry, and prior use. A token for a different content hash fails the check. A token already consumed is rejected on replay. These ledger tests use local fixtures. Provider submission and mailbox receipt are separate events.',
+  }),
+]);
+
 export const STRUCTURED_TABLES = Object.freeze([
   Object.freeze({
     id: 'tbl-segment-fy2025',

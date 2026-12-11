@@ -1531,8 +1531,10 @@ export function assemblePromptContext(selectedCandidates = [], query = '', optio
     estTokens: estimateTokens(cand.text || '') + 14,
   }));
 
-  const systemPrompt =
-    'System: Use only retrieved evidence below. Verify fiscal period, segment scope, and currency units. ' +
+  const scopeCheck = options.projectSources
+    ? 'Match evidence to the named project and its stated conditions. '
+    : 'Verify fiscal period, segment scope, and currency units. ';
+  const systemPrompt = `System: Use only retrieved evidence below. ${scopeCheck}` +
     'Cite sources as [E1]..[Ek]. If support is missing, state insufficient evidence cleanly.';
   const systemTokens = estimateTokens(systemPrompt);
   const questionTokens = estimateTokens(query) + 12;

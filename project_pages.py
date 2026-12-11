@@ -38,7 +38,7 @@ PROJECT_BRIEFS = (
         'metrics': (
             ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#002fa7'),
             ('10 Chapters', 'Decision-by-decision field guide with luminous Qingzhi Draw.io figures', '#ff6b35'),
-            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#4a6400'),
+            ('Contract Tests', 'Browser retrieval, source integrity, and release checks', '#4a6400'),
             ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#c59b00'),
         ),
         'actions': (
@@ -113,7 +113,7 @@ export function assembleProvenanceContext(input) {
                 '03 · Explicit Failure Contracts & Pinned Same-Origin Assets',
                 'Every public model and ONNX runtime file is verified by exact byte length and SHA-256 hash before release; '
                 'semantic refusals remain distinct from dependency or transport failures.',
-                'Enforced by scripts/release-manifest.py and 3,184 JS + 268 Python automated contracts.',
+                'Checked by the release manifest and the repository’s browser and Python contract suites.',
             ),
         ),
         'extra_sections': (
@@ -155,12 +155,13 @@ export function assembleProvenanceContext(input) {
         'period': '2026 – Present',
         'metrics': (
             ('26 Tools (18+8)', '18 core PowerShell/file/PTY/SSH + 8 toggleable Computer Use UIA tools', '#002fa7'),
-            ('L1–L6 Matrix', 'Targeted /readyz vs /ext/status recovery + <5s POST /ext/self-test', '#047857'),
+            ('L1–L6 Matrix', 'Readiness, pairing, execution, and revocation checks', '#047857'),
             ('Workers Default', 'Persistent Cloudflare Workers OAuth 2.1 + OpenAI Tunnel + TUN Fake-IP check', '#ff6b35'),
             ('Gemini Guard', 'Paired visible Deny+Allow sibling validation across gem-banner consent cards', '#ffd500'),
         ),
         'actions': (
             ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
+            ('Trace a failed upgrade', '../blog-ac-04-rollback-evidence.html', False),
             ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
             ('Download v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy & Security Model', '../agent-continue/privacy.html', False),
@@ -178,8 +179,8 @@ export function assembleProvenanceContext(input) {
             'stem': 'agent-continue-transport-recovery',
             'heading': 'Dual transport parity, Workers default & L1–L6 reboot-resilient recovery',
             'caption': (
-                'Both OpenAI Tunnel stdio and Cloudflare Workers / Tailscale OAuth 2.1 relays pass through the exact same '
-                'mcp-security.mjs Kill Switch, consent allowlist, /ext/self-test verification, and redacted audit.jsonl gate.'
+                'The local HTTP handler and managed stdio entry point evaluate shared tool-policy rules. '
+                'The HTTP self-test checks loopback behavior and reports the results by layer.'
             ),
         },
         'subsystems': (
@@ -192,15 +193,15 @@ export function assembleProvenanceContext(input) {
             ('3', 'Workers Relay & TUN Diagnostics', 'worker-relay-client.mjs · public-endpoint.mjs',
              'Default cloudflare-worker OAuth 2.1 relay, 198.18.0.0/15 Fake-IP & Error 1033 probes',
              'Prevents ephemeral URL loss across reboots and diagnoses Clash/VPN TUN blocks cleanly'),
-            ('4', 'Bounded /ext/self-test & Parity', 'bridge/mcp-security.mjs · /ext/self-test',
-             '<5s live echo/windows_status round-trip + 401/404 session & 423 pause checks',
-             'Detects stale tokens, broken loopback MCP, or permissive stdio policy drift immediately'),
+            ('4', 'HTTP self-test', 'bridge/streamable-http-server.mjs · /ext/self-test',
+             'Checks live echo and status, rejected requests, session handling, and pause behavior',
+             'Records outcomes from the Windows bridge, including the result of each probe'),
             ('5', '26-Tool Host (18+8) & DPAPI', 'windows-full-mcp.mjs · one-click-engine.mjs',
              '18 core shell/file/PTY/SSH + 8 toggleable Computer Use UIA tools; DPAPI ProtectedData',
              'Separates toggleable UI tools from headless core workflows while protecting secrets'),
-            ('6', 'OpenSSH Agent Jump-Host', 'ssh_exec · research_ssh (~/.ssh/config)',
-             'Windows ssh-agent identity forwarding cleanly to named Linux GPU routes',
-             'Keeps private Linux cluster ports and SSH private keys off the public internet'),
+            ('6', 'Revocation and pause', 'bridge/streamable-http-server.mjs · L6_revocation',
+             'Checks how the bridge treats revoked credentials and paused operations',
+             'Separates an intentional policy denial from a transport or session outage'),
         ),
         'contract_snippet': (
             'Fail-closed shared security gate across HTTP relay and OpenAI Tunnel stdio',
@@ -222,10 +223,10 @@ function syncPolicyFromDisk() {
         ),
         'decisions': (
             (
-                '01 · 6-Layer Health Matrix & <5s Bounded /ext/self-test',
+                '01 · Separate readiness, pairing, and revocation',
                 'A single online badge hides whether failures sit in L1 browser permissions, L2 Windows Task Scheduler, L3 tunnel/relay, or L4 pairing/OAuth. '
-                'Additive L2–L6 diagnostics plus bounded POST /ext/self-test verify live 401/404/423 gates and real echo + windows_status execution on demand.',
-                'Shipped in v5.9.1 across HTTP relay, OpenAI Tunnel stdio Parity, tray status, and /ui.',
+                'The Windows HTTP self-test runs diagnostic probes for authorization, session handling, tool execution, and paused operations.',
+                'The v5.9.1 source and local test fixtures document the specific responses. The chapter traces what the probes can establish.',
             ),
             (
                 '02 · Persistent Workers Default, Targeted Reboot Recovery & 18+8 Tool Split',
@@ -252,7 +253,7 @@ function syncPolicyFromDisk() {
         'theme': 'safety-orange',
         'accent_bar': '#ff6b35',
         'eyebrow': 'MULTI-AGENT HARNESS · FAIL-CLOSED SQL RBAC RAG · APACHE-2.0',
-        'title': 'WeFlow-Harness v6.5.0',
+        'title': 'WeFlow-Harness',
         'subtitle': (
             'Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, '
             '4-tier fail-closed SQL RBAC hybrid retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
@@ -260,14 +261,15 @@ function syncPolicyFromDisk() {
         'role': 'Contributor & open-source showcase/verification builder · Apache-2.0 (foundation by Yingda Yu & contributors)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP Tools', 'JSON-RPC 2.0 server with RoleToolPruner least-privilege projection', '#ff6b35'),
-            ('4-Tier RBAC', 'SQL-level role filtering applied strictly before BM25/Dense RRF', '#002fa7'),
-            ('5-Stage Lab', 'Zero-dependency ES module browser lab with Python test parity', '#047857'),
+            ('34 MCP Tools', 'JSON-RPC tool registry and a separate candidate filter', '#ff6b35'),
+            ('4-Tier RBAC', 'Role-scoped lexical reference and filtering before hybrid rank fusion', '#002fa7'),
+            ('5-Stage Lab', 'Browser exercises for comparing scope, search, and tool selection', '#047857'),
             ('6-Chapter Guide', 'Published showcase docs & collision-free Draw.io architecture SVGs', '#ffd500'),
         ),
         'actions': (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
             ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
+            ('Replay a staged draft', '../blog-weflow-06-durable-draft.html', False),
             ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
             ('Systems Case Study', 'heterogeneous-systems.html', False),
@@ -288,15 +290,15 @@ function syncPolicyFromDisk() {
             ('2', 'Two-Way Scope Matrix & Ledger', 'weflow/power_context/ · LosslessContextLedger',
              'Symmetric inbound + outbound allowlist enforcing enterprise/private isolation',
              'Blocks private chat context from leaking into enterprise queries and vice versa'),
-            ('3', '4-Tier SQL RBAC Pre-Filter', 'weflow/rag/engine.py (SQLite WAL + FTS5)',
-             'ALLOWED_DOMAINS_BY_ROLE injected into SQL WHERE domain IN (...) before scoring',
-             'Eliminates unauthorized neighbor existence leaks common in post-filtering'),
+            ('3', 'Role scopes in retrieval', 'weflow/rag/engine.py (SQLite WAL + FTS5)',
+             'The lexical reference restricts its query by domain; hybrid text candidates are filtered before fusion',
+             'Lets the reader inspect where each route applies the role filter'),
             ('4', 'Hybrid RRF & Provenance Lock', 'weflow/rag/engine.py (PROVENANCE_RANK)',
              'BM25 + dense RRF (k=60), monotonic overwrite lock, 0-token abstention gate',
              'Stops lower-rank AI drafts from overwriting verified human user_fact entries'),
-            ('5', '34-Tool MCP Server & Pruner', 'weflow/mcp_server.py · weflow/git_pool/',
-             '11 WEFLOW_PURE_READ_TOOLS + RoleToolPruner pre-filter + AST merge coordinator',
-             'Prevents write privilege escalation and silent cross-file AST breakages'),
+            ('5', 'Candidate tools and merge checks', 'weflow/orchestration/context_cache.py · weflow/git_pool/',
+             'Restricts candidate names for a read-only context, and checks static call sites during integration',
+             'Makes candidate visibility and code compatibility separately testable'),
             ('6', '5-Stage Parity Browser Lab', 'weflow_site/ (Scope -> RBAC -> Ledger -> Pruner -> Growth)',
              'Zero-dependency ES modules reproducing Python gate vectors in browser',
              'Enables static interactive auditing across all fail-closed boundaries'),
@@ -369,6 +371,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'actions': (
             ("Read Author's Guided Paper Walkthrough", '../blog-osef-video-evidence.html', True),
+            ('Read the benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
             ('Read arXiv Preprint (v3)', 'https://arxiv.org/abs/2607.29401v3', False),
             ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
@@ -489,8 +492,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         },
         'subsystems': (
             ('1', 'Live TechDocs Source Capture', 'zebra-public-site-archive (techdocs.zebra.com)',
-             'Versioned public vendor pages pinned with capture timestamps & SHA-256 hashes',
-             'Prevents silent vendor doc edits from invalidating reproducibility audits'),
+             'Links to public vendor pages and source excerpts for human review',
+             'Separates the recorded finding from later changes to the vendor page'),
             ('2', '54 Retrospective Forum Cases', 'Browser verification harness · guidance-planner.js',
              'Retrospective review of 54 public forum developer questions alongside 9 separate live TechDocs audit findings',
              'Identifies recurring device-version discrepancies without conflating forum review with synthetic leaderboards'),
@@ -500,7 +503,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('4', 'Exclusive Workbench Bundle', 'cs496-evidence-agent/case_workbench.py',
              'Writes immutable COMPLETE.json receipt with network_called=False on inspect',
              'Separates local case review from unapproved publication or silent model calls'),
-            ('5', 'Signed SHA Exhibition Manifest', 'DELIVERY.md · forge-2026-exhibition release',
+            ('5', 'Exhibition Handoff Artifacts', 'DELIVERY.md · forge-2026-exhibition release',
              'Pins 4-page executive PDF (e9eb3a0c...), 56s screen capture & Draw.io SVG',
              'Separates frozen exhibition handoff artifacts from ongoing lab iterations'),
             ('6', '4-Tab Plain-English Portal', 'zebra-techdocs-practicum.vercel.app',
@@ -585,6 +588,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'actions': (
             ('Explore WeFlow-Harness Brief', 'weflow-harness.html', True),
             ('Read the Qwen cutover note', '../qwen-serving-cutover.html', False),
+            ('Work the single-slot timing exercise', '../blog-strata-04-request-admission.html', False),
             ('Explore Agent Continue Brief', 'agent-continue.html', False),
             ('Spartina Technology on GitHub', 'https://github.com/Spartina-Technology', False),
         ),
@@ -675,7 +679,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('PyPI v0.2.0', 'Installable Python package + drop-in GitHub Action with SARIF', '#047857'),
             ('Pydantic v2', 'Strict typed claim/risk schemas reject unstructured prose drift', '#002fa7'),
             ('Minority Kept', 'Dissenting critiques survive synthesis alongside consensus verdicts', '#ff6b35'),
-            ('Blind /blind', 'Per-reviewer randomized order masking eliminates position bias', '#ffd500'),
+            ('Blind /blind', 'Complementary candidate order and a two-ballot reveal gate', '#ffd500'),
         ),
         'actions': (
             ('Open DebateEngine Live Demo', 'https://1235357.github.io/debate-engine/', True),
@@ -689,8 +693,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             'stem': 'debate-engine-architecture',
             'heading': 'Adversarial structured critique paired with order-masked blind evaluation',
             'caption': (
-                'Read the diagram first: typed Pydantic v2 claims dispatch downward into the parallel critic hexagon pool before identity stripping emits '
-                'CI SARIF and passes blinded candidate pairs across into the /blind order-masked receipt store.'
+                'The left lane follows structured critiques into synthesis and SARIF export. '
+                'The right lane follows a separate ReviewReceipt ballot through review and reveal.'
             ),
             'requires_file': True,
         },
@@ -698,21 +702,21 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('1', 'Pydantic v2 Task & Claim Schema', 'debate_engine/schemas/ (config · critique · consensus)',
              'Enforces TaskType, target_area, evidence, and severity enums on every round',
              'Rejects unstructured prose critiques before synthesis or SARIF formatting runs'),
-            ('2', 'Adversarial Multi-Round Debate', 'debate_engine/orchestration/debate.py (DebateOrchestrator)',
-             'Round 1 Proposals -> Cross-Critique -> Quorum -> Round 2 Revisions -> Judge',
-             'Forces an explicit Devil’s Advocate role rather than sycophantic agreement'),
-            ('3', 'Identity Stripping & Dissent', 'orchestration/base.py (anonymize_critiques)',
-             'Masks critic identities before consensus while preserving minority dissent',
-             'Computes Conformity Impact Score (CIS) and retains non-consensus risk flags'),
-            ('4', 'Deterministic CI SARIF Output', 'debate_engine/output/sarif.py · eval/metrics.py',
-             'Exports CritiqueSchema results into GitHub Code Scanning SARIF & 7 Eval metrics',
-             'Surfaces high-severity findings directly inside pull-request review diffs'),
+            ('2', 'Multi-Round Debate', 'debate_engine/orchestration/debate.py (DebateOrchestrator)',
+             'Collects proposals, peer critiques, and revisions for a judge to synthesize',
+             'Uses structured critique fields across rounds'),
+            ('3', 'Critic Labels and Disagreement', 'orchestration/base.py (anonymize_critiques)',
+             'Replaces critic labels before peer review and retains the adversarial role flag',
+             'The judge can record disagreements and minority opinions'),
+            ('4', 'Evaluation and SARIF Export', 'debate_engine/output/sarif.py · eval/metrics.py',
+             'Measures serious critique uptake among meaningful revisions with CIS',
+             'Exports selected summary critiques as code-scanning records'),
             ('5', 'Order-Masked /blind Room', 'reviewreceipt-deepspace/src/actions/blind.ts',
              'Assigns complementary order1 != order2 display masks per registered reviewer',
-             'Eliminates left/right position bias and vendor name anchoring across raters'),
+             'Shows the candidates in opposite positions for the two reviewers'),
             ('6', 'Locked Ballot & Canonical Receipt', 'src/actions/blind.ts (submitBlindVote · syncBlindReceipt)',
-             'Locks A/B/tie + rationale before syncing verifiable receipt & revealing identity',
-             'Keeps blinded preference ballots tamper-evident and distinct from factual truth'),
+             'Records an A/B/tie choice and rationale before the reveal',
+             'Exports the ballots and their original-to-displayed candidate mapping'),
         ),
         'contract_snippet': (
             'Position-masked /blind room permutation and locked ballot reveal contract',
@@ -727,10 +731,10 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
         ),
         'decisions': (
             (
-                '01 · Mandatory Devil’s Advocate Rotation & Minority Preservation',
-                'Naive multi-agent voting collapses rapidly into sycophantic consensus that erases valid edge-case warnings. '
-                'Assigning an explicit adversarial role each round and serializing minority dissent preserves concrete risk signals for human decision-makers.',
-                'Shipped in DebateEngine v0.2.0 with typed Pydantic v2 contracts and SARIF output.',
+                '01 · Keep a concrete disagreement visible',
+                'The judge can keep a minority opinion with the conclusion. For a concern such as a duplicate export, '
+                'the recorded critique gives a reviewer a specific behavior to test.',
+                'The DebateEngine lesson traces a reproducible example through the v0.2.0 scoring and export functions.',
             ),
             (
                 '02 · Schema-First Critique Directly Inside Pull-Request CI',
@@ -739,9 +743,9 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                 'Demonstrated in the live DebateEngine interactive walkthrough and GitHub Action.',
             ),
             (
-                '03 · Neutralizing Position & Brand Bias in Human Adjudication',
-                'When evaluators know which model produced Candidate A vs. Candidate B, preference scores track brand expectations rather than evidence quality. '
-                'ReviewReceipt strips provenance labels, randomizes presentation order per rater, and exports tamper-evident ballot receipts.',
+                '03 · Counterbalancing candidate order in human review',
+                'Candidate labels and position can influence a reviewer’s choice. '
+                'ReviewReceipt masks identity during review, uses opposite order for the two reviewers, and exports the completed ballots.',
                 'Deployed publicly at scopecheck-zye.app.space with React + Hono.',
             ),
         ),
@@ -754,7 +758,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                     (
                         'Try ReviewReceipt Web App',
                         'https://scopecheck-zye.app.space/',
-                        'Order-masked side-by-side candidate comparator exporting verifiable human adjudication ballots.',
+                        'Side-by-side candidate comparison with complementary order and an export of recorded ballots.',
                     ),
                     (
                         'ReviewReceipt Source Code',
@@ -861,7 +865,6 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                          has_agent_continue_blog=False, available_blog_pages=None, all_briefs=PROJECT_BRIEFS):
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="../SITE-LICENSE.txt">Site license</a>' if public_release else ''
-    rag_guide_nav = '<a href="../browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
 
     # Keep action links strictly valid in partial synthetic builds (e.g., FreshBuildTest without browser-rag or blog)
     actions_html = []
@@ -911,6 +914,9 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         for head, body, proof in brief['decisions']
     )
 
+    sections = [('decisions-title', 'Design decisions')]
+    if subsystems_html or archived_subsystems:
+        sections.insert(0, ('subsystems-title', 'System components'))
     extra_html = ''
     for sec in brief.get('extra_sections', ()):
         items = []
@@ -926,6 +932,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                 '</li>'
             )
         if items:
+            sections.append((sec['id'], sec['title']))
             extra_html += (
                 f'<section id="{escape(sec["id"], quote=True)}" class="portfolio-section">'
                 f'<div class="section-heading"><p class="eyebrow">{escape(sec["eyebrow"])}</p>'
@@ -933,6 +940,10 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                 f'<ul class="archive-index">{"".join(items)}</ul></section>'
             )
 
+    sections.append(('project-scope', 'Scope and evidence'))
+    section_links = ''.join(
+        f'<a href="#{escape(anchor, quote=True)}">{escape(label)}</a>' for anchor, label in sections
+    )
     sibling_links = ''.join(
         f'<a href="{escape(other["slug"])}.html">{escape(other["short_name"])} →</a>'
         for other in all_briefs if other['slug'] != brief['slug']
@@ -991,6 +1002,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="hero-actions">{"".join(actions_html)}</div>
 </div>
 </section>
+<nav class="case-reading-nav" aria-label="On this case study">{section_links}</nav>
 <section class="gz-stats" aria-label="Key verified evidence">{stats_html}</section>
 {primary_fig}
 {secondary_fig}
@@ -1001,13 +1013,13 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
 </section>
 {extra_html}
-{archived_fig}{archived_subsystems}<section class="portfolio-section" aria-label="Scope and attribution">
+{archived_fig}{archived_subsystems}<section class="portfolio-section" id="project-scope" aria-label="Scope and attribution">
 <p class="course-bridge showcase-boundary">{escape(brief["boundary"])}</p>
 </section>
 <section class="portfolio-section project-brief-nav" aria-label="Explore other project briefs">
-<div class="section-heading"><p class="eyebrow">CONTINUE EXPLORING</p>
-<h2>Other architecture briefs</h2></div>
-<div class="project-links"><a href="../index.html#projects">← Back to full portfolio</a>{sibling_links}</div>
+<div class="section-heading"><h2>Explore other projects</h2></div>
+<p><a href="../index.html#projects">Project overview</a> · <a href="../atlas.html">Project map</a></p>
+<details><summary>All project briefs</summary><div class="project-links">{sibling_links}</div></details>
 </section>
 </main>
 <footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>

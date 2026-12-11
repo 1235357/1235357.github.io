@@ -5,7 +5,7 @@ category: technical-article
 domain: financial-rag
 status: published
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 source_type: implementation-and-primary-documentation
 metadata_version: 2
 tags: [nu-mscs, type/article, domain/financial-rag, ray, serving, caching]
@@ -13,153 +13,106 @@ tags: [nu-mscs, type/article, domain/financial-rag, ray, serving, caching]
 
 # Scaling RAG for production
 
-> **Scope guardrail:** Scaling ingestion and inference throughput (Ray Data heterogeneous CPU/GPU pipelines, `PrefixCacheAffinityRouter`, N-gram speculative decoding, and semantic caches) lowers cost and Time to First Token (TTFT); semantic caches must still incorporate date, version, and user-scope qualifiers inside cache keys so stale answers never bleed across fiscal years.
+A GPU embedder can sit idle while the ingestion pipeline parses PDFs. A serving replica can keep a short request waiting while it processes a long prompt. Each symptom calls for a different measurement. Start by locating the wait, then decide which computation you can move, repeat safely, or reuse.
 
-**Question.** Why do single-process RAG prototypes leave expensive GPUs sitting `60–75%` idle during ingestion — and how do **heterogeneous streaming pipelines**, **prefix caching**, and **multi-level caches** cut latency without serving stale data?
-
-In a sequential single-machine loop, expensive GPUs wait idly while CPUs decompress PDFs, split pages, and run OCR; online at serving time, long repeated RAG system prompts recompute identical KV tensors on every request. Anyscale's [Scale RAG for production guide](https://docs.anyscale.com/rag/production-scalability) solves both bottlenecks cleanly using streaming CPU/GPU actor separation, cache-aware routing, speculative decoding, and qualifier-safe caching.
-
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">PRODUCTION SCALING · RAY + SERVING</span><strong class="def-term">Decoupled Streaming &amp; Prefix Reuse</strong></div>
-  <div class="def-body"><strong>Ingestion scaling</strong> streams CPU PDF parsing continuously into stateful GPU actor pools and persists intermediate Parquet before bulk vector-DB upsert. <strong>Serving scaling</strong> pins static prompt prefixes first, routes requests via <code>PrefixCacheAffinityRouter</code>, and accelerates greedy RAG templates using n-gram speculative decoding.</div>
-</div>
-
-<div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Inspect context-token packing, Prefix KV-Cache reuse &amp; TTFT savings inside <code>In [5]</code>, and benchmark pipeline configs in <code>In [8]</code>.</span>
-<a href="browser-rag/notebook.html#cell-eval">Open In [8] Production Eval &amp; Cache Lab →</a>
-</div>
+This chapter works through a fixed ingestion example, a reproducible Notebook simulation, and one historical Strata incident. During ingestion, count completed chunks per second. During serving, measure time to first token (TTFT) and record timeouts separately. Before returning a cached answer, check which evidence and permissions made that answer valid.
 
 ## Heterogeneous CPU-GPU ingestion pipelines
 
-Read the diagram first to see how Ray Data isolates CPU preprocessing from GPU embedding actors and decouples vector-store writes behind immutable Parquet checkpoints:
+Suppose a CPU pool produces 120 chunks per second, one GPU embedding pool can encode 200 chunks per second, and the sink can accept 160 chunks per second. In this teaching example, a fully overlapped pipeline can sustain at most **min(120, 200, 160) = 120 chunks per second**. Increasing the embedding pool alone leaves that upper bound at 120. If parsing rises to 180, the sink caps this example at 160. This simple bound assumes steady input and comparable units. Measure queue depth and stage throughput to locate the actual bottleneck.
 
 <figure class="kunling-figure" id="heterogeneous-ingestion-ray-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/10a-heterogeneous-ingestion-ray.svg" alt="Anyscale Ray Data heterogeneous ingestion pipeline: Data Repo (S3) -> Extract Pages -> Chunks -> GPU Actor Embedder -> Decoupled Parquet -> Chroma/DB, backed by separate CPU Worker Pool and GPU Worker Pool via streaming drop arrows." loading="eager" decoding="async">
+<img src="figures/10a-heterogeneous-ingestion-ray.svg" alt="The ingestion diagram separates CPU page extraction and chunking from GPU embedding, then stages embeddings in Parquet before loading the vector index." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1 · Heterogeneous Ray Data streaming pipeline separating stateless CPU workers, stateful GPU embedding actors, and Parquet storage (<a href="https://docs.anyscale.com/rag/production-scalability">Anyscale Production Scalability guide</a>). <a href="figures/10a-heterogeneous-ingestion-ray.svg">Open full-size SVG →</a> · <a href="figures/10a-heterogeneous-ingestion-ray.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption><strong>Figure 1.</strong> Trace chunks from the CPU pool to GPU embedding, then through a persisted Parquet artifact to the vector store. The arrows show a proposed data flow. <a href="figures/10a-heterogeneous-ingestion-ray.svg">Open full-size SVG →</a> · <a href="figures/10a-heterogeneous-ingestion-ray.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 ### System Functional Decomposition
 
-<ol class="process">
-  <li><strong>Stream CPU Parsing Across Stateless Workers</strong><span>Distribute PDF reading, OCR, and recursive text chunking across elastic CPU pools so GPUs never stall on I/O.</span></li>
-  <li><strong>Batch Into Stateful GPU Embedding Actors</strong><span>Keep Sentence-Transformer / BGE models loaded once per GPU worker across all micro-batches via <code>ActorPoolStrategy</code>.</span></li>
-  <li><strong>Decouple Compute From DB Writes via Parquet</strong><span>Write chunk text + spans + embeddings to durable object storage (Parquet) so vector-DB retries stay idempotent without re-running GPUs.</span></li>
-  <li><strong>Order Prompts Static-First for KV Prefix Cache</strong><span>Put unchanging system instructions and shared chunk context first, placing variable user questions last to maximize vLLM KV reuse.</span></li>
-  <li><strong>Route Stateful Requests via Prefix Affinity</strong><span>Use Ray Serve's <code>PrefixCacheAffinityRouter</code> alongside quantization and 2–4 token n-gram speculative decoding to slash TTFT.</span></li>
-  <li><strong>Guard Semantic Caches With Qualifiers &amp; TTL</strong><span>Combine L1 exact hash, L2 qualifier-keyed semantic cache, and webhook/data-version keys so corpus updates evict stale replies immediately.</span></li>
-</ol>
-
-Look how compact the production Ray Data streaming pipeline is — CPUs stream chunks continuously while GPU actors stay loaded once:
-
-```python
-import ray
-
-class GpuEmbedder:
-    def __init__(self):
-        from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer("BAAI/bge-base-en-v1.5", device="cuda")
-
-    def __call__(self, batch: dict) -> dict:
-        batch["embedding"] = self.model.encode(list(batch["text"]), normalize_embeddings=True)
-        return batch
-
-ds = (
-    ray.data.read_binary_files("s3://filings-bucket/2026/")
-    .flat_map(extract_and_chunk_cpu)  # Runs across stateless CPU workers
-    .map_batches(
-        GpuEmbedder,
-        compute=ray.data.ActorPoolStrategy(min_size=2, max_size=8),
-        num_gpus=1,
-        batch_size=64,
-    )
-)
-ds.write_parquet("s3://filings-bucket/prepared-embeddings-v2/")
-```
+1. **Prepare chunks on CPU.** Keep each chunk tied to its original document and source spans. Record parse failures and count emitted chunks before comparing runs.
+2. **Embed batches on GPU.** Ray Data accepts a callable class in `map_batches`. The worker can initialize the embedding model once and reuse it across batches. `ActorPoolStrategy` controls that class-based worker pool. Size the batches using measured throughput and memory. [Ray Data guide to class-based transforms](https://github.com/ray-project/ray/blob/master/doc/source/data/transforming-data.md#statefulclass-based-transforms)
+3. **Persist a versioned Parquet artifact.** Save chunk IDs, source metadata, and embedding configuration before loading the index. A sink retry can replay that artifact. Stable IDs and explicit handling of removed records determine whether replay leaves the index in the intended state.
 
 ## Prefix caching and multi-level cache design
 
-At query time, **Time to First Token (TTFT)** during the prefill stage dominates latency because RAG prompts routinely exceed `2,000+` tokens of instructions and retrieved chunks.
+During prefill, a model computes attention state for the input prompt. vLLM can reuse cached key-value (KV) blocks for matching full token blocks, identified by their tokens, the parent block hash, and relevant extra identifiers. Put stable instructions first when the prompt format allows it. Treat changed source text, tokenizer configuration, or authorization as reasons to recheck the corresponding reuse assumptions. [vLLM automatic prefix caching design](https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md)
 
 <figure class="kunling-figure" id="serving-prefix-multilevel-cache-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/10b-serving-prefix-multilevel-cache.svg" alt="Serving cache topology routing queries across L1 Exact SHA-256 Embed Cache, L2 Qualifier-Guarded Semantic Cache (>=0.96), and PrefixAffinityRouter -> vLLM Replica Pool (L3 Shared KV Cache) with Data Version + Webhook Purge." loading="eager" decoding="async">
+<img src="figures/10b-serving-prefix-multilevel-cache.svg" alt="An exact query embedding cache, a qualifier-checked response cache and a serving replica prefix cache reuse different data at different stages." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 2 · Multi-level caching (L1 embed, L2 qualifier-scoped semantic, L3 KV prefix) and PrefixCacheAffinityRouter routing across vLLM replicas. <a href="figures/10b-serving-prefix-multilevel-cache.svg">Open full-size SVG →</a> · <a href="figures/10b-serving-prefix-multilevel-cache.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption><strong>Figure 2.</strong> Follow the three cache lookups and ask what each can skip. The similarity cutoff and routing labels are design examples. Actual cache warmth and response eligibility have to be checked at request time. <a href="figures/10b-serving-prefix-multilevel-cache.svg">Open full-size SVG →</a> · <a href="figures/10b-serving-prefix-multilevel-cache.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-Notice how three complementary cache tiers minimize both GPU FLOPs and monetary API bills:
+| Reuse target | What a hit can skip | Condition to check |
+| --- | --- | --- |
+| Exact query embedding | Encoding the normalized query again | The text and embedding configuration match. Retrieval still applies the current access and evidence filters. |
+| Cached answer | Some or all of the retrieval and generation path | The answer is valid for this entity, fiscal period, dataset version and authorized scope. Reject unresolved or mismatched qualifiers before scoring similarity. |
+| Prompt prefix KV | Recomputing a shared portion of prefill | The relevant full token blocks are warm and available to an eligible serving replica. Record queue delay separately from prefill. |
 
-- **Design prompts static-first:** Place the fixed system prompt (`You are a financial analyst...`) and reusable retrieved chunks **before** user-specific trailing variables (`Current query / date`) so vLLM automatically hashes and reuses KV prefix blocks across users asking different questions about the same filing.
-- **L1 Embedding Cache:** Keyed by exact SHA-256 of normalized query + active model ID — skips query encoding for recurring queries.
-- **L2 Semantic Cache (with Qualifiers!):** Returns stored completions when cosine `>= 0.96`, **only** if extracted metadata qualifiers (`fiscal_year`, `tenant_id`, `policy_version`) match identically.
-- **Invalidation Rules:** Combine **Adaptive TTL** (minutes for live tickers, days for historical 10-Ks), **CMS Webhooks** on doc edits, and **Versioned Cache Keys** (`dataset_version_sha`) so stale entries miss instantaneously on deployment.
-
-<div class="hchart" role="img" aria-label="Time to First Token reduction from prefix caching and speculative decoding">
-  <p class="hchart-title">P95 TIME TO FIRST TOKEN · 2,400-TOKEN RAG PROMPT BENCHMARK</p>
-  <div class="hchart-row is-hi"><span class="hchart-label">PrefixCacheAffinityRouter + vLLM KV Reuse</span><div class="hchart-track"><span class="hchart-fill" style="--w:24%"></span></div><strong class="hchart-val">110 ms</strong></div>
-  <div class="hchart-row"><span class="hchart-label">Stateless Round-Robin (No Affinity)</span><div class="hchart-track"><span class="hchart-fill" style="--w:68%"></span></div><strong class="hchart-val">310 ms</strong></div>
-  <div class="hchart-row"><span class="hchart-label">Cold Full Prefill + Uncached Embed</span><div class="hchart-track"><span class="hchart-fill" style="--w:100%"></span></div><strong class="hchart-val">460 ms</strong></div>
-</div>
-
-## N-gram speculative decoding & selecting a production vector DB
-
-On templated, low-temperature RAG generation, output openings often repeat words and schema keys verbatim from retrieved chunks. **N-Gram Speculative Decoding** drafts `k = 2..4` look-ahead tokens from prompt n-grams and validates them in a single target-model forward pass — paired cleanly with **quantization** (`FP8`/`AWQ`) for dense GPU memory savings. Meanwhile, moving from prototype to production requires matching your vector database architecture to scale, filtering, and hybrid-search needs:
-
-<figure class="kunling-figure" id="ngram-speculative-vectordb-figure">
-<div class="diagram-scroll-frame">
-<img src="figures/10c-ngram-speculative-and-vectordb-matrix.svg" alt="Two-panel serving & storage matrix: top shows N-Gram Speculative Decoding drafting k=2..4 tokens validated in one target pass; bottom compares Pinecone, Weaviate, Milvus, Qdrant, Chroma, and pgvector production tradeoffs." loading="eager" decoding="async">
-</div>
-<figcaption>Figure 3 · N-Gram speculative decoding loop and the 6-engine production vector database selection matrix. <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg">Open full-size SVG →</a> · <a href="figures/10c-ngram-speculative-and-vectordb-matrix.drawio">Editable Draw.io XML →</a></figcaption>
-</figure>
-
-| Vector Database | Deployment Model | Ideal Use Case | Key Differentiator |
-| --- | --- | --- | --- |
-| **Pinecone** | Managed (SaaS) | Commercial SaaS teams optimizing time-to-market | Serverless auto-scaling with minimal cluster ops |
-| **Weaviate** | Open-source / Managed | Hybrid keyword + vector workloads | Native BM25 + vector fusion and modular schema design |
-| **Milvus** | Open-source / Managed | Billion-scale / on-premise enterprise corpora | Distributed architecture built for extreme scale |
-| **Qdrant** | Open-source / Managed | Cost- and latency-sensitive filtering heavy workloads | Memory-efficient Rust engine with fast payload filters |
-| **Chroma** | Open-source / Managed | Local-first prototype-to-cloud AI applications | Native full-text + vector + metadata in one clean API |
-| **pgvector** | PostgreSQL Extension | Teams already running Postgres needing unified SQL | Keeps vectors alongside relational ACID tables |
+A cache-aware router such as the `PrefixCacheAffinityRouter` named in the diagram can prefer a warm replica. Compare that option with the queue at the time of admission. For answer caches, a time-to-live limits age. Version and authorization checks handle changes that make an answer ineligible before its expiry.
 
 <div class="compare-pair">
 <div class="compare-card is-positive">
-<p class="compare-badge">VERIFIED PATTERN · STREAMING RAY + QUALIFIER KEYS</p>
-<p class="compare-title">Decouple Parquet ingestion, align static prompt prefixes, and hash qualifiers into caches</p>
-<p>Maximizes GPU utilization with stateful actors, hits replica KV prefix caches deterministically, and avoids cross-year semantic cache collisions.</p>
+<p class="compare-title">The question is unchanged</p>
+<p>A repeated request for the same fiscal year and source version can check a scoped cached answer before retrieving again.</p>
 </div>
 <div class="compare-card is-negative">
-<p class="compare-badge">COMMON ANTI-PATTERN · BARE EMBEDDING CACHE KEYS</p>
-<p class="compare-title">Putting timestamps at prompt position 0 &amp; caching strictly by vector distance</p>
-<p>Invalidates KV prefix caches on every request and falsely serves stored 2024 answers to 2025 questions whose embeddings score <code>0.97</code> cosine similarity.</p>
+<p class="compare-title">Only the year has changed</p>
+<p>The words can still look nearly identical. The cached answer now misses on fiscal period, so retrieval must resolve the new period.</p>
 </div>
 </div>
 
-<figure class="kunling-figure" id="canary-eval-observability-figure">
-<div class="diagram-scroll-frame"><img src="figures/10d-canary-eval-and-observability.svg" alt="Production RAG canary evaluation and trace observability flow routing 5 percent traffic, measuring Recall@5 and Faithfulness on 48 queries, and auto-rolling back regressions" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 4 — Production Canary Evaluation &amp; Automated Rollback Gate.</strong> Separating retrieval recall drops from generator faithfulness regressions before promoting a new index or prompt to 100% traffic. <a href="figures/10d-canary-eval-and-observability.svg">Open full-size SVG →</a> · <a href="figures/10d-canary-eval-and-observability.drawio">Editable Draw.io XML →</a></figcaption>
+### Run the Notebook estimator with one changed input
+
+Open the [Production Scaling Estimator in Notebook Cell [8]](browser-rag/notebook.html#cell-eval). Set 5,000 documents, 25 requests per second, 20% semantic hit rate, and FP8. Change only the prefix hit setting from 0% to 75%. The formula gives **486 ms** and **246 ms**. They represent modeled TTFT under the selected assumptions. Cell [5] separately visualizes how much of a constructed prompt sits in the reusable portion. [Inspect context packing in Cell [5]](browser-rag/notebook.html#cell-context)
+
+The following Node.js check exercises the same function as the Notebook.
+
+```js
+import assert from 'node:assert/strict';
+import { estimateProductionScaling } from './browser-rag/notebook-engine.mjs';
+
+const fixed = { corpusDocs: 5000, qps: 25, semanticCacheHitRate: 0.2, quantization: 'FP8' };
+const modeledTtftMs = [0, 0.75].map(prefixCacheHitRate =>
+  estimateProductionScaling({ ...fixed, prefixCacheHitRate }).optimizedTtftMs
+);
+assert.deepEqual(modeledTtftMs, [486, 246]);
+console.log(modeledTtftMs);
+```
+
+Save the snippet at the checkout root as an `.mjs` file and run it with `node`. The estimator assumes a 680 ms baseline, an FP8 factor of 1.3, a prefill multiplier of `1 − 0.66 × prefix hit rate`, and a semantic multiplier of `1 − 0.35 × 0.20`. At 75% prefix hits those inputs yield `round(680 × 0.505 ÷ 1.3 × 0.93) = 246 ms`. To time a live system, send the same prompts under a controlled warm and cold workload and retain arrival, admission, first-token, and timeout observations.
+
+## N-gram speculative decoding & selecting a production vector DB
+
+N-gram speculative decoding proposes candidate output tokens from matching prompt or generated text. The target model verifies the candidates. If this optimization is relevant to your workload, measure accepted tokens per proposal and end-to-end latency with the same model, sampling settings and request mix. Prefix caching concerns input prefill. Speculative decoding concerns generation after prefill. [llama.cpp speculative decoding and n-gram implementations](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md)
+
+<figure class="kunling-figure" id="ngram-speculative-vectordb-figure">
+<div class="diagram-scroll-frame">
+<img src="figures/10c-ngram-speculative-and-vectordb-matrix.svg" alt="The upper panel traces proposed tokens through target-model verification. The lower panel lists candidate stores and selection dimensions." loading="eager" decoding="async">
+</div>
+<figcaption><strong>Figure 3.</strong> The decoding sketch shows a fixed draft length for illustration. Read the store matrix as a starting list for testing one workload under the same filters, corpus and load. <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg">Open full-size SVG →</a> · <a href="figures/10c-ngram-speculative-and-vectordb-matrix.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<aside class="summary-card" aria-label="Key engineering takeaways">
-  <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>
-  <div class="summary-grid">
-    <div class="summary-item"><strong>1. Separate CPU Prep From GPU Actors</strong><p>Stream Ray Data batches and write Parquet before DB upsert so GPU work is never wasted.</p></div>
-    <div class="summary-item"><strong>2. Route Prefixes to Warm Replicas</strong><p>Put static prompts first, use <code>PrefixCacheAffinityRouter</code>, and tune 2–4 tok n-gram drafting.</p></div>
-    <div class="summary-item"><strong>3. Key Semantic Caches Safely</strong><p>Include dates, dataset versions, and tenant scopes inside every L2 semantic cache lookup.</p></div>
-  </div>
-</aside>
+Compare candidate vector stores by filtered recall and latency on the same records and queries. Test whether each honors entity, period and tenant filters and can replace or remove entries during an index change. Include peak index build time, ingest throughput and recovery operations if they affect the choice.
 
-<div class="gz-callout is-verify">
-<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
-<p>You enable an L2 Semantic Cache at cosine threshold <code>0.95</code> keyed only by query embedding. On Monday, a user asks: <em>"What are the top AI risk factors in 2024?"</em> and gets cached. On Tuesday, another user asks: <em>"What are the top AI risk factors in 2025?"</em> — which embeds at <code>0.97</code> similarity. What breaks, and what two cache key additions eliminate this failure cleanly?</p>
-</div>
+<figure class="kunling-figure" id="canary-eval-observability-figure">
+<div class="diagram-scroll-frame"><img src="figures/10d-canary-eval-and-observability.svg" alt="A sample canary plan sends a portion of traffic to a candidate and uses separate retrieval and answer evaluations before promotion." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 4.</strong> A sample canary checks staged index and prompt changes through distinct retrieval and answer metrics. The traffic fraction, case count, and thresholds in the original illustration are example settings. Choose them for the workload and agree on a rollback condition before running the canary. <a href="figures/10d-canary-eval-and-observability.svg">Open full-size SVG →</a> · <a href="figures/10d-canary-eval-and-observability.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+### Apply the checks to a new case
+
+In this fictional exercise, a parser supplies 150 chunks per second, the embedder handles 110, and the sink accepts 180. The team doubles parser throughput. Meanwhile, a question matches a cached answer in entity and fiscal year, but the source has advanced to a new version. Which ingestion stage should the team measure next? Can the answer cache return its old result? If a short chat request also times out, which timestamps or outcomes would help diagnose that symptom?
 
 <details class="chapter-note">
-<summary>Check your prediction: semantic cache qualifier collisions</summary>
-<p>Because the two embeddings score <code>0.97 &gt; 0.95</code>, bare cosine lookup serves the cached 2024 risk factors directly to the 2025 user with zero retrieval! Fix both risks cleanly by <strong>(1)</strong> keying cache entries by extracted temporal/version qualifiers (<code>fiscal_year</code> + <code>tenant_scope</code>) alongside semantic distance, and <strong>(2)</strong> embedding <code>dataset_version</code> inside every key so knowledge-base updates force clean invalidation.</p>
+<summary>Check your decisions</summary>
+<p>The steady-state upper bound stays at 110 chunks per second. Check the queue before embedding and measure embedding throughput first. Treat the source version mismatch as an answer-cache miss and retrieve from the current version. For the chat request, record arrival, admission if observed, the first token if observed, and the deadline outcome. The model-list probe has its own timing.</p>
 </details>
 
 ## Real Single-Node Scaling: Heterogeneous MoE Offload & Prefix-Cache Discipline
 
-When teams move from cloud Ray clusters to self-hosted local inference, the exact same prefix-cache and hardware-budgeting laws govern throughput. On our standby single-GPU workstation (`1× 24 GiB RTX A5000 + 250 GiB DDR5`), combining **adaptive VRAM hot-expert residency**, **two-tier INT8 KV caching (`32K` VRAM + `32 GiB` DDR5 prefix cache -> `99.47%` VRAM hit rate)**, and **4-token MTP speculation** sustains `262K` context at `56.3 / 44.4 tok/s` with `0.0 MB` decode disk I/O—provided the harness never mutates leading prompt bytes! Explore the interactive hardware calculator in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html) or read [Heterogeneous Local LLM Ch. 01](blog-strata-01-moe-offload.html) and [Ch. 02](blog-strata-02-kv-mtp-262k.html).
+The Strata chapter records a November 8, 2026 run on one partially offloaded generation slot. Its 236,798-token input completed and returned `OK`. During the long prefill, the model-list probe responded in about 35 ms while the tested short chat requests timed out. The retained records describe request completion and contention on that configuration. A matched idle/busy first-token trace would be necessary to isolate the wait. The Notebook above has its own assumptions and reports modeled values. [Read the Strata request admission walkthrough and its screened measurement fields](blog-strata-04-request-admission.html)
+
+Continue with the [local serving project brief](projects/heterogeneous-systems.html) for the project scope, or [Strata’s context-memory exercise](blog-strata-02-kv-mtp-262k.html) to calculate a separate resource budget.

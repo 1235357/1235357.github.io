@@ -410,8 +410,8 @@ if (typeof document !== 'undefined') {
       chip(`VRAM: ${res.breakdownMiB.totalVramMiB.toLocaleString()} / ${res.vramBudgetMiB.toLocaleString()} MiB`, res.fitsVram ? 'sl-chip-ok' : 'sl-chip-danger'),
       chip(`DDR5 Spill KV: ${res.ddr5KvGiB} GiB`, 'sl-chip-ikb'),
       chip(`Hot-Expert Hit: ${res.hotHitRatePct}%`),
-      chip(`Strata: ${res.strataTps} tok/s (${res.speedupRatio}x vs llama.cpp)`, 'sl-chip-ok'),
-      chip(`TTFT Saved: ${res.ttftSavedPct}%`, 'sl-chip-warn'),
+      chip(`Modeled Strata: ${res.strataTps} tok/s (${res.speedupRatio}x against scenario baseline)`, 'sl-chip-ok'),
+      chip(`Modeled TTFT savings: ${res.ttftSavedPct}%`, 'sl-chip-warn'),
     );
 
     const vHost = document.getElementById('sl-strata-vram-svg');
@@ -475,7 +475,7 @@ if (typeof document !== 'undefined') {
       chip(`Role: ${res.role}`, 'sl-chip-ikb'),
       chip(`Tools: ${res.exposedCount}/${res.totalTools} (pruned ${res.prunedCount})`, 'sl-chip-ok'),
       chip(`Schema Tokens Saved: ${res.savedTokens} tok`),
-      chip(`KV Prefix Hit: ${res.prefixHitPct}%`, 'sl-chip-ikb'),
+      chip(`Modeled prefix reuse: ${res.prefixHitPct}%`, 'sl-chip-ikb'),
       chip(`Gate 3: ${res.gateVerdict}`, res.hashMatches ? 'sl-chip-ok' : 'sl-chip-danger'),
     );
 

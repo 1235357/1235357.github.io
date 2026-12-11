@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fafaf8">
-  <title>Northwestern Forge × Zebra — Documentation RAG Pipeline</title>
+  <title>Northwestern Forge × Zebra — How a documentation finding was checked</title>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -14,14 +14,8 @@
       }
     })();
   </script>
+  <link rel="stylesheet" href="../assets/typography/atkinson.css">
   <style>
-    @font-face {
-      font-family: "Manrope";
-      src: url("../assets/typography/Manrope-Variable.ttf") format("truetype");
-      font-weight: 200 800;
-      font-style: normal;
-      font-display: swap;
-    }
     :root {
       color-scheme: light;
       --bg: #fafaf8;
@@ -39,13 +33,14 @@
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
     * { box-sizing: border-box; }
+    code, kbd, pre, samp { font-family: var(--font-code, 'Atkinson Hyperlegible Mono', Consolas, monospace); }
     body {
       margin: 0;
       padding: 1.25rem;
-      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      font-family: var(--font-reading, 'Atkinson Hyperlegible Next', Arial, sans-serif);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      line-height: 1.6;
     }
     [data-embed="true"] .standalone-bar,
     [data-embed="true"] .header-card { display: none; }
@@ -58,7 +53,7 @@
     .header-card, .detail-card {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 1.15rem 1.35rem;
     }
-    .header-card h1 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.35rem); }
+    .header-card h1 { margin: 0; font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 700; line-height: 1.2; }
     .header-card p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
     .pipeline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
     .gate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
@@ -87,10 +82,10 @@
     }
     button.stage-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--node-color); }
-    .title { font-size: 0.95rem; font-weight: 700; }
-    .sub { font-size: 0.82rem; color: var(--muted); }
-    .detail-card h2 { margin: 0 0 0.4rem; font-size: 1.02rem; }
-    .detail-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .title { font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+    .sub { font-size: 0.875rem; color: var(--muted); }
+    .detail-card h2 { margin: 0 0 0.4rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+    .detail-card p { margin: 0; font-size: 1rem; color: var(--muted); }
     .links { margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.55rem; }
     .links a {
       font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none;
@@ -111,49 +106,49 @@
     </nav>
 
     <header class="header-card">
-      <h1>Northwestern Forge × Zebra · Technical Documentation Verification Pipeline</h1>
-      <p>Click any stage or boundary to inspect the delivered Dec 2026 practicum harness and its non-leaderboard scope.</p>
+      <h1>How a documentation finding was checked</h1>
+      <p>Follow a forum question to the vendor’s guide. Select a step to see what the evidence can support.</p>
     </header>
 
     <div class="pipeline-grid" role="group" aria-label="Pipeline stages">
       <button type="button" class="stage-card" style="--node-color: var(--cobalt);" data-stage="s1" aria-pressed="true">
-        <span class="tag">Step 1 · Corpus</span>
-        <span class="title">Public Docs Ingestion</span>
-        <span class="sub">Hardware guides, firmware releases, explicit URLs</span>
+        <span class="tag">Step 1 · Find the source</span>
+        <span class="title">Open the versioned guide</span>
+        <span class="sub">StageNow 5.14 File Manager</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--violet);" data-stage="s2" aria-pressed="false">
-        <span class="tag">Step 2 · Structure</span>
-        <span class="title">Hierarchy-Preserving Chunks</span>
-        <span class="sub">Keeps CLI flags, tables &amp; warning blocks whole</span>
+        <span class="tag">Step 2 · Compare wording</span>
+        <span class="title">Read the action and input rule</span>
+        <span class="sub">The action uploads; the rule refers to a source</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="s3" aria-pressed="false">
-        <span class="tag">Step 3 · Retrieval</span>
-        <span class="title">Model-Scoped Hybrid Rank</span>
-        <span class="sub">Filters product line + firmware before top-k</span>
+        <span class="tag">Step 3 · Limit the finding</span>
+        <span class="title">Record what conflicts</span>
+        <span class="sub">A documentation discrepancy</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--coral);" data-stage="s4" aria-pressed="false">
-        <span class="tag">Step 4 · UI</span>
-        <span class="title">Citation-First Answer View</span>
-        <span class="sub">Direct links back to archived public manuals</span>
+        <span class="tag">Step 4 · Follow up</span>
+        <span class="title">Ask engineering about the device</span>
+        <span class="sub">Confirm the accepted URI and file name</span>
       </button>
     </div>
 
     <div class="gate-grid" role="group" aria-label="Release and evaluation boundaries">
       <button type="button" class="stage-card dashed" style="--node-color: var(--amber);" data-stage="g1" aria-pressed="false">
-        <span class="tag">Gate A · Non-Leaderboard Boundary</span>
-        <span class="title">No Cross-Model Leaderboard Claim</span>
+        <span class="tag">Evidence scope</span>
+        <span class="title">Forum review and guide audit</span>
         <span class="sub">Reports 54 retrospective forum cases and nine findings from a separate live audit</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="g2" aria-pressed="false">
-        <span class="tag">Gate B · Delivered Dec 2026</span>
-        <span class="title">4-Tab Portal, PDF &amp; Static Archive</span>
-        <span class="sub">Live Vercel practicum portal, 4-page executive PDF &amp; clean public source archive</span>
+        <span class="tag">Public materials</span>
+        <span class="title">Portal, report and archive</span>
+        <span class="sub">Open the case register and dated decision brief</span>
       </button>
     </div>
 
     <section class="detail-card" aria-live="polite">
-      <h2 id="fg-ins-title">Step 1 · Public Docs Ingestion</h2>
-      <p id="fg-ins-body">Collects public printer, scanner, and RFID technical documentation into a verifiable static archive with exact canonical source links so private internal enterprise assets are never leaked.</p>
+      <h2 id="fg-ins-title">Step 1 · Open the versioned guide</h2>
+      <p id="fg-ins-body">Start with the File Manager guide and its Target URI entry. Record the release and section, so another reader can inspect the same wording.</p>
       <div class="links">
         <a href="forge-docs-workflow.svg" download="forge-docs-workflow.svg">Download SVG</a>
         <a href="forge-docs-workflow.drawio" download="forge-docs-workflow.drawio">Download Draw.io</a>
@@ -164,12 +159,12 @@
   <script>
     (function () {
       var NOTES = {
-        s1: ['Step 1 · Public Docs Ingestion', 'Collects public printer, scanner, and RFID technical documentation into a verifiable static archive with exact canonical source links so private internal enterprise assets are never leaked.'],
-        s2: ['Step 2 · Hierarchy-Preserving Chunks', 'Splits manuals along section headings while keeping CLI option tables, ZPL command syntax, and caution banners intact alongside parent section titles.'],
-        s3: ['Step 3 · Model-Scoped Hybrid Retrieval', 'Combines semantic embeddings with metadata filtering on hardware family and firmware revision to block cross-device answer contamination.'],
-        s4: ['Step 4 · Citation-First Answer Interface', 'Surfaces inline source links pointing directly to the public archive section before showing synthesized troubleshooting steps.'],
-        g1: ['Gate A · Non-Leaderboard Scope Boundary', 'The December delivery reviewed 54 public forum cases. A separate live TechDocs audit verified nine source-linked findings.'],
-        g2: ['Gate B · Delivered Practicum Portal & Archive', 'The 4-tab plain-English Vercel portal, 4-page executive PDF, and public archive repository are delivered and inspectable alongside the CS 496 typed precondition agent.']
+        s1: ['Step 1 · Open the versioned guide', 'Start with the File Manager guide and its Target URI entry. Record the release and section, so another reader can inspect the same wording.'],
+        s2: ['Step 2 · Read the action and input rule', 'The upload action sends a file from the device to a server. The Target URI rule describes a source file. Compare the two descriptions on the same versioned page.'],
+        s3: ['Step 3 · Record what conflicts', 'The guide supports a finding about conflicting wording. Save the exact section and tell the writer which phrase disagrees with the action.'],
+        s4: ['Step 4 · Ask engineering about the device', 'The writer can align the descriptions. Confirm which destination syntax the device accepts and where it gets the filename before publishing a working example.'],
+        g1: ['Evidence scope · Two records', 'The December delivery reviewed 54 public forum cases. A separate live TechDocs audit verified nine source-linked findings.'],
+        g2: ['Public materials · Portal and report', 'The portal and public archive link to the forum register, official guides, and separate documentation findings.']
       };
       var btns = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
       var t = document.getElementById('fg-ins-title');

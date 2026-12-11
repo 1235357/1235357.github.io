@@ -1,5 +1,5 @@
 ---
-title: "Research & English Academic Paper Writing Skill (v4.7.5): Zero-Dependency Python Diagnostics & Evidence-Bound Revision"
+title: "What can a paper-title check actually tell you?"
 category: "Agents & MCP"
 domain: "academic-writing-diagnostics"
 status: "published"
@@ -15,133 +15,68 @@ tags:
   - Evidence-Bound Revision
 ---
 
-# Research & English Academic Paper Writing Skill (`v4.7.5`): Zero-Dependency Python Diagnostics & Evidence-Bound Revision
+<a id="research-english-academic-paper-writing-skill-v475-zero-dependency-python-diagnostics-evidence-bound-revision"></a>
 
-> **Scope guardrail:** Open-source Agent Skill and 13-lecture curriculum authored at `1235357/research-english-academic-paper-writing-guide` (`v4.7.5`, 3 GitHub Stars, green CI). Deterministic Python diagnostics audit structure, hype inflation, pronoun ambiguity, and orphan references; they never invent citations, alter experimental results, or substitute for domain peer review.
+# What can a paper-title check actually tell you?
 
-Start with a failure every graduate researcher sees the first time they paste a LaTeX draft into an LLM and type *"Polish this paragraph to sound more academic."*
+A warning about the word `novel` can tell you that a title spends space on a vague claim. It cannot tell you whether the underlying method is new. The [writing guide's title checker](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/check_title.py) provides a concrete way to see this boundary. Its rules inspect one title string at a time.
 
-The model dutifully returns glossy prose—and quietly commits four academic sins:
-1. **Claim inflation:** It upgrades your careful finding (*"reduces latency by 12% on batch size 1"*) into an unverified brag (*"dramatically revolutionizes inference efficiency across all workloads"*).
-2. **Broken LaTeX & citation drift:** It rewrites `\cite{smith2024}` spans, drops negative caveats from your limitations paragraph, or introduces dangling `This shows that...` sentences with no clear noun antecedent.
-3. **Title bloat & missing Abstract moves:** It prefixes titles with filler (*"A Novel Study on..."*) while leaving out the concrete numerical result or gap statement reviewers expect in the first 150 words.
-4. **Orphan tables & figures:** It leaves `Table 2` or `Figure 3` referenced only as `(see Table 2)` without interpreting what the reader is supposed to conclude from the numbers.
+<a id="1-architecture-four-zero-dependency-diagnostic-passes-before-revision"></a>
 
-**Research & English Academic Paper Writing Guide (`v4.7.5`)** turns a 13-lecture scholarly writing curriculum into an **executable, zero-dependency Python diagnostic skill**: before an agent touches a single sentence of your manuscript, deterministic stdlib scripts parse your `.tex` or `.md` draft, strip `%` comments while preserving `\cite{}` and math spans, and emit line-pinned structural findings so every edit remains strictly evidence-bound.
+## Run the actual check
 
----
+From the writing guide repository, run the standard-library script on this example:
 
-## 1. Architecture: Four Zero-Dependency Diagnostic Passes Before Revision
+~~~console
+python skills/research-english-academic-paper-writing-guide/scripts/check_title.py "A Novel Framework for Visual Question Answering"
+~~~
 
-Read **Figure 1** to see why deterministic parsing runs *before* any LLM rewrite suggestion:
+The output counts seven words and reports one finding, `redundancy_signal: matched 'novel'`. The script does not read a manuscript or results table. A different title, `Compatible-Mass Decoding for Cross-Video Procedure Planning`, returns six words and no deterministic red flags. That second result tells you which strings the checker did not match. You still need to verify whether the wording identifies the method and task accurately.
 
 <figure class="kunling-figure" id="academic-writing-skill-diagnostics-figure">
-<div class="diagram-scroll-frame"><img src="figures/academic-writing-skill-diagnostics.svg" alt="Research and English Academic Paper Writing Skill v4.7.5 architecture showing stdlib LaTeX and Markdown Parser, Title and 5-Move Abstract Analyzer, Claim-Verb and Bare-This Antecedent Scanner, Table and Figure Cross-Reference Checker, and evidence-bound revision loop" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — Zero-Dependency Python Academic Manuscript Diagnostics Architecture.</strong> Four stdlib analyzers inspect structure, claim calibration, antecedent clarity, and figure/table interpretation before any rewrite is proposed. <a href="figures/academic-writing-skill-diagnostics.svg">Open full-size SVG →</a> · <a href="figures/academic-writing-skill-diagnostics.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/academic-writing-skill-diagnostics.svg" alt="The title checker reads one title, applies deterministic text rules, and prints its findings for an author to review separately against the manuscript." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1.</strong> The executable title check supplies a narrow finding. The author uses the manuscript and results table to decide whether a new title is accurate. <a href="figures/academic-writing-skill-diagnostics.svg">Open full-size SVG</a> · <a href="figures/academic-writing-skill-diagnostics.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-| Stage | Subsystem Component | Workflow Layer | Input / Output Contract | Failure Mode Prevented |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | **LaTeX / Markdown Parser** | Stdlib `.tex` & `.md` tokenizer | Strips `%` comments while preserving `\cite{}`, `\ref{}`, and `$...$` math spans | False alarms inside commented-out text or accidental math corruption |
-| **2** | **Title & 5-Move Analyzer** | Lectures 1–4 structural rubric | Checks title filler prefixes (`"A Study of..."`) and Abstract Moves 1–5 (Context, Gap, Method, Quantitative Result, Scope) | Bloated titles or abstracts that hide the main contribution until line 10 |
-| **3** | **Claim & Antecedent Scanner** | Lectures 5–9 style & logic audit | Flags unquantified hype adjectives (`"revolutionary"`, `"groundbreaking"`) and bare sentence-initial `This` / `It` | Overclaimed contributions and ambiguous pronouns forcing reviewers to re-read |
-| **4** | **Table & Figure Ref Checker** | Cross-reference consistency pass | Matches every `\label{tab:...}` / `\label{fig:...}` against prose references & checks for interpretive takeaway sentences | Orphan tables/figures or passive *"Table 3 shows the results."* stubs |
+<a id="2-worked-diagnostic-pass-from-draft-paragraph-to-evidence-bound-fix"></a>
 
----
+## Trace a result back to its evidence
 
-## 2. Worked Diagnostic Pass: From Draft Paragraph to Evidence-Bound Fix
-
-Trace one concrete 3-sentence draft paragraph passing through the diagnostic scanner (**Figure 2**):
+Suppose a draft says, “The method improves performance everywhere.” For OSEF, the public tables let you specify what changed and what was held constant. Across four matched comparisons on three native development benchmarks, compatible-mass decoding improved mean joint success by 2.40–6.79 percentage points without retraining. A separate NIV comparison changed the temporal reference and reversed the direction of the difference. Both observations belong in an explanation of scope. [OSEF v3](https://arxiv.org/abs/2607.29401v3) · [Walk through the tables](blog-osef-video-evidence.html)
 
 <figure class="kunling-figure" id="academic-skill-diagnostic-pass-figure">
-<div class="diagram-scroll-frame"><img src="figures/academic-skill-diagnostic-pass.svg" alt="Micro execution trace of a draft LaTeX abstract passing through comment stripping, hype-verb and bare-This detection, 5-Move gap verification, and producing a line-pinned JSON diagnostic report before bounded revision" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Micro Execution Trace: Line-Pinned Manuscript Audit Before Bounded Revision.</strong> Every warning cites exact line number, rule ID, and non-destructive repair constraint (never fabricate metrics or citations). <a href="figures/academic-skill-diagnostic-pass.svg">Open full-size SVG →</a> · <a href="figures/academic-skill-diagnostic-pass.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/academic-skill-diagnostic-pass.svg" alt="Author checks an overbroad claim against the exact evaluated setting and checks whether a separate result limits that claim." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 2.</strong> A manual revision example. Recheck the comparison, split, and reference definition before and after the edit. <a href="figures/academic-skill-diagnostic-pass.svg">Open full-size SVG</a> · <a href="figures/academic-skill-diagnostic-pass.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-**Original draft (`intro.tex:42-44`):**
-> `A Novel Study on Fast Video Retrieval.`  
-> `Our groundbreaking method outperforms baselines in Table 2. This proves it generalizes everywhere.`
+<a id="3-concrete-line-pinned-diagnostic-json-safe-latex-tokenization"></a>
 
-**Exact diagnostic findings emitted (`0` external pip packages):**
+## Keep the tool output separate from the editorial decision
 
-| Line | Rule ID | Detected Defect | Evidence-Bound Repair Constraint |
-| :---: | :--- | :--- | :--- |
-| `42` | `TITLE_FILLER_PREFIX` | Leading filler `"A Novel Study on..."` wastes title budget | Lead directly with the mechanism and task (no empty `"Novel"` / `"Study of"`) |
-| `43` | `HYPE_UNQUANTIFIED` | `"groundbreaking"` + `"outperforms"` with zero numbers | Replace hype with exact metric delta from `Table 2` (or flag `[AUTHOR_METRIC_NEEDED]`) |
-| `44` | `BARE_THIS_ANTECEDENT` + `SCOPE_OVERCLAIM` | Bare `"This"` has unclear antecedent; `"generalizes everywhere"` exceeds evidence | Name the noun (`"This 2.4-point gain..."`) and state the exact tested dataset boundary |
+<a id="integrating-diagnostics-into-an-agent-editing-loop"></a>
 
-**Evidence-bound revision (zero invented facts):**
-> `Compatible-Mass Decoding for Cross-Video Procedure Planning.`  
-> `Table 2 shows that compatible-mass decoding increases mean joint success by 2.40–6.79 percentage points across three native benchmarks. This gain holds without retraining on those matched development splits, though performance remains sensitive to temporal reference projection.`
+### Use the smallest tool that answers the question
 
----
+| Question | Evidence to check |
+| --- | --- |
+| Does the title use a known filler word? | `check_title.py` reports the matching text rule. |
+| Is the prose rhythm unusually uniform? | [The rhythm script](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py) reports sentence-length statistics for the text it extracts. |
+| Does a claim preserve the experimental comparison? | Read the original table, dataset split, metric, and relevant conditions. |
+| Did the result survive a different reference convention? | Compare runs with documented reference definitions and review the change in result. |
 
-## 3. Concrete Line-Pinned Diagnostic JSON & Safe LaTeX Tokenization
+<a id="4-honest-operational-boundaries-limits"></a>
 
-Why write a custom zero-dependency Python tokenizer instead of running simple regexes over raw `.tex` files? Because naive regexes misfire on three everyday LaTeX constructs: commented-out TODO notes (`% revolutionary`), math expressions (`$O(n)$` containing single-letter tokens), and citation/label keys (`\cite{novel2024}`, `\label{tab:novel_ablation}`).
+## Review what the title checker cannot see
 
-Stage 1 masks `%` comments (respecting escaped `\%` percent signs!), preserves `\cite{...}`, `\ref{...}`, and `$...$` spans as opaque placeholders, and maps every remaining prose token back to its exact original `(file, line, col)` coordinates before emitting a deterministic JSON report:
+A title can pass every text rule and still name the wrong baseline or hide a limited evaluation setting. Review the paper's claim and the underlying table before accepting an edit. The repository credits Yu Jing for the course material and identifies the scripts as optional aids. [Project and attribution](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/README.md)
 
-```json
-{
-  "file": "sections/intro.tex",
-  "parser": "stdlib_tex_v4.7.5",
-  "dependencies_required": 0,
-  "findings": [
-    {
-      "line": 42,
-      "rule_id": "TITLE_FILLER_PREFIX",
-      "severity": "warn",
-      "span": "A Novel Study on",
-      "constraint": "Lead directly with mechanism and task; omit empty filler."
-    },
-    {
-      "line": 43,
-      "rule_id": "HYPE_UNQUANTIFIED",
-      "severity": "error",
-      "span": "groundbreaking method outperforms",
-      "constraint": "Supply measured delta from Table 2 or emit [AUTHOR_METRIC_NEEDED]; never invent numbers."
-    },
-    {
-      "line": 44,
-      "rule_id": "BARE_THIS_ANTECEDENT",
-      "severity": "warn",
-      "span": "This proves",
-      "constraint": "Attach explicit noun phrase after sentence-initial 'This'."
-    }
-  ],
-  "orphan_labels": ["tab:ablation_extra"],
-  "passive_figure_stubs": ["fig:latency_curve (line 118)"]
-}
-```
+<a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-### Integrating Diagnostics Into an Agent Editing Loop
+## Try a new revision
 
-When paired with an AI coding or writing assistant, this JSON contract flips the workflow from *"rewrite my paper to sound fancy"* into a **bounded repair loop**:
-1. Run the stdlib diagnostic script (`0` pip installs, `< 50 ms` on a 12-page manuscript).
-2. Pass only the line-pinned findings + strict non-fabrication rules to the editing step.
-3. Re-run the exact same script after revision and verify that `HYPE_UNQUANTIFIED`, `BARE_THIS_ANTECEDENT`, and `orphan_labels` dropped to `0` while every `\cite{...}` key and numerical value in the diff matches the author's original source tables byte-for-byte.
+> A reviewer asks you to shorten “The method improved joint success on a matched development split, but the direction changed under a different temporal reference” to “The method consistently improved joint success.” Which part of the evidence would you check first?
 
----
-
-## 4. Honest Operational Boundaries & Limits
-
-- **Structural & stylistic auditor, not a domain peer reviewer:** Deterministic Python passes catch title bloat, missing Abstract moves, unquantified hype, bare pronouns, and unreferenced tables—they cannot verify whether a mathematical proof is sound or whether an experimental baseline is competitive in your subfield.
-- **Never fabricates metrics or citations:** When a paragraph lacks a required number or citation, the skill is explicitly constrained to emit an author placeholder (`[AUTHOR_METRIC_NEEDED]`) rather than hallucinating plausible statistics.
-- **Custom LaTeX macros:** Heavily customized journal macro packages that redefine comment or citation delimiters may require registering the macro name in the parser allowlist before running full-manuscript scans.
-- **Reproducible CI integration:** Because every diagnostic script runs strictly on the Python standard library with deterministic JSON output, teams can wire it directly into pre-commit hooks or GitHub Actions to catch unquantified hype, orphan labels, and broken cross-references on every manuscript pull request.
-
----
-
-## 5. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
-
-> **Check your model on an unseen scenario:**
->
-> An author runs a manuscript diagnostic script on a draft containing:  
-> `% TODO: Our revolutionary model achieves 99% accuracy!`  
-> `Figure 4 shows the ablation results. It is clearly superior across all settings.`
->
-> 1. Should the scanner raise a `HYPE_UNQUANTIFIED` alert on the first line? Why or why not?
-> 2. Name the **two** distinct structural defects in the second line, and explain what the agent MUST do if the draft does not yet contain the exact numeric delta for Figure 4.
->
-> *Check yourself:* (1) **No** — `%` starts a LaTeX comment, which Stage 1 strips before prose scanning so commented-out drafts do not trigger false alarms. (2) Line 2 has both a **passive orphan/stub figure mention** (*"Figure 4 shows..."* with zero takeaway) and a **bare pronoun + unquantified overclaim** (*"It is clearly superior across all settings"*). If the numeric delta is absent from the draft, the skill must emit an explicit placeholder/question for the author rather than inventing a number.
+<details>
+<summary>Check yourself</summary>
+<p>Follow the word “consistently” to the comparisons it would cover. The reference sensitivity result changes direction, so the shorter sentence expands the claim beyond the tested evidence. Keep the positive comparison and qualify its reference setting.</p>
+</details>

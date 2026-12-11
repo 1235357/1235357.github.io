@@ -108,24 +108,28 @@ function serializedPolicy(html, options) {
 
 test('profile, articles and lab retain the same semantic colors and UI family', () => {
   const style = read('style.css');
+  const sharedType = declarations(read('assets/typography/atkinson.css'), ':root');
+  assert.match(sharedType['--font-reading'], /^"Atkinson Hyperlegible Next",/);
+  assert.match(sharedType['--font-code'], /^"Atkinson Hyperlegible Mono",/);
+  assert.equal(declarations(style, ':root')['--mono'], 'var(--font-code)');
   const siteAliases = {paper: '--paper', panel: '--panel', ink: '--ink',
     muted: '--muted', accent: '--accent', line: '--line'};
   for (const selector of [':root', '.portfolio-page']) {
     const vars = declarations(style, selector);
     assertRoles(vars, siteAliases, selector, siteRoles);
     assert.equal(vars['color-scheme'], 'light');
-    assert.match(vars['--ui'], /^Manrope\s*,/);
+    assert.equal(vars['--ui'], 'var(--font-reading)');
   }
   const lab = declarations(read('browser-rag/inspector.css'), ':root');
   assertRoles(lab, {paper: '--bg', panel: '--surface', ink: '--text',
     muted: '--muted', accent: '--accent', line: '--line'}, 'lab', siteRoles);
   assert.equal(lab['color-scheme'], 'light');
-  assert.match(lab['--ui'], /^Manrope\s*,/);
+  assert.equal(lab['--ui'], 'var(--font-reading)');
   const notebook = declarations(read('browser-rag/notebook.css'), ':root');
   assertRoles(notebook, {paper: '--bg', panel: '--surface', ink: '--text',
     muted: '--muted', accent: '--accent', line: '--line', code: '--code', scope: '--warm'}, 'notebook', siteRoles);
   assert.equal(notebook['color-scheme'], 'light');
-  assert.match(notebook['--ui'], /^Manrope\s*,/);
+  assert.equal(notebook['--ui'], 'var(--font-reading)');
   assertRoles(declarations(style, ':root'), {code: '--soft', scope: '--scope-ink'}, 'reading', siteRoles);
   assertRoles(lab, {code: '--code', scope: '--warm'}, 'lab', siteRoles);
   for (const path of ['build.py', 'portfolio.py', 'browser-rag/inspector.html', 'browser-rag/notebook.html']) {
@@ -152,7 +156,7 @@ test('every tracked figure carries the shared light palette and interface policy
     assert.ok(policy, `${name}: missing site light policy after generation`);
     assert.equal(declarations(policy, ':root')['color-scheme'], 'light');
     const type = html.match(/<style id="site-figure-typography">([\s\S]*?)<\/style>/)?.[1];
-    assert.match(type || '', /font-family:\s*Manrope/, name);
+    assert.match(type || '', /font-family:\s*[\x27"]Atkinson Hyperlegible Next[\x27"]/, name);
   }
 });
 
