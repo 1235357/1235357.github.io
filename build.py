@@ -79,15 +79,18 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     def nav_current(key):
         if key == 'blog' and active_nav in ('blog', 'journal'):
             return ' aria-current="page"'
+        if key == 'rag-lab' and active_nav in ('rag-lab', 'rag-guide'):
+            return ' aria-current="page"'
         return ' aria-current="page"' if active_nav == key else ''
+    notebook_nav_href = f'{path_prefix}browser-rag/notebook.html' if has_rag_guide else f'{path_prefix}index.html#demo'
     reading_navigation = (
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects"{nav_current("work")}>Work</a>'
-        + f'<a href="{series_url}"{nav_current("blog")}>Blog</a>'
+        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html#projects"{nav_current("work")}>Projects</a>'
+        + f'<a href="{notebook_nav_href}"{nav_current("rag-lab")}>Notebook RAG Lab</a>'
+        + f'<a href="{series_url}"{nav_current("blog")}>Engineering Blogs</a>'
         + (f'<a href="{path_prefix}agent-continue.html"{nav_current("agent-continue")}>Agent Continue</a>' if has_agent_continue else '')
-        + (f'<a href="{path_prefix}browser-rag/index.html"{nav_current("rag-guide")}>RAG guide</a>' if has_rag_guide else '')
-        + f'<a href="{path_prefix}index.html#demo"{nav_current("rag-lab")}>RAG lab</a></nav>'
+        + '</nav>'
         if has_portfolio else
-        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Blog</a></nav>'
+        f'<nav aria-label="Main navigation"><a href="{path_prefix}index.html">Engineering Blogs</a></nav>'
     )
     footer_html = (
         '© 2026 Zhentong Ye · '
@@ -102,10 +105,10 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         resolved_script = demo_script_href if (not path_prefix or demo_script_href.startswith(path_prefix)) else path_prefix + demo_script_href
     script_tag = f'<script type="module" src="{escape(resolved_script, quote=True)}"></script>' if resolved_script else ''
     canonical_tag = f'<link rel="canonical" href="{escape(canonical_href, quote=True)}">' if canonical_href else ''
-    return f'''<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8">
+    return f'''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#fafaf8">
+<meta name="theme-color" content="#f6f5f0">
 {canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
@@ -414,7 +417,7 @@ def render_site(root, output, *, public_release=False):
         '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
         '<h2>WeFlow-Harness, Heterogeneous MoE Serving &amp; Verification Systems</h2>'
         '<p>Inspect concise architecture briefs with code-generated Draw.io diagrams for '
-        '<a href="projects/weflow-harness.html">WeFlow-Harness v6.3.0</a>, '
+        '<a href="projects/weflow-harness.html">WeFlow-Harness v6.5.0</a>, '
         '<a href="projects/heterogeneous-systems.html">Heterogeneous Local Inference &amp; Multi-Agent Control Plane</a>, '
         '<a href="projects/osef-video-evidence.html">OSEF (arXiv:2607.29401v3)</a>, and '
         '<a href="projects/zebra-techdocs.html">Northwestern Forge × Zebra</a>.</p>'
@@ -423,50 +426,16 @@ def render_site(root, output, *, public_release=False):
     )
     notebook_card = (
         '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
-        '<p>Step live through a 48-document multi-domain reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and 32-case batch eval sizing.</p>'
+        '<p>Step live through a 64-document multi-domain reference corpus: table-safe chunking, 64-d vs 384-d vector embeddings, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and 48-case batch eval sizing.</p>'
         '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
         if has_rag_notebook else ''
     )
-    pillar_groups = (
-        ('Overview & Foundations', ('01-two-lifecycles',)),
-        ('Quality Improvement (Ingestion · Retrieval · Generation)', (
-            '04-preserve-evidence-before-embedding',
-            '03-ranking-is-not-confidence',
-            '05-generation-is-not-verification',
-        )),
-        ('Structured Data & Evaluation', (
-            '06-evaluation-labels-before-scores',
-            '09-structured-data-rag',
-        )),
-        ('Production Scalability & Service Contracts', (
-            '10-production-scalability',
-            '02-contracts-before-services',
-            '07-operational-receipts',
-            '08-source-bound-startup',
-        )),
-    )
-    rendered_stems = set()
-    pillar_blocks = []
-    for pillar_name, slugs in pillar_groups:
-        items = [links_by_stem[s] for s in slugs if s in links_by_stem]
-        if items:
-            rendered_stems.update(s for s in slugs if s in links_by_stem)
-            pillar_blocks.append(
-                f'<section class="journal-pillar"><h3>{escape(pillar_name)}</h3>'
-                f'<ol class="series-list">{"".join(items)}</ol></section>'
-            )
-    extra_infra = links_by_stem.get('qwen-serving-cutover', '')
-    if extra_infra:
-        rendered_stems.add('qwen-serving-cutover')
-    leftover = [li for stem, li in links_by_stem.items() if stem not in rendered_stems]
-    leftover_html = f'<ol class="series-list">{"".join(leftover)}</ol>' if leftover else ''
-
     has_triad_figure = (output / 'figures' / '00-rag-vs-finetuning-longcontext.svg').is_file()
     triad_journal_figure = (
         '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
         '<div class="diagram-scroll-frame">'
         '<img src="figures/00-rag-vs-finetuning-longcontext.svg" '
-        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across update frequency, latency, and auditability." loading="lazy">'
+        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across update frequency, latency, and auditability." loading="eager" decoding="async">'
         '</div>'
         '<figcaption>Overview · Choosing between RAG, Fine-Tuning (LoRA), and Long-Context Prompting across Anyscale pillars. '
         '<a href="figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · '
@@ -474,17 +443,6 @@ def render_site(root, output, *, public_release=False):
         '</figure>'
         if has_triad_figure else ''
     )
-    curriculum_track = (
-        '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
-        '<p class="reading-kicker">TRACK 01 · CORE ANYSCALE RAG CURRICULUM (CH 01–10)</p>'
-        '<h2 id="track-curriculum-title">Follow the pipeline from documents to production</h2>'
-        + reading_path
-        + triad_journal_figure
-        + f'<div class="journal-pillar-grid">{"".join(pillar_blocks)}</div>'
-        + leftover_html
-        + '</section>'
-    ) if pillar_blocks else ('<h2>Choose a question to explore</h2>' + reading_path + '<ol class="series-list">' + ''.join(links) + '</ol>')
-
     labs_track = (
         '<section class="journal-track" id="track-labs" aria-labelledby="track-labs-title">'
         '<p class="reading-kicker">TRACK 02 · INTERACTIVE LABS</p>'
@@ -495,56 +453,46 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if (featured or notebook_card or has_rag_guide) else ''
 
-    systems_track = (
-        '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
-        '<p class="reading-kicker">TRACK 03 · SYSTEMS &amp; AGENT INFRASTRUCTURE</p>'
-        '<h2 id="track-systems-title">Local inference serving, MCP bridges, and project specs</h2>'
-        + (f'<ol class="series-list">{extra_infra}</ol>' if extra_infra else '')
-        + blog_teaser
-        + systems_teaser
-        + '</section>'
-    ) if (extra_infra or blog_teaser or systems_teaser) else ''
-
     catalog_entries = []
     if has_portfolio:
         rag_catalog_specs = (
-            ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#002fa7', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
-            ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#002fa7', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
-            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#002fa7', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
-            ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#002fa7', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
-            ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#002fa7', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
-            ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#002fa7', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
-            ('10-production-scalability', 'Ch 10 · Production Scalability', '#002fa7', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
-            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#002fa7', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
-            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#002fa7', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
-            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#002fa7', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
+            ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#1e6b4b', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
+            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#1e6b4b', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
+            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#1e6b4b', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
+            ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#1e6b4b', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
+            ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#1e6b4b', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
+            ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#1e6b4b', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
+            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#1e6b4b', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
+            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#1e6b4b', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
+            ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#1e6b4b', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
+            ('10-production-scalability', 'Ch 10 · Production Scalability', '#1e6b4b', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
         )
         for slug, kicker, bar, summary in rag_catalog_specs:
             if slug in links_by_stem:
                 catalog_entries.append((f'{slug}.html', 'rag-series', kicker, kicker.split(' · ', 1)[1], summary, bar, f'ch01-10 rag {slug} {summary}'))
         project_catalog_specs = (
             ('qwen-serving-cutover.html', 'eval-systems', 'Systems · Inference Cutover', 'Qwen2.5-3B Tool-Call & Local Serving Cutover',
-             'Compare local decode cutover throughput, compatibility aliases, and strict JSON validation.', '#e05a2b'),
+             'Compare local decode cutover throughput, compatibility aliases, and strict JSON validation.', '#d95d24'),
             ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.9.1', 'Agent Continue v5.9.1: L1–L6 Security-Unified Control Plane',
-             '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#002fa7'),
-            ('blog-weflow-harness.html', 'agents-mcp', 'Agents & MCP · v6.3.0', 'WeFlow-Harness: SQL RBAC RAG & RoleToolPruner',
-             'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, and AST cross-file merge gates.', '#e05a2b'),
-            ('blog-universal-email-mcp.html', 'agents-mcp', 'Agents & MCP · Protocol', 'Universal Email MCP: Provider-Agnostic Dispatch Router',
-             'Standardize Gmail and IMAP/SMTP discovery, drafting, and confirmation fences cleanly under MCP.', '#0e6b82'),
+             '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#1d4ed8'),
+            ('blog-weflow-harness.html', 'agents-mcp', 'Agents & MCP · v6.5.0', 'WeFlow-Harness v6.5.0: SQL RBAC RAG & RoleToolPruner',
+             'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, 0-token gates, and AST cross-file merge gates.', '#d95d24'),
+            ('blog-universal-email-mcp.html', 'agents-mcp', 'Agents & MCP · Protocol', 'Universal Email MCP: 9 Local + 27 Cloud Tools & OAuth 2.1',
+             'Provider-agnostic Gmail & IMAP/SMTP MCP server with 3-gate approval, SHA-256 draft binding, and OAuth 2.1 PKCE.', '#0e6b82'),
             ('blog-academic-writing-skill.html', 'agents-mcp', 'Agents & MCP · Skill v4.7.5', 'Research & Academic Paper Writing Skill Diagnostics',
-             'Zero-dependency Python rubrics catching vague claim verbs and preserving factual scope.', '#047857'),
+             'Zero-dependency Python rubrics catching vague claim verbs and preserving factual scope.', '#1e6b4b'),
             ('blog-zebra-techdocs.html', 'eval-systems', 'Evaluation · Practicum', 'Northwestern Forge × Zebra: TechDocs AI Evaluation',
-             'Separate 54 retrospective forum cases from 9 human-verified live TechDocs findings cleanly.', '#002fa7'),
+             'Separate 54 retrospective forum cases from 9 human-verified live TechDocs findings cleanly.', '#1d4ed8'),
             ('blog-cs496-evidence-agent.html', 'eval-systems', 'Evaluation · CS 496', 'CS 496 Evidence Agent: Hardware Precondition Gates',
-             'Enforce OS/model preconditions before LLM synthesis inside immutable COMPLETE.json audit bundles.', '#002fa7'),
+             'Enforce OS/model preconditions before LLM synthesis inside immutable COMPLETE.json audit bundles.', '#1d4ed8'),
             ('blog-debate-engine.html', 'eval-systems', 'Evaluation · v0.2.0', 'DebateEngine: Pydantic v2 Critique & SARIF Output',
-             'Rotate mandatory Devil’s Advocate critics, preserve dissenting risks, and emit CI SARIF.', '#4f46e5'),
+             'Rotate mandatory Devil’s Advocate critics, preserve dissenting risks, and emit CI SARIF.', '#4338ca'),
             ('blog-reviewreceipt-blind.html', 'eval-systems', 'Evaluation · Blind Review', 'ReviewReceipt: Order-Masked /blind Evaluation',
-             'Eliminate position and brand bias using per-rater complementary permutations and locked ballots.', '#4f46e5'),
+             'Eliminate position and brand bias using per-rater complementary permutations and locked ballots.', '#4338ca'),
             ('blog-newspulse-cs310.html', 'eval-systems', 'Evaluation · Serverless', 'NewsPulse CS 310: Walk-Forward News-to-Signal Pipeline',
-             'Enforce strict temporal walk-forward bounds across Sentiment, Correlation, and Signal stages.', '#e05a2b'),
+             'Enforce strict temporal walk-forward bounds across Sentiment, Correlation, and Signal stages.', '#d95d24'),
             ('blog-osef-video-evidence.html', 'multimodal-vision', 'Multimodal · arXiv v3', 'OSEF: Compatible-Mass Video Evidence Fusion',
-             'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#e6b800'),
+             'Pool compatible overlapping intervals without retraining (+2.40 to +6.79 pp; NIV -3.10 pp diagnostic).', '#ca8a04'),
             ('blog-llava-gi.html', 'multimodal-vision', 'Multimodal · Medical VQA', 'Fine-Tuning LLaVA-GI for Gastrointestinal VQA',
              'Adapt LLaVA-13B with LoRA on Kvasir-VQA under explicit non-clinical evaluation boundaries.', '#0e6b82'),
         )
@@ -581,7 +529,7 @@ def render_site(root, output, *, public_release=False):
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
             f'<p class="reading-kicker">ALL {len(catalog_entries)} ENGINEERING BLOGS · FILTER &amp; SEARCH</p>'
-            '<h2 id="blog-directory-title">Browse all 22 RAG chapters &amp; project deep-dives</h2>'
+            f'<h2 id="blog-directory-title">Browse all {len(catalog_entries)} RAG chapters &amp; project deep-dives</h2>'
             '<search class="blog-controls" aria-label="Filter and search engineering blogs">'
             '<div class="blog-search-wrap">'
             f'<label for="blog-search-input">Search ({len(catalog_entries)} posts)</label>'
@@ -596,13 +544,33 @@ def render_site(root, output, *, public_release=False):
             '</section>'
         )
 
+    if blog_catalog_section:
+        curriculum_track = (
+            '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
+            '<p class="reading-kicker">READING PATH · RAG VS FINE-TUNING VS LONG CONTEXT</p>'
+            '<h2 id="track-curriculum-title">Start with the architecture triad</h2>'
+            + reading_path
+            + triad_journal_figure
+            + '</section>'
+        ) if (reading_path or triad_journal_figure) else ''
+        systems_track = (
+            '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
+            '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
+            '<h2 id="track-systems-title">Inspect concise 1-page project specifications</h2>'
+            + systems_teaser
+            + '</section>'
+        ) if systems_teaser else ''
+    else:
+        curriculum_track = '<h2>Choose a question to explore</h2>' + reading_path + '<ol class="series-list">' + ''.join(links) + '</ol>'
+        systems_track = ''
+
     intro = ('<h1>Engineering blog.<br>From chunks to production.</h1>'
         '<p>Follow RAG workflows from source evidence and structured tables to hybrid retrieval, grounded verification, Ray scaling, and all twelve system deep-dives.</p>'
         '<div class="journal-track-nav" aria-label="Track directory">'
-        + ('<a href="#blog-directory">Browse all blogs</a>' if blog_catalog_section else '')
-        + ('<a href="#track-curriculum">Track 1 · Ch 01–10 Curriculum</a>' if pillar_blocks else '')
-        + ('<a href="#track-labs">Track 2 · Interactive Labs</a>' if labs_track else '')
-        + ('<a href="#track-systems">Track 3 · Systems &amp; Agents</a>' if systems_track else '')
+        + ('<a href="#blog-directory">Browse all 22 blogs</a>' if blog_catalog_section else '')
+        + ('<a href="#track-curriculum">Architecture triad</a>' if (blog_catalog_section and curriculum_track) else '')
+        + ('<a href="#track-labs">Interactive labs</a>' if labs_track else '')
+        + ('<a href="#track-systems">Project briefs</a>' if systems_track else '')
         + '</div>'
         + blog_catalog_section + curriculum_track + labs_track + systems_track)
     if has_portfolio:

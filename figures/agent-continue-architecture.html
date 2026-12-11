@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f5f0">
   <title>Agent Continue — 6-Layer Windows–Linux Bridge Explorer</title>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
-      document.documentElement.setAttribute('data-theme', 'light');
       if (params.get('embed') === '1') {
         document.documentElement.setAttribute('data-embed', 'true');
       }
@@ -23,29 +24,27 @@
     }
     :root {
       color-scheme: light;
-      --bg: #fafaf8;
-      --surface: #ffffff;
-      --surface-soft: #f0f0ee;
-      --ink: #0a0a0a;
-      --muted: #525252;
-      --hairline: #d4d4d2;
-      --cobalt: #002fa7;
-      --emerald: #047857;
-      --violet: #4f46e5;
-      --coral: #c2410c;
+      --bg: #f6f5f0;
+      --surface: #fffdf9;
+      --surface-soft: #efece4;
+      --ink: #1b1e23;
+      --muted: #525b6b;
+      --hairline: #e2ded5;
+      --accent: #1e6b4b;
+      --cobalt: #1d4ed8;
+      --emerald: #1e6b4b;
+      --violet: #4338ca;
+      --coral: #d95d24;
       --cyan: #0e6b82;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --focus: 2px solid #002fa7;
+      --focus: 2px solid #1e6b4b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 0.85rem 1rem;
       font-family: "Manrope", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, color-mix(in oklch, var(--cobalt) 9%, transparent), transparent 42%),
-        radial-gradient(circle at 88% 8%, color-mix(in oklch, var(--emerald) 8%, transparent), transparent 40%),
-        var(--bg);
+      background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
     }
@@ -57,12 +56,12 @@
       padding-bottom: 0.65rem; border-bottom: 1px solid var(--hairline);
     }
     .standalone-bar a {
-      color: var(--cobalt); font-weight: 600; text-decoration: none; font-size: 0.92rem;
+      color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.92rem;
     }
     @media (hover: hover) and (pointer: fine) {
       .standalone-bar a:hover { text-decoration: underline; }
-      button.layer-node:hover { transform: translateY(-1px); border-color: var(--node-color, var(--cobalt)); }
-      .asset-links a:hover { border-color: var(--cobalt); }
+      button.layer-node:hover { transform: translateY(-1px); border-color: var(--node-color, var(--accent)); }
+      .asset-links a:hover { border-color: var(--accent); }
     }
     .header-card {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
@@ -119,7 +118,7 @@
     }
     .asset-links { display: flex; flex-wrap: wrap; gap: 0.55rem; padding-top: 0.35rem; border-top: 1px solid var(--hairline); }
     .asset-links a {
-      font-size: 0.82rem; font-weight: 600; color: var(--cobalt); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none;
       padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid var(--hairline); background: var(--surface-soft);
       display: inline-flex; align-items: center; min-height: 36px; touch-action: manipulation;
       transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);

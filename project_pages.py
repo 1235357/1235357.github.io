@@ -7,10 +7,10 @@ from resume_case_studies import RESUME_CASE_STUDIES
 
 BRAND_MARK_HTML = (
     '<span class="gz-brand-mark" aria-hidden="true">'
-    '<span style="background:#002fa7"></span>'
-    '<span style="background:#ff6b35"></span>'
-    '<span style="background:#c5e803"></span>'
-    '<span style="background:#ffd500"></span>'
+    '<span style="background:#1e6b4b"></span>'
+    '<span style="background:#1d4ed8"></span>'
+    '<span style="background:#d95d24"></span>'
+    '<span style="background:#ca8a04"></span>'
     '</span>'
 )
 
@@ -36,13 +36,14 @@ PROJECT_BRIEFS = (
         'role': 'AI-assisted engineering project · Zhentong Ye',
         'period': 'September 2026 – Present',
         'metrics': (
-            ('Browser-Native', 'Client-side PDF.js + Lexical BM25 + optional WebGPU', '#047857'),
-            ('10 Chapters', 'Decision-by-decision field guide with Anyscale-style Draw.io figures', '#ff6b35'),
-            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#002fa7'),
-            ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#ffd500'),
+            ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#1e6b4b'),
+            ('10 Chapters', 'Decision-by-decision field guide with Sunlit Paper Draw.io figures', '#d95d24'),
+            ('3,184 JS Tests', 'Automated browser-rag & build/release boundary contracts', '#1d4ed8'),
+            ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#ca8a04'),
         ),
         'actions': (
-            ('Open Browser RAG Lab', '../browser-rag/inspector.html', True),
+            ('Launch 8-Cell Jupyter RAG Notebook', '../browser-rag/notebook.html', True),
+            ('Open Local PDF / WebGPU Lab', '../browser-rag/inspector.html', False),
             ('Interactive RAG Notebook', '../browser-rag/notebook.html', False),
             ('Start Reading Guide', '../browser-rag/index.html', False),
             ('All 10 Chapters', '../blog.html', False),
@@ -251,7 +252,7 @@ function syncPolicyFromDisk() {
         'theme': 'safety-orange',
         'accent_bar': '#ff6b35',
         'eyebrow': 'MULTI-AGENT HARNESS · FAIL-CLOSED SQL RBAC RAG · APACHE-2.0',
-        'title': 'WeFlow-Harness v6.3.0',
+        'title': 'WeFlow-Harness v6.5.0',
         'subtitle': (
             'Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, '
             '4-tier fail-closed SQL RBAC hybrid retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
@@ -345,12 +346,12 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'slug': 'osef-video-evidence',
         'short_name': 'OSEF (arXiv:2607.29401v3)',
         'theme': 'lemon',
-        'accent_bar': '#ffd500',
-        'eyebrow': 'FIRST-AUTHOR RESEARCH · MULTIMODAL RETRIEVAL & PLANNING',
-        'title': 'OSEF: One-Step Evidence Fusion',
+        'accent_bar': '#ca8a04',
+        'eyebrow': 'FIRST-AUTHOR RESEARCH · ARXIV:2607.29401V3 · VIDEO EVIDENCE GROUNDING',
+        'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Procedure Planning',
         'subtitle': (
-            'Given descriptions of the starting and goal states and a set of candidate videos, OSEF jointly predicts '
-            'an ordered action sequence, the supporting video, and the interval that supports the sequence.'
+            'Given only a redacted start–goal text query and K shuffled candidate videos, OSEF predicts an ordered action sequence '
+            'linked to its supporting video and time interval—pooling compatible overlapping intervals at decode time without retraining.'
         ),
         'social_preview': {
             'title': 'OSEF v3: Video Evidence for Procedure Planning',
@@ -358,31 +359,39 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             'image': 'osef-social-preview.png',
             'image_alt': 'OSEF v3 by Zhentong Ye with a diagram marking a supporting interval in a candidate video.',
         },
-        'role': 'First author · Wenzhou-Kean University',
-        'period': 'arXiv v3 · November 28, 2026',
+        'role': 'First author · Zhentong Ye et al. (arXiv:2607.29401v3)',
+        'period': 'September 2025 – Present · arXiv v3 (November 28, 2026)',
         'metrics': (
-            ('+2.40 to +6.79 pp', 'Gain in mean joint success across four matched development-data comparisons', '#047857'),
-            ('3 Datasets', 'NIV, CrossTask, and COIN in the matched comparisons', '#002fa7'),
-            ('11 Video Sources', 'Benchmark construction', '#ff6b35'),
-            ('14 Settings', 'Evaluation across 9 planner families', '#ffd500'),
+            ('+2.40–6.79 pp', '3-seed J_0.5 gain from Compatible-Mass decoding without retraining', '#1e6b4b'),
+            ('11 Sources', '25,750 eligible T=3 videos audited fail-closed (3 native + 8 diagnostic)', '#1d4ed8'),
+            ('71.87% vs 8.01%', 'NIV T=3 query-only plan accuracy vs joint success (grounding gap)', '#d95d24'),
+            ('6 Paper Figures', 'Authentic vector/RGB manuscript figures + NIV/DaRA/EventKitchen diagnostics', '#ca8a04'),
         ),
         'actions': (
-            ('Read arXiv v3', 'https://arxiv.org/abs/2607.29401v3', True),
-            ('Read Research Deep-Dive Blog', '../blog-osef-video-evidence.html', False),
-            ('Interactive v1 Archify Diagram', '../figures/osef-inference.archify.html?theme=light', False),
+            ("Read Author's Guided Paper Walkthrough", '../blog-osef-video-evidence.html', True),
+            ('Read arXiv Preprint (v3)', 'https://arxiv.org/abs/2607.29401v3', False),
             ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
         'figure': {
+            'png': 'osef-paper-fig3-architecture-cm.png',
             'stem': 'osef-evidence-fusion',
-            'eyebrow': 'ARCHITECTURE AT A GLANCE',
-            'heading': 'Evidence-to-plan conditioning, compatible-mass decoding & single-reference evaluation (arXiv v3)',
+            'eyebrow': 'ORIGINAL PAPER FIGURE 3 · ARCHITECTURE & COMPATIBLE-MASS DECODING',
+            'heading': 'Token-global E2P adapter & Compatible-Mass decoding (arXiv v3)',
             'caption': (
-                'Read the diagram first: the crimson band contrasts a single-clip baseline without overlap pooling; the dashed lattice conditions '
-                'action-sequence decoding on candidate video intervals before compatible-mass pooling across overlapping spans; '
-                'the right panel summarizes the 11 video sources, 14 settings across 9 planner families, and single-reference NIV sensitivity.'
+                'Authentic manuscript figure: OSEF evaluates 544 interval hypotheses across 64 clip tokens without early hard retrieval, '
+                'then pools probability mass across IoU-compatible intervals supporting the exact same complete plan (0.30 + 0.29 > 0.31).'
             ),
             'requires_file': True,
             'archived': False,
+        },
+        'secondary_figure': {
+            'png': 'osef-paper-fig2-benchmark-audit.png',
+            'eyebrow': 'ORIGINAL PAPER FIGURE 2 · BENCHMARK AUDIT',
+            'heading': 'Fail-closed 11-source benchmark census (25,750 eligible T=3 videos)',
+            'caption': (
+                'Separates 3 native procedural sources (COIN, CrossTask, NIV: 38.8%) from 5 label-degenerate converted sources (48.6%) '
+                'and withholds GUIDE (8.9%) from ranking because 72.3% of validation pairs appear in training.'
+            ),
         },
         'decisions_heading': 'Method, evaluation, and reference sensitivity',
         'subsystems': (
@@ -439,7 +448,9 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'extra_sections': (),
         'boundary': (
-            'Zhentong Ye is the first author of arXiv:2607.29401v3. The reported gains describe the paper’s matched development-data comparisons.'
+            'Scientific honesty boundary: Zhentong Ye is the first author of arXiv:2607.29401v3. External real-video diagnostics '
+            '(5 matched visual banks on 103 original NIV videos, DaRA natural opposite-order warehouse pairs, and EventKitchen CLIP ViT-L/14 retrieval) '
+            'are retained explicitly as development diagnostics separate from the 11-source main tables—including negative and mixed outcomes and temporal-reference sensitivity.'
         ),
     },
     {
@@ -763,7 +774,23 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
 
 
 def _render_figure_block(figure_info, *, output_dir):
-    stem = figure_info['stem']
+    png_name = figure_info.get('png')
+    if png_name and (output_dir / 'figures' / png_name).is_file():
+        return (
+            '<section class="portfolio-section project-figure-section">'
+            f'<div class="section-heading"><p class="eyebrow">{escape(figure_info.get("eyebrow", "ORIGINAL PAPER FIGURE"))}</p>'
+            f'<h2>{escape(figure_info["heading"])}</h2></div>'
+            '<figure class="kunling-figure">'
+            '<div class="diagram-scroll-frame" tabindex="0" role="region" aria-label="Scrollable paper figure">'
+            f'<img src="../figures/{escape(png_name)}" alt="{escape(figure_info["heading"], quote=True)}" loading="eager" decoding="async">'
+            '</div>'
+            f'<figcaption>{escape(figure_info["caption"])}</figcaption>'
+            f'<div class="project-links showcase-asset-links"><a href="../figures/{escape(png_name)}" download="{escape(png_name)}">Download original paper figure (PNG) →</a></div>'
+            '</figure></section>'
+        )
+    stem = figure_info.get('stem')
+    if not stem:
+        return ''
     svg_exists = (output_dir / 'figures' / f'{stem}.svg').is_file()
     drawio_exists = (output_dir / 'figures' / f'{stem}.drawio').is_file()
     if not svg_exists:
@@ -937,9 +964,9 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <meta name="twitter:image:alt" content="{image_alt}">'''
 
     return f'''<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f5f0">
 <title>{escape(brief["title"])} — Project Brief — Zhentong Ye</title>
 <meta name="description" content="{escape(brief["subtitle"], quote=True)}">{social_metadata}
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
@@ -948,11 +975,10 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <header class="site-header portfolio-header">
 <a class="wordmark" href="../index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 <nav aria-label="Main navigation">
-<a href="../index.html#projects" aria-current="page">Work</a>
-<a href="../blog.html">Blog</a>
+<a href="../index.html#projects" aria-current="page">Projects</a>
+<a href="{"../browser-rag/notebook.html" if has_rag_guide else "../index.html#demo"}">Notebook RAG Lab</a>
+<a href="../blog.html">Engineering Blogs</a>
 <a href="../agent-continue.html">Agent Continue</a>
-{rag_guide_nav}
-<a href="../index.html#demo">RAG lab</a>
 </nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero showcase-hero project-brief-hero" aria-labelledby="brief-title">

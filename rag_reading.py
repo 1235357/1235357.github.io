@@ -55,22 +55,20 @@ DOCS_TREE_GROUPS = (
         ('RAG Field Guide', 'browser-rag/index.html', 'rag-guide'),
         ('Jupyter RAG Notebook', 'browser-rag/notebook.html', 'rag-notebook'),
         ('WebGPU PDF Lab', 'browser-rag/inspector.html', 'rag-lab'),
-        ('01 · RAG Basics & Lifecycles', '01-two-lifecycles.html', '01-two-lifecycles'),
     )),
-    ('Quality Improvement', (
-        ('04 · Data Ingestion & Chunking', '04-preserve-evidence-before-embedding.html', '04-preserve-evidence-before-embedding'),
+    ('Chapters 01–05 · Core Pipeline', (
+        ('01 · Two Lifecycles', '01-two-lifecycles.html', '01-two-lifecycles'),
+        ('02 · Service Contracts', '02-contracts-before-services.html', '02-contracts-before-services'),
         ('03 · Retrieval & Hybrid Search', '03-ranking-is-not-confidence.html', '03-ranking-is-not-confidence'),
+        ('04 · Data Ingestion & Chunking', '04-preserve-evidence-before-embedding.html', '04-preserve-evidence-before-embedding'),
         ('05 · Generation & Citations', '05-generation-is-not-verification.html', '05-generation-is-not-verification'),
     )),
-    ('Structured Data & Eval', (
+    ('Chapters 06–10 · Eval & Scale', (
         ('06 · Evaluation & Batch Ray', '06-evaluation-labels-before-scores.html', '06-evaluation-labels-before-scores'),
-        ('09 · Structured Data & Tools', '09-structured-data-rag.html', '09-structured-data-rag'),
-    )),
-    ('Production & Service', (
-        ('10 · Production Scalability', '10-production-scalability.html', '10-production-scalability'),
-        ('02 · Service Contracts', '02-contracts-before-services.html', '02-contracts-before-services'),
         ('07 · Browser Operational Lab', '07-operational-receipts.html', '07-operational-receipts'),
         ('08 · Source-Bound Startup', '08-source-bound-startup.html', '08-source-bound-startup'),
+        ('09 · Structured Data & Tools', '09-structured-data-rag.html', '09-structured-data-rag'),
+        ('10 · Production Scalability', '10-production-scalability.html', '10-production-scalability'),
     )),
 )
 
@@ -530,16 +528,35 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <h3>{escape(title)}</h3><p>{escape(goal)}</p><span class="path-action">Read the lesson</span>
 <p class="path-example"><strong>Follow the example:</strong> {escape(example)}</p><p class="path-limit"><strong>Keep in mind:</strong> {escape(limit)}</p>
 </div></a></li>''')
-    notebook_hero_cta = ('<a class="reading-button reading-button-secondary" href="notebook.html">Interactive RAG Notebook</a>'
-                         if has_notebook else '')
+    notebook_hero_card = (
+        '<section class="rag-launch-card" aria-labelledby="rag-launch-title">'
+        '<p class="reading-kicker">INTERACTIVE JUPYTER RAG LAB · ZERO DOWNLOADS</p>'
+        '<h2 id="rag-launch-title">Run all 8 glass-box RAG stages live in your browser.</h2>'
+        '<p>Step through <strong>64 multi-domain documents</strong>, table-safe UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF fusion, context ordering, SQL tables, claim checks, and a <strong>48-query evaluation harness</strong> — with Shift+Enter cell execution and raw intermediate JSON.</p>'
+        '<ol class="rag-launch-pills" aria-label="8 notebook pipeline cells">'
+        '<li><span>In [1]</span> Corpus (64 Docs)</li><li><span>In [2]</span> UTF-16 Chunking</li>'
+        '<li><span>In [3]</span> Vectors &amp; PCA</li><li><span>In [4]</span> Hybrid RRF</li>'
+        '<li><span>In [5]</span> Context Order</li><li><span>In [6]</span> SQL Table Tool</li>'
+        '<li><span>In [7]</span> Claim Check</li><li><span>In [8]</span> 48-Query Eval</li>'
+        '</ol>'
+        '<div class="reading-actions">'
+        '<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook (64 Docs) →</a>'
+        '<a class="reading-button reading-button-secondary" href="inspector.html">Open Local PDF / WebGPU Inspector →</a>'
+        '</div>'
+        '<p class="rag-launch-note">Static field guide page — no model runs on this page. Launching the notebook runs instant deterministic JS cells locally; optional WebGPU models download only on explicit click inside the lab.</p>'
+        '</section>'
+        if has_notebook else ''
+    )
+    notebook_hero_cta = ('<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook →</a>'
+                         if has_notebook else '<a class="reading-button" href="../01-two-lifecycles.html">Start the first lesson</a>')
     notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Explore 8-cell Jupyter Notebook →</a>'
                              if has_notebook else '')
-    notebook_summary_line = (' · Interactive 8-cell notebook' if has_notebook else '')
+    notebook_summary_line = (' · 64-doc 8-cell notebook' if has_notebook else '')
     triad_figure = (
         '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
         '<div class="diagram-scroll-frame">'
         '<img src="../figures/00-rag-vs-finetuning-longcontext.svg" '
-        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across knowledge update cost, latency, and citation auditability." loading="lazy">'
+        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across knowledge update cost, latency, and citation auditability." loading="eager" decoding="async">'
         '</div>'
         '<figcaption>Architecture Triad · Choosing between RAG, Fine-Tuning, and Long-Context Prompting. '
         '<a href="../figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · '
@@ -551,7 +568,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <div class="rag-hero-copy"><p class="reading-kicker">THE RAG FIELD GUIDE / ZHENTONG YE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
 <p class="rag-intro">Learn retrieval-augmented generation (RAG) across Anyscale’s 4 engineering pillars: follow a document through preparation, retrieval, structured tools, generation verification, evaluation, and production scaling.</p>
-<div class="reading-actions"><a class="reading-button" href="../01-two-lifecycles.html">Start the first lesson</a>''' + notebook_hero_cta + '''<a href="#reading-path">See the five-step path</a></div>
+<div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start the first lesson</a><a href="#reading-path">See the five-step path</a></div>
 <p class="rag-meta">5 foundation lessons · 5 deeper dives''' + notebook_summary_line + ''' · No setup to read</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Separate Python paths:</strong> BGE evidence-only baseline; installed TF-IDF retrieval and optional source-cell selection, not generated answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
 <figcaption id="evidence-map-title">THE IDEA IN THREE STAGES</figcaption>
@@ -559,6 +576,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <li><span class="map-number">02</span><div><strong>Retrieved passages</strong><p>Find candidates for one question.</p><span class="map-tag">Source page + exact quote</span></div></li>
 <li><span class="map-number">03</span><div><strong>An answer draft</strong><p>Check the claim against its source.</p><span class="map-tag map-warning">Still needs verification</span></div></li></ol>
 <p class="map-caption">Concept map only. No model runs on this page.</p></figure></section>
+''' + notebook_hero_card + '''
 
 <section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">TRY THE IDEA BEFORE THE CODE</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04. These are not NVIDIA figures or model output.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>The candidate is <strong>240 million dollars (currency code unspecified)</strong>. The value 180 belongs to the previous year. A passage can mention the right metric while carrying the wrong period. Keep the row, date, and unit together when you inspect the source.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
 <section class="rag-guide-section" id="reading-path" aria-labelledby="path-title">
@@ -567,7 +585,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">
 <div><p class="reading-kicker">02 / TRY BOTH INTERACTIVE WORKSPACES</p><h2 id="practice-title">Start small.<br>Inspect every calculation.</h2>
-<p>Step through the preloaded 48-document 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
+<p>Step through the preloaded 64-document, 48-query 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
 <div class="reading-actions"><a class="reading-button" href="inspector.html">Open the browser lab</a>''' + notebook_practice_cta + '''</div></div>
 <ol class="practice-steps"><li><strong>Predict.</strong> Find one answer-bearing sentence in the PDF or compare chunking and BM25 vs Dense retrieval in the 8-cell notebook.</li>
 <li><strong>Inspect.</strong> Select the PDF in the lab and build chunks. Compare one chunk with the original sentence and page.</li>
