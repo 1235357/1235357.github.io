@@ -109,7 +109,7 @@ On templated, low-temperature RAG generation, output openings often repeat words
 
 <figure class="kunling-figure" id="ngram-speculative-vectordb-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/10c-ngram-speculative-and-vectordb-matrix.svg" alt="Two-panel serving & storage matrix: top shows N-Gram Speculative Decoding drafting k=2..4 tokens validated in one target pass; bottom compares Pinecone, Weaviate, Milvus, Qdrant, Chroma, and pgvector production tradeoffs." loading="lazy">
+<img src="figures/10c-ngram-speculative-and-vectordb-matrix.svg" alt="Two-panel serving & storage matrix: top shows N-Gram Speculative Decoding drafting k=2..4 tokens validated in one target pass; bottom compares Pinecone, Weaviate, Milvus, Qdrant, Chroma, and pgvector production tradeoffs." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 3 · N-Gram speculative decoding loop and the 6-engine production vector database selection matrix. <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg">Open full-size SVG →</a> · <a href="figures/10c-ngram-speculative-and-vectordb-matrix.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -135,6 +135,11 @@ On templated, low-temperature RAG generation, output openings often repeat words
 <p>Invalidates KV prefix caches on every request and falsely serves stored 2024 answers to 2025 questions whose embeddings score <code>0.97</code> cosine similarity.</p>
 </div>
 </div>
+
+<figure class="kunling-figure" id="canary-eval-observability-figure">
+<div class="diagram-scroll-frame"><img src="figures/10d-canary-eval-and-observability.svg" alt="Production RAG canary evaluation and trace observability flow routing 5 percent traffic, measuring Recall@5 and Faithfulness on 48 queries, and auto-rolling back regressions" loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 4 — Production Canary Evaluation &amp; Automated Rollback Gate.</strong> Separating retrieval recall drops from generator faithfulness regressions before promoting a new index or prompt to 100% traffic. <a href="figures/10d-canary-eval-and-observability.svg">Open full-size SVG →</a> · <a href="figures/10d-canary-eval-and-observability.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
 
 <aside class="summary-card" aria-label="Key engineering takeaways">
   <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>

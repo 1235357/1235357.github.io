@@ -21,18 +21,18 @@ import xml.etree.ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIGURES_DIR = REPO_ROOT / "figures"
 
-# Soft Anyscale + Porcelain Swiss semantic palettes (fill, stroke, ink)
-PAL_COMPUTE = ("#dae8fc", "#002fa7", "#0F172A")
-PAL_PERIWINKLE = ("#c9daf8", "#334155", "#0F172A")
-PAL_AMBER_STACK = ("#fad7ac", "#334155", "#0F172A")
-PAL_DATA = ("#d5e8d4", "#047857", "#0F172A")
-PAL_STORAGE = ("#fff2cc", "#b45309", "#0F172A")
-PAL_LLM = ("#e1d5e7", "#6d28d9", "#0F172A")
-PAL_GUARD = ("#fff1f2", "#dc2626", "#7F1D1D")
-PAL_NOTE = ("#fefce8", "#ca8a04", "#0F172A")
-PAL_DOC = ("#ffffff", "#1E293B", "#0F172A")
-PAL_NEUTRAL = ("#f8fafc", "#64748B", "#0F172A")
-INK_EDGE = "#334155"
+# Sunlit Paper (晴纸) semantic palettes (fill, stroke, ink)
+PAL_COMPUTE = ("#EEF4FF", "#1D4ED8", "#1B1E23")
+PAL_PERIWINKLE = ("#EEF2FF", "#4338CA", "#1B1E23")
+PAL_AMBER_STACK = ("#FEF9E7", "#CA8A04", "#1B1E23")
+PAL_DATA = ("#ECFDF3", "#15803D", "#1B1E23")
+PAL_STORAGE = ("#FFF3EC", "#EA580C", "#1B1E23")
+PAL_LLM = ("#EEF2FF", "#4338CA", "#1B1E23")
+PAL_GUARD = ("#FEF2F2", "#B91C1C", "#7F1D1D")
+PAL_NOTE = ("#FEF9E7", "#CA8A04", "#1B1E23")
+PAL_DOC = ("#FFFDF9", "#1B1E23", "#1B1E23")
+PAL_NEUTRAL = ("#EFECE4", "#525B6B", "#1B1E23")
+INK_EDGE = "#2E3440"
 
 
 @dataclass
@@ -287,8 +287,8 @@ class DiagramBuilder:
         node_fill, node_stroke, node_sw = fill, stroke, "1.8"
         if kind == "rect" and not flat_rect:
             eff_accent = card_accent or (stroke if stroke != "#1E293B" else "#002fa7")
-            node_fill = "#ffffff" if palette != PAL_GUARD else "#fff1f2"
-            node_stroke = "#cbd5e1" if palette != PAL_GUARD else "#fca5a5"
+            node_fill = "#FFFDF9" if palette != PAL_GUARD else "#FEF2F2"
+            node_stroke = "#D6D1C4" if palette != PAL_GUARD else "#FCA5A5"
             node_sw = "1.3"
             v5_chrome += f"cardAccent={eff_accent};cardAccentPos={accent_pos};"
             if icon:
@@ -398,7 +398,7 @@ class DiagramBuilder:
             f'  <diagram id="{escape(self.diagram_id)}" name="{escape(self.title)}">\n'
             f'    <mxGraphModel dx="{self.width}" dy="{self.height}" grid="1" gridSize="10" guides="1" tooltips="1" '
             f'connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="{self.width}" pageHeight="{self.height}" '
-            f'background="#ffffff" canvasBorder="0">\n'
+            f'background="#F7F5F0" canvasBorder="0">\n'
             f'      <root>\n'
             f'        <mxCell id="0" />\n'
             f'        <mxCell id="1" parent="0" />\n'
@@ -441,7 +441,7 @@ def build_00_rag_vs_ft() -> DiagramBuilder:
     for pfx in ("r1", "r2", "r3"):
         d.add_edge(f"{pfx}_a", f"{pfx}_b")
         d.add_edge(f"{pfx}_b", f"{pfx}_c")
-    d.add_mono(228, 366, 708, 26, "Hybrid recipe: RAG anchors mutable facts + citations; fine-tuning adapts domain format or embeddings", size=12.5, color="#166534")
+    d.add_mono(228, 366, 708, 26, "Hybrid recipe: RAG anchors mutable facts + citations; fine-tuning adapts format or rankers", size=12.5, color="#166534")
     return d
 
 
