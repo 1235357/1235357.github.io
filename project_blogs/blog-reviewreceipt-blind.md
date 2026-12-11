@@ -71,7 +71,51 @@ Now contrast what happens if both raters are lazy and blindly click **`Answer A`
 
 ---
 
-## 3. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+## 3. Concrete Server-to-Client Payload Boundary (`src/actions/blind.ts`)
+
+Why is server-side sealing mandatory when evaluating AI outputs? Because any reviewer who opens Chrome DevTools -> Network (or inspects React component props) immediately sees any field included in the HTTP response. Compare the sealed server vault record against the stripped payload actually sent to Rater 2's browser:
+
+```json
+// 1. Server-side Vault (NEVER transmitted before both blind ballots lock)
+{
+  "roomId": "rm_9f2a7c",
+  "prompt": "Compare FY2025 gross margin drivers across both RAG pipelines.",
+  "identity1": "hybrid_bm25_rrf_k60",
+  "identity2": "dense_only_top5",
+  "raterMasks": {
+    "tok_rater_1": ["identity1", "identity2"],
+    "tok_rater_2": ["identity2", "identity1"]
+  }
+}
+
+// 2. HTTP Response to Rater 2 (/api/blind/room?token=tok_rater_2)
+{
+  "roomId": "rm_9f2a7c",
+  "prompt": "Compare FY2025 gross margin drivers across both RAG pipelines.",
+  "answerA": "Data Center gross margin expanded to 75.0% in FY2025...",
+  "answerB": "NVIDIA revenue grew significantly across AI segments...",
+  "peerStatus": "hidden_until_locked",
+  "ballotLocked": false
+}
+```
+
+Notice three structural invariants in Payload 2:
+1. **Zero identity leakage:** Neither `identity1`, `identity2`, nor `raterMasks` appears anywhere in the JSON response or HTML DOM.
+2. **Symmetric peer isolation:** `peerStatus` never reveals whether Rater 1 voted `A`, `B`, or `tie` until Rater 2 commits an irreversible ballot with a non-empty written rationale.
+3. **Deterministic unmasking:** Once all assigned rater tokens have submitted, the server inverts `raterMasks[token][choiceIndex]` and writes an immutable receipt containing timestamps, verbatim rationales, and per-candidate vote totals.
+4. **Tamper-evident audit export:** Each exported Review Receipt includes a canonical JSON summary binding the prompt, both anonymized candidate texts, each rater's assigned permutation mask, their locked rationale, and the unmasked tally. Because the receipt records both the raw UI choice (`A`/`B`/`tie`) and the server-side mask that produced the unmasked winner, an external reviewer can re-verify every room tally independently without trusting the UI frontend or asking raters to re-vote.
+
+---
+
+## 4. Honest Operational Boundaries & Statistical Limits
+
+- **Relative pairwise judgment, not absolute truth:** A blinded `2–0` preference win proves that two human raters preferred Candidate X over Candidate Y on a specific rubric without order or label bias. It does **not** prove Candidate X is factually error-free on unseen queries.
+- **Formatting tells require upstream normalization:** If Candidate X always emits Markdown tables with bold headers while Candidate Y emits plain paragraphs, attentive raters may still infer authorship from visual style. ReviewReceipt strips model headers, but teams should also normalize output formatting before creating rooms.
+- **Small-sample variance:** Complementary masking (`order1 !== order2`) eliminates systematic column primacy bias across paired raters, yet statistical significance still requires enough distinct prompts (e.g., `>= 30` representative queries) rather than extrapolating from 3 cherry-picked examples.
+
+---
+
+## 5. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
 
 > **Check your model on an unseen scenario:**
 >

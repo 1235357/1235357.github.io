@@ -76,7 +76,64 @@ Trace one concrete 3-sentence draft paragraph passing through the diagnostic sca
 
 ---
 
-## 3. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+## 3. Concrete Line-Pinned Diagnostic JSON & Safe LaTeX Tokenization
+
+Why write a custom zero-dependency Python tokenizer instead of running simple regexes over raw `.tex` files? Because naive regexes misfire on three everyday LaTeX constructs: commented-out TODO notes (`% revolutionary`), math expressions (`$O(n)$` containing single-letter tokens), and citation/label keys (`\cite{novel2024}`, `\label{tab:novel_ablation}`).
+
+Stage 1 masks `%` comments (respecting escaped `\%` percent signs!), preserves `\cite{...}`, `\ref{...}`, and `$...$` spans as opaque placeholders, and maps every remaining prose token back to its exact original `(file, line, col)` coordinates before emitting a deterministic JSON report:
+
+```json
+{
+  "file": "sections/intro.tex",
+  "parser": "stdlib_tex_v4.7.5",
+  "dependencies_required": 0,
+  "findings": [
+    {
+      "line": 42,
+      "rule_id": "TITLE_FILLER_PREFIX",
+      "severity": "warn",
+      "span": "A Novel Study on",
+      "constraint": "Lead directly with mechanism and task; omit empty filler."
+    },
+    {
+      "line": 43,
+      "rule_id": "HYPE_UNQUANTIFIED",
+      "severity": "error",
+      "span": "groundbreaking method outperforms",
+      "constraint": "Supply measured delta from Table 2 or emit [AUTHOR_METRIC_NEEDED]; never invent numbers."
+    },
+    {
+      "line": 44,
+      "rule_id": "BARE_THIS_ANTECEDENT",
+      "severity": "warn",
+      "span": "This proves",
+      "constraint": "Attach explicit noun phrase after sentence-initial 'This'."
+    }
+  ],
+  "orphan_labels": ["tab:ablation_extra"],
+  "passive_figure_stubs": ["fig:latency_curve (line 118)"]
+}
+```
+
+### Integrating Diagnostics Into an Agent Editing Loop
+
+When paired with an AI coding or writing assistant, this JSON contract flips the workflow from *"rewrite my paper to sound fancy"* into a **bounded repair loop**:
+1. Run the stdlib diagnostic script (`0` pip installs, `< 50 ms` on a 12-page manuscript).
+2. Pass only the line-pinned findings + strict non-fabrication rules to the editing step.
+3. Re-run the exact same script after revision and verify that `HYPE_UNQUANTIFIED`, `BARE_THIS_ANTECEDENT`, and `orphan_labels` dropped to `0` while every `\cite{...}` key and numerical value in the diff matches the author's original source tables byte-for-byte.
+
+---
+
+## 4. Honest Operational Boundaries & Limits
+
+- **Structural & stylistic auditor, not a domain peer reviewer:** Deterministic Python passes catch title bloat, missing Abstract moves, unquantified hype, bare pronouns, and unreferenced tables—they cannot verify whether a mathematical proof is sound or whether an experimental baseline is competitive in your subfield.
+- **Never fabricates metrics or citations:** When a paragraph lacks a required number or citation, the skill is explicitly constrained to emit an author placeholder (`[AUTHOR_METRIC_NEEDED]`) rather than hallucinating plausible statistics.
+- **Custom LaTeX macros:** Heavily customized journal macro packages that redefine comment or citation delimiters may require registering the macro name in the parser allowlist before running full-manuscript scans.
+- **Reproducible CI integration:** Because every diagnostic script runs strictly on the Python standard library with deterministic JSON output, teams can wire it directly into pre-commit hooks or GitHub Actions to catch unquantified hype, orphan labels, and broken cross-references on every manuscript pull request.
+
+---
+
+## 5. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
 
 > **Check your model on an unseen scenario:**
 >

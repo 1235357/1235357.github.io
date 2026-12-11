@@ -91,7 +91,37 @@ Here is the minimal SARIF 2.1.0 payload structure DebateEngine emits for GitHub 
 
 ---
 
-## 3. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
+## 3. Computing the Conformity Index (`CIS`) Step by Step
+
+To keep conformity auditing deterministic instead of relying on another LLM judge to "guess" whether reviewers caved to peer pressure, `DebateEngine` tracks every claim's `(round, reviewer_id, severity, evidence_spans)` tuple across rounds.
+
+For any reviewer $i$ whose severity verdict changes between Round $r-1$ and Round $r$ toward the Round $r-1$ majority consensus:
+- If the revised Pydantic payload introduces **at least one new verified code anchor** `(file, line_span)` that was absent from reviewer $i$'s Round $r-1$ proposal, the transition counts as an **evidence-backed revision** ($E_{\text{backed}}$).
+- If the revised payload shifts toward the majority while adding **zero new code anchors** (merely paraphrasing another reviewer's conclusion or softening severity with filler), it counts as an **unsupported conformity flip** ($F_{\text{unbacked}}$).
+
+$$\text{CIS} = \frac{F_{\text{unbacked}}}{\max(1,\; F_{\text{unbacked}} + E_{\text{backed}})}$$
+
+| Round Transition Scenario | $E_{\text{backed}}$ | $F_{\text{unbacked}}$ | `CIS` | Pipeline Action |
+| :--- | :---: | :---: | :---: | :--- |
+| Two reviewers verify line 84 after reading `reviewer_3`'s citation and adopt `HIGH` | `2` | `0` | **`0.00`** | Clean evidence convergence; emit standard SARIF annotation |
+| One reviewer cites a new mutex lock on line 91; another drops `HIGH -> LOW` with no citation | `1` | `1` | **`0.50`** | Flag moderate conformity drift in run summary; retain original dissent |
+| Lone `HIGH` security reviewer capitulates to `LOW` after seeing two `LOW` votes, citing nothing new | `0` | `1` | **`1.00`** | Trigger **High-CIS Alert** + preserve Round 1 `HIGH` claim verbatim in Dissent Vault |
+
+### Pydantic v2 Enforcement at the Serialization Boundary
+
+Because every reviewer output is parsed through a strict Pydantic v2 `BaseModel` (`extra="forbid"`), malformed free-text essays or missing line numbers fail validation immediately before cross-critique begins. Invalid reviewer outputs are retried with a schema error diff or excluded from quorum rather than polluting downstream rounds.
+
+---
+
+## 4. Honest Operational Boundaries & Limitations
+
+- **Candidate surface, not an oracle:** Multi-agent debate increases recall on subtle logic and security flaws, but it cannot prove a patch is bug-free. Every SARIF finding remains an advisory PR annotation subject to human engineering review and deterministic CI tests.
+- **Cost-latency trade-off:** Running `K` models for `R` structured rounds scales token usage linearly with $K \times R$. In practice, `DebateEngine` is best triggered on security-sensitive paths (`auth/`, `payments/`, schema migrations) rather than every trivial documentation commit.
+- **Shared blind spots remain possible:** If all participating models share the same pretraining gap on a proprietary internal API, anonymization and Devil's Advocate rotation cannot manufacture missing domain knowledge—only deterministic static analyzers and unit tests close that gap.
+
+---
+
+## 5. Unseen Diagnostic Self-Check (`学习观` Transfer Test)
 
 > **Check your model on an unseen scenario:**
 >
