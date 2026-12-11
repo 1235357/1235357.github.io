@@ -129,7 +129,7 @@ Look closely at `query_online(...)` above and Anyscale's canonical five-step que
 
 <figure class="kunling-figure" id="anyscale-quickstart-e2e-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/01c-anyscale-quickstart-e2e.svg" alt="Anyscale 5-step RAG blueprint: Query -> Embedding Model -> Vector DB top-k tuple stack -> Prompt Template -> Ray Serve LLM -> Cited Response." loading="lazy">
+<img src="figures/01c-anyscale-quickstart-e2e.svg" alt="Anyscale 5-step RAG blueprint: Query -> Embedding Model -> Vector DB top-k tuple stack -> Prompt Template -> Ray Serve LLM -> Cited Response." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 4 · End-to-end 5-step Anyscale RAG flow; steps 1 through 3 remain inspectable even when step 4 generation is switched off. <a href="figures/01c-anyscale-quickstart-e2e.svg">Open full-size SVG →</a> · <a href="figures/01c-anyscale-quickstart-e2e.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

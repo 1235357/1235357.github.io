@@ -35,7 +35,7 @@ Read the diagram first. Follow how the worked threshold (`0.78`) and explicit qu
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/03-ranking-vs-threshold.svg" alt="Decision diagram showing query Q1 FY26 Revenue ranked by vector Top-K (#1 FY25 decoy at 0.84, #2 Q1 FY26 at 0.79), gated by >= 0.78 score floor and exact Quarter Match gate, approving #2 while holding 0.61 noise and the FY25 decoy." loading="lazy">
+<img src="figures/03-ranking-vs-threshold.svg" alt="Decision diagram showing query Q1 FY26 Revenue ranked by vector Top-K (#1 FY25 decoy at 0.84, #2 Q1 FY26 at 0.79), gated by >= 0.78 score floor and exact Quarter Match gate, approving #2 while holding 0.61 noise and the FY25 decoy." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Worked period-decoy trace: why a cosine score of 0.84 still requires metadata and floor adjudication. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

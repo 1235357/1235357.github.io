@@ -34,18 +34,21 @@ const calibratedHeightFor = (iframe, fallbackId = '') => {
   return 720;
 };
 
+let fallbackExpanded = false;
+const isStageExpanded = () => Boolean(stage && (document.fullscreenElement === stage || fallbackExpanded));
+
 const applyShellHeight = (shell, height) => {
   if (!shell || !Number.isFinite(height) || height <= 0) return;
   const next = Math.max(320, Math.ceil(height));
   shellHeights.set(shell, next);
-  if (stage && document.fullscreenElement === stage && shell === frameShell) return;
+  if (isStageExpanded() && shell === frameShell) return;
   if (shell.style) shell.style.height = `${next}px`;
 };
 
 const measureSameOriginFrame = iframe => {
   if (!canInspectManagedFrames) return;
   const shell = iframe?.closest?.('.demo-frame-shell');
-  if (!shell || (stage && document.fullscreenElement === stage && shell === frameShell)) return;
+  if (!shell || (isStageExpanded() && shell === frameShell)) return;
   try {
     const doc = iframe.contentDocument;
     if (!doc) return;
@@ -108,12 +111,18 @@ if (canInspectManagedFrames) {
 }
 
 // Expand the existing document, so its PDF, workers and accepted records stay
-// in the same session. Browser Escape and this button both exit fullscreen.
-if (expand && typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled) {
+// in the same session. Browser Escape and this button both exit fullscreen or
+// the seamless in-window viewport fallback (webviews, iOS Safari, headless Chromium).
+if (expand && stage && (canInspectManagedFrames || (typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled))) {
   expand.hidden = false;
   let pending = false;
   const updateExpansion = () => {
-    const expanded = document.fullscreenElement === stage;
+    if (document.fullscreenElement === stage) fallbackExpanded = false;
+    const expanded = isStageExpanded();
+    if (canInspectManagedFrames) {
+      stage.classList?.toggle?.('is-expanded', fallbackExpanded);
+      if (document.body?.style) document.body.style.overflow = fallbackExpanded ? 'hidden' : '';
+    }
     expand.textContent = expanded ? 'Exit expanded workspace' : 'Expand workspace';
     expand.setAttribute('aria-expanded', String(expanded));
     if (frameShell?.style) {
@@ -122,14 +131,55 @@ if (expand && typeof stage.requestFullscreen === 'function' && document.fullscre
       else measureSameOriginFrame(frame);
     }
   };
+  const collapseFallback = () => {
+    if (!fallbackExpanded) return;
+    fallbackExpanded = false;
+    updateExpansion();
+  };
   document.addEventListener('fullscreenchange', updateExpansion);
+  if (canInspectManagedFrames) {
+    const onEscape = event => {
+      if (event?.key === 'Escape' && fallbackExpanded) {
+        event.preventDefault?.();
+        collapseFallback();
+      }
+    };
+    window.addEventListener('keydown', onEscape);
+    const bindFrameEscape = () => {
+      try {
+        frame?.contentWindow?.removeEventListener?.('keydown', onEscape);
+        frame?.contentWindow?.addEventListener?.('keydown', onEscape);
+      } catch {}
+    };
+    frame?.addEventListener?.('load', bindFrameEscape);
+    bindFrameEscape();
+  }
   expand.addEventListener('click', async () => {
     if (pending) return;
     pending = true;
     expandStatus.textContent = '';
     try {
-      if (document.fullscreenElement === stage) await document.exitFullscreen();
-      else await stage.requestFullscreen();
+      if (document.fullscreenElement === stage) {
+        fallbackExpanded = false;
+        await document.exitFullscreen();
+      } else if (fallbackExpanded) {
+        fallbackExpanded = false;
+      } else if (typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled) {
+        try {
+          await stage.requestFullscreen();
+          if (canInspectManagedFrames && document.fullscreenElement !== stage) {
+            fallbackExpanded = true;
+          }
+        } catch (err) {
+          if (canInspectManagedFrames) {
+            fallbackExpanded = true;
+          } else {
+            throw err;
+          }
+        }
+      } else if (canInspectManagedFrames) {
+        fallbackExpanded = true;
+      }
     } catch {
       expandStatus.textContent = 'This browser could not expand the workspace. Use Open in a full page.';
     } finally {
@@ -146,7 +196,7 @@ for (const choice of choices) {
     if (source.origin !== window.location.origin || !['http:', 'https:'].includes(source.protocol)) return;
     const isInteractiveFigure = source.pathname.includes('/figures/') && !source.pathname.endsWith('.archify.html');
     if (isInteractiveFigure) {
-      source.searchParams.set('theme', 'light');
+      source.searchParams.delete('theme');
       source.searchParams.delete('accent');
     }
     const demoId = choice.dataset.demoId || '';
@@ -322,7 +372,9 @@ if (canEnhanceReading) {
       titleEl.textContent = img.getAttribute('alt') || 'Architecture Diagram';
       capEl.textContent = captionText || '';
       capEl.hidden = !captionText;
+      const isPng = /\.png(?:$|\?)/i.test(src);
       svgLink.href = src;
+      svgLink.textContent = isPng ? 'Open full-resolution paper figure (PNG) →' : 'Open full-size SVG →';
       if (drawioHref) {
         const cleanDrawio = drawioHref.replace(/^(\.\.\/)+/, '');
         drawioLink.href = drawioHref;
@@ -360,15 +412,16 @@ if (canEnhanceReading) {
         zoomBtn.textContent = 'Zoom diagram';
         zoomBtn.addEventListener('click', () => openLightbox(img, captionText, drawioHref, zoomBtn));
         tools.append(zoomBtn);
-        const captionHasSvg = Boolean(figcaption?.querySelector('a[href$=".svg"]'));
+        const isPng = /\.png(?:$|\?)/i.test(rawSrc);
+        const captionHasAsset = Boolean(figcaption?.querySelector('a[href$=".svg"], a[href$=".png"]'));
         const captionHasDrawio = Boolean(figcaption?.querySelector('a[href$=".drawio"]'));
-        if (rawSrc && !captionHasSvg && !fig.querySelector('.showcase-asset-links')) {
-          const openSvg = document.createElement('a');
-          openSvg.href = rawSrc;
-          openSvg.target = '_blank';
-          openSvg.rel = 'noopener';
-          openSvg.textContent = 'SVG →';
-          tools.append(openSvg);
+        if (rawSrc && !captionHasAsset && !fig.querySelector('.showcase-asset-links')) {
+          const openAsset = document.createElement('a');
+          openAsset.href = rawSrc;
+          openAsset.target = '_blank';
+          openAsset.rel = 'noopener';
+          openAsset.textContent = isPng ? 'Open full-resolution paper figure (PNG) →' : 'SVG →';
+          tools.append(openAsset);
         }
         if (drawioHref) {
           if (!captionHasDrawio && !fig.querySelector('.showcase-asset-links')) {

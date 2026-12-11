@@ -31,7 +31,7 @@ Embedding models optimize for **semantic similarity**, not relational logic or e
 
 <figure class="kunling-figure" id="structured-data-rag-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/09-structured-data-rag.svg" alt="Structured data RAG routing diagram: Query -> Intent Router rhombus splitting into Vector Search (narrative prose), Metadata Filter + Serialized Key:Val, and Table / SQL Tool (Live DB / pandas) -> Unit ($M) Audit -> Cited Reply." loading="lazy">
+<img src="figures/09-structured-data-rag.svg" alt="Structured data RAG routing diagram: Query -> Intent Router rhombus splitting into Vector Search (narrative prose), Metadata Filter + Serialized Key:Val, and Table / SQL Tool (Live DB / pandas) -> Unit ($M) Audit -> Cited Reply." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Separating semantic passage lookup (serialization + metadata filters) from sandboxed structured tool execution (<a href="https://docs.anyscale.com/rag/structured-data">Anyscale Structured Data RAG guide</a>). <a href="figures/09-structured-data-rag.svg">Open full-size SVG →</a> · <a href="figures/09-structured-data-rag.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

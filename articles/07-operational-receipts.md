@@ -39,7 +39,7 @@ Read the diagram first before examining worker code or live Archify views. Every
 
 <figure class="kunling-figure" id="browser-execution-lifecycle-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/07-browser-execution-lifecycle.svg" alt="Browser RAG lifecycle diagram showing Local/Demo PDF -> PDF.js Worker (UTF-16 Spans) -> IndexedDB Store -> parallel WebGPU MiniLM dense vectors and opt-in Pure-JS BM25 -> Epoch UI Lock blocking stale callbacks." loading="lazy">
+<img src="figures/07-browser-execution-lifecycle.svg" alt="Browser RAG lifecycle diagram showing Local/Demo PDF -> PDF.js Worker (UTF-16 Spans) -> IndexedDB Store -> parallel WebGPU MiniLM dense vectors and opt-in Pure-JS BM25 -> Epoch UI Lock blocking stale callbacks." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Browser RAG runtime separating PDF.js span extraction, opt-in BM25 preview, WebGPU dense embeddings, and epoch-locked UI commits. <a href="figures/07-browser-execution-lifecycle.svg">Open full-size SVG →</a> · <a href="figures/07-browser-execution-lifecycle.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

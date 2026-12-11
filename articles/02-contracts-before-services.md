@@ -35,7 +35,7 @@ Read the diagram first to trace a single `POST /v1/query` or `POST /v1/statement
 
 <figure class="kunling-figure" id="contract-api-flow-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/02-contract-api-flow.svg" alt="FastAPI contract boundary diagram showing client POST /v1/* passing step 1 Bearer auth and Pydantic extra='forbid' validation (401/422 on reject), step 2 route switch (/query or /statement), step 3 Evidence Service with >= 0.78 threshold (503/504 keeps evidence), and step 4 cited 200 OK JSON." loading="lazy">
+<img src="figures/02-contract-api-flow.svg" alt="FastAPI contract boundary diagram showing client POST /v1/* passing step 1 Bearer auth and Pydantic extra='forbid' validation (401/422 on reject), step 2 route switch (/query or /statement), step 3 Evidence Service with >= 0.78 threshold (503/504 keeps evidence), and step 4 cited 200 OK JSON." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Typed FastAPI contract boundary separating schema/auth rejection (401/422), runtime outage (503/504), and cited 200 OK responses. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

@@ -35,7 +35,7 @@ Read the diagram first to see how Ray Data isolates CPU preprocessing from GPU e
 
 <figure class="kunling-figure" id="heterogeneous-ingestion-ray-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/10a-heterogeneous-ingestion-ray.svg" alt="Anyscale Ray Data heterogeneous ingestion pipeline: Data Repo (S3) -> Extract Pages -> Chunks -> GPU Actor Embedder -> Decoupled Parquet -> Chroma/DB, backed by separate CPU Worker Pool and GPU Worker Pool via streaming drop arrows." loading="lazy">
+<img src="figures/10a-heterogeneous-ingestion-ray.svg" alt="Anyscale Ray Data heterogeneous ingestion pipeline: Data Repo (S3) -> Extract Pages -> Chunks -> GPU Actor Embedder -> Decoupled Parquet -> Chroma/DB, backed by separate CPU Worker Pool and GPU Worker Pool via streaming drop arrows." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Heterogeneous Ray Data streaming pipeline separating stateless CPU workers, stateful GPU embedding actors, and Parquet storage (<a href="https://docs.anyscale.com/rag/production-scalability">Anyscale Production Scalability guide</a>). <a href="figures/10a-heterogeneous-ingestion-ray.svg">Open full-size SVG →</a> · <a href="figures/10a-heterogeneous-ingestion-ray.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -84,7 +84,7 @@ At query time, **Time to First Token (TTFT)** during the prefill stage dominates
 
 <figure class="kunling-figure" id="serving-prefix-multilevel-cache-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/10b-serving-prefix-multilevel-cache.svg" alt="Serving cache topology routing queries across L1 Exact SHA-256 Embed Cache, L2 Qualifier-Guarded Semantic Cache (>=0.96), and PrefixAffinityRouter -> vLLM Replica Pool (L3 Shared KV Cache) with Data Version + Webhook Purge." loading="lazy">
+<img src="figures/10b-serving-prefix-multilevel-cache.svg" alt="Serving cache topology routing queries across L1 Exact SHA-256 Embed Cache, L2 Qualifier-Guarded Semantic Cache (>=0.96), and PrefixAffinityRouter -> vLLM Replica Pool (L3 Shared KV Cache) with Data Version + Webhook Purge." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Multi-level caching (L1 embed, L2 qualifier-scoped semantic, L3 KV prefix) and PrefixCacheAffinityRouter routing across vLLM replicas. <a href="figures/10b-serving-prefix-multilevel-cache.svg">Open full-size SVG →</a> · <a href="figures/10b-serving-prefix-multilevel-cache.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

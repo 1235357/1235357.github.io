@@ -35,7 +35,7 @@ Read the diagram first to see how `Manifest & Chunks`, `Byte Match SHA-256`, and
 
 <figure class="kunling-figure" id="source-bound-startup-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/08-source-bound-startup.svg" alt="Source-bound startup pipeline: Artifact Inputs (Manifest & Chunks) -> Byte Match (Pinned SHA-256) -> No Links Dangling? rhombus -> Corpus Registry -> Bind /readyz, with dashed fail-closed Abort Startup branch on mismatch." loading="lazy">
+<img src="figures/08-source-bound-startup.svg" alt="Source-bound startup pipeline: Artifact Inputs (Manifest & Chunks) -> Byte Match (Pinned SHA-256) -> No Links Dangling? rhombus -> Corpus Registry -> Bind /readyz, with dashed fail-closed Abort Startup branch on mismatch." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Fail-closed startup closure verifying SHA-256 checksums and link integrity before binding /readyz. <a href="figures/08-source-bound-startup.svg">Open full-size SVG →</a> · <a href="figures/08-source-bound-startup.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -91,7 +91,7 @@ Using **query decomposition**, an orchestrator splits the multi-hop query into s
 
 <figure class="kunling-figure" id="multihop-decomposition-loop-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/08b-multihop-decomposition-loop.svg" alt="Multi-hop reasoning loop: Multi-Hop Question -> Query Decomposer -> parallel Sub-Query q1 and Sub-Query q2 -> Pinned Corpus -> All Hops Found? rhombus branching to Synthesized Cited Reply or Missing-Hop Refusal." loading="lazy">
+<img src="figures/08b-multihop-decomposition-loop.svg" alt="Multi-hop reasoning loop: Multi-Hop Question -> Query Decomposer -> parallel Sub-Query q1 and Sub-Query q2 -> Pinned Corpus -> All Hops Found? rhombus branching to Synthesized Cited Reply or Missing-Hop Refusal." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Query decomposition loop checking each sub-hop independently against a pinned index before synthesis. <a href="figures/08b-multihop-decomposition-loop.svg">Open full-size SVG →</a> · <a href="figures/08b-multihop-decomposition-loop.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

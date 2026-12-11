@@ -42,7 +42,7 @@ Read the diagram first before examining the offset math. Every chunk keeps its l
 
 <figure class="kunling-figure" id="utf16-span-chunking-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04-utf16-span-chunking.svg" alt="UTF-16 span-safe chunking pipeline: Filings cloud -> PDF.js Pages 1..N -> Surrogate Guard (insidePair?) -> dual-tone amber Chunk Tuple [start, end) -> Vector Store with locked character offsets." loading="lazy">
+<img src="figures/04-utf16-span-chunking.svg" alt="UTF-16 span-safe chunking pipeline: Filings cloud -> PDF.js Pages 1..N -> Surrogate Guard (insidePair?) -> dual-tone amber Chunk Tuple [start, end) -> Vector Store with locked character offsets." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Ingestion pipeline preserving exact UTF-16 [start, end) character offsets without breaking surrogate pairs. <a href="figures/04-utf16-span-chunking.svg">Open full-size SVG →</a> · <a href="figures/04-utf16-span-chunking.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -62,7 +62,7 @@ Notice how Anyscale's [Data ingestion quality strategies](https://docs.anyscale.
 
 <figure class="kunling-figure" id="ocr-table-dual-index-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/04d-ocr-table-dual-index.svg" alt="Layout-aware OCR and dual-index pipeline: Scanned PDF -> Native Text or Deskew Prep -> PaddleOCR/VLM -> Schema & Confidence Gate routing low-confidence pages to HITL Re-Scan while persisting clean tables into both Vector Index and Structured Metadata DB." loading="lazy">
+<img src="figures/04d-ocr-table-dual-index.svg" alt="Layout-aware OCR and dual-index pipeline: Scanned PDF -> Native Text or Deskew Prep -> PaddleOCR/VLM -> Schema & Confidence Gate routing low-confidence pages to HITL Re-Scan while persisting clean tables into both Vector Index and Structured Metadata DB." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 2 · Mitigating poor OCR and schema drift using deskew preprocessing, layout-aware OCR, confidence gates, and dual-index storage. <a href="figures/04d-ocr-table-dual-index.svg">Open full-size SVG →</a> · <a href="figures/04d-ocr-table-dual-index.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>

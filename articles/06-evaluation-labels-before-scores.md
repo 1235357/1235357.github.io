@@ -43,7 +43,7 @@ Read the diagram first to see how one golden benchmark splits cleanly into **Ret
 
 <figure class="kunling-figure" id="evaluation-taxonomy-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06-evaluation-taxonomy.svg" alt="Decoupled evaluation diagram routing a Golden Eval Set into two lanes: 1. Retrieval Evaluation (P@K, R@K, MRR, NDCG, MAP -> Buckets A/B -> Index Gate) and 2. Generation Evaluation (Faithfulness & Answer Relevance -> Buckets C/D -> Release Gate)." loading="lazy">
+<img src="figures/06-evaluation-taxonomy.svg" alt="Decoupled evaluation diagram routing a Golden Eval Set into two lanes: 1. Retrieval Evaluation (P@K, R@K, MRR, NDCG, MAP -> Buckets A/B -> Index Gate) and 2. Generation Evaluation (Faithfulness & Answer Relevance -> Buckets C/D -> Release Gate)." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 1 · Decoupled evaluation taxonomy separating Retrieval gates (Buckets A/B) from Generation gates (Buckets C/D). <a href="figures/06-evaluation-taxonomy.svg">Open full-size SVG →</a> · <a href="figures/06-evaluation-taxonomy.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
@@ -123,7 +123,7 @@ Never run slow LLM judges synchronously inside live user serving threads. Separa
 
 <figure class="kunling-figure" id="eval-online-vs-batch-ray-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/06b-eval-online-vs-batch-ray.svg" alt="Anyscale RAG Evaluation Pipeline with Ray Data: CSV 64 Requests -> Embed Model -> Chroma -> Prompt Template -> 64 Prompts -> Ray Data LLM Batch Judge -> CSV Out, backed by CPU Worker Pool and GPU Worker Pool." loading="lazy">
+<img src="figures/06b-eval-online-vs-batch-ray.svg" alt="Anyscale RAG Evaluation Pipeline with Ray Data: CSV 64 Requests -> Embed Model -> Chroma -> Prompt Template -> 64 Prompts -> Ray Data LLM Batch Judge -> CSV Out, backed by CPU Worker Pool and GPU Worker Pool." loading="eager" decoding="async">
 </div>
 <figcaption>Figure 3 · Offline RAG batch evaluation pipeline on Ray Data CPU workers and Ray Data LLM GPU actors. <a href="figures/06b-eval-online-vs-batch-ray.svg">Open full-size SVG →</a> · <a href="figures/06b-eval-online-vs-batch-ray.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
