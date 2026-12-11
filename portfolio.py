@@ -134,16 +134,16 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         compact=True,
     )
     entry_points = (
-        ('#projects', 'Project case studies', 'See what I built and how I checked it.', '#002fa7'),
-        ('blog.html', 'Engineering notes', 'Read the decisions behind the systems.', '#d1522b'),
-        ('#demo', 'Browser labs', 'Change an input and inspect the result.', '#4a6400'),
-        ('atlas.html', 'Project map', 'Browse by project and follow related topics.', '#a08209'),
+        ('projects/artisk-agent-product.html', 'Agent development', 'How four views share one case at Artisk.', '#002fa7'),
+        ('projects/zebra-techdocs.html', 'Documentation audit', 'Which of Zebra’s guides needed a fix?', '#d1522b'),
+        ('projects/heterogeneous-systems.html', 'Model serving', 'Why chat timed out while the model list loaded.', '#4a6400'),
+        ('projects/osef-video-evidence.html', 'Video research', 'How I tested a plan against its video.', '#a08209'),
     )
     home_kpi_strip = (
         '<nav class="home-kpi-strip" aria-label="Explore the portfolio">'
         + ''.join(
             f'<a class="home-kpi-card" href="{text(href)}" style="--kpi-bar:{color}">'
-            f'<strong class="home-kpi-value">{text(title)}</strong>'
+            f'<strong class="home-kpi-value">{text(title)} <span aria-hidden="true">→</span></strong>'
             f'<span class="home-kpi-label">{text(description)}</span></a>'
             for href, title, description, color in entry_points
         )
