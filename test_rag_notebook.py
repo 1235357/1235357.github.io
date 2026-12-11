@@ -59,7 +59,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertFalse((nb_dir / 'tests').exists(), 'Test suite directory must not enter dist')
 
         html = (nb_dir / 'notebook.html').read_text(encoding='utf-8')
-        self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+        self.assertIn('<meta name="theme-color" content="#f6f5f0">', html)
         self.assertNotIn('\u2197', html)
         self.assertRegex(html, r'href="notebook\.css\?v=[0-9a-f]{16}"')
         self.assertRegex(html, r'src="lab-presentation\.js\?v=[0-9a-f]{16}"')
@@ -85,17 +85,23 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             'nb-file-upload', 'nb-master-count', 'nb-doc-strip',
             'nb-contextual-headers', 'nb-rank-slopegraph', 'nb-bm25-saturation-svg',
             'nb-prefix-kv-svg', 'nb-triad-svg', 'nb-pin-baseline',
+            'nb-encoder-64d', 'nb-encoder-384d', 'nb-encoder-delta',
+            'nb-json-1', 'nb-json-2', 'nb-json-3', 'nb-json-4',
+            'nb-json-5', 'nb-json-6', 'nb-json-7', 'nb-json-8',
         ):
             self.assertIn(f'id="{cell_id}"', html)
-        self.assertIn('48 docs', html)
+        self.assertIn('64 docs', html)
+        self.assertIn('Shift+Enter', html)
         self.assertNotIn('学习观', html)
 
         corpus = (nb_dir / 'notebook-corpus.mjs').read_text(encoding='utf-8')
-        self.assertIn('All Collections (48 Docs)', corpus)
+        self.assertIn('All Collections (64 Docs)', corpus)
         self.assertIn("id: 'systems'", corpus)
         self.assertIn("id: 'multimodal'", corpus)
         self.assertIn("id: 'policy'", corpus)
+        self.assertIn("id: 'agent_mcp_ops'", corpus)
         self.assertIn('Governance, Security & SLA (6)', corpus)
+        self.assertIn('Agent & MCP Operations (10)', corpus)
 
         nb_app = (nb_dir / 'notebook-app.mjs').read_text(encoding='utf-8')
         self.assertNotIn('#1f5b42', nb_app)
@@ -110,12 +116,12 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('src="browser-rag/inspector.html" loading="lazy"', home)
         self.assertIn('class="gz-art-badge"', home)
         self.assertIn('class="home-kpi-strip"', home)
-        self.assertIn('class="home-quick-nav"', home)
+        self.assertNotIn('class="home-quick-nav"', home)
         self.assertNotIn('class="gz-stats"', home)
-        self.assertIn('48 Docs · 900+ Chunks', home)
+        self.assertIn('64 Docs · 1,200+ Chunks', home)
         self.assertIn('22 Blogs', home)
-        self.assertIn('56 Diagrams', home)
-        self.assertIn('v5.9.1 Releases →', home)
+        self.assertRegex(home, r'(?:58|7[0-9]\+)\s+(?:Diagrams|Figures|SVGs)')
+        self.assertIn('v5.9.1', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
         self.assertIn("'rag-notebook', 1680", demo_js)
@@ -127,9 +133,13 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('<a href="index.html" target="_top">Reading guide</a>', inspector)
         self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', inspector)
         self.assertIn('<a href="../blog.html" target="_top">Blog</a>', inspector)
+        self.assertNotIn('<a href="#computation-notebook">Notebook</a>', inspector)
+        self.assertIn('class="sample-query-chip"', inspector)
+        self.assertIn('id="instant-evidence-summary"', inspector)
+        self.assertIn('<meta name="theme-color" content="#f6f5f0">', inspector)
 
     def test_chapters_09_10_docs_tree_journal_and_breadcrumbs(self):
-        expected_nav = ['Work', 'Blog', 'Agent Continue', 'RAG guide', 'RAG lab']
+        expected_nav = ['Projects', 'Notebook RAG Lab', 'Engineering Blogs', 'Agent Continue']
         for rel in (
             '09-structured-data-rag.html',
             '10-production-scalability.html',
@@ -161,7 +171,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn('Production &amp; Service', html)
                 self.assertIn('Project Deep-Dives (12)', html)
                 self.assertIn('class="reading-breadcrumb"', html)
-                self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+                self.assertIn('<meta name="theme-color" content="#f6f5f0">', html)
                 self.assertNotIn('\u2197', html)
 
         for project_blog in (
@@ -304,14 +314,14 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         for css in (style, inspector_css, notebook_css):
             self.assertNotIn('#f5f1e8', css)
             self.assertNotIn('#1f5b42', css)
-            self.assertIn('#002fa7', css)
-            self.assertIn('#fafaf8', css)
+            self.assertIn('#1e6b4b', css)
+            self.assertIn('#f6f5f0', css)
         for path in self.dist.rglob('*.html'):
             if path.name.endswith('.archify.html'):
                 continue
             html = path.read_text(encoding='utf-8')
             if 'name="theme-color"' in html:
-                self.assertIn('<meta name="theme-color" content="#fafaf8">', html, str(path.relative_to(self.dist)))
+                self.assertIn('<meta name="theme-color" content="#f6f5f0">', html, str(path.relative_to(self.dist)))
                 self.assertNotIn('#f5f1e8', html, str(path.relative_to(self.dist)))
 
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#f6f5f0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>NVIDIA Financial RAG — Tony Ye</title>
   <script src="lab-presentation.js"></script>
@@ -15,7 +15,7 @@
 <a class="skip-link" href="#lab-workspace">Skip to the workspace</a>
 <header>
   <a class="brand" href="../index.html" target="_top" aria-label="Tony Ye — personal profile"><span class="brand-name">NVIDIA Financial RAG</span><span class="brand-byline">by Tony Ye</span></a>
-  <nav class="lab-navigation" aria-label="Project navigation"><a href="#lab-workspace">Workspace</a><a href="#computation-notebook">Notebook</a><a href="../index.html" target="_top">Profile →</a></nav>
+  <nav class="lab-navigation" aria-label="Project navigation"><a href="#lab-workspace">Workspace</a><a href="../index.html" target="_top">Portfolio →</a></nav>
 </header>
 <main>
   <section class="lead" aria-labelledby="lab-title">
@@ -71,6 +71,15 @@
         <p class="eyebrow">02 / YOUR QUESTION</p><h2 id="question-title">Your question</h2>
         <label for="question-input">Question text</label>
         <textarea id="question-input" rows="3" maxlength="4096" placeholder="Ask about the selected PDF" aria-describedby="question-guidance"></textarea>
+        <div class="sample-query-bar" role="group" aria-label="One-click instant lexical sample questions">
+          <span class="sample-query-label">Try an instant lexical sample query (auto-loads sample PDF · no WebGPU download):</span>
+          <div class="sample-query-chips">
+            <button type="button" class="sample-query-chip" data-sample-query="FY2025 total revenue vs FY2024">FY2025 total revenue vs FY2024</button>
+            <button type="button" class="sample-query-chip" data-sample-query="Data Center segment growth drivers">Data Center segment growth drivers</button>
+            <button type="button" class="sample-query-chip" data-sample-query="Gross margin and operating income">Gross margin &amp; operating income</button>
+          </div>
+        </div>
+        <div id="instant-evidence-summary" class="instant-evidence-card" aria-live="polite" hidden></div>
         <p id="question-guidance" class="hint">Choose a PDF to begin.</p>
         <nav class="evidence-links" aria-label="Question inspection"><a href="#notebook-retrieval">Retrieved sources</a></nav>
         <div class="buttons"><button id="run-query" disabled>Run question</button><button id="run-bm25-query" type="button" disabled>Lexical BM25 preview (no WebGPU)</button><button id="clear-query">Clear question</button></div>

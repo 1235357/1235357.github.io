@@ -80,7 +80,8 @@ if([...required,'retrieval-calculation-view'].some(id=>byId(id)==null)||(createA
   syncAccentFromHost(window,document);
   const scheduleFrameHeight=installFrameAutoHeight(window,document);
 const fileInput=byId('pdf-file'),pageSelect=byId('page-select'),items=byId('items');
-const samplePdfButton=byId('load-sample-pdf'),bm25Button=byId('run-bm25-query'),bm25Host=byId('bm25-comparison');
+const samplePdfButton=byId('load-sample-pdf'),bm25Button=byId('run-bm25-query'),bm25Host=byId('bm25-comparison'),instantEvidenceHost=byId('instant-evidence-summary');
+let bm25ElapsedMs=0;
 if(samplePdfButton)samplePdfButton.disabled=true;
 if(bm25Button)bm25Button.disabled=true;
 fileInput.disabled=true;
@@ -237,7 +238,31 @@ function renderBm25Comparison(){
     }catch{}
   }
   bm25Host.append(element('p','Incompatible score scales: BM25 scores, dense MiniLM cosines, and RRF sums never measure financial truth and carry no 0.78 threshold.','bm25-guardrail'));
+  renderInstantEvidenceSummary();
   scheduleFrameHeight();
+}
+function renderInstantEvidenceSummary(){
+  if(!instantEvidenceHost)return;
+  instantEvidenceHost.replaceChildren();
+  const chunks=session.chunks();
+  if(!chunks||!bm25Result||!bm25Result.candidates.length){
+    instantEvidenceHost.hidden=true;
+    return;
+  }
+  instantEvidenceHost.hidden=false;
+  const elapsedLabel=bm25ElapsedMs>0?`${bm25ElapsedMs.toFixed(1)} ms`:'<1 ms';
+  instantEvidenceHost.append(element('p',`INSTANT LEXICAL BM25 EVIDENCE · ${elapsedLabel} · NO WEBGPU DOWNLOAD`,'eyebrow'));
+  for(const cand of bm25Result.candidates.slice(0,2)){
+    const hit=element('div',undefined,'instant-evidence-hit');
+    const matchedTerms=cand.matchedTerms.slice(0,5).map(m=>m.term).join(', ');
+    hit.append(element('p',`#${cand.rank} · p.${cand.physicalPageNumber} · BM25 ${cand.score.toFixed(3)} · terms: ${matchedTerms}`,'identity'));
+    const clean=cand.text.replace(/\s+/g,' ').trim();
+    hit.append(element('p',clean.length>190?`${clean.slice(0,190)}…`:clean,'quote'));
+    instantEvidenceHost.append(hit);
+  }
+  const jump=element('a','Jump to full BM25 & candidate trace in Section 04 ↓','instant-evidence-jump');
+  jump.href='#notebook-retrieval';
+  instantEvidenceHost.append(jump);
 }
 function revokeFailureDisclosure(){
   const previous=failureDisclosureOwner;failureDisclosureOwner=null;
@@ -706,15 +731,49 @@ bm25Button?.addEventListener('click',()=>{
   const parsedTopK=Number(byId('query-top-k').value);
   const topK=Number.isInteger(parsedTopK)&&parsedTopK>=1&&parsedTopK<=512?parsedTopK:5;
   try{
+    const t0=typeof performance!=='undefined'?performance.now():Date.now();
     bm25Result=rankBm25Candidates(chunks,rawQuestion,{topK});
+    bm25ElapsedMs=(typeof performance!=='undefined'?performance.now():Date.now())-t0;
     bm25Notice='';
     const nb=byId('computation-notebook');if(nb)nb.open=true;
   }catch{
     bm25Result=null;
+    bm25ElapsedMs=0;
     bm25Notice='Enter a non-empty question with searchable terms (for example: Consolidated net income FY2025) to run Lexical BM25 preview.';
   }
   renderBm25Comparison();
 });
+for(const chip of Array.from(root.querySelectorAll?.('.sample-query-chip')??[])){
+  chip.addEventListener('click',async()=>{
+    const sampleQuery=chip.getAttribute('data-sample-query')||chip.textContent?.trim()||'';
+    if(!sampleQuery||session.snapshot().lifecycle.active!==null)return;
+    beginUiAction();
+    byId('question-input').value=sampleQuery;
+    try{
+      if(!session.document()){
+        fileInput.value='';
+        await session.select(createSampleFinancialPdfFile());
+      }
+      if(!session.chunks()&&session.document()){
+        await session.chunk();
+      }
+      const chunks=session.chunks();
+      if(!chunks)return;
+      const parsedTopK=Number(byId('query-top-k').value);
+      const topK=Number.isInteger(parsedTopK)&&parsedTopK>=1&&parsedTopK<=512?parsedTopK:5;
+      const t0=typeof performance!=='undefined'?performance.now():Date.now();
+      bm25Result=rankBm25Candidates(chunks,sampleQuery,{topK});
+      bm25ElapsedMs=(typeof performance!=='undefined'?performance.now():Date.now())-t0;
+      bm25Notice='';
+      renderBm25Comparison();
+    }catch{
+      bm25Result=null;
+      bm25ElapsedMs=0;
+      bm25Notice='Sample PDF preparation did not complete. Retry the sample chip or choose a local PDF.';
+      renderBm25Comparison();
+    }
+  });
+}
 for(const id of ['question-input','query-top-k'])byId(id).addEventListener('input',()=>{beginUiAction();bm25Result=null;bm25Notice='';session.clearQuery();renderLookup(session.snapshot());renderBm25Comparison();});
 byId('clear-query').addEventListener('click',()=>{beginUiAction();bm25Result=null;bm25Notice='';session.clearQuery();byId('question-input').value='';renderLookup(session.snapshot());renderBm25Comparison();});
 byId('chunk-select').addEventListener('change',()=>{beginUiAction();showChunk();});

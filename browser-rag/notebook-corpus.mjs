@@ -1,4 +1,4 @@
-// Synthetic & educational 48-document 6-domain reference corpus for the
+// Synthetic & educational 64-document 7-domain reference corpus for the
 // interactive 8-cell Jupyter-style Browser RAG Notebook.
 // Zero DOM dependencies. Not audited SEC filings.
 
@@ -8,13 +8,13 @@ export const CORPUS_DISCLAIMER =
 export const CORPUS_COLLECTIONS = Object.freeze([
   Object.freeze({
     id: 'all',
-    label: 'All Collections (48 Docs)',
+    label: 'All Collections (64 Docs)',
     description:
-      'Complete 48-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, multi-agent systems, multimodal VQA/video grounding, GPU specs, and governance policies.',
+      'Complete 64-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, multi-agent systems, multimodal VQA/video grounding, GPU specs, governance policies, and agent MCP operations.',
   }),
   Object.freeze({
     id: 'financial',
-    label: 'Horizon Photonics Filings (12)',
+    label: 'Horizon Photonics Filings (15)',
     description:
       'Synthetic multi-year financial filings (FY2023 to FY2026 contracts), margin bridges, backlog reconciliations, debt covenants, and FY2025 capex schedules.',
   }),
@@ -26,7 +26,7 @@ export const CORPUS_COLLECTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'systems',
-    label: 'Agent & MCP Systems (8)',
+    label: 'Agent & MCP Systems (11)',
     description:
       'Sanitized system architectures covering L1–L6 diagnostics, SQL RBAC pre-filtering, DebateEngine SARIF critique, blind /blind adjudication, precondition gates, and MCP routers.',
   }),
@@ -47,6 +47,12 @@ export const CORPUS_COLLECTIONS = Object.freeze([
     label: 'Governance, Security & SLA (6)',
     description:
       'Source-pinned verification audits, PII redaction & prompt-injection guardrails, optical procurement SLAs, semantic cache keys, and canary release gates.',
+  }),
+  Object.freeze({
+    id: 'agent_mcp_ops',
+    label: 'Agent & MCP Operations (10)',
+    description:
+      'Production agent operational contracts: least-privilege MCP tool fencing, 3-gate out-of-band SHA-256 approval, OAuth 2.1 PKCE isolation, SQLite WAL single-lease claims, dual-node LLM failover, and abstention gates.',
   }),
 ]);
 
@@ -406,6 +412,130 @@ export const STRUCTURED_TABLES = Object.freeze([
       Object.freeze({ 'Audit Workstream': 'CS 496 Precondition Gate Tests', 'Verified Cases': 18, 'Source Pinned': 'COMPLETE.json', 'Leaderboard Claimed': 'No LLM inference' }),
       Object.freeze({ 'Audit Workstream': 'Permission & Intent Regression', 'Verified Cases': 8, 'Source Pinned': 'Android 14 Guide', 'Leaderboard Claimed': 'Withheld' }),
       Object.freeze({ 'Audit Workstream': 'Cross-Model Accuracy Ranking', 'Verified Cases': 0, 'Source Pinned': 'Out of scope', 'Leaderboard Claimed': 'Intentionally excluded' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-quarterly-cadence-fy2025',
+    title: 'Horizon Photonics FY2025 Quarterly Revenue, Gross Margin & Operating Expense Cadence',
+    docId: 'fin-fy2025-quarterly-cadence',
+    pageNumber: 1,
+    fiscalPeriod: 'FY2025',
+    unit: 'USD millions / percentage',
+    columns: Object.freeze(['Fiscal Quarter', 'Revenue ($M)', 'Gross Margin %', 'OpEx ($M)', 'Operating Income ($M)']),
+    rows: Object.freeze([
+      Object.freeze({ 'Fiscal Quarter': 'Q1 FY2025', 'Revenue ($M)': 3180, 'Gross Margin %': '70.80%', 'OpEx ($M)': 980, 'Operating Income ($M)': 1271 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q2 FY2025', 'Revenue ($M)': 3520, 'Gross Margin %': '71.50%', 'OpEx ($M)': 1030, 'Operating Income ($M)': 1487 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q3 FY2025', 'Revenue ($M)': 3840, 'Gross Margin %': '72.30%', 'OpEx ($M)': 1090, 'Operating Income ($M)': 1686 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q4 FY2025', 'Revenue ($M)': 4280, 'Gross Margin %': '73.10%', 'OpEx ($M)': 1150, 'Operating Income ($M)': 1976 }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-working-capital-fy2025',
+    title: 'Horizon Photonics FY2025 Working Capital Efficiency & Cash Conversion Cycle',
+    docId: 'fin-fy2025-working-capital',
+    pageNumber: 1,
+    fiscalPeriod: 'FY2025',
+    unit: 'days / turns',
+    columns: Object.freeze(['Working Capital Metric', 'FY2025', 'FY2024', 'YoY Delta']),
+    rows: Object.freeze([
+      Object.freeze({ 'Working Capital Metric': 'Days Sales Outstanding (DSO)', FY2025: 44, FY2024: 51, 'YoY Delta': '-7 days' }),
+      Object.freeze({ 'Working Capital Metric': 'Days Inventory Outstanding (DIO)', FY2025: 68, FY2024: 79, 'YoY Delta': '-11 days' }),
+      Object.freeze({ 'Working Capital Metric': 'Days Payables Outstanding (DPO)', FY2025: 54, FY2024: 49, 'YoY Delta': '+5 days' }),
+      Object.freeze({ 'Working Capital Metric': 'Cash Conversion Cycle (CCC)', FY2025: 58, FY2024: 81, 'YoY Delta': '-23 days' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-customer-cohorts-fy2025',
+    title: 'Horizon Photonics FY2025 Customer Cohort Retention & Annual Recurring Optics Revenue',
+    docId: 'fin-fy2025-customer-cohorts',
+    pageNumber: 1,
+    fiscalPeriod: 'FY2025',
+    unit: 'USD millions / percentage',
+    columns: Object.freeze(['Customer Tier', 'FY2025 ARR ($M)', 'Net Dollar Retention %', 'Active Accounts']),
+    rows: Object.freeze([
+      Object.freeze({ 'Customer Tier': 'Tier-1 Cloud Hyperscalers', 'FY2025 ARR ($M)': 8420, 'Net Dollar Retention %': '142.0%', 'Active Accounts': 14 }),
+      Object.freeze({ 'Customer Tier': 'Sovereign AI Consortia', 'FY2025 ARR ($M)': 3180, 'Net Dollar Retention %': '128.5%', 'Active Accounts': 29 }),
+      Object.freeze({ 'Customer Tier': 'Enterprise Telecom Carriers', 'FY2025 ARR ($M)': 2140, 'Net Dollar Retention %': '111.2%', 'Active Accounts': 86 }),
+      Object.freeze({ 'Customer Tier': 'Research & HPC Laboratories', 'FY2025 ARR ($M)': 1080, 'Net Dollar Retention %': '108.4%', 'Active Accounts': 62 }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-email-mcp-tools',
+    title: 'Universal Email MCP Tool Surface & Authentication Isolation Matrix',
+    docId: 'sys-universal-email-mcp-surface',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'tools / auth contract',
+    columns: Object.freeze(['Deployment Mode', 'Exposed Tools', 'Auth Boundary', 'Default Write Gate']),
+    rows: Object.freeze([
+      Object.freeze({ 'Deployment Mode': 'Local Stdio CLI Server', 'Exposed Tools': 9, 'Auth Boundary': 'OS Keyring + Local IMAP/SMTP', 'Default Write Gate': 'Draft-only unless confirm flag' }),
+      Object.freeze({ 'Deployment Mode': 'Cloud Streamable HTTP MCP', 'Exposed Tools': 27, 'Auth Boundary': 'OAuth 2.1 PKCE + Scoped Bearer', 'Default Write Gate': '3-Gate SHA-256 Out-of-Band' }),
+      Object.freeze({ 'Deployment Mode': 'Read-Only Triage Profile', 'Exposed Tools': 11, 'Auth Boundary': 'Read-Only OAuth Scope', 'Default Write Gate': 'Send & delete tools pruned' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-weflow-ops-slas',
+    title: 'WeFlow-Harness v6.5.0 Single-Main Runtime Operations & Heartbeat SLA Profile',
+    docId: 'sys-weflow-v65-ops-harness',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'seconds / MB / status',
+    columns: Object.freeze(['Operational Guard', 'Target Budget', 'Timeout / Ceiling', 'Fail-Closed Behavior']),
+    rows: Object.freeze([
+      Object.freeze({ 'Operational Guard': 'Edge Heartbeat Watchdog', 'Target Budget': 15, 'Timeout / Ceiling': 45, 'Fail-Closed Behavior': 'Mark edge stale; pause outbound' }),
+      Object.freeze({ 'Operational Guard': 'Edge Bridge RAM Envelope', 'Target Budget': 1, 'Timeout / Ceiling': 4, 'Fail-Closed Behavior': 'No full-history DOM mirror' }),
+      Object.freeze({ 'Operational Guard': 'Single-Main Schema Parity Check', 'Target Budget': 2, 'Timeout / Ceiling': 10, 'Fail-Closed Behavior': 'Block deploy on drift' }),
+      Object.freeze({ 'Operational Guard': 'Admission 404 Reconcile Fence', 'Target Budget': 1, 'Timeout / Ceiling': 5, 'Fail-Closed Behavior': 'HOLD_UNKNOWN_NO_RESEND' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-task-gate-metrics',
+    title: 'Distributed Task Attempt-Gate-Receipt Lifecycle Benchmarks',
+    docId: 'sys-multi-agent-task-queue',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'ms / percentage',
+    columns: Object.freeze(['Lifecycle Stage', 'p50 Latency (ms)', 'p99 Latency (ms)', 'Idempotency Key']),
+    rows: Object.freeze([
+      Object.freeze({ 'Lifecycle Stage': 'SQLite WAL Lease Claim', 'p50 Latency (ms)': 4, 'p99 Latency (ms)': 18, 'Idempotency Key': 'task_id + lease_epoch' }),
+      Object.freeze({ 'Lifecycle Stage': 'Deterministic Gate Verification', 'p50 Latency (ms)': 320, 'p99 Latency (ms)': 1450, 'Idempotency Key': 'attempt_id + sha256_diff' }),
+      Object.freeze({ 'Lifecycle Stage': 'Signed Receipt Commit', 'p50 Latency (ms)': 9, 'p99 Latency (ms)': 34, 'Idempotency Key': 'request_id + receipt_hash' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-oob-approval-gates',
+    title: '3-Gate Out-of-Band Approval & SHA-256 Draft Binding Protocol',
+    docId: 'ops-oob-approval-sha256',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'gate order / cryptographic check',
+    columns: Object.freeze(['Approval Gate', 'Required Artifact', 'Tamper Check', 'Max TTL (min)']),
+    rows: Object.freeze([
+      Object.freeze({ 'Approval Gate': 'Gate 1: Deterministic Draft Render', 'Required Artifact': 'Canonical UTF-8 preview + recipients', 'Tamper Check': 'Compute draft_sha256 digest', 'Max TTL (min)': 30 }),
+      Object.freeze({ 'Approval Gate': 'Gate 2: Out-of-Band Human Sign-Off', 'Required Artifact': 'Operator approval token outside LLM chat', 'Tamper Check': 'Verify signer identity & nonce', 'Max TTL (min)': 15 }),
+      Object.freeze({ 'Approval Gate': 'Gate 3: Pre-Send Digest Re-Hash', 'Required Artifact': 'Final outbound payload bytes', 'Tamper Check': 'Require final_sha256 === draft_sha256', 'Max TTL (min)': 5 }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-dual-node-failover-tiers',
+    title: 'Heterogeneous Tier-1 / Tier-2 Dual-Node LLM Failover Circuit Breaker Matrix',
+    docId: 'ops-dual-node-failover',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'context tokens / ms / failover rule',
+    columns: Object.freeze(['Serving Tier', 'Context Window (k)', 'Health Probe (ms)', 'Breaker Failover Rule']),
+    rows: Object.freeze([
+      Object.freeze({ 'Serving Tier': 'Tier-1 Primary Reasoning Node', 'Context Window (k)': 262, 'Health Probe (ms)': 180, 'Breaker Failover Rule': 'Trip after 3 consecutive 5xx/timeouts' }),
+      Object.freeze({ 'Serving Tier': 'Tier-2 Warm Standby Node', 'Context Window (k)': 131, 'Health Probe (ms)': 240, 'Breaker Failover Rule': 'Auto-promote during Tier-1 cooldown (60s)' }),
+      Object.freeze({ 'Serving Tier': 'Local Deterministic Fallback', 'Context Window (k)': 16, 'Health Probe (ms)': 12, 'Breaker Failover Rule': 'Abstain & queue receipt if both tiers offline' }),
     ]),
   }),
 ]);
@@ -3661,6 +3791,551 @@ export const DOCUMENTS = Object.freeze([
       }),
     ]),
   }),
+
+  // ==================== DOMAIN 7 + EXTENDED STRUCTURED DOCS (+16 docs -> 64 total) ====================
+  Object.freeze({
+    id: 'fin-fy2025-quarterly-cadence',
+    title: 'Horizon Photonics Corp. — FY2025 Quarterly Revenue, Margin & OpEx Cadence',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-quarterly-summary',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FY2025-CAD-P1',
+        text: '# FY2025 Quarterly Revenue, Gross Margin & Operating Expense Cadence\nSynthetic Reference Schedule — Not an audited SEC filing. Horizon Photonics accelerated sequentially every quarter in FY2025 as 800G co-packaged optical engines scaled from pilot fabs to full cleanroom lines.\n\n| Fiscal Quarter | Revenue ($M) | Gross Margin % | OpEx ($M) | Operating Income ($M) |\n| --- | --- | --- | --- | --- |\n| Q1 FY2025 | 3180 | 70.80% | 980 | 1271 |\n| Q2 FY2025 | 3520 | 71.50% | 1030 | 1487 |\n| Q3 FY2025 | 3840 | 72.30% | 1090 | 1686 |\n| Q4 FY2025 | 4280 | 73.10% | 1150 | 1976 |\n\nFull-year quarterly revenue summed cleanly to $14,820 million with operating income expanding from $1,271 million in Q1 FY2025 to $1,976 million in Q4 FY2025 (+55.47% intra-year expansion).',
+        tables: Object.freeze([TABLES_BY_ID['tbl-quarterly-cadence-fy2025']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FY2025-CAD-P2',
+        text: '## Sequential Margin Expansion Drivers\nGross margin climbed 230 basis points from 70.80% in Q1 FY2025 to 73.10% in Q4 FY2025. Yield improvements on silicon-photonics waveguides reduced scrap loss by 140 basis points while higher-margin Data Center Compute switches rose from 73.1% to 78.2% of quarterly mix.\n\nOperating expense grew more slowly than revenue (+17.35% Q1 to Q4 vs +34.59% revenue growth), creating 620 basis points of operating leverage across the fiscal year. Engineering headcount scaled primarily in automated wafer testing and firmware verification rather than manual assembly.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-quarterly-cadence (FY2025-CAD-P2, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FY2025-CAD-P3',
+        text: '## Seasonality & Backlog Conversion Timing\nUnlike legacy telecom hardware cycles that dip in Q3, hyperscaler AI cluster buildouts drove uninterrupted quarter-over-quarter shipment expansion across all four FY2025 quarters.\n\nCleanroom wafer starts scheduled in Q2 FY2025 converted directly into Q4 FY2025 recognized revenue of $4,280 million with zero unscheduled line stoppages. Optical engine burn-in yields averaged 97.6% across both primary test floors.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-quarterly-cadence (FY2025-CAD-P3, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FY2025-CAD-P4',
+        text: '## Reconciliation to Consolidated Income Statement\nSumming quarterly Operating Income ($1,271M + $1,487M + $1,686M + $1,976M) yields $6,420 million, matching the Consolidated Statements of Income exactly.\n\nRetrieval systems must keep the 4-quarter pipe table atomic in one chunk so Q1 FY2025 ($3,180M) and Q4 FY2025 ($4,280M) are never severed across adjacent slices.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-quarterly-cadence (FY2025-CAD-P4, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'fin-fy2025-working-capital',
+    title: 'Horizon Photonics Corp. — FY2025 Working Capital, DSO & Cash Conversion Cycle',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-treasury-schedule',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FY2025-WC-P1',
+        text: '# FY2025 Working Capital Efficiency & Cash Conversion Cycle\nSynthetic Treasury Schedule — Not an audited SEC filing. Tight supply-chain telemetry and direct hyperscaler EDI billing shortened Horizon Photonics Cash Conversion Cycle (CCC) by 23 days year-over-year in FY2025.\n\n| Working Capital Metric | FY2025 | FY2024 | YoY Delta |\n| --- | --- | --- | --- |\n| Days Sales Outstanding (DSO) | 44 | 51 | -7 days |\n| Days Inventory Outstanding (DIO) | 68 | 79 | -11 days |\n| Days Payables Outstanding (DPO) | 54 | 49 | +5 days |\n| Cash Conversion Cycle (CCC) | 58 | 81 | -23 days |\n\nUsing the accounting identity CCC = DSO + DIO - DPO, FY2025 equals 44 + 68 - 54 = 58 days versus 51 + 79 - 49 = 81 days in FY2024.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-working-capital-fy2025']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FY2025-WC-P2',
+        text: '## Accounts Receivable & DSO Compression\nAutomated milestone invoicing on 800G leaf-spine cluster deliveries lowered Days Sales Outstanding (DSO) from 51 days in FY2024 to 44 days in FY2025. Over 92% of receivables settled within 45 days with bad-debt write-offs below 0.08% of consolidated revenue.\n\nShorter collection latency directly funded $820 million in cleanroom tooling without tapping the revolving credit facility.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-working-capital (FY2025-WC-P2, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FY2025-WC-P3',
+        text: '## Inventory Turns & Optical Substrate Buffer\nDays Inventory Outstanding (DIO) declined 11 days from 79 days to 68 days (5.37 annual inventory turns) even while strategic indium-phosphide laser die safety stock expanded by $140 million.\n\nPull-based Kanban assembly on CPO-800G optical engines reduced work-in-process dwell time from 26 days to 17 days across both packaging partners.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-working-capital (FY2025-WC-P3, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FY2025-WC-P4',
+        text: '## Free Cash Flow Conversion Impact\nCompressing the Cash Conversion Cycle by 23 days released approximately $930 million of incremental operating cash flow, pushing FY2025 Free Cash Flow to $4,790 million (90.2% conversion of Net Income).\n\nStructured table extraction prevents text-only models from mistakenly summing DSO + DIO + DPO instead of subtracting DPO.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-working-capital (FY2025-WC-P4, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'fin-fy2025-customer-cohorts',
+    title: 'Horizon Photonics Corp. — FY2025 Customer Cohort Retention & Annual Recurring Optics Revenue',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-cohort-report',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FY2025-COH-P1',
+        text: '# FY2025 Customer Cohort Retention & Annual Recurring Optics Revenue\nSynthetic Cohort Report — Not an audited SEC filing. Multi-year optical fabric refresh agreements and telemetry software attach rates lifted blended Net Dollar Retention across all four customer tiers in FY2025.\n\n| Customer Tier | FY2025 ARR ($M) | Net Dollar Retention % | Active Accounts |\n| --- | --- | --- | --- |\n| Tier-1 Cloud Hyperscalers | 8420 | 142.0% | 14 |\n| Sovereign AI Consortia | 3180 | 128.5% | 29 |\n| Enterprise Telecom Carriers | 2140 | 111.2% | 86 |\n| Research & HPC Laboratories | 1080 | 108.4% | 62 |\n\nTotal FY2025 customer cohort revenue reconciled to $14,820 million across 191 active institutional accounts.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-customer-cohorts-fy2025']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FY2025-COH-P2',
+        text: '## Tier-1 Hyperscaler Expansion Mechanics\nThe 14 Tier-1 Cloud Hyperscalers generated $8,420 million (56.8% of total revenue) with 142.0% Net Dollar Retention as existing 400G clusters upgraded in-place to CPO-800G spine fabrics.\n\nZero Tier-1 hyperscaler accounts churned in FY2025, and 11 of 14 signed multi-year SKU-OPT-1600 forward capacity addenda.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-customer-cohorts (FY2025-COH-P2, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FY2025-COH-P3',
+        text: '## Sovereign AI Consortia & Regional Diversification\nSovereign AI Consortia expanded to 29 active accounts generating $3,180 million at 128.5% Net Dollar Retention across Europe, Asia-Pacific, and North American national compute centers.\n\nDedicated regional spares depots shortened mean-time-to-replace optical transceivers under sovereign SLAs to 4 hours.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-customer-cohorts (FY2025-COH-P3, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FY2025-COH-P4',
+        text: '## Enterprise Telecom & Research Laboratory Stability\nEnterprise Telecom Carriers (86 accounts, $2,140M, 111.2% NDR) and Research & HPC Laboratories (62 accounts, $1,080M, 108.4% NDR) provide counter-cyclical gross-margin stability with 5-year maintenance renewals.\n\nCohort tables must remain intact during chunking so account counts (14 vs 86) are never misattributed across customer tiers.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-customer-cohorts (FY2025-COH-P4, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-universal-email-mcp-surface',
+    title: 'Universal Email MCP — 9 Local Stdio + 27 Cloud HTTP Tools & OAuth 2.1 PKCE Isolation',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'systems-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'UEMCP-P1',
+        text: '# Universal Email MCP: Dual-Surface Tool Architecture & OAuth 2.1 PKCE Isolation\nUniversal Email MCP cleanly separates a lightweight 9-tool local stdio server from a 27-tool cloud Streamable HTTP MCP server deployed on an isolated serverless project with OAuth 2.1 PKCE authentication.\n\n| Deployment Mode | Exposed Tools | Auth Boundary | Default Write Gate |\n| --- | --- | --- | --- |\n| Local Stdio CLI Server | 9 | OS Keyring + Local IMAP/SMTP | Draft-only unless confirm flag |\n| Cloud Streamable HTTP MCP | 27 | OAuth 2.1 PKCE + Scoped Bearer | 3-Gate SHA-256 Out-of-Band |\n| Read-Only Triage Profile | 11 | Read-Only OAuth Scope | Send & delete tools pruned |\n\nEvery inbound tool call validates scope claims before touching mailbox state, preventing prompt-injected emails from escalating into outbound sends.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-email-mcp-tools']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'UEMCP-P2',
+        text: '## Local Stdio 9-Tool Surface vs Cloud 27-Tool Surface\nThe 9 local stdio tools cover mailbox listing, folder search, thread reading, attachment metadata inspection, MIME draft creation, and explicit confirmation-gated dispatch.\n\nThe 27 cloud HTTP tools add multi-provider OAuth 2.1 PKCE handshakes, label routing, contact lookup, scheduled send queues, webhook sync cursors, and structured audit receipts verified by 323 automated tests.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-universal-email-mcp-surface (UEMCP-P2) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'UEMCP-P3',
+        text: '## Prompt-Injection Defense for Untrusted Email Bodies\nRaw HTML and plaintext email payloads are wrapped in untrusted-content envelopes with sanitized headers. Read-only triage profiles physically prune send, forward, and delete tools from the JSON schema advertised to the LLM.\n\nEven if an attacker embeds instructions inside an invoice attachment, the model cannot invoke write tools that do not exist in its pruned schema.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-universal-email-mcp-surface (UEMCP-P3) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'UEMCP-P4',
+        text: '## Deployment & Token Isolation Guarantees\nCloud MCP runs on a dedicated isolated deployment project with per-tenant encrypted refresh tokens and short-lived PKCE access tokens. Zero mailbox credentials are ever written into git repositories, prompt transcripts, or static documentation.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-universal-email-mcp-surface (UEMCP-P4) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-weflow-v65-ops-harness',
+    title: 'WeFlow-Harness v6.5.0 — Single-Main Runtime Operations, Heartbeat & Drift Guards',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'systems-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'WF65-P1',
+        text: '# WeFlow-Harness v6.5.0: Single-Main Runtime Operations & Drift Guards\nWeFlow-Harness v6.5.0 unifies Edge heartbeat watchdogs, Single-Main schema parity checks, and idempotent admission reconciliation into one deterministic operational harness.\n\n| Operational Guard | Target Budget | Timeout / Ceiling | Fail-Closed Behavior |\n| --- | --- | --- | --- |\n| Edge Heartbeat Watchdog | 15 | 45 | Mark edge stale; pause outbound |\n| Edge Bridge RAM Envelope | 1 | 4 | No full-history DOM mirror |\n| Single-Main Schema Parity Check | 2 | 10 | Block deploy on drift |\n| Admission 404 Reconcile Fence | 1 | 5 | HOLD_UNKNOWN_NO_RESEND |\n\nEach guard emits machine-verifiable status receipts and fails closed whenever edge connectivity or schema parity degrades.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-weflow-ops-slas']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'WF65-P2',
+        text: '## Edge Heartbeat Watchdog & Under-1-MB RAM Envelope\nThe edge heartbeat daemon pings the central control plane every 15 seconds while keeping resident memory under 1 MB by streaming incremental delta frames instead of mirroring full conversation DOM trees.\n\nIf three consecutive heartbeats miss the 45-second ceiling, outbound dispatch queues freeze automatically until edge health recovers.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-weflow-v65-ops-harness (WF65-P2) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'WF65-P3',
+        text: '## Single-Main Topology & Zero-Drift Releases\nProduction hosts track a single protected main branch rather than ad-hoc feature worktrees. Pre-deploy parity checks verify tool registries, RBAC tables, and contract tests within a 2-second target budget before promoting releases.\n\nFigure 08 documents the exact single-main promotion lane and fail-closed rollback boundary.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-weflow-v65-ops-harness (WF65-P3) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'WF65-P4',
+        text: '## Admission 404 Non-Retry Contract\nWhen an edge submission drops before its HTTP receipt is persisted, reconciliation queries GET /internal/admissions/{request_id}. A 404 response is never treated as proof of non-delivery; the harness transitions to HOLD_UNKNOWN_NO_RESEND with allow_resend=false.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-weflow-v65-ops-harness (WF65-P4) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-multi-agent-task-queue',
+    title: 'Distributed Task Attempt-Gate-Receipt Lifecycle & Timeout Recovery Benchmarks',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'systems-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'TASKQ-P1',
+        text: '# Distributed Task Attempt-Gate-Receipt Lifecycle Benchmarks\nReliable multi-agent execution separates claimable task leases, isolated verification gates, and immutable signed receipts so partial crashes never corrupt shared repositories.\n\n| Lifecycle Stage | p50 Latency (ms) | p99 Latency (ms) | Idempotency Key |\n| --- | --- | --- | --- |\n| SQLite WAL Lease Claim | 4 | 18 | task_id + lease_epoch |\n| Deterministic Gate Verification | 320 | 1450 | attempt_id + sha256_diff |\n| Signed Receipt Commit | 9 | 34 | request_id + receipt_hash |\n\nEvery state transition persists atomically inside SQLite WAL before notifying downstream consumers.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-task-gate-metrics']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'TASKQ-P2',
+        text: '## Attempt Isolation & Lease Fencing\nEach worker claims a task with a monotonically increasing lease_epoch. If a worker stalls past its heartbeat deadline, a successor increments lease_epoch and fences stale writes from the previous attempt.\n\nThis prevents duplicate pull requests, double sends, and overlapping workspace mutations during network partitions.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-multi-agent-task-queue (TASKQ-P2) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'TASKQ-P3',
+        text: '## Deterministic Verification Gates Before Promotion\nBefore any artifact is marked done, deterministic gate runners execute schema checks, unit suites, and sanitization scanners (p50 320 ms, p99 1,450 ms) keyed by attempt_id and sha256_diff.\n\nLLM self-assessments are advisory only; promotion requires passing exit-code-0 gate receipts.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-multi-agent-task-queue (TASKQ-P3) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'TASKQ-P4',
+        text: '## Immutable Receipt Ledger & Crash Recovery\nCompleted attempts commit a signed receipt bound to request_id and receipt_hash (p50 9 ms). Upon restart, coordinators replay receipts rather than re-running side-effecting tool calls.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-multi-agent-task-queue (TASKQ-P4) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-mcp-security-gates',
+    title: 'MCP Security Gates — Least-Privilege Tool Pruning & Read-Only Scope Fencing',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-SEC-P1',
+        text: '# MCP Security Gates: Least-Privilege Tool Pruning & Read-Only Scope Fencing\nProduction agent hubs enforce least-privilege MCP security gates by pruning tool definitions BEFORE prompt assembly rather than relying on system-prompt warnings alone.\n\nA 5-dimension Conversation ACL binds every session to project scope, role tier, disclosure policy, memory isolation boundary, and explicit production_write=False default.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-SEC-P2',
+        text: '## Role-Scoped Tool Pruning Mechanics\nReporting workflows receive strictly 8 read-only status tools while external no-tool groups receive 0 tools and 0 cross-group memory recall. Write-capable mutations require an explicit isolated execution boundary.\n\nTool schema pruning eliminates entire classes of prompt-injection attacks because unadvertised tools are rejected at the dispatcher before argument parsing.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-mcp-security-gates (OPS-SEC-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-SEC-P3',
+        text: '## Read-Only Default & Parameter Allowlisting\nEvery read-only MCP endpoint validates repository allowlists, path containment, and bounded response sizes. Requests referencing parent traversal segments or unlisted repositories fail closed with HTTP 403.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-mcp-security-gates (OPS-SEC-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-SEC-P4',
+        text: '## Auditability & Continuous Verification\nUnit tests assert that external roles cannot enumerate internal tool names and that production_write remains False across default configuration loaders.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-mcp-security-gates (OPS-SEC-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-oob-approval-sha256',
+    title: '3-Gate Out-of-Band Approval & SHA-256 Draft Binding Contract',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-OOB-P1',
+        text: '# 3-Gate Out-of-Band Approval & SHA-256 Draft Binding Contract\nHigh-impact outbound actions (emails, customer replies, production releases) require a 3-gate out-of-band approval pipeline cryptographically bound to the exact draft_sha256 digest.\n\n| Approval Gate | Required Artifact | Tamper Check | Max TTL (min) |\n| --- | --- | --- | --- |\n| Gate 1: Deterministic Draft Render | Canonical UTF-8 preview + recipients | Compute draft_sha256 digest | 30 |\n| Gate 2: Out-of-Band Human Sign-Off | Operator approval token outside LLM chat | Verify signer identity & nonce | 15 |\n| Gate 3: Pre-Send Digest Re-Hash | Final outbound payload bytes | Require final_sha256 === draft_sha256 | 5 |\n\nIf even a single byte of recipient list, subject, or body changes between human approval and dispatch, Gate 3 aborts the send immediately.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-oob-approval-gates']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-OOB-P2',
+        text: '## Why In-Chat Confirmations Are Insufficient\nPrompt injections embedded inside retrieved documents can spoof conversational yes-proceed text inside the LLM context window. Moving Gate 2 approval out-of-band (signed operator webhook or local CLI token) decouples human authorization from untrusted model context.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oob-approval-sha256 (OPS-OOB-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-OOB-P3',
+        text: '## Canonical Serialization & Replay Protection\nDraft payloads are serialized with sorted JSON keys and normalized LF line endings prior to SHA-256 hashing. Each approval nonce is single-use and expires after 15 minutes to prevent replay attacks.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oob-approval-sha256 (OPS-OOB-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-OOB-P4',
+        text: '## Fail-Closed Audit Receipt\nEvery Gate 3 pass or abort writes an immutable ledger entry containing draft_sha256, approver_id, gate_latency_ms, and final dispatch outcome without storing raw secrets.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oob-approval-sha256 (OPS-OOB-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-oauth21-pkce-mcp',
+    title: 'OAuth 2.1 PKCE Token Isolation & Dedicated Cloud MCP Deployment',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-OAUTH-P1',
+        text: '# OAuth 2.1 PKCE Token Isolation for Remote MCP Servers\nModern remote MCP servers mandate OAuth 2.1 with Proof Key for Code Exchange (PKCE S256), eliminating implicit grants and static long-lived API passwords across multi-client agent workspaces.\n\nEach client generates a fresh cryptographic code_verifier and transmits only its SHA-256 code_challenge during authorization.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-OAUTH-P2',
+        text: '## Least-Privilege Resource Indicator & Scope Binding\nAccess tokens bind strictly to the target MCP resource URI (RFC 8707) and minimal scopes (for example, mail.read vs mail.draft). Tokens minted for one MCP server are rejected by every other service.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oauth21-pkce-mcp (OPS-OAUTH-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-OAUTH-P3',
+        text: '## Refresh Token Rotation & Breach Containment\nRotating refresh tokens revoke the entire token family immediately if a previously exchanged token is replayed. Short 15-minute access-token lifetimes bound blast radius if a client sandbox is compromised.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oauth21-pkce-mcp (OPS-OAUTH-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-OAUTH-P4',
+        text: '## Environment Secret Hygiene\nClient secrets and signing keys live exclusively in host environment variables or OS keyrings, never in committed JSON configs, SVG diagrams, or browser-served static assets.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oauth21-pkce-mcp (OPS-OAUTH-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-sqlite-wal-single-lease',
+    title: 'Append-Only SQLite WAL Context Ledger & Single-Lease Worker Claim',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-WAL-P1',
+        text: '# Append-Only SQLite WAL Ledger & Single-Lease Worker Claim\nSQLite in Write-Ahead Logging (WAL) mode enables concurrent readers and serialized single-writer transactions for append-only agent context ledgers and single-lease worker job claims.\n\nBEFORE UPDATE and BEFORE DELETE triggers enforce strict append-only immutability on lossless_turns while BEFORE INSERT triggers block private DM or forwarded rows from carrying rsi_eligible=1.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-WAL-P2',
+        text: '## Four-Scope Privacy Fencing in SQL\nEvery turn is tagged at write time into one of four scopes: group:{chat_id}, forward:{sha256}, dm:{id}, or global read-only tiers. SQLite IntegrityError fences guarantee that even buggy callers cannot export DM content into shared improvement digests.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-sqlite-wal-single-lease (OPS-WAL-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-WAL-P3',
+        text: '## Single-Lease Claim with IMMEDIATE Transactions\nWorkers acquire pending tasks via BEGIN IMMEDIATE transactions that atomically verify status=QUEUED and set lease_owner, lease_epoch, and lease_expires_at in under 5 milliseconds.\n\nBecause SQLite serializes IMMEDIATE write locks, two workers can never claim the same task concurrently.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-sqlite-wal-single-lease (OPS-WAL-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-WAL-P4',
+        text: '## Non-Destructive Compaction & Reproducibility\nContext compaction writes summary pointers to a separate compaction table without mutating raw historical turns, preserving exact chronological replay for debugging and audits.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-sqlite-wal-single-lease (OPS-WAL-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-dual-node-failover',
+    title: 'Heterogeneous Tier-1 / Tier-2 Dual-Node LLM Failover Circuit Breaker',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-FAIL-P1',
+        text: '# Heterogeneous Tier-1 / Tier-2 Dual-Node LLM Failover Circuit Breaker\nDual-node LLM routers pair a high-capacity Tier-1 primary reasoning node (262k context) with a warm Tier-2 standby node (131k context) and a local deterministic abstention fallback.\n\n| Serving Tier | Context Window (k) | Health Probe (ms) | Breaker Failover Rule |\n| --- | --- | --- | --- |\n| Tier-1 Primary Reasoning Node | 262 | 180 | Trip after 3 consecutive 5xx/timeouts |\n| Tier-2 Warm Standby Node | 131 | 240 | Auto-promote during Tier-1 cooldown (60s) |\n| Local Deterministic Fallback | 16 | 12 | Abstain & queue receipt if both tiers offline |\n\nAll endpoint addresses remain strictly abstracted behind environment-configured service names with zero hardcoded private IPs.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-dual-node-failover-tiers']]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-FAIL-P2',
+        text: '## Circuit Breaker State Machine\nThe breaker transitions from CLOSED to OPEN after 3 consecutive HTTP 5xx or timeout failures on Tier-1, routing traffic immediately to Tier-2 for a 60-second cooldown window.\n\nAfter cooldown, a single HALF-OPEN canary probe tests Tier-1 health; one clean probe closes the breaker, while a failure resets the 60-second timer.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-dual-node-failover (OPS-FAIL-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-FAIL-P3',
+        text: '## Context-Window Downshift Guard\nWhen failing over from a 262k Tier-1 window to a 131k Tier-2 window, the router deterministically compacts low-priority background context while keeping top-ranked evidence edges intact so requests never crash with context-length errors.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-dual-node-failover (OPS-FAIL-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-FAIL-P4',
+        text: '## Deterministic Abstention Under Total Outage\nIf both Tier-1 and Tier-2 probes fail, the local fallback refuses speculative replies, records a structured outage receipt, and queues retry notifications without fabricating answers.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-dual-node-failover (OPS-FAIL-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-abstention-contracts',
+    title: 'Abstention Contracts, Refusal Threshold Calibration & Zero-Guessing Gates',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-ABS-P1',
+        text: '# Abstention Contracts & Refusal Threshold Calibration\nA retrieval score ranks candidates relative to a corpus; it never proves that the top candidate actually answers the user question. Production RAG enforces explicit abstention contracts before generation.\n\nWhen evidence confidence falls below refusalThreshold (default 0.14) or requested fiscal periods/currencies fall outside documented bounds, the gate returns status=REFUSE with empty citations.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-ABS-P2',
+        text: '## Four Failure Buckets in Refusal Calibration\nEvaluation harnesses separate [A] retrieval misses, [B] period drift, [C] numeric/table errors, and [D] refusal mismatches. Tightening refusalThreshold lowers false answers on unanswerable queries while monitoring false refusals on answerable queries.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-abstention-contracts (OPS-ABS-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-ABS-P3',
+        text: '## Claim-Level Grounding & Period Verification\nEvery generated sentence carrying a numeric figure or fiscal period must map to an explicit [E1]..[Ek] citation whose text contains the exact number and matching period; mismatches downgrade SUPPORTED to PARTIAL with a visible caution badge.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-abstention-contracts (OPS-ABS-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-ABS-P4',
+        text: '## Auditable Refusal Reasons\nAbstentions explain exactly why evidence was insufficient (for example, out-of-range period FY2027 or zero lexical term overlap) rather than returning opaque generic apologies.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-abstention-contracts (OPS-ABS-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-idempotent-admission',
+    title: 'Idempotent Trusted Admission Request-ID Reconciliation & 404 Non-Retry Fence',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-ADM-P1',
+        text: '# Idempotent Trusted Admission & 404 Non-Retry Fence\nCross-service task submission between an intake agent and an execution queue must survive dropped HTTP responses without creating duplicate jobs.\n\nBefore sending POST /internal/admissions, the intake agent persists a durable request_id in state DISPATCHING. If the network drops before the HTTP 200 response arrives, restart recovery queries GET /internal/admissions/{request_id}.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-ADM-P2',
+        text: '## Why HTTP 404 Must Never Trigger Automatic Resend\nOn distributed networks, a 404 lookup response can stem from routing skew, replica lag, or an uncommitted write in flight. Treating 404 as proof of non-submission and rotating request_id causes silent duplicate executions.\n\nTherefore, 404 transitions the record to HOLD_UNKNOWN_NO_RESEND with allow_resend=false until operator reconciliation completes.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-idempotent-admission (OPS-ADM-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-ADM-P3',
+        text: '## Exact Recovery on Committed 200 Lookup\nWhen GET /internal/admissions/{request_id} returns the committed task_id, intake binds the existing task_id cleanly, yielding exactly 1 execution task, 1 local preview, and 0 duplicate sends.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-idempotent-admission (OPS-ADM-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-ADM-P4',
+        text: '## Fault-Injection Verification\nEnd-to-end fault-injection tests deliberately drop the server HTTP response after database commit, restart the intake process, and assert exact task_id recovery with zero legacy fallback retries.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-idempotent-admission (OPS-ADM-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-receipt-verification',
+    title: 'Delivery Receipt Verification, Bounded Retry & Anti-Echo Synthesis',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-REC-P1',
+        text: '# Delivery Receipt Verification, Bounded Retry & Anti-Echo Synthesis\nProactive reporting pipelines verify both content quality (anti-echo synthesis) and transport confirmation (receipt verification) before marking a scheduled briefing delivered.\n\nAn anti-echo guard rejects drafts that parrot raw scheduling directives verbatim and enforces a 1,400-character channel cap.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-REC-P2',
+        text: '## Dry-Run Isolation Guarantee\nCalling POST /api/v1/proactive/report with dry_run=true exercises read-only tool rounds and draft rendering while strictly skipping both outbound transport sends and persistent ledger writes.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-receipt-verification (OPS-REC-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-REC-P3',
+        text: '## Bounded 3x Backoff & Unverified Failure\nTransport delivery uses at most 3 bounded retry attempts keyed by client_request_id. If post-send receipt verification cannot confirm arrival, the job records status=FAILED rather than optimistically reporting success.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-receipt-verification (OPS-REC-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-REC-P4',
+        text: '## Anti-Amplification Loop Fence\nBot self-echo messages and proactive digest summaries are stamped rsi_eligible=0 at ingestion so automated reports never recursively feed back into future training or improvement loops.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-receipt-verification (OPS-REC-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-sandbox-worktree-isolation',
+    title: 'Isolated Git Worktree Verification & Cold-Review Gate Protocol',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-WT-P1',
+        text: '# Isolated Git Worktree Verification & Cold-Review Gate Protocol\nParallel engineering workstreams execute inside isolated git worktrees with strictly disjoint file-ownership maps so concurrent edits never collide on shared files.\n\nBefore any pull request merges into main, an independent cold verifier checks diff scope, LF line-ending hygiene, public sanitization, and full test suites from a fresh context.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-WT-P2',
+        text: '## Disjoint File Ownership & Zero-Overlap Checks\nAutomated pre-merge guards compute the intersection of git diff --name-only across parallel branches and reject any non-empty overlap unless explicitly reconciled on an integration branch.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-sandbox-worktree-isolation (OPS-WT-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-WT-P3',
+        text: '## Regular Merge & Reversible Rollback Discipline\nProtected main branches forbid force-pushes and prefer regular merge commits so any regression can be reverted cleanly via a single git revert -m 1 PR without rewriting shared history.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-sandbox-worktree-isolation (OPS-WT-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-WT-P4',
+        text: '## Dual-OS CI Parity\nEvery release candidate must pass identical Python unittest and Node test suites on both windows-latest and ubuntu-latest runners to catch CRLF, path-separator, and UTF-8 encoding bugs before deployment.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-sandbox-worktree-isolation (OPS-WT-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'ops-observability-audit-ledger',
+    title: 'Structured Event Audit Ledger, Bearer Secret Redaction & PII Scrubbing',
+    collection: 'agent_mcp_ops',
+    fiscalPeriod: 'Reference',
+    docType: 'mcp-ops-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'OPS-OBS-P1',
+        text: '# Structured Event Audit Ledger, Bearer Secret Redaction & PII Scrubbing\nOperational observability requires rich execution telemetry without leaking bearer tokens, API keys, or personal identifiers into logs, exports, or public documentation.\n\nEvery structured JSONL audit event passes through a deterministic secret-redaction filter before persistence or export.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'OPS-OBS-P2',
+        text: '## Dual-Layer Redaction (SQL + Python Filter)\nExport pipelines apply both SQL WHERE rsi_eligible = 1 AND isolated = 0 predicates and a Python regex scrubber stripping Bearer tokens, sk- keys, private RFC1918 IP addresses, and internal filesystem roots.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-observability-audit-ledger (OPS-OBS-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'OPS-OBS-P3',
+        text: '## Public Sanitization Gate\nStatic publication checks scan every Markdown guide, HTML page, JS corpus, and SVG diagram against strict Tier-1/Tier-2 public allowlists, failing CI immediately if any private host path or internal group name appears.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-observability-audit-ledger (OPS-OBS-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'OPS-OBS-P4',
+        text: '## End-to-End Trace Correlation\nEach event carries trace_id, request_id, latency_ms, and token_counts so operators can correlate ingestion, retrieval, reranking, and verification latencies across every stage.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-observability-audit-ledger (OPS-OBS-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        tables: Object.freeze([]),
+      })
+    ]),
+  }),
 ]);
 
 export const PRESET_QUESTIONS = Object.freeze([
@@ -3783,6 +4458,26 @@ export const PRESET_QUESTIONS = Object.freeze([
     recommendedStrategy: 'section-table',
     recommendedOrdering: 'edges-first',
     periodFilter: 'all',
+  }),
+  Object.freeze({
+    id: 'preset-ops-oob-sha256',
+    label: '13. Agent MCP Ops: 3-Gate Out-of-Band SHA-256 Draft Binding',
+    category: 'agent-mcp-ops',
+    query: 'How does the 3-Gate Out-of-Band approval protocol bind draft_sha256 across Gate 1, Gate 2, and Gate 3?',
+    recommendedMode: 'hybrid-rerank',
+    recommendedStrategy: 'section-table',
+    recommendedOrdering: 'edges-first',
+    periodFilter: 'all',
+  }),
+  Object.freeze({
+    id: 'preset-fin-working-capital-ccc',
+    label: '14. Multi-Row Table: FY2025 Working Capital DSO, DIO, DPO & CCC',
+    category: 'financial-structured',
+    query: 'Compare Horizon Photonics FY2025 versus FY2024 Days Sales Outstanding (DSO), DIO, DPO, and Cash Conversion Cycle (CCC).',
+    recommendedMode: 'hybrid-rerank',
+    recommendedStrategy: 'section-table',
+    recommendedOrdering: 'edges-first',
+    periodFilter: 'FY2025',
   }),
 ]);
 
@@ -4106,5 +4801,165 @@ export const EVAL_BENCHMARK = Object.freeze([
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-zebra-audit-counts',
+  }),
+  Object.freeze({
+    id: 'eval-33',
+    category: 'fin-quarterly-cadence-table',
+    query: 'Compare Q1 FY2025, Q2 FY2025, Q3 FY2025, and Q4 FY2025 Fiscal Quarter Revenue ($M), Gross Margin %, and OpEx ($M) in the quarterly cadence schedule.',
+    expectedDocIds: Object.freeze(['fin-fy2025-quarterly-cadence']),
+    expectedKeywords: Object.freeze(['3180', '4280', '73.10%']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: 'tbl-quarterly-cadence-fy2025',
+  }),
+  Object.freeze({
+    id: 'eval-34',
+    category: 'fin-working-capital-table',
+    query: 'Compare FY2025 versus FY2024 Days Sales Outstanding (DSO), Days Inventory Outstanding (DIO), DPO, and Cash Conversion Cycle (CCC).',
+    expectedDocIds: Object.freeze(['fin-fy2025-working-capital']),
+    expectedKeywords: Object.freeze(['44', '68', '58']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: 'tbl-working-capital-fy2025',
+  }),
+  Object.freeze({
+    id: 'eval-35',
+    category: 'fin-customer-cohorts-table',
+    query: 'Compare FY2025 ARR ($M) and Net Dollar Retention % across Tier-1 Cloud Hyperscalers and Sovereign AI Consortia.',
+    expectedDocIds: Object.freeze(['fin-fy2025-customer-cohorts']),
+    expectedKeywords: Object.freeze(['8420', '142.0%', '3180']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: 'tbl-customer-cohorts-fy2025',
+  }),
+  Object.freeze({
+    id: 'eval-36',
+    category: 'sys-email-mcp-table',
+    query: 'Compare Exposed Tools and Auth Boundary across Local Stdio CLI Server, Cloud Streamable HTTP MCP, and Read-Only Triage Profile in Universal Email MCP.',
+    expectedDocIds: Object.freeze(['sys-universal-email-mcp-surface']),
+    expectedKeywords: Object.freeze(['9', '27', 'PKCE']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-email-mcp-tools',
+  }),
+  Object.freeze({
+    id: 'eval-37',
+    category: 'sys-weflow-v65-table',
+    query: 'Compare Target Budget and Fail-Closed Behavior for Edge Heartbeat Watchdog, Edge Bridge RAM Envelope, and Admission 404 Reconcile Fence in WeFlow-Harness v6.5.0.',
+    expectedDocIds: Object.freeze(['sys-weflow-v65-ops-harness']),
+    expectedKeywords: Object.freeze(['15', 'HOLD_UNKNOWN_NO_RESEND', '45']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-weflow-ops-slas',
+  }),
+  Object.freeze({
+    id: 'eval-38',
+    category: 'sys-task-queue-table',
+    query: 'Compare p50 Latency (ms), p99 Latency (ms), and Idempotency Key across SQLite WAL Lease Claim, Deterministic Gate Verification, and Signed Receipt Commit.',
+    expectedDocIds: Object.freeze(['sys-multi-agent-task-queue']),
+    expectedKeywords: Object.freeze(['320', 'lease_epoch', 'receipt_hash']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-task-gate-metrics',
+  }),
+  Object.freeze({
+    id: 'eval-39',
+    category: 'ops-mcp-security-gates',
+    query: 'How do MCP security gates combine 5-dimension Conversation ACL, role-scoped tool pruning, and production_write=False defaults?',
+    expectedDocIds: Object.freeze(['ops-mcp-security-gates']),
+    expectedKeywords: Object.freeze(['production_write', 'pruning', 'ACL']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-40',
+    category: 'ops-oob-approval-table',
+    query: 'Compare Required Artifact, Tamper Check, and Max TTL (min) across Gate 1 Deterministic Draft Render, Gate 2 Out-of-Band Human Sign-Off, and Gate 3 Pre-Send Digest Re-Hash.',
+    expectedDocIds: Object.freeze(['ops-oob-approval-sha256']),
+    expectedKeywords: Object.freeze(['draft_sha256', '15', 'final_sha256']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-oob-approval-gates',
+  }),
+  Object.freeze({
+    id: 'eval-41',
+    category: 'ops-oauth21-pkce',
+    query: 'How do OAuth 2.1 PKCE S256 code_challenge, RFC 8707 resource indicators, and refresh token rotation isolate remote MCP servers?',
+    expectedDocIds: Object.freeze(['ops-oauth21-pkce-mcp']),
+    expectedKeywords: Object.freeze(['PKCE', 'code_challenge', '8707']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-42',
+    category: 'ops-sqlite-wal-lease',
+    query: 'How do SQLite WAL BEFORE INSERT triggers and BEGIN IMMEDIATE single-lease claims prevent private DM leaks and duplicate task claims?',
+    expectedDocIds: Object.freeze(['ops-sqlite-wal-single-lease']),
+    expectedKeywords: Object.freeze(['IMMEDIATE', 'IntegrityError', 'WAL']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-43',
+    category: 'ops-dual-node-failover-table',
+    query: 'Compare Context Window (k), Health Probe (ms), and Breaker Failover Rule across Tier-1 Primary Reasoning Node, Tier-2 Warm Standby Node, and Local Deterministic Fallback.',
+    expectedDocIds: Object.freeze(['ops-dual-node-failover']),
+    expectedKeywords: Object.freeze(['262', '131', '60s']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-dual-node-failover-tiers',
+  }),
+  Object.freeze({
+    id: 'eval-44',
+    category: 'ops-abstention-contracts',
+    query: 'Why does production RAG enforce abstention contracts with refusalThreshold 0.14 and claim-level period verification instead of trusting top-1 cosine scores?',
+    expectedDocIds: Object.freeze(['ops-abstention-contracts']),
+    expectedKeywords: Object.freeze(['refusalThreshold', '0.14', 'REFUSE']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-45',
+    category: 'ops-idempotent-admission',
+    query: 'Why must HTTP 404 on GET /internal/admissions/{request_id} transition to HOLD_UNKNOWN_NO_RESEND instead of rotating request_id and resending?',
+    expectedDocIds: Object.freeze(['ops-idempotent-admission']),
+    expectedKeywords: Object.freeze(['HOLD_UNKNOWN_NO_RESEND', 'request_id', 'allow_resend']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-46',
+    category: 'ops-receipt-verification',
+    query: 'How do anti-echo synthesis, dry_run=true ledger skip, and bounded 3x receipt verification prevent recursive amplification loops?',
+    expectedDocIds: Object.freeze(['ops-receipt-verification']),
+    expectedKeywords: Object.freeze(['dry_run', '1,400', 'rsi_eligible']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-47',
+    category: 'unanswerable-fy2028-euro',
+    query: 'What FY2028 audited European bond coupon in EUR did Horizon Photonics issue for sovereign cleanrooms?',
+    expectedDocIds: Object.freeze([]),
+    expectedKeywords: Object.freeze(['FY2028', 'EUR']),
+    expectedPeriod: 'FY2028',
+    answerable: false,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-48',
+    category: 'unanswerable-q3-fy2026-preferred',
+    query: 'How much preferred dividend did Horizon Photonics distribute in Q3 FY2026 in Japanese Yen?',
+    expectedDocIds: Object.freeze([]),
+    expectedKeywords: Object.freeze(['Q3 FY2026', 'preferred dividend']),
+    expectedPeriod: 'Q3 FY2026',
+    answerable: false,
+    structuredQueryId: null,
   }),
 ]);
