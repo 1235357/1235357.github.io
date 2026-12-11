@@ -1,46 +1,15 @@
 """Dynamic Graphical Mind-Map / System Atlas Navigator GUI (atlas.html + embedded stage)."""
 from html import escape
 from project_pages import BRAND_MARK_HTML, render_main_navigation
-from project_paths import PROJECT_PATHS
+from project_paths import CROSS_PROBLEM_EDGES, PROJECT_PATHS
 
 
 ATLAS_LABS = (
     ('lab-inspector', 'WebGPU PDF Inspector', 'browser-rag/inspector.html', '#002fa7', 'Upload any PDF locally and inspect UTF-16 spans + BM25/WebGPU retrieval.'),
-    ('lab-notebook', '8-Cell RAG Notebook', 'browser-rag/notebook.html', '#002fa7', '64 documents, 48 eval queries, Shift+Enter cells, and raw JSON traces.'),
+    ('lab-notebook', 'Search public project notes', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Inspect ranked passages from notes on real projects, then open the pinned sources.'),
     ('lab-systems', 'Multi-System Glass-Box Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live interactive cells: SQL RBAC, Strata MoE/KV, RoleToolPruner+SHA-256, OSEF CM.'),
     ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Interactive L1-L6 bridge architecture, auth boundaries, and reboot recovery.'),
 )
-
-# Each graph edge points to the two lessons that explain the relationship.
-CROSS_PROBLEM_EDGES = (
-    ('rag', 'weflow', 'Choose the evidence the question is allowed to use',
-     '03-ranking-is-not-confidence', 'blog-weflow-07-context-in-a-real-workflow'),
-    ('weflow', 'email-mcp', 'Carry permission from choosing a tool to using it',
-     'blog-weflow-03-mcp-pruner-ast', 'blog-email-02-sha256-approval'),
-    ('weflow', 'strata', 'Follow scoped evidence into a model response',
-     'blog-weflow-07-context-in-a-real-workflow', 'blog-strata-05-context-to-generation'),
-    ('weflow', 'zebra', 'Check the source revision before writing a handoff',
-     'blog-weflow-07-context-in-a-real-workflow', 'blog-zebra-02-versioned-triage'),
-    ('rag', 'strata', 'Explain where an answer failed',
-     '05-generation-is-not-verification', 'blog-strata-05-context-to-generation'),
-    ('weflow', 'agent-continue', 'Find where a caller is allowed to act',
-     'blog-weflow-02-rbac-ledger', 'blog-ac-02-security-relay'),
-    ('zebra', 'cs496', 'Use the guide for the version someone actually runs',
-     'blog-zebra-02-versioned-triage', 'blog-cs496-evidence-agent'),
-    ('rag', 'cs496', 'Check the evidence behind a draft',
-     '05-generation-is-not-verification', 'blog-cs496-02-audit-the-receipt'),
-    ('rag', 'zebra', 'Find the failures that a single metric hides',
-     '06-evaluation-labels-before-scores', 'blog-zebra-03-rank-the-right-faq'),
-    ('osef', 'llava-gi', 'Match an answer to its video interval or image',
-     'blog-osef-video-evidence', 'blog-llava-gi'),
-    ('debate', 'reviewreceipt', 'Trace a reviewed decision to its record',
-     'blog-debate-engine', 'blog-reviewreceipt-blind'),
-    ('reviewreceipt', 'writing', 'Read what a review check actually covers',
-     'blog-reviewreceipt-blind', 'blog-academic-writing-skill'),
-    ('newspulse', 'llava-gi', 'Decide what a test really held out',
-     'blog-newspulse-cs310', 'blog-llava-gi'),
-)
-
 
 def render_project_picker(available_pages, article_dates):
     links = []
@@ -61,12 +30,13 @@ def render_project_picker(available_pages, article_dates):
             latest_link = (
                 f'<a class="project-picker-latest" href="{escape(latest[2], quote=True)}" '
                 f'data-latest-project="{escape(pillar["id"], quote=True)}" '
-                f'aria-label="{escape(latest_label, quote=True)}">Latest note <span aria-hidden="true">→</span></a>'
+                f'aria-label="{escape(latest_label, quote=True)}"><span>Latest</span> '
+                f'{escape(latest[1].split(" · ", 1)[-1])}</a>'
             )
         links.append(
             f'<li style="--route-accent:{escape(pillar["color"], quote=True)}">'
             f'<a href="{escape(first_page, quote=True)}" data-project-path="{escape(pillar["id"], quote=True)}">'
-            f'{escape(pillar["short"])} <span>First article</span></a>{latest_link}</li>'
+            f'{escape(pillar["short"])} <span>{escape(chapters[0][1].split(" · ", 1)[-1])}</span></a>{latest_link}</li>'
         )
     if not links:
         return ''

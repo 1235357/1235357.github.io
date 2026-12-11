@@ -1,7 +1,7 @@
 """Additive reading aids for the existing RAG notes. No runtime or model work."""
 from html import escape
 
-from project_paths import PROJECT_PATHS
+from project_paths import CROSS_PROBLEM_EDGES, PROJECT_PATHS
 
 # Order is pedagogical, not the original publication numbering.
 BEGINNER_PATH = (
@@ -497,9 +497,30 @@ def guide_teaser():
             '<a class="reading-button" href="browser-rag/index.html">Explore the reading guide</a></section>')
 
 
-def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence'):
+def render_cross_project_links(slug, available_pages):
+    titles = {key: (project['short'], title, page) for project in PROJECT_PATHS
+              for key, title, page, _ in project['chapters']}
+    links = []
+    for _, _, question, first, second in CROSS_PROBLEM_EDGES:
+        if slug not in (first, second):
+            continue
+        other = second if slug == first else first
+        project, title, page = titles[other]
+        if page in available_pages:
+            title = title.split(' · ', 1)[-1]
+            links.append(f'<li><a href="{escape(page, quote=True)}">{escape(project)} · {escape(title)}</a>'
+                         f'<p>{escape(question)}.</p></li>')
+    if not links:
+        return ''
+    return ('<nav class="related-engineering" aria-label="Apply the same check in another project">'
+            '<p><strong>Apply the same check in another project</strong></p>'
+            f'<ul>{"".join(links)}</ul></nav>')
+
+
+def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence',
+                           include_shortcuts=False):
     questions = (
-        ('Which sources may the system use?', '#047857', (
+        ('source-access', 'Which sources may the system use?', '#047857', (
             ('blog-weflow-09-project-hint-and-scope.html', '',
              'Grass · Prefer one project or restrict the room',
              'Run the same phrase in two lookup modes. Inspect the matched words and see which passage is eligible to support the answer.'),
@@ -510,21 +531,24 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'WeFlow-Harness · Filter by the caller',
              'Change the caller in the browser exercise and compare candidate counts before and after ranking.'),
         )),
-        ('Does this evidence apply to the question?', '#002fa7', (
+        ('source-applicability', 'Does this evidence apply to the question?', '#002fa7', (
             ('03-ranking-is-not-confidence.html', '',
              'Financial RAG · Find the right reporting period',
              'Compare lexical and semantic ranking, then check whether a top result answers the requested period.'),
             ('blog-zebra-techdocs.html', 'work-the-same-check-on-two-real-cases',
              'Forge × Zebra TechDocs · Resolve a version mismatch',
              'Compare a support report with the vendor guide for the exact product and version before editing the documentation.'),
-            ('blog-cs496-evidence-agent.html', 'try-three-versions-against-the-same-reviewed-rule',
-             'CS 496 Evidence Agent · Check a device prerequisite',
-             'Keep one reviewed rule fixed and vary the reported version. Predict when the prototype can answer or must ask.'),
+            ('blog-cs496-02-audit-the-receipt.html', '',
+             'CS 496 Evidence Agent · Check what the receipt verifies',
+             'Follow a support claim back to the passage and the device prerequisites needed to apply it.'),
         )),
-        ('Which step lost the evidence?', '#c2410c', (
+        ('request-tracing', 'Which step lost the evidence?', '#c2410c', (
             ('blog-strata-05-context-to-generation.html', '',
              'Local LLM Systems · Follow the answer across services',
              'Inspect which candidate IDs and passages reached generation. Reproduce missing evidence, a model timeout and an unsupported answer separately.'),
+            ('blog-strata-06-serving-identity.html', '',
+             'Local LLM Systems · Identify the service that replied',
+             'Follow a fallback response into the usage ledger and attribute token counts to the service that did the work.'),
             ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
              'Operator console · Keep independent results',
              'Replay a real integration fault where one slow source held back an independent result.'),
@@ -532,7 +556,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'Forge · Recover an incomplete lead assessment',
              'Compare a truncated batch with per-company calls. Separate a score of zero from an absent assessment.'),
         )),
-        ('What does the result actually establish?', '#4f46e5', (
+        ('result-checks', 'What does the result actually establish?', '#4f46e5', (
             ('06-evaluation-labels-before-scores.html', '',
              'Financial RAG · Audit the evaluation label',
              'Inspect a result where document relevance passed even though the chosen table period was wrong.'),
@@ -545,24 +569,30 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
         )),
     )
     groups = []
-    for question, accent, rows in questions:
+    shortcuts = []
+    for anchor_id, question, accent, rows in questions:
         routes = ''.join(
             f'<li><a href="{escape(path_prefix + page + ("#" + anchor if anchor else ""), quote=True)}">'
             f'{escape(label)}</a><p>{escape(description)}</p></li>'
             for page, anchor, label, description in rows if page in available_pages
         )
         if routes:
-            groups.append(f'<div class="evidence-question" style="--evidence-accent:{accent}">'
+            groups.append(f'<div class="evidence-question" id="{anchor_id}" style="--evidence-accent:{accent}">'
                           f'<h3>{escape(question)}</h3><ul class="evidence-paths">{routes}</ul></div>')
+            shortcuts.append(f'<a href="#{anchor_id}" style="--evidence-accent:{accent}">{escape(question)}</a>')
     if not groups:
-        return ''
-    return (
+        return ('', '') if include_shortcuts else ''
+    track = (
         '<section class="journal-track evidence-routes" id="track-evidence" aria-labelledby="track-evidence-title">'
         f'<h2 id="track-evidence-title">{escape(heading)}</h2>'
-        '<p>Choose the question you need to answer. Compare document search with scoped recall, '
-        'version checks, model serving, and video evidence.</p>'
+        '<p>Compare document search, scoped recall, version checks, model serving, and video evidence. '
+        f'<a href="{path_prefix}blog.html?topic=retrieval-evidence#blog-directory">Browse retrieval and evidence articles</a>.</p>'
         f'<div class="evidence-questions">{"".join(groups)}</div></section>'
     )
+    if not include_shortcuts:
+        return track
+    quick_links = f'<nav class="evidence-shortcuts" aria-label="Find a case by problem">{"".join(shortcuts)}</nav>'
+    return quick_links, track
 
 
 def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=True, available_project_blogs=()):

@@ -30,7 +30,7 @@ The horizontal axis is the **evaluation cutoff**. Each prediction passes when on
 
 Read the upper-left panel at 0.5. With the original grid, compatible mass (CM) scores **29.33%** and maximum a posteriori decoding (MAP) scores **26.93%**. With the unsnapped annotation endpoints, CM scores **16.32%** and MAP scores **19.42%**. Subtract MAP from CM separately within each reference convention. The panel uses three seeds with **333 development cases per seed**. The other panels show four-action OSEF and a separate CONQUER-derived replay for each action count. For example, at a 0.5 cutoff all three four-action OSEF points are above zero in the upper-right panel. The three-action reversal and the four-action result each belong to their own cohort and setting. [Main §6.5](https://arxiv.org/html/2607.29401v3#S6.SS5) · [Seed and case counts in the Figure S3 caption](https://arxiv.org/pdf/2607.29401v3#page=49)
 
-For each paired case, a CM-only success contributes +1 to the gap, a MAP-only success contributes −1, and agreement contributes zero. A plotted zero can therefore hide cases that change in opposite directions. Comparing the paired flags tells you what the percentage alone leaves unresolved.
+For each paired case, a CM-only success contributes +1 to the gap, a MAP-only success contributes −1, and agreement contributes zero. A plotted zero can therefore hide cases that change in opposite directions. You can reproduce the subtraction from the reported aggregate percentages. To recompute the curve or count the two directions of disagreement, you would need the stored prediction intervals and reference records for each case and seed. The hand calculation below uses invented intervals to make the procedure inspectable.
 
 ## Change the reference by hand
 

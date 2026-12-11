@@ -2540,7 +2540,7 @@ function applyPreset(preset) {
   runAllCells();
 }
 
-function setupControls() {
+function setupControls(sourceExample) {
   const colSel = document.getElementById('nb-collection');
   clear(colSel);
   for (const col of [...CORPUS_COLLECTIONS, PROJECT_SOURCE_COLLECTION]) {
@@ -2548,15 +2548,19 @@ function setupControls() {
     opt.value = col.id;
     colSel.appendChild(opt);
   }
-  colSel.value = state.collection;
   let questionBeforeSources = state.query;
-  function selectCollection(collection, useSourceExample = false) {
+  if (sourceExample) {
+    state.collection = PROJECT_SOURCE_COLLECTION.id;
+    state.query = sourceExample.query;
+  }
+  colSel.value = state.collection;
+  function selectCollection(collection, example = PROJECT_SOURCE_DOCUMENTS[0]) {
     const wasSourceMode = isPublicProjectCollection();
     state.collection = collection;
     state.inspectedChunkId = '';
     if (isPublicProjectCollection()) {
       if (!wasSourceMode) questionBeforeSources = state.query;
-      if (!wasSourceMode || useSourceExample) state.query = PROJECT_SOURCE_DOCUMENTS[0].query;
+      if (!wasSourceMode || example) state.query = (example || PROJECT_SOURCE_DOCUMENTS[0]).query;
     } else if (wasSourceMode) {
       state.query = questionBeforeSources;
     }
@@ -2564,14 +2568,14 @@ function setupControls() {
     runAllCells();
   }
 
-  colSel.addEventListener('change', () => selectCollection(colSel.value));
+  colSel.addEventListener('change', () => selectCollection(colSel.value, null));
   document.getElementById('nb-source-example').addEventListener('click', () => {
     colSel.value = PROJECT_SOURCE_COLLECTION.id;
     state.mode = 'hybrid-rerank';
     state.topK = 5;
     document.getElementById('nb-topk').value = String(state.topK);
     document.getElementById('nb-topk-val').textContent = String(state.topK);
-    selectCollection(colSel.value, true);
+    selectCollection(colSel.value);
     const results = document.getElementById('cell-retrieval');
     results.focus({ preventScroll: true });
     results.scrollIntoView({ block: 'start' });
@@ -2930,9 +2934,12 @@ function setupControls() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initEmbedMode();
-  setupControls();
-  const presetId = new URLSearchParams(window.location.search).get('preset');
-  const preset = PRESET_QUESTIONS.find(question => question.id === presetId);
+  const params = new URLSearchParams(window.location.search);
+  const sourceExample = params.get('collection') === PROJECT_SOURCE_COLLECTION.id
+    ? PROJECT_SOURCE_DOCUMENTS.find(note => note.id === params.get('source')) || PROJECT_SOURCE_DOCUMENTS[0]
+    : null;
+  setupControls(sourceExample);
+  const preset = sourceExample ? null : PRESET_QUESTIONS.find(question => question.id === params.get('preset'));
   if (preset) {
     document.getElementById('nb-preset').value = preset.id;
     applyPreset(preset);

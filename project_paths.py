@@ -100,6 +100,7 @@ PROJECT_PATHS = (
             ('blog-weflow-07-context-in-a-real-workflow', 'Ch 07 · What can the assistant recall?', 'blog-weflow-07-context-in-a-real-workflow.html', 'Follow a project question from Forge to Grass and compare the evidence available in private and group conversations.'),
             ('blog-weflow-08-qualify-one-record', 'Ch 08 · When a lead-screening batch is empty', 'blog-weflow-08-qualify-one-record.html', 'Follow each company record through the optional model assessment and distinguish a real zero score from a missing result.'),
             ('blog-weflow-09-project-hint-and-scope', 'Ch 09 · A project hint and the room’s scope', 'blog-weflow-09-project-hint-and-scope.html', 'Run the same question through a keyword preference and a room-scoped lookup, then explain which record supports the decision.'),
+            ('blog-weflow-10-window-identity', 'Ch 10 · Recover the same chat window', 'blog-weflow-10-window-identity.html', 'Reopen a conversation after its Windows handle changes and verify which window the adapter can use.'),
         ),
     },
     {
@@ -178,3 +179,48 @@ PROJECT_PATHS = (
     }
     for pid, label, short, color, soft, href, summary, lesson, slug in INDIVIDUAL_PATHS
 )
+
+
+# Each graph edge points to the two lessons that explain the relationship.
+CROSS_PROBLEM_EDGES = (
+    ('rag', 'weflow', 'Choose the evidence the question is allowed to use',
+     '03-ranking-is-not-confidence', 'blog-weflow-09-project-hint-and-scope'),
+    ('weflow', 'email-mcp', 'Carry permission from choosing a tool to using it',
+     'blog-weflow-03-mcp-pruner-ast', 'blog-email-02-sha256-approval'),
+    ('weflow', 'strata', 'Trace a request from room scope to the service that replied',
+     'blog-weflow-09-project-hint-and-scope', 'blog-strata-06-serving-identity'),
+    ('weflow', 'zebra', 'Check the source revision before writing a handoff',
+     'blog-weflow-07-context-in-a-real-workflow', 'blog-zebra-02-versioned-triage'),
+    ('rag', 'strata', 'Explain where an answer failed',
+     '05-generation-is-not-verification', 'blog-strata-05-context-to-generation'),
+    ('weflow', 'agent-continue', 'Recheck the saved identity when an integration reconnects',
+     'blog-weflow-10-window-identity', 'blog-ac-03-l1-l6-recovery'),
+    ('zebra', 'cs496', 'Verify the passage behind a version-specific claim',
+     'blog-zebra-02-versioned-triage', 'blog-cs496-02-audit-the-receipt'),
+    ('rag', 'cs496', 'Check the evidence behind a draft',
+     '05-generation-is-not-verification', 'blog-cs496-02-audit-the-receipt'),
+    ('rag', 'zebra', 'Find the failures that a single metric hides',
+     '06-evaluation-labels-before-scores', 'blog-zebra-03-rank-the-right-faq'),
+    ('osef', 'llava-gi', 'Match an answer to its video interval or image',
+     'blog-osef-video-evidence', 'blog-llava-gi'),
+    ('debate', 'reviewreceipt', 'Trace a reviewed decision to its record',
+     'blog-debate-engine', 'blog-reviewreceipt-blind'),
+    ('reviewreceipt', 'writing', 'Read what a review check actually covers',
+     'blog-reviewreceipt-blind', 'blog-academic-writing-skill'),
+    ('newspulse', 'llava-gi', 'Decide what a test really held out',
+     'blog-newspulse-cs310', 'blog-llava-gi'),
+)
+
+# Tutorial membership follows the problem being taught, not the project's primary category.
+RETRIEVAL_APPLICATIONS = frozenset({
+    'blog-weflow-02-rbac-ledger',
+    'blog-weflow-07-context-in-a-real-workflow',
+    'blog-weflow-09-project-hint-and-scope',
+    'blog-zebra-techdocs',
+    'blog-zebra-02-versioned-triage',
+    'blog-zebra-03-rank-the-right-faq',
+    'blog-cs496-evidence-agent',
+    'blog-cs496-02-audit-the-receipt',
+    'blog-strata-05-context-to-generation',
+    'blog-strata-06-serving-identity',
+})

@@ -373,7 +373,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'eyebrow': 'FIRST-AUTHOR RESEARCH · ARXIV:2607.29401V3 · VIDEO EVIDENCE GROUNDING',
         'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Scene Procedure Planning',
         'subtitle': (
-            'Given only a redacted start–goal text query and K shuffled candidate videos, OSEF predicts an ordered action sequence '
+            'Given a redacted start–goal query, a requested action count, and shuffled candidate videos, OSEF predicts an ordered action sequence '
             'linked to its supporting video and time interval—pooling compatible overlapping intervals at decode time without retraining.'
         ),
         'social_preview': {
@@ -385,7 +385,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'role': 'First author · Zhentong Ye et al. (arXiv:2607.29401v3)',
         'period': 'September 2025 – Present · arXiv v3 (November 28, 2026)',
         'metrics': (
-            ('+2.40–6.79 pp', '3-seed J_0.5 gain from Compatible-Mass decoding without retraining', '#002fa7'),
+            ('+2.40–6.79 pp', 'Joint-success gain at IoU 0.5 in four matched development comparisons without retraining', '#002fa7'),
             ('11 sources', '25,750 eligible videos at the three-action setting', '#4a6400'),
             ('71.87% vs 8.01%', 'NIV T=3 query-only plan accuracy vs joint success (grounding gap)', '#ff6b35'),
             ('7 original figures', 'Four from the main paper and three from the supplement', '#c59b00'),
@@ -431,9 +431,9 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ('4', 'Compatible-Mass Decoding', 'arXiv v3 overlap probability pooling',
              'Pools mass across overlapping same-video spans predicting the same plan (+2.40 to +6.79 pp without retraining on matched dev comparisons across NIV, CrossTask & COIN)',
              'Lets several eligible intervals contribute before the model chooses one'),
-            ('5', '11-Source · 14-Setting Benchmark', 'Matched dev comparisons across NIV, CrossTask & COIN',
-             'Evaluates 14 settings spanning 9 planner families drawn from 11 distinct video sources',
-             'Keeps model comparisons aligned to matched datasets and explicit planner controls'),
+            ('5', 'Benchmark Inventory and Evaluation', 'Table 3 separates historical video–plan scores from joint success',
+             'Historical analysis covers 14 settings across nine planner families. Eight converted settings are diagnostic.',
+             'The four matched joint comparisons use native NIV, CrossTask, and COIN development cohorts.'),
             ('6', 'Fixed-Prediction NIV Diagnostic', '16-bin intervals vs. original endpoints (predictions fixed)',
              'The joint-success gain shifts from +2.40 to −3.10 percentage points when only the scoring reference changes',
              'Surfaces temporal endpoint alignment sensitivity under strict single-reference joint evaluation'),
@@ -613,6 +613,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('Read the Qwen cutover note', '../qwen-serving-cutover.html', False),
             ('Work the single-slot timing exercise', '../blog-strata-04-request-admission.html', False),
             ('Follow a retrieved passage to the model', '../blog-strata-05-context-to-generation.html', False),
+            ('Read the dated model-service receipt', '../blog-strata-06-serving-identity.html', False),
             ('Explore Agent Continue Brief', 'agent-continue.html', False),
             ('Spartina Technology on GitHub', 'https://github.com/Spartina-Technology', False),
         ),
@@ -665,7 +666,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 '01 · Heterogeneous MoE Offloading on a Single 24 GB GPU',
                 'The local runtime caches frequently used experts on the GPU, pins the complementary expert weights in DDR5 RAM, and uses an INT8 KV cache. '
                 'The 262,144-token window is the configured limit for this build.',
-                'Short probes measured decode throughput and verified the compatibility alias after the cutover. Full-window performance and failover interruption require separate tests.',
+                'The engine reported Flash Next while the catalog still listed a Qwen4 compatibility name. Earlier short probes recorded decode throughput. Full-window performance and failover interruption require separate tests.',
             ),
             (
                 '02 · 0-Token Objective Script Gates Instead of Self-Reported Model Success',

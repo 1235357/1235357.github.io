@@ -25,7 +25,7 @@ The single-GPU deployment began with a serving question. Could a quantized model
 
 The Forge application first limits search to knowledge domains authorized for the caller. Within those domains, a multilingual embedding service supplies vectors for semantic search. SQLite FTS5 supplies lexical matches. The retriever combines ranks and accounts for source provenance. The application assembles selected excerpts with citation IDs and sends that context through a model gateway. The local GPU tier runs generation when selected by the router. That tier receives the evidence in the request. Corpus access, embedding, and candidate ranking happen earlier in the application.
 
-On December 11, 2026, a read-only check of the local engine reported Qwen3.8-Flash-Next with `UD-Q5_K_XL` weights and a maximum-context setting of 262,144 tokens. The model-list endpoint also advertised a Qwen4 compatibility name. The engine status identified the artifact that was actually loaded. This check established the local serving configuration and endpoint availability. The retrieval walkthrough below uses synthetic records. [See the serving case study](projects/heterogeneous-systems.html)
+On December 11, 2026, the application host reached the local engine. Its properties reported Strata 0.1.73, Qwen3.8-Flash-Next in `UD-Q5_K_XL` quantization, one slot, and a configured context limit of 262,144 tokens. The model list still offered a Qwen4 compatibility name. The walkthrough below uses invented documents and model replies. [Read the dated receipt and what each field establishes](blog-strata-06-serving-identity.html#read-a-dated-engine-receipt)
 
 ## Locate a failure with one trace
 
