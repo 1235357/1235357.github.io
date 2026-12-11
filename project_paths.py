@@ -26,6 +26,22 @@ INDIVIDUAL_PATHS = (
 )
 
 FOLLOW_ON_CHAPTERS = {
+    'debate': (
+        ('blog-debate-engine-02-quorum-and-partial-review', 'When can a review continue?', 'blog-debate-engine-02-quorum-and-partial-review.html',
+         'Trace a review through critic timeouts, quorum checks and the judge before interpreting a partial result.'),
+    ),
+    'reviewreceipt': (
+        ('blog-reviewreceipt-02-no-winner', 'When both reviewers abstain', 'blog-reviewreceipt-02-no-winner.html',
+         'Read raw agreement and the final outcome when two reviewers decline to choose a candidate.'),
+    ),
+    'newspulse': (
+        ('blog-newspulse-02-keep-the-run-together', 'When does one NewsPulse run end?', 'blog-newspulse-02-keep-the-run-together.html',
+         'Change a lookback window and check which results still belong to the same request.'),
+    ),
+    'writing': (
+        ('blog-academic-writing-02-sentence-count', 'Why did the sentence count change?', 'blog-academic-writing-02-sentence-count.html',
+         'Replay a real checker revision on the same document and trace which sentences it counts.'),
+    ),
     'llava-gi': (
         ('blog-llava-gi-02-question-through-inference', 'Did the model get the question?', 'blog-llava-gi-02-question-through-inference.html',
          'Check which question and image actually reach generation before trusting the evaluation row.'),
