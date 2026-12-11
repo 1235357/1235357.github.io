@@ -287,6 +287,7 @@ html:has(>body.portfolio-page){color-scheme:light}
 
 /* RAG reading edition: editorial hierarchy without changing lab computation. */
 .reading-page{--reading-measure:70ch;font-size:18px;line-height:1.85}
+.reading-page article :is(p,li){font-weight:400;line-height:1.78}
 .reading-page main{grid-template-columns:220px minmax(0,920px);gap:0 48px;max-width:1280px;margin-top:56px}
 .reading-page main>article{min-width:0}
 .reading-page article>h1{font-size:clamp(34px,4.4vw,56px);line-height:1.13;margin-bottom:28px;max-width:20ch}
@@ -569,7 +570,7 @@ body.reading-page{background:var(--paper);color:var(--ink)}
   .portfolio-page .portfolio-main{display:block;padding:12pt 0 0}
   .reading-page main{display:block;max-width:none;margin:12pt 0;padding:0}
   .reading-page main>aside{display:none}
-  .portfolio-project,.methodology-card,.flagship-card,.ac-summary-panel,.diagram-figure,.kunling-figure,.featured-project,.reading-table,table{break-inside:avoid;box-shadow:none !important}
+  .portfolio-project,.methodology-card,.flagship-card,.ac-summary-panel,.diagram-figure,.kunling-figure,.featured-project,.reading-table,.def-card-swiss,.hchart,.summary-card,ol.process>li,table{break-inside:avoid;box-shadow:none !important}
   a{color:#002fa7;text-decoration:underline}
 }
 
@@ -719,11 +720,11 @@ dialog.diagram-lightbox::backdrop{background:rgba(10,10,10,0.68)}
   .reading-page .mobile-outline{display:block;margin:-8px 0 24px;padding:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 15px/1.6 var(--ui)}
   .reading-page .mobile-outline summary{cursor:pointer}
   .reading-page .mobile-outline nav{margin-top:16px}
-  .reading-page .mobile-outline .docs-tree{display:none}
+  .reading-page .mobile-outline :is(.docs-tree,.mobile-series-drawer){display:none}
 }
 @media(max-width:1100px){
   .reading-page main,.reading-page main:has(.reading-toc){grid-template-columns:minmax(0,780px);max-width:840px;margin:48px auto;gap:0}
-  .reading-page .mobile-outline .docs-tree{display:block}
+  .reading-page .mobile-outline :is(.docs-tree,.mobile-series-drawer){display:block}
 }
 @media(max-width:960px){.portfolio-page .home-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.compare-pair{grid-template-columns:1fr}}
@@ -756,8 +757,54 @@ dialog.diagram-lightbox::backdrop{background:rgba(10,10,10,0.68)}
 .docs-tree-projects[open]>summary::after{content:"▾"}
 .docs-tree-projects>ul{margin-top:6px}
 
-.portfolio-page .portfolio-project,.portfolio-page .methodology-card,.portfolio-page .ac-summary-panel,.portfolio-page .flagship-card,.portfolio-page .home-kpi-strip,.portfolio-page .home-quick-nav,.journal-track,.journal-pillar,.journal-lab-card,.reading-page .chapter-guide,.reading-page .guide-teaser,.compare-card,.gz-callout,.kunling-figure,.diagram-figure,.reading-table{border-color:var(--hairline);border-radius:6px;box-shadow:var(--shadow-card)}
-.portfolio-page .home-kpi-strip{background:var(--hairline)}
+/* Bauhaus geometric micro-textures for split project card panels */
+.portfolio-page .gz-dot-mat{background-image:radial-gradient(rgba(10,10,10,0.12) 1px,transparent 1px);background-size:10px 10px}
+.portfolio-page .gz-ring-mat{background-image:repeating-radial-gradient(circle at 72% 48%,transparent 0,transparent 14px,rgba(255,255,255,0.16) 14px,rgba(255,255,255,0.16) 15px)}
+
+/* Guizang Swiss Editorial Components & Mobile Series Drawer */
+.def-card-swiss{display:grid;grid-template-columns:minmax(160px,0.34fr) minmax(0,1fr);gap:14px 22px;margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-left:3.5px solid var(--accent);border-radius:2px;background:var(--panel);box-shadow:var(--shadow-card)}
+.def-meta{display:flex;flex-direction:column;gap:4px;min-width:0;padding-right:12px;border-right:1px solid var(--hairline)}
+.def-kicker{font:750 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.def-term{font:800 17px/1.3 var(--ui);color:var(--ink)}
+.def-body{min-width:0;font:400 16px/1.72 var(--ui);color:var(--body);align-self:center}
+@media(max-width:680px){.def-card-swiss{grid-template-columns:1fr}.def-meta{padding-right:0;padding-bottom:10px;border-right:0;border-bottom:1px solid var(--hairline)}}
+
+ol.process{counter-reset:gzproc;list-style:none;padding:0;margin:24px 0;display:grid;gap:12px;max-width:var(--reading-measure)}
+ol.process>li{counter-increment:gzproc;display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px;align-items:start;margin:0;padding:14px 16px;border:1px solid var(--hairline);border-radius:4px;background:var(--panel);box-shadow:var(--shadow-card)}
+ol.process>li::before{content:counter(gzproc,decimal-leading-zero);grid-row:1/span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--accent);font:800 12px/1 var(--mono);font-variant-numeric:tabular-nums;border:1px solid #c7d5f4}
+ol.process>li>strong{grid-column:2;font:750 16px/1.35 var(--ui);color:var(--ink)}
+ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted);margin-top:3px}
+
+.hchart{margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:2px;background:var(--panel);box-shadow:var(--shadow-card)}
+.hchart-title{margin:0 0 14px;font:750 11.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hchart-row{display:grid;grid-template-columns:minmax(150px,0.38fr) minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin:9px 0}
+.hchart-row:last-child{margin-bottom:0}
+.hchart-label{font:600 13.5px/1.35 var(--ui);color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.hchart-row.is-hi .hchart-label{color:var(--ink);font-weight:750}
+.hchart-track{height:10px;background:#eef2f7;border-radius:2px;overflow:hidden;border:1px solid var(--hairline)}
+.hchart-fill{display:block;height:100%;width:var(--w,0%);background:#64748b;border-radius:1px}
+.hchart-row.is-hi .hchart-fill{background:var(--accent)}
+.hchart-val{font:750 13.5px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.hchart-row.is-hi .hchart-val{color:var(--accent)}
+@media(max-width:640px){.hchart-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.hchart-label{grid-column:1/-1}.hchart-track{grid-column:1}.hchart-val{grid-column:2}}
+
+.summary-card{margin:26px 0;padding:20px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:2px;background:var(--panel);box-shadow:var(--shadow-card)}
+.summary-kicker{margin:0 0 14px;font:750 11.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 18px}
+.summary-item{padding:12px 14px;border:1px solid var(--hairline);border-radius:4px;background:var(--paper);min-width:0}
+.summary-item strong{display:block;margin:0 0 6px;font:750 14.5px/1.35 var(--ui);color:var(--ink)}
+.summary-item p{margin:0;font:400 14px/1.6 var(--ui);color:var(--muted)}
+
+.math-formula,.math-display{margin:22px 0;padding:14px 18px;border:1px solid var(--line);border-left:3.5px solid var(--accent);border-radius:2px;background:var(--paper-wash);overflow-x:auto;font:600 15px/1.7 var(--mono);color:var(--ink)}
+.math-formula code{background:transparent;padding:0;font-size:inherit}
+
+.mobile-outline .mobile-series-drawer{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}
+.mobile-outline .mobile-series-drawer>summary{font:650 14px/1.5 var(--ui);color:var(--accent);min-height:42px;cursor:pointer}
+
+.portfolio-page .portfolio-project,.portfolio-page .methodology-card,.portfolio-page .ac-summary-panel,.portfolio-page .flagship-card,.journal-track,.journal-pillar,.journal-lab-card,.reading-page .chapter-guide,.reading-page .guide-teaser,.compare-card,.gz-callout,.kunling-figure,.diagram-figure,.reading-table{border-color:var(--hairline);border-radius:6px;box-shadow:var(--shadow-card)}
+.portfolio-page .home-kpi-strip{border-color:#d4d4d2;border-radius:2px;background:#d4d4d2;box-shadow:none}
+.portfolio-page .home-quick-nav{border-color:#d4d4d2;border-radius:2px;box-shadow:none}
+.portfolio-page .home-quick-nav a{border-color:#d4d4d2;border-radius:2px}
 .portfolio-page .gz-art-banner{height:52px;border-bottom-color:var(--hairline)}
 .portfolio-page .gz-art-badge{border-radius:4px;box-shadow:0 1px 3px rgba(15,23,42,.14)}
 

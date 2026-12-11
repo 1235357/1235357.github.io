@@ -1,0 +1,84 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T18:00:00.000Z" agent="Spartina Forge v6" version="24.7.17">
+  <diagram id="rag-math-05d" name="Contradiction Handling &amp; Math Tool Delegation">
+    <mxGraphModel dx="980" dy="440" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="980" pageHeight="440" background="#ffffff" canvasBorder="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Conflict &amp; Arithmetic Control — Resolve Contradictions &amp; Delegate Math to Sandbox" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="940" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p_conf" value="Path A · Contradiction Handling Across Retrieved Chunks" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#b45309;strokeWidth=1.7;dashed=1;dashPattern=8 5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;zonePill=CONFLICTS;zonePillFill=#fffbeb;zonePillColor=#b45309;html=1;container=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="46" width="940" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c_src" value="&lt;b&gt;Conflicting&lt;/b&gt;&lt;br&gt;&lt;b&gt;Chunks&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Source A != Source B&lt;/span&gt;" style="rounded=1;arcSize=10;chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;whiteSpace=wrap;html=1;fillColor=#fff1f2;strokeColor=#dc2626;strokeWidth=1.8;fontColor=#7F1D1D;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="38" y="96" width="172" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="c_pol" value="&lt;b&gt;Resolution&lt;/b&gt;&lt;br&gt;&lt;b&gt;Policy?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45309;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="274" y="96" width="170" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;b&gt;1. Acknowledge&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Cite A vs B&lt;/span&gt;" style="shape=note;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#ca8a04;strokeWidth=1.8;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="514" y="78" width="134" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;2. Prioritize&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Newest Filing&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#047857;strokeWidth=1.8;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="666" y="78" width="138" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;3. Clarify&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Ask User&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#002fa7;strokeWidth=1.8;fontColor=#0F172A;fontSize=13;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="822" y="78" width="122" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="txt_11" value="&lt;code&gt;never average conflicting values in prose;&lt;br&gt;expose discrepancy or metadata authority&lt;/code&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#881337;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="514" y="152" width="424" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e_12" value="Detect" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="c_src" target="c_pol">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_13" value="Policy" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="c_pol" target="c1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="476" y="142" />
+              <mxPoint x="476" y="105" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_math" value="Path B · Delegate Arithmetic &amp; Consistency Checks Outside LLM Weights" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#047857;strokeWidth=1.7;dashed=1;dashPattern=8 5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;zonePill=TOOL MATH;zonePillFill=#ecfdf5;zonePillColor=#047857;html=1;container=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="238" width="940" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="m_q" value="&lt;b&gt;Numeric&lt;/b&gt;&lt;br&gt;&lt;b&gt;Question&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Sum / Share %&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1E293B;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="36" y="294" width="134" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="m_plan" value="&lt;b&gt;Emit Code /&lt;/b&gt;&lt;br&gt;&lt;b&gt;SQL Plan&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;No Mental Math&lt;/span&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#c9daf8;strokeColor=#334155;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="224" y="292" width="154" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="m_exec" value="&lt;b&gt;Sandbox&lt;/b&gt;&lt;br&gt;&lt;b&gt;Execution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Exact Arithmetic&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#047857;strokeWidth=1.8;fontColor=#0F172A;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="442" y="292" width="154" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="m_chk" value="&lt;b&gt;1.5M/10k&lt;/b&gt;&lt;br&gt;&lt;b&gt;== Avg?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45309;strokeWidth=1.8;fontColor=#0F172A;fontSize=14;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="666" y="286" width="136" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="m_ok" value="&lt;b&gt;Exact&lt;/b&gt;&lt;br&gt;&lt;b&gt;Value&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#047857;strokeWidth=1.8;fontColor=#0F172A;fontSize=14;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="856" y="296" width="86" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="step_14" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="184" y="274" width="26.0" height="26.0" as="geometry" />
+        </mxCell>
+        <mxCell id="step_15" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="400" y="274" width="26.0" height="26.0" as="geometry" />
+        </mxCell>
+        <mxCell id="step_16" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="622" y="274" width="26.0" height="26.0" as="geometry" />
+        </mxCell>
+        <mxCell id="e_17" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="m_q" target="m_plan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_18" value="Run" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="m_plan" target="m_exec">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_19" value="Verify" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="m_exec" target="m_chk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_20" value="OK" style="edgeStyle=orthogonalEdgeStyle;html=1;startArrow=none;endArrow=classic;strokeColor=#334155;strokeWidth=1.8;plainEdgeLabel=1;labelBackgroundColor=none;fontSize=12.5;fontColor=#1E293B;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="m_chk" target="m_ok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

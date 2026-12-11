@@ -36,7 +36,7 @@
     <div class="nb-hero-copy">
       <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
       <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
-      <p class="nb-hero-desc">Step live from a 24-document, 4-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 20-query failure diagnosis, and Ray scaling.</p>
+      <p class="nb-hero-desc">Step live from a 48-document, 6-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 32-query failure diagnosis, and Ray scaling.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
@@ -115,7 +115,7 @@
           <aside class="nb-doc-master" aria-label="Document list">
             <div class="nb-master-head">
               <span>Reference Corpus Index</span>
-              <span id="nb-master-count" class="nb-badge">24 docs</span>
+              <span id="nb-master-count" class="nb-badge">48 docs</span>
             </div>
             <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
           </aside>
@@ -134,6 +134,8 @@
               <select id="nb-custom-collection">
                 <option value="financial">financial</option>
                 <option value="anyscale">anyscale</option>
+                <option value="systems">systems</option>
+                <option value="multimodal">multimodal</option>
                 <option value="hardware">hardware</option>
                 <option value="policy">policy</option>
               </select>
@@ -192,6 +194,10 @@
             <span>Overlap: <strong id="nb-overlap-val">64</strong> chars</span>
             <input id="nb-overlap" type="range" min="0" max="160" step="16" value="64">
           </label>
+          <label class="nb-check">
+            <input id="nb-contextual-headers" type="checkbox">
+            <span>Contextual Headers</span>
+          </label>
         </div>
 
         <div id="nb-chunk-stats" class="nb-chip-row"></div>
@@ -248,9 +254,10 @@
           <div class="nb-subcard">
             <div class="nb-subcard-head">
               <h3>64-d Normalized Vector Heatmap</h3>
-              <span class="nb-hint">Query vs Top-3 Chunks</span>
+              <span class="nb-hint">Query vs Top-3 Chunks · 3-Band Feature Matrix</span>
             </div>
             <div id="nb-vec-heatmap" class="nb-svg-host"></div>
+            <div id="nb-vec-dim-readout" class="nb-dim-readout" role="status" aria-live="polite">Click any vector cell above to inspect the exact concept, unigram, or trigram q · c dot-product term.</div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
@@ -325,6 +332,7 @@
                 <option value="FY2023">FY2023</option>
                 <option value="FY2024">FY2024</option>
                 <option value="FY2025">FY2025</option>
+                <option value="FY2026">FY2026</option>
                 <option value="Q1 FY2026">Q1 FY2026</option>
               </select>
             </label>
@@ -357,7 +365,7 @@
           <div class="nb-subcard">
             <div class="nb-subcard-head">
               <h3>Candidate Score Breakdown</h3>
-              <span class="nb-hint">Dense cos · BM25 · RRF + Rerank boost</span>
+              <span class="nb-hint">Dense RRF · BM25 RRF · Rerank Δ</span>
             </div>
             <div id="nb-score-chart" class="nb-svg-host"></div>
           </div>
@@ -367,6 +375,22 @@
               <span class="nb-hint">Exact query-token IDF × TF saturation stack</span>
             </div>
             <div id="nb-bm25-contrib-svg" class="nb-svg-host"></div>
+          </div>
+        </div>
+        <div class="nb-split-2 nb-mt">
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Rank-Flow Slopegraph (Dense vs BM25 → Fused)</h3>
+              <span class="nb-hint">Visualizing RRF + Rerank rank reversals</span>
+            </div>
+            <div id="nb-rank-slopegraph" class="nb-svg-host"></div>
+          </div>
+          <div class="nb-subcard">
+            <div class="nb-subcard-head">
+              <h3>Okapi BM25 TF-Saturation Curve (k1 &amp; b)</h3>
+              <span class="nb-hint">Active k1 prevents single-keyword spam</span>
+            </div>
+            <div id="nb-bm25-saturation-svg" class="nb-svg-host"></div>
           </div>
         </div>
         <div id="nb-math-proofs" class="nb-math-proofs"></div>
@@ -414,6 +438,14 @@
             <span id="nb-budget-summary" class="nb-hint"></span>
           </div>
           <div id="nb-token-meter" class="nb-svg-host"></div>
+        </div>
+
+        <div class="nb-subcard nb-mt">
+          <div class="nb-subcard-head">
+            <h3>KV Prefix Cache Reuse &amp; TTFT Savings Estimator</h3>
+            <span id="nb-prefix-kv-summary" class="nb-hint">Static system + retrieved prefix vs dynamic query tail</span>
+          </div>
+          <div id="nb-prefix-kv-svg" class="nb-svg-host"></div>
         </div>
 
         <div class="nb-split-2 nb-mt">
@@ -518,7 +550,7 @@
         <header class="nb-cell-header">
           <div>
             <p class="eyebrow">STAGE 08 · EVALUATION TAXONOMY &amp; RAY SCALING ESTIMATOR</p>
-            <h2 id="h-cell-8">20-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
+            <h2 id="h-cell-8">32-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../06-evaluation-labels-before-scores.html" target="_top">Ch 06</a>
@@ -526,6 +558,14 @@
             <button type="button" class="nb-btn nb-btn-sm" data-run-cell="8">▶ Run Cell</button>
           </div>
         </header>
+
+        <div class="nb-eval-toolbar">
+          <div class="nb-eval-actions">
+            <button id="nb-pin-baseline" type="button" class="nb-btn nb-btn-sm">Pin Current Run as Baseline</button>
+            <button id="nb-clear-baseline" type="button" class="nb-btn nb-btn-sm">Clear Pin</button>
+          </div>
+          <span id="nb-baseline-status" class="nb-hint" role="status" aria-live="polite">No baseline pinned — adjust Chunking / Retrieval / Context and watch live delta badges.</span>
+        </div>
 
         <div id="nb-eval-metrics" class="nb-kpi-grid"></div>
 
@@ -539,47 +579,55 @@
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Anyscale Production Scaling Estimator</h3>
-              <span class="nb-hint">Ray Data + Prefix Cache + KV Quantization</span>
+              <h3>Anyscale RAG Triad Diagnostic</h3>
+              <span class="nb-hint">Context Relevance · Faithfulness · Answer Match</span>
             </div>
-            <div class="nb-param-grid">
-              <label class="nb-range-field">
-                <span>Corpus Docs: <strong id="nb-scale-docs-val">5000</strong></span>
-                <input id="nb-scale-docs" type="range" min="500" max="50000" step="500" value="5000">
-              </label>
-              <label class="nb-range-field">
-                <span>QPS: <strong id="nb-scale-qps-val">25</strong></span>
-                <input id="nb-scale-qps" type="range" min="1" max="150" step="1" value="25">
-              </label>
-              <label class="nb-range-field">
-                <span>Prefix Hit: <strong id="nb-scale-prefix-val">75</strong>%</span>
-                <input id="nb-scale-prefix" type="range" min="0" max="95" step="5" value="75">
-              </label>
-              <label class="nb-range-field">
-                <span>Semantic Hit: <strong id="nb-scale-sem-val">20</strong>%</span>
-                <input id="nb-scale-sem" type="range" min="0" max="80" step="5" value="20">
-              </label>
-              <label class="nb-inline-select">
-                <span>KV / Weights Quant</span>
-                <select id="nb-scale-quant">
-                  <option value="FP8" selected>FP8</option>
-                  <option value="INT4">INT4</option>
-                  <option value="BF16">BF16</option>
-                </select>
-              </label>
-            </div>
-            <div id="nb-scale-out" class="nb-scale-out"></div>
+            <div id="nb-triad-svg" class="nb-svg-host"></div>
           </div>
         </div>
 
+        <div class="nb-subcard nb-mt">
+          <div class="nb-subcard-head">
+            <h3>Anyscale Production Scaling Estimator</h3>
+            <span class="nb-hint">Ray Data + Prefix Cache + KV Quantization</span>
+          </div>
+          <div class="nb-param-grid">
+            <label class="nb-range-field">
+              <span>Corpus Docs: <strong id="nb-scale-docs-val">5000</strong></span>
+              <input id="nb-scale-docs" type="range" min="500" max="50000" step="500" value="5000">
+            </label>
+            <label class="nb-range-field">
+              <span>QPS: <strong id="nb-scale-qps-val">25</strong></span>
+              <input id="nb-scale-qps" type="range" min="1" max="150" step="1" value="25">
+            </label>
+            <label class="nb-range-field">
+              <span>Prefix Hit: <strong id="nb-scale-prefix-val">75</strong>%</span>
+              <input id="nb-scale-prefix" type="range" min="0" max="95" step="5" value="75">
+            </label>
+            <label class="nb-range-field">
+              <span>Semantic Hit: <strong id="nb-scale-sem-val">20</strong>%</span>
+              <input id="nb-scale-sem" type="range" min="0" max="80" step="5" value="20">
+            </label>
+            <label class="nb-inline-select">
+              <span>KV / Weights Quant</span>
+              <select id="nb-scale-quant">
+                <option value="FP8" selected>FP8</option>
+                <option value="INT4">INT4</option>
+                <option value="BF16">BF16</option>
+              </select>
+            </label>
+          </div>
+          <div id="nb-scale-out" class="nb-scale-out"></div>
+        </div>
+
         <details class="nb-disclosure nb-mt">
-          <summary>Inspect All 20 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
+          <summary>Inspect All 32 Benchmark Questions &amp; Load Any Case Into Cell [4]</summary>
           <div id="nb-eval-table" class="nb-table-wrap"></div>
         </details>
 
         <section id="nb-unseen-quiz" class="nb-subcard nb-mt" aria-labelledby="h-quiz">
           <div class="nb-subcard-head">
-            <h3 id="h-quiz">《学习观》 Transfer Drill · 3-Scenario Unseen Diagnostic Self-Check</h3>
+            <h3 id="h-quiz">Pattern Transfer Drill · 3-Scenario Unseen Diagnostic Self-Check</h3>
             <span class="nb-hint">Predict [A] Miss · [B] Drift · [C] Numeric · [D] Refusal before revealing trace</span>
           </div>
           <div id="nb-quiz-list" class="nb-quiz-grid"></div>

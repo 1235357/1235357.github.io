@@ -44,21 +44,21 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v5.9.0 Releases",
+    "label": "Agent Continue v5.9.1 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
     "title": "How I learn, then build",
-    "intro": "I combine 学习观 with the Elephant–Goldfish Model (EGM) as a working methodology: make understanding testable, make intent explicit, and keep implementation accountable to both.",
+    "intro": "I combine pattern-transfer diagnostics with the Elephant–Goldfish Model (EGM) as a working methodology: make understanding testable, make intent explicit, and keep implementation accountable to both.",
     "layers": [
       {
-        "label": "LEARNING / 学习观",
+        "label": "LEARNING / PATTERN TRANSFER",
         "title": "Build a model I can use",
-        "text": "From 于建国’s 学习观, I take a practical question: can I use what I learned in a situation I have not seen before? I connect an explanation to concrete examples, diagnose where my understanding breaks, and revisit it with new cases.",
+        "text": "Inspired by Yu Jianguo (于建国)’s learning-transfer methodology, I take a practical question: can I use what I learned in a situation I have not seen before? I connect an explanation to concrete examples, diagnose where my understanding breaks, and revisit it with new cases.",
         "practice": "In my practice: describe the capability, separate recall from understanding, and test transfer with examples outside the learning material.",
         "links": [
           {
-            "label": "学习观 · author’s website",
+            "label": "Original essay · modevol.com",
             "href": "https://www.modevol.com/p/xxg"
           }
         ]
@@ -124,12 +124,12 @@
       "title": "NVIDIA Financial RAG",
       "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
-      "phase": "Working browser lab · 10-chapter field guide & 24 RAG diagrams",
-      "summary": "Ask a PDF locally and trace UTF-16 source spans via pure-JS BM25, optional WebGPU retrieval, 24 RAG diagrams, and a 10-chapter guide.",
+      "phase": "Working browser lab · 10-chapter field guide & 30 RAG diagrams",
+      "summary": "Ask a PDF locally and trace UTF-16 source spans via pure-JS BM25, optional WebGPU retrieval, 30 RAG diagrams, and a 10-chapter guide.",
       "description": "Inspect source pages, passage rankings, UTF-16 spans, and assembled context directly in the browser without requiring a server. A separately packaged Python API explores service integration with request-scoped failure contracts.",
       "details": [
         "Built an offline Python document index and a browser inspection lab pairing client-side PDF.js parsing with pure-JS Lexical BM25 + optional WebGPU MiniLM/Qwen execution.",
-        "Documented two-lifecycle isolation, contract APIs, ranking vs threshold limits, and operational receipts across an 8-chapter series with Draw.io/SVG architecture figures."
+        "Documented two-lifecycle isolation, contract APIs, ranking vs threshold limits, and operational receipts across a 10-chapter series with Draw.io/SVG architecture figures."
       ],
       "stack": [
         "Python",
@@ -185,7 +185,7 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "Public release v5.9.0 · MV3 scheduler + 26-tool (18+8) MCP bridge",
+      "phase": "Public release v5.9.1 · MV3 scheduler + 26-tool (18+8) MCP bridge",
       "summary": "Autonomous multi-turn MV3 scheduler paired with a 6-layer (L1–L6) diagnostic Windows/OpenSSH MCP bridge, bounded /ext/self-test, and 18 core + 8 toggleable tools.",
       "description": "Keeps Windows as the single public-egress host while forwarding OpenSSH agent identity cleanly to private Linux GPU workstations. Supports official OpenAI Tunnel stdio, default persistent Cloudflare Workers OAuth 2.1 relays, and targeted post-reboot diagnostics.",
       "details": [
@@ -213,7 +213,7 @@
           "href": "agent-continue.html"
         },
         {
-          "label": "v5.9.0 Releases",
+          "label": "v5.9.1 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -235,7 +235,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v5.9.0 Releases",
+          "label": "v5.9.1 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]

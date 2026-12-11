@@ -36,8 +36,8 @@ const CONCEPT_GROUPS = Object.freeze([
   ['c11:ray-scaling-cache', ['ray', 'actor', 'parquet', 'serve', 'prefix', 'prefixcacheaffinityrouter', 'ttft', 'cache', 'semantic']],
   ['c12:gpu-quant-kv', ['gpu', 'cpu', 'vram', 'kv', 'fp8', 'int4', 'bf16', 'quantization', 'speculative', 'vllm', 'hbm3e']],
   ['c13:optical-sku', ['cpo', '800g', '1600', 'sku', 'opt', 'optical', 'photonics', 'transceiver', 'switch']],
-  ['c14:policy-sla-pii', ['policy', 'sla', 'pii', 'redaction', 'rbac', 'purge', 'webhook', 'qualifier', 'ner', 'compliance']],
-  ['c15:geo-segment', ['north', 'america', 'europe', 'asia', 'pacific', 'edge', 'campus', 'region', 'segment']],
+  ['c14:policy-sla-pii', ['policy', 'sla', 'pii', 'redaction', 'rbac', 'purge', 'webhook', 'qualifier', 'ner', 'compliance', 'canary', 'rollback', 'red-team']],
+  ['c15:geo-segment', ['north', 'america', 'europe', 'asia', 'pacific', 'edge', 'campus', 'region', 'segment', 'backlog', 'rpo', 'margin']],
 ]);
 
 const QUERY_SYNONYMS = Object.freeze({
@@ -65,6 +65,10 @@ const QUERY_SYNONYMS = Object.freeze({
   pii: ['redaction', 'ner', 'masking'],
   sla: ['ceiling', 'purge', 'webhook'],
   quantization: ['bf16', 'fp8', 'int4', 'vram'],
+  rbac: ['sqlite', 'allowed_domains_by_role', 'roletoolpruner', 'provenance_rank'],
+  weflow: ['rbac', 'allowed_domains_by_role', 'roletoolpruner', 'fts5'],
+  osef: ['compatible-mass', 'interval', 'crosstask', 'niv', 'coin'],
+  llava: ['kvasir-vqa', 'lora', 'rouge-1', 'cider'],
 });
 
 const UNANSWERABLE_REGEX =
@@ -471,6 +475,7 @@ export function chunkDocuments(documents = DEFAULT_DOCUMENTS, options = {}) {
     : 'section-table';
   const chunkSize = Math.round(clamp(options?.chunkSize, 120, 2000, 360));
   const overlap = Math.min(chunkSize - 20, Math.round(clamp(options?.overlap, 0, 500, 64)));
+  const contextualHeaders = Boolean(options?.contextualHeaders);
 
   const chunks = [];
   let ordinal = 0;
@@ -484,6 +489,7 @@ export function chunkDocuments(documents = DEFAULT_DOCUMENTS, options = {}) {
       if (!pageText.trim()) continue;
       const pageNumber = Number.isInteger(page.pageNumber) ? page.pageNumber : 1;
       const pageLabel = page.label ?? `p.${pageNumber}`;
+      const sectionHeading = (pageText.match(/^#{1,3}\s+(.+)$/m)?.[1] ?? '').trim();
 
       let slices;
       if (strategy === 'fixed') {
@@ -499,6 +505,12 @@ export function chunkDocuments(documents = DEFAULT_DOCUMENTS, options = {}) {
         const id = `${doc.id}::p${pageNumber}::u16-${s.startUtf16}-${s.endUtf16}`;
         if (s.hasTable) tableCount++;
         if (s.tableSplit) tableSplitCount++;
+        const tableHeaderMatch = s.hasTable ? (s.text.match(/^\s*\|([^|\n]+(?:\|[^|\n]+)*)\|/m)?.[1] ?? '').trim() : '';
+        const headerParts = [doc.title ?? doc.id, pageLabel, doc.fiscalPeriod ?? 'Reference'];
+        if (sectionHeading) headerParts.push(sectionHeading.slice(0, 48));
+        if (tableHeaderMatch) headerParts.push(`Table: ${tableHeaderMatch.replace(/\|/g, ' · ').slice(0, 56)}`);
+        const contextHeader = `[${headerParts.join(' · ')}]`;
+        const effectiveText = contextualHeaders ? `${contextHeader}\n${s.text}` : s.text;
         chunks.push({
           id,
           chunkId: id,
@@ -514,7 +526,10 @@ export function chunkDocuments(documents = DEFAULT_DOCUMENTS, options = {}) {
           endUtf16: s.endUtf16,
           overlapChars: s.overlapChars,
           length: s.text.length,
-          text: s.text,
+          contextHeader,
+          contextualized: contextualHeaders,
+          rawText: s.text,
+          text: effectiveText,
           hasTable: s.hasTable,
           tableSplit: s.tableSplit,
         });
@@ -656,6 +671,7 @@ function computePca2d(rawVectors, chunks) {
     return {
       basis: { mean, pc1: new Array(d).fill(0), pc2: new Array(d).fill(0) },
       points: [],
+      pcaVariance: { pc1Pct: 0, pc2Pct: 0, totalExplainedPct: 0 },
     };
   }
 
@@ -690,7 +706,18 @@ function computePca2d(rawVectors, chunks) {
   let dot12 = 0;
   for (let j = 0; j < d; j++) dot12 += seed2[j] * pc1[j];
   for (let j = 0; j < d; j++) seed2[j] -= dot12 * pc1[j];
-  const { vector: pc2 } = powerIterationEigenvector(cov2, seed2);
+  const { vector: pc2, eigenvalue: lam2 } = powerIterationEigenvector(cov2, seed2);
+
+  let traceCov = 0;
+  for (let j = 0; j < d; j++) traceCov += Math.max(0, cov[j][j]);
+  const denomVar = traceCov > 1e-9 ? traceCov : 1;
+  const pc1Pct = Number(Math.min(100, (lam1 / denomVar) * 100).toFixed(1));
+  const pc2Pct = Number(Math.min(100 - pc1Pct, (lam2 / denomVar) * 100).toFixed(1));
+  const pcaVariance = {
+    pc1Pct,
+    pc2Pct,
+    totalExplainedPct: Number((pc1Pct + pc2Pct).toFixed(1)),
+  };
 
   const project = (vec) => {
     let x = 0;
@@ -715,7 +742,7 @@ function computePca2d(rawVectors, chunks) {
     };
   });
 
-  return { basis: { mean, pc1, pc2 }, points };
+  return { basis: { mean, pc1, pc2 }, points, pcaVariance };
 }
 
 export function buildVectorIndex(chunksInput) {
@@ -743,7 +770,7 @@ export function buildVectorIndex(chunksInput) {
     rawList.push(vec);
   }
 
-  const { basis, points } = computePca2d(rawList, chunks);
+  const { basis, points, pcaVariance } = computePca2d(rawList, chunks);
   const featureNames = [
     ...CONCEPT_GROUPS.map(([name]) => name),
     ...Array.from({ length: 32 }, (_, i) => `u${16 + i}`),
@@ -759,6 +786,7 @@ export function buildVectorIndex(chunksInput) {
     vectors,
     pca2d: points,
     pcaBasis: basis,
+    pcaVariance,
     featureNames,
   };
 }
@@ -1038,7 +1066,7 @@ export function runRetrievalPipeline(indexResult, query, options = {}) {
     sourceSha256: null,
     candidates: denseScored
       .filter((d) => d.denseScore > 0)
-      .slice(0, Math.max(topK * 3, 24))
+      .slice(0, Math.max(topK * 8, 60))
       .map((d) => ({ chunkId: d.chunk.id, ordinal: d.chunk.ordinal, score: d.denseScore })),
   };
   const rrfOut = computeReciprocalRankFusion(bm25NonZero, denseForRrf, { k: rrfK });
@@ -1103,6 +1131,30 @@ export function runRetrievalPipeline(indexResult, query, options = {}) {
 
   const selectedCandidates = activeList.slice(0, topK);
 
+  // Measure query-transformation vector shift against Top-1 active chunk (for In [2]/In [4] visual)
+  const topChunkVec = selectedCandidates[0] ? (index.vectors?.get?.(selectedCandidates[0].id) ?? null) : null;
+  const vecDot = (va, vb) => {
+    if (!va || !vb) return 0;
+    let s = 0;
+    for (let j = 0; j < VECTOR_DIM; j++) s += (va[j] ?? 0) * (vb[j] ?? 0);
+    return Number(s.toFixed(4));
+  };
+  const rawVec = projectTextVector(originalQuery, index.dfMap ?? new Map(), totalN);
+  const rwVec = projectTextVector(transformQueryPipeline(originalQuery, { rewrite: true, hyde: false, multiQuery: false }).resolvedQuery, index.dfMap ?? new Map(), totalN);
+  const mqInfo = transformQueryPipeline(originalQuery, { rewrite: true, hyde: false, multiQuery: true, periodFilter });
+  const mqVec = projectTextVector(mqInfo.expandedQueries.join(' '), index.dfMap ?? new Map(), totalN);
+  const hyInfo = transformQueryPipeline(originalQuery, { rewrite: true, hyde: true, multiQuery: false, periodFilter });
+  const hyBaseVec = projectTextVector(hyInfo.resolvedQuery, index.dfMap ?? new Map(), totalN);
+  const hyHypVec = hyInfo.hydeHypothesis ? projectTextVector(hyInfo.hydeHypothesis, index.dfMap ?? new Map(), totalN) : hyBaseVec;
+  const hyBlendVec = l2Normalize(hyBaseVec.map((v, i) => 0.78 * v + 0.22 * hyHypVec[i]));
+  const transformShift = {
+    baselineCosine: vecDot(rawVec, topChunkVec),
+    rewriteCosine: vecDot(rwVec, topChunkVec),
+    multiQueryCosine: vecDot(mqVec, topChunkVec),
+    hydeCosine: vecDot(hyBlendVec, topChunkVec),
+    activeCosine: vecDot(queryVector, topChunkVec),
+  };
+
   return {
     originalQuery,
     rewrittenQuery,
@@ -1111,6 +1163,7 @@ export function runRetrievalPipeline(indexResult, query, options = {}) {
     queryTokens,
     queryVector,
     queryPca2d,
+    transformShift,
     filteredCount: filteredChunks.length,
     denseRanking,
     bm25Ranking,
@@ -1522,6 +1575,9 @@ export function assemblePromptContext(selectedCandidates = [], query = '', optio
     : '[No evidence slots within token budget]';
 
   const renderedPrompt = `${systemPrompt}\n\nBEGIN EVIDENCE (${ordering})\n${evidenceBlock}\nEND EVIDENCE\n\nQuestion: ${query}`;
+  const prefixTokens = systemTokens + Math.round(evidenceTokens * 0.65);
+  const prefixReuseRatioPct = totalTokens > 0 ? Number(((prefixTokens / totalTokens) * 100).toFixed(1)) : 0;
+  const estTtftSavedMs = Math.round(prefixReuseRatioPct * 4.2);
 
   return {
     orderedEvidence,
@@ -1535,6 +1591,12 @@ export function assemblePromptContext(selectedCandidates = [], query = '', optio
       maxTokens,
       utilizationPct,
       droppedIds,
+    },
+    prefixCacheStats: {
+      prefixTokens,
+      dynamicTokens: Math.max(0, totalTokens - prefixTokens),
+      prefixReuseRatioPct,
+      estTtftSavedMs,
     },
     renderedPrompt,
   };
@@ -1610,6 +1672,14 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     if (tbl.id === 'tbl-sla-policy' && /\b(sla|purge|webhook|pii|ner|sandbox sql|ceiling)\b/i.test(qLower)) score += 6;
     if (tbl.id === 'tbl-capex-fy2025' && /\b(capex|capital expenditure|lithography|benches|spares depots?|burn-in)\b/i.test(qLower)) score += 6;
     if (tbl.id === 'tbl-network-bench' && /\b(400g|qsfp|rocev2|tail latency|fec|power \/ port|power per port)\b/i.test(qLower)) score += 6;
+    if (tbl.id === 'tbl-margin-bridge-fy2025' && /\b(margin bridge|basis-point|bps|cumulative gm|depreciation step-up)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-backlog-quarterly' && /\b(backlog|rpo|recognized|cancellation|booked backlog)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-retrieval-modes-bench' && /\b(colbert|maxsim|recall@10|p95 rerank|bi-encoder|cross-encoder)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-weflow-rbac-tiers' && /\b(weflow|allowed domains|allowed mcp tools|role tier|welcoming|rbac)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-osef-dev-metrics' && /\b(osef|compatible-mass|baseline joint|crosstask|niv|coin)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-llava-gi-eval' && /\b(llava-gi|kvasir-vqa|rouge-1|cider|lora r=)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-speculative-speedup' && /\b(speculative|tokens\/s|acceptance|lookahead|n-gram|autoregressive bf16)\b/i.test(qLower)) score += 7;
+    if (tbl.id === 'tbl-zebra-audit-counts' && /\b(zebra|forge|forum triage|verified cases|techdocs manual)\b/i.test(qLower)) score += 7;
 
     if (score > bestScore) {
       bestScore = score;
@@ -1618,7 +1688,7 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
   }
 
   const asksStructured =
-    /\b(revenue|income|profit|cash|debt|tranches?|coupon|maturity|share|percent|segment|region|north america|ttft|fp8|bf16|int4|kv|vram|quantization|sla|ceiling|purge|webhook|pii|fine-tuning|lora|capex|capital expenditure|lithography|spares|tail latency|power|rocev2|400g|how much|calculate|sum|compare|break down)\b/i.test(qLower);
+    /\b(revenue|income|profit|cash|debt|tranches?|coupon|maturity|share|percent|segment|region|north america|ttft|fp8|bf16|int4|kv|vram|quantization|sla|ceiling|purge|webhook|pii|fine-tuning|lora|capex|capital expenditure|lithography|spares|tail latency|power|rocev2|400g|margin|bridge|bps|backlog|rpo|recognized|colbert|maxsim|recall@10|rerank|weflow|rbac|domains|mcp tools|osef|joint|crosstask|niv|llava|rouge-1|cider|speculative|tokens\/s|acceptance|zebra|forge|verified cases|forum triage|techdocs|how much|calculate|sum|compare|break down)\b/i.test(qLower);
 
   if (!bestTable || bestScore < 3 || !asksStructured) {
     return {
@@ -1766,6 +1836,21 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
         value: `$${totalCol1.toLocaleString('en-US')}M`,
         formula: numericVals1.join(' + ') + ` = ${totalCol1}`,
       });
+    } else if (totalCol1 !== null && valCol1) {
+      const avgVal = (totalCol1 / Math.max(numericVals1.length, 1)).toFixed(2);
+      const minVal = Math.min(...numericVals1);
+      const maxVal = Math.max(...numericVals1);
+      computedMetrics.push({
+        label: `${valCol1} (Sum / Range across ${allRows.length} rows)`,
+        value: `Sum ${totalCol1.toLocaleString('en-US')} · Min ${minVal} · Max ${maxVal} · Mean ${avgVal}`,
+        formula: `sum(${valCol1})=${totalCol1}, count=${allRows.length}, mean=${avgVal}`,
+      });
+    } else {
+      computedMetrics.push({
+        label: `Matched / Total Rows (${bestTable.fiscalPeriod || 'Index'})`,
+        value: `${selectedRows.length} / ${allRows.length} rows`,
+        formula: `SELECT * FROM ${bestTable.id} (${cols.length} columns)`,
+      });
     }
 
     const focus = selectedRows[0];
@@ -1780,14 +1865,33 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
           value: `${sharePct}%`,
           formula: `(${v1} / ${totalCol1}) * 100 = ${sharePct}%`,
         });
+      } else if (v1 !== null && totalCol1 && totalCol1 > 0) {
+        const sharePct = ((v1 / totalCol1) * 100).toFixed(1);
+        computedMetrics.push({
+          label: `${fLabel} · ${valCol1}`,
+          value: `${v1.toLocaleString('en-US')} (${sharePct}% of total)`,
+          formula: `(${v1} / ${totalCol1}) * 100 = ${sharePct}%`,
+        });
       }
       if (v1 !== null && v2 !== null && v2 !== 0) {
-        const yoy = (((v1 - v2) / v2) * 100).toFixed(2);
-        computedMetrics.push({
-          label: `${fLabel} YoY Growth`,
-          value: `${Number(yoy) >= 0 ? '+' : ''}${yoy}%`,
-          formula: `((${v1} - ${v2}) / ${v2}) * 100 = ${yoy}%`,
-        });
+        const isFiscalPair =
+          /(?:20\d{2}|FY\s*\d{2,4}|Q[1-4])/i.test(String(valCol1)) &&
+          /(?:20\d{2}|FY\s*\d{2,4}|Q[1-4])/i.test(String(valCol2));
+        if (isFiscalPair) {
+          const yoy = (((v1 - v2) / v2) * 100).toFixed(2);
+          computedMetrics.push({
+            label: `${fLabel} YoY Growth`,
+            value: `${Number(yoy) >= 0 ? '+' : ''}${yoy}%`,
+            formula: `((${v1} - ${v2}) / ${v2}) * 100 = ${yoy}%`,
+          });
+        } else {
+          const diff = Number((v1 - v2).toFixed(3));
+          computedMetrics.push({
+            label: `${fLabel} · ${valCol1} vs ${valCol2}`,
+            value: `${v1.toLocaleString('en-US')} vs ${v2.toLocaleString('en-US')} (diff ${diff >= 0 ? '+' : ''}${diff})`,
+            formula: `${valCol1} (${v1}) - ${valCol2} (${v2}) = ${diff}`,
+          });
+        }
       }
     }
   }
@@ -1969,12 +2073,20 @@ export function synthesizeAndVerifyDraft(orderedEvidence = [], structuredResult 
     });
   }
 
+  const uCurve = computeAttentionUCurve(evList);
   const status = anyPeriodMismatch || maxConfidence < refusalThreshold + 0.08 ? 'PARTIAL' : 'SUPPORTED';
   return {
     status,
     draftText: draftSentences.join(' '),
     citations,
     claimChecks,
+    attentionAudit: {
+      orderedSlots: evList.length,
+      edgeMeanAttention: uCurve.edgeMeanAttention,
+      middleMinAttention: uCurve.middleMinAttention,
+      lostInMiddleRiskScore: uCurve.lostInMiddleRiskScore,
+      summary: uCurve.summary,
+    },
   };
 }
 
@@ -1999,6 +2111,7 @@ export function runEvaluationBenchmark(
   let recallSum = 0;
   let precisionSum = 0;
   let mrrSum = 0;
+  let mapSum = 0;
   let ndcgSum = 0;
   let answerableCount = 0;
 
@@ -2045,20 +2158,30 @@ export function runEvaluationBenchmark(
     if (q.answerable) {
       answerableCount++;
       const expectedDocs = new Set(q.expectedDocIds || []);
-      const retrievedDocs = selected.map((c) => c.docId);
+      const packed = context.orderedEvidence || [];
+      const retrievedDocs = packed.map((c) => c.docId);
       const uniqueHitDocs = new Set(retrievedDocs.filter((id) => expectedDocs.has(id)));
-      const relFlags = selected.map((c) => (expectedDocs.has(c.docId) ? 1 : 0));
+      const relFlags = packed.map((c) => (expectedDocs.has(c.docId) ? 1 : 0));
 
       const qRecall = expectedDocs.size ? uniqueHitDocs.size / expectedDocs.size : 1;
-      const qPrecision = selected.length ? relFlags.reduce((a, b) => a + b, 0) / selected.length : 0;
+      const qPrecision = packed.length ? relFlags.reduce((a, b) => a + b, 0) / packed.length : 0;
       const firstHitIdx = relFlags.findIndex((f) => f === 1);
       const qMrr = firstHitIdx >= 0 ? 1 / (firstHitIdx + 1) : 0;
+      let hitRunning = 0;
+      let apSum = 0;
+      for (let i = 0; i < relFlags.length; i++) {
+        if (relFlags[i]) {
+          hitRunning++;
+          apSum += hitRunning / (i + 1);
+        }
+      }
+      const qMap = hitRunning > 0 ? apSum / hitRunning : 0;
 
       let dcg = 0;
       for (let i = 0; i < relFlags.length; i++) {
         if (relFlags[i]) dcg += 1 / Math.log2(i + 2);
       }
-      const idealHits = Math.min(selected.length, relFlags.filter(Boolean).length || 1);
+      const idealHits = Math.min(packed.length, relFlags.filter(Boolean).length || 1);
       let idcg = 0;
       for (let i = 0; i < idealHits; i++) idcg += 1 / Math.log2(i + 2);
       const qNdcg = idcg > 0 && firstHitIdx >= 0 ? dcg / idcg : 0;
@@ -2066,6 +2189,7 @@ export function runEvaluationBenchmark(
       recallSum += qRecall;
       precisionSum += qPrecision;
       mrrSum += qMrr;
+      mapSum += qMap;
       ndcgSum += qNdcg;
 
       let structuredOk = true;
@@ -2078,7 +2202,7 @@ export function runEvaluationBenchmark(
       const refusalOk = verified.status !== 'REFUSE';
       if (refusalOk) refusalCorrectCount++;
 
-      const topPeriod = selected[0]?.fiscalPeriod ?? null;
+      const topPeriod = (packed[0] ?? selected[0])?.fiscalPeriod ?? null;
       const periodDrifted =
         q.expectedPeriod &&
         q.expectedPeriod !== 'Reference' &&
@@ -2144,10 +2268,15 @@ export function runEvaluationBenchmark(
     }
   }
 
+  const avgRecall = answerableCount ? recallSum / answerableCount : 0;
+  const avgPrecision = answerableCount ? precisionSum / answerableCount : 0;
+  const f1AtK = avgRecall + avgPrecision > 0 ? (2 * avgRecall * avgPrecision) / (avgRecall + avgPrecision) : 0;
   const metrics = {
-    recallAtK: answerableCount ? Number((recallSum / answerableCount).toFixed(4)) : 0,
-    precisionAtK: answerableCount ? Number((precisionSum / answerableCount).toFixed(4)) : 0,
+    recallAtK: Number(avgRecall.toFixed(4)),
+    precisionAtK: Number(avgPrecision.toFixed(4)),
+    f1AtK: Number(f1AtK.toFixed(4)),
     mrr: answerableCount ? Number((mrrSum / answerableCount).toFixed(4)) : 0,
+    map: answerableCount ? Number((mapSum / answerableCount).toFixed(4)) : 0,
     ndcgAtK: answerableCount ? Number((ndcgSum / answerableCount).toFixed(4)) : 0,
     structuredMatch: structuredTargetCount ? Number((structuredHitCount / structuredTargetCount).toFixed(4)) : 1,
     refusalAccuracy: items.length ? Number((refusalCorrectCount / items.length).toFixed(4)) : 1,
@@ -2297,9 +2426,9 @@ export function generateCodePreview(cellIndex, stateSnapshot = {}) {
 `import { synthesizeAndVerifyDraft } from './notebook-engine.mjs';\nconst out = synthesizeAndVerifyDraft(ctx.orderedEvidence, sr, query, {\n  refusalThreshold: ${threshold}\n});`,
     },
     8: {
-      title: 'Cell [8] 16-Query Eval Sweep & Ray Serve Scaling Model',
+      title: 'Cell [8] 32-Query Eval Sweep & Ray Serve Scaling Model',
       pythonCode:
-`eval_ds = ray.data.from_items(benchmark_16)\nresults = eval_ds.map(lambda q: run_pipeline_and_classify_bucket(q))\n# Ray Serve PrefixCacheAffinityRouter + ${scale.quantization ?? 'FP8'} @ ${scale.qps ?? 25} QPS`,
+`eval_ds = ray.data.from_items(benchmark_32)\nresults = eval_ds.map(lambda q: run_pipeline_and_classify_bucket(q))\n# Ray Serve PrefixCacheAffinityRouter + ${scale.quantization ?? 'FP8'} @ ${scale.qps ?? 25} QPS`,
       jsCode:
 `import { runEvaluationBenchmark, estimateProductionScaling } from './notebook-engine.mjs';\nconst evalOut = runEvaluationBenchmark(docs, tables, benchmark, {\n  strategy: '${strategy}', mode: '${mode}', topK: ${topK}, refusalThreshold: ${threshold}\n});`,
     },

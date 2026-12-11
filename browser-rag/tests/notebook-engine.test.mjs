@@ -26,31 +26,31 @@ import {
   transformQueryPipeline,
 } from '../notebook-engine.mjs';
 
-test('notebook-corpus exports 24 multi-domain documents (96 pages, >=400 chunks), 12 tables, 8 presets, and 20 benchmark items cleanly', () => {
+test('notebook-corpus exports 48 multi-domain documents (192 pages, >=900 chunks), 20 tables, 12 presets, and 32 benchmark items cleanly', () => {
   assert.match(CORPUS_DISCLAIMER, /not audited SEC filings/i);
   assert.deepEqual(
     CORPUS_COLLECTIONS.map((c) => c.id),
-    ['all', 'financial', 'anyscale', 'hardware', 'policy'],
+    ['all', 'financial', 'anyscale', 'systems', 'multimodal', 'hardware', 'policy'],
   );
-  assert.equal(DOCUMENTS.length, 24);
+  assert.equal(DOCUMENTS.length, 48);
   const byCol = {};
   for (const d of DOCUMENTS) byCol[d.collection] = (byCol[d.collection] || 0) + 1;
-  assert.deepEqual(byCol, { financial: 8, anyscale: 6, hardware: 5, policy: 5 });
-  assert.equal(STRUCTURED_TABLES.length, 12);
-  assert.equal(PRESET_QUESTIONS.length, 8);
-  assert.equal(EVAL_BENCHMARK.length, 20);
+  assert.deepEqual(byCol, { financial: 12, anyscale: 10, systems: 8, multimodal: 6, hardware: 6, policy: 6 });
+  assert.equal(STRUCTURED_TABLES.length, 20);
+  assert.equal(PRESET_QUESTIONS.length, 12);
+  assert.equal(EVAL_BENCHMARK.length, 32);
 
   const totalPages = DOCUMENTS.reduce((sum, d) => sum + d.pages.length, 0);
-  assert.ok(totalPages >= 96, `Expected >= 96 total corpus pages, got ${totalPages}`);
+  assert.ok(totalPages >= 192, `Expected >= 192 total corpus pages, got ${totalPages}`);
 
   const defaultChunked = chunkDocuments(DOCUMENTS, { strategy: 'section-table', chunkSize: 360, overlap: 64 });
-  assert.ok(defaultChunked.stats.totalChunks >= 400, `Expected >= 400 default chunks, got ${defaultChunked.stats.totalChunks}`);
+  assert.ok(defaultChunked.stats.totalChunks >= 900, `Expected >= 900 default chunks, got ${defaultChunked.stats.totalChunks}`);
 
   const totalChars = DOCUMENTS.reduce(
     (sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0),
     0,
   );
-  assert.ok(totalChars >= 50000, `Expected >= 50,000 total corpus chars, got ${totalChars}`);
+  assert.ok(totalChars >= 100000, `Expected >= 100,000 total corpus chars, got ${totalChars}`);
 
   const docIds = new Set(DOCUMENTS.map((d) => d.id));
   for (const tbl of STRUCTURED_TABLES) {
@@ -58,9 +58,10 @@ test('notebook-corpus exports 24 multi-domain documents (96 pages, >=400 chunks)
     assert.ok(tbl.columns.length >= 3 && tbl.rows.length >= 3);
   }
 
-  // Zero forbidden arrow symbol U+2197 anywhere in corpus data
+  // Zero forbidden arrow symbol U+2197 or leaked private strings anywhere in corpus data
   const serialized = JSON.stringify({ DOCUMENTS, STRUCTURED_TABLES, PRESET_QUESTIONS, EVAL_BENCHMARK });
   assert.equal(serialized.includes('\u2197'), false);
+  assert.equal(serialized.includes('学习观'), false);
 });
 
 test('chunkDocuments keeps tables atomic under section-table while detecting splits under fixed slicing', () => {
@@ -325,6 +326,7 @@ test('runEvaluationBenchmark and estimateProductionScaling respond accurately to
   assert.equal(bestEval.metrics.structuredMatch, 1);
   assert.equal(bestEval.metrics.refusalAccuracy, 1);
   assert.ok(bestEval.metrics.mrr >= 0.9);
+  assert.ok(bestEval.metrics.f1AtK >= 0.7 && bestEval.metrics.map >= 0.8);
   assert.deepEqual(bestEval.failureBuckets, {
     A_retrieval_miss: 0,
     B_period_drift: 0,
@@ -472,4 +474,30 @@ test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, comp
   assert.ok(bm25Matrix.terms.length >= 1 && bm25Matrix.terms.length <= 7);
   assert.equal(bm25Matrix.candidates.length, hydeRet.selectedCandidates.length);
   assert.ok(bm25Matrix.candidates[0].bm25Total >= 0);
+
+  // 7. Phase 9 telemetry: contextualHeaders raw UTF-16 invariance, pcaVariance, transformShift, prefixCacheStats, causal In [5]->In [8], and new structured tables
+  const rawChunks = chunkDocuments(DOCUMENTS.slice(0, 6), { strategy: 'section-table', chunkSize: 360, overlap: 64, contextualHeaders: false });
+  const ctxChunks = chunkDocuments(DOCUMENTS.slice(0, 6), { strategy: 'section-table', chunkSize: 360, overlap: 64, contextualHeaders: true });
+  assert.equal(ctxChunks.chunks.length, rawChunks.chunks.length);
+  assert.ok(ctxChunks.chunks[0].contextHeader && ctxChunks.chunks[0].rawText === rawChunks.chunks[0].text);
+  assert.equal(ctxChunks.chunks[0].startUtf16, rawChunks.chunks[0].startUtf16);
+  assert.equal(ctxChunks.chunks[0].endUtf16, rawChunks.chunks[0].endUtf16);
+
+  assert.ok(index.pcaVariance && Number.isFinite(index.pcaVariance.pc1Pct) && index.pcaVariance.totalExplainedPct > 0);
+  assert.ok(hydeRet.transformShift && Number.isFinite(hydeRet.transformShift.baselineCosine) && Number.isFinite(hydeRet.transformShift.hydeCosine));
+  assert.ok(edgesCtx.prefixCacheStats && edgesCtx.prefixCacheStats.prefixTokens > 0 && edgesCtx.prefixCacheStats.prefixReuseRatioPct > 0);
+
+  const gEdges = synthesizeAndVerifyDraft(edgesCtx.orderedEvidence, null, 'Summarize slot ordering', { refusalThreshold: 0.05 });
+  const gDesc = synthesizeAndVerifyDraft(descCtx.orderedEvidence, null, 'Summarize slot ordering', { refusalThreshold: 0.05 });
+  assert.ok(gEdges.attentionAudit && gDesc.attentionAudit);
+  assert.ok(gEdges.attentionAudit.lostInMiddleRiskScore <= gDesc.attentionAudit.lostInMiddleRiskScore);
+
+  const wf = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Allowed Domains and Allowed MCP Tools across client, welcoming, sales, and dev in WeFlow-Harness.');
+  assert.equal(wf.matched, true);
+  assert.equal(wf.tableId, 'tbl-weflow-rbac-tiers');
+  assert.ok(wf.computedMetrics.length >= 2 && !wf.computedMetrics.some((m) => /YoY/i.test(m.label)));
+
+  const osef = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Baseline Joint (%) and OSEF Fusion (%) on CrossTask Matched Dev-B.');
+  assert.equal(osef.matched, true);
+  assert.equal(osef.tableId, 'tbl-osef-dev-metrics');
 });

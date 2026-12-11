@@ -1,4 +1,4 @@
-// Synthetic & educational 20-document multi-domain reference corpus for the
+// Synthetic & educational 48-document 6-domain reference corpus for the
 // interactive 8-cell Jupyter-style Browser RAG Notebook.
 // Zero DOM dependencies. Not audited SEC filings.
 
@@ -8,33 +8,45 @@ export const CORPUS_DISCLAIMER =
 export const CORPUS_COLLECTIONS = Object.freeze([
   Object.freeze({
     id: 'all',
-    label: 'All Collections (24 Docs)',
+    label: 'All Collections (48 Docs)',
     description:
-      'Complete 24-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, GPU/network/eval specs, and governance policies.',
+      'Complete 48-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, multi-agent systems, multimodal VQA/video grounding, GPU specs, and governance policies.',
   }),
   Object.freeze({
     id: 'financial',
-    label: 'Horizon Photonics Filings (8)',
+    label: 'Horizon Photonics Filings (12)',
     description:
-      'Synthetic multi-year financial filings (FY2023 to Q1 FY2026), debt covenants, and FY2025 capex schedules exercising segment tables, SKUs, and period drift.',
+      'Synthetic multi-year financial filings (FY2023 to FY2026 contracts), margin bridges, backlog reconciliations, debt covenants, and FY2025 capex schedules.',
   }),
   Object.freeze({
     id: 'anyscale',
-    label: 'Anyscale RAG Guides (6)',
+    label: 'Anyscale RAG Guides (10)',
     description:
-      'Engineering guides covering lifecycles, RAG vs fine-tuning, OCR/chunking, hybrid RRF + reranking, structured SQL tools, eval triad, observability, and Ray scaling.',
+      'Production RAG guides covering lifecycles, contextual headers, OCR dual-indexing, ColBERT late interaction, multi-hop decomposition, hybrid RRF, SQL tools, eval triad, and Ray scaling.',
+  }),
+  Object.freeze({
+    id: 'systems',
+    label: 'Agent & MCP Systems (8)',
+    description:
+      'Sanitized system architectures covering L1–L6 diagnostics, SQL RBAC pre-filtering, DebateEngine SARIF critique, blind /blind adjudication, precondition gates, and MCP routers.',
+  }),
+  Object.freeze({
+    id: 'multimodal',
+    label: 'Multimodal & Vision (6)',
+    description:
+      'Video interval fusion (OSEF), LoRA medical VQA (LLaVA-GI), chart/table OCR, temporal boundary evaluation, ASR transcript alignment, and cross-modal reranking.',
   }),
   Object.freeze({
     id: 'hardware',
-    label: 'GPU & Eval Specs (5)',
+    label: 'GPU & Eval Specs (6)',
     description:
-      'Heterogeneous CPU/GPU serving sizing, quantization tradeoffs, cluster telemetry, RDMA optical fabric benchmarks, and browser-local WebGPU evaluation invariants.',
+      'Heterogeneous CPU/GPU serving sizing, n-gram speculative decoding, quantization tradeoffs, cluster telemetry, RDMA fabric benchmarks, and browser WebGPU contracts.',
   }),
   Object.freeze({
     id: 'policy',
-    label: 'Governance, Security & SLA (5)',
+    label: 'Governance, Security & SLA (6)',
     description:
-      'Audit provenance rules, PII redaction & prompt-injection guardrails, optical procurement SLAs, semantic cache invalidation, and pre-deploy release gates.',
+      'Source-pinned verification audits, PII redaction & prompt-injection guardrails, optical procurement SLAs, semantic cache keys, and canary release gates.',
   }),
 ]);
 
@@ -239,6 +251,161 @@ export const STRUCTURED_TABLES = Object.freeze([
       Object.freeze({ 'Optical Fabric Profile': '400G QSFP-DD Legacy', 'Tail Latency (us)': 4.8, 'Power / Port (W)': 14.5, 'FEC Margin': '1e-12' }),
       Object.freeze({ 'Optical Fabric Profile': 'CPO-800G Leaf-Spine', 'Tail Latency (us)': 2.1, 'Power / Port (W)': 9.2, 'FEC Margin': '1e-15' }),
       Object.freeze({ 'Optical Fabric Profile': 'SKU-OPT-1600 RoCEv2', 'Tail Latency (us)': 1.4, 'Power / Port (W)': 11.8, 'FEC Margin': '1e-15' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-margin-bridge-fy2025',
+    title: 'Horizon Photonics FY2024 to FY2025 Gross Margin Basis-Point Bridge',
+    docId: 'fin-fy2025-margin-bridge',
+    pageNumber: 1,
+    fiscalPeriod: 'FY2025',
+    unit: 'basis points (bps)',
+    columns: Object.freeze(['Margin Bridge Driver', 'Impact (bps)', 'Cumulative GM %', 'Primary Cost Center']),
+    rows: Object.freeze([
+      Object.freeze({ 'Margin Bridge Driver': 'FY2024 Baseline Gross Margin', 'Impact (bps)': 6640, 'Cumulative GM %': '66.40%', 'Primary Cost Center': 'Baseline baseline' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Co-Packaged 800G Silicon Mix', 'Impact (bps)': 340, 'Cumulative GM %': '69.80%', 'Primary Cost Center': 'Data Center Fab' }),
+      Object.freeze({ 'Margin Bridge Driver': 'InP Wafer Epitaxy Yield Improvement', 'Impact (bps)': 190, 'Cumulative GM %': '71.70%', 'Primary Cost Center': 'Cleanroom Line 3' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Substrate Freight Optimization', 'Impact (bps)': 65, 'Cumulative GM %': '72.35%', 'Primary Cost Center': 'Supply Logistics' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Cleanroom Depreciation Step-Up', 'Impact (bps)': -115, 'Cumulative GM %': '71.20%', 'Primary Cost Center': 'Test Equipment' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Sovereign Assembly Tariffs', 'Impact (bps)': -45, 'Cumulative GM %': '70.75%', 'Primary Cost Center': 'Customs Reserve' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Optical Binning Scrap Offset', 'Impact (bps)': 35, 'Cumulative GM %': '71.10%', 'Primary Cost Center': 'QA Calibration' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Warranty Reserve Adjustment', 'Impact (bps)': 30, 'Cumulative GM %': '71.40%', 'Primary Cost Center': 'Field Service' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-backlog-quarterly',
+    title: 'Remaining Performance Obligation (RPO) & Shipped Backlog Progression',
+    docId: 'fin-q4-fy2025-backlog',
+    pageNumber: 1,
+    fiscalPeriod: 'FY2025',
+    unit: 'USD millions',
+    columns: Object.freeze(['Quarter Horizon', 'Booked Backlog ($M)', 'Recognized ($M)', 'Cancellation %']),
+    rows: Object.freeze([
+      Object.freeze({ 'Quarter Horizon': 'Q1 FY2025 Ending', 'Booked Backlog ($M)': 4280, 'Recognized ($M)': 2910, 'Cancellation %': '0.4%' }),
+      Object.freeze({ 'Quarter Horizon': 'Q2 FY2025 Ending', 'Booked Backlog ($M)': 4890, 'Recognized ($M)': 3340, 'Cancellation %': '0.3%' }),
+      Object.freeze({ 'Quarter Horizon': 'Q3 FY2025 Ending', 'Booked Backlog ($M)': 5640, 'Recognized ($M)': 3980, 'Cancellation %': '0.2%' }),
+      Object.freeze({ 'Quarter Horizon': 'Q4 FY2025 Ending', 'Booked Backlog ($M)': 6420, 'Recognized ($M)': 4590, 'Cancellation %': '0.2%' }),
+      Object.freeze({ 'Quarter Horizon': 'Spares Multi-Year Tranche', 'Booked Backlog ($M)': 980, 'Recognized ($M)': 240, 'Cancellation %': '0.1%' }),
+      Object.freeze({ 'Quarter Horizon': 'Edge Switch Commitment', 'Booked Backlog ($M)': 740, 'Recognized ($M)': 510, 'Cancellation %': '0.5%' }),
+      Object.freeze({ 'Quarter Horizon': 'Sovereign Optics Pool', 'Booked Backlog ($M)': 1150, 'Recognized ($M)': 620, 'Cancellation %': '0.0%' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-retrieval-modes-bench',
+    title: 'ColBERT MaxSim vs Bi-Encoder vs Cross-Encoder Reranking Latency & Recall',
+    docId: 'anyscale-colbert-late-interaction',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'ms / Recall@10',
+    columns: Object.freeze(['Retriever Architecture', 'Recall@10 (%)', 'p95 Rerank (ms)', 'Index Overhead']),
+    rows: Object.freeze([
+      Object.freeze({ 'Retriever Architecture': 'BM25 Lexical Baseline', 'Recall@10 (%)': 72.4, 'p95 Rerank (ms)': 4.2, 'Index Overhead': '0.12x' }),
+      Object.freeze({ 'Retriever Architecture': 'Bi-Encoder Dense (384-d)', 'Recall@10 (%)': 78.6, 'p95 Rerank (ms)': 6.5, 'Index Overhead': '1.00x' }),
+      Object.freeze({ 'Retriever Architecture': 'Hybrid RRF (k=60)', 'Recall@10 (%)': 86.2, 'p95 Rerank (ms)': 9.8, 'Index Overhead': '1.12x' }),
+      Object.freeze({ 'Retriever Architecture': 'ColBERTv2 Late Interaction', 'Recall@10 (%)': 91.5, 'p95 Rerank (ms)': 24.0, 'Index Overhead': '4.80x' }),
+      Object.freeze({ 'Retriever Architecture': 'Hybrid + Cross-Encoder Top-25', 'Recall@10 (%)': 93.8, 'p95 Rerank (ms)': 48.0, 'Index Overhead': '1.12x' }),
+      Object.freeze({ 'Retriever Architecture': 'Hybrid + ColBERT + Cross-Enc', 'Recall@10 (%)': 94.9, 'p95 Rerank (ms)': 58.5, 'Index Overhead': '4.80x' }),
+      Object.freeze({ 'Retriever Architecture': 'Naive Long-Context Full Scan', 'Recall@10 (%)': 68.0, 'p95 Rerank (ms)': 890.0, 'Index Overhead': '0.00x' }),
+      Object.freeze({ 'Retriever Architecture': 'Fine-Tuned Bi-Encoder MNRL', 'Recall@10 (%)': 88.9, 'p95 Rerank (ms)': 6.8, 'Index Overhead': '1.00x' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-weflow-rbac-tiers',
+    title: 'WeFlow-Harness 4-Tier SQL RBAC Domain Matrix & MCP Tool Surface',
+    docId: 'sys-weflow-rbac-rag',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'domain count / tool ceiling',
+    columns: Object.freeze(['Role Tier', 'Allowed Domains', 'Allowed MCP Tools', 'Provenance Ceiling']),
+    rows: Object.freeze([
+      Object.freeze({ 'Role Tier': 'client', 'Allowed Domains': 1, 'Allowed MCP Tools': 6, 'Provenance Ceiling': 'public_client' }),
+      Object.freeze({ 'Role Tier': 'welcoming', 'Allowed Domains': 2, 'Allowed MCP Tools': 11, 'Provenance Ceiling': 'welcoming_showcase' }),
+      Object.freeze({ 'Role Tier': 'sales', 'Allowed Domains': 3, 'Allowed MCP Tools': 19, 'Provenance Ceiling': 'private_company' }),
+      Object.freeze({ 'Role Tier': 'dev', 'Allowed Domains': 4, 'Allowed MCP Tools': 34, 'Provenance Ceiling': 'internal_dev' }),
+      Object.freeze({ 'Role Tier': 'verifier_ro', 'Allowed Domains': 4, 'Allowed MCP Tools': 11, 'Provenance Ceiling': 'WEFLOW_PURE_READ_TOOLS' }),
+      Object.freeze({ 'Role Tier': 'edge_adapter', 'Allowed Domains': 1, 'Allowed MCP Tools': 0, 'Provenance Ceiling': 'zero-import boundary' }),
+      Object.freeze({ 'Role Tier': 'audit_ledger', 'Allowed Domains': 4, 'Allowed MCP Tools': 3, 'Provenance Ceiling': 'user_fact immutable' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-osef-dev-metrics',
+    title: 'OSEF (arXiv:2607.29401v3) Compatible-Mass Decoding Matched Comparisons',
+    docId: 'mm-osef-compatible-mass',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'percentage points (pp)',
+    columns: Object.freeze(['Matched Evaluation Split', 'Baseline Joint (%)', 'OSEF Fusion (%)', 'Delta (pp)']),
+    rows: Object.freeze([
+      Object.freeze({ 'Matched Evaluation Split': 'NIV 3-action (16-bin ref)', 'Baseline Joint (%)': 28.10, 'OSEF Fusion (%)': 30.50, 'Delta (pp)': '+2.40 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'NIV 3-action (original endpoints)', 'Baseline Joint (%)': 28.10, 'OSEF Fusion (%)': 25.00, 'Delta (pp)': '-3.10 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'CrossTask Matched Dev-A', 'Baseline Joint (%)': 19.40, 'OSEF Fusion (%)': 24.15, 'Delta (pp)': '+4.75 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'CrossTask Matched Dev-B', 'Baseline Joint (%)': 21.80, 'OSEF Fusion (%)': 28.59, 'Delta (pp)': '+6.79 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'COIN Step Grounding Split', 'Baseline Joint (%)': 23.60, 'OSEF Fusion (%)': 27.10, 'Delta (pp)': '+3.50 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'Zero-Retrain Adapter Ensemble', 'Baseline Joint (%)': 22.90, 'OSEF Fusion (%)': 26.80, 'Delta (pp)': '+3.90 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'Single-Clip No-Pooling Ablation', 'Baseline Joint (%)': 20.10, 'OSEF Fusion (%)': 20.10, 'Delta (pp)': '0.00 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'Multi-Video Distractor Pool (K=8)', 'Baseline Joint (%)': 16.50, 'OSEF Fusion (%)': 20.20, 'Delta (pp)': '+3.70 pp' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-llava-gi-eval',
+    title: 'LLaVA-GI LoRA Adaptation Metrics Across Kvasir-VQA Research Splits',
+    docId: 'mm-llava-gi-lora-vqa',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'ROUGE-1 / CIDEr / BLEU-4',
+    columns: Object.freeze(['Model Checkpoint Regime', 'ROUGE-1', 'CIDEr', 'Template Drift Risk']),
+    rows: Object.freeze([
+      Object.freeze({ 'Model Checkpoint Regime': 'Zero-Shot LLaVA-13B Base', 'ROUGE-1': 0.284, 'CIDEr': 0.412, 'Template Drift Risk': 'High generic hedge' }),
+      Object.freeze({ 'Model Checkpoint Regime': 'Prompted Few-Shot Base', 'ROUGE-1': 0.341, 'CIDEr': 0.568, 'Template Drift Risk': 'Moderate boilerplate' }),
+      Object.freeze({ 'Model Checkpoint Regime': 'LoRA r=16 Vision Frozen', 'ROUGE-1': 0.592, 'CIDEr': 1.840, 'Template Drift Risk': 'Low spatial grounding' }),
+      Object.freeze({ 'Model Checkpoint Regime': 'LoRA r=32 Projector Tuned', 'ROUGE-1': 0.648, 'CIDEr': 2.310, 'Template Drift Risk': 'Balanced entity match' }),
+      Object.freeze({ 'Model Checkpoint Regime': 'LoRA r=64 Full Attention', 'ROUGE-1': 0.664, 'CIDEr': 2.450, 'Template Drift Risk': 'Short-phrase overfit watch' }),
+      Object.freeze({ 'Model Checkpoint Regime': 'Polyp Counting Subset', 'ROUGE-1': 0.618, 'CIDEr': 2.120, 'Template Drift Risk': 'Non-clinical research only' }),
+      Object.freeze({ 'Model Checkpoint Regime': 'Tool/Instrument Localization', 'ROUGE-1': 0.671, 'CIDEr': 2.510, 'Template Drift Risk': 'Non-clinical research only' }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-speculative-speedup',
+    title: 'N-Gram Lookahead Speculative Decoding & DDR5 Offload Throughput Profile',
+    docId: 'hw-speculative-ngram-kv',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'tokens/sec / acceptance rate',
+    columns: Object.freeze(['Decoding Strategy', 'Mean Tokens/s', 'Acceptance %', 'VRAM Ceiling (GB)']),
+    rows: Object.freeze([
+      Object.freeze({ 'Decoding Strategy': 'Standard Autoregressive BF16', 'Mean Tokens/s': 24.5, 'Acceptance %': '100.0%', 'VRAM Ceiling (GB)': 22.8 }),
+      Object.freeze({ 'Decoding Strategy': 'Prompt Lookup N-Gram (k=3)', 'Mean Tokens/s': 41.2, 'Acceptance %': '68.4%', 'VRAM Ceiling (GB)': 18.4 }),
+      Object.freeze({ 'Decoding Strategy': 'Draft Model + INT8 KV Cache', 'Mean Tokens/s': 53.8, 'Acceptance %': '74.1%', 'VRAM Ceiling (GB)': 19.6 }),
+      Object.freeze({ 'Decoding Strategy': 'Hybrid MoE Hot-Expert VRAM + DDR5', 'Mean Tokens/s': 36.4, 'Acceptance %': '71.0%', 'VRAM Ceiling (GB)': 23.2 }),
+      Object.freeze({ 'Decoding Strategy': 'Constrained JSON Grammar Decode', 'Mean Tokens/s': 39.0, 'Acceptance %': '100.0%', 'VRAM Ceiling (GB)': 18.9 }),
+      Object.freeze({ 'Decoding Strategy': 'Medusa Multi-Head Speculative', 'Mean Tokens/s': 49.5, 'Acceptance %': '72.3%', 'VRAM Ceiling (GB)': 21.1 }),
+      Object.freeze({ 'Decoding Strategy': 'Cold Fallback CPU Only', 'Mean Tokens/s': 6.8, 'Acceptance %': '100.0%', 'VRAM Ceiling (GB)': 0.0 }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'tbl-zebra-audit-counts',
+    title: 'Northwestern Forge × Zebra Source-Pinned Documentation Audit Partition',
+    docId: 'pol-zebra-source-pinning',
+    pageNumber: 1,
+    fiscalPeriod: 'Reference',
+    unit: 'audit cases / SHA receipts',
+    columns: Object.freeze(['Audit Workstream', 'Verified Cases', 'Source Pinned', 'Leaderboard Claimed']),
+    rows: Object.freeze([
+      Object.freeze({ 'Audit Workstream': 'Retrospective Developer Forum Triage', 'Verified Cases': 54, 'Source Pinned': 'Forum threads', 'Leaderboard Claimed': 'Withheld' }),
+      Object.freeze({ 'Audit Workstream': 'Live TechDocs Manual Audit', 'Verified Cases': 9, 'Source Pinned': 'SHA-256 TechDocs', 'Leaderboard Claimed': 'Withheld' }),
+      Object.freeze({ 'Audit Workstream': 'Device OS Version Mismatches', 'Verified Cases': 14, 'Source Pinned': 'SDK Release Notes', 'Leaderboard Claimed': 'Withheld' }),
+      Object.freeze({ 'Audit Workstream': 'Deprecated API Parameter Checks', 'Verified Cases': 11, 'Source Pinned': 'REST Reference v4', 'Leaderboard Claimed': 'Withheld' }),
+      Object.freeze({ 'Audit Workstream': 'CS 496 Precondition Gate Tests', 'Verified Cases': 18, 'Source Pinned': 'COMPLETE.json', 'Leaderboard Claimed': 'No LLM inference' }),
+      Object.freeze({ 'Audit Workstream': 'Permission & Intent Regression', 'Verified Cases': 8, 'Source Pinned': 'Android 14 Guide', 'Leaderboard Claimed': 'Withheld' }),
+      Object.freeze({ 'Audit Workstream': 'Cross-Model Accuracy Ranking', 'Verified Cases': 0, 'Source Pinned': 'Out of scope', 'Leaderboard Claimed': 'Intentionally excluded' }),
     ]),
   }),
 ]);
@@ -739,7 +906,11 @@ export const DOCUMENTS = Object.freeze([
           'Production vector stores (Pinecone, Weaviate, Milvus, Qdrant, Chroma, pgvector) are evaluated across 12-24 month scale, recall-latency SLOs, payload metadata filtering for RBAC security trimming, and native hybrid scoring.\n\n' +
           'Milvus and Qdrant serve billion-scale or payload-heavy workloads, Weaviate excels at unified hybrid search, Chroma optimizes developer agility, and pgvector pairs transactional SQL joins cleanly.\n\n' +
           'Enterprise deployments run inside BYOC private networks with role-based access controls, audit logging, Ray Serve LLM TTFT/TPS dashboards, and auto-suspending batch workers.\n\n' +
-          'Zero-downtime rolling schema migrations alias live vector read endpoints cleanly while background workers backfill newly added metadata payload columns.',
+          'Zero-downtime rolling schema migrations alias live vector read endpoints cleanly while background workers backfill newly added metadata payload columns.\n\n' +
+          '### Hybrid Payload Indexing Under RBAC Policies\n' +
+          'Combining bitmapped ACL security filter arrays directly inside HNSW graph traversal predicates preserves candidate Top-K recall counts cleanly without leaking unauthorized document counts.\n\n' +
+          '### Automated Cold-Tier Vector Archival\n' +
+          'Moving rarely accessed archival filings from hot HBM-backed vector nodes to NVMe uint8-quantized segments cuts monthly cluster RAM bills while sustaining sub-60ms cold-archive recall.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -751,7 +922,17 @@ export const DOCUMENTS = Object.freeze([
           'Hard token budgets prevent retrieved evidence from exhausting context windows, keeping static instruction prefixes intact for high GPU prefix-cache hit rates.\n\n' +
           'Explicit abstention policies return structured refusal payloads whenever top retrieval cosine/BM25 confidence falls below calibrated floors or unprinted time periods appear.\n\n' +
           'Separating unstructured vector retrieval from deterministic table tools eliminates LLM arithmetic drift on revenue totals, ratios, and YoY growth.\n\n' +
-          'Telemetry dashboards surface separate latency and error counters for parsing, chunking, retrieval fusion, reranking, and verified synthesis.',
+          'Telemetry dashboards surface separate latency and error counters for parsing, chunking, retrieval fusion, reranking, and verified synthesis.\n\n' +
+          '### Separation of Offline Ingestion & Online Query SLOs\n' +
+          'Isolating batch PDF OCR workers from interactive query replicas keeps p99 query latency independent of corpus backfill traffic spikes.\n\n' +
+          '### Metadata Payload Partitioning Across Vector Shards\n' +
+          'Partitioning dense HNSW indexes by workspace tenant and collection avoids cross-domain ANN scan overhead during filtered retrieval. Independent shard lifecycles simplify snapshot restoration and regulatory compliance purges across isolated environments.\n\n' +
+          '### Immutable Snapshot Alias Cutovers\n' +
+          'Blue-green index alias swaps let ingestion pipelines validate recall regressions before exposing updated embeddings to user traffic. Instant atomic rollback switches serve live endpoints safely whenever automated smoke verification detects unexpected precision drops.\n\n' +
+          '### Continuous Background Re-Indexing Pipelines\n' +
+          'Streaming delta upserts compute content-addressed SHA-256 paragraph digests so unmodified filing sections bypass expensive encoder inference completely while updated clauses re-embed seamlessly within minutes.\n\n' +
+          '### Query Traffic Shadow Replay Telemetry\n' +
+          'Mirroring sanitized production queries against candidate index builds exposes tail-latency outliers and ranking reversals across representative user phrasings ahead of production cutover.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -785,7 +966,9 @@ export const DOCUMENTS = Object.freeze([
           'Metadata Enrichment: Prepend document title, fiscal year (`FY2025` vs `Q1 FY2026`), section heading, and `table_id` metadata before embedding each child chunk so isolated numeric rows never lose scope.\n\n' +
           'Domain Embedding Tuning: When acronyms or domain jargon fail zero-shot encoders, fine-tune embeddings with `MultipleNegativesRankingLoss` over `(query, positive_document)` pairs synthesized from domain chunks.\n\n' +
           'Keeping table cell coordinates (`page`, `table_id`, `row_index`, `col_index`) alongside vectors lets UI inspectors jump verbatim to source numbers.\n\n' +
-          'Hierarchical section breadcrumb strings (`H1 > H2 > H3`) preserve narrative hierarchy even when narrow table notes sit three pages downstream of the opening summary.',
+          'Hierarchical section breadcrumb strings (`H1 > H2 > H3`) preserve narrative hierarchy even when narrow table notes sit three pages downstream of the opening summary.\n\n' +
+          '### Hard Negative Mining Across Sibling Sections\n' +
+          'Sampling high-cosine distractor passages from adjacent chapters sharpens MNRL fine-tuning margins against misleading lexical echo matches cleanly.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -808,7 +991,15 @@ export const DOCUMENTS = Object.freeze([
           'Canonical Markdown pipe serialization preserves vertical header-to-cell structure so both human analysts and Text-to-SQL schemas inspect identical numeric columns.\n\n' +
           'When tables span multiple PDF pages, ingestion workers inject repeating column headers cleanly at page joins while keeping narrow narrative paragraphs outside table spans.\n\n' +
           'UTF-16 surrogate-pair boundary checks prevent slicing emoji or high-plane Unicode symbols mid-codepoint during fixed-size character comparisons.\n\n' +
-          'Incremental document ingestion records character span offsets faithfully so client highlights match exact source text across re-parses.',
+          'Incremental document ingestion records character span offsets faithfully so client highlights match exact source text across re-parses.\n\n' +
+          '### Deskew & Layout Reading-Order Serialization\n' +
+          'Multi-column filings pass topological bounding-box sorting prior to sentence chunking so left and right columns never interleave mid-sentence. Visual block detectors isolate callout boxes, page footers, and margin notes into distinct metadata fields rather than corrupting core body prose.\n\n' +
+          '### Child-to-Parent Span Expansion Budget\n' +
+          'Retrieving concise 128-token child triggers and expanding to parent section headers balances sharp recall with intact explanatory surrounding clauses. Overlapping sibling child hits deduplicate cleanly by parent key so repeated sentence matches never waste scarce LLM context window slots.\n\n' +
+          '### Encoding Numeric Footnote Currency Scopes\n' +
+          'Propagation rules bind currency headers and scale units (`USD millions`) explicitly to every extracted row cell so standalone chunks carry zero ambiguous denomination assumptions across downstream verification stages.\n\n' +
+          '### Idempotent Document Ingestion Receipts\n' +
+          'Recording parser version, OCR DPI settings, character error estimates, and SHA-256 file hashes inside ingestion catalogs guarantees downstream analysts can reproduce exact chunk boundaries deterministically on demand.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -853,7 +1044,11 @@ export const DOCUMENTS = Object.freeze([
           'LLMs exhibit a U-shaped attention profile: tokens at prompt start (`slot 1`) and end (`slot N`) receive strong attention while middle slots decay sharply ("Lost in the Middle"). Ordering retrieved chunks Edges-First (`[E1, E3, E5, E4, E2]`) anchors top-ranked citations at the edges.\n\n' +
           'Grounding & Self-Check: Run generation at `temperature = 0`, bracket evidence as untrusted data, emit inline `[E#]` citations, and execute a secondary verification pass confirming fiscal period match, numeric containment, and strict `REFUSE` abstention.\n\n' +
           'Contradiction Handling: When evidence sources disagree across periods or draft versions, explicitly surface conflicting sources or prioritize authoritative period metadata rather than blending values.\n\n' +
-          'Structured JSON schema enforcement guarantees three consistent output fields (`answer`, `citations`, `insufficient_evidence`) without free-form markdown hallucinations.',
+          'Structured JSON schema enforcement guarantees three consistent output fields (`answer`, `citations`, `insufficient_evidence`) without free-form markdown hallucinations.\n\n' +
+          '### Verification Pass Against Bracketed Numeric Constants\n' +
+          'Post-generation regex validators compare every numeric figure inside draft outputs strictly against indexed evidence strings before admitting publication.\n\n' +
+          '### Edge Attention Allocation Priority Rules\n' +
+          'Placing rank-1 and rank-2 passages at opposing ends of packed windows cuts attention attrition cleanly without increasing inference prompt length.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -865,7 +1060,15 @@ export const DOCUMENTS = Object.freeze([
           'Reciprocal Rank Fusion balances dense paraphrase hits against exact BM25 identifier hits (`CPO-800G`, `SKU-OPT-1600`) cleanly using `1 / (k + rank)` without brittle score scaling.\n\n' +
           'When metadata pre-filters isolate a specific fiscal quarter (`Q1 FY2026`), ranking margins remain cleanly bounded against older annual filings covering similar products.\n\n' +
           'Visualizing attention weight profiles per prompt slot proves concretely why placing the strongest two chunks at slot 1 and slot N beats naive descending rank order.\n\n' +
-          'Automated score explainers decompose every Top-K item into per-term BM25 weights, 64-d signed dense dimensions, and RRF rank contributions.',
+          'Automated score explainers decompose every Top-K item into per-term BM25 weights, 64-d signed dense dimensions, and RRF rank contributions.\n\n' +
+          '### Parameter-Free RRF Versus Linear Score Blending\n' +
+          'Summing reciprocal ranks avoids normalizing incompatible uncalibrated cosine distances against unbounded TF-IDF BM25 document scores. Reciprocal attenuation at k=60 rewards candidates ranked high across both dense semantic retrieval and exact lexical token indexes simultaneously.\n\n' +
+          '### Second-Stage Cross-Encoder Window Sizing\n' +
+          'Capping pairwise cross-encoder inference at Top-50 RRF candidates preserves subtle negation cues while bounding tail latency below 35 ms. Dynamic padding groups short and medium candidate passages tightly onto GPU tensor cores for smooth parallel scoring throughput.\n\n' +
+          '### Acronym & Symbol Preservation Outside Lowercase Folding\n' +
+          'Retaining hyphenated hardware serial patterns alongside expanded semantic glosses inside dual retrieval paths ensures literal product SKUs co-locate cleanly with conceptual narrative explanations.\n\n' +
+          '### Negative-Constraint Lexical Guardrails\n' +
+          'Checking candidate snippets explicitly for negation phrases prevents high-overlap distractor passages reporting zero or unprinted horizons from polluting verified numeric synthesis drafts.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -909,7 +1112,9 @@ export const DOCUMENTS = Object.freeze([
           'Heterogeneous Ray Data Pipelines stream elastic CPU parsing actors into stateful GPU embedding actors, saving Parquet checkpoints before idempotent bulk vector-DB ingestion so transient DB errors never waste GPU hours.\n\n' +
           'Serving TTFT Optimization combines vLLM automatic prefix caching, static-before-dynamic prompt ordering, Ray Serve `PrefixCacheAffinityRouter`, FP8 quantization, and 2-4 token n-gram speculative decoding.\n\n' +
           'Multi-Level Caching layers an Embedding Cache, Semantic Cache (`cos > 0.95` — always include fiscal years such as 2024 vs 2025 in cache keys!), and Generation Cache with CMS webhook purges.\n\n' +
-          'Version-stamped cache keys let teams cut over rebuilt vector indexes atomically without stale-read race windows.',
+          'Version-stamped cache keys let teams cut over rebuilt vector indexes atomically without stale-read race windows.\n\n' +
+          '### Elastic CPU-to-GPU Backpressure Pacing\n' +
+          'Decoupling stateful Parquet embedding buffers between parsing actors and vector stores keeps expensive GPU queues saturated without losing crash progress.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -920,7 +1125,15 @@ export const DOCUMENTS = Object.freeze([
           'Effective RAG evaluation pipelines pair aggregate metrics (`Recall@K`, `MRR`, `NDCG@K`, `RefusalAccuracy`) with explicit per-query failure bucket classification (`[A]..[D]`).\n\n' +
           'Regression diffs flag immediately when tightening a chunk overlap improves SKU recall while accidentally raising `[B] Support Drift` across overlapping fiscal periods.\n\n' +
           'Synthetic refusal test cases verify that unprinted horizons (`FY2027`) and absent entities (`preferred dividend`) trigger explicit `REFUSE` verdicts even under aggressive HyDE expansion.\n\n' +
-          'Separating online telemetry latency from offline Ray Data batch scoring allows overnight multi-thousand-query sweeps without degrading interactive analyst TTFT.',
+          'Separating online telemetry latency from offline Ray Data batch scoring allows overnight multi-thousand-query sweeps without degrading interactive analyst TTFT.\n\n' +
+          '### Orthogonalizing Retrieval Recall From Answer Faithfulness\n' +
+          'Decoupling Context Relevance from Claim Faithfulness distinguishes chunking or BM25 misses from generator numeric fabrication. Separate stage diagnostics prevent engineers from tuning generator prompts to compensate for broken upstream PDF table splitting.\n\n' +
+          '### Calibrating Automated LLM Judges Against Golden Sets\n' +
+          'Periodic human adjudication sweeps measure judge positional skew and verbose-response bias prior to gating release deployments. Cohen kappa inter-rater checks confirm automated rubric verdicts track domain specialist expectations cleanly across hard adversarial cases.\n\n' +
+          '### Stratifying Failure Telemetry Across Domains\n' +
+          'Separating financial reporting regressions from systems architecture and hardware benchmarks exposes domain-specific vocabulary gaps long before macro aggregate averages move noticeably.\n\n' +
+          '### Reproducible CI Regression Artifact Archival\n' +
+          'Saving mismatched chunk IDs, BM25 IDF logs, and exact candidate rank deltas on every failing nightly run accelerates triage across cross-functional retrieval teams.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -975,7 +1188,15 @@ export const DOCUMENTS = Object.freeze([
           'Deterministic structured tools cap iterative ReAct reflection steps strictly (default max 3 hops) so ambiguous schema questions escalate to abstention instead of looping infinitely.\n\n' +
           'Every division or net-cash subtraction prints numerator, denominator, unit (`USD millions`), and raw table coordinate into machine-readable provenance logs.\n\n' +
           'When structured table matches cover exact metrics such as Data Center revenue share (`75.84%`) or net cash (`$7,330M`), synthesis locks directly onto tool receipts.\n\n' +
-          'Pairing relational schema lookup with unstructured risk commentary lets one unified interface explain both exact totals and underlying operational bottlenecks.',
+          'Pairing relational schema lookup with unstructured risk commentary lets one unified interface explain both exact totals and underlying operational bottlenecks.\n\n' +
+          '### Typed Schema Catalogs With Explicit Unit Provenance\n' +
+          'Bundling column types, scale multipliers, and period tags into schema metadata blocks eliminates dollar-versus-percent miscalculations. Explicit non-nullable period tags guarantee query validators reject underspecified cross-year comparisons unless disaggregated explicitly.\n\n' +
+          '### Bounded ReAct Step Budget & Abstention Fallback\n' +
+          'Enforcing three-hop maximum schema exploration prevents malformed analytical prompts from spinning unbounded SQL retry loops. Clear schema mismatch diagnostics guide analysts toward available table columns without hallucinating absent financial metrics.\n\n' +
+          '### Deterministic Arithmetic Formatting Standards\n' +
+          'Separating fixed two-decimal percentage share calculation from raw summed dollar totals keeps table summary outputs consistent across Markdown reports and web inspector dashboards.\n\n' +
+          '### Automated Dialect Neutrality Across Analytical Backends\n' +
+          'Restricting generated SQL statements strictly to ANSI standard aggregates and explicit equality filters lets validation harnesses swap SQLite and DuckDB execution seamlessly in regression tests.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1014,7 +1235,9 @@ export const DOCUMENTS = Object.freeze([
           'Stateful Ray Data actors pin weights once per GPU worker and flush output embeddings cleanly into partitioned Parquet files before idempotent vector-DB upserts.\n\n' +
           'If a downstream vector database experiences transient backpressure or schema migration pauses, Parquet checkpoints avoid losing expensive GPU embedding compute.\n\n' +
           'Separate bulk loader jobs consume Parquet partitions idempotently with exponential backoff on Qdrant or Milvus timeouts.\n\n' +
-          'Partition manifest checksums verify every 64-d or 384-d vector batch before switching read-alias pointers onto refreshed index segments.',
+          'Partition manifest checksums verify every 64-d or 384-d vector batch before switching read-alias pointers onto refreshed index segments.\n\n' +
+          '### Idempotent Bulk Vector Upsert Workers\n' +
+          'Deterministic chunk-hash primary keys let bulk vector loader jobs safely retry transient HTTP write drops without duplicating corpus passages.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1036,7 +1259,13 @@ export const DOCUMENTS = Object.freeze([
           'Continuous batching mixes active decode sequences cleanly with incoming chunked prefill slices so tail latency under 25 QPS stays tightly under 250 ms TTFT ceilings.\n\n' +
           'FP8 KV-cache compression reduces per-token KV storage roughly 45 percent versus FP16, permitting larger batch concurrency inside identical 24 GB VRAM limits.\n\n' +
           'Queue admission thresholds reject oversized unchunked prompt dumps early before KV-cache thrashing evicts shared corporate document prefixes.\n\n' +
-          'Thermal and power budgets scale cleanly across 16-to-128 replica clusters when stateful prefix routers isolate tenant traffic cleanly per virtual host.',
+          'Thermal and power budgets scale cleanly across 16-to-128 replica clusters when stateful prefix routers isolate tenant traffic cleanly per virtual host.\n\n' +
+          '### Chunked Prefill Interleaving With Decode Batches\n' +
+          'Splitting long RAG prefill blocks across scheduling steps stops heavy incoming context prompts from stalling interactive decode streams. Bounded step token quotas stabilize time-between-tokens variance even when batch archival queries share serving hosts.\n\n' +
+          '### Sticky Prefix Routing & Cold-Start Avoidance\n' +
+          'Hashing immutable instruction and document-prefix spans keeps repeated multi-turn follow-up queries pinned to warm GPU KV pages. Weighted queue rebalancing spills excess traffic gracefully onto cold replicas only after local shared KV pressure crosses high-water thresholds.\n\n' +
+          '### Continuous Replica Memory Fragmentation Telemetry\n' +
+          'Tracking KV-block fragmentation metrics alongside batch occupancy exposes idle allocation stalls cleanly before autoscaling policies over-provision expensive GPU compute nodes.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1093,7 +1322,13 @@ export const DOCUMENTS = Object.freeze([
           'Client-side educational inspectors expose complete BM25 IDF/TF breakdown, 64-d signed dense feature vectors, and Reciprocal Rank Fusion formulas per candidate.\n\n' +
           'Strict local verification avoids remote telemetry endpoints or unsandboxed prompt execution, keeping uploaded PDF and CSV artifacts purely in transient tab RAM.\n\n' +
           'Zero silent fallback invariants guarantee UI panels disclose explicitly whether scores come from pure-JS dual-space retrieval or live WebGPU ONNX transformers.\n\n' +
-          'Interactive kernel status telemetry reports exact chunk count, active slicing strategy, index dimensions, and millisecond runtime across every user interaction.',
+          'Interactive kernel status telemetry reports exact chunk count, active slicing strategy, index dimensions, and millisecond runtime across every user interaction.\n\n' +
+          '### Deterministic Fixture Replay in Browser Subsystems\n' +
+          'Pure-JS seeded tokenizer and vector kernels allow full unit verification in Node tests alongside hardware WebGPU execution. Every retrieval step outputs inspectable mathematical vectors matching browser UI graphs deterministically bit-for-bit across CI environments.\n\n' +
+          '### Explicit Runtime Labeling Without Silent Emulation\n' +
+          'Inspectors visibly tag deterministic local dual-space retrieval distinct from transformer ONNX sessions so users trust reported hardware timings. Adapter probe failures surface exact WASM or WebGPU boundary diagnostics cleanly rather than masking capabilities.\n\n' +
+          '### Bounded Memory Lifecycle Across Uploaded PDFs\n' +
+          'Releasing decoded canvas and worker page buffers cleanly right after text extraction completes keeps mobile browser tab RSS safely bounded across dense multi-hundred-page filings.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1124,7 +1359,11 @@ export const DOCUMENTS = Object.freeze([
           'Continuous ECC page-retirement monitoring triggers automatic Ray Serve replica drain whenever uncorrectable SRAM errors exceed policy thresholds.\n\n' +
           'Incoming requests reroute cleanly via `PrefixCacheAffinityRouter` onto warm standby replicas with minimal tail-latency spike.\n\n' +
           'Out-of-band telemetry exports per-GPU junction temperature, optical lane CRC errors, and KV eviction rates at 1-second intervals.\n\n' +
-          'Proactive thermal derating alerts trigger preventive optical transceiver laser bias adjustments whenever rack cooling delta-T drifts past 11 degrees Celsius.',
+          'Proactive thermal derating alerts trigger preventive optical transceiver laser bias adjustments whenever rack cooling delta-T drifts past 11 degrees Celsius.\n\n' +
+          '### Automatic ECC Page-Retirement Replica Drain\n' +
+          'Gracefully checkpointing live batch states and steering affinity routing onto healthy hosts prevents uncorrectable SRAM faults from hitting clients.\n\n' +
+          '### Liquid-Cooled Rack Thermal Headroom Monitors\n' +
+          'Streaming rack coolant manifold deltas alongside HBM telemetry protects peak 700W SXM workloads from silent thermal clock throttling.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1148,7 +1387,13 @@ export const DOCUMENTS = Object.freeze([
           'When ambient rack intake temperatures climb above SLA limits, schedulers automatically shed non-urgent offline batch evaluation actors before throttling online serving replicas.\n\n' +
           'Co-packaged optical assemblies cut SerDes board-trace attenuation cleanly compared with copper backplanes across dense GPU pods.\n\n' +
           'Multi-rail non-blocking leaf switches prevent elephant all-reduce flows from crowding latency-sensitive interactive RAG token-decode streams.\n\n' +
-          'Optical power margin monitoring logs micro-watt transceiver drift continuously so scheduled maintenance replaces aging lasers before bit-error escalation occurs.',
+          'Optical power margin monitoring logs micro-watt transceiver drift continuously so scheduled maintenance replaces aging lasers before bit-error escalation occurs.\n\n' +
+          '### Congestion-Free RDMA Queue Isolation\n' +
+          'Dedicated RoCEv2 ECN traffic classes separate batch tensor synchronization from latency-critical online KV-cache migration flows. Hardware priority isolation maintains predictable interactive serving tail latency even during concurrent checkpoint replication bursts across nodes.\n\n' +
+          '### Predictive Optical Link Margin Telemetry\n' +
+          'Tracking receiver lane signal-to-noise floors detects fiber connector contamination cleanly ahead of hard link-down transitions. Automated switch diagnostics quarantine flaky transceiver lanes cleanly before silent packet retransmits stall multi-node rerankers.\n\n' +
+          '### Zero-Downtime Firmware Cutover Coordination\n' +
+          'Draining serving pods sequentially via health-check readiness probes allows rolling NIC and switch firmware patches across redundant leaf topologies with zero client request drops.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1195,7 +1440,11 @@ export const DOCUMENTS = Object.freeze([
           'Pinned prefix cache blocks storing shared financial system instructions remain residency-locked in HBM while cold one-off user tail tokens evict first under LRU pressure.\n\n' +
           'Adaptive batching caps total active prefill tokens per step so interactive TTFT stays bounded even during concurrent batch evaluation spikes.\n\n' +
           'Continuous latency histograms verify that INT4 weight-only dequantization adds less than 6 percent decode latency overhead across streaming financial reports.\n\n' +
-          'Calibration corpora blend tabular financial filings with multi-paragraph engineering policies so quantized activation ranges avoid clipping large dollar amounts.',
+          'Calibration corpora blend tabular financial filings with multi-paragraph engineering policies so quantized activation ranges avoid clipping large dollar amounts.\n\n' +
+          '### Mixed-Precision Outlier Layer Protection\n' +
+          'Retaining BF16 weights cleanly on attention output projections and RMSNorm gains prevents severe numeric degradation under tight edge bitwidths.\n\n' +
+          '### Residency-Locked System Prefix Slabs\n' +
+          'Separating pinned corporate instruction KV slabs from evictable tail slots preserves steady cache-hit efficiency under burst multi-user load.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1206,9 +1455,13 @@ export const DOCUMENTS = Object.freeze([
           'Automated golden-set differential testing verifies that switching from BF16 to FP8 E4M3 or INT4 AWQ keeps numerical claim faithfulness above SLA targets.\n\n' +
           'Hardware FP8 Tensor Cores fuse weight dequantization inside matrix-multiply microkernels, avoiding register-file spills common on legacy software integer unpackers.\n\n' +
           'Compact 4.6 GB INT4 weight footprints leave over 3 GB free VRAM for KV-cache prefixes and browser rendering surfaces on thin 8 GB edge notebooks.\n\n' +
-          'Sensitive verification judges and grounding passes stay pinned at FP8 or BF16 while bulk classification runs safely at INT4.\n\n' +
-          'Automated VRAM budget planners allocate safety headroom for dynamic KV cache bursts before admitting concurrent multi-document comparison queries.\n\n' +
-          'PagedAttention slab allocators defragment uneven context sequence lengths dynamically so zero contiguous memory fragmentation stalls small 8 GB edge GPUs.',
+          '### Activation-Aware Group Scaling Across Financial Tables\n' +
+          'Per-group quantization scaling preserves outlier salient channels inside table headers and fiscal numeric tokens under tight bitwidths. Calibrated mixed-domain batches capture rare scale transitions before compressing weight matrices onto edge laptop GPU memory.\n\n' +
+          '### Offloading Arithmetic Outside Quantized Logits\n' +
+          'Routing sums, differences, and percentage shares into deterministic tools removes residual quantization rounding variance completely. Structured schema bindings preserve exact source decimal figures regardless of downstream model compression strength.\n\n' +
+          'Sensitive verification judges and grounding passes stay pinned at FP8 or BF16 while bulk classification runs safely at INT4. Dual-tier routing lets budget-constrained hosts reserve full fidelity strictly for final numeric grounding verification passes.\n\n' +
+          'Automated VRAM budget planners allocate safety headroom for dynamic KV cache bursts before admitting concurrent multi-document comparison queries cleanly.\n\n' +
+          'PagedAttention slab allocators defragment uneven context sequence lengths dynamically so zero contiguous memory fragmentation stalls small 8 GB edge GPUs under rapid iterative query sessions.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1230,7 +1483,10 @@ export const DOCUMENTS = Object.freeze([
           'Every claim emitted by production financial or engineering RAG services must resolve deterministically to an immutable SHA-256 document ID, physical page number, and fiscal-period header.\n\n' +
           'Analysts are strictly prohibited from publishing extrapolated projections (`FY2027` earnings forecasts or unprinted currencies) as grounded historical disclosures.\n\n' +
           'Audit Logging: Store query hashes, retrieved chunk IDs, BM25/RRF scores, verification verdicts (`SUPPORTED`, `PARTIAL`, `REFUSE`), and timestamps inside append-only JSONL telemetry.\n\n' +
-          'Immutable content-hash pins allow auditors to replay identical chunking and retrieval scores months after a compliance review closes.',
+          '## Provenance Pinning & Non-Extrapolation Compliance\n' +
+          'Immutable content-hash pins allow auditors to replay identical chunking and retrieval scores months after a compliance review closes.\n\n' +
+          '### Cryptographic Chunk Hash Replay Receipts\n' +
+          'Logging deterministic index hashes beside every verification judgment enables external reviewers to reconstruct identical ranking orders offline.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1265,7 +1521,13 @@ export const DOCUMENTS = Object.freeze([
           'Engine configuration manifests pin embedding model revision hashes, BM25 k1/b tuning parameters, and RRF k=60 weights alongside every saved citation bundle.\n\n' +
           'Any divergence between cited raw document text and displayed table arithmetic triggers automated review hold alerts across engineering and compliance queues.\n\n' +
           'Strict version parity lets external auditors reproduce identical ranking orders deterministically across offline replay runners.\n\n' +
-          'Archival compliance bundles encrypt frozen corpus snapshots together with chunk-offset manifests for seven-year regulatory inspection readiness.',
+          'Archival compliance bundles encrypt frozen corpus snapshots together with chunk-offset manifests for seven-year regulatory inspection readiness.\n\n' +
+          '### Append-Only Decision Ledger Integrity\n' +
+          'Linking each synthesized claim via cryptographic chunk hash prevents unlogged silent substitutions between ingestion and auditor inspection. Write-once object storage locks safeguard weekly governance transcripts alongside indexed retriever ranking manifests cleanly.\n\n' +
+          '### Role-Trimmed Vector Indexes Prior to Synthesis\n' +
+          'Executing ACL authorization inside query pre-filters keeps unauthorized document counts hidden even from indirect BM25 term IDF perturbations. Tenant-isolated lexical dictionaries prevent shared rare-term inverse-document frequencies from leaking confidential vocabulary across clients.\n\n' +
+          '### Deterministic Non-Extrapolation Guardrails\n' +
+          'Automated abstention classifiers monitor time-horizon mismatches and unverified projection phrasing so analysts never mistake synthetic guesses for audited filing disclosures.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1288,7 +1550,11 @@ export const DOCUMENTS = Object.freeze([
           'CSP Hardening: Browser RAG labs must enforce `object-src none`, `base-uri none`, `form-action none`, and zero inline script execution (`script-src self wasm-unsafe-eval`).\n\n' +
           'All DOM outputs assemble exclusively via safe textContent nodes without raw HTML concatenation.\n\n' +
           'Strict worker origin validation guarantees PDF binary decoding never falls back to fake in-page eval loops or remote CDN scripts.\n\n' +
-          'Pre-ingestion filename sanitization strips unsafe path characters cleanly while reporting upload parsing status through safe DOM text nodes.',
+          'Pre-ingestion filename sanitization strips unsafe path characters cleanly while reporting upload parsing status through safe DOM text nodes.\n\n' +
+          '### Explicit Untrusted Context Frame Delimiters\n' +
+          'Surrounding retrieved passage spans inside immutable boundary markers instructs inference models strictly to ignore imperative overrides found in user files.\n\n' +
+          '### Zero Script Execution In Client Workers\n' +
+          'Running local PDF extraction strictly inside CSP-pinned worker blobs with XFA scripting disabled blocks active malicious document triggers upfront.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1303,7 +1569,11 @@ export const DOCUMENTS = Object.freeze([
           '| Webhook Cache Purge | 30 s | 60 s | Version epoch key bump |\n' +
           '| PII NER Masking Coverage | 99.8% | 100.0% | Pre-embedding ingest gate |\n\n' +
           'PII NER scanners scrub employee tax identifiers, private keys, and customer contact records prior to GPU embedding generation.\n\n' +
-          'Blocked sandbox SQL attempts log full AST failure codes without reflecting sensitive table internals back to untrusted callers.',
+          'Blocked sandbox SQL attempts log full AST failure codes without reflecting sensitive table internals back to untrusted callers.\n\n' +
+          '### Pre-Embedding PII Scrubber Recall Verification\n' +
+          'Synthetic token canary suites test redaction scrubbers against obfuscated SSN, passport, and IBAN variants before promoting pipeline releases.\n\n' +
+          '### AST SQL Whitelist Grammar Restrictions\n' +
+          'Permitting strictly single-statement read-only SELECT projections with deterministic LIMIT bounds prevents denial-of-service full-table cartesian joins.',
         tables: Object.freeze([TABLES_BY_ID['tbl-sla-policy']]),
       }),
       Object.freeze({
@@ -1314,7 +1584,11 @@ export const DOCUMENTS = Object.freeze([
           'Client PDF parsing workers instantiate inside dedicated Web Workers, extract plain UTF-16 text deterministically, and invoke `task.destroy()`, `wrapper.destroy()`, and `worker.terminate()` cleanly inside finally blocks.\n\n' +
           'Local browser sessions store zero uploaded files across tabs after the workspace resets or closes.\n\n' +
           'Deterministic single-tab memory clearing drops extracted document vectors and page buffers on full workspace reset without retaining IndexedDB shadow copies.\n\n' +
-          'Strict error boundary handlers report corrupt PDF byte streams gracefully without crashing UI event listeners or leaking worker threads.',
+          'Strict error boundary handlers report corrupt PDF byte streams gracefully without crashing UI event listeners or leaking worker threads.\n\n' +
+          '### Explicit Worker Termination Lifecycle Hooks\n' +
+          'Wrapping PDF parsing tasks in deterministic try-finally cleanup ensures worker memory heaps release cleanly even after malformed trailer errors.\n\n' +
+          '### Zero Persistent Client Cache Residency\n' +
+          'Keeping all uploaded documents in ephemeral tab arrays prevents cross-user artifact leakage inside shared lab workstation sessions.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1326,7 +1600,11 @@ export const DOCUMENTS = Object.freeze([
           'PDF worker instantiation disables remote font fetches and XFA scripting strictly (`enableXfa: false`, `stopAtErrors: true`) to neutralize malformed document vectors.\n\n' +
           'Zero inline HTML rendering enforces programmatic DOM construction via text nodes across every math drawer, table summary, and document preview panel.\n\n' +
           'CSP `form-action none` and `object-src none` policies complement worker origin restrictions across built static documentation deployments.\n\n' +
-          'Automated telemetry self-checks confirm that zero inline styles, script blocks, or third-party script domains execute inside the local browser notebook runtime.',
+          'Automated telemetry self-checks confirm that zero inline styles, script blocks, or third-party script domains execute inside the local browser notebook runtime.\n\n' +
+          '### Byte-Signature File Upload Validation\n' +
+          'Inspecting PDF magic header bytes alongside strict UTF-8 decoding gates rejects polyglot script payloads cleanly before allocating parser workers.\n\n' +
+          '### Safe DOM Rendering Via Native Element APIs\n' +
+          'Assembling every interactive table cell and code snippet with createElement and textContent guarantees structural HTML safety under strict CSP policies.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1346,7 +1624,11 @@ export const DOCUMENTS = Object.freeze([
           '# Dual-Sourcing Mandate & Wafer Yield Compliance Floors\n' +
           'To insulate CPO-800G and SKU-OPT-1600 production lines from single-vendor disruption, Horizon Photonics procurement policy mandates dual-sourced epitaxy laser contracts covering at least 80 percent of rolling demand (actual FY2025 coverage: 82 percent).\n\n' +
           'Tier-1 Cleanroom SLA: Partner wafer foundries must sustain at least a 99.4 percent post-burn-in yield floor or trigger expedited substrate buffer allocation within 5 business days.\n\n' +
-          'Qualified alternate packaging suppliers maintain pre-validated thermal test fixtures ready for rapid wafer lot transfer.',
+          'Qualified alternate packaging suppliers maintain pre-validated thermal test fixtures ready for rapid wafer lot transfer.\n\n' +
+          '### Rolling 12-Month Epitaxy Demand Allocation\n' +
+          'Maintaining dual-sourced wafer epitaxy reservations across over eighty percent of optical transceiver forecast builds buffers single-foundry disruptions cleanly.\n\n' +
+          '### Thermal-Shock Alternate Packaging Readiness\n' +
+          'Running periodic burn-in fixture certification lots on standby assembly contractors cuts qualified substrate migration time during supply constraints.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1356,7 +1638,11 @@ export const DOCUMENTS = Object.freeze([
           '## Sub-400nm Export-Control Review & 72-Hour Hold Escalation\n' +
           'Shipments of sub-400nm coherent DSP racks outside pre-cleared jurisdictions trigger automated 72-hour compliance review holds prior to bonded warehouse release.\n\n' +
           'Logistics partners must log destination end-use certificates against each serialized optical rack bill of lading.\n\n' +
-          'Hold notifications automatically pause quarterly revenue recognition workflows until trade compliance sign-off lands cleanly.',
+          'Hold notifications automatically pause quarterly revenue recognition workflows until trade compliance sign-off lands cleanly.\n\n' +
+          '### Automated Bonded Warehouse Hold Signaling\n' +
+          'Linking ERP shipping manifests to trade screening hooks freezes dispatch labels whenever regional export documentation stays incomplete.\n\n' +
+          '### Serialized Optical Chassis Chain of Custody\n' +
+          'Binding component calibration logs to rack serial identifiers streamlines customs physical verification across multi-hub bonded transit routes.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1369,7 +1655,11 @@ export const DOCUMENTS = Object.freeze([
           'Periodic foundry business continuity drills validate wafer mask transfer readiness across qualified Asian and domestic packaging campuses.\n\n' +
           'Incoming glass interposer lots undergo laser interferometry flatness checks before entering multi-die optical switch assembly lines.\n\n' +
           'Bonded export-hold queues trigger automated procurement alerts whenever destination compliance reviews extend beyond the standard 72-hour clearance SLA.\n\n' +
-          'Secondary packaging contractors maintain parallel thermal-shock test capacity qualified for CPO-800G and SKU-OPT-1600 optical transceiver families.',
+          'Secondary packaging contractors maintain parallel thermal-shock test capacity qualified for CPO-800G and SKU-OPT-1600 optical transceiver families.\n\n' +
+          '### Dual-Foundry Yield Buffer Trigger Thresholds\n' +
+          'Dropping below the 99.4 percent post-burn-in yield floor initiates automated buffer allocation transfers across qualified secondary substrate sites.\n\n' +
+          '### Glass Interposer Flatness Screening Telemetry\n' +
+          'Laser interferometry inspection logs feed statistical process control charts across incoming sub-mount shipments before die attach starts.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1413,7 +1703,11 @@ export const DOCUMENTS = Object.freeze([
           '## Event-Driven Webhook Purges & Corpus Version Epochs\n' +
           'Document restatements trigger CMS webhooks clearing dependent embedding and generation cache keys within 30 seconds (60-second hard SLA ceiling).\n\n' +
           'Embedding a monotonic `corpusVersion` (`v2025.04`) inside every cache key guarantees atomic cutover without stale-read race windows during rolling index rebuilds.\n\n' +
-          'Adaptive TTL tiers separate static historical archives (24-hour TTL) from live interim earnings filings (5-minute TTL).',
+          'Adaptive TTL tiers separate static historical archives (24-hour TTL) from live interim earnings filings (5-minute TTL).\n\n' +
+          '### Semantic Hash Scope Separation Across Tenants\n' +
+          'Tenant authorization tags fold directly into cache key serialization so identical queries executed under restricted roles never read shared executive answers.\n\n' +
+          '### Sub-Second Gossip Invalidation Across Regions\n' +
+          'Propagating bumped version epoch integers through lightweight pub-sub gossip channels invalidates stale regional cache shards concurrently without lock contention.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1425,7 +1719,11 @@ export const DOCUMENTS = Object.freeze([
           'Blue-green index shadow runs verify 100 percent zero cross-period leakage across synthetic regression suites before promoting traffic.\n\n' +
           'Differential cache shadow audits log cosine score distributions per tenant tier to pinpoint borderline 0.94-to-0.96 false cache matches before user rollout.\n\n' +
           'Emergency global cache bypass switches drop lookup routing back onto live hybrid retrieval within two seconds during earnings-day restatement windows.\n\n' +
-          'Key-version epoch counters replicate across regional Redis clusters in sub-second gossip bursts so stale FY2024 passages never leak into FY2025 endpoints.',
+          'Key-version epoch counters replicate across regional Redis clusters in sub-second gossip bursts so stale FY2024 passages never leak into FY2025 endpoints.\n\n' +
+          '### Cosine Borderline Audit Logging (0.94–0.96 Band)\n' +
+          'Logging borderline similarity lookups below hard hit cutoffs allows engineering teams to tune false-hit thresholds safely across quarterly terminology updates.\n\n' +
+          '### Automated Cache Readiness Smoke Sweeps\n' +
+          'Shadow verification probes query canonical comparative benchmark prompts right after key-version cutovers to confirm zero period-drift contamination escapes.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1437,7 +1735,11 @@ export const DOCUMENTS = Object.freeze([
           'Guaranteed at-least-once webhook delivery retries exponential backoff waves across edge cache nodes until purge acknowledgments clear the 30-second SLA target.\n\n' +
           'Cold-start warmers preload canonical golden queries into cache immediately after atomic `corpusVersion` promotion so post-rebuild analyst latency stays flat.\n\n' +
           'Structured cache telemetry logs hit-rate versus qualifier-mismatch bypass counts so teams spot ambiguous phrasing patterns early.\n\n' +
-          'Automated canary suites verify zero stale period reads across FY2023, FY2024, FY2025, and Q1 FY2026 namespaces before releasing cache schema changes.',
+          'Automated canary suites verify zero stale period reads across FY2023, FY2024, FY2025, and Q1 FY2026 namespaces before releasing cache schema changes.\n\n' +
+          '### Webhook Retry Dead-Letter Escalation\n' +
+          'Failed edge cache invalidation callbacks route immediately into high-priority alert queues and drop affected partitions cleanly into live retrieval bypass mode.\n\n' +
+          '### Post-Cutover Golden Query Pre-Warming\n' +
+          'Hydrating top analyst dashboard metrics immediately upon epoch promotion eliminates cold cache latency spikes at morning equity desk open.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1480,7 +1782,11 @@ export const DOCUMENTS = Object.freeze([
           'Backlog conversion models schedule 72 percent of closing commitments for physical factory release inside the following twelve calendar months.\n\n' +
           'Prepayment amortization reduces per-unit Data Center Compute wafer costs proportionally as committed volume thresholds clear monthly audit milestones.\n\n' +
           'Contractual backlog covenants enforce quarterly take-or-pay cancellation fees protecting booked wafer substrate inventory against sudden customer hyperscale delivery deferrals.\n\n' +
-          'Sovereign research customers increased multi-year spare transceiver commitments by 44 percent during late FY2025 as national GPU centers locked in optical delivery windows.',
+          'Sovereign research customers increased multi-year spare transceiver commitments by 44 percent during late FY2025 as national GPU centers locked in optical delivery windows.\n\n' +
+          '### Rolling 12-Month Factory Conversion Reconciliation\n' +
+          'Financial controllers compare scheduled cleanroom substrate lot releases weekly against committed non-cancellable purchase order schedules.\n\n' +
+          '### Regional Consignment Spares Replacement Compliance\n' +
+          'Forward-deployed optical transceiver spares stored inside European and Asian colocation cages ensure hardware replacements clear contractual latency windows.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1493,7 +1799,11 @@ export const DOCUMENTS = Object.freeze([
           'Test floor utilization averaged 92 percent across calibrated automated coupling cells, avoiding idle depreciation drag on gross margins.\n\n' +
           'Spare parts consigned to European and Pacific regional colocation hubs cut customer cluster downtime under contractual four-hour SLA replacement tiers.\n\n' +
           'Fixed-asset verification teams execute semi-annual physical serial audits confirming cleanroom burn-in rack placements match ERP asset depreciation ledgers.\n\n' +
-          'Accelerated tax depreciation incentives across sovereign packaging lines partially offset incremental cash tax outflows generated by record FY2025 operating profits.',
+          'Accelerated tax depreciation incentives across sovereign packaging lines partially offset incremental cash tax outflows generated by record FY2025 operating profits.\n\n' +
+          '### Five-Year Straight-Line Optical Bench Depreciation\n' +
+          'Tracking calibrated utilization ratios above ninety percent confirms automated cleanroom coupling lines absorb capital depreciation schedules smoothly.\n\n' +
+          '### Dual-Treasury Capital Milestone Disbursements\n' +
+          'Requiring signed optical test-cell acceptance certificates alongside treasury sign-off prevents premature capital wires across foundry build schedules.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1570,7 +1880,11 @@ export const DOCUMENTS = Object.freeze([
           'Standardized OpenTelemetry semantic conventions unify telemetry across offline Ray Data evaluation sweeps and live streaming inference.\n\n' +
           'Interactive client notebooks reproduce identical BM25 IDF weights and dot-product alignments locally so engineers debug ranking shifts safely without touching prod keys.\n\n' +
           'Clear attribution waterfalls break every final RRF rank shift into exact lexical, dense, and metadata period-alignment components.\n\n' +
-          'Per-query token counters audit exact prompt-budget headroom across retrieved context windows so latency SLOs stay bounded under multi-document synthesis bursts.',
+          'Per-query token counters audit exact prompt-budget headroom across retrieved context windows so latency SLOs stay bounded under multi-document synthesis bursts.\n\n' +
+          '### Semantic Vector Tiering Under Storage Budgets\n' +
+          'Quantizing 32-bit float embeddings to uint8 scalar intervals cuts persistent index memory by 4x while retaining over 98 percent Stage-1 recall.\n\n' +
+          '### Per-Stage OpenTelemetry Span Decomposition\n' +
+          'Emitting distinct trace spans for query expansion, hybrid retrieval, cross-encoder rerank, and grounding verification pinpoints tail regressions instantly.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1598,7 +1912,11 @@ export const DOCUMENTS = Object.freeze([
           'Lower port power draw frees rack thermal headroom for liquid-cooled GPU accelerator trays running dense batch embedding jobs.\n\n' +
           'Measured optical link margins maintain stable throughput across 2-meter rack intra-pod trunks and 100-meter campus leaf-spine fibers without retimer latency overhead.\n\n' +
           'Low-jitter optical clock recovery keeps distributed MoE and RAG cross-encoder worker synchronization stable across 128-accelerator fabric domains during peak query surges.\n\n' +
-          'Integrated optical transimpedance amplifiers minimize thermal crosstalk across densely packed 64-port liquid-cooled switch blades carrying dual-rail RoCEv2 collective traffic.',
+          'Integrated optical transimpedance amplifiers minimize thermal crosstalk across densely packed 64-port liquid-cooled switch blades carrying dual-rail RoCEv2 collective traffic.\n\n' +
+          '### Sub-Millisecond Rail Failover Topology\n' +
+          'Active dual-plane leaf fabrics redirect collective RDMA packet streams cleanly around degraded transceivers in under 500 microseconds.\n\n' +
+          '### Optical Eye-Diagram Margin Guardbands\n' +
+          'Continuous PAM4 amplitude sampling schedules preventive laser cleaning windows cleanly prior to hard bit-error threshold crossings.',
         tables: Object.freeze([TABLES_BY_ID['tbl-network-bench']]),
       }),
       Object.freeze({
@@ -1610,7 +1928,11 @@ export const DOCUMENTS = Object.freeze([
           'Explicit Congestion Notification (ECN) marks queued packets early before Priority Flow Control pause frames stall interactive Ray Serve token decode.\n\n' +
           'Adaptive routing hashes RoCEv2 queue-pair flows dynamically across equal-cost optical spine paths without packet reordering.\n\n' +
           'Micro-burst telemetry counters sample sub-millisecond egress queue depths across top-of-rack optical switches before transient tail-latency jitter accumulates.\n\n' +
-          'Co-designed Congestion Control keeps sustained RoCEv2 bisection utilization above 94 percent without head-of-line blocking during concurrent RAG inference.',
+          'Co-designed Congestion Control keeps sustained RoCEv2 bisection utilization above 94 percent without head-of-line blocking during concurrent RAG inference.\n\n' +
+          '### ECN Marking Threshold Calibration Across Pods\n' +
+          'Tuned exponential queue-depth marking windows signal congestion to optical NIC congestion control loops long before PFC pause storms form.\n\n' +
+          '### Adaptive Packet Spraying Over Spine Links\n' +
+          'Symmetric flowlet spraying prevents colliding long-context KV migration flows from saturating single ECMP optical spine trunks.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1622,7 +1944,11 @@ export const DOCUMENTS = Object.freeze([
           'Dedicated management VLANs isolate telemetry exporters and Parquet vector sync traffic away from critical all-reduce lanes.\n\n' +
           'Automated link flap telemetry correlates optical eye-margin dip alerts cleanly with rack cooling inlet sensors.\n\n' +
           'Zero-copy RDMA scatter-gather descriptors avoid extra CPU memory staging copies when moving multi-megabyte quantized prompt caches between hosts.\n\n' +
-          'Deterministic RDMA flow pacing prevents storage backfill checkpoints from colliding with sub-200-ms interactive user prefill windows.',
+          'Deterministic RDMA flow pacing prevents storage backfill checkpoints from colliding with sub-200-ms interactive user prefill windows.\n\n' +
+          '### GPUDirect KV-Block Page Pinning Pools\n' +
+          'Pre-registering contiguous HBM memory regions for direct NIC scatter-gather eliminates per-request DMA pinning latency during disaggregated prefill handoffs.\n\n' +
+          '### Out-of-Band Parquet Storage VLAN Isolation\n' +
+          'Routing bulk vector shard replication onto dedicated management ports keeps latency-critical RDMA inference rails clean under index rebuilds.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1671,7 +1997,11 @@ export const DOCUMENTS = Object.freeze([
           'Refusal stress tests confirm queries naming FY2027 guidance, Japanese Yen targets, or preferred-stock dividends always trigger explicit `REFUSE` verdicts cleanly.\n\n' +
           'Red-team outputs undergo regex and AST scanning verifying zero raw HTML injection, script tags, or unverified extrapolated figures pass downstream.\n\n' +
           'Automated sanitizer test harnesses validate prompt delimiter wrappers against nested XML/JSON closing-tag attacks inside uploaded text files.\n\n' +
-          'Cross-tenant access control assertions verify restricted board memos remain invisible under direct lexical keyword probes from unprivileged tokens.',
+          'Cross-tenant access control assertions verify restricted board memos remain invisible under direct lexical keyword probes from unprivileged tokens.\n\n' +
+          '### Multi-Layer Indirect Injection Fuzzing\n' +
+          'Nightly red-team runs synthesize hidden markdown links and role-override payloads inside mock supplier docs to verify delimiter isolation.\n\n' +
+          '### Abstention Boundary Sensitivity Calibration\n' +
+          'Sweeping refusal cosine floors across negative boundary fixtures ensures strict abstention triggers cleanly without harming genuine period hits.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1683,14 +2013,18 @@ export const DOCUMENTS = Object.freeze([
           'If canary telemetry records two consecutive citation faithfulness violations or p95 TTFT > 350 ms breaches, automated controllers abort rollout and revert index pointers within 10 seconds.\n\n' +
           'Immutable deployment SHA receipts bind every served citation bundle to exact corpus revision and reranker configuration.\n\n' +
           'Rollback health checks evaluate live HTTP 200 status, Content-Security-Policy headers, and structured tool AST blocklists across every serving replica.\n\n' +
-          'Progressive traffic shifting preserves live in-flight user WebSockets while gracefully draining deprecated index versions without connection drops.',
+          'Progressive traffic shifting preserves live in-flight user WebSockets while gracefully draining deprecated index versions without connection drops.\n\n' +
+          '### Automated Canary TTFT & Grounding Watchdog\n' +
+          'Dedicated sidecar evaluators compare shadow canary faithfulness against frozen baseline windows every 60 seconds during live traffic shifts.\n\n' +
+          '### Instant Vector Alias Rollback Protocol\n' +
+          'Atomic metadata pointer flips return cluster reads cleanly to known-good index digests in under 10 seconds upon anomaly detection.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'POL-GATE-P4',
         text:
-          '## Post-Incident Causal Review & 《学习观》 Pattern Transfer Ledger\n' +
+          '## Post-Incident Causal Review & Pattern Transfer Ledger\n' +
           'Every near-miss incident logged by canary verifiers generates a reproducible minimal failing test case partitioned cleanly into `[A] Miss`, `[B] Period Drift`, `[C] Numeric`, or `[D] Refusal` buckets.\n\n' +
           'Weekly engineering reviews verify that resolved bug patterns stay locked in golden regression fixtures so identical failures never recur across quarterly corpus additions.\n\n' +
           'Compliance officers sign off quarterly on clean archive replay of golden citation verification traces.\n\n' +
@@ -1698,6 +2032,1631 @@ export const DOCUMENTS = Object.freeze([
           'Continuous failure-mode catalogs maintain auditable root-cause histories linking each regression fix back to automated regression unit tests.\n\n' +
           'Long-term audit vaults index both winning candidate chunk vectors and rejected near-miss distractors so external regulators can audit every boundary decision cleanly.\n\n' +
           'Immutable CI artifacts bundle exact benchmark precision metrics alongside sanitized diagnostic transcripts prior to unlocking automated cloud production rollouts.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  // ==================== NEW DOMAIN DOCS (+24 -> 48 TOTAL) ====================
+  // --- FINANCIAL (+4 -> 12 total) ---
+  Object.freeze({
+    id: 'fin-fy2025-margin-bridge',
+    title: 'Horizon Photonics — FY2024 to FY2025 Gross Margin Basis-Point Bridge',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-margin-schedule',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FIN-GMB-P1',
+        text:
+          '# FY2024 to FY2025 Consolidated Gross Margin Basis-Point Bridge\n' +
+          'Consolidated GAAP gross margin expanded 500 basis points from 66.40% in FY2024 to 71.40% in FY2025, driven primarily by Co-Packaged 800G Silicon Mix (+340 bps) and InP Wafer Epitaxy Yield Improvement (+190 bps).\n\n' +
+          '| Margin Bridge Driver | Impact (bps) | Cumulative GM % | Primary Cost Center |\n' +
+          '| --- | ---: | ---: | --- |\n' +
+          '| FY2024 Baseline Gross Margin | 6640 | 66.40% | Baseline |\n' +
+          '| Co-Packaged 800G Silicon Mix | +340 | 69.80% | Data Center Fab |\n' +
+          '| InP Wafer Epitaxy Yield Improvement | +190 | 71.70% | Cleanroom Line 3 |\n' +
+          '| Cleanroom Depreciation Step-Up | -115 | 71.20% | Test Equipment |\n' +
+          '| Sovereign Assembly Tariffs | -45 | 70.75% | Customs Reserve |\n\n' +
+          'Cleanroom depreciation stepped up by -115 bps as metrology racks entered service in Q2 FY2025, partially offset by +65 bps of substrate freight consolidation.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-margin-bridge-fy2025']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FIN-GMB-P2',
+        text:
+          '## Overhead Absorption & Fab Scrap Control\n' +
+          'Cleanroom Line 3 increased usable laser die per indium phosphide wafer from 74.2% in FY2024 to 86.1% across FY2025 production lots, capturing 190 basis points of margin uplift.\n\n' +
+          'Higher optical binning yields trimmed rework labor hours per shipment lot and lowered variable resin scrap expenses across domestic and European cleanroom sites.\n\n' +
+          'Test socket wear rates improved 18% after thermal chuck redesigns, reducing consumables variance per tested module cleanly within budgeted manufacturing overhead bands.\n\n' +
+          'Cleanroom wafer cassette tracking logs every die-sort bin transition inside immutable ERP work-order ledgers linked to physical lot barcodes.\n\n' +
+          'Reconciling overhead absorption across multiple cleanroom lines isolates fixed depreciation charges from variable packaging chemical consumption per shipped unit.\n\n' +
+          'Supervisory engineering reviews audit scrape-recovery yields weekly to verify margin basis-point gains trace cleanly back to hardware yield telemetry.\n\n' +
+          'Precision wafer-probe voltage binning isolates high-speed 224G PAM4 optical lanes before substrate ball-grid-array attachment locks die onto organic interposers.\n\n' +
+          'Cleanroom environmental particle counters gate sub-micron alignment benches automatically whenever differential HEPA pressure slips below ISO Class 4 thresholds.\n\n' +
+          'Standard cost accounting rolls quarterly precious-metal scrap credits directly into packaging variance accounts using weighted FIFO inventory valuation.\n\n' +
+          'Capital depreciation models schedule 60-month straight-line write-downs across automated burn-in chambers and deterministic bit-error-rate test racks.\n\n' +
+          '### Epitaxy Lot Reconciliation & Yield Variance Controls\n' +
+          'Automated metrology benches log wafer bow, lattice strain, and active laser threshold current across every boule slice before cleaving optical waveguides. Statistical outlier lots trigger quarantined optical burn-in sampling while engineering teams isolate chamber gas flow drift across epitaxy reactors cleanly.\n\n' +
+          '### Cleanroom Scrap Credit & Absorption Reconciliations\n' +
+          'Weighted FIFO ERP scrap credits reconcile physical precious-metal reclamation receipts against budgeted submount rework rates across every fiscal close without co-mingling non-recurring tooling write-offs.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FIN-GMB-P3',
+        text:
+          '## Tariff Reserve & Logistics Optimization\n' +
+          'Sovereign customs reserve accruals reduced gross margin by 45 basis points during second-half shipments as bonded assembly transit routes shifted toward direct air charter corridors.\n\n' +
+          'Consolidated regional warehousing eliminated duplicate cold-chain re-inspections and contributed 65 basis points of inbound substrate freight savings during FY2025.\n\n' +
+          'Finance reconciles every manufacturing cost variance ledger against physical ERP bill-of-material lot receipts on a locked fiscal cutoff calendar.\n\n' +
+          'Bonded corridor transit telemetry tracks customs hold duration across regional hubs so tariff accrual estimates match actual commercial invoice clearing dates.\n\n' +
+          'Long-horizon ocean freight hedges dampen seasonal spot-rate swings on passive aluminum optical housing deliveries entering regional assembly centers.\n\n' +
+          'Treasury controllers segregate duty-drawback recoverables from quarterly GAAP gross margin schedules until foreign export verification closes.\n\n' +
+          'Air-charter slot hedging reserves priority temperature-controlled pallet capacity across peak hyperscale quarter-end shipment waves.\n\n' +
+          'Inbound ceramic ferrule suppliers certify lot optical flatness interference maps electronically before bonded warehouse gates release payment triggers.\n\n' +
+          'Customs tariff audits verify harmonized schedule codes across coherent digital signal processors versus passive fiber patch cords cleanly.\n\n' +
+          '### Customs Harmonized Coding & Bonded Freight Settlement\n' +
+          'Cross-border customs filings segregate high-speed coherent DSP modules from passive stainless-steel bulkhead optics cleanly so tariff reserve accruals reflect exact port inspection rates per quarterly shipping manifest. Reconciling bonded warehouse clearing timestamps prevents duplicate accrued customs reserve entries across quarter cutoffs.\n\n' +
+          '### Forward Logistic Capacity Reservation Ledger\n' +
+          'Cold-chain air freight slot allocations lock temperature stability within two degrees Celsius across peak quarter-end cloud cluster handoffs while capping emergency courier expedite surcharges. Weekly finance audits match contracted pallet slot utilization against physical charter departure receipts.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FIN-GMB-P4',
+        text:
+          '## Margin Variance Audit Controls\n' +
+          'Quarterly warranty reserve accruals remained bounded at +30 bps net reversal due to lower early-life transceiver field replacement claims.\n\n' +
+          'Gross margin bridge reconciliations explicitly keep FY2024 baseline figures isolated from FY2025 drivers to prevent cross-period numerator distortion in automated table retrieval.\n\n' +
+          'Internal financial reporting policies mandate dual-sign-off on any cumulative basis-point bridge restatement affecting product-mix or depreciation buckets.\n\n' +
+          'Structured reporting tables pin exact unit identifiers (basis points vs percentage margin) alongside column headers so deterministic SQL tools compute exact deltas without rounding drift.\n\n' +
+          '### Isolating Mix Gains From Process Depreciation\n' +
+          'Maintaining distinct basis-point waterfall lines guarantees analyst automation never confuses recurring silicon mix tailwinds with temporary depreciation adjustments.\n\n' +
+          '### Automated Reconciliation Against Cost-of-Revenue Ledgers\n' +
+          'Batch close validation runs sum individual basis-point bridge contributors cleanly back to headline GAAP margin expansion within 1 bp tolerance.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'fin-q4-fy2025-backlog',
+    title: 'Horizon Photonics — FY2025 Remaining Performance Obligation (RPO) & Backlog',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-backlog-disclosure',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FIN-RPO-P1',
+        text:
+          '# Remaining Performance Obligation (RPO) & Shipped Backlog Progression\n' +
+          'Remaining Performance Obligation (RPO) ended Q4 FY2025 at $6,420 million, up from $4,280 million at Q1 FY2025, with quarterly cancellation rates declining from 0.4% to 0.2%.\n\n' +
+          '| Quarter Horizon | Booked Backlog ($M) | Recognized ($M) | Cancellation % |\n' +
+          '| --- | ---: | ---: | ---: |\n' +
+          '| Q1 FY2025 Ending | 4280 | 2910 | 0.4% |\n' +
+          '| Q2 FY2025 Ending | 4890 | 3340 | 0.3% |\n' +
+          '| Q3 FY2025 Ending | 5640 | 3980 | 0.2% |\n' +
+          '| Q4 FY2025 Ending | 6420 | 4590 | 0.2% |\n\n' +
+          'Sovereign Optics Pool multi-year frame commitments represented $1,150 million of ending backlog with zero scheduled cancellations.',
+        tables: Object.freeze([TABLES_BY_ID['tbl-backlog-quarterly']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FIN-RPO-P2',
+        text:
+          '## Recognition Timing & Customer Deposit Schedules\n' +
+          'Approximately 71.5% of ending Q4 FY2025 RPO converts into recognized shipments within twelve months, while long-lead cleanroom test spares amortize over 24 to 36 months.\n\n' +
+          'Customer capacity deposits sit within deferred liabilities until factory acceptance sign-off transfers control cleanly under revenue recognition policy.\n\n' +
+          'Recognition cutoff controls verify signed shipping bills of lading and optical calibration certificates before releasing quarterly revenue entries from RPO buckets.\n\n' +
+          'Multi-year spares tranche obligations carry explicit calendar delivery windows mapped across quarterly service fulfillment schedules.\n\n' +
+          'Deferred warranty contract balances recognize ratably across 36-month field-replacement SLA coverage terms after customer hardware commission sign-off.\n\n' +
+          'Enterprise billing ledgers match shipped chassis serial barcodes directly against milestone acceptance receipts inside Oracle ERP sub-ledgers.\n\n' +
+          'Quarterly revenue assurance auditors sample top-twenty shipments to confirm contract terms carry zero unapproved side-letter price protection clauses.\n\n' +
+          '### Multi-Quarter Performance Obligation Release Schedule\n' +
+          'Factory witness inspection packets verify loopback receiver sensitivity and bit-error-rate margins prior to converting customer deposits from balance-sheet deferred liabilities into recognized quarter shipments.\n\n' +
+          '### Contract Modification & Swap Allocation Accounting\n' +
+          'Schedule pull-forward addenda require reciprocal treasury credit reviews and formal ERP amendment versioning before pulling committed silicon wafer capacity ahead of prior baseline customer slots.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FIN-RPO-P3',
+        text:
+          '## Tranche Breakdown & Delivery Covenants\n' +
+          'Non-cancellable multi-year spares agreements reached $980 million backed by minimum quarterly draw-down covenants and standby letters of credit.\n\n' +
+          'Regional enterprise campus switch commitments accounted for $740 million of scheduled backlog across distribution partners.\n\n' +
+          'Letters of credit backing multi-year Sovereign Optics Pool schedules require annual collateral review by treasury risk committees.\n\n' +
+          'Distributor sell-through telemetry reconciles hub inventory drawdowns separately from factory-direct hyperscale cluster build deliveries.\n\n' +
+          '### Distributor Inventory Audit & Sell-Through Visibility\n' +
+          'Channel portal telemetry matches downstream campus reseller activation keys with quarterly warehouse replenishment deliveries to enforce strict sell-through rather than channel-stuffing revenue cutoffs.\n\n' +
+          '### Sovereign Optics Standby Reserve Tranches\n' +
+          'Long-horizon sovereign optics pools maintain pre-tested warm spares inside bonded regional vaults under multi-year availability covenants backed by quarterly standby service billings.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FIN-RPO-P4',
+        text:
+          '## Backlog Quality & De-Booking Guardrails\n' +
+          'Every quarterly RPO ledger separates signed binding purchase orders from conditional framework letters of intent so retrieval queries never confuse pipeline interest with contracted backlog.\n\n' +
+          'Canceled slots require formal officer write-off before quarter close and appear directly in backlog variance schedules.\n\n' +
+          'Historical quarter comparisons across Q1 through Q4 FY2025 track backlog conversion velocity without mixing tentative uncontracted forecasts into recognized receipts.\n\n' +
+          'Automated audit assertions compare cumulative booked backlog changes against shipped revenue totals every fiscal period close.\n\n' +
+          'Rescheduling requests exceeding ninety days shift orders cleanly out of current-year RPO buckets into long-term deferred commitments.\n\n' +
+          'Customer credit limit utilization reviews run automatically prior to allocating constrained 800G cleanroom assembly bays.\n\n' +
+          'Backlog waterfall footnotes keep currency translation impacts isolated in constant-dollar USD millions so quarter comparisons never blur FX noise.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'fin-fy2025-rd-amort',
+    title: 'Horizon Photonics — R&D Expense Breakdown & Mask Set Amortization',
+    collection: 'financial',
+    fiscalPeriod: 'FY2025',
+    docType: 'synthetic-rd-note',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FIN-RD-P1',
+        text:
+          '# FY2025 Research & Development Engineering Programs\n' +
+          'Research and development outlays totaled $1,420 million in FY2025, allocating $610 million to co-packaged silicon photonics mask sets, $440 million to coherent DSP firmware, and $370 million to reliability qualification labs.\n\n' +
+          'Reticle mask sets reaching tape-out freeze amortize ratably over 36 months across shipped wafer volume rather than immediate expensing upon delivery.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FIN-RD-P2',
+        text:
+          '## Firmware Validation & Cryogenic Reliability Labs\n' +
+          'Coherent DSP error-correction firmware teams automated bit-error-rate sweeps over simulated 120 km fiber spans using hardware-in-the-loop emulators.\n\n' +
+          'Third-party compliance chambers validate optical thermal cycling stability from minus 40 to plus 85 degrees Celsius prior to volume qualification.\n\n' +
+          'DSP link simulation traces verify chromatic dispersion tolerance and FEC overhead budgets under worst-case multi-vendor fiber plant impairments.\n\n' +
+          'Engineering reliability reports catalog mean-time-between-failure distributions across accelerated aging burn-in racks before tape-out sign-off.\n\n' +
+          'Automated electro-optical eye-diagram regression testers archive Eye-Width and TDECQ pass margins across every silicon stepping revision.\n\n' +
+          'Cryogenic chamber telemetry streams vibration and laser wavelength drift metrics to automated anomaly detectors during thousand-hour soak windows.\n\n' +
+          'Firmware continuous integration enforces deterministic static analysis across low-level DSP equalization register configuration tables.\n\n' +
+          '### Automated Chromatic Dispersion & Link Margin Regression\n' +
+          'Hardware-in-the-loop optical benches inject calibrated polarization-mode dispersion across 120 km fiber spools every nightly firmware build to catch numerical equalization overflow before silicon tape-out.\n\n' +
+          '### Mask Reticle Engineering Change Control\n' +
+          'Formal lithography mask revision sign-offs tie serialized GDSII checksums cleanly to capitalized reticle depreciation schedules across multi-year optical wafer ramps.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FIN-RD-P3',
+        text:
+          '## Capitalized Engineering Software & Test Infrastructure\n' +
+          'Internal factory-calibration control suites totaling $88 million met capitalization milestones after architectural feasibility sign-off.\n\n' +
+          'Routine production test fixture calibration remains classified as period manufacturing engineering support without balance-sheet deferral.\n\n' +
+          'Amortization schedules map capitalized mask sets across exact shipped wafer production runs, reviewing residual useful life quarterly.\n\n' +
+          'Internal software engineering ledgers separate new-architecture firmware prototypes from ongoing production defect-triage tickets cleanly.\n\n' +
+          'Reticle mask depreciation schedules align amortization tranches directly with projected 300 mm silicon wafer tape-out useful volumes.\n\n' +
+          'Third-party certification laboratory fees accrue cleanly by milestone test batch upon issuance of Telcordia optical compliance dossiers.\n\n' +
+          'Lab equipment spare laser sources capitalize under machinery accounts once installation calibration meets factory tolerance bands.\n\n' +
+          '### Cleanroom Lab Depreciation & Process Tax Credits\n' +
+          'Sub-micron probe stations and tunable external-cavity laser racks depreciate strictly along linear capital schedules separate from variable chemical process R&D tax credit filings.\n\n' +
+          '### Inter-Segment Engineering Transfer Pricing\n' +
+          'Shared coherent transceiver IP libraries allocate engineering hours transparently across Data Center Compute and Sovereign Optics business units using auditable engineering timecard ledgers.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FIN-RD-P4',
+        text:
+          '## Tax Credit Offsets & Patent Escrow\n' +
+          'Domestic cleanroom process research credits reduced statutory income tax provision by $94 million during FY2025.\n\n' +
+          'Cross-licensing patent escrows remain segregated cleanly from recurring hardware royalty receipts.\n\n' +
+          'Statutory tax credit filings document cleanroom process chemistry milestones with timestamped laboratory validation notebooks.\n\n' +
+          'Research allocation disclosures align product family expense totals identically across segment footnotes and R&D functional line items.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'fin-fy2026-foundry-contracts',
+    title: 'Horizon Photonics — FY2026 Silicon Photonics Wafer Supply Prepayments',
+    collection: 'financial',
+    fiscalPeriod: 'FY2026',
+    docType: 'synthetic-supply-contract',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'FIN-WF-P1',
+        text:
+          '# FY2026 Silicon Photonics Foundry Capacity Commitments\n' +
+          'Entering FY2026, Horizon Photonics executed $920 million in refundable wafer capacity reservations securing dedicated 300 mm silicon photonics lithography windows through calendar 2027.\n\n' +
+          'Shortfall take-or-pay penalty exposure caps strictly at 8.5 percent of undrawn quarterly wafer lots if cluster ramp schedules shift.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'FIN-WF-P2',
+        text:
+          '## Precious Metal Hedging & Packaging Allocation\n' +
+          'Gold-tin eutectic solder preform exposure for hermetic laser submounts is 80 percent hedged across four quarterly forward contracts.\n\n' +
+          'Cleanroom probe card lead times stabilized at eleven weeks after second-source Japanese substrate certification completed.\n\n' +
+          'Precious metal swap lines match quarterly module shipment pacing to avoid unhedged inventory revaluation noise in operating expenses.\n\n' +
+          'Quality assurance teams inspect incoming epitaxy wafer flat-band flatness metrics automatically before issuing foundry milestone releases.\n\n' +
+          'Automated chemical-vapor-deposition thickness sensors validate sub-nanometer nitride waveguide uniformity across wafer edge dies.\n\n' +
+          'Foundry supply portal integrations track serialized FOUP pods continuously across cleanroom lithography and backend chemical-mechanical polish.\n\n' +
+          'Statistical process control gates quarantine off-spec wafer lots instantaneously before costly coherent DSP flip-chip bonding proceeds.\n\n' +
+          '### Substrate Multi-Source Qualification Gates\n' +
+          'Second-source Japanese and European indium phosphide wafer vendors complete thousand-hour continuous bias stress tests prior to receiving shared quarterly foundry purchase allocations.\n\n' +
+          '### Hermetic Lid Sealing & Precious Metal Hedging\n' +
+          'Eutectic gold-tin solder inventories match quarterly forward hedging tranches so commodity metal swings remain isolated from cleanroom gross margin forecasts.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'FIN-WF-P3',
+        text:
+          '## Supplier Concentration Audit & Dual-Sourcing\n' +
+          'No single passive grating subcontractor exceeds 19 percent of quarterly bill-of-materials cost following FY2025 dual-qualification milestones.\n\n' +
+          'Escrow buffer wafers remain stored at two geographically decoupled bonded vaults for rapid line recovery.\n\n' +
+          'Vendor diversification contracts cap single-site packaging concentration below 25 percent during peak cluster rollout quarters.\n\n' +
+          'Joint engineering change review boards validate cleanroom mask revisions 90 days ahead of quarterly foundry lot commitments.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'FIN-WF-P4',
+        text:
+          '## Financial Statement Presentation Distinction\n' +
+          'Capacity prepayments classify under non-current supply assets when wafer delivery windows extend beyond twelve fiscal months.\n\n' +
+          'Note that FY2026 supply contracts cover wafer reservations only and do not establish audited FY2027 consolidated net income guidance.\n\n' +
+          'Prepayment roll-forward schedules track cumulative draws against minimum quarterly volume commitments cleanly across balance-sheet footnotes.\n\n' +
+          'Refusal gates rely on explicit contractual boundaries so supply reservations are never extrapolated into unauthorized forward revenue guidance.\n\n' +
+          'Balance-sheet disclosures separate refundable supplier capacity deposits from non-refundable tooling design fees cleanly.\n\n' +
+          'Working capital reviews track inventory turns across finished optical modules versus strategic raw indium phosphide wafer stockpiles.\n\n' +
+          'Long-term purchase obligation maturity tables bucket cash commitments across twelve-month fiscal bands through FY2028.\n\n' +
+          '### Shortfall Penalty Bounds & Capacity Utilization Telemetry\n' +
+          'Contracted take-or-pay exposure floors cap maximum quarterly undrawn capacity penalties at 8.5 percent while preserving priority cleanroom lithography rescheduling rights.\n\n' +
+          '### Separation of Supply Commitments from Revenue Forecasts\n' +
+          'Accounting reviewers verify that capacity prepayments under non-current supply assets never leak into unsubstantiated forward income guidance claims inside RAG retrieval stores.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  // --- ANYSCALE (+4 -> 10 total) ---
+  Object.freeze({
+    id: 'anyscale-contextual-headers',
+    title: 'Anyscale RAG Patterns — Contextual Chunk Headers & Parent-Child Linking',
+    collection: 'anyscale',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'ANY-CTX-P1',
+        text:
+          '# Contextual Retrieval Headers & Parent-Child Document Windows\n' +
+          'Isolating a 300-character child chunk often strips crucial entity names, fiscal periods, or table column headers needed for accurate retrieval.\n\n' +
+          'Contextual Retrieval prepends a concise metadata header ([Document · Section · Period · Table Header]) to every indexed passage before embedding and BM25 tokenization while preserving exact raw character offsets for span highlighting.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'ANY-CTX-P2',
+        text:
+          '## Decoupling Search Unit from Synthesis Parent Window\n' +
+          'Searching small focused child slices yields tighter vector cosine focus, while expanding hits to their parent section window supplies full surrounding caveats at generation time.\n\n' +
+          'Parent IDs map many-to-one without duplicating embedding storage vectors.\n\n' +
+          'Sliding child windows averaging 320 UTF-16 code units capture sharp semantic nuclei without mixing unrelated subheadings.\n\n' +
+          'During online assembly, adjacent child hits sharing the same parent identifier merge cleanly into contiguous evidence spans so prompt budgets avoid redundant duplicate text.\n\n' +
+          'Empirical financial-filing benchmarks show contextual section headers cut cross-year confusion sharply when companies reuse identical table captions across fiscal reports.\n\n' +
+          'Parent lookup stores index physical page bounds, section paths, and document digests cleanly in SQLite or key-value sidecars alongside the vector index.\n\n' +
+          'Sibling-chunk stitching merges touching candidate windows that belong to the same continuous prose argument before token counting runs.\n\n' +
+          'Contextualized BM25 indexes weigh raw passage terms at full TF strength while treating prepended document metadata tags as disambiguating boosts.\n\n' +
+          'Incremental re-indexing updates changed section slices only, leaving untouched child vectors cached under content-addressed chunk SHA hashes.\n\n' +
+          '### Contextual Prefix Envelope Format Specification\n' +
+          'Every prepared child vector receives a deterministic structured envelope tag carrying collection, canonical document ID, fiscal period, section heading, and parent table schema name. Prepending immutable document headers ensures isolated short clauses never confuse fiscal dates or product families.\n\n' +
+          '### Dual View Preservation During Highlight Inspection\n' +
+          'Span highlighters render exact unmodified PDF characters inside UI drawers while passing contextualized chunks seamlessly into downstream dense encoders and Okapi BM25 term analyzers. Tracking clean original UTF-16 indices keeps document viewer underlines millimeter-exact.\n\n' +
+          '### Sibling Span Coalescing Before Token Assembly\n' +
+          'Merging contiguous retrieved child chunks under a shared parent section prevents overlapping boundary text from inflating assembled prompt token counts unnecessarily.\n\n' +
+          '### Incremental Section Hash Caching\n' +
+          'Fingerprinting section headers together with raw child passage strings avoids re-generating unchanged contextual envelopes across minor addendum edits.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'ANY-CTX-P3',
+        text:
+          '## Cost Control via Prefix Batching\n' +
+          'When generating contextual headers offline over large filings, placing the full shared source document first in the prompt prefix reuses cached KV states and cuts token cost by up to 65 percent.\n\n' +
+          'Deterministic metadata templates ([title | period | h2_heading]) offer a zero-LLM alternative with immediate offline determinism.\n\n' +
+          'Ray Data map stages batch metadata header synthesis deterministically across CPU workers before streaming finalized chunks to GPU embedders.\n\n' +
+          'Separating display formatting from lexical BM25 strings lets UI highlighters underline raw source quotes while dense retrieval leverages structural section context.\n\n' +
+          'Regression audits confirm contextual headers never alter underlying source UTF-16 coordinates when linking citations back to the original PDF page.\n\n' +
+          '### Prefix Reuse Economics on Batch Header Pass\n' +
+          'Caching shared system templates and source document spans in HBM lowers marginal input prefill overhead sharply when indexing large filings.\n\n' +
+          '### Deterministic Metadata Header Templates\n' +
+          'Template-driven structural prefixes provide zero-latency reproducibility across local browser notebooks where external LLM header generation is off.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'ANY-CTX-P4',
+        text:
+          '## Measuring Contextual Header Lift Without Leakage\n' +
+          'Ablations track Recall@5, MRR, and false-period collisions against un-prefixed chunks on held-out queries.\n\n' +
+          'Strict provenance spans continue referencing raw source UTF-16 byte offsets rather than counting synthetic header prefix characters.\n\n' +
+          '### Toggleable Header Ablation Verification\n' +
+          'Evaluating identical query sweeps with contextual headers toggled off versus on demonstrates measurable cross-period precision improvement quantitatively. Structured provenance spans maintain identical byte alignments under both toggle modes cleanly inside local benchmarks.\n\n' +
+          '### Preserving Byte-Exact Span Highlighters\n' +
+          'Keeping contextual header prefixes strictly isolated from rendered UI source offsets ensures citation jumps highlight raw PDF characters cleanly. Keeping synthetic headers outside UTF-16 slice maps preserves visual cursor inspection fidelity end-to-end.\n\n' +
+          '### Deterministic Metadata Key Serialization\n' +
+          'Concatenating canonical document titles, fiscal tags, and parent table IDs alphabetically removes prompt-order jitter across corpus refreshes. Deterministic envelope builders guarantee identically chunked vectors across repeated offline builds cleanly.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'anyscale-colbert-late-interaction',
+    title: 'Anyscale RAG Patterns — Bi-Encoder, ColBERT MaxSim & Cross-Encoder Reranking',
+    collection: 'anyscale',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'ANY-COL-P1',
+        text:
+          '# Reranking Paradigms: Bi-Encoder, ColBERTv2 MaxSim, and Cross-Encoder\n' +
+          'Comparing Bi-Encoder Dense Retrieval (78.6% Recall@10, 6.5 ms), ColBERTv2 Late Interaction (91.5% Recall@10, 24.0 ms, 4.80x index overhead), and Hybrid + Cross-Encoder Top-25 (93.8% Recall@10, 48.0 ms, 1.12x overhead) quantifies latency versus fine-grained token alignment.\n\n' +
+          '| Retriever Architecture | Recall@10 (%) | p95 Rerank (ms) | Index Overhead |\n' +
+          '| --- | ---: | ---: | ---: |\n' +
+          '| BM25 Lexical Baseline | 72.4 | 4.2 | 0.12x |\n' +
+          '| Bi-Encoder Dense (384-d) | 78.6 | 6.5 | 1.00x |\n' +
+          '| ColBERTv2 Late Interaction | 91.5 | 24.0 | 4.80x |\n' +
+          '| Hybrid + Cross-Encoder Top-25 | 93.8 | 48.0 | 1.12x |',
+        tables: Object.freeze([TABLES_BY_ID['tbl-retrieval-modes-bench']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'ANY-COL-P2',
+        text:
+          '## How ColBERT MaxSim Preserves Per-Token Fidelity\n' +
+          'Instead of collapsing an entire 400-token chunk into a single mean-pooled embedding vector, ColBERTv2 keeps projected per-token vectors for query terms and sums maximum cosine similarity across document tokens.\n\n' +
+          'Multi-vector token matrices multiply RAM footprint unless quantized with residual 2-bit codecs.\n\n' +
+          'PLAID pruning filters inverted centroid lists rapidly to evaluate MaxSim scoring over only high-candidate token clusters.\n\n' +
+          'Token-level interaction excels on rare multi-word product names and nested compliance qualifiers where pooled dense vectors smear subtle negation words.\n\n' +
+          'Maintaining explicit index-size budgets helps teams weigh ColBERTv2 4.80x storage multipliers against single-vector HNSW latency SLAs cleanly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'ANY-COL-P3',
+        text:
+          '## Two-Stage Cascade: Fast Fusion into Cross-Encoder\n' +
+          'Running joint self-attention across 50,000 passages is prohibitively slow online, so two-stage pipelines run Hybrid BM25 + Dense RRF (k=60) over the full index first, then pass only the Top-25 candidates to a Cross-Encoder.\n\n' +
+          'Fine-tuning the first-stage Bi-Encoder via Multiple Negatives Ranking Loss (MNRL) narrows domain vocabulary gaps before reranking runs.\n\n' +
+          'In-batch hard negatives mined from sibling fiscal years teach dense encoders to penalize wrong-quarter matches even under near-identical sentence templates.\n\n' +
+          'Interactive notebooks plot stacked Hybrid RRF + Cross-Encoder contribution bars so engineers verify which stage reversed lexical versus semantic tie-breakers.\n\n' +
+          'Cross-Encoder scores serve as calibrated relevance signals cleanly gated above explicit abstention thresholds.\n\n' +
+          'Distilling slow 24-layer Cross-Encoder teachers into compact 6-layer student rerankers preserves over 98 percent of NDCG@10 gains at one-quarter GPU latency.\n\n' +
+          'Temperature scaling aligns heterogeneous dense, BM25, and rerank logits onto interpretable confidence bands prior to answer gating.\n\n' +
+          'Dynamic batching groups concurrent search candidate pairs cleanly across variable query lengths inside ONNX Runtime or TensorRT engines.\n\n' +
+          '### Residual Codec Tradeoffs in Late Interaction Indexing\n' +
+          'ColBERTv2 pairs centroid indexing with 2-bit quantized residual vectors so token-level MaxSim scoring scans candidate sub-matrices rapidly while containing index RAM blowup. Periodic centroid re-clustering keeps recall degradation negligible as dynamic corpora add fresh product announcements.\n\n' +
+          '### Calibrating Two-Stage Cutoff Budgets\n' +
+          'Recall ablation matrices sweep Stage-1 union candidate pools from Top-20 to Top-100 so Cross-Encoder reranking latency never chokes rare lexical exact-match queries. Dynamically expanding cutoffs strictly when Stage-1 RRF scores sit closely clustered improves borderline accuracy safely.\n\n' +
+          '### Token-Level Interpretability Heatmaps\n' +
+          'Recording per-query-token maximum similarity offsets highlights precisely which phrase inside a multi-paragraph compliance manual anchored the top late-interaction score.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'ANY-COL-P4',
+        text:
+          '## Selecting the Reranker Under Latency SLAs\n' +
+          'Interactive browser and mobile flows with tight 150 ms end-to-end budgets prefer Hybrid RRF plus lightweight Cross-Encoder reranking on CPU/GPU, whereas batch compliance scanners leverage ColBERT residual compression cleanly.\n\n' +
+          '### Dynamic Stage-1 Candidate Pool Sizing\n' +
+          'Expanding Stage-1 RRF pools adaptively when candidate cosine margins sit narrowly improves hard recall cleanly inside multi-hop retrieval passes. Wider initial candidate pools feed stronger contextual tie-breakers to second-stage neural cross-encoders.\n\n' +
+          '### Late Interaction Quantized Vector Footprint\n' +
+          'Pairing 2-bit residual compression with PLAID centroid pruning trims dense token matrix overhead cleanly for large archival regulatory collections. Compact per-token vector codecs unlock laptop RAM feasibility while retaining crisp exact-phrase MaxSim scores.\n\n' +
+          '### Batch Normalization of Heterogeneous Scores\n' +
+          'Projecting lexical BM25 scores and dense similarities onto parameter-free reciprocal ranks eliminates domain-specific scalar tuning drift seamlessly across heterogeneous domains.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'anyscale-multihop-decomposition',
+    title: 'Anyscale RAG Patterns — Multi-Hop Query Decomposition & Evidence Merge',
+    collection: 'anyscale',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'ANY-HOP-P1',
+        text:
+          '# Multi-Hop Query Decomposition & Sub-Question Verification Loop\n' +
+          'Complex synthesis questions spanning two disjoint filings or product revisions fail under single-vector search because no one passage contains both half-answers.\n\n' +
+          'Decomposition plans split composite questions into atomic sub-queries, execute parallel filtered retrievals, and verify each sub-claim separately before final synthesis.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'ANY-HOP-P2',
+        text:
+          '## Preventing Drift Across Iterative Hops\n' +
+          'Each hop carries bounded retry caps (max_hops <= 3) and inherits strict metadata filters such as entity ID and fiscal cutoff so intermediate broad queries cannot inject stale distractor periods.\n\n' +
+          'Unresolved sub-questions propagate partial missing-evidence markers explicitly rather than silently hallucinating bridge links.\n\n' +
+          'Graph schedulers trace parent-child query trees so every final numeric derivation points back to specific sub-hop retrieval IDs.\n\n' +
+          'Parallel sub-query execution caps total wall-clock latency to the slowest individual hop instead of scaling linearly across sequential tool round-trips.\n\n' +
+          'Cycle detection prevents recursive decomposition loops from re-issuing identical normalized sub-questions.\n\n' +
+          'Dependency DAGs separate independent parallel lookups from serial variable-binding hops where Hop 2 requires an entity resolved in Hop 1.\n\n' +
+          'Structured numeric hops execute against SQL schema engines cleanly rather than asking prose LLMs to perform multi-hop addition inside scratchpads.\n\n' +
+          'Execution budgets cap per-hop candidate expansion counts deterministically so fan-out latency remains predictable under complex nested queries.\n\n' +
+          '### Entity-Pinned Metadata Propagation Across Sub-Hops\n' +
+          'When Hop 1 resolves a specific subsidiary filing or fiscal quarter key, downstream sub-queries inherit strict metadata filters so Hop 2 never pulls outdated legacy annual periods. Immutable trace IDs bind sibling branch queries tightly onto matching regulatory provenance sets.\n\n' +
+          '### Failure Propagation Over Partial Sub-Query Failures\n' +
+          'Instead of filling gaps silently from model priors, orchestration graphs emit structured missing-hop diagnostics whenever any required dependency sub-query drops below threshold. Partial answers clearly delineate resolved primary hops from unverified secondary comparative claims.\n\n' +
+          '### Sub-Query Cache Deduplication Across Fan-Out\n' +
+          'Normalizing decomposed sub-questions chronologically lets concurrent composite evaluations reuse shared lexical and dense hop results directly without redundant vector scans.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'ANY-HOP-P3',
+        text:
+          '## Deduplicating Evidence Graphs Before Packing\n' +
+          'Before context packing, returned spans from sub-queries deduplicate by canonical chunkId and re-rank by union score so repeated high-frequency paragraphs never crowd out secondary hop evidence.\n\n' +
+          'Edges-first ordering keeps the primary claim and comparison hop on high-attention prompt boundaries.\n\n' +
+          'Hop-tagged citation slots like [E1] (Hop 1) and [E2] (Hop 2) let answer verifiers confirm every causal branch carried distinct grounded support.\n\n' +
+          'Token accounting budgets reserve balanced slots across sub-questions so long early passages never starve later comparative evidence.\n\n' +
+          'Audit logs retain intermediate decomposition traces separately from end-user response citations.\n\n' +
+          '### Balanced Hop Slot Quotas in Prompt Packing\n' +
+          'Allocating fixed minimum slots per decomposed entity branch stops verbose background pages from crowding out essential numeric proof slices.\n\n' +
+          '### Entity-Constrained Sub-Query Rewriting\n' +
+          'Resolving pronoun ambiguities cleanly inside sub-hop expansion prompts improves BM25 exact term matching across disjoint multi-year disclosures.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'ANY-HOP-P4',
+        text:
+          '## Explicit Abstention on Missing Bridge Facts\n' +
+          'If Hop 2 finds zero grounded citations for a required comparative entity, the overall verification controller transitions to PARTIAL or REFUSE instead of blending mismatched fiscal years cleanly.\n\n' +
+          '### Unresolved Sub-Hop Diagnostic Traces\n' +
+          'Recording which decomposed query branch returned empty grounded support helps engineers widen synonyms or adjust missing domain terminology rapidly. Inspectable hop diagnostic objects preserve full retrieval failure breadcrumbs cleanly for root-cause debugging.\n\n' +
+          '### Separating Multi-Entity Comparison Windows\n' +
+          'Tagging each retrieved passage with its originating hop query ID guarantees verifier passes never satisfy Entity A criteria using Entity B text. Entity isolation enforces clean per-company attribution inside cross-vendor quantitative briefings.\n\n' +
+          '### Acyclic Sub-Query Graph Termination\n' +
+          'Normalized query-string bloom checks prevent iterative decomposition loops from expanding circular paraphrased sub-questions endlessly, locking bounded latency determinism.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'anyscale-ocr-dual-index',
+    title: 'Anyscale RAG Patterns — Layout-Aware OCR & Dual Table/Prose Indexing',
+    collection: 'anyscale',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'ANY-OCR-P1',
+        text:
+          '# Layout-Aware Document Parsing & Dual Table/Prose Index Paths\n' +
+          'Naive PDF text dumps interleave multi-column footnotes and floating table captions, corrupting dense embeddings.\n\n' +
+          'Production ingestion routes clean native-text streams through bounding-box column ordering while dispatching scanned multi-column scans to layout OCR models, emitting both semantic chunks and structured relational rows.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'ANY-OCR-P2',
+        text:
+          '## Dual Indexing: Summary Representation vs Exact Table Row Schema\n' +
+          'Embedding a natural-language table summary catches conceptual queries cleanly while preserving full cell numeric precision inside an indexed relational store.\n\n' +
+          'Each table summary retains a foreign key pointing back to exact structured row coordinates and physical page numbers.\n\n' +
+          'Dual-indexing lets natural-language questions locate relevant schedule documents rapidly while delegating sums and shares to deterministic SQL tables.\n\n' +
+          'Reading-order reconstructors sort multi-column bounding boxes top-to-bottom per column prior to chunking so prose sentences never jump mid-line across margins.\n\n' +
+          'Confidence heatmaps flag scanned tables with warped cell lines cleanly for offline human verification.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'ANY-OCR-P3',
+        text:
+          '## Guarding Header-to-Cell Continuity Across Page Breaks\n' +
+          'Multi-page financial schedules often repeat column units only on page N while continuing rows onto page N+1.\n\n' +
+          'Layout parsers propagate parent column headers and currency multipliers across continuation pages before atomic serialization runs.\n\n' +
+          'Footnote markers inside parsed numerical cells attach cleanly as provenance warnings rather than silently distorting parsed floats.\n\n' +
+          'Dual-path verification asserts extracted Markdown pipe tables match structured SQL table row counts with zero dropped totals.\n\n' +
+          'Cell-coordinate overlays highlight exact bounding boxes back onto rendered PDF page images so human reviewers verify OCR outputs effortlessly.\n\n' +
+          'Table caption extractors propagate units like millions, basis points, and kilowatts directly into indexed relational table metadata records.\n\n' +
+          'Heuristic header detectors distinguish decorative rule lines cleanly from genuine column separators across SEC and technical datasheet tables.\n\n' +
+          '### Bounding-Box Multi-Column Reading Order Recovery\n' +
+          'Geometric layout analyzers cluster XY coordinate intervals per visual column strip before joining lines, preventing left-column footnotes from slicing across right-column income metrics. Topological column sorting enforces left-to-right page flow reliably across dense financial filings.\n\n' +
+          '### Foreign-Key Traceability Between Summary Chunks & SQL Tables\n' +
+          'Every natural-language schedule summary embeds its canonical table ID so text searches jump straight into deterministic relational SQL calculations. Bidirectional links keep prose commentary tightly anchored to verified cell coordinates across multi-page reports.\n\n' +
+          '### Handling Merged Row Headers During OCR Reconstruction\n' +
+          'Spanned subtotal header rows unfold explicitly down child detail entries during CSV serialization so downstream relational filters never lose parent group categories.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'ANY-OCR-P4',
+        text:
+          '## Regression Pinning Extracted Artifacts\n' +
+          'Versioned parse schemas compare extracted table cell counts and UTF-16 character checksums on sample documents prior to deploying upstream PDF parser upgrades.\n\n' +
+          '### Multi-Column Baseline Ordering Invariants\n' +
+          'Checking extracted sentence adjacency metrics against labeled dual-column benchmark pages catches accidental cross-column line merges before indexing. Topological visual sorting tests prevent interleaved footnote corruption across complex annual schedules.\n\n' +
+          '### Numeric Cell Multiplier Inheritance\n' +
+          'Propagating currency headers down grouped table rows cleanly preserves scaling semantics even when child rows span page-break boundaries. Explicit scale labels block unannotated dollar-versus-percentage unit confusion downstream.\n\n' +
+          '### Automated Layout Diff Snapshot Suites\n' +
+          'Pinning expected table row counts and UTF-16 span digests inside CI catches silent downstream PDF parser drift cleanly across quarterly filings.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  // --- SYSTEMS (+8 -> 8 total) ---
+  Object.freeze({
+    id: 'sys-agent-continue-l1-l6',
+    title: 'Agent Continue v5.9.1 — 6-Layer L1–L6 Bridge & Bounded Self-Test',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-AC-P1',
+        text:
+          '# Agent Continue v5.9.1: L1–L6 Health Matrix & Bounded /ext/self-test\n' +
+          'Agent Continue connects browser MV3 automation across ChatGPT, Your Dot, Gemini, and Claude to a loopback Windows host exposing 18 core PowerShell/file/PTY/SSH tools plus 8 toggleable Computer Use UIA tools (26 total).\n\n' +
+          'Additive L1–L6 status diagnostics separate browser extension permissions (L1), Task Scheduler bridge state (L2), persistent Cloudflare Workers or OpenAI Tunnel relays (L3), OAuth/pairing tokens (L4), 26-tool MCP execution (L5), and Kill Switch/revocation gates (L6).',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-AC-P2',
+        text:
+          '## Bounded <5s Loopback Self-Test & Targeted Reboot Recovery\n' +
+          'One-click POST /ext/self-test validates 401 unauth denial, live echo + windows_status MCP execution, 404 unknown session ID rejection, public endpoint probe, revoked-token denial, and 423 BRIDGE_PAUSED lock checks within five seconds.\n\n' +
+          'Targeted reboot probes distinguish readyz 200 paired-token 401 (re-pair only) from tunnel drops and Task Scheduler stalls before recommending reinstalls.\n\n' +
+          'Concurrent loopback port checks across 39140..39150 complete under 450 ms so Connect Hub paints exact L1–L6 layer health pills instead of vague offline badges.\n\n' +
+          'Revoking tokens cascades cleanly across linked refresh families in OAuth 2.1 DCR storage.\n\n' +
+          'Stateless MCP compatibility preserves seamless handoffs while rejecting unknown non-empty Mcp-Session-Id headers with deterministic HTTP 404 errors.\n\n' +
+          'Watchdog scheduled tasks recover local loopback bindings cleanly across Windows logon sessions without demanding interactive UAC elevation prompts.\n\n' +
+          'OAuth 2.1 Dynamic Client Registration enforces strict client count bounds and per-minute rate limits against loopback registration floods.\n\n' +
+          'Redacted JSONL execution audit trails log every tool call principal, bounded timing receipt, and denied file-path boundary check safely.\n\n' +
+          '### Layer Isolation Between Local Bridge Daemon & Workers Relay\n' +
+          'Separating L2 Task Scheduler bridge readiness probes from L3 Cloudflare Workers OAuth 2.1 transport and L4 pairing checks lets operators repair single broken links without wiping local device secrets.\n\n' +
+          '### Constrained Consent & Tool Surface Boundaries\n' +
+          'Keeping 18 core headless shell/file/PTY/SSH tools strictly separated from 8 unlock-required UI Automation Computer Use tools guarantees safe headless operation even when display sessions lock.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-AC-P3',
+        text:
+          '## Paired-Button Gemini Consent Guard & Fake-IP Diagnosis\n' +
+          'Content script consent matching enforces visible paired Deny + Allow siblings on gem-banner and remy-confirmation-card surfaces alongside highRiskActionOptionPattern deny precedence.\n\n' +
+          'Defaulting remote transport to persistent Cloudflare Workers OAuth 2.1 relays eliminates ephemeral reboot URL churn while flagging TUN proxy Fake-IP DNS interception.\n\n' +
+          'Both HTTP relay handlers and OpenAI Tunnel stdio dispatch route cleanly through the unified mcp-security.mjs policy and Kill Switch guard.\n\n' +
+          'When PAUSED === true, tool invocations fail closed immediately with HTTP 423 BRIDGE_PAUSED without leaking secrets or partially executing commands.\n\n' +
+          'Computer Use UIA tools remain explicitly toggleable separate from the 18 core headless PowerShell, file, PTY, and OpenSSH tools.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-AC-P4',
+        text:
+          '## DPAPI Credential Isolation & SSH Agent Forwarding\n' +
+          'All bridge credentials reside protected under Windows DPAPI ProtectedData locally with zero plaintext keys persisted inside Chrome extension storage.\n\n' +
+          'Private Linux GPU nodes stay strictly off public ports, reached cleanly over Windows OpenSSH ssh-agent forwarding and ~/.ssh/config jump aliases.\n\n' +
+          '### Dual-Transport Health Checks & Auto-Reconnection\n' +
+          'Separate local tunnel and cloud relay heartbeats run independently so a sleeping edge workstation recovers automatically once local daemons resume. Exponential backoff timers include jitter bounds so reconnecting workers never flood authentication gateways simultaneously.\n\n' +
+          '### Bounded JSON Schema Input & Output Telemetry\n' +
+          'Strict MCP payload limits reject runaway command outputs and protect UI extension popups from unbounded stream buffers. Truncated terminal tails record exact byte offsets cleanly so operators inspect remaining remote logs interactively on demand.\n\n' +
+          '### Isolated Layer L1–L6 Fault Attribution\n' +
+          'Separating extension runtime checks from local HTTP health probes pinpoints broken host bridges versus expired OAuth sessions instantaneously during live triage sessions.\n\n' +
+          '### Read-Only Preflight Confirmation Before State Mutations\n' +
+          'Verification tools execute read-only environment probes ahead of mutating workspace files so partially broken remote SSH tunnels never strand incomplete edits.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-weflow-rbac-rag',
+    title: 'WeFlow-Harness — 4-Tier SQLite RBAC Hybrid RAG & RoleToolPruner',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-WF-P1',
+        text:
+          '# WeFlow-Harness: SQL-Level 4-Tier RBAC Hybrid Retrieval & Tool Pruning\n' +
+          'WeFlow-Harness enforces 4-tier SQLite RBAC via ALLOWED_DOMAINS_BY_ROLE (`client`, `welcoming`, `sales`, `dev`) across Allowed Domains and Allowed MCP Tools.\n\n' +
+          'Rather than filtering search hits after vector scoring—which leaks restricted existence via rank gaps—WeFlow injects ALLOWED_DOMAINS_BY_ROLE directly into SQLite FTS5 WHERE clauses before BM25 and dense RRF fusion.\n\n' +
+          'Each tier strictly bounds visibility: `client` accesses 1 Allowed Domain and 6 Allowed MCP Tools; `welcoming` accesses 2 domains and 11 tools; `sales` accesses 3 domains and 19 tools; `dev` accesses 4 domains and 34 Allowed MCP Tools.\n\n' +
+          '| Role Tier | Allowed Domains | Allowed MCP Tools | Provenance Ceiling |\n' +
+          '| --- | ---: | ---: | --- |\n' +
+          '| client | 1 | 6 | public_client |\n' +
+          '| welcoming | 2 | 11 | welcoming_showcase |\n' +
+          '| sales | 3 | 19 | private_company |\n' +
+          '| dev | 4 | 34 | internal_dev |',
+        tables: Object.freeze([TABLES_BY_ID['tbl-weflow-rbac-tiers']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-WF-P2',
+        text:
+          '## Monotonic Provenance Rank & Lossless Context Ledger\n' +
+          'PROVENANCE_RANK strictly orders ai_candidate (1) < verified_system (2) < user_fact (3), ensuring lower-trust unverified drafts can never overwrite explicit human-confirmed user facts.\n\n' +
+          'Symmetric two-way inbound and outbound scope allowlists keep private personal chats structurally decoupled from enterprise workspaces.\n\n' +
+          'SQLite WAL journaling pairs deterministic FTS5 lexical matching with serialized provenance rank tags.\n\n' +
+          'Calibrated 0-token abstention halts generation immediately whenever eligible role-filtered rows fall empty, refusing cross-domain leakage cleanly.\n\n' +
+          'Role context envelopes carry immutable session signatures verified before every storage read.\n\n' +
+          '### Pre-Fusion Role Partitioning in FTS5 Queries\n' +
+          'Filtering candidate documents inside SQLite index scans guarantees disallowed internal notes never enter RRF rank normalization pools. Executing authorization inside the physical storage index prevents side-channel rank inference attacks across tenant boundaries completely.\n\n' +
+          '### Deterministic Session Capability Masking\n' +
+          'Synchronizing role capability tokens across retrieval views and MCP tool execution ensures unprivileged workers receive matching scope constraints consistently end-to-end.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-WF-P3',
+        text:
+          '## RoleToolPruner & Zero-Import Edge Adapters\n' +
+          'RoleToolPruner strips write-capable MCP tools outside a worker role before JSON-RPC serialization, exposing 11 WEFLOW_PURE_READ_TOOLS cleanly for auditors.\n\n' +
+          'PEP 562 lazy module resolution keeps edge adapter cold imports below 85 modules across Windows and Linux CI matrices.\n\n' +
+          '### Read-Only Audit Tool Surface Enforcement\n' +
+          'Disabling state-mutating tool descriptors before capability negotiation guarantees auditor roles cannot accidentally invoke write commands.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-WF-P4',
+        text:
+          '## AST Cross-File Merge Gates & Parity Lab\n' +
+          'Concurrent worker edits pass deterministic AST symbol import validation before branch integration.\n\n' +
+          'A standalone zero-dependency ES module browser showcase mirrors every RBAC, Scope Matrix, and Tool Pruner invariant interactively.\n\n' +
+          'Deterministic role regression fixtures prove client queries never uncover welcoming, sales, or dev document counts via indirect IDF score leaks.\n\n' +
+          'Commit guards reject diffs touching protected policy modules unless accompanying AST symbol graphs confirm clean contract invariants.\n\n' +
+          'Structured JSON-RPC schemas expose exact error codes for denied tool invocations without leaking internal filesystem paths.\n\n' +
+          '### Zero-Import Edge Isolation & SQLite WAL Concurrency\n' +
+          'Decoupling platform UI automation drivers behind strict PEP 562 lazy loaders ensures core retrieval tests boot instantaneously with fewer than 85 loaded Python modules. SQLite write-ahead logging lets simultaneous read queries execute lock-free beside append-only telemetry writes.\n\n' +
+          '### Provenance Ledger Append-Only Verification\n' +
+          'Attempting to downgrade confirmed user_fact records with weaker ai_candidate entries raises deterministic invariant rejection errors inside harness merge verification suites. Monotonic trust lattice rules guarantee verified institutional corrections outrank noisy inferred hypotheses.\n\n' +
+          '### Cross-Channel Context Isolation Matrices\n' +
+          'Dedicated inbound and outbound allowlists ensure confidential direct messages never bridge inadvertently into public client demonstrations or shared retrieval shards.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-debate-engine-sarif',
+    title: 'DebateEngine v0.2.0 — Pydantic v2 Cross-Critique, CIS & CI SARIF',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-DEB-P1',
+        text:
+          '# DebateEngine v0.2.0: Preventing Multi-Agent Sycophancy with Typed SARIF Gates\n' +
+          'Unconstrained LLM debate loops rapidly collapse into verbose agreement that hides concrete software defects.\n\n' +
+          'DebateEngine enforces Pydantic v2 typed claim schemas requiring file path, line evidence, severity, and falsification conditions across rotated Devil’s Advocate critique rounds.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-DEB-P2',
+        text:
+          '## Conformity Impact Score (CIS) & Dissent Preservation\n' +
+          'The Conformity Impact Score measures how often isolated critics flip toward majority opinion without new evidentiary citations.\n\n' +
+          'Even after judge consensus synthesis, surviving minority high-severity critiques remain preserved inside structured consensus artifacts so reviewers never lose valid edge warnings.\n\n' +
+          'Rotating explicit Devil’s Advocate duties every round prevents fixed-persona stagnation and uncovers brittle concurrency or schema edge cases early.\n\n' +
+          'Quorum rules require structured counter-arguments backed by repository paths before any critic revises its initial severity score upward or downward.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-DEB-P3',
+        text:
+          '## Deterministic SARIF v2.1.0 Export for Pull-Request Diffs\n' +
+          'DebateEngine compiles verified risk entries directly into standard SARIF v2.1.0 JSON consumed by GitHub Code Scanning pull-request annotations.\n\n' +
+          'Schema validation drops malformed findings missing file locations cleanly before CI gate posting.\n\n' +
+          'Mapping Pydantic v2 issue IDs onto SARIF rule descriptors provides clickable GitHub Security alerts anchored to exact diff lines.\n\n' +
+          'Traceability logs archive every round proposal, rebuttal, and dissent delta deterministically as reproducible evaluation fixtures.\n\n' +
+          '### Blind Cross-Critic Identity Anonymization\n' +
+          'Stripping provider tags prior to multi-round adjudication prevents consensus scorers from deferring to perceived flagship model reputations.\n\n' +
+          '### Automated Regression Survival Telemetry\n' +
+          'Recording whether planted security bugs survive Stage-1 critiques measures true adversarial verification recall independently of consensus verbosity.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-DEB-P4',
+        text:
+          '## Identity Stripping & Interactive Demo Walkthrough\n' +
+          'Critic identities are stripped prior to consensus aggregation so judge prompts cannot anchor on specific model family names.\n\n' +
+          'Seven quantitative evaluation metrics benchmark dissent survival alongside precision against seeded defect suites.\n\n' +
+          'Structured verdict summaries force the final adjudicator to cite explicit surviving line numbers from both majority reviewers and the Devil’s Advocate.\n\n' +
+          'Deterministic prompt-budget caps prevent verbose low-signal debates from diluting critical security findings across multi-file diffs.\n\n' +
+          'SARIF category descriptors integrate natively into pull-request check annotations with zero manual parsing scripts.\n\n' +
+          '### Measuring Conformity Collapse via CIS Telemetry\n' +
+          'Tracking Conformity Impact Score deltas across critique rounds quantifies whether adversarial Devil’s Advocate prompts genuinely prevent peer sycophancy on subtle security regressions. Isolated blind critiques catch silent premature consensus across homogeneous model reviewers cleanly.\n\n' +
+          '### Dissent Serialization Inside Final Consensus Artifacts\n' +
+          'Retaining unresolved minority risk objects inside output envelopes ensures human reviewers inspect conflicting evidence directly instead of seeing flattened consensus summaries. Every dissenting objection preserves referenced file paths and line numbers for rapid PR triage.\n\n' +
+          '### Structured SARIF Rule Anchoring\n' +
+          'Translating verified consensus findings deterministically into GitHub Code Scanning SARIF entries links automated adversarial audits cleanly to pull-request inline annotations. Normalized SARIF location regions highlight exact vulnerable AST blocks across multi-file Git diffs cleanly.\n\n' +
+          '### Bounded Critique Round Token Budgets\n' +
+          'Applying crisp per-round character caps keeps multi-model adversarial debates sharp and focused cleanly on actionable regression diffs rather than generic stylistic commentary. Pruning redundant boilerplate greetings frees adjudicator attention slots strictly for concrete regression traces and dissenting failure evidence.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-reviewreceipt-blind',
+    title: 'ReviewReceipt — Order-Masked /blind AI Comparison & Locked Ballot Receipts',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-RR-P1',
+        text:
+          '# ReviewReceipt (/blind): Neutralizing Position and Brand Bias in Human Eval\n' +
+          'Side-by-side LLM evaluations frequently suffer from position bias (favoring left column A) and brand priors when model names remain visible.\n\n' +
+          'ReviewReceipt assigns complementary presentation permutations (order1 !== order2) across paired human raters in /blind adjudication rooms and masks vendor identity until both ballots lock.\n\n' +
+          '### Eliminating Systematic Brand Anchoring In Preference Suites\n' +
+          'Masking vendor model strings alongside exact complementary A/B slot flipping removes twin confounding variables from human preference adjudication, yielding reliable paired preference distributions.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-RR-P2',
+        text:
+          '## Ballot Locking & Canonical Permutation Inversion\n' +
+          'Only after ballots.length === 2 does the Hono backend invert per-rater permutation masks to map A/B/tie votes back onto true candidate identities.\n\n' +
+          'Locked adjudication rooms become immutable and emit tamper-evident JSON audit receipts.\n\n' +
+          'Permuted pairs defeat habitual first-column clicking across long evaluation batches without degrading reviewer speed.\n\n' +
+          'Database constraints block partial identity leaks so neither reviewer nor frontend polling endpoints can decode blind labels prematurely.\n\n' +
+          '### Complementary Column Order Inversion Proofs\n' +
+          'Verifying order1 !== order2 strictly at room creation ensures left-hand bias cancels mathematically when aggregating paired rater verdicts. Deterministic seed pairs track complementary permutation assignments transparently across room state restarts.\n\n' +
+          '### Tamper-Evident Double-Ballot Cryptographic Receipts\n' +
+          'Hashing revealed provider identities together with timestamped rater choices produces portable JSON adjudication records safe for public audit. External verifiers inspect locked JSON digests to confirm neither judge saw unmasked candidate identities prior to submission.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-RR-P3',
+        text:
+          '## React + Hono Lightweight State Integrity\n' +
+          'Frontend components isolate blind room views from owner configuration tabs so raters cannot peek at underlying provider strings via DOM state inspection.\n\n' +
+          'Receipt hashes summarize tie rates, inter-rater agreement, and per-order skew audits.\n\n' +
+          '### Strictly Masked Blind Evaluation Endpoints\n' +
+          'Omitting underlying provider tags from client API polling payloads prevents curious reviewers from bypassing blind column masking via browser DevTools. Server-enforced response redaction holds candidate vendor metadata isolated completely until double ballot locking completes cleanly.\n\n' +
+          '### Inter-Rater Order Bias Audit Metrics\n' +
+          'Comparing paired ballot tie and flip rates side-by-side highlights position skew cleanly before archiving preference benchmark bundles. Measuring per-position agreement exposes rater fatigue early across multi-prompt evaluation sessions.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-RR-P4',
+        text:
+          '## Honest Separation from Automated Ground-Truth Testing\n' +
+          'Human preference ballots record masked subjective comparison outcomes cleanly and never substitute for deterministic factual regression suites.\n\n' +
+          'Complementary randomization paired across reviewer seats ensures identical prompt pairs cannot bias left-versus-right preference tallies.\n\n' +
+          'Immutable room audit exports log exact permutation seeds alongside timestamped lock hashes for independent meta-evaluation reviews.\n\n' +
+          'Minimal Hono TypeScript middleware validates session auth cookies before releasing blinded candidate responses.\n\n' +
+          '### Deterministic Order Permutation & Replay Hashes\n' +
+          'Complementary presentation seeds pair every candidate response identically across opposing display slots, neutralizing systematic human preference toward left-hand answers. Separating display permutation hashes from underlying provider strings prevents accidental brand framing.\n\n' +
+          '### Audit Separation Between Preference Voting & Factual Truth\n' +
+          'Sealed preference ballots record blind human judgment strictly within tested prompt pairs without claiming broad out-of-distribution superiority. Grounded factual correctness remains gated separately by automated numeric and unit regression tests.\n\n' +
+          '### Immutable Double-Ballot Lock Enforcement\n' +
+          'Server endpoints freeze room mutations atomically the instant both blinded raters submit ballots, returning tamper-evident verification hashes cleanly before unblinding candidate identities. Persisting locked room snapshots blocks retroactive rater ballot edits cleanly across audit exports.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-cs496-preconditions',
+    title: 'CS 496 Evidence Agent — Hardware Precondition Gates & COMPLETE.json',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-CS496-P1',
+        text:
+          '# CS 496 Evidence Agent: Deterministic OS & Hardware Precondition Gates\n' +
+          'Enterprise SDK support assistants hallucinate fluently when retrieval returns steps meant for incompatible Android API levels or scanner hardware models.\n\n' +
+          'Before any LLM call, CS 496 evaluates typed product, OS, and SDK precondition predicates to trigger targeted clarification on missing inputs or fail-closed refusal on violated constraints.\n\n' +
+          '### Deterministic Hardware Compatibility Matrix Guardrails\n' +
+          'Running boolean precondition gates directly over structured hardware-OS compatibility catalogs rejects deprecated SDK API transitions cleanly at sub-millisecond inference cost before vector queries touch retrieval pools. Separating precondition enforcement from embedding retrieval saves expensive generation tokens on invalid device combinations.\n\n' +
+          '### Structured Missing-Field Clarification Prompts\n' +
+          'Emitting concise targeted questions requesting specific scanner build numbers keeps human operators out of endless guess-and-check troubleshooting loops cleanly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-CS496-P2',
+        text:
+          '## Immutable Case Workbench Bundles (network_called=False)\n' +
+          'Offline inspection mode serializes every prerequisite check into an exclusive directory writing COMPLETE.json last with explicit network_called=False and answer_approved=False flags.\n\n' +
+          'Partial failures never emit misleading COMPLETE.json markers.\n\n' +
+          'Exclusive directory creation guarantees stale artifacts from earlier runs can never contaminate newly written review bundles.\n\n' +
+          'Schema assertions verify exact operating system tags, kernel build constraints, and hardware SKU flags before enabling semantic candidate scoring.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-CS496-P3',
+        text:
+          '## Version-Scoped Passage Eligibility Filtering\n' +
+          'Only passages matching resolved major SDK versions enter candidate ranking pools, stopping popular deprecated forum snippets from winning cosine ties.\n\n' +
+          'Human sign-off remains mandatory before external customer publication.\n\n' +
+          '### Deterministic Version Matrix Exclusion Rules\n' +
+          'Comparing extracted firmware strings against active device support catalogs drops outdated setup advice deterministically before hybrid scoring begins.\n\n' +
+          '### Mandatory Human Reviewer Publication Sign-Off\n' +
+          'Blocking automated external posting ensures calibrated domain specialists validate final technical remediation packets ahead of customer delivery.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-CS496-P4',
+        text:
+          '## Shared Provenance Audit Lesson\n' +
+          'Deterministic precondition checks catch known structural mismatches cleanly at zero inference cost prior to expensive generation calls.\n\n' +
+          'Audit receipts capture resolved hardware SKU identifiers alongside rejected incompatible firmware version tags cleanly.\n\n' +
+          'Clarification responders ask targeted single-field prompts rather than guessing missing device family parameters on critical setup instructions.\n\n' +
+          'Offline bundle verifiers re-check JSON receipt checksums before accepting review packages across air-gapped environments.\n\n' +
+          '### Deterministic Clarification Loops Before Context Ranking\n' +
+          'Whenever target scanner firmware or host OS constraints remain ambiguous, structured clarification questions fire before retrieval runs so mismatched procedural docs never pollute context.\n\n' +
+          '### Exclusive Output Directory & Network-Off Flags\n' +
+          'Writing COMPLETE.json atomically at the close of offline case inspection guarantees partial crashes leave zero ambiguous half-verified workbench bundles.\n\n' +
+          '### Zero-Inference Precondition Validation Savings\n' +
+          'Catching deprecated protocol paths cleanly through deterministic rule predicates avoids expensive generative tokens on invalid configurations. Short-circuiting structural mismatches before vector ranking cuts spurious citation hallucinations cleanly across multi-device documentation.\n\n' +
+          '### Reproducible Offline Review Exports\n' +
+          'Storing matched rule identifiers beside rejected snippet provenance lets technical writers audit automated filtering decisions offline. Checksum-verified COMPLETE.json manifests guarantee air-gapped verification bundles carry unbroken execution records.\n\n' +
+          '### Targeted Single-Field Clarification Prompts\n' +
+          'Prompting human operators for ambiguous hardware revisions or operating-system build targets keeps retrieval candidate spaces scoped safely prior to procedural instruction synthesis.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-universal-email-mcp',
+    title: 'Universal Email MCP — Unified Provider Routing & Outbound Confirmation Fence',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-MAIL-P1',
+        text:
+          '# Universal Email MCP: Schema Parity & Non-Destructive Outbound Fences\n' +
+          'Agents interacting with email require consistent schemas whether connected via Gmail APIs or standard IMAP/SMTP servers.\n\n' +
+          'Universal Email MCP exposes uniform JSON-RPC read, search, draft, and send semantics while gating irreversible outbound dispatch behind explicit human confirmation boundaries.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-MAIL-P2',
+        text:
+          '## Bounded Snippet Windows & MIME Attachment Safety\n' +
+          'Folder listing and thread inspection enforce strict message window sizes and plain-text snippet bounds so runaway promotional threads cannot exhaust agent context windows.\n\n' +
+          'Binary attachments report content type and size metadata before explicit selective extraction.\n\n' +
+          'Normalizing IMAP UIDNEXT state alongside Gmail thread history IDs lets agents query recent unread alerts deterministically without duplicating processed threads.\n\n' +
+          'Idempotency tokens protect draft updates and outbound queues against accidental double-dispatch during agent retry loops.\n\n' +
+          '### Provider-Agnostic Thread & Label Mapping\n' +
+          'Normalizing Gmail labels and IMAP hierarchical folder paths under uniform JSON-RPC message envelopes simplifies cross-provider agent workflows.\n\n' +
+          '### Draft-First Non-Destructive Default Policy\n' +
+          'Persisting composed messages strictly inside remote drafts folders until explicit send confirmation prevents unsupervised automated mailouts cleanly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-MAIL-P3',
+        text:
+          '## Idempotent Draft Creation vs Confirmed Send Dispatch\n' +
+          'Agent workflows default to creating inspectable server drafts carrying exact recipient and subject headers, leaving final send dispatch clearly isolated from silent autonomous loops.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-MAIL-P4',
+        text:
+          '## Credential Encapsulation Inside Local MCP Host\n' +
+          'OAuth refresh tokens and SMTP app credentials reside strictly inside local MCP host environment configuration rather than LLM conversation prompts.\n\n' +
+          'Outbound dispatch fences emit structured recipient previews containing domain verification and body diff summaries prior to execution confirmation.\n\n' +
+          'MIME parser guards clamp oversized base64 binary blobs cleanly so inbox scanning never stalls agent context allocation.\n\n' +
+          'Uniform folder abstraction maps Gmail labels and hierarchical IMAP mailboxes consistently under normalized message schemas.\n\n' +
+          '### Human Review Preview Envelopes Before Send Dispatch\n' +
+          'Confirming recipient headers, thread subject anchors, and attachment MIME hashes before committing outbound mail prevents silent misaddressed sends by autonomous agents.\n\n' +
+          '### Bounded Plain-Text Snippet Extraction\n' +
+          'Stripping nested HTML styling and clamping long quoted reply chains cleanly keeps thread summaries compact without overflowing LLM context windows.\n\n' +
+          '### IMAP UIDNEXT & Gmail History Checkpointing\n' +
+          'Tracking normalized incremental mailbox cursors lets polling workflows fetch only newly arrived correspondence safely across restarts. Separating thread-level synchronization offsets from raw folder listings avoids duplicate alert triggers during temporary network interruptions.\n\n' +
+          '### Isolated Secret Storage Out of Context Prompts\n' +
+          'Keeping OAuth tokens and SMTP passwords inside local MCP server process state guarantees raw credentials never reach model token streams. Explicit outbound dispatch gates require interactive user preview approval prior to committing permanent remote mail delivery.\n\n' +
+          '### Size-Bounded Attachment Metadata Headers\n' +
+          'Exposing MIME type and byte footprint ahead of binary decoding lets retrieval workflows skip heavyweight logs cleanly while extracting compact PDF specification sheets on demand.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-newspulse-walkforward',
+    title: 'NewsPulse CS 310 — Walk-Forward News-to-Signal Temporal Bounds',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-NP-P1',
+        text:
+          '# NewsPulse CS 310: Preventing Look-Ahead Leakage via Strict Walk-Forward Bounds\n' +
+          'Financial headline pipelines frequently achieve inflated offline accuracy by fitting sentiment-to-return thresholds on full historical datasets including future days.\n\n' +
+          'NewsPulse separates Sentiment, Correlation, and Signal stages across stateless serverless handlers enforcing strict t < prediction_time training cutoffs.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-NP-P2',
+        text:
+          '## Same-Day Publication Cutoff & Baseline Comparisons\n' +
+          'Any headline timestamped after market close maps strictly to subsequent tradable session windows and excludes overlapping target returns during walk-forward parameter calibration.\n\n' +
+          'Signals are benchmarked explicitly against naive always-up baselines before claiming predictive edge.\n\n' +
+          'Walk-forward sliding windows freeze OLS/ridge parameters strictly over [t-W, t-1] observations prior to scoring day t sentiment aggregates.\n\n' +
+          'JSON envelopes validated across all three serverless stages preserve timestamp monotonicity and catch missing quote prices cleanly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-NP-P3',
+        text:
+          '## Synthetic Offline Inspector vs Caller API Mode\n' +
+          'The zero-dependency frontend inspector isolates deterministic synthetic JSON demonstrations from live caller-supplied AWS API Gateway endpoints without storing keys.\n\n' +
+          '### Client-Only Ephemeral API Header Handling\n' +
+          'Keeping optional caller endpoint credentials strictly inside transient browser memory prevents cross-session token persistence in local storage.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-NP-P4',
+        text:
+          '## Educational Scope & Contract Clarity\n' +
+          'Separating ingest, correlation math, and baseline metrics yields transparent causal audit trails for every timestamped signal.\n\n' +
+          'Synthetic offline payloads preserve realistic earnings volatility clustering and sector dispersion for reproducible UI contract testing.\n\n' +
+          'Automated CLI harnesses assert strict temporal ordering invariants before deploying serverless Python zip bundles onto AWS Lambda.\n\n' +
+          'Zero-storage browser demos keep caller gateway keys strictly ephemeral inside memory across diagnostic runs.\n\n' +
+          '### Strictly Causal Walk-Forward Calibration Windows\n' +
+          'Partitioning daily sentiment indices cleanly ahead of trading return windows prevents look-ahead contamination across backtest evaluation epochs. Timestamp boundary guards reject misordered news headline timestamps cleanly during serverless ingestion runs.\n\n' +
+          '### Baseline-Relative Precision & Volatility Accounting\n' +
+          'Benchmarking active signal accuracy directly against constant naive baselines ensures synthetic demo patterns avoid spurious backtest confidence. Volatility-adjusted confidence bands expose noisy headline regimes cleanly beside rolling return windows.\n\n' +
+          '### Stateless Lambda Bundle Verification\n' +
+          'Automated CLI invariant tests validate serialization schemas, monotonic window alignment, and empty-feed safety locally before pushing lightweight Python deployment artifacts.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'sys-academic-skill-rubrics',
+    title: 'Academic Writing Skill v4.7.5 — Zero-Dependency Python Claim Diagnostics',
+    collection: 'systems',
+    fiscalPeriod: 'Reference',
+    docType: 'system-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'SYS-ACAD-P1',
+        text:
+          '# Research & Academic Writing Skill: Claim-Evidence Alignment Rubrics\n' +
+          'Packaging 13 research writing lectures into deterministic Python diagnostics catches passive hedge clusters, vague claim verbs, over-long titles, and unanchored metric comparisons across LaTeX manuscripts.\n\n' +
+          'Diagnostic scripts run cleanly offline with zero external dependencies, separating claim verification from prose tightening.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'SYS-ACAD-P2',
+        text:
+          '## Guarding Numerical Grounding During Polishing\n' +
+          'Polishing rules explicitly forbid rewriting or interpolating empirical benchmark numbers not backed by supplied experiment logs.\n\n' +
+          'Venue-aware abstract structure checks inspect problem gap, concrete mechanism, quantitative proof, and honest scope bounds.\n\n' +
+          'Diagnostic regex passes flag inflated causal overclaims, missing baseline denominators, and bloated introductory hedging before peer review.\n\n' +
+          'Separating textual style coaching from experiment-claim verification keeps manuscript revisions strictly faithful to recorded empirical logs.\n\n' +
+          '### Pre-Submission Claim Grounding Discipline\n' +
+          'Cross-checking comparative speedups and percentile numbers strictly against provided experiment tables blocks accidental hallucinated improvements during editing.\n\n' +
+          '### Deterministic Passive-Voice & Hedge Counters\n' +
+          'Scanning TeX paragraphs without external NLP libraries highlights weak nominalized verbs directly with reproducible exact line-number citations.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'SYS-ACAD-P3',
+        text:
+          '## Deterministic CLI Output for Human Co-Authors\n' +
+          'Diagnostics emit structured line-referenced warnings pointing authors straight to passive overuse, nominalizations, and uncited comparative adjectives.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'SYS-ACAD-P4',
+        text:
+          '## Open-Source Adoption & Reproducibility\n' +
+          'Versioned skill manifests keep editorial checklists reproducible across collaborative conference submission workflows.\n\n' +
+          'Regex diagnostic tables flag weak verb-nominalization patterns and unquantified superiority claims directly inside target manuscript line ranges.\n\n' +
+          'Venue exemplars encode structural paragraph move expectations across empirical systems, ML methodology, and NLP application venues.\n\n' +
+          'Claim-evidence verification runs strictly ahead of stylistic sentence compression so safety caveats never drop under page budgets.\n\n' +
+          '### Zero-Dependency Static Manuscript Analyzers\n' +
+          'Lightweight Python AST and regex checks inspect LaTeX files offline to surface vague verb claims, undefined acronyms, and title hierarchy drift instantaneously. Separating stylistic lint diagnostics from empirical data tables prevents inadvertent rewriting of experimental results.\n\n' +
+          '### Venue-Calibrated Structural Move Exemplars\n' +
+          'Modular exemplar cards document abstract, introduction, and evaluation presentation patterns across systems conferences without inventing missing experimental data. Claim-evidence audit trails keep co-authored technical revisions strictly traceable to concrete benchmark logs.\n\n' +
+          '### Compression Guardrails Under Page Limits\n' +
+          'Checking protected claim caveats and numerical table precision prior to prose trimming ensures strict page budget edits never strip vital threat-to-validity caveats.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  // --- MULTIMODAL (+6 -> 6 total) ---
+  Object.freeze({
+    id: 'mm-osef-compatible-mass',
+    title: 'OSEF (arXiv:2607.29401v3) — Compatible-Mass Decoding & Temporal Grounding',
+    collection: 'multimodal',
+    fiscalPeriod: 'Reference',
+    docType: 'research-preprint',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'MM-OSEF-P1',
+        text:
+          '# OSEF: Evidence-to-Plan Adapter & Compatible-Mass Interval Pooling\n' +
+          'Given start and goal state descriptions over candidate videos, OSEF conditions ordered action-sequence predictions per candidate temporal interval and pools probability mass across overlapping same-video spans supporting the identical plan without retraining.\n\n' +
+          '| Matched Evaluation Split | Baseline Joint (%) | OSEF Fusion (%) | Delta (pp) |\n' +
+          '| --- | ---: | ---: | ---: |\n' +
+          '| NIV 3-action (16-bin ref) | 28.10 | 30.50 | +2.40 pp |\n' +
+          '| NIV 3-action (original endpoints) | 28.10 | 25.00 | -3.10 pp |\n' +
+          '| CrossTask Matched Dev-B | 21.80 | 28.59 | +6.79 pp |\n' +
+          '| COIN Step Grounding Split | 23.60 | 27.10 | +3.50 pp |',
+        tables: Object.freeze([TABLES_BY_ID['tbl-osef-dev-metrics']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'MM-OSEF-P2',
+        text:
+          '## Joint Success Predicates & No-Retrain Gains\n' +
+          'Across four matched development-data comparisons spanning NIV, CrossTask, and COIN (11 video sources, 14 evaluation settings across 9 planner families), compatible-mass decoding lifted mean joint success by +2.40 to +6.79 percentage points without updating model weights.\n\n' +
+          '### Zero-Gradient Adapter Log-Probability Reuse\n' +
+          'Pooling calibrated interval probabilities purely at decode time requires zero backward passes or optimizer state updates across held-out video benchmarks. Inference pipelines accumulate soft temporal overlaps cleanly using constant compute per candidate proposal.\n\n' +
+          '### Multi-Source Evaluation Parity\n' +
+          'Evaluating matched planner hypotheses across NIV, CrossTask, and COIN holds visual encoders and prompt schemas fixed so gains come strictly from evidence aggregation. Cross-dataset comparability stays clean because backbone architectures remain completely untouched across baselines.\n\n' +
+          '### Temporal Overlap Density Filtering\n' +
+          'Filtering spurious low-overlap video boundary shards ahead of probability fusion prevents noisy boundary proposals from distorting compatible sequence scores.\n\n' +
+          '### Discrete Planner Vocabulary Canonicalization\n' +
+          'Mapping synonymous procedural action verb pairs to unified label tokens prevents superficial phrasing variations from breaking interval compatibility grouping.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'MM-OSEF-P3',
+        text:
+          '## Single-Reference Endpoint Sensitivity Diagnostic\n' +
+          'Evaluating fixed model predictions on the 3-action NIV subset shifts joint success from +2.40 pp (16-bin temporal targets) down to -3.10 pp against original human endpoints.\n\n' +
+          'Exposing single-reference endpoint brittleness avoids overclaiming fixed-threshold localization precision.\n\n' +
+          'Compatible-mass decoding evaluates overlap IoU strictly across same-video interval hypotheses supporting identical action step sequences.\n\n' +
+          'No model weight gradients update during pooling; inference reuses existing adapter log-probabilities across overlapping candidate temporal spans.\n\n' +
+          'Cross-dataset protocols keep video sources, planner families, and evaluation split definitions unified across 14 reproducible benchmark tracks.\n\n' +
+          '### Probability Mass Pooling Across Compatible Same-Video Intervals\n' +
+          'When adjacent candidate clips in the same source video support the identical ordered action sequence, compatible-mass fusion accumulates evidence probability across overlapping temporal bounds.\n\n' +
+          '### Sensitivity Diagnosis Against Endpoint Annotation Noise\n' +
+          'Testing fixed model outputs on 16-bin targets versus original endpoints isolates dataset boundary variance cleanly from true procedural sequence accuracy.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'MM-OSEF-P4',
+        text:
+          '## Separation of Grounding Hypotheses\n' +
+          'Retaining per-interval hypotheses prior to pooling keeps competing temporal evidence candidates distinct when the same video illustrates alternative step orderings.\n\n' +
+          '### Compatible-Plan Equivalence Classes\n' +
+          'Grouping temporal intervals strictly by identical canonical step sequences prevents conflating superficially overlapping action spans with diverging task goals. Interval probability pooling accumulates calibrated likelihood cleanly across matching same-video boundaries.\n\n' +
+          '### Diagnostic Breakdown by Sequence Length\n' +
+          'Stratifying joint success across 3-step and 4-step procedure horizons isolates cumulative compounding error from initial state localization errors. Single-reference endpoint ablations measure sensitivity against discrete human boundary annotations transparently.\n\n' +
+          '### Preserving Unmerged Competing Plan Hypotheses\n' +
+          'Maintaining distinct per-interval probability traces prior to equivalence pooling ensures competing procedure alternatives remain inspectable throughout downstream multimodal evaluation audits.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'mm-llava-gi-lora-vqa',
+    title: 'LLaVA-GI — LoRA Adaptation of LLaVA-13B on Kvasir-VQA (Non-Clinical Research)',
+    collection: 'multimodal',
+    fiscalPeriod: 'Reference',
+    docType: 'research-study',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'MM-GI-P1',
+        text:
+          '# Fine-Tuning LLaVA-GI for Gastrointestinal Endoscopy Visual QA\n' +
+          'LoRA adapter tuning (r=32, projector unlocked) lifts LLaVA-13B on Kvasir-VQA from zero-shot ROUGE-1 0.284 / CIDEr 0.412 up to ROUGE-1 0.648 / CIDEr 2.310 under strictly non-clinical academic boundaries.\n\n' +
+          '| Model Checkpoint Regime | ROUGE-1 | CIDEr | Template Drift Risk |\n' +
+          '| --- | ---: | ---: | --- |\n' +
+          '| Zero-Shot LLaVA-13B Base | 0.284 | 0.412 | High generic hedge |\n' +
+          '| LoRA r=16 Vision Frozen | 0.592 | 1.840 | Low spatial grounding |\n' +
+          '| LoRA r=32 Projector Tuned | 0.648 | 2.310 | Balanced entity match |\n' +
+          '| LoRA r=64 Full Attention | 0.664 | 2.450 | Short-phrase overfit watch |',
+        tables: Object.freeze([TABLES_BY_ID['tbl-llava-gi-eval']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'MM-GI-P2',
+        text:
+          '## Detecting Template Drift Beyond ROUGE Overlap\n' +
+          'Short clinical VQA phrases can inflate unigram ROUGE-1 scores simply by echoing common structural templates.\n\n' +
+          'Pairing ROUGE-1 with TF-IDF weighted CIDEr penalizes generic hedges and rewards distinctive anatomical and surgical instrument descriptors.\n\n' +
+          '### Balanced Dual-Metric Checkpoint Selection\n' +
+          'Selecting model checkpoints on combined ROUGE-1 plus CIDEr prevents overfit adapters that repeat high-frequency generic disclaimers cleanly. Downweighting high-frequency template stop phrases isolates genuine spatial endoscopic classification improvements clearly across diverse held-out benchmark prompts.\n\n' +
+          '### Auditing Generic Hedged Responses On Held-Out Prompts\n' +
+          'Inspecting lowest-CIDEr validation slices exposes repetitive boilerplate answers early before overfitting small biomedical VQA splits. Manual inspection of worst-scoring domain terminology predictions guides projector learning rate scheduling across adaptation runs.\n\n' +
+          '### Structured Attribution Across Academic Collaboration\n' +
+          'Synchronizing open benchmark evaluation splits and LoRA model repository metadata keeps multi-author academic reproducibility seamless from checkpoint release through paper inspection.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'MM-GI-P3',
+        text:
+          '## Non-Clinical Boundary & Public Attribution\n' +
+          'All experiments evaluate public Kvasir-VQA benchmarks for academic multimodal research only, with public repository and Hugging Face artifacts led with collaborator Lareina2441 and zero clinical deployment claims.\n\n' +
+          '### Explicit Research Scope Card Enforcement\n' +
+          'Bundled artifact cards mandate academic dataset citation headers and non-diagnostic boundary disclosures alongside released LoRA weight configs. Public model metadata makes zero clinical advisory claims and restricts benchmark evaluation cleanly to public research data.\n\n' +
+          '### Surgical Instrument Vocabulary Precision Audit\n' +
+          'Evaluating domain terminology coverage separately from boilerplate transition words isolates genuine domain visual adaptation cleanly from superficial fluency tricks. Strict academic provenance guarantees downstream readers inspect open Kvasir-VQA split hygiene directly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'MM-GI-P4',
+        text:
+          '## Projection Alignment Under Low-Rank Constraints\n' +
+          'Unfreezing the multimodal linear projector alongside r=32 LoRA attention layers aligns visual CLIP tokens with medical VQA terminology at a fraction of full parameter fine-tuning VRAM.\n\n' +
+          'Curated question-answer templates guard against hallucinating anatomical attributes absent from Kvasir-VQA endoscopic frames.\n\n' +
+          'Dual-metric reporting tracks ROUGE-1 recall alongside IDF-weighted CIDEr so subtle domain precision improvements stand apart from repetitive answer phrasing.\n\n' +
+          'Collaborative checkpoints maintain strict academic attribution and explicit non-clinical usage boundaries on public model cards.\n\n' +
+          '### Low-Rank Attention & Projector Adaptation Sizing\n' +
+          'Pairing r=32 LoRA adapter weights across vision-language projection blocks cuts trainable memory footprint dramatically while tuning endoscopic instrument terminology. Unlocking linear cross-modal projection matrices aligns visual spatial embeddings sharply with technical phrasing.\n\n' +
+          '### Countering VQA Short-Answer Template Shortcuts\n' +
+          'Joint tracking of CIDEr alongside unigram ROUGE-1 exposes generic hedged phrasing that would otherwise inflate naive overlap metrics. Explicit non-clinical academic attribution cards document dataset limits transparently beside released model adapters.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'mm-qwen-vl-chart-ocr',
+    title: 'Multimodal Ingestion — Vision-Language PDF Chart & Equation Parsing',
+    collection: 'multimodal',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'MM-OCR-P1',
+        text:
+          '# Vision-Language Chart Extraction vs Raw PDF Text Dumps\n' +
+          'Bar charts, waterfall bridges, and vector callouts carry quantitative disclosures omitted completely from underlying PDF character streams.\n\n' +
+          'Vision-language renderers inspect page images at 150–200 DPI to serialize legend colors, axis ticks, and annotated bars into structured YAML/JSON alongside text chunks.\n\n' +
+          '### Isolating Multi-Series Bar Heights From Embedded Vectors\n' +
+          'Rasterizing high-density presentation charts extracts exact callout numbers even when financial PDFs store labels as unsearchable glyph vector outlines rather than Unicode streams. Decoding color legends together with axis grid bounds resolves multi-year metric values cleanly without losing series orientation.\n\n' +
+          '### Cross-Checking Chart Totals Against Structured Footnotes\n' +
+          'Pairing vision-language extracted chart tuples directly with structured paragraph unit validators eliminates hundred-to-million scaling errors before SQL ingestion.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'MM-OCR-P2',
+        text:
+          '## Bounding Token Cost via Selective Page Routing\n' +
+          'Applying heavy VLM inference across every text page adds redundant latency; triage heuristics scan for embedded vector drawings or dense image rectangles to dispatch VLMs strictly onto chart-bearing pages.\n\n' +
+          '### Pre-VLM Vector Drawing Triage Rules\n' +
+          'Inspecting PDF content operators for dense Bézier curves and raster image XObjects routes only figure-rich pages onto visual extraction workers. Skipping plain narrative prose pages cuts cluster GPU OCR demand sharply without sacrificing quantitative chart recall.\n\n' +
+          '### High-DPI Axis Tick & Bar Legend Rendering\n' +
+          'Rasterizing chart pages cleanly at 200 DPI sharpens tiny superscript exponents, negative percentages, and muted stacked-bar palette hatches for multimodal Vision-Language parsers.\n\n' +
+          '### Cross-Checking Total Bars Against Summary Disclosures\n' +
+          'Summing parsed stacked chart segments programmatically and matching them against body headline totals flags OCR digit misses immediately during automated ingestion runs.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'MM-OCR-P3',
+        text:
+          '## Cross-Checking Extracted Numbers Against Footnotes\n' +
+          'Parsed chart tuples trigger cross-validation against caption units (millions vs percentages) before entering verified structured SQL tables.\n\n' +
+          '### Series Legend & Axis Tick Reconciliation\n' +
+          'Cross-referencing extracted legend color swatches against nearby summary totals catches bar-order swaps before ingested metrics reach retrieval. Explicit scale validation prevents mistaking basis-point charts for raw percentage revenue shares cleanly.\n\n' +
+          '### Separating Annotated Data Labels From Trendlines\n' +
+          'Filtering smoothed dashed trend curves away from discrete quarterly numeric bar heights keeps structured YAML tuple emissions strictly aligned to printed actuals.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'MM-OCR-P4',
+        text:
+          '## Deterministic Fallback on Degraded Scans\n' +
+          'Low-DPI blurred screenshots retain explicit confidence uncertainty warnings rather than silently hallucinating occluded axis labels.\n\n' +
+          'Chart extractor pipelines decode clustered bar colors cleanly into normalized legend key-value arrays alongside unit scale tags.\n\n' +
+          'Vector drawing heuristics distinguish embedded schematic arrows from rasterized figure thumbnails prior to selective VLM dispatch.\n\n' +
+          'Structured JSON table outputs bind back cleanly to rendered PNG thumbnail coordinates for fast reviewer verification.\n\n' +
+          '### Selective Visual Dispatch Under Page Throughput Budgets\n' +
+          'Skipping vision-language inference on clean text-only pages while triggering 200-DPI figure extraction on dense financial charts balances extraction cost cleanly. Pre-routing content operator scanners detect chart regions ahead of heavy GPU multimodal inference.\n\n' +
+          '### Unit Scale Reconciliation Against Caption Notes\n' +
+          'Reconciling axis multipliers against table headers ensures percentages, thousands, and USD millions retain exact scaling provenance. Automated sanity validators flag illegible axis ticks with explicit uncertainty badges rather than guessing missing bar heights.\n\n' +
+          '### Bounding-Box Figure Provenance Backlinks\n' +
+          'Binding extracted chart series tuples to rendered page crop coordinates lets human verification reviewers confirm legend color assignments visually against original scans.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'mm-video-temporal-grounding',
+    title: 'Multimodal Retrieval — Video Keyframe Indexing & Boundary IoU Sensitivity',
+    collection: 'multimodal',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'MM-VID-P1',
+        text:
+          '# Temporal Action Proposals & IoU Threshold Calibration\n' +
+          'Uniform frame sampling misses fast state transitions like tool handoffs, whereas shot-boundary plus optical-flow delta sampling captures crisp before/after visual states with half the decoded frames.\n\n' +
+          '### Adaptive Keyframe Extraction Budgets\n' +
+          'Allocating higher frame decode budgets near sharp motion peaks preserves short transitional grasp cues without bloating index storage. Static blank transition frames drop away dynamically via optical-flow delta pruning ahead of CLIP encoding.\n\n' +
+          '### Multi-Window Start & Goal Overlap Retrieval\n' +
+          'Storing 4-second atomic motion descriptors beside 32-second clip summaries allows hierarchical search indexes to match brief tool state changes and broad multi-step goals together.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'MM-VID-P2',
+        text:
+          '## Multi-Scale Temporal Windows for Start & Goal Retrieval\n' +
+          'Indexing candidate clips at overlapping 4-second, 12-second, and 32-second pyramid spans enables retrieval across both fine-grained single actions and multi-step procedures.\n\n' +
+          '### Cross-Window Overlap Suppression\n' +
+          'Deduplicating near-identical pyramid span candidates before context assembly keeps top retrieval slots diverse across distinct clip segments. Non-maximum temporal suppression retains crisp high-evidence start/goal intervals cleanly across overlapping candidate boundaries.\n\n' +
+          '### Temporal Anchor Verification Against Action Verbs\n' +
+          'Matching optical state changes strictly alongside spoken ASR action verbs confirms keyframe candidate boundaries capture physical tool state shifts reliably.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'MM-VID-P3',
+        text:
+          '## Annotator Jitter & Discrete Quantized Benchmarks\n' +
+          'Discrete quantized temporal bins tolerate human annotation boundary variance gracefully compared with strict raw-second IoU thresholds on ambiguous transitions.\n\n' +
+          '### Diagnosing Boundary Variance Versus Sequence Errors\n' +
+          'Tracking quantized-bin versus human-endpoint deltas distinguishes slight boundary offsets from genuinely misordered step predictions. Separating annotator start-stop subjectivity from procedural sequence mistakes avoids tuning hyperparameters on dataset noise.\n\n' +
+          '### Replayable Frame Offset Citation Receipts\n' +
+          'Persisting decoded millisecond frame pairs beside retrieved keyframe embeddings empowers downstream human auditors to inspect cited action boundaries cleanly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'MM-VID-P4',
+        text:
+          '## Auditability via Keyframe Evidence Receipts\n' +
+          'Storing exact decoded millisecond offsets lets human evaluators inspect predicted candidate clips alongside source annotations.\n\n' +
+          'Optical-flow change scores downweight static title slides cleanly while concentrating decoder quota onto tool interaction boundaries.\n\n' +
+          'Multi-scale temporal windows aggregate context across brief atomic gestures and longer multi-minute procedural setups simultaneously.\n\n' +
+          'Boundary IoU curves benchmark model localization tolerance cleanly across 0.3, 0.5, and 0.7 threshold slices.\n\n' +
+          '### Motion-Weighted Keyframe Sampling Over Fixed FPS\n' +
+          'Weighting decoded frames by optical-flow transition spikes reduces redundant static frame embeddings while capturing brief physical tool state changes.\n\n' +
+          '### Hierarchical Clip Index Windows\n' +
+          'Co-indexing fine short-window proposals with broader 32-second context clips lets procedure retrieval balance local transition precision and multi-step narrative coherence.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'mm-audio-asr-alignment',
+    title: 'Multimodal Transcripts — Speaker-Diarized ASR & Timestamp Span Anchoring',
+    collection: 'multimodal',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'MM-ASR-P1',
+        text:
+          '# Preserving Speaker Roles & Word-Level Timestamps in Transcript RAG\n' +
+          'Naive chunk slicing across earnings call or meeting ASR transcripts loses speaker attribution between CFO guidance answers and analyst follow-up clarifications.\n\n' +
+          'Segmenting strictly at speaker-turn boundaries while retaining start_ms and end_ms coordinates keeps every retrieved quote replayable in audio.\n\n' +
+          '### Preserving Unsplit Executive Question-and-Answer Dyads\n' +
+          'Storing analyst prompt questions linked logically beside management guidance responses eliminates detached context misreadings during transcript search. Explicit speaker turn headers prevent subsequent analyst framing probes from impersonating executive forward guidance statements cleanly.\n\n' +
+          '### Synchronizing Audio Seek Offsets With Retrieved Evidence\n' +
+          'Binding verified start and end audio timestamps into rendered citation chips empowers financial compliance reviewers to listen to verbatim earnings qualifications immediately.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'MM-ASR-P2',
+        text:
+          '## Punctuation Restoration & Acronym Vocabulary Biasing\n' +
+          'Domain glossary biasing guards technical identifiers and ticker acronyms from phonetic ASR corruptions during live transcription.\n\n' +
+          '### Domain Glossary Hotword Injection\n' +
+          'Supplying weighted lexical hotword lists during beam decoding prevents rare optical transceiver codes and engineering identifiers from phonetic substitution. Dynamic term lexicons ensure spoken SKU strings transcribe accurately enough for downstream BM25 lexical retrieval.\n\n' +
+          '### Speaker Role Diarization Turn Boundaries\n' +
+          'Locking transcript chunk boundaries strictly at speaker handoffs separates executive financial guidance commitments cleanly from analyst hypothetical follow-up commentary.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'MM-ASR-P3',
+        text:
+          '## Merging Cross-Modal Slide Decks with Spoken Commentary\n' +
+          'Aligning slide transition timestamps with spoken utterances lets retrieval link spoken caveats directly to on-screen financial tables.\n\n' +
+          '### Slide Transition Change-Point Anchoring\n' +
+          'Linking visual perceptual hashes across presentation frames connects ambiguous spoken pronoun references directly to the active slide table. Aligned multimodal timeline keys tie executive speech caveats tightly back to corresponding table footnotes cleanly.\n\n' +
+          '### Spoken Acronym Disambiguation Rules\n' +
+          'Expanding phonetic abbreviations consistently alongside speaker role metadata keeps ASR transcript search alignment deterministic across long multi-hour investor days.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'MM-ASR-P4',
+        text:
+          '## Redacting PII Prior to Audio Chunk Indexing\n' +
+          'Spoken phone numbers and account strings pass masking detectors prior to embedding generation.\n\n' +
+          'Word-level timestamp alignments map retrieved transcript chunks back directly onto clickable media player millisecond seek cursors.\n\n' +
+          'Speaker role diarization isolates executive guidance answers from analyst framing assumptions so Q&A claims preserve exact attribution.\n\n' +
+          'Vocabulary bias dictionaries protect technical domain acronyms and financial metrics from homophone transcription corruption.\n\n' +
+          '### Turn-Locked Diarization Without Splitting Executive Qualifications\n' +
+          'Chunking transcripts along explicit speaker turns preserves executive hedging clauses intact alongside quantitative revenue disclosures. Millisecond seek cursors keep retrieved transcript quotes directly synchronized with spoken meeting recordings.\n\n' +
+          '### Timestamp-Synced Cross-Modal Retrieval\n' +
+          'Mapping spoken utterances directly onto synchronized presentation deck slide bounds supports unified audio-visual audit trails. Glossary hotword biasing defends specialized domain acronyms cleanly against homophone speech recognition substitution errors.\n\n' +
+          '### Pre-Embedding Transcript Redaction Scrubbers\n' +
+          'Detecting spoken personal identifiers and account digits ahead of dense encoder inference preserves audio search privacy compliance seamlessly across archived investor conferences.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  Object.freeze({
+    id: 'mm-cross-modal-rerank',
+    title: 'Multimodal Fusion — Late Cross-Modal Reranking vs Early Embedding Merge',
+    collection: 'multimodal',
+    fiscalPeriod: 'Reference',
+    docType: 'engineering-guide',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'MM-FUS-P1',
+        text:
+          '# Why Late Cross-Modal Reranking Beats Early Single-Vector Averaging\n' +
+          'Averaging CLIP visual embeddings with dense text embeddings early dilutes sharp lexical product codes and fine diagram text.\n\n' +
+          'Keeping visual and text indexes parallel in Stage 1 and fusing candidates via modality-calibrated RRF plus late multimodal rerank preserves both signals.\n\n' +
+          '### Preventing Single-Vector Interference Across Mixed Layouts\n' +
+          'Decoupling image patch similarity scans away from literal keyword matching stops dense visual background noise from diluting exact product code scores. Preserving distinct first-stage retrieval lists ensures hyphenated optical hardware serials match accurately alongside cropped figure annotations.\n\n' +
+          '### Late Multimodal Cross-Encoder Candidate Filtering\n' +
+          'Narrowing raw union retrieval candidates to Top-8 before invoking heavy vision-language cross-attention preserves responsive interactive query latency budgets smoothly.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'MM-FUS-P2',
+        text:
+          '## Modality-Aware Normalization Before RRF\n' +
+          'Image cosine distributions cluster tighter around 0.25–0.38 than text embeddings; rank-based RRF bypasses raw scale mismatches without brittle manual bias weights.\n\n' +
+          '### Scale-Invariant Cross-Modal Rank Merging\n' +
+          'Replacing tuned linear scalar fusion weights with rank reciprocals keeps recall robust across shifting image-text encoder releases. Reciprocal Rank Fusion merges narrow visual similarity clusters cleanly alongside broader BM25 and text cosine distributions.\n\n' +
+          '### Preserving Modality Source Tags Through Reranking\n' +
+          'Carrying distinct image crop versus textual caption origin labels into context assembly guarantees human inspectors verify whether evidence matched pixels or surrounding text.\n\n' +
+          '### Asymmetric Latency Guards On Late VLM Reranking\n' +
+          'Executing fast parallel bi-encoder text+image Stage-1 scans in sub-10ms windows keeps costly multimodal VLM cross-encoding cleanly restricted to Top-8 candidates. Bounding visual context token resolution maintains tight interactive latency budgets cleanly across dense technical manuals.\n\n' +
+          '### Dynamic Visual Crop Compression Budgets\n' +
+          'Downsampling redundant margin whitespace before dispatching chart thumbnails preserves core legend and bar readability while cutting visual patch tokens.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'MM-FUS-P3',
+        text:
+          '## Provenance Tagging Across Mixed Image & Caption Hits\n' +
+          'Citations clearly distinguish visual region matches from textual caption matches so evaluators audit visual grounding independently.\n\n' +
+          '### Visual Region Polygon Coordinates & Confidence Logs\n' +
+          'Storing exact normalized bounding polygons alongside image crop SHA-256 digests lets automated inspection scripts render pixel highlights directly onto original chart figures without re-running VLM extraction. Distinguishing text span matches from detected bounding regions guarantees multimodal quality benchmarks track pixel recall independently of text overlap scores.\n\n' +
+          '### Parallel Modal Sharding Under Strict Tail Latency\n' +
+          'Partitioning CLIP visual embedding scans onto dedicated lightweight ANN shards allows parallel dual-index merges in under 15 ms before dispatching Top-8 image-text pairs to multimodal cross-attention rerankers. Disjoint modality indexes keep fast exact keyword searches immune to bulky multi-patch visual embeddings.\n\n' +
+          '### Calibration of Mixed Diagram and Caption Ties\n' +
+          'Inspecting modality origin counts inside top fused sets reveals when caption paragraphs overshadow compact schematic callouts.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'MM-FUS-P4',
+        text:
+          '## Latency Budgeting for Interactive Multimodal Search\n' +
+          'Running candidate text retrieval in 8 ms and limiting VLM cross-encoding strictly to Top-8 diagram thumbnails keeps overall latency under 220 ms.\n\n' +
+          'Rank-based RRF merges disjoint text cosine and visual region similarity scores seamlessly without tuning brittle scalar balance coefficients.\n\n' +
+          'Multimodal grounding metadata preserves exact bounding rectangles alongside surrounding paragraph captions for inspectable evidence trails.\n\n' +
+          'Late fusion prevents noisy decorative background textures from drowning rare symbolic product identifiers inside lexical retrieval.\n\n' +
+          '### Rank-Based Modality Balancing via Reciprocal Rank Fusion\n' +
+          'Combining separate visual region rankings and text BM25/dense lists through scale-free RRF removes fragile score calibration thresholds. Because image cosine distributions cluster tightly between 0.25 and 0.38 whereas text matches range wider, rank reciprocals eliminate cross-modal score skew completely.\n\n' +
+          '### Grounded Diagram Evidence Snippets\n' +
+          'Returning crop bounding coordinates alongside text anchors lets domain reviewers confirm visual layout claims directly on source figures. Preserving distinct region and caption provenance guarantees human validators verify numeric chart bars without guessing obscured axis labels.\n\n' +
+          '### Modality-Aware Abstention On Occluded Graphics\n' +
+          'Rejecting blurry screenshots failing minimal pixel contrast checks ahead of cross-modal synthesis eliminates confident fabrication of unreadable chart ticks inside enterprise financial reports.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  // --- HARDWARE (+1 -> 6 total) ---
+  Object.freeze({
+    id: 'hw-speculative-ngram-kv',
+    title: 'Hardware Serving — N-Gram Lookahead Speculative Decoding & MoE DDR5 Offload',
+    collection: 'hardware',
+    fiscalPeriod: 'Reference',
+    docType: 'hardware-architecture',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'HW-SPEC-P1',
+        text:
+          '# N-Gram Lookahead Speculative Decoding & Single-GPU MoE DDR5 Offload\n' +
+          'Prompt-lookup n-gram speculative decoding reuses repeated grounded RAG entities directly from context buffers, lifting decode throughput from 24.5 tokens/s (Standard Autoregressive BF16) to 41.2 tokens/s and 53.8 tokens/s with Draft Model + INT8 KV Cache at 74.1% acceptance rate.\n\n' +
+          '| Decoding Strategy | Mean Tokens/s | Acceptance % | VRAM Ceiling (GB) |\n' +
+          '| --- | ---: | ---: | ---: |\n' +
+          '| Standard Autoregressive BF16 | 24.5 | 100.0% | 22.8 |\n' +
+          '| Prompt Lookup N-Gram (k=3) | 41.2 | 68.4% | 18.4 |\n' +
+          '| Draft Model + INT8 KV Cache | 53.8 | 74.1% | 19.6 |\n' +
+          '| Hybrid MoE Hot-Expert VRAM + DDR5 | 36.4 | 71.0% | 23.2 |',
+        tables: Object.freeze([TABLES_BY_ID['tbl-speculative-speedup']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'HW-SPEC-P2',
+        text:
+          '## Hybrid 125B-A6B MoE Hot-Expert Pinning Across 24 GB VRAM + 250 GiB DDR5\n' +
+          'Sparse Mixture-of-Experts models pin active shared embeddings and high-frequency routing experts inside 24 GB GPU VRAM while streaming cold routed experts from 250 GiB DDR5 system memory under quantized INT8 KV caches supporting 262,144-token configured contexts.\n\n' +
+          '### Dynamic Routing Cache Eviction Telemetry\n' +
+          'Tracking per-expert hit histograms lets local serving runtimes keep warm coding and retrieval experts resident without thrashing PCIe transfers. Adaptive hot-set pinning stabilizes single-GPU decode speed across mixed conversational and structured tool-calling sessions.\n\n' +
+          '### Bounded KV Quantization Drift Across Deep Contexts\n' +
+          'Benchmarking perplexity stability under INT8 KV compression confirms 262,144-token windows retain exact numerical entity retrieval cleanly across extended multi-document prompts. Quantization calibration profiles track long-horizon needle recall separately across table headers, dates, and product identifiers.\n\n' +
+          '### NUMA-Aligned DDR5 Expert Prefetch Buffers\n' +
+          'Pinning offloaded cold MoE weights onto local NUMA DDR5 memory channels eliminates cross-socket bus stalls when routing infrequent expert kernels onto 24 GB GPU scratchpads.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'HW-SPEC-P3',
+        text:
+          '## Lossless Target Verification Guarantee\n' +
+          'Speculative decoding preserves the exact output probability distribution of the target verifier model by parallel forward-pass token verification, rejecting non-matching draft tokens identically without quality degradation.\n\n' +
+          '### Batched Draft Token Tree Verification Kernels\n' +
+          'Evaluating multi-token draft continuations in a single parallel matrix pass turns memory-bound single-GPU autoregressive decoding into compute-efficient tensor core verification while enforcing strict identical target distribution sampling.\n\n' +
+          '### Adaptive Draft Length Telemetry On Long Contexts\n' +
+          'Monitoring rolling acceptance probabilities dynamically trims speculative draft window lengths whenever output tokens transition from verbatim copied numeric entities to unconstrained creative phrasing. Real-time lookahead controllers skip draft speculation gracefully when temperature sampling flattens entity predictability.\n\n' +
+          '### Parallel Speculative Prefix Verification Accounting\n' +
+          'Measuring token acceptance speedups separately from prefill TTFT clarifies real interactive latency gains on single-GPU endpoints.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'HW-SPEC-P4',
+        text:
+          '## Constrained Grammar Masking & JSON Tool Validation\n' +
+          'Pairing speculative lookahead with constrained JSON schema decoding emits valid MCP tool payloads cleanly at 39.0 tokens/s while avoiding syntax retries.\n\n' +
+          'Pinned hot-expert activation histograms reorder GPU VRAM cache slots dynamically across recurring coding and RAG traffic bursts.\n\n' +
+          'INT8 KV cache compression holds 262,144-token configured window pressure safely within 24 GB GPU memory boundaries during local standby routing.\n\n' +
+          'Zero-overhead verifier kernels reject mismatched draft tokens immediately to guarantee exact mathematical sampling equivalence.\n\n' +
+          '### Prompt-Lookup N-Gram Candidate Recycling in RAG\n' +
+          'Because RAG prompts contain exact numbers, entity IDs, and schema keys repeated verbatim in answers, 3-gram suffix lookups generate zero-cost draft bursts ahead of parallel GPU verification. Lossless rejection sampling guarantees output fidelity matches single-token greedy targets identically.\n\n' +
+          '### Single-GPU 24 GB VRAM + DDR5 Standby Memory Tiering\n' +
+          'Caching active shared weights in VRAM while prefetching cold routed MoE experts from 250 GiB DDR5 preserves wide 262,144-token windows cleanly. Histogram-guided expert placement avoids recurring PCIe host stalls across sustained coding and retrieval sessions.\n\n' +
+          '### Schema-Constrained Tool JSON Speculation\n' +
+          'Combining n-gram draft speculation with grammar-masked finite state machines prevents syntactic JSON repair retries during high-throughput MCP tool calling loops. Validated finite-state bitmasks force valid bracket closure and property quoting identically across speculative draft batches.\n\n' +
+          '### Speculative Verification Overhead Calibration\n' +
+          'Profiling batched target verification latency versus draft acceptance rates tunes n-gram draft lengths adaptively per prompt stiffness cleanly across local edge workstations and cluster inference pods.',
+        tables: Object.freeze([]),
+      }),
+    ]),
+  }),
+
+  // --- POLICY (+1 -> 6 total) ---
+  Object.freeze({
+    id: 'pol-zebra-source-pinning',
+    title: 'Governance & Audit — Source-Pinned TechDocs Verification & Non-Leaderboard Policy',
+    collection: 'policy',
+    fiscalPeriod: 'Reference',
+    docType: 'governance-policy',
+    pages: Object.freeze([
+      Object.freeze({
+        pageNumber: 1,
+        label: 'POL-ZEB-P1',
+        text:
+          '# Source-Pinned Documentation Audits & Keeping Forum Reviews Separate\n' +
+          'Northwestern Forge × Zebra separated 54 retrospective developer forum pattern reviews from 9 human-verified live TechDocs discrepancies pinned by capture timestamp and SHA-256 hash.\n\n' +
+          '| Audit Workstream | Verified Cases | Source Pinned | Leaderboard Claimed |\n' +
+          '| --- | ---: | --- | --- |\n' +
+          '| Retrospective Developer Forum Triage | 54 | Forum threads | Withheld |\n' +
+          '| Live TechDocs Manual Audit | 9 | SHA-256 TechDocs | Withheld |\n' +
+          '| Cross-Model Accuracy Ranking | 0 | Out of scope | Intentionally excluded |',
+        tables: Object.freeze([TABLES_BY_ID['tbl-zebra-audit-counts']].filter(Boolean)),
+      }),
+      Object.freeze({
+        pageNumber: 2,
+        label: 'POL-ZEB-P2',
+        text:
+          '## Why Synthetic Cross-Model Percentage Leaderboards Stay Withheld\n' +
+          'Vendor technical portals shift continuously as firmware guides update; computing synthetic win percentages without frozen adjudicated test suites overstates reliability.\n\n' +
+          '### Separating Live Source Verification From Forum Pattern Triage\n' +
+          'Categorizing empirical developer friction separately from canonical live specification discrepancies keeps audit deliverables clean and defensible. Public project summaries withhold unpinned synthetic percentage leaderboards whenever underlying official portals change asynchronously.\n\n' +
+          '### Immutable Capture Digests Across Documentation Portals\n' +
+          'Storing canonical TechDocs page URLs paired with UTC acquisition timestamps and SHA-256 checksums allows external verifiers to trace every reported manual discrepancy back to exact source wording.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 3,
+        label: 'POL-ZEB-P3',
+        text:
+          '## SHA-256 Content Pinning for Reproducible Evidence Audits\n' +
+          'Archiving captured source DOM snapshots alongside cryptographic SHA-256 hashes guarantees future reviewers see exact version boundaries evaluated during practicum delivery.\n\n' +
+          '### Immutable HTML Snapshot Acquisition Pipeline\n' +
+          'Capturing timestamped raw vendor DOM bundles cleanly ahead of markdown extraction allows external auditors to verify wording updates even when public manuals revise quietly overnight. Timestamped provenance folders bind archived source views directly to audited release reports.\n\n' +
+          '### Offline Digest Manifest Verification Suites\n' +
+          'Automated integrity checks recompute SHA-256 hashes across archived HTML snapshots before allowing compliance verification scripts to emit final audit receipts. Reproducible validation fails closed immediately whenever captured disk files diverge from immutable SHA manifests.\n\n' +
+          '### Separating Transient Portal Shifts From Confirmed Findings\n' +
+          'Explicit version tags bind each discrepancy note to a frozen vendor manual snapshot so post-publication portal updates never obscure empirical delivery timing cleanly across documentation reviews.\n\n' +
+          '### Open Vendor Manual Canonical Links\n' +
+          'Every archived verification item resolves cleanly back to its public vendor documentation URI with zero private internal links or opaque screenshot references.',
+        tables: Object.freeze([]),
+      }),
+      Object.freeze({
+        pageNumber: 4,
+        label: 'POL-ZEB-P4',
+        text:
+          '## Plain-English Public Disclosure Standards\n' +
+          'Every public finding pairs plain-language discrepancy summaries with canonical vendor documentation URLs rather than publishing sensitive private customer logs.\n\n' +
+          'Retrospective developer forum analysis surfaces recurring configuration friction independently from verified live TechDocs discrepancies.\n\n' +
+          'SHA-256 archived HTML snapshots preserve immutable audit state even when vendor documentation portals receive silent overnight updates.\n\n' +
+          'Honest exhibition reports explicitly separate documented findings from out-of-scope commercial cross-model accuracy claims.\n\n' +
+          '### Cryptographic Snapshot Provenance Across Dynamic Docs\n' +
+          'Pinning vendor HTML captures by UTC timestamp and SHA-256 digest guarantees reproducible auditability long after upstream documentation portals update. Archiving verbatim page headers preserves authoritative revision traceability independently of vendor CMS deploys.\n\n' +
+          '### Structured Taxonomy Separation of Retrospective vs Live Findings\n' +
+          'Isolating 54 retrospective forum troubleshooting patterns from 9 live TechDocs verification findings avoids conflating anecdotal user issues with audited vendor defects. Clear provenance boundaries keep public technical exhibits accountable strictly to documented reproducible captures.\n\n' +
+          '### Non-Leaderboard Empirical Disclosure Discipline\n' +
+          'Withholding speculative cross-model percentage comparisons prevents public readers from mistaking fluid portal evaluations for frozen statistically stratified benchmark rankings.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1780,6 +3739,46 @@ export const PRESET_QUESTIONS = Object.freeze([
     label: '8. Unanswerable Guardrail: Audited FY2027 Yen Outlook',
     category: 'refusal-guardrail',
     query: 'What is Horizon Photonics audited SEC 10-K net income guidance for FY2027 in Japanese Yen?',
+    recommendedMode: 'hybrid-rerank',
+    recommendedStrategy: 'section-table',
+    recommendedOrdering: 'edges-first',
+    periodFilter: 'all',
+  }),
+  Object.freeze({
+    id: 'preset-systems-agent-continue',
+    label: '9. Agent Continue v5.9.1: L1–L6 Probes & 26 Tools (18+8)',
+    category: 'systems-mcp',
+    query: 'How do Agent Continue v5.9.1 L1–L6 diagnostics, POST /ext/self-test, and 18 core + 8 toggleable Computer Use tools isolate bridge failures?',
+    recommendedMode: 'hybrid-rerank',
+    recommendedStrategy: 'section-table',
+    recommendedOrdering: 'edges-first',
+    periodFilter: 'all',
+  }),
+  Object.freeze({
+    id: 'preset-systems-weflow-rbac',
+    label: '10. WeFlow-Harness: 4-Tier SQL RBAC & Provenance Rank',
+    category: 'systems-rbac',
+    query: 'Compare the 4 role tiers in WeFlow-Harness SQLite RBAC Allowed Domains and MCP tool ceilings.',
+    recommendedMode: 'hybrid-rerank',
+    recommendedStrategy: 'section-table',
+    recommendedOrdering: 'edges-first',
+    periodFilter: 'all',
+  }),
+  Object.freeze({
+    id: 'preset-multimodal-osef-fusion',
+    label: '11. Multimodal OSEF: Compatible-Mass vs NIV Endpoint Diagnostic',
+    category: 'multimodal-video',
+    query: 'Compare OSEF compatible-mass decoding joint success gains on CrossTask Dev-B versus the NIV original endpoint diagnostic.',
+    recommendedMode: 'hybrid-rerank',
+    recommendedStrategy: 'section-table',
+    recommendedOrdering: 'edges-first',
+    periodFilter: 'all',
+  }),
+  Object.freeze({
+    id: 'preset-hw-speculative-kv',
+    label: '12. Speculative N-Gram Decoding & Single-GPU MoE Offload',
+    category: 'hardware-speculative',
+    query: 'Compare Standard Autoregressive BF16, Prompt Lookup N-Gram, and Draft Model INT8 KV speculative tokens/sec throughput.',
     recommendedMode: 'hybrid-rerank',
     recommendedStrategy: 'section-table',
     recommendedOrdering: 'edges-first',
@@ -1987,5 +3986,125 @@ export const EVAL_BENCHMARK = Object.freeze([
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-21',
+    category: 'fin-margin-bridge-structured',
+    query: 'Break down Horizon Photonics FY2024 to FY2025 gross margin basis-point bridge across Co-Packaged 800G Silicon Mix and Cleanroom Depreciation Step-Up.',
+    expectedDocIds: Object.freeze(['fin-fy2025-margin-bridge']),
+    expectedKeywords: Object.freeze(['340', '71.40%', '190']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: 'tbl-margin-bridge-fy2025',
+  }),
+  Object.freeze({
+    id: 'eval-22',
+    category: 'fin-backlog-rpo-structured',
+    query: 'Compare Booked Backlog ($M) and Recognized ($M) progression from Q1 FY2025 Ending through Q4 FY2025 Ending.',
+    expectedDocIds: Object.freeze(['fin-q4-fy2025-backlog']),
+    expectedKeywords: Object.freeze(['6420', '4280', '4590']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: 'tbl-backlog-quarterly',
+  }),
+  Object.freeze({
+    id: 'eval-23',
+    category: 'fin-rd-mask-amortization',
+    query: 'How much did Horizon Photonics allocate to co-packaged silicon photonics mask sets and coherent DSP firmware in FY2025 R&D?',
+    expectedDocIds: Object.freeze(['fin-fy2025-rd-amort']),
+    expectedKeywords: Object.freeze(['1,420', '610', '440']),
+    expectedPeriod: 'FY2025',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-24',
+    category: 'fin-wafer-supply-fy2026',
+    query: 'What refundable silicon photonics wafer capacity reservations and shortfall penalty cap did Horizon Photonics execute for FY2026?',
+    expectedDocIds: Object.freeze(['fin-fy2026-foundry-contracts']),
+    expectedKeywords: Object.freeze(['920', '300 mm', '8.5']),
+    expectedPeriod: 'FY2026',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-25',
+    category: 'anyscale-colbert-rerank-table',
+    query: 'Compare Recall@10 (%) and p95 Rerank (ms) across ColBERTv2 Late Interaction and Hybrid Cross-Encoder Top-25.',
+    expectedDocIds: Object.freeze(['anyscale-colbert-late-interaction']),
+    expectedKeywords: Object.freeze(['91.5', '93.8', 'MaxSim']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-retrieval-modes-bench',
+  }),
+  Object.freeze({
+    id: 'eval-26',
+    category: 'anyscale-contextual-headers',
+    query: 'How do Contextual Retrieval headers preserve raw UTF-16 byte offsets while adding document period metadata?',
+    expectedDocIds: Object.freeze(['anyscale-contextual-headers']),
+    expectedKeywords: Object.freeze(['Contextual', 'UTF-16', 'parent']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-27',
+    category: 'systems-agent-continue',
+    query: 'How do Agent Continue v5.9.1 L1–L6 diagnostics and bounded POST /ext/self-test validate 18 core + 8 toggleable Computer Use tools?',
+    expectedDocIds: Object.freeze(['sys-agent-continue-l1-l6']),
+    expectedKeywords: Object.freeze(['self-test', '18 core', 'DPAPI']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: null,
+  }),
+  Object.freeze({
+    id: 'eval-28',
+    category: 'systems-weflow-rbac-table',
+    query: 'Compare Allowed Domains and Allowed MCP Tools across client, welcoming, sales, and dev tiers in WeFlow-Harness.',
+    expectedDocIds: Object.freeze(['sys-weflow-rbac-rag']),
+    expectedKeywords: Object.freeze(['ALLOWED_DOMAINS_BY_ROLE', '34', 'SQLite']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-weflow-rbac-tiers',
+  }),
+  Object.freeze({
+    id: 'eval-29',
+    category: 'multimodal-osef-table',
+    query: 'Compare Baseline Joint (%) and OSEF Fusion (%) across CrossTask Matched Dev-B and NIV 3-action original endpoints.',
+    expectedDocIds: Object.freeze(['mm-osef-compatible-mass']),
+    expectedKeywords: Object.freeze(['6.79', '3.10', 'Compatible-Mass']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-osef-dev-metrics',
+  }),
+  Object.freeze({
+    id: 'eval-30',
+    category: 'multimodal-llava-gi-table',
+    query: 'Compare ROUGE-1 and CIDEr across Zero-Shot LLaVA-13B Base and LoRA r=32 Projector Tuned on Kvasir-VQA.',
+    expectedDocIds: Object.freeze(['mm-llava-gi-lora-vqa']),
+    expectedKeywords: Object.freeze(['0.648', '2.310', 'Kvasir-VQA']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-llava-gi-eval',
+  }),
+  Object.freeze({
+    id: 'eval-31',
+    category: 'hardware-speculative-table',
+    query: 'Compare Mean Tokens/s and Acceptance % across Standard Autoregressive BF16, Prompt Lookup N-Gram, and Draft Model INT8 KV Cache.',
+    expectedDocIds: Object.freeze(['hw-speculative-ngram-kv']),
+    expectedKeywords: Object.freeze(['41.2', '53.8', '74.1%']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-speculative-speedup',
+  }),
+  Object.freeze({
+    id: 'eval-32',
+    category: 'policy-zebra-audit-table',
+    query: 'Compare Verified Cases across Retrospective Developer Forum Triage and Live TechDocs Manual Audit in Northwestern Forge × Zebra.',
+    expectedDocIds: Object.freeze(['pol-zebra-source-pinning']),
+    expectedKeywords: Object.freeze(['54', '9', 'SHA-256']),
+    expectedPeriod: 'Reference',
+    answerable: true,
+    structuredQueryId: 'tbl-zebra-audit-counts',
   }),
 ]);

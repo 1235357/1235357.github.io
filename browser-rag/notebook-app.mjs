@@ -29,6 +29,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const COLLECTION_COLORS = {
   financial: '#047857',
   anyscale: '#002fa7',
+  systems: '#0e6b82',
+  multimodal: '#9333ea',
   hardware: '#4f46e5',
   policy: '#7a4f0e',
   custom: '#c2410c',
@@ -43,6 +45,9 @@ const state = {
   strategy: 'section-table',
   chunkSize: 360,
   overlap: 64,
+  contextualHeaders: false,
+  execCounter: 0,
+  pinnedEvalMetrics: null,
   spanDocId: DOCUMENTS[0]?.id || '',
   query: PRESET_QUESTIONS[0]?.query || '',
   mode: PRESET_QUESTIONS[0]?.recommendedMode || 'hybrid-rerank',
@@ -113,9 +118,13 @@ function fmtNum(v, digits = 3) {
 }
 
 function markCellDone(num, msText) {
+  state.execCounter += 1;
+  const seq = state.execCounter;
+  const promptEl = document.getElementById(`prompt-${num}`);
+  if (promptEl) promptEl.textContent = `In [${seq}]:`;
   const badge = document.getElementById(`exec-${num}`);
   if (!badge) return;
-  badge.textContent = msText;
+  badge.textContent = `Out [${seq}] · ${msText}`;
   badge.classList.add('is-done');
 }
 
@@ -172,7 +181,7 @@ function parseMarkdownTables(text, docId, docTitle, fiscalPeriod) {
   return tables;
 }
 
-function renderSimpleTable(columns, rows) {
+function renderSimpleTable(columns, rows, opts = {}) {
   const wrap = el('div', 'nb-table-wrap');
   const table = el('table', 'nb-table');
   const thead = el('thead');
@@ -181,11 +190,19 @@ function renderSimpleTable(columns, rows) {
   thead.appendChild(headTr);
   table.appendChild(thead);
 
+  const highlightTokens = Array.isArray(opts.highlightTokens)
+    ? opts.highlightTokens.map(t => String(t).toLowerCase()).filter(t => t.length >= 2)
+    : [];
+
   const tbody = el('tbody');
   for (const row of rows) {
     const tr = el('tr');
     const cells = Array.isArray(row) ? row : columns.map(c => row?.[c] ?? '');
-    for (const cell of cells) tr.appendChild(el('td', '', cell));
+    for (const cell of cells) {
+      const txt = String(cell ?? '');
+      const hit = highlightTokens.length && highlightTokens.some(tok => txt.toLowerCase().includes(tok));
+      tr.appendChild(el('td', hit ? 'nb-td-match' : '', cell));
+    }
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
@@ -503,6 +520,10 @@ function renderCell1() {
   const page = pages[state.selectedPageIdx];
   if (page) {
     preview.appendChild(el('div', 'nb-doc-text', page.text || ''));
+    const stripHost = el('div', 'nb-slide-strip');
+    stripHost.id = 'nb-doc-slide-strip';
+    preview.appendChild(stripHost);
+    renderCell1ChunkStrip();
     for (const tbl of page.tables || []) {
       const cap = el('p', 'nb-hint', `Table: ${tbl.title} (${tbl.unit || 'units n/a'})`);
       preview.appendChild(cap);
@@ -510,6 +531,27 @@ function renderCell1() {
     }
   }
   markCellDone(1, `${(performance.now() - t0).toFixed(1)} ms`);
+}
+
+function renderCell1ChunkStrip() {
+  const stripHost = document.getElementById('nb-doc-slide-strip');
+  if (!stripHost) return;
+  clear(stripHost);
+  const docs = getActiveDocuments();
+  const activeDoc = docs.find(d => d.id === state.selectedDocId) || docs[0];
+  const pages = activeDoc?.pages || [];
+  const page = pages[state.selectedPageIdx];
+  if (!activeDoc || !page) return;
+  const pageChunks = (state.chunkResult?.chunks || []).filter(
+    c => c.docId === activeDoc.id && c.pageNumber === page.pageNumber,
+  );
+  if (!pageChunks.length) return;
+  stripHost.appendChild(el('span', 'nb-hint', `Page ${page.pageNumber} slice map (${state.strategy}):`));
+  pageChunks.forEach((c, idx) => {
+    const cls = c.tableSplit ? 'nb-slide-seg is-split' : c.hasTable ? 'nb-slide-seg is-table' : 'nb-slide-seg';
+    const seg = el('span', cls, `c${idx + 1} [${c.startUtf16}..${c.endUtf16}]${c.hasTable ? (c.tableSplit ? ' SPLIT!' : ' TBL') : ''}`);
+    stripHost.appendChild(seg);
+  });
 }
 
 /* ==================== CELL 2: CHUNKING ==================== */
@@ -636,8 +678,11 @@ function renderSpanViewer() {
     const card = el('div', cls.join(' '));
 
     const head = el('div', 'nb-span-head');
-    head.appendChild(el('span', '', `${chunk.id} · p.${chunk.pageNumber} · [${chunk.startUtf16}..${chunk.endUtf16}] (${chunk.text.length} chars)`));
+    head.appendChild(el('span', '', `${chunk.id} · p.${chunk.pageNumber} · [${chunk.startUtf16}..${chunk.endUtf16}] (${(chunk.rawText || chunk.text).length} raw ch)`));
     const badgeRow = el('span', 'nb-chip-row');
+    if (chunk.contextHeader) {
+      badgeRow.appendChild(makeChip('Ctx Header', 'nb-chip-ikb'));
+    }
     if (idx > 0 && chunk.overlapChars > 0) {
       badgeRow.appendChild(makeChip(`overlap ${chunk.overlapChars}c`, 'nb-chip-warm'));
     }
@@ -649,8 +694,12 @@ function renderSpanViewer() {
     head.appendChild(badgeRow);
     card.appendChild(head);
 
+    if (chunk.contextHeader) {
+      card.appendChild(el('div', 'nb-hint', chunk.contextHeader));
+    }
+
     const quote = el('div', 'nb-span-quote');
-    const text = chunk.text || '';
+    const text = chunk.rawText || chunk.text || '';
     const ov = idx > 0 ? Math.min(text.length, Number(chunk.overlapChars || 0)) : 0;
     if (ov > 0) {
       const ovSpan = el('span', 'nb-overlap-text', text.slice(0, ov));
@@ -672,7 +721,10 @@ function runCell2() {
     strategy: state.strategy,
     chunkSize: state.chunkSize,
     overlap: state.overlap,
+    contextualHeaders: state.contextualHeaders,
   });
+
+  renderCell1ChunkStrip();
 
   document.querySelectorAll('[data-strategy]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.strategy === state.strategy));
@@ -723,12 +775,32 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
   const dim = qVec.length || 64;
   const cellW = 7.4;
   const rowH = 26;
-  const labelW = 104;
+  const labelW = 196;
   const W = labelW + dim * cellW + 18;
-  const H = 36 + rows.length * rowH + 28;
+  const H = 44 + rows.length * rowH + 30;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W.toFixed(0)} ${H}`, role: 'img', 'aria-label': '64-d normalized vector heatmap' });
   svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+
+  const bands = [
+    { label: 'Concept 0..15', start: 0, end: 16, col: '#047857' },
+    { label: 'Unigram 16..47', start: 16, end: 48, col: '#002fa7' },
+    { label: 'Trigram 48..63', start: 48, end: 64, col: '#4f46e5' },
+  ];
+  bands.forEach(b => {
+    const bx = labelW + b.start * cellW;
+    const bw = (b.end - b.start) * cellW - 2;
+    svg.appendChild(svgEl('line', { x1: bx.toFixed(1), y1: 18, x2: (bx + bw).toFixed(1), y2: 18, stroke: b.col, 'stroke-width': 2 }));
+    svg.appendChild(svgEl('text', {
+      x: (bx + bw / 2).toFixed(1),
+      y: 13,
+      'text-anchor': 'middle',
+      'font-size': 9.5,
+      'font-weight': 700,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: b.col,
+    }, b.label));
+  });
 
   const colorFor = v => {
     const clamp = Math.max(-0.5, Math.min(0.5, v));
@@ -745,17 +817,22 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
     return `rgb(${r},${g},${b})`;
   };
 
+  const featNames = indexResult?.featureNames || retrievalResult?.featureNames || [];
+  const topCand = top3[0];
+  const topCandVec = topCand ? chunkVecOf(topCand.id || topCand.chunkId) : null;
+  const readout = document.getElementById('nb-vec-dim-readout');
+
   rows.forEach((row, rIdx) => {
     const y = 26 + rIdx * rowH;
     svg.appendChild(svgEl('text', {
       x: labelW - 8,
       y: y + 16,
       'text-anchor': 'end',
-      'font-size': 11,
+      'font-size': 10.5,
       'font-weight': rIdx === 0 ? 750 : 600,
       'font-family': 'Cascadia Code, Consolas, monospace',
       fill: rIdx === 0 ? '#002fa7' : '#0a0a0a',
-    }, row.label.slice(0, 14)));
+    }, row.label));
 
     for (let d = 0; d < dim; d++) {
       const val = Number(row.vec[d] || 0);
@@ -766,8 +843,17 @@ function renderVectorHeatmapSvg(host, indexResult, retrievalResult) {
         height: rowH - 6,
         rx: 1.5,
         fill: colorFor(val),
+        class: 'nb-vec-cell-hit',
       });
-      cell.appendChild(svgEl('title', {}, `${row.label} [d${d}] = ${val.toFixed(4)}`));
+      const fLabel = featNames[d] || (d < 16 ? `concept-${d}` : d < 48 ? `uni-${d}` : `tri-${d}`);
+      cell.appendChild(svgEl('title', {}, `${row.label} [d${d} ${fLabel}] = ${val.toFixed(4)}`));
+      cell.addEventListener('click', () => {
+        if (!readout) return;
+        const qv = Number(qVec[d] || 0);
+        const cv = Number(topCandVec ? topCandVec[d] : val);
+        const prod = qv * cv;
+        readout.textContent = `dim d${d} (${fLabel}): Query=${qv.toFixed(4)} · Top-1=${cv.toFixed(4)} · dot contribution q·c = ${prod >= 0 ? '+' : ''}${prod.toFixed(5)}`;
+      });
       svg.appendChild(cell);
     }
   });
@@ -802,15 +888,35 @@ function renderPcaScatterSvg(host, indexResult, retrievalResult) {
   const maxY = Math.max(...allY, minY + 1e-4);
 
   const W = 540;
-  const H = 265;
-  const pad = { l: 34, r: 22, t: 24, b: 36 };
+  const H = 290;
+  const pad = { l: 44, r: 22, t: 24, b: 58 };
   const mapX = x => pad.l + ((x - minX) / (maxX - minX)) * (W - pad.l - pad.r);
   const mapY = y => H - pad.b - ((y - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+  const pv = indexResult?.pcaVariance || {};
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '2D PCA vector scatter plot' });
   svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
-  svg.appendChild(svgEl('line', { x1: pad.l, y1: H / 2, x2: W - pad.r, y2: H / 2, stroke: '#d4d4d2', 'stroke-dasharray': '4 4' }));
-  svg.appendChild(svgEl('line', { x1: W / 2, y1: pad.t, x2: W / 2, y2: H - pad.b, stroke: '#d4d4d2', 'stroke-dasharray': '4 4' }));
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: (H - pad.b + pad.t) / 2, x2: W - pad.r, y2: (H - pad.b + pad.t) / 2, stroke: '#d4d4d2', 'stroke-dasharray': '4 4' }));
+  svg.appendChild(svgEl('line', { x1: (W + pad.l - pad.r) / 2, y1: pad.t, x2: (W + pad.l - pad.r) / 2, y2: H - pad.b, stroke: '#d4d4d2', 'stroke-dasharray': '4 4' }));
+  svg.appendChild(svgEl('text', {
+    x: ((W + pad.l - pad.r) / 2).toFixed(1),
+    y: H - 40,
+    'text-anchor': 'middle',
+    'font-size': 10,
+    'font-weight': 650,
+    'font-family': 'Cascadia Code, Consolas, monospace',
+    fill: '#525252',
+  }, `PC1 (${pv.pc1Pct ?? '-'}% var)`));
+  svg.appendChild(svgEl('text', {
+    x: 13,
+    y: ((H - pad.b + pad.t) / 2).toFixed(1),
+    'text-anchor': 'middle',
+    transform: `rotate(-90 13 ${((H - pad.b + pad.t) / 2).toFixed(1)})`,
+    'font-size': 10,
+    'font-weight': 650,
+    'font-family': 'Cascadia Code, Consolas, monospace',
+    fill: '#525252',
+  }, `PC2 (${pv.pc2Pct ?? '-'}% var)`));
 
   const topIds = new Map(
     (retrievalResult?.selectedCandidates || []).map((c, idx) => [c.id || c.chunkId, idx + 1]),
@@ -886,20 +992,26 @@ function renderPcaScatterSvg(host, indexResult, retrievalResult) {
     svg.appendChild(star);
   }
 
-  // Legend
+  // 2-row compact legend across all 6 domains + Active Query
   const legendItems = [
-    ['financial', '#047857'],
-    ['anyscale', '#002fa7'],
-    ['hardware', '#4f46e5'],
+    ['financial', COLLECTION_COLORS.financial],
+    ['anyscale', COLLECTION_COLORS.anyscale],
+    ['systems', COLLECTION_COLORS.systems],
+    ['multimodal', COLLECTION_COLORS.multimodal],
+    ['hardware', COLLECTION_COLORS.hardware],
+    ['policy', COLLECTION_COLORS.policy],
     ['★ Query', '#c2410c'],
   ];
   legendItems.forEach(([label, col], idx) => {
-    const lx = pad.l + idx * 118;
-    svg.appendChild(svgEl('circle', { cx: lx, cy: H - 14, r: 4.5, fill: col }));
+    const row = Math.floor(idx / 4);
+    const colIdx = idx % 4;
+    const lx = pad.l + colIdx * 124;
+    const ly = H - 24 + row * 15;
+    svg.appendChild(svgEl('circle', { cx: lx, cy: ly, r: 4, fill: col }));
     svg.appendChild(svgEl('text', {
-      x: lx + 9,
-      y: H - 10,
-      'font-size': 10.5,
+      x: lx + 8,
+      y: ly + 3.5,
+      'font-size': 10,
       'font-family': 'Manrope, sans-serif',
       'font-weight': 650,
       fill: '#0a0a0a',
@@ -933,13 +1045,16 @@ function renderScoreBreakdownSvg(host, candidates) {
 
   const rowH = 38;
   const W = 820;
-  const H = 36 + candidates.length * rowH + 24;
-  const leftW = 190;
+  const H = 36 + candidates.length * rowH + 28;
+  const leftW = 210;
   const maxBarW = W - leftW - 95;
   const maxScore = Math.max(0.01, ...candidates.map(c => Number(c.finalScore || 0)));
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Retrieval score breakdown' });
   svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+
+  const rrfK = Number(state.rrfK || 60);
+  const isHybrid = state.mode === 'hybrid' || state.mode === 'hybrid-rerank';
 
   candidates.forEach((c, idx) => {
     const y = 26 + idx * rowH;
@@ -948,26 +1063,53 @@ function renderScoreBreakdownSvg(host, candidates) {
       x: leftW - 10,
       y: y + 18,
       'text-anchor': 'end',
-      'font-size': 11,
+      'font-size': 10.5,
       'font-weight': 700,
       'font-family': 'Cascadia Code, Consolas, monospace',
       fill: '#0a0a0a',
-    }, idLabel.slice(0, 26)));
+    }, idLabel.slice(0, 29)));
 
-    const totalW = Math.max(4, (Number(c.finalScore || 0) / maxScore) * maxBarW);
+    const totalScore = Math.max(0.0001, Number(c.finalScore || 0));
+    const totalW = Math.max(4, (totalScore / maxScore) * maxBarW);
     const boost = Math.max(0, Number(c.rerankBoost || 0));
-    const basePart = Math.max(0, Number(c.finalScore || 0) - boost);
-    const baseW = Number(c.finalScore || 0) > 0 ? (basePart / Number(c.finalScore)) * totalW : totalW;
-    const boostW = Math.max(0, totalW - baseW);
+    const denseRrf = isHybrid && c.rankDense ? 1 / (rrfK + c.rankDense) : 0;
+    const bm25Rrf = isHybrid && c.rankBm25 ? 1 / (rrfK + c.rankBm25) : 0;
+    const rrfSum = denseRrf + bm25Rrf;
 
-    const r1 = svgEl('rect', { x: leftW, y: y + 6, width: baseW.toFixed(1), height: 18, rx: 2, fill: '#002fa7' });
-    r1.appendChild(svgEl('title', {}, `Base rank score: ${fmtNum(basePart, 4)}`));
-    svg.appendChild(r1);
+    if (isHybrid && rrfSum > 0) {
+      const basePart = Math.max(0, totalScore - boost);
+      const denseVal = basePart * (denseRrf / rrfSum);
+      const bm25Val = basePart * (bm25Rrf / rrfSum);
+      const dW = (denseVal / totalScore) * totalW;
+      const bW = (bm25Val / totalScore) * totalW;
+      const rW = Math.max(0, totalW - dW - bW);
 
-    if (boostW > 0.5) {
-      const r2 = svgEl('rect', { x: (leftW + baseW).toFixed(1), y: y + 6, width: boostW.toFixed(1), height: 18, rx: 2, fill: '#4f46e5' });
-      r2.appendChild(svgEl('title', {}, `Rerank boost: +${fmtNum(boost, 4)}`));
-      svg.appendChild(r2);
+      const rDense = svgEl('rect', { x: leftW, y: y + 6, width: dW.toFixed(1), height: 18, rx: 2, fill: '#002fa7' });
+      rDense.appendChild(svgEl('title', {}, `Dense RRF (rank #${c.rankDense}): ${fmtNum(denseVal, 4)}`));
+      svg.appendChild(rDense);
+
+      if (bW > 0.5) {
+        const rBm = svgEl('rect', { x: (leftW + dW).toFixed(1), y: y + 6, width: bW.toFixed(1), height: 18, rx: 2, fill: '#047857' });
+        rBm.appendChild(svgEl('title', {}, `BM25 RRF (rank #${c.rankBm25}): ${fmtNum(bm25Val, 4)}`));
+        svg.appendChild(rBm);
+      }
+      if (rW > 0.5) {
+        const rRerank = svgEl('rect', { x: (leftW + dW + bW).toFixed(1), y: y + 6, width: rW.toFixed(1), height: 18, rx: 2, fill: '#4f46e5' });
+        rRerank.appendChild(svgEl('title', {}, `Rerank delta: +${fmtNum(boost, 4)}`));
+        svg.appendChild(rRerank);
+      }
+    } else {
+      const basePart = Math.max(0, totalScore - boost);
+      const baseW = (basePart / totalScore) * totalW;
+      const boostW = Math.max(0, totalW - baseW);
+      const r1 = svgEl('rect', { x: leftW, y: y + 6, width: baseW.toFixed(1), height: 18, rx: 2, fill: state.mode === 'bm25' ? '#047857' : '#002fa7' });
+      r1.appendChild(svgEl('title', {}, `Base rank score: ${fmtNum(basePart, 4)}`));
+      svg.appendChild(r1);
+      if (boostW > 0.5) {
+        const r2 = svgEl('rect', { x: (leftW + baseW).toFixed(1), y: y + 6, width: boostW.toFixed(1), height: 18, rx: 2, fill: '#4f46e5' });
+        r2.appendChild(svgEl('title', {}, `Rerank boost: +${fmtNum(boost, 4)}`));
+        svg.appendChild(r2);
+      }
     }
 
     svg.appendChild(svgEl('text', {
@@ -980,11 +1122,103 @@ function renderScoreBreakdownSvg(host, candidates) {
     }, fmtNum(c.finalScore, 4)));
   });
 
-  // Legend
-  svg.appendChild(svgEl('rect', { x: leftW, y: H - 18, width: 12, height: 10, rx: 2, fill: '#002fa7' }));
-  svg.appendChild(svgEl('text', { x: leftW + 17, y: H - 9, 'font-size': 10.5, fill: '#525252' }, 'Base score (Dense / BM25 / RRF)'));
-  svg.appendChild(svgEl('rect', { x: leftW + 220, y: H - 18, width: 12, height: 10, rx: 2, fill: '#4f46e5' }));
-  svg.appendChild(svgEl('text', { x: leftW + 237, y: H - 9, 'font-size': 10.5, fill: '#525252' }, 'Metadata / Section Rerank Boost'));
+  svg.appendChild(svgEl('rect', { x: leftW, y: H - 18, width: 10, height: 10, rx: 2, fill: '#002fa7' }));
+  svg.appendChild(svgEl('text', { x: leftW + 14, y: H - 9, 'font-size': 10, fill: '#525252' }, 'Dense RRF'));
+  svg.appendChild(svgEl('rect', { x: leftW + 96, y: H - 18, width: 10, height: 10, rx: 2, fill: '#047857' }));
+  svg.appendChild(svgEl('text', { x: leftW + 110, y: H - 9, 'font-size': 10, fill: '#525252' }, 'BM25 RRF'));
+  svg.appendChild(svgEl('rect', { x: leftW + 188, y: H - 18, width: 10, height: 10, rx: 2, fill: '#4f46e5' }));
+  svg.appendChild(svgEl('text', { x: leftW + 202, y: H - 9, 'font-size': 10, fill: '#525252' }, 'Rerank Δ'));
+  host.appendChild(svg);
+}
+
+function renderRankSlopegraphSvg(host, ret) {
+  if (!host) return;
+  clear(host);
+  const cands = (ret?.selectedCandidates || []).slice(0, 6);
+  if (!cands.length) {
+    host.appendChild(el('p', 'nb-hint', 'No candidates available for rank slopegraph.'));
+    return;
+  }
+  const W = 540;
+  const H = 225;
+  const rails = [
+    { x: 110, label: 'Dense Rank' },
+    { x: 270, label: 'BM25 Rank' },
+    { x: 430, label: 'Fused Final' },
+  ];
+  const colors = ['#002fa7', '#047857', '#4f46e5', '#c2410c', '#0e6b82', '#9333ea'];
+  const maxRank = Math.max(8, ...cands.map(c => Math.max(c.rankDense || 1, c.rankBm25 || 1, c.rankHybrid || 1)));
+  const mapY = r => 36 + ((Math.min(maxRank, Math.max(1, r)) - 1) / Math.max(1, maxRank - 1)) * (H - 58);
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Rank-flow slopegraph' });
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+
+  rails.forEach(r => {
+    svg.appendChild(svgEl('line', { x1: r.x, y1: 28, x2: r.x, y2: H - 16, stroke: '#d4d4d2', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl('text', { x: r.x, y: 18, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 750, 'font-family': 'Manrope, sans-serif', fill: '#0a0a0a' }, r.label));
+  });
+
+  cands.forEach((c, idx) => {
+    const col = colors[idx % colors.length];
+    const rD = c.rankDense || maxRank;
+    const rB = c.rankBm25 || maxRank;
+    const rF = c.rankHybrid || (idx + 1);
+    const pts = `${rails[0].x},${mapY(rD).toFixed(1)} ${rails[1].x},${mapY(rB).toFixed(1)} ${rails[2].x},${mapY(rF).toFixed(1)}`;
+    svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': 2.2, opacity: 0.9 }));
+    [rD, rB, rF].forEach((rk, ri) => {
+      const cx = rails[ri].x;
+      const cy = mapY(rk);
+      const dot = svgEl('circle', { cx, cy: cy.toFixed(1), r: 4.5, fill: col, stroke: '#ffffff', 'stroke-width': 1.5 });
+      dot.appendChild(svgEl('title', {}, `${c.docId} ${rails[ri].label}: #${rk}`));
+      svg.appendChild(dot);
+    });
+    svg.appendChild(svgEl('text', {
+      x: rails[2].x + 10,
+      y: (mapY(rF) + 3.5).toFixed(1),
+      'font-size': 9.5,
+      'font-weight': 700,
+      'font-family': 'Cascadia Code, Consolas, monospace',
+      fill: col,
+    }, `#${idx + 1} ${c.docId.slice(0, 14)}`));
+  });
+  host.appendChild(svg);
+}
+
+function renderBm25SaturationSvg(host, indexResult, k1, b) {
+  if (!host) return;
+  clear(host);
+  const W = 540;
+  const H = 225;
+  const pad = { l: 42, r: 20, t: 24, b: 36 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const sat = (tf, k) => (tf * (k + 1)) / (tf + k * (1 - b + b * 1.0));
+  const maxY = Math.max(2.6, sat(12, Math.max(k1, 2.0)));
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Okapi BM25 TF saturation curve' });
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: '#d4d4d2' }));
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: '#d4d4d2' }));
+
+  const mapX = tf => pad.l + ((tf - 1) / 11) * plotW;
+  const mapY = v => H - pad.b - (v / maxY) * plotH;
+
+  const drawCurve = (k, stroke, dash = '') => {
+    const d = [];
+    for (let tf = 1; tf <= 12; tf++) {
+      d.push(`${tf === 1 ? 'M' : 'L'} ${mapX(tf).toFixed(1)},${mapY(sat(tf, k)).toFixed(1)}`);
+    }
+    const p = svgEl('path', { d: d.join(' '), fill: 'none', stroke, 'stroke-width': dash ? 1.8 : 2.8 });
+    if (dash) p.setAttribute('stroke-dasharray', dash);
+    svg.appendChild(p);
+  };
+  drawCurve(0.6, '#7a4f0e', '4 3');
+  drawCurve(k1, '#047857');
+  svg.appendChild(svgEl('text', { x: pad.l + 8, y: 18, 'font-size': 10.5, 'font-weight': 750, 'font-family': 'Cascadia Code, Consolas, monospace', fill: '#047857' }, `Active k1=${k1.toFixed(1)} · b=${b.toFixed(2)} (ceiling ${(k1 + 1).toFixed(1)})`));
+  svg.appendChild(svgEl('text', { x: W - pad.r, y: 18, 'text-anchor': 'end', 'font-size': 10, 'font-family': 'Cascadia Code, Consolas, monospace', fill: '#7a4f0e' }, 'Tight k1=0.6 ref'));
+  [1, 3, 6, 9, 12].forEach(tf => {
+    svg.appendChild(svgEl('text', { x: mapX(tf).toFixed(1), y: H - 14, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'Cascadia Code, Consolas, monospace', fill: '#525252' }, `tf=${tf}`));
+  });
   host.appendChild(svg);
 }
 
@@ -1027,6 +1261,31 @@ function renderTransformPanel(host, ret) {
     lines.push(`hydeHypothesis: "${qt.hydeHypothesis}"`);
   }
   host.appendChild(el('pre', 'nb-pre', lines.join('\n')));
+
+  if (ret?.transformShift) {
+    const ts = ret.transformShift;
+    const bars = [
+      ['Baseline', Number(ts.baselineCosine || 0), '#737373'],
+      ['Rewrite', Number(ts.rewriteCosine || 0), '#047857'],
+      ['Multi-Query', Number(ts.multiQueryCosine || 0), '#002fa7'],
+      ['HyDE', Number(ts.hydeCosine || 0), '#4f46e5'],
+    ];
+    const maxC = Math.max(0.15, ...bars.map(b => b[1]));
+    const sw = 680;
+    const sh = 96;
+    const svg = svgEl('svg', { viewBox: `0 0 ${sw} ${sh}`, role: 'img', 'aria-label': 'Query transform cosine comparison' });
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: sw, height: sh, fill: '#ffffff' }));
+    bars.forEach(([lbl, val, fill], i) => {
+      const y = 8 + i * 21;
+      const bw = Math.max(3, (val / maxC) * (sw - 190));
+      svg.appendChild(svgEl('text', { x: 88, y: y + 12, 'text-anchor': 'end', 'font-size': 10, 'font-weight': 700, 'font-family': 'Cascadia Code, Consolas, monospace', fill: '#0a0a0a' }, lbl));
+      svg.appendChild(svgEl('rect', { x: 96, y: y + 2, width: bw.toFixed(1), height: 13, rx: 2, fill }));
+      svg.appendChild(svgEl('text', { x: (102 + bw).toFixed(1), y: y + 12, 'font-size': 10, 'font-weight': 700, 'font-family': 'Cascadia Code, Consolas, monospace', fill: '#0a0a0a' }, `cos=${val.toFixed(4)}`));
+    });
+    const hostSvg = el('div', 'nb-svg-host nb-mt');
+    hostSvg.appendChild(svg);
+    host.appendChild(hostSvg);
+  }
 }
 
 function renderChunkMathDrawer(host, ret) {
@@ -1462,6 +1721,8 @@ function runCell4() {
   renderCosineDotHeatbarSvg(document.getElementById('nb-cosine-dot-svg'), state.indexResult, state.retrievalResult);
   renderScoreBreakdownSvg(document.getElementById('nb-score-chart'), state.retrievalResult.selectedCandidates || []);
   renderBm25ContribSvg(document.getElementById('nb-bm25-contrib-svg'), state.indexResult, state.retrievalResult);
+  renderRankSlopegraphSvg(document.getElementById('nb-rank-slopegraph'), state.retrievalResult);
+  renderBm25SaturationSvg(document.getElementById('nb-bm25-saturation-svg'), state.indexResult, state.k1, state.b);
   renderMathProofs(document.getElementById('nb-math-proofs'), state.retrievalResult.selectedCandidates || []);
   markCellDone(4, `${(performance.now() - t0).toFixed(1)} ms`);
 }
@@ -1597,6 +1858,30 @@ function runCell5() {
 
   document.getElementById('nb-budget-summary').textContent = `Edges-first maps highest-score evidence to start & end slots.`;
   renderTokenMeterSvg(document.getElementById('nb-token-meter'), tb);
+
+  const kvStats = state.contextResult.prefixCacheStats || {};
+  const kvSummaryEl = document.getElementById('nb-prefix-kv-summary');
+  if (kvSummaryEl) {
+    kvSummaryEl.textContent = `Prefix ${kvStats.prefixTokens ?? 0} tok · Dynamic ${kvStats.dynamicTokens ?? 0} tok · ${kvStats.prefixReuseRatioPct ?? 0}% cacheable (~${kvStats.estTtftSavedMs ?? 0} ms TTFT saved)`;
+  }
+  const kvHost = document.getElementById('nb-prefix-kv-svg');
+  if (kvHost) {
+    clear(kvHost);
+    const pTok = Math.max(0, Number(kvStats.prefixTokens || 0));
+    const dTok = Math.max(0, Number(kvStats.dynamicTokens || 0));
+    const tot = Math.max(1, pTok + dTok);
+    const sw = 800;
+    const sh = 42;
+    const svg = svgEl('svg', { viewBox: `0 0 ${sw} ${sh}`, role: 'img', 'aria-label': 'KV prefix cache bar' });
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: sw, height: sh, fill: '#ffffff' }));
+    const pw = ((pTok / tot) * (sw - 16)).toFixed(1);
+    const dw = ((dTok / tot) * (sw - 16)).toFixed(1);
+    svg.appendChild(svgEl('rect', { x: 8, y: 9, width: pw, height: 22, rx: 2, fill: '#047857' }));
+    svg.appendChild(svgEl('rect', { x: (8 + Number(pw)).toFixed(1), y: 9, width: dw, height: 22, rx: 2, fill: '#c2410c' }));
+    svg.appendChild(svgEl('text', { x: 16, y: 24, 'font-size': 10.5, 'font-weight': 750, 'font-family': 'Cascadia Code, Consolas, monospace', fill: '#ffffff' }, `Warm Prefix KV (${pTok} tok · ${kvStats.prefixReuseRatioPct ?? 0}%)`));
+    kvHost.appendChild(svg);
+  }
+
   renderAttentionCurveSvg(document.getElementById('nb-attention-svg'), ordered);
 
   const diagHost = document.getElementById('nb-attention-diagnosis');
@@ -1650,7 +1935,8 @@ function runCell6() {
     if (Array.isArray(sr.matchedRows) && sr.matchedRows.length) {
       const sample = sr.matchedRows[0];
       const cols = Array.isArray(sample) ? sample.map((_, idx) => `Col ${idx + 1}`) : Object.keys(sample);
-      okCard.appendChild(renderSimpleTable(cols, sr.matchedRows));
+      const qToks = String(state.query || '').split(/[^A-Za-z0-9.%$-]+/).filter(t => t.length >= 2);
+      okCard.appendChild(renderSimpleTable(cols, sr.matchedRows, { highlightTokens: qToks }));
     }
   } else {
     okCard.appendChild(el('p', 'nb-hint', 'This query focuses on unstructured engineering prose or abstention rather than a multi-year numeric table.'));
@@ -1661,11 +1947,14 @@ function runCell6() {
 
 /* ==================== CELL 7: VERIFIED SYNTHESIS ==================== */
 function renderDraftWithCitePills(container, text) {
-  const parts = String(text || '').split(/(\[E\d+\])/g);
+  const parts = String(text || '').split(/(\[E\d+\]|(?:FY\d{4}|Q[1-4]\s*FY\d{4}|\$[\d,.]+(?:[MBK])?|\d+(?:\.\d+)?%))/g);
   for (const part of parts) {
+    if (!part) continue;
     if (/^\[E\d+\]$/.test(part)) {
       container.appendChild(el('span', 'nb-cite-pill', part));
-    } else if (part) {
+    } else if (/^(?:FY\d{4}|Q[1-4]\s*FY\d{4}|\$[\d,.]+(?:[MBK])?|\d+(?:\.\d+)?%)$/.test(part)) {
+      container.appendChild(el('span', 'nb-num-match', part));
+    } else {
       container.appendChild(document.createTextNode(part));
     }
   }
@@ -1695,6 +1984,11 @@ function runCell7() {
   const draftBox = el('div', `nb-draft-box ${boxCls}`);
   renderDraftWithCitePills(draftBox, gr.draftText || '');
   host.appendChild(draftBox);
+
+  if (gr.attentionAudit) {
+    const aa = gr.attentionAudit;
+    host.appendChild(el('div', 'nb-attention-note', `Attention Audit · ${aa.summary || 'Balanced'} (edge=${fmtNum(aa.edgeMeanAttention, 3)}, mid=${fmtNum(aa.middleMinAttention, 3)}, risk=${fmtNum(aa.lostInMiddleRiskScore, 3)})`));
+  }
 
   const checks = gr.claimChecks || [];
   if (checks.length) {
@@ -1870,6 +2164,33 @@ function renderUnseenQuiz() {
   }
 }
 
+function renderTriadSvg(host, metrics) {
+  if (!host) return;
+  clear(host);
+  const m = metrics || {};
+  const ctxRel = ((Number(m.recallAtK || 0) + Number(m.map || 0)) / 2) * 100;
+  const grounded = ((Number(m.structuredMatch || 0) + Number(m.refusalAccuracy || 0)) / 2) * 100;
+  const ansMatch = ((Number(m.mrr || 0) + Number(m.ndcgAtK || 0)) / 2) * 100;
+
+  const W = 540;
+  const H = 195;
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Anyscale RAG Triad diagram' });
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+
+  const pts = { top: [270, 32], left: [125, 160], right: [415, 160] };
+  svg.appendChild(svgEl('polygon', { points: `${pts.top[0]},${pts.top[1]} ${pts.left[0]},${pts.left[1]} ${pts.right[0]},${pts.right[1]}`, fill: '#f7f8fa', stroke: '#002fa7', 'stroke-width': 2 }));
+  const nodes = [
+    { x: pts.top[0], y: pts.top[1] - 4, lbl: `Context Relevance: ${ctxRel.toFixed(1)}%`, col: '#002fa7' },
+    { x: pts.left[0] - 12, y: pts.left[1] + 20, lbl: `Groundedness: ${grounded.toFixed(1)}%`, col: '#047857' },
+    { x: pts.right[0] + 12, y: pts.right[1] + 20, lbl: `Answer Precision: ${ansMatch.toFixed(1)}%`, col: '#4f46e5' },
+  ];
+  nodes.forEach(n => {
+    svg.appendChild(svgEl('circle', { cx: n.x, cy: n.y > 100 ? pts.left[1] : pts.top[1], r: 7, fill: n.col, stroke: '#ffffff', 'stroke-width': 2 }));
+    svg.appendChild(svgEl('text', { x: n.x, y: n.y > 100 ? n.y : n.y - 10, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 750, 'font-family': 'Manrope, sans-serif', fill: n.col }, n.lbl));
+  });
+  host.appendChild(svg);
+}
+
 function runCell8() {
   const t0 = performance.now();
   state.evalResult = runEvaluationBenchmark(state.documents, state.tables, EVAL_BENCHMARK, {
@@ -1893,21 +2214,32 @@ function runCell8() {
   const m = state.evalResult?.metrics || {};
   const kpiHost = document.getElementById('nb-eval-metrics');
   clear(kpiHost);
+  const pin = state.pinnedEvalMetrics;
   const kpis = [
-    ['Recall@K', fmtPct(m.recallAtK)],
-    ['Precision@K', fmtPct(m.precisionAtK)],
-    ['MRR', fmtNum(m.mrr, 3)],
-    ['NDCG@K', fmtNum(m.ndcgAtK, 3)],
-    ['Structured Match', fmtPct(m.structuredMatch)],
-    ['Refusal Accuracy', fmtPct(m.refusalAccuracy)],
+    ['recallAtK', 'Recall@K', fmtPct(m.recallAtK), true],
+    ['precisionAtK', 'Precision@K', fmtPct(m.precisionAtK), true],
+    ['f1AtK', 'F1@K', fmtPct(m.f1AtK), true],
+    ['mrr', 'MRR', fmtNum(m.mrr, 3), false],
+    ['map', 'MAP', fmtNum(m.map, 3), false],
+    ['ndcgAtK', 'NDCG@K', fmtNum(m.ndcgAtK, 3), false],
+    ['structuredMatch', 'Structured Match', fmtPct(m.structuredMatch), true],
+    ['refusalAccuracy', 'Refusal Accuracy', fmtPct(m.refusalAccuracy), true],
   ];
-  for (const [lbl, val] of kpis) {
+  for (const [key, lbl, val, isPct] of kpis) {
     const card = el('div', 'nb-kpi-card');
-    card.append(el('div', 'nb-kpi-label', lbl), el('div', 'nb-kpi-val', val));
+    const valEl = el('div', 'nb-kpi-val', val);
+    if (pin && pin[key] !== undefined) {
+      const diff = Number(m[key] || 0) - Number(pin[key] || 0);
+      const cls = diff > 0.0005 ? 'nb-kpi-delta is-up' : diff < -0.0005 ? 'nb-kpi-delta is-down' : 'nb-kpi-delta is-flat';
+      const txt = isPct ? `${diff >= 0 ? '+' : ''}${(diff * 100).toFixed(1)}pp` : `${diff >= 0 ? '+' : ''}${diff.toFixed(3)}`;
+      valEl.appendChild(el('span', cls, txt));
+    }
+    card.append(el('div', 'nb-kpi-label', lbl), valEl);
     kpiHost.appendChild(card);
   }
 
   renderEvalBucketsSvg(document.getElementById('nb-eval-buckets'), state.evalResult?.failureBuckets);
+  renderTriadSvg(document.getElementById('nb-triad-svg'), m);
   renderScalingEstimator();
 
   const tableHost = document.getElementById('nb-eval-table');
@@ -2039,6 +2371,8 @@ function setupControls() {
     state.collection = 'all';
     state.chunkSize = 360;
     state.overlap = 64;
+    state.contextualHeaders = false;
+    state.pinnedEvalMetrics = null;
     state.topK = 5;
     state.k1 = 1.5;
     state.b = 0.75;
@@ -2052,6 +2386,10 @@ function setupControls() {
     state.refusalThreshold = 0.14;
     colSel.value = 'all';
     preSel.selectedIndex = 0;
+    const ctxHdr = document.getElementById('nb-contextual-headers');
+    if (ctxHdr) ctxHdr.checked = false;
+    const pinStatus = document.getElementById('nb-baseline-status');
+    if (pinStatus) pinStatus.textContent = 'No baseline pinned — adjust Chunking / Retrieval / Context and watch live delta badges.';
     document.getElementById('nb-query-rewrite').checked = true;
     document.getElementById('nb-hyde').checked = false;
     document.getElementById('nb-multi-query').checked = false;
@@ -2067,6 +2405,23 @@ function setupControls() {
     document.getElementById('nb-threshold').value = '0.14';
     document.getElementById('nb-threshold-val').textContent = '0.14';
     applyPreset(PRESET_QUESTIONS[0]);
+  });
+
+  document.getElementById('nb-pin-baseline')?.addEventListener('click', () => {
+    const m = state.evalResult?.metrics;
+    if (!m) return;
+    state.pinnedEvalMetrics = { ...m };
+    const status = document.getElementById('nb-baseline-status');
+    if (status) {
+      status.textContent = `Pinned baseline (${state.strategy} ${state.chunkSize}/${state.overlap}, ${state.mode}): R@K ${fmtPct(m.recallAtK)} · MRR ${fmtNum(m.mrr, 3)} · MAP ${fmtNum(m.map, 3)}`;
+    }
+    runCell8();
+  });
+  document.getElementById('nb-clear-baseline')?.addEventListener('click', () => {
+    state.pinnedEvalMetrics = null;
+    const status = document.getElementById('nb-baseline-status');
+    if (status) status.textContent = 'Baseline cleared — showing current run metrics.';
+    runCell8();
   });
 
   document.getElementById('nb-add-doc-btn').addEventListener('click', () => {
@@ -2151,6 +2506,10 @@ function setupControls() {
   document.getElementById('nb-overlap').addEventListener('input', e => {
     state.overlap = Number(e.target.value);
     document.getElementById('nb-overlap-val').textContent = String(state.overlap);
+    runFromChunking();
+  });
+  document.getElementById('nb-contextual-headers')?.addEventListener('change', e => {
+    state.contextualHeaders = Boolean(e.target.checked);
     runFromChunking();
   });
 

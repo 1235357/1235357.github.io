@@ -350,7 +350,7 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   grid-template-columns: 84px minmax(0, 1fr);
   gap: 0 14px;
   align-items: start;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 120px;
 }
 .nb-gutter {
   padding-top: 16px;
@@ -1037,6 +1037,90 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
   color: var(--muted);
   font-size: 14px;
 }
+
+/* Phase 9 Jay-Alammar pedagogical visuals, baseline pin & sliding strip */
+.nb-dim-readout {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 550 12px/1.45 var(--mono);
+  color: var(--muted);
+}
+.nb-slide-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.nb-slide-seg {
+  font: 600 11px/1.3 var(--mono);
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+}
+.nb-slide-seg.is-table {
+  border-color: var(--emerald);
+  background: var(--emerald-tint);
+  color: var(--emerald);
+}
+.nb-slide-seg.is-split {
+  border-color: var(--coral);
+  background: var(--coral-tint);
+  color: var(--coral);
+}
+.nb-eval-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.nb-eval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nb-kpi-delta {
+  display: inline-block;
+  margin-left: 6px;
+  font: 650 11px/1.2 var(--mono);
+}
+.nb-kpi-delta.is-up { color: var(--emerald); }
+.nb-kpi-delta.is-down { color: var(--coral); }
+.nb-kpi-delta.is-flat { color: var(--muted); }
+.nb-num-match {
+  background: var(--emerald-tint);
+  border-bottom: 2px solid var(--emerald);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+.nb-td-match {
+  background: var(--emerald-tint);
+  font-weight: 700;
+}
+.nb-attention-note {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 550 12.5px/1.5 var(--mono);
+  color: var(--text);
+}
+.nb-vec-cell-hit { cursor: pointer; }
+.nb-vec-cell-hit:hover { stroke: var(--text); stroke-width: 1.5px; }
 
 @media (max-width: 980px) {
   .nb-cell { grid-template-columns: minmax(0, 1fr); gap: 6px; }

@@ -83,14 +83,19 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             'cell-corpus', 'cell-chunking', 'cell-vectors', 'cell-retrieval',
             'cell-context', 'cell-structured', 'cell-generation', 'cell-eval',
             'nb-file-upload', 'nb-master-count', 'nb-doc-strip',
+            'nb-contextual-headers', 'nb-rank-slopegraph', 'nb-bm25-saturation-svg',
+            'nb-prefix-kv-svg', 'nb-triad-svg', 'nb-pin-baseline',
         ):
             self.assertIn(f'id="{cell_id}"', html)
-        self.assertIn('24 docs', html)
+        self.assertIn('48 docs', html)
+        self.assertNotIn('学习观', html)
 
         corpus = (nb_dir / 'notebook-corpus.mjs').read_text(encoding='utf-8')
-        self.assertIn('All Collections (24 Docs)', corpus)
+        self.assertIn('All Collections (48 Docs)', corpus)
+        self.assertIn("id: 'systems'", corpus)
+        self.assertIn("id: 'multimodal'", corpus)
         self.assertIn("id: 'policy'", corpus)
-        self.assertIn('Governance, Security & SLA (5)', corpus)
+        self.assertIn('Governance, Security & SLA (6)', corpus)
 
         nb_app = (nb_dir / 'notebook-app.mjs').read_text(encoding='utf-8')
         self.assertNotIn('#1f5b42', nb_app)
@@ -107,10 +112,10 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('class="home-kpi-strip"', home)
         self.assertIn('class="home-quick-nav"', home)
         self.assertNotIn('class="gz-stats"', home)
-        self.assertIn('24 Docs · 400+ Chunks', home)
+        self.assertIn('48 Docs · 900+ Chunks', home)
         self.assertIn('22 Blogs', home)
-        self.assertIn('38 Diagrams', home)
-        self.assertIn('v5.9.0 Releases →', home)
+        self.assertIn('56 Diagrams', home)
+        self.assertIn('v5.9.1 Releases →', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
         self.assertIn("'rag-notebook', 1680", demo_js)
@@ -154,7 +159,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn('Quality Improvement', html)
                 self.assertIn('Structured Data &amp; Eval', html)
                 self.assertIn('Production &amp; Service', html)
-                self.assertIn('Project Deep-Dives (11)', html)
+                self.assertIn('Project Deep-Dives (12)', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
                 self.assertNotIn('\u2197', html)

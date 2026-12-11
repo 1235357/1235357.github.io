@@ -63,8 +63,8 @@ DOCS_TREE_GROUPS = (
         ('05 · Generation & Citations', '05-generation-is-not-verification.html', '05-generation-is-not-verification'),
     )),
     ('Structured Data & Eval', (
-        ('09 · Structured Data & Tools', '09-structured-data-rag.html', '09-structured-data-rag'),
         ('06 · Evaluation & Batch Ray', '06-evaluation-labels-before-scores.html', '06-evaluation-labels-before-scores'),
+        ('09 · Structured Data & Tools', '09-structured-data-rag.html', '09-structured-data-rag'),
     )),
     ('Production & Service', (
         ('10 · Production Scalability', '10-production-scalability.html', '10-production-scalability'),
@@ -95,7 +95,7 @@ READING_META = {
     },
     '02-contracts-before-services': {
         'read_time': '8 min read',
-        'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two Lifecycles'),
+        'prereq': ('10-production-scalability.html', 'Ch 10 · Production Scalability'),
         'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Query Pipeline'),
         'takeaways': (
             'Bind every HTTP request to explicit validation, timeouts, and request-ID scoping.',
@@ -145,7 +145,7 @@ READING_META = {
     },
     '07-operational-receipts': {
         'read_time': '9 min read',
-        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
+        'prereq': ('02-contracts-before-services.html', 'Ch 02 · Service Contracts'),
         'notebook': ('browser-rag/notebook.html#cell-vectors', 'Open In [3] Vector Inspector'),
         'takeaways': (
             'Execute parsing, chunking, and WebGPU embeddings locally inside dedicated browser workers.',
@@ -155,7 +155,7 @@ READING_META = {
     },
     '08-source-bound-startup': {
         'read_time': '7 min read',
-        'prereq': ('02-contracts-before-services.html', 'Ch 02 · Service Contracts'),
+        'prereq': ('07-operational-receipts.html', 'Ch 07 · Browser Operational Lab'),
         'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Corpus Snapshot'),
         'takeaways': (
             'Make startup load immutable, explicitly scoped document snapshots before serving traffic.',
@@ -165,7 +165,7 @@ READING_META = {
     },
     '09-structured-data-rag': {
         'read_time': '7 min read',
-        'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Ingestion & Spans'),
+        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
         'notebook': ('browser-rag/notebook.html#cell-structured', 'Open In [6] SQL & Table Tool'),
         'takeaways': (
             'Route exact arithmetic, sums, shares, and joins to sandboxed SQL/table tools instead of prose chunks.',
@@ -175,7 +175,7 @@ READING_META = {
     },
     '10-production-scalability': {
         'read_time': '8 min read',
-        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
+        'prereq': ('09-structured-data-rag.html', 'Ch 09 · Structured Data & Tools'),
         'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Ray Scaling Calc'),
         'takeaways': (
             'Separate CPU PDF parsing workers from stateful GPU embedding actors via Ray Data.',
@@ -187,7 +187,8 @@ READING_META = {
 
 
 PROJECT_BLOG_LINKS = (
-    ('Agent Continue v5.9.0', 'agent-continue-blog.html', 'agent-continue-blog'),
+    ('Qwen2.5-3B Serving Cutover', 'qwen-serving-cutover.html', 'qwen-serving-cutover'),
+    ('Agent Continue v5.9.1', 'agent-continue-blog.html', 'agent-continue-blog'),
     ('WeFlow-Harness v6.3.0', 'blog-weflow-harness.html', 'blog-weflow-harness'),
     ('OSEF Video Evidence', 'blog-osef-video-evidence.html', 'blog-osef-video-evidence'),
     ('Forge × Zebra TechDocs', 'blog-zebra-techdocs.html', 'blog-zebra-techdocs'),
@@ -201,10 +202,22 @@ PROJECT_BLOG_LINKS = (
 )
 
 PROJECT_BLOG_META = {
+    'qwen-serving-cutover': {
+        'kicker': 'LOCAL SERVING · INFERENCE & TOOL CALLS',
+        'read_time': '9 min read',
+        'prereq': ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
+        'brief': ('projects/qwen-tool-call-controller.html', 'Qwen Tool-Call Case Study'),
+        'goal': 'Compare single-GPU + DDR5 MoE serving cutover telemetry, compatibility routing aliases, and strict JSON tool-call envelope validation.',
+        'takeaways': (
+            'Keep cold fallback standby slots separate from primary throughput probes and measure real tokens/sec cutovers.',
+            'Enforce compatibility routing aliases cleanly so downstream OpenAI-style callers require zero hard-coded model rewrites.',
+            'Validate deterministic schema JSON tool calls separately from raw prose generation before committing actions.',
+        ),
+    },
     'agent-continue-blog': {
         'kicker': 'AGENTIC RUNTIME · 5-STAGE DEEP DIVE',
         'read_time': '11 min read',
-        'prereq': ('agent-continue.html', 'Agent Continue v5.9.0 Showcase'),
+        'prereq': ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
         'brief': ('projects/agent-continue.html', 'Open Project Brief'),
         'goal': 'Trace how an MV3 browser scheduler and 6-layer (L1–L6) diagnostic bridge enforce 18 core + 8 toggleable tools, Workers OAuth defaults, and bounded /ext/self-test verification.',
         'takeaways': (
@@ -336,7 +349,7 @@ PROJECT_BLOG_META = {
 }
 
 
-def project_blog_aids(slug):
+def project_blog_aids(slug, *, available_blog_pages=None):
     """Return TL;DR header card + footer return links for project deep-dive blogs."""
     meta = PROJECT_BLOG_META.get(slug)
     if not meta:
@@ -358,7 +371,10 @@ def project_blog_aids(slug):
         f'<a class="chapter-guide-nb" href="{escape(brief[0], quote=True)}">{escape(brief[1])} →</a>'
         '</nav></section>'
     )
-    order = [item[2] for item in PROJECT_BLOG_LINKS]
+    order = [
+        item[2] for item in PROJECT_BLOG_LINKS
+        if available_blog_pages is None or item[1] in available_blog_pages
+    ]
     labels = {item[2]: item[0] for item in PROJECT_BLOG_LINKS}
     hrefs = {item[2]: item[1] for item in PROJECT_BLOG_LINKS}
     idx = order.index(slug) if slug in order else -1
@@ -436,16 +452,16 @@ def chapter_aids(slug, *, has_notebook=True):
         return '', ''
     title, category, goal, stops = CHAPTERS[slug]
     extra_chain = (
-        '07-operational-receipts',
         '09-structured-data-rag',
         '10-production-scalability',
         '02-contracts-before-services',
+        '07-operational-receipts',
         '08-source-bound-startup',
     )
     if slug in BEGINNER_PATH:
         position = BEGINNER_PATH.index(slug)
         label = f'Foundations · Step {position + 1} of {len(BEGINNER_PATH)}'
-        next_slug = BEGINNER_PATH[position + 1] if position + 1 < len(BEGINNER_PATH) else '07-operational-receipts'
+        next_slug = BEGINNER_PATH[position + 1] if position + 1 < len(BEGINNER_PATH) else extra_chain[0]
         previous = BEGINNER_PATH[position - 1] if position else None
     else:
         label = category
@@ -551,7 +567,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">
 <div><p class="reading-kicker">02 / TRY BOTH INTERACTIVE WORKSPACES</p><h2 id="practice-title">Start small.<br>Inspect every calculation.</h2>
-<p>Step through the preloaded 24-document 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
+<p>Step through the preloaded 48-document 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
 <div class="reading-actions"><a class="reading-button" href="inspector.html">Open the browser lab</a>''' + notebook_practice_cta + '''</div></div>
 <ol class="practice-steps"><li><strong>Predict.</strong> Find one answer-bearing sentence in the PDF or compare chunking and BM25 vs Dense retrieval in the 8-cell notebook.</li>
 <li><strong>Inspect.</strong> Select the PDF in the lab and build chunks. Compare one chunk with the original sentence and page.</li>
@@ -568,8 +584,8 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 ''' + triad_figure + '''
 <div class="deeper-paths">
 <div><p class="reading-kicker">PILLAR 1 · QUALITY IMPROVEMENT</p><h3>Ingestion, Hybrid Search &amp; Context</h3><p>Keep UTF-16 table provenance intact, pair BM25 + dense RRF, and reorder evidence to resist lost-in-the-middle drops.</p><a href="../04-preserve-evidence-before-embedding.html">Ch 04 · Data ingestion &amp; chunking</a><a href="../03-ranking-is-not-confidence.html">Ch 03 · Retrieval &amp; hybrid search</a><a href="../05-generation-is-not-verification.html">Ch 05 · Generation &amp; citations</a></div>
-<div><p class="reading-kicker">PILLAR 2 · STRUCTURED DATA &amp; TOOLS</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Recognize when vector similarity fails exact numeric lookups and pair RAG with deterministic table/SQL tools.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
-<div><p class="reading-kicker">PILLAR 3 · EVALUATION &amp; BATCH RAY</p><h3>Labels Before Scores &amp; Batch Judges</h3><p>Compute retrieval recall/NDCG alongside faithfulness rubrics and understand online vs batch Ray Data evaluators.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Try In [8] Automated Eval →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 2 · EVALUATION &amp; BATCH RAY</p><h3>Labels Before Scores &amp; Batch Judges</h3><p>Compute retrieval recall/NDCG alongside faithfulness rubrics and understand online vs batch Ray Data evaluators.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Try In [8] Automated Eval →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 3 · STRUCTURED DATA &amp; TOOLS</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Recognize when vector similarity fails exact numeric lookups and pair RAG with deterministic table/SQL tools.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
 <div><p class="reading-kicker">PILLAR 4 · PRODUCTION &amp; CONTRACTS</p><h3>Ray Scaling, Caching &amp; Contracts</h3><p>Design heterogeneous CPU/GPU pipelines, KV prefix affinity, HTTP error boundaries, and source-bound startup.</p><a href="../10-production-scalability.html">Ch 10 · Production scalability</a><a href="../02-contracts-before-services.html">Ch 02 · Service contracts</a><a href="../07-operational-receipts.html">Ch 07 · Browser operations</a><a href="../08-source-bound-startup.html">Ch 08 · Source-bound startup</a></div>
 </div></section>
 <section class="guide-evidence-note" aria-label="How to read the evidence"><h2>Keep the evidence in view.</h2>

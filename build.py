@@ -44,7 +44,11 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     if outline or docs_tree_html:
         mobile_summary = 'On this page' if outline else 'RAG documentation'
         mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
-        mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{docs_tree_html}{mobile_nav}</details>'
+        mobile_series = (
+            f'<details class="mobile-series-drawer"><summary>Browse full 22-post series</summary>{docs_tree_html}</details>'
+            if (outline and docs_tree_html) else docs_tree_html
+        )
+        mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{mobile_nav}{mobile_series}</details>'
         if outline and '</h1>' in content:
             content = content.replace('</h1>', '</h1>' + mobile_outline, 1)
         else:
@@ -259,6 +263,8 @@ def render_site(root, output, *, public_release=False):
     available_blog_pages = set()
     if has_agent_continue_blog:
         available_blog_pages.add('agent-continue-blog.html')
+    if has_portfolio and (root / 'articles' / 'qwen-serving-cutover.md').is_file():
+        available_blog_pages.add('qwen-serving-cutover.html')
     for pb_source in project_blog_sources:
         available_blog_pages.add(pb_source.stem + '.html')
 
@@ -318,10 +324,16 @@ def render_site(root, output, *, public_release=False):
             original = calculation_image.group(0).replace('min-width:640px;', '')
             raw = raw.replace(calculation_image.group(0), reading + '<details class="architecture-overview"><summary>Open the complete conceptual diagram</summary>' + original + '<a href="figures/04-evidence-to-calculation.svg">Open original SVG</a></details>')
         html = renderer.convert(raw)
-        if has_rag_guide:
+        if has_rag_guide and source.stem in CHAPTERS:
             opening, ending = chapter_aids(source.stem, has_notebook=has_rag_notebook)
             html = html.replace('</h1>', '</h1>' + opening, 1) + ending
             # Tables keep all cells and can be reached and scrolled by keyboard.
+            html = html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
+            html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
+            html = html.replace('</table>', '</table></div>')
+        elif has_portfolio and source.stem == 'qwen-serving-cutover':
+            opening, ending = project_blog_aids(source.stem, available_blog_pages=available_blog_pages)
+            html = html.replace('</h1>', '</h1>' + opening, 1) + ending
             html = html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             html = html.replace('</table>', '</table></div>')
@@ -390,7 +402,7 @@ def render_site(root, output, *, public_release=False):
         'The chapters below are also available by question.</p>')
     blog_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Agent Continue engineering blog">'
-        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.9.0</p>'
+        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.9.1</p>'
         '<h2>Windows–Linux MCP Bridge &amp; 6-Layer Diagnostics</h2>'
         '<p>Follow the 5-stage engineering walkthrough: L1–L6 health probes, bounded <code>POST /ext/self-test</code>, '
         'default Cloudflare Workers OAuth relay, gem-banner consent guards, DPAPI secrets, and <code>mcp-security.mjs</code> parity across all 26 (18+8) tools.</p>'
@@ -411,7 +423,7 @@ def render_site(root, output, *, public_release=False):
     )
     notebook_card = (
         '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
-        '<p>Step live through a 24-document multi-domain reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and 20-case batch eval sizing.</p>'
+        '<p>Step live through a 48-document multi-domain reference corpus: table-safe chunking, 64-d vector PCA projections, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and 32-case batch eval sizing.</p>'
         '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
         if has_rag_notebook else ''
     )
@@ -423,8 +435,8 @@ def render_site(root, output, *, public_release=False):
             '05-generation-is-not-verification',
         )),
         ('Structured Data & Evaluation', (
-            '09-structured-data-rag',
             '06-evaluation-labels-before-scores',
+            '09-structured-data-rag',
         )),
         ('Production Scalability & Service Contracts', (
             '10-production-scalability',
@@ -497,15 +509,15 @@ def render_site(root, output, *, public_release=False):
     if has_portfolio:
         rag_catalog_specs = (
             ('01-two-lifecycles', 'Ch 01 · Two Lifecycles', '#002fa7', 'Separate offline ingestion & SHA-256 artifacts from per-query retrieval and verification.'),
-            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#002fa7', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
-            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#002fa7', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
             ('04-preserve-evidence-before-embedding', 'Ch 04 · Ingestion & UTF-16', '#002fa7', 'Retain UTF-16 spans and atomic Markdown tables across parent-child chunks.'),
+            ('03-ranking-is-not-confidence', 'Ch 03 · Ranking & Thresholds', '#002fa7', 'Pair query rewrite/HyDE, BM25+Dense RRF, cross-encoder reranking, and metadata gates.'),
             ('05-generation-is-not-verification', 'Ch 05 · Generation & Self-Check', '#002fa7', 'Counter lost-in-the-middle context drops and verify generated citations against chunks.'),
             ('06-evaluation-labels-before-scores', 'Ch 06 · Evaluation & Batch Ray', '#002fa7', 'Isolate 4 RAG Triad failure buckets before tuning prompts; run Ray offline judges.'),
-            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#002fa7', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
-            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#002fa7', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
             ('09-structured-data-rag', 'Ch 09 · Structured Data & SQL', '#002fa7', 'Route exact arithmetic, shares, and fiscal joins to sandboxed SQL & table tools.'),
             ('10-production-scalability', 'Ch 10 · Production Scalability', '#002fa7', 'Split Ray CPU/GPU ingestion, KV prefix routing, and qualifier-safe multi-level caches.'),
+            ('02-contracts-before-services', 'Ch 02 · Service Contracts', '#002fa7', 'Bind HTTP request IDs, timeouts, and REFUSE vs transport-error semantics.'),
+            ('07-operational-receipts', 'Ch 07 · Browser Operational Lab', '#002fa7', 'Keep parsing, vector checks, cancellation, and artifacts explicit on the client device.'),
+            ('08-source-bound-startup', 'Ch 08 · Source-Bound Startup', '#002fa7', 'Load pinned immutable snapshots and distinguish disabled modes from bad config.'),
         )
         for slug, kicker, bar, summary in rag_catalog_specs:
             if slug in links_by_stem:
@@ -513,7 +525,7 @@ def render_site(root, output, *, public_release=False):
         project_catalog_specs = (
             ('qwen-serving-cutover.html', 'eval-systems', 'Systems · Inference Cutover', 'Qwen2.5-3B Tool-Call & Local Serving Cutover',
              'Compare local decode cutover throughput, compatibility aliases, and strict JSON validation.', '#e05a2b'),
-            ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.9.0', 'Agent Continue v5.9.0: L1–L6 Security-Unified Control Plane',
+            ('agent-continue-blog.html', 'agents-mcp', 'Agents & MCP · v5.9.1', 'Agent Continue v5.9.1: L1–L6 Security-Unified Control Plane',
              '6-layer probes, bounded /ext/self-test, 18 core + 8 UIA tools, Workers relay default, DPAPI & mcp-security.mjs parity.', '#002fa7'),
             ('blog-weflow-harness.html', 'agents-mcp', 'Agents & MCP · v6.3.0', 'WeFlow-Harness: SQL RBAC RAG & RoleToolPruner',
              'Enforce 4-tier SQLite RBAC pre-filters, symmetric scope ledgers, and AST cross-file merge gates.', '#e05a2b'),
@@ -644,7 +656,7 @@ def render_site(root, output, *, public_release=False):
             blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                         extension_configs={'toc': {'toc_depth': '2-3'}})
             blog_html = blog_md.convert(blog_raw)
-            opening, ending = project_blog_aids('agent-continue-blog')
+            opening, ending = project_blog_aids('agent-continue-blog', available_blog_pages=available_blog_pages)
             blog_html = blog_html.replace('</h1>', '</h1>' + opening, 1) + ending
             blog_html = blog_html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             blog_html = blog_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable comparison table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
@@ -674,7 +686,7 @@ def render_site(root, output, *, public_release=False):
             pb_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                       extension_configs={'toc': {'toc_depth': '2-3'}})
             pb_html = pb_md.convert(pb_raw)
-            opening, ending = project_blog_aids(pb_source.stem)
+            opening, ending = project_blog_aids(pb_source.stem, available_blog_pages=available_blog_pages)
             pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + ending
             pb_html = pb_html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             pb_html = pb_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
@@ -752,7 +764,7 @@ def render_site(root, output, *, public_release=False):
             '<nav class="lab-navigation" aria-label="Project navigation"><a href="index.html" target="_top">Reading guide</a>' + notebook_nav + blog_nav, 1)
         inspector.write_text(inspector_html, encoding='utf-8')
     (output / 'style.css').write_text(guard_path(root / 'style.css', root).read_text(encoding='utf-8'), encoding='utf-8')
-    return len(links) + len(available_blog_pages)
+    return len({f'{stem}.html' for stem in links_by_stem} | available_blog_pages)
 
 
 def copy_portrait_assets(root, output):

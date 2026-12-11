@@ -79,6 +79,24 @@ export function createRetrievalInspectionView({document,root,read,isCurrent,onIn
     window.nodes=[nav,scroll];if(!current(owner,window)||selection.retired){release(window);return;}
     selection.windowHost.append(...window.nodes);
   }
+  function svgEl(tag){return document.createElementNS?document.createElementNS('http://www.w3.org/2000/svg',tag):document.createElement(tag);}
+  function dotHeatstrip(values){
+    const comps=Array.isArray(values.components)?values.components:[];
+    let maxAbs=1e-9;for(const c of comps){const a=Math.abs(Number(c.product)||0);if(a>maxAbs)maxAbs=a;}
+    const wrap=element('div',undefined,'retrieval-heatstrip-wrap');
+    const caption=element('p',`384-dim dot-product strip (${comps.length} dims): cobalt (+) above baseline, coral (−) below · peak |qᵢ×pᵢ| = ${concise(maxAbs)}`,'retrieval-note');
+    const svg=svgEl('svg');svg.setAttribute('class','retrieval-dot-heatstrip');svg.setAttribute('viewBox',`0 0 ${Math.max(1,comps.length)*2} 64`);
+    svg.setAttribute('role','img');svg.setAttribute('aria-label',`${comps.length}-dimension signed dot-product heatstrip`);
+    const axis=svgEl('line');axis.setAttribute('x1','0');axis.setAttribute('y1','32');axis.setAttribute('x2',String(Math.max(1,comps.length)*2));axis.setAttribute('y2','32');
+    axis.setAttribute('stroke','#94a3b8');axis.setAttribute('stroke-width','1');svg.append(axis);
+    for(let i=0;i<comps.length;i++){
+      const prod=Number(comps[i].product)||0,h=Math.max(1.5,Math.min(28,(Math.abs(prod)/maxAbs)*28));
+      const bar=svgEl('rect');bar.setAttribute('x',String(i*2));bar.setAttribute('y',(prod>=0?32-h:32).toFixed(1));
+      bar.setAttribute('width','1.6');bar.setAttribute('height',h.toFixed(1));bar.setAttribute('fill',prod>=0?'#002fa7':'#c2410c');
+      svg.append(bar);
+    }
+    wrap.append(caption,svg);return wrap;
+  }
   function choose(owner,record,ordinal){
     if(!current(owner,record))return;
     const previous=record.selection,selection=part();record.selection=selection;
@@ -91,12 +109,13 @@ export function createRetrievalInspectionView({document,root,read,isCurrent,onIn
     for(const [key,value]of [['Query sum of squares',values.querySquared],['Passage sum of squares',values.passageSquared],
       ['Query norm',values.queryNorm],['Passage norm',values.chunkNorm],['Norm product',values.denominator],['Dot product',values.dotProduct],['Cosine',values.score]])
       scalars.append(element('dt',key),element('dd',String(value)));
+    const heatstrip=dotHeatstrip(values);
     const note=element('p','Each row multiplies the same model coordinate in the query and passage. Coordinates have no individual semantic labels. The final cumulative dot equals the accepted scalar; the table recomputes retained vectors and is not a new inference or worker timing trace.','retrieval-note');
     const exportHost=element('div'),windowHost=element('div');selection.windowHost=windowHost;
     addRecord(owner,selection,exportHost,'Complete 384-component calculation JSON',values,`chunk-${ordinal+1}-cosine-calculation.json`);
     const inspect=element('button',`Inspect chunk ${ordinal+1} in retained source`);inspect.type='button';
     listen(selection,inspect,'click',()=>{if(current(owner,selection)&&record.selection===selection)onInspect(values,owner.binding);});
-    selection.nodes=[heading,identity,formula,scalars,note,inspect,exportHost,windowHost];record.parts=[record.rankWindow,selection].filter(Boolean);
+    selection.nodes=[heading,identity,formula,scalars,heatstrip,note,inspect,exportHost,windowHost];record.parts=[record.rankWindow,selection].filter(Boolean);
     if(!current(owner,selection)){release(selection);return;}
     record.componentHost.append(...selection.nodes);componentWindow(owner,record,selection,0);
   }

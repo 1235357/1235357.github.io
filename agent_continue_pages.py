@@ -54,7 +54,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
     main_html = f'''
 <section class="personal-hero showcase-hero" aria-labelledby="ac-hero-title">
 <div>
-<p class="eyebrow">OPEN-SOURCE SYSTEM · CHROME / EDGE / FIREFOX + WINDOWS BRIDGE</p>
+<p class="eyebrow">OPEN-SOURCE SYSTEM · v5.9.1 · CHROME / EDGE / FIREFOX + WINDOWS BRIDGE</p>
 <h1 id="ac-hero-title">Agent Continue<span>.</span></h1>
 <p class="hero-intro">Autonomous multi-turn background scheduler for ChatGPT, Your Dot, Gemini, and Claude — paired with a local Windows + OpenSSH MCP control plane that auto-recovers after reboot.</p>
 <p class="availability">Design principle: Windows stays the sole public-egress host. Private Linux servers (SSH Jump Host, GPU Compute Cluster, Local LLM Workstation) stay completely off the public internet behind Windows OpenSSH Agent Forwarding.</p>

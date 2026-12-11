@@ -119,14 +119,18 @@ export function assembleProvenanceContext(input) {
             {
                 'id': 'chapter-reading-map',
                 'eyebrow': 'READING PATH',
-                'title': 'Direct links to the 8-chapter field guide',
+                'title': 'Direct links to the 10-chapter field guide',
                 'items': (
                     ('01 · Two Lifecycles', '../01-two-lifecycles.html', 'What is prepared once vs. verified per question.'),
-                    ('02 · Contracts Before Services', '../02-contracts-before-services.html', 'Request-scoped ownership and failure semantics.'),
-                    ('03 · Ranking Is Not Confidence', '../03-ranking-is-not-confidence.html', 'Why top-k similarity still misses exact fiscal facts.'),
                     ('04 · Preserve Evidence Before Embedding', '../04-preserve-evidence-before-embedding.html', 'Surviving PDF text, page bounds, and table columns.'),
+                    ('03 · Ranking Is Not Confidence', '../03-ranking-is-not-confidence.html', 'Why top-k similarity still misses exact fiscal facts.'),
                     ('05 · Generation Is Not Verification', '../05-generation-is-not-verification.html', 'What reaches the prompt and what a citation proves.'),
                     ('06 · Evaluation Labels Before Scores', '../06-evaluation-labels-before-scores.html', 'Human adjudication before aggregate metrics.'),
+                    ('09 · Structured Data & SQL', '../09-structured-data-rag.html', 'Route exact arithmetic and fiscal table queries safely.'),
+                    ('10 · Production Scalability', '../10-production-scalability.html', 'Ray CPU/GPU pipelines, KV prefix affinity, and caches.'),
+                    ('02 · Contracts Before Services', '../02-contracts-before-services.html', 'Request-scoped ownership and failure semantics.'),
+                    ('07 · Operational Receipts', '../07-operational-receipts.html', 'Browser execution ownership and verification receipts.'),
+                    ('08 · Source-Bound Startup', '../08-source-bound-startup.html', 'Load pinned snapshots and guard service startup.'),
                 ),
             },
         ),
@@ -141,7 +145,7 @@ export function assembleProvenanceContext(input) {
         'theme': 'ikb',
         'accent_bar': '#002fa7',
         'eyebrow': 'AGENTIC RUNTIME · MV3 EXTENSION · WINDOWS–LINUX MCP BRIDGE',
-        'title': 'Agent Continue v5.9.0',
+        'title': 'Agent Continue v5.9.1',
         'subtitle': (
             'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a 6-layer (L1–L6) '
             'verified 26-tool (18 core + 8 toggleable Computer Use) Windows and OpenSSH MCP bridge keeping Linux GPU workstations off the public internet.'
@@ -157,7 +161,7 @@ export function assembleProvenanceContext(input) {
         'actions': (
             ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
             ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
-            ('Download v5.9.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('Download v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy & Security Model', '../agent-continue/privacy.html', False),
         ),
         'figure': {
@@ -220,7 +224,7 @@ function syncPolicyFromDisk() {
                 '01 · 6-Layer Health Matrix & <5s Bounded /ext/self-test',
                 'A single online badge hides whether failures sit in L1 browser permissions, L2 Windows Task Scheduler, L3 tunnel/relay, or L4 pairing/OAuth. '
                 'Additive L2–L6 diagnostics plus bounded POST /ext/self-test verify live 401/404/423 gates and real echo + windows_status execution on demand.',
-                'Shipped in v5.9.0 across HTTP relay, OpenAI Tunnel stdio Parity, tray status, and /ui.',
+                'Shipped in v5.9.1 across HTTP relay, OpenAI Tunnel stdio Parity, tray status, and /ui.',
             ),
             (
                 '02 · Persistent Workers Default, Targeted Reboot Recovery & 18+8 Tool Split',
@@ -984,6 +988,20 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''
 
 
+ALL_BRIEF_NAV_LINKS = (
+    {'slug': 'financial-rag', 'short_name': 'Financial RAG'},
+    {'slug': 'agent-continue', 'short_name': 'Agent Continue'},
+    {'slug': 'weflow-harness', 'short_name': 'WeFlow-Harness'},
+    {'slug': 'osef-video-evidence', 'short_name': 'OSEF (arXiv:2607.29401v3)'},
+    {'slug': 'zebra-techdocs', 'short_name': 'Forge × Zebra'},
+    {'slug': 'heterogeneous-systems', 'short_name': 'Heterogeneous Systems'},
+    {'slug': 'debate-engine', 'short_name': 'DebateEngine & ReviewReceipt'},
+    {'slug': 'cs496-support-evidence-gate', 'short_name': 'CS 496 Evidence Gate'},
+    {'slug': 'llava-gi', 'short_name': 'LLaVA-GI'},
+    {'slug': 'newspulse-cs310', 'short_name': 'NewsPulse'},
+)
+
+
 def write_project_pages(output_dir: Path, *, public_release=False, stylesheet_href='style.css',
                         demo_script_href='portfolio-demo.mjs', has_rag_guide=False,
                         has_agent_continue_blog=False, available_blog_pages=None) -> list[Path]:
@@ -1001,6 +1019,7 @@ def write_project_pages(output_dir: Path, *, public_release=False, stylesheet_hr
             has_rag_guide=has_rag_guide,
             has_agent_continue_blog=has_agent_continue_blog,
             available_blog_pages=available_blog_pages,
+            all_briefs=ALL_BRIEF_NAV_LINKS,
         )
         target.write_text(html, encoding='utf-8')
         written.append(target)
