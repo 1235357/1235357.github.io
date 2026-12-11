@@ -94,7 +94,7 @@ export const PROJECT_SOURCE_DOCUMENTS = Object.freeze([
     query: 'Can an intersection over union of one half miss both reference endpoint cells in OSEF Figure A.7?',
     source: {
       section: 'OSEF arXiv v3 · Appendix Figures A.7 and A.8',
-      url: 'https://arxiv.org/pdf/2607.29401v3#page=19',
+      url: 'https://arxiv.org/html/2607.29401v3#osef-endpoint-coverage',
     },
     text: 'Figure A.7 constructs an example with sixteen reference cells. The predicted interval containing cells five through twelve covers half of the reference and therefore reaches an intersection over union of one half. It misses both endpoint cells. The additional reference-containment check asks whether both endpoint cells lie in the predicted interval.',
   }),
