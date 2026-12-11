@@ -1,5 +1,5 @@
 ---
-title: "Heterogeneous Local LLM Ch. 01 — Strata MoE Offload on 24 GB VRAM + 250 GiB DDR5"
+title: "Strata: Where should the model weights live?"
 category: "Systems & Serving"
 domain: "heterogeneous-moe-serving"
 status: "published"
@@ -16,76 +16,55 @@ tags:
   - Qwen
 ---
 
-# Heterogeneous Local LLM Ch. 01 — Strata MoE Offload on 24 GB VRAM + 250 GiB DDR5
+<a id="heterogeneous-local-llm-ch-01-strata-moe-offload-on-24-gb-vram-250-gib-ddr5"></a>
 
-> **Interactive workbench:** Adjust VRAM budget, hot-expert residency, DDR5 bandwidth, and MTP acceptance live in the [Multi-System Glass-Box Lab](browser-rag/systems-lab.html).
+# Strata offload: Where should the model weights live?
 
-Start with a hardware puzzle that makes most engineers assume a `125B`-class model is impossible on a single workstation GPU.
+The Strata service host has a 24 GiB RTX A5000. A model file that is several times larger raises two questions: where can the weights fit, and which ones must the system read quickly to generate the next token? Treat those as separate checks before comparing inference engines.
 
-Suppose your standby inference node (`Node-B A5000 Standby`) has **one `24 GiB` RTX A5000 GPU** and **`250 GiB` of 8-channel host DDR5 RAM**, and you want to serve a **`125B-A6B` Mixture-of-Experts (`Qwen3.8-Flash-Next UD-Q5_K_XL`, `163.3 GB` on disk)**—or a `35B-A3B` MoE—without cloud API latency or campus VPN dropouts.
+> Capacity tells you whether the model can load. A decode trace tells you whether its working set can stay close to the processor.
 
-If you naively load a `163 GB` model onto a `24 GB` GPU using standard layer-split offloading, two disasters happen immediately:
-1. **PCIe / disk paging cliff:** Once weights spill past locked host RAM onto a spinning SATA disk (`ROTA = 1`), decode throughput collapses below `2 tok/s` as every token waits on disk seeks.
-2. **Static layer split wastes VRAM on cold experts:** Even when weights fit in DDR5 RAM, statically assigning whole transformer layers to CPU forces *all* experts in those layers onto CPU—leaving popular hot experts crawling over DDR5 bandwidth (`~69.1 tok/s` on `Qwen4-35B-A3B` in `llama.cpp` vs. **`228.6 tok/s`** when hot experts stay pinned in VRAM!).
+<a id="1-the-physics-of-moe-memory-why-only-active-hot-experts-need-vram"></a>
 
-By switching to **Strata's dynamic expert-residency heterogeneous engine** on `Node-B A5000 Standby`, we serve `125B-A6B` `UD-Q5_K_XL` continuously at **`56.3 tok/s` (non-thinking) / `44.4 tok/s` (thinking)** with **`0.0 MB` disk reads during decode** and **`22,229 MiB / 24,564 MiB` steady VRAM**.
+## Follow one token through the memory tiers
 
----
+A mixture-of-experts model routes a token to a subset of its expert blocks. Inactive experts still need storage for use by later tokens. If a small set of experts is repeatedly active, placing that set on the GPU can reduce transfers or CPU work. The savings depend on the observed routing pattern and the runtime's placement strategy.
 
-## 1. The Physics of MoE Memory: Why Only Active & Hot Experts Need VRAM
-
-In a sparse Mixture-of-Experts model, every token activates only a tiny fraction of total parameters (`~6B` active out of `125B` total, or `~3B` out of `35B`), and real coding/agent prompts exhibit **extreme Zipfian expert skew**: a small subset of experts handles the majority of routing hits over any conversation window.
-
-Read **Figure 1** to see how Strata partitions the `163.3 GB` model cleanly across **24 GiB VRAM** and **250 GiB pinned DDR5 RAM**:
+Read the top row from device memory to host memory and storage. Then match each measurement below to what could slow generation.
 
 <figure class="kunling-figure" id="strata-moe-offload-figure">
-<div class="diagram-scroll-frame"><img src="figures/strata-moe-vram-ddr5-offload.svg" alt="Strata heterogeneous MoE memory map splitting a 163.3 GB 125B-A6B model across 24 GiB RTX A5000 VRAM holding attention layers, 3514 adaptive hot experts, and 32K INT8 KV cache versus 250 GiB pinned DDR5 RAM holding 88.87 GiB cold experts, 54.4 GB PLE embeddings, and 32 GiB prefix cache with zero SATA disk paging" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — Heterogeneous MoE Memory Partitioning (24 GiB VRAM + 250 GiB Pinned DDR5 RAM).</strong> Keeping attention weights, hot experts, and active KV in VRAM while pinning cold experts and Per-Layer Embeddings (PLE) in host DDR5 eliminates disk I/O completely. <a href="figures/strata-moe-vram-ddr5-offload.svg">Open full-size SVG →</a> · <a href="figures/strata-moe-vram-ddr5-offload.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/strata-moe-vram-ddr5-offload.svg" alt="Illustrative offload layout with frequently used experts in GPU memory, other weights in host memory, and original model files on disk." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1.</strong> A planning sketch for distributing weights and runtime state across memory tiers. The bottom row separates a capacity check from a timed decode. <a href="figures/strata-moe-vram-ddr5-offload.svg">Open full-size SVG</a> · <a href="figures/strata-moe-vram-ddr5-offload.drawio">Editable Draw.io source</a></figcaption>
 </figure>
 
-### Exact Production Strata Flags Observed on `Node-B A5000 Standby`
+<a id="exact-production-strata-flags-observed-on-node-b-a5000-standby"></a>
 
-```bash
-strata --serve \
-  --model Qwen3.8-Flash-Next-UD-Q5_K_XL.gguf \
-  --ple-io ram \
-  --expert-profile ./data/expert-profile.bin \
-  --expert-cache auto --resident-experts \
-  --adapt-every 2 --adapt-swaps 192 --adapt-decay 0.92 \
-  --vram-reserve-mib 2048
-```
+### Check capacity before tuning expert placement
 
-Trace what every single flag does in hardware terms:
+Suppose a hypothetical quantized file occupies **163.3 GB** on disk. Converting decimal bytes to binary units gives 163.3 × 10⁹ ÷ 2³⁰ ≈ **152.1 GiB**. A GPU with 24 GiB and a host with 128 GiB have 152 GiB of nominal capacity across both pools. If this example needs all its file bytes resident, that sum already leaves no headroom for the operating system, intermediate tensors, or attention state. File size alone does not predict actual resident memory, and each tier has its own usable capacity.
 
-1. **`--ple-io ram` (`54.4 GB` Per-Layer Embeddings in Host RAM):** PLE lookup tables are accessed sparsely by token ID (tiny bandwidth per token, huge capacity footprint). Pinning them in host DDR5 frees `54+ GB` immediately with zero GPU stall.
-2. **`--resident-experts --adapt-every 2 --adapt-swaps 192 --adapt-decay 0.92`:** Strata profiles expert hit frequencies with exponential decay (`0.92`) and swaps up to `192` newly hot experts into the **`3,514`-slot VRAM hot-expert pool** every `2` decode steps, while the remaining `88.87 GiB` of cold experts execute on multi-core Xeon AMX / DDR5 without touching disk.
-3. **`--vram-reserve-mib 2048` + `LimitMEMLOCK=infinity`:** Reserves `2 GiB` of VRAM headroom for CUDA workspace spikes (`22,229 / 24,564 MiB` steady usage) and locks host RAM pages so the Linux kernel never pages cold experts back to SATA (`0.0 MB` decode disk reads!).
+<a id="2-measured-throughput-comparison-hchart-exact-trade-offs"></a>
 
----
+## Find the bottleneck before reporting tokens per second
 
-## 2. Measured Throughput Comparison (`hchart` + Exact Trade-Offs)
+| Observation during a controlled decode | What it helps distinguish |
+| --- | --- |
+| GPU memory is nearly full before the first token | Weights, attention state, and workspace may already exhaust the available device budget. |
+| Disk reads and major faults rise during decode | Check whether file-backed weights are being fetched during generation. Compare to the initial load and rule out unrelated I/O. |
+| Disk stays quiet but generation slows | Look at host-memory pressure, CPU work, and device transfers before changing expert placement. |
+| A new prompt changes which experts are selected | One prompt’s hit rate does not characterize a different workload or concurrency level. |
 
-<div class="hchart" role="region" aria-label="Measured decode throughput comparison">
-  <div class="hchart-row"><span class="hchart-label">Strata · Qwen4-35B-A3B (24GB + DDR5)</span><span class="hchart-bar-wrap"><span class="hchart-bar" style="width:100%;background:#002fa7"></span></span><span class="hchart-val">228.6 tok/s</span></div>
-  <div class="hchart-row"><span class="hchart-label">llama.cpp · Qwen4-35B-A3B (static split)</span><span class="hchart-bar-wrap"><span class="hchart-bar" style="width:30.2%;background:#737370"></span></span><span class="hchart-val">69.1 tok/s</span></div>
-  <div class="hchart-row"><span class="hchart-label">Strata · 125B-A6B Q5_K_XL (non-think)</span><span class="hchart-bar-wrap"><span class="hchart-bar" style="width:24.6%;background:#ff6b35"></span></span><span class="hchart-val">56.3 tok/s</span></div>
-  <div class="hchart-row"><span class="hchart-label">Strata · 125B-A6B Q5_K_XL (thinking)</span><span class="hchart-bar-wrap"><span class="hchart-bar" style="width:19.4%;background:#4a6400"></span></span><span class="hchart-val">44.4 tok/s</span></div>
-</div>
+A fair engine comparison pins the model and quantization, input and output lengths, batch and concurrency, cache state, and hardware. Record prefill time and steady decode separately. The [systems lab](browser-rag/systems-lab.html#sl-cell-strata) lets you change modeled residency inputs in the browser. Its throughput bars come from a formula, so they illustrate sensitivity to assumptions.
 
-| Memory Tier | Bytes Pinned | Access Pattern | Why This Tier Fits |
-| :--- | :---: | :--- | :--- |
-| **RTX A5000 VRAM (`24 GiB`)** | `22.2 GiB` active (`2 GiB` reserve) | Dense attention, `3,514` hot experts, `32K` resident KV | `~768 GB/s` HBM/GDDR6 bandwidth keeps hot-path matrix multiplies fast |
-| **8-Channel Host DDR5 (`250 GiB`)** | `88.9 GiB` cold experts + `54.4 GB` PLE + `32 GiB` prefix cache | Sparse cold-expert AMX matmul + KV page streaming | High capacity (`250 GiB`), zero disk seeks, `~200+ GB/s` aggregate memory bandwidth |
-| **SATA Storage (`ROTA = 1`)** | `163.3 GB` cold GGUF shards (startup load only) | **`0.0 MB` read during steady decode** | Spinning disk only loads shards once at boot; never touched on the token path |
+<a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
----
+## Try a different workstation
 
-## 3. Honest Boundary & Unseen Diagnostic Self-Check (`学习观`)
+A workstation completes model loading but begins reading from disk on each generation run. Its device memory is close to full. Would making the expert placement logic swap weights more often resolve the problem?
 
-**Honest boundary:** Heterogeneous DDR5 offloading excels at **low-concurrency (`batch = 1–2`) interactive agent sessions** where one user needs a `125B`-class model on a single `24 GB` GPU. Under heavy concurrent batching (`batch = 16+`), different requests activate different experts simultaneously, eroding Zipfian hot-expert locality and saturating host DDR5 bandwidth.
+<details>
+<summary>Check yourself</summary>
+<p>Start by confirming the disk reads come from the model process and persist beyond initial load. Faster swaps do not create capacity. If the trace confirms that the working set repeatedly falls out of available memory, reduce the working set or change the memory budget before tuning how frequently weights move.</p>
+</details>
 
-> **Unseen transfer check:** A developer copies these exact Strata flags onto a workstation with `1× 24 GB GPU`, `128 GiB DDR5 RAM`, and a `163 GB` GGUF model on an NVMe SSD, without setting `LimitMEMLOCK=infinity`. During generation, decode speed drops from `50 tok/s` to `3.1 tok/s` and `iostat` shows constant `1.8 GB/s` disk reads.
-> 1. What physical bottleneck caused the `16×` collapse?
-> 2. Can raising `--adapt-swaps` from `192` to `512` fix it? Why or why not?
->
-> *Check yourself:* (1) `163 GB` model + KV/prefix cache exceeds `128 GiB` host RAM, forcing the OS to page cold experts from SSD on every decode step! (2) **No** — `--adapt-swaps` only moves experts between VRAM and RAM; it cannot create missing host RAM capacity. You must either use a smaller quant (`Q4_K_M`) that fits strictly inside `128 GiB` RAM + `24 GiB` VRAM or add host DDR5 so steady decode disk I/O returns to `0.0 MB`.
+[Continue to the long-context memory budget](blog-strata-02-kv-mtp-262k.html)

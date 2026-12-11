@@ -190,7 +190,7 @@ PROJECT_BLOG_LINKS = (
     ('WeFlow-Harness · Ch 03: 34→11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
     ('WeFlow-Harness · Ch 04: WAL & Staging Ops', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
     ('Strata LLM · Ch 01: 24GB+250GB MoE Offload', 'blog-strata-01-moe-offload.html', 'blog-strata-01-moe-offload'),
-    ('Strata LLM · Ch 02: 262K KV & 4-Tok MTP', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
+    ('Strata · Chapter 2: Context memory', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
     ('Strata LLM · Ch 03: Dual-Node Cutover', 'qwen-serving-cutover.html', 'qwen-serving-cutover'),
     ('Agent Continue · Ch 01: 4-Layer Bridge', 'agent-continue-blog.html', 'agent-continue-blog'),
     ('Agent Continue · Ch 02: MV3 & 26-Tool Gate', 'blog-ac-02-security-relay.html', 'blog-ac-02-security-relay'),
@@ -228,12 +228,13 @@ PILLAR_TREE = (
         ('Ch 01 · 8-Stage Harness', 'blog-weflow-harness.html', 'blog-weflow-harness'),
         ('Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'blog-weflow-02-rbac-ledger'),
         ('Ch 03 · 34→11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'blog-weflow-03-mcp-pruner-ast'),
-        ('Ch 04 · WAL & Staging Swap', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
+        ('Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'blog-weflow-04-production-ops'),
     )),
     ('strata', 'Heterogeneous LLM & Strata Cutover', '#4a6400', (
         ('Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', 'blog-strata-01-moe-offload'),
-        ('Ch 02 · 262K KV & 4-Tok MTP', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
+        ('Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'blog-strata-02-kv-mtp-262k'),
         ('Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'qwen-serving-cutover'),
+        ('Try the systems lab', 'browser-rag/systems-lab.html', 'systems-lab'),
     )),
     ('agent-continue', 'Agent Continue v5.9.1', '#4f46e5', (
         ('Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'agent-continue-blog'),
@@ -257,301 +258,124 @@ PILLAR_TREE = (
     )),
 )
 
-PROJECT_BLOG_META = {
-    'qwen-serving-cutover': {
-        'kicker': 'LOCAL SERVING · INFERENCE & TOOL CALLS',
-        'read_time': '9 min read',
-        'prereq': ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
-        'brief': ('projects/qwen-tool-call-controller.html', 'Qwen Tool-Call Case Study'),
-        'goal': 'Compare single-GPU + DDR5 MoE serving cutover telemetry, compatibility routing aliases, and strict JSON tool-call envelope validation.',
-        'takeaways': (
-            'Keep cold fallback standby slots separate from primary throughput probes and measure real tokens/sec cutovers.',
-            'Enforce compatibility routing aliases cleanly so downstream OpenAI-style callers require zero hard-coded model rewrites.',
-            'Validate deterministic schema JSON tool calls separately from raw prose generation before committing actions.',
-        ),
-    },
-    'agent-continue-blog': {
-        'kicker': 'AGENTIC RUNTIME · 5-STAGE DEEP DIVE',
-        'read_time': '11 min read',
-        'prereq': ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
-        'brief': ('projects/agent-continue.html', 'Open Project Brief'),
-        'goal': 'Trace how an MV3 browser scheduler and 6-layer (L1–L6) diagnostic bridge enforce 18 core + 8 toggleable tools, Workers OAuth defaults, and bounded /ext/self-test verification.',
-        'takeaways': (
-            'Isolate L1–L6 failures cleanly via /readyz vs /ext/status probes and bounded <5s POST /ext/self-test round-trips.',
-            'Enforce identical Kill Switch, Computer Use toggle (18 core + 8 UIA = 26 tools), and gem-banner paired consent gates.',
-            'Default remote relays to persistent cloudflare-worker URLs while flagging 198.18.0.0/15 TUN Fake-IP proxy drops.',
-        ),
-    },
-    'blog-weflow-harness': {
-        'kicker': 'MULTI-AGENT RUNTIME · FAIL-CLOSED RAG',
-        'read_time': '10 min read',
-        'prereq': ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        'brief': ('https://1235357.github.io/weflow-harness/', 'Launch Live 5-Stage Lab'),
-        'goal': 'Enforce SQL-level 4-tier RBAC pre-filtering, symmetric scope ledgers, RoleToolPruner, and AST cross-file merge gates.',
-        'takeaways': (
-            'Apply ALLOWED_DOMAINS_BY_ROLE inside SQL WHERE predicates before BM25/Dense RRF scoring so unauthorized existence never leaks.',
-            'Guard desktop edge automation behind symmetric two-way allowlists and PEP 562 lazy imports (< 85 modules).',
-            'Enforce monotonic PROVENANCE_RANK precedence and AST cross-file import checks before accepting multi-agent diffs.',
-        ),
-    },
-    'blog-osef-video-evidence': {
-        'kicker': 'FIRST-AUTHOR RESEARCH · VIDEO PLANNING',
-        'read_time': '9 min read',
-        'prereq': ('projects/osef-video-evidence.html', 'OSEF (arXiv v3) Brief'),
-        'brief': ('https://arxiv.org/abs/2607.29401v3', 'Read arXiv:2607.29401v3'),
-        'goal': 'Condition ordered action-sequence planning on candidate video intervals and pool compatible overlapping spans without retraining.',
-        'takeaways': (
-            'Condition complete action plans on each candidate video interval rather than collapsing multiple spans upfront.',
-            'Pool compatible probability mass across overlapping same-video spans for +2.40 to +6.79 pp joint success on matched dev runs.',
-            'Audit strict single-reference temporal sensitivity: NIV shifts +2.40 pp (16-bin) vs. -3.10 pp (original endpoints).',
-        ),
-    },
-    'blog-zebra-techdocs': {
-        'kicker': 'PRACTICUM DELIVERY · DOC EVALUATION',
-        'read_time': '9 min read',
-        'prereq': ('projects/zebra-techdocs.html', 'Forge × Zebra Brief'),
-        'brief': ('https://zebra-techdocs-practicum.vercel.app/', 'Open 4-Tab Live Portal'),
-        'goal': 'Separate retrospective developer forum pattern checks from live source-pinned documentation findings without synthetic leaderboards.',
-        'takeaways': (
-            'Keep retrospective diagnostic cases (54 forum issues) clearly distinct from human-verified live findings (9 TechDocs findings).',
-            'Pin captured vendor pages with timestamps and SHA-256 digests so vendor doc updates never obscure verification.',
-            'Withhold synthetic cross-model percentages where comparative ground-truth adjudication remains intentionally out of scope.',
-        ),
-    },
-    'blog-cs496-evidence-agent': {
-        'kicker': 'COURSE RESEARCH · VERSION-AWARE RAG',
-        'read_time': '8 min read',
-        'prereq': ('projects/cs496-support-evidence-gate.html', 'CS 496 Brief'),
-        'brief': ('https://github.com/1235357/cs496-evidence-agent', 'Inspect GitHub Repo'),
-        'goal': 'Block cross-version hardware and SDK hallucinations deterministically before any language model prompt is assembled.',
-        'takeaways': (
-            'Evaluate typed product, OS, and hardware preconditions cleanly before semantic ranking or synthesis.',
-            'Separate missing prerequisites (clarify) from violated prerequisites (fail-closed refusal prior to LLM inference).',
-            'Emit exclusive audit bundles with explicit network_called=False and human review gating.',
-        ),
-    },
-    'blog-debate-engine': {
-        'kicker': 'EVALUATION SYSTEMS · STRUCTURED CRITIQUE',
-        'read_time': '8 min read',
-        'prereq': ('projects/debate-engine.html', 'DebateEngine Brief'),
-        'brief': ('https://1235357.github.io/debate-engine/', 'Open Live Demo'),
-        'goal': 'Prevent multi-agent sycophancy using Pydantic v2 typed claims, Devil’s Advocate rotation, minority preservation, and CI SARIF.',
-        'takeaways': (
-            'Enforce Pydantic v2 schema contracts on every round so risk claims stay bound to file paths and evidence.',
-            'Rotate an explicit Devil’s Advocate role across rounds and preserve dissenting critiques alongside judge synthesis.',
-            'Export high-severity findings directly as GitHub Code Scanning SARIF artifacts.',
-        ),
-    },
-    'blog-reviewreceipt-blind': {
-        'kicker': 'HUMAN–AI REVIEW · BLIND ADJUDICATION',
-        'read_time': '7 min read',
-        'prereq': ('projects/debate-engine.html#reviewreceipt-blind', 'ReviewReceipt Overview'),
-        'brief': ('https://scopecheck-zye.app.space/', 'Open /blind Web App'),
-        'goal': 'Eliminate position and brand-identity bias in model output evaluations using per-rater order masking and locked ballot receipts.',
-        'takeaways': (
-            'Assign strictly complementary presentation permutations (order1 !== order2) per human reviewer in /blind rooms.',
-            'Withhold model identity until both independent ballots lock so brand priors never sway tie/win verdicts.',
-            'Canonicalize ballots back to true candidates inside tamper-evident JSON receipts.',
-        ),
-    },
-    'blog-llava-gi': {
-        'kicker': 'MULTIMODAL RESEARCH · MEDICAL VQA',
-        'read_time': '8 min read',
-        'prereq': ('projects/llava-gi.html', 'LLaVA-GI Brief'),
-        'brief': ('https://github.com/Lareina2441/LLaVA-GI', 'View Team Training Code'),
-        'goal': 'Adapt LLaVA-13B to gastrointestinal visual question answering using LoRA adapters on Kvasir-VQA within strict non-clinical bounds.',
-        'takeaways': (
-            'Pair Kvasir-VQA frames with curated question-answer formatting before running low-rank adapter updates.',
-            'Evaluate generated answers alongside ROUGE-1 recall and CIDEr to detect template drift vs. visual grounding.',
-            'Maintain strict non-clinical research scope while crediting collaborator Lareina2441 public model releases.',
-        ),
-    },
-    'blog-universal-email-mcp': {
-        'kicker': 'MCP INFRASTRUCTURE · TOOL ROUTING',
-        'read_time': '7 min read',
-        'prereq': ('agent-continue.html', 'MCP Ecosystem Overview'),
-        'brief': ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
-        'goal': 'Standardize agent email discovery, drafting, and confirmation fences across Gmail and IMAP/SMTP backends behind MCP.',
-        'takeaways': (
-            'Normalize read, search, draft, and send semantics into one provider-agnostic MCP schema.',
-            'Separate idempotent read/draft operations from high-impact outbound dispatch requiring human review.',
-            'Enforce bounded snippet windows and explicit MIME attachment inspection boundaries.',
-        ),
-    },
-    'blog-newspulse-cs310': {
-        'kicker': 'SERVERLESS SYSTEMS · WALK-FORWARD EVAL',
-        'read_time': '8 min read',
-        'prereq': ('projects/newspulse-cs310.html', 'NewsPulse Brief'),
-        'brief': ('https://github.com/1235357/newspulse-cs310-demo', 'Open Public Demo Repo'),
-        'goal': 'Separate sentiment, correlation, and signal operations across a 3-stage AWS Lambda pipeline guarded by strict walk-forward time bounds.',
-        'takeaways': (
-            'Fit backtest mappings strictly on prior observations and exclude same-day leakage at prediction time.',
-            'Expose explicit synthetic vs. caller-supplied API modes in a zero-dependency frontend inspector.',
-            'Validate intermediate JSON contracts across CLI stages against always-up comparison baselines.',
-        ),
-    },
-    'blog-academic-writing-skill': {
-        'kicker': 'AGENT SKILLS · DIAGNOSTIC RUBRICS',
-        'read_time': '7 min read',
-        'prereq': ('blog.html#track-systems', 'Systems & Tools Hub'),
-        'brief': ('https://github.com/1235357/research-english-academic-paper-writing-guide', 'View Skill v4.7.5'),
-        'goal': 'Turn a 13-lecture research writing curriculum into zero-dependency Python diagnostics and venue-aware editing workflows.',
-        'takeaways': (
-            'Run zero-dependency Python scripts to surface vague claim verbs, passive hedge clusters, and title imbalance.',
-            'Separate claim-evidence verification from stylistic polishing so revisions never invent benchmark numbers.',
-            'Package repeatable editing rubrics cleanly as a versioned v4.7.5 Agent Skill.',
-        ),
-    },
-    'blog-weflow-02-rbac-ledger': {
-        'kicker': 'WEFLOW-HARNESS · CHAPTER 02 · RBAC & LEDGER',
-        'read_time': '9 min read',
-        'prereq': ('blog-weflow-harness.html', 'Ch 01 · 8-Stage Harness'),
-        'brief': ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        'goal': 'Enforce 4-tier SQL WHERE domain pre-filtering before BM25/Dense RRF scoring and preserve exact 4-scope context ledgers.',
-        'takeaways': (
-            'Push role-domain allowlists into SQLite WHERE clauses before scoring so unauthorized rows never leak existence.',
-            'Enforce monotonic PROVENANCE_RANK precedence (user_fact > verified > ai_candidate) across merges.',
-            'Separate 4 context scopes cleanly so long-running agent threads never silently overwrite verified facts.',
-        ),
-    },
-    'blog-weflow-03-mcp-pruner-ast': {
-        'kicker': 'WEFLOW-HARNESS · CHAPTER 03 · PRUNER & AST',
-        'read_time': '9 min read',
-        'prereq': ('blog-weflow-02-rbac-ledger.html', 'Ch 02 · SQL RBAC & Ledger'),
-        'brief': ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        'goal': 'Compact 34 MCP tools down to 11 role-scoped schemas for KV prefix stability, paired with AST cross-file merge gates.',
-        'takeaways': (
-            'Prune unused tool definitions per role to cut prompt-token overhead and stabilize KV prefix-cache hit rates.',
-            'Validate cross-file Python/JS symbol imports via AST before accepting multi-agent diffs.',
-            'Keep deterministic SOP/RSI health loops at 0-token overhead when no intervention is required.',
-        ),
-    },
-    'blog-weflow-04-production-ops': {
-        'kicker': 'WEFLOW-HARNESS · CHAPTER 04 · PRODUCTION OPS',
-        'read_time': '9 min read',
-        'prereq': ('blog-weflow-03-mcp-pruner-ast.html', 'Ch 03 · 34→11 Pruner & AST'),
-        'brief': ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        'goal': 'Eliminate split-brain task claims, broken live Next.js builds, and silent OOM stalls with WAL leases and staging swaps.',
-        'takeaways': (
-            'Use SQLite WAL single-lease atomic claims to prevent duplicate worker dispatch under contention.',
-            'Build Next.js artifacts into an isolated staging directory and atomically swap only after health checks pass.',
-            'Pair memory watermarks with dual-timer watchdog guards so stalled workers release leases cleanly.',
-        ),
-    },
-    'blog-strata-01-moe-offload': {
-        'kicker': 'HETEROGENEOUS LLM · CHAPTER 01 · STRATA MOE',
-        'read_time': '10 min read',
-        'prereq': ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
-        'brief': ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
-        'goal': 'Trace how Strata pins hot MoE experts inside 24 GB VRAM while streaming cold experts from 250 GB DDR5 at 228.6 vs 69.1 tok/s.',
-        'takeaways': (
-            'Budget active experts, attention weights, and KV residency inside 24,564 MiB VRAM without OOM thrashing.',
-            'Quantify PCIe cold-expert transfer latency and why expert-cache locality dominates single-GPU MoE throughput.',
-            'Compare real measured decode throughput across Strata and llama.cpp under identical prompt workloads.',
-        ),
-    },
-    'blog-strata-02-kv-mtp-262k': {
-        'kicker': 'HETEROGENEOUS LLM · CHAPTER 02 · 262K KV & MTP',
-        'read_time': '10 min read',
-        'prereq': ('blog-strata-01-moe-offload.html', 'Ch 01 · Strata MoE Offload'),
-        'brief': ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
-        'goal': 'Budget 262K context windows using Gated DeltaNet, INT8 KV residency, a 32 GiB DDR5 prefix cache, and 4-token MTP.',
-        'takeaways': (
-            'Halve KV footprint via INT8 quantization while retaining 32 GiB DDR5 prefix blocks for rapid TTFT reuse.',
-            'Model how 4-token Multi-Token Prediction (MTP) acceptance rates multiply effective decode speed.',
-            'Recognize exact memory cliffs where context growth forces KV eviction or cold-expert spillover.',
-        ),
-    },
-    'blog-ac-02-security-relay': {
-        'kicker': 'AGENT CONTINUE · CHAPTER 02 · SECURITY RELAY',
-        'read_time': '9 min read',
-        'prereq': ('agent-continue-blog.html', 'Ch 01 · 4-Layer Derivation'),
-        'brief': ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
-        'goal': 'Enforce paired-button Gemini consent guards and unified 26-tool (18+8) mcp-security parity across Workers OAuth 2.1 and Tunnel stdio.',
-        'takeaways': (
-            'Require visible paired Deny+Allow siblings inside gem-banner confirmation cards before dispatching consent.',
-            'Enforce identical Kill Switch, Computer Use toggle, and fail-closed policy parsing across HTTP and stdio.',
-            'Detect 198.18.0.0/15 TUN Fake-IP interception and Cloudflare Error 1033 before blaming local MCP.',
-        ),
-    },
-    'blog-ac-03-l1-l6-recovery': {
-        'kicker': 'AGENT CONTINUE · CHAPTER 03 · L1–L6 RECOVERY',
-        'read_time': '9 min read',
-        'prereq': ('blog-ac-02-security-relay.html', 'Ch 02 · MV3 & 26-Tool Gate'),
-        'brief': ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
-        'goal': 'Replace blind reinstalls with an L1–L6 reboot recovery ladder, <5s POST /ext/self-test verification, and clean revocation.',
-        'takeaways': (
-            'Distinguish /readyz 200 from /ext/status 401/403 so expired pairing triggers a targeted re-pair instead of reinstall.',
-            'Run bounded <5s /ext/self-test probes verifying 401 unauth, 404 unknown session, 423 pause, and live echo.',
-            'Audit token revocation and DPAPI secret cleanup across Windows logon and Scheduled Task restarts.',
-        ),
-    },
-    'blog-email-02-sha256-approval': {
-        'kicker': 'UNIVERSAL EMAIL MCP · CHAPTER 02 · TAMPER GATE',
-        'read_time': '8 min read',
-        'prereq': ('blog-universal-email-mcp.html', 'Ch 01 · 9+27 Dual Transport'),
-        'brief': ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
-        'goal': 'Stop prompt-injected email exfiltration with a 3-gate out-of-band approval flow and single-use SHA-256 draft binding.',
-        'takeaways': (
-            'Bind every approved send token to SHA-256(to | subject | body) so a 1-byte mutation fails closed with 403.',
-            'Keep draft creation idempotent while requiring out-of-band human confirmation before outbound dispatch.',
-            'Invalidate single-use approval tokens immediately upon send or expiry to prevent replay.',
-        ),
-    },
-    'blog-email-03-oauth-cloud-deploy': {
-        'kicker': 'UNIVERSAL EMAIL MCP · CHAPTER 03 · OAUTH & CI',
-        'read_time': '8 min read',
-        'prereq': ('blog-email-02-sha256-approval.html', 'Ch 02 · SHA-256 Tamper Gate'),
-        'brief': ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
-        'goal': 'Deploy 27 cloud Streamable HTTP MCP tools behind OAuth 2.1 PKCE S256, isolated preview/prod Postgres, and 323/323 Vitest CI.',
-        'takeaways': (
-            'Enforce OAuth 2.1 PKCE S256 and per-tenant token isolation across cloud Streamable HTTP sessions.',
-            'Separate preview and production Postgres schemas cleanly so integration tests never touch live mailboxes.',
-            'Gate every deployment on 323/323 deterministic Vitest contract tests covering auth, drafts, and MIME bounds.',
-        ),
-    },
+PROJECT_BLOG_REFERENCES = {
+    'qwen-serving-cutover': (
+        ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
+        ('projects/qwen-tool-call-controller.html', 'Qwen Tool-Call Case Study'),
+    ),
+    'agent-continue-blog': (
+        ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+        ('projects/agent-continue.html', 'Open Project Brief'),
+    ),
+    'blog-weflow-harness': (
+        ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
+        ('https://1235357.github.io/weflow-harness/', 'Launch Live 5-Stage Lab'),
+    ),
+    'blog-osef-video-evidence': (
+        ('projects/osef-video-evidence.html', 'OSEF (arXiv v3) Brief'),
+        ('https://arxiv.org/abs/2607.29401v3', 'Read arXiv:2607.29401v3'),
+    ),
+    'blog-zebra-techdocs': (
+        ('projects/zebra-techdocs.html', 'Forge × Zebra Brief'),
+        ('https://zebra-techdocs-practicum.vercel.app/', 'Open 4-Tab Live Portal'),
+    ),
+    'blog-cs496-evidence-agent': (
+        ('projects/cs496-support-evidence-gate.html', 'CS 496 Brief'),
+        ('https://github.com/1235357/cs496-evidence-agent', 'Inspect GitHub Repo'),
+    ),
+    'blog-debate-engine': (
+        ('projects/debate-engine.html', 'DebateEngine Brief'),
+        ('https://1235357.github.io/debate-engine/', 'Open Live Demo'),
+    ),
+    'blog-reviewreceipt-blind': (
+        ('projects/debate-engine.html#reviewreceipt-blind', 'ReviewReceipt Overview'),
+        ('https://scopecheck-zye.app.space/', 'Open /blind Web App'),
+    ),
+    'blog-llava-gi': (
+        ('projects/llava-gi.html', 'LLaVA-GI Brief'),
+        ('https://github.com/Lareina2441/LLaVA-GI', 'View Team Training Code'),
+    ),
+    'blog-universal-email-mcp': (
+        ('agent-continue.html', 'MCP Ecosystem Overview'),
+        ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
+    ),
+    'blog-newspulse-cs310': (
+        ('projects/newspulse-cs310.html', 'NewsPulse Brief'),
+        ('https://github.com/1235357/newspulse-cs310-demo', 'Open Public Demo Repo'),
+    ),
+    'blog-academic-writing-skill': (
+        ('blog.html#track-systems', 'Systems & Tools Hub'),
+        ('https://github.com/1235357/research-english-academic-paper-writing-guide', 'View Skill v4.7.5'),
+    ),
+    'blog-weflow-02-rbac-ledger': (
+        ('blog-weflow-harness.html', 'Ch 01 · 8-Stage Harness'),
+        ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
+    ),
+    'blog-weflow-03-mcp-pruner-ast': (
+        ('blog-weflow-02-rbac-ledger.html', 'Ch 02 · SQL RBAC & Ledger'),
+        ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
+    ),
+    'blog-weflow-04-production-ops': (
+        ('blog-weflow-03-mcp-pruner-ast.html', 'Ch 03 · 34→11 Pruner & AST'),
+        ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
+    ),
+    'blog-strata-01-moe-offload': (
+        ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
+        ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
+    ),
+    'blog-strata-02-kv-mtp-262k': (
+        ('blog-strata-01-moe-offload.html', 'Ch 01 · Strata MoE Offload'),
+        ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
+    ),
+    'blog-ac-02-security-relay': (
+        ('agent-continue-blog.html', 'Ch 01 · 4-Layer Derivation'),
+        ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+    ),
+    'blog-ac-03-l1-l6-recovery': (
+        ('blog-ac-02-security-relay.html', 'Ch 02 · MV3 & 26-Tool Gate'),
+        ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+    ),
+    'blog-email-02-sha256-approval': (
+        ('blog-universal-email-mcp.html', 'Ch 01 · 9+27 Dual Transport'),
+        ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
+    ),
+    'blog-email-03-oauth-cloud-deploy': (
+        ('blog-email-02-sha256-approval.html', 'Ch 02 · SHA-256 Tamper Gate'),
+        ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
+    ),
 }
 
-
 def project_blog_aids(slug, *, available_blog_pages=None):
-    """Return TL;DR header card + footer return links for project deep-dive blogs."""
-    meta = PROJECT_BLOG_META.get(slug)
-    if not meta:
+    """Provide project references and neighboring chapters for an article."""
+    references = PROJECT_BLOG_REFERENCES.get(slug)
+    if not references:
         return '', ''
-    prereq = meta['prereq']
-    brief = meta['brief']
-    takeaways = ''.join(f'<li>{escape(item)}</li>' for item in meta['takeaways'])
+    prereq, brief = references
     opening = (
-        '<section class="chapter-guide" aria-label="Reading guide">'
-        '<div class="chapter-guide-meta">'
-        f'<p class="reading-kicker">{escape(meta["kicker"])}</p>'
-        f'<span class="reading-time-badge">{escape(meta["read_time"])}</span>'
-        f'<span class="chapter-prereq">Context: <a href="{escape(prereq[0], quote=True)}">{escape(prereq[1])}</a></span>'
-        '</div>'
-        f'<p>{escape(meta["goal"])}</p>'
-        f'<ul class="chapter-tldr-list">{takeaways}</ul>'
-        '<nav aria-label="Project quick links">'
-        f'<span>Deep Dive</span><a href="{escape(prereq[0], quote=True)}">{escape(prereq[1])}</a>'
-        f'<a class="chapter-guide-nb" href="{escape(brief[0], quote=True)}">{escape(brief[1])} →</a>'
-        '</nav></section>'
+        '<nav class="chapter-guide-meta project-article-links" aria-label="Related project">'
+        f'<a href="{escape(prereq[0], quote=True)}">{escape(prereq[1])}</a>'
+        + (f'<a href="{escape(brief[0], quote=True)}">{escape(brief[1])}</a>' if brief[0] != prereq[0] else '')
+        + '</nav>'
     )
-    order = [
+    all_articles = [
         item[2] for item in PROJECT_BLOG_LINKS
         if available_blog_pages is None or item[1] in available_blog_pages
     ]
+    group = next((items for _, _, _, items in PILLAR_TREE if any(key == slug for _, _, key in items)), ())
+    order = [key for _, _, key in group if key in all_articles]
     labels = {item[2]: item[0] for item in PROJECT_BLOG_LINKS}
     hrefs = {item[2]: item[1] for item in PROJECT_BLOG_LINKS}
     idx = order.index(slug) if slug in order else -1
     prev_slug = order[idx - 1] if idx > 0 else 'blog'
-    next_slug = order[idx + 1] if (0 <= idx < len(order) - 1) else '01-two-lifecycles'
-    total_posts = len(CHAPTERS) + len(order)
+    next_slug = order[idx + 1] if (0 <= idx < len(order) - 1) else 'blog'
+    total_posts = len(CHAPTERS) + len(all_articles)
     prev_link = (
         f'<a href="{hrefs[prev_slug]}"><span>Previous Deep-Dive</span>{escape(labels[prev_slug])}</a>'
         if prev_slug in hrefs else f'<a href="blog.html"><span>All {total_posts} Chapters</span>Engineering Blog Hub</a>'
     )
     next_link = (
         f'<a href="{hrefs[next_slug]}"><span>Next Deep-Dive</span>{escape(labels[next_slug])}</a>'
-        if next_slug in hrefs else '<a href="01-two-lifecycles.html"><span>RAG Series</span>Start Chapter 01</a>'
+        if next_slug in hrefs else '<a href="atlas.html"><span>Explore related work</span>Project map</a>'
     )
     ending = (
         f'<nav class="chapter-pagination" aria-label="Continue reading">{prev_link}{next_link}</nav>'
@@ -570,29 +394,14 @@ def _resolve_doc_href(rel_path, path_prefix=''):
 
 def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
                      has_systems_lab=False, available_project_blogs=None):
-    """Render fixed non-scrolling utility slot + balanced 6-pillar auto-syncing accordion tree."""
-    atlas_href = _resolve_doc_href('atlas.html', path_prefix)
-    notebook_href = _resolve_doc_href('browser-rag/notebook.html', path_prefix)
-    systems_href = _resolve_doc_href('browser-rag/systems-lab.html', path_prefix)
+    """Render an overview or the reading path for the current chapter."""
     blog_href = _resolve_doc_href('blog.html', path_prefix)
-    blog_current = ' aria-current="page"' if current_key in ('blog', 'journal') else ''
-
-    cta_html = (
-        f'<a class="docs-cta-pill" href="{escape(notebook_href, quote=True)}">Try RAG Notebook →</a>'
-        if has_notebook else ''
-    )
-    systems_pill = (
-        f'<a class="docs-utility-link" href="{escape(systems_href, quote=True)}">Systems Lab →</a>'
-        if has_systems_lab else ''
-    )
+    atlas_href = _resolve_doc_href('atlas.html', path_prefix)
     utility_slot = (
         '<div class="docs-utility-slot">'
-        f'<a class="docs-atlas-pill" href="{escape(atlas_href, quote=True)}" data-atlas-trigger="sidebar">Mind-Map Atlas →</a>'
-        f'{cta_html}'
-        f'<div class="docs-utility-row">'
-        f'<a class="docs-utility-link" href="{escape(blog_href, quote=True)}"{blog_current}>Blog Home</a>'
-        f'{systems_pill}'
-        '</div></div>'
+        f'<a class="docs-utility-link" href="{escape(blog_href, quote=True)}">Reading library</a>'
+        f'<a class="docs-utility-link" href="{escape(atlas_href, quote=True)}">Project map</a>'
+        '</div>'
     )
 
     pillars_html = []
@@ -603,16 +412,16 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
         for label, rel_path, key in items:
             if key == 'rag-notebook' and not has_notebook:
                 continue
-            if pid != 'rag' and available_project_blogs is not None and rel_path not in available_project_blogs:
+            if key == 'systems-lab' and not has_systems_lab:
+                continue
+            if (pid != 'rag' and not rel_path.startswith('browser-rag/')
+                    and available_project_blogs is not None and rel_path not in available_project_blogs):
                 continue
             if key == current_key:
                 matched_pillar = pid
             kept.append((label, rel_path, key))
         if kept:
             filtered_pillars.append((pid, plabel, pcolor, kept))
-
-    if not matched_pillar and filtered_pillars:
-        matched_pillar = filtered_pillars[0][0]
 
     for pid, plabel, pcolor, kept in filtered_pillars:
         open_attr = ' open' if pid == matched_pillar else ''
@@ -635,7 +444,7 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
         )
 
     return (
-        f'<nav class="docs-tree" aria-label="6-pillar engineering documentation">'
+        f'<nav class="docs-tree" aria-label="Engineering reading paths">'
         f'{utility_slot}'
         f'<div class="docs-tree-scroll" data-pillar-accordion>{"".join(pillars_html)}</div>'
         '</nav>'

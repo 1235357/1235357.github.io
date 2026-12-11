@@ -111,13 +111,13 @@ class RAGReadingTest(unittest.TestCase):
         answer = html.split('<summary>Check your reasoning</summary>', 1)[1]
         self.assertIn('240 million dollars', answer)
 
-    def test_wide_figure_chapters_have_section_returns_without_an_overlay(self):
+    def test_wide_figure_chapters_keep_outline_without_repeated_return_links(self):
         for slug in CHAPTERS:
             html = (self.output / (slug + '.html')).read_text(encoding='utf-8')
             h2_count = len(re.findall(r'<h2(?:[ >])', html))
             self.assertGreater(h2_count, 0)
-            self.assertEqual(html.count('class="section-return"'), h2_count)
-            self.assertIn('href="#main-content">Back to contents', html)
+            self.assertNotIn('class="section-return"', html)
+            self.assertIn('aria-label="Article sections"', html)
             self.assertIn('id="main-content"', html)
 
     def test_lab_has_a_way_back_to_the_reading_guide(self):
@@ -140,7 +140,17 @@ class RAGReadingTest(unittest.TestCase):
                 self.assertIn('class="docs-tree"', html)
                 self.assertIn('class="docs-utility-slot"', html)
                 self.assertIn('data-pillar-accordion', html)
-                self.assertIn('Try RAG Notebook →', html)
+                self.assertIn('>Reading library</a>', html)
+                self.assertIn('>Project map</a>', html)
+                expanded = {
+                    attrs['data-pillar'] for tag, attrs in parsed(html).elements
+                    if tag == 'details' and 'data-pillar' in attrs and 'open' in attrs
+                }
+                expected = ({
+                    'qwen-serving-cutover.html': 'strata',
+                    'agent-continue-blog.html': 'agent-continue',
+                }.get(rel, 'rag'))
+                self.assertEqual(expanded, set() if rel in ('blog.html', 'journal.html') else {expected})
                 self.assertNotIn('Qwen2.5-3B Serving', html)
                 self.assertIn('class="reading-breadcrumb"', html)
                 self.assertIn('aria-current="page"', html)

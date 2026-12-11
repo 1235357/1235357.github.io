@@ -122,17 +122,18 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         for sl_id in ('sl-cell-rbac', 'sl-cell-strata', 'sl-cell-pruner', 'sl-cell-osef', 'sl-json-1', 'sl-json-2', 'sl-json-3', 'sl-json-4'):
             self.assertIn(f'id="{sl_id}"', sl_html)
 
-    def test_homepage_and_inspector_wire_notebook_preserving_default_stage(self):
+    def test_homepage_offers_both_rag_workspaces_and_starts_with_systems_lab(self):
         home = (self.dist / 'index.html').read_text(encoding='utf-8')
         self.assertIn('data-demo-id="rag-notebook"', home)
         self.assertIn('data-demo-src="browser-rag/notebook.html?embed=1"', home)
         self.assertIn('>Jupyter RAG Notebook</button>', home)
-        self.assertIn('src="browser-rag/inspector.html" loading="lazy"', home)
+        self.assertIn('data-demo-src="browser-rag/inspector.html"', home)
+        self.assertIn('src="browser-rag/systems-lab.html?embed=1" loading="lazy"', home)
         self.assertIn('class="gz-art-badge"', home)
         self.assertNotIn('class="home-quick-nav"', home)
-        self.assertIn('64 Docs · 4 Labs', home)
-        self.assertRegex(home, r'(?:22|3[0-9]\+?)\s+(?:Blogs|Chapters)')
-        self.assertRegex(home, r'(?:58|7[0-9]\+|8[0-9]\+?|9[0-9]\+?)\s+(?:Diagrams|Figures|SVGs)')
+        self.assertIn('aria-label="Explore the portfolio"', home)
+        for label in ('Project case studies', 'Engineering notes', 'Browser labs', 'Project map'):
+            self.assertIn(f'>{label}</strong>', home)
         self.assertIn('v5.9.1', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
@@ -197,7 +198,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             pb = (self.dist / project_blog).read_text(encoding='utf-8')
             with self.subTest(project_blog=project_blog):
                 self.assertIn('class="reading-toc"', pb)
-                self.assertIn('class="chapter-guide-meta"', pb)
+                self.assertIn('aria-label="Related project"', pb)
                 self.assertTrue(
                     'class="compare-pair"' in pb or 'class="reading-table"' in pb,
                     f'Expected contrastive comparison or data table in {project_blog}',
@@ -208,7 +209,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 )
                 self.assertIn('class="kunling-figure"', pb)
                 self.assertIn('loading="eager" decoding="async"', pb)
-                self.assertIn('<blockquote>', pb)
+                self.assertRegex(pb, r'<h2(?:\s|>)')
 
         osef_blog = (self.dist / 'blog-osef-video-evidence.html').read_text(encoding='utf-8')
         for fig_png in (
@@ -225,7 +226,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('src="figures/llava-gi-authentic-pipeline-eval.png"', llava_blog)
 
         ch09 = (self.dist / '09-structured-data-rag.html').read_text(encoding='utf-8')
-        self.assertIn('FIELD NOTES / 09</p>', ch09)
+        self.assertIn('data-reading-section="09"', ch09)
         self.assertIn('src="figures/09-structured-data-rag.svg"', ch09)
         self.assertIn('src="figures/09b-text-to-sql-tool-loop.svg"', ch09)
         self.assertIn('href="browser-rag/notebook.html#cell-structured"', ch09)
@@ -234,7 +235,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('class="compare-pair"', ch09)
 
         ch10 = (self.dist / '10-production-scalability.html').read_text(encoding='utf-8')
-        self.assertIn('FIELD NOTES / 10</p>', ch10)
+        self.assertIn('data-reading-section="10"', ch10)
         self.assertIn('src="figures/10a-heterogeneous-ingestion-ray.svg"', ch10)
         self.assertIn('src="figures/10b-serving-prefix-multilevel-cache.svg"', ch10)
         self.assertIn('href="browser-rag/notebook.html#cell-eval"', ch10)

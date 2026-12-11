@@ -114,7 +114,8 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         item for item in profile['demos']
         if item['id'] != 'systems-lab' or has_systems_lab
     ]
-    rag_demo = next(item for item in demos if item['id'] == 'nvidia-rag')
+    if has_systems_lab:
+        demos.sort(key=lambda item: item['id'] != 'systems-lab')
     demo_choices = ''.join(f'<button type="button" data-demo-id="{text(item["id"])}" data-demo-src="{text(item["src"])}" '
         f'data-demo-title="{text(item["title"])}" '
         f'data-demo-subtitle="{text(item.get("subtitle", ""))}" aria-pressed="{"true" if number == 0 else "false"}" '
@@ -124,7 +125,6 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         demo_choices = ''
     switcher_html = f'<div class="demo-switcher" role="group" aria-label="Switch workspace">{demo_choices}</div>' if demo_choices else ''
     notebook_href = 'browser-rag/notebook.html' if has_rag_notebook else '#demo'
-    diagrams_href = 'blog.html#rag-vs-finetuning-longcontext-figure' if has_rag_guide else 'blog.html'
     all_atlas_pages = None
     if available_blog_pages is not None:
         all_atlas_pages = set(available_blog_pages) | {f'{slug}.html' for slug in CHAPTERS}
@@ -135,25 +135,21 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         has_systems_lab=has_systems_lab,
         compact=True,
     )
+    entry_points = (
+        ('#projects', 'Project case studies', 'See what I built and how I checked it.', '#002fa7'),
+        ('blog.html', 'Engineering notes', 'Read the decisions behind the systems.', '#d1522b'),
+        ('#demo', 'Browser labs', 'Change an input and inspect the result.', '#4a6400'),
+        ('atlas.html', 'Project map', 'Browse by project and follow related topics.', '#a08209'),
+    )
     home_kpi_strip = (
-        '<section class="home-kpi-strip" aria-label="Portfolio overview metrics">'
-        '<a class="home-kpi-card" href="blog.html" style="--kpi-bar:#002fa7" data-tip="6 equal-citizenship pillars with auto-syncing reading tree">'
-        '<span class="home-kpi-kicker">[ ENGINEERING LIBRARY ]</span>'
-        '<strong class="home-kpi-value">31 Chapters</strong>'
-        '<span class="home-kpi-label">6 balanced pillars · auto-syncing reading tree</span></a>'
-        f'<a class="home-kpi-card" href="{diagrams_href}" style="--kpi-bar:#ff6b35" data-tip="Luminous Qingzhi gallery-paper SVGs with editable Draw.io XML">'
-        '<span class="home-kpi-kicker">[ ARCHITECTURE ]</span>'
-        '<strong class="home-kpi-value">95 Figures</strong>'
-        '<span class="home-kpi-label">88 luminous Qingzhi SVGs &amp; 7 authentic paper figs</span></a>'
-        f'<a class="home-kpi-card" href="{notebook_href}" style="--kpi-bar:#4a6400" data-tip="Zero-download interactive browser cells with raw JSON inspection">'
-        '<span class="home-kpi-kicker">[ GLASS-BOX LABS ]</span>'
-        '<strong class="home-kpi-value">64 Docs · 4 Labs</strong>'
-        '<span class="home-kpi-label">8-cell RAG Notebook + Multi-System Glass-Box Lab</span></a>'
-        '<a class="home-kpi-card" href="agent-continue.html" style="--kpi-bar:#c59b00" data-tip="MV3 scheduler + 26-tool Windows/OpenSSH MCP relay">'
-        '<span class="home-kpi-kicker">[ OPEN-SOURCE BRIDGE ]</span>'
-        '<strong class="home-kpi-value">Agent Continue v5.9.1</strong>'
-        '<span class="home-kpi-label">6-layer L1–L6 diagnostics &amp; 26-tool (18+8) MCP bridge</span></a>'
-        '</section>'
+        '<nav class="home-kpi-strip" aria-label="Explore the portfolio">'
+        + ''.join(
+            f'<a class="home-kpi-card" href="{text(href)}" style="--kpi-bar:{color}">'
+            f'<strong class="home-kpi-value">{text(title)}</strong>'
+            f'<span class="home-kpi-label">{text(description)}</span></a>'
+            for href, title, description, color in entry_points
+        )
+        + '</nav>'
     )
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -166,17 +162,17 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="atlas.html">Mind-Map Atlas</a><a href="{text(notebook_href)}">Notebook RAG Lab</a><a href="blog.html">Engineering Blogs</a><a href="agent-continue.html">Agent Continue</a></nav></header>
 <main class="portfolio-main" id="main-content">
 <section class="personal-hero" aria-labelledby="personal-title">
-<div><p class="eyebrow">[ NORTHWESTERN MSCS · {text(profile['location']).upper()} ]</p>
+<div><p class="eyebrow">Northwestern MSCS · {text(profile['location'])}</p>
 <h1 id="personal-title">Zhentong <span>(Tony) Ye</span></h1><p class="hero-intro">{text(profile['intro'])}</p>
 <p class="availability">{text(profile['availability'])}</p>
-<div class="hero-actions"><a class="primary-link" href="{text(notebook_href)}">Open Interactive Jupyter RAG Lab</a><a href="atlas.html">Explore Mind-Map Atlas →</a><a href="{text(by_id['nvidia-rag']['brief_href'])}">Read the Financial RAG case study →</a></div></div>
+<div class="hero-actions"><a class="primary-link" href="#projects">Explore selected work</a></div></div>
 <figure class="portrait-card"><a href="{text(portrait['profile'])}" aria-label="Visit Zhentong Ye on LinkedIn">
 <img class="portrait-photo" src="{text(portrait['src'])}" width="2048" height="2048" alt="Portrait of Zhentong Ye" decoding="async"></a>
 <figcaption><a href="{text(portrait['profile'])}">LinkedIn →</a></figcaption></figure></section>
 {home_kpi_strip}
 <section id="projects" class="portfolio-section selected-work" aria-labelledby="projects-title"><div class="section-heading gz-sec-head"><h2 id="projects-title">Selected work</h2></div><div class="project-list selected-project-list">{selected_cards}</div></section>
 {more_projects}
-<section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head gz-sec-head"><p class="eyebrow">[ INTERACTIVE WORKSPACES ]</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>
+<section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head gz-sec-head"><p class="eyebrow">Browser labs</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>
 <div class="demo-tabs" role="region" aria-label="Workspace controls">{switcher_html}<div class="demo-actions"><button class="demo-expand-button" type="button" aria-controls="project-demo" aria-expanded="false" hidden>Expand workspace</button><a class="demo-fullscreen-link" href="{text(demos[0]['src'])}" target="_blank" rel="noopener">Open in a full page →</a></div><p class="demo-expand-status" role="status" aria-live="polite"></p></div>
 <div class="demo-frame-shell" data-demo-id="{text(demos[0]['id'])}"><iframe id="project-demo" title="{text(demos[0]['title'])} browser lab" src="{text(demos[0]['src'])}" loading="lazy" allow="webgpu; fullscreen"></iframe></div>
 </section>
@@ -185,4 +181,4 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>
 <p class="course-bridge">My engineering notes connect these systems to language-model execution contracts, tool isolation, heterogeneous inference (<a href="projects/heterogeneous-systems.html">systems brief →</a>), and reproducible evaluation.</p></details></section>
 {methodology_html}
-</main><footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="{text(portrait['profile'])}">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer><script type="module" src="{text(demo_script_href)}"></script></body></html>'''
+</main><footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="{text(portrait['profile'])}">LinkedIn</a>{license_link}</footer><script type="module" src="{text(demo_script_href)}"></script></body></html>'''

@@ -1,25 +1,62 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="strata-deltanet-kv-mtp-262k" name="Strata 262K Context Budgeting: DeltaNet, INT8 KV &amp; 4-Token MTP">
+  <diagram id="strata-deltanet-kv-mtp-262k" name="What changes when a prompt gets longer?">
     <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="Strata 262K Context Budgeting: DeltaNet, INT8 KV &amp; 4-Token MTP" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="28" y="16" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="Fitting 262,144-token sessions into 24 GiB VRAM with INT8 KV, 32 GiB cache, and speculative draft" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="48" width="1104" height="22" as="geometry"/></mxCell>
-        <mxCell id="zone_top" value="ZONE A · 262K HYBRID ATTENTION &amp; INT8 KV MEMORY BUDGET" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="84" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="zone_bot" value="ZONE B · 32 GiB CONVERSATION CACHE &amp; 4-TOKEN MTP SPECULATION" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="356" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="Solid arrows: 262K KV quantization &amp; 4-token MTP path | Dashed crimson: exact-distribution rejection fallback." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="594" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;Hybrid DeltaNet&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Linear-time recurrent layers&lt;br&gt;Slashes quadratic KV RAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;INT8 KV Quant&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--kv int8 --max-context 262k&lt;br&gt;Halves attention KV bytes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;VRAM KV Window&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--kv-resident 32768 tokens&lt;br&gt;Hot window stays on GPU" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c4" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;32 GiB Conv Cache&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--conversation-cache-mib&lt;br&gt;Reuses multi-turn prefix" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c5" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;4-Token MTP&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--mtp --spec 4 min-p 0.5&lt;br&gt;Verifies 4 drafts/pass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c6" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;Reject Fallback&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Draft miss -&amp;gt; exact token&lt;br&gt;Zero quality degradation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="e1" source="c1" target="c2" value="int8" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" source="c2" target="c3" value="32k" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" source="c3" target="c4" value="prefix-cached KV state" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="964" y="326"/><mxPoint x="196" y="326"/></Array></mxGeometry></mxCell>
-        <mxCell id="e4" source="c4" target="c5" value="MTP4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" source="c5" target="c6" value="exact" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="What changes when a prompt gets longer?" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="Worked cache estimates and a separate example of verifying generated tokens" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1">
+          <mxGeometry x="28" y="48" width="1104" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_top" value="ESTIMATE CACHE SPACE" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="28" y="84" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_bot" value="VERIFY A FOUR-TOKEN DRAFT" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="28" y="356" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Example assumes 16 attention layers, 8 KV heads, 128 elements per head and one sequence." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1">
+          <mxGeometry x="28" y="594" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;b&gt;Choose the prompt length&lt;/b&gt;&lt;br&gt;Compare 32,768 and 262,144 tokens" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="48" y="134" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Count the cache values&lt;/b&gt;&lt;br&gt;Multiply layers, tokens, KV heads,&lt;br&gt;head width and two tensors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="432" y="134" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;Estimate payload bytes&lt;/b&gt;&lt;br&gt;1 or 8 GiB at one byte each&lt;br&gt;2 or 16 GiB at two bytes each" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="816" y="134" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;Propose four tokens&lt;/b&gt;&lt;br&gt;Send candidates to the verifier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="48" y="406" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;Check the sequence&lt;/b&gt;&lt;br&gt;Accept positions 1 and 2&lt;br&gt;Reject position 3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="432" y="406" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;Keep the accepted prefix&lt;/b&gt;&lt;br&gt;Two draft tokens carry forward.&lt;br&gt;Resume at the first rejection." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="816" y="406" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" source="c1" target="c2" value="count" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" source="c2" target="c3" value="size" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" source="c3" target="c4" value="generation is a separate step" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="964" y="326" />
+              <mxPoint x="196" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" source="c4" target="c5" value="verify" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" source="c5" target="c6" value="keep" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

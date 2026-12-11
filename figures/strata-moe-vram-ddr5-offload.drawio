@@ -1,25 +1,62 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="strata-moe-vram-ddr5-offload" name="Strata Heterogeneous MoE: 24 GiB VRAM + 250 GiB DDR5 Expert Offload">
+  <diagram id="strata-moe-vram-ddr5-offload" name="Where does the next token get its weights?">
     <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="Strata Heterogeneous MoE: 24 GiB VRAM + 250 GiB DDR5 Expert Offload" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="28" y="16" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="Why adaptive resident-expert caching lifts Qwen MoE decode from 69.1 to 228.6 tok/s on 1x A5000" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="48" width="1104" height="22" as="geometry"/></mxCell>
-        <mxCell id="zone_top" value="ZONE A · HOT RESIDENT LAYER IN 24 GiB RTX A5000 VRAM" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="84" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="zone_bot" value="ZONE B · ADAPTIVE EXPERT SWAP ENGINE OVER 250 GiB DDR5 RAM" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="356" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="Solid arrows: Strata VRAM+DDR5 adaptive offload | Dashed crimson: PCIe swap-budget throttle guard." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="594" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;Dense + Router&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Pinned in 22.2 GiB VRAM&lt;br&gt;Zero PCIe wait per token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;Resident Experts&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--resident-experts hot set&lt;br&gt;Top active MoE experts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;PLE-IO in DDR5&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--ple-io ram cold experts&lt;br&gt;Fits 250 GiB host DDR5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c4" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;Adapt Tracker&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--adapt-every 2 decay 0.92&lt;br&gt;Scores expert hit freq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c5" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;Swap Budget&lt;/font&gt;&lt;/b&gt;&lt;br&gt;--adapt-swaps 192 / step&lt;br&gt;228.6 vs 69.1 tok/s gain" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c6" value="&lt;b&gt;&lt;font data-size=&#x27;15&#x27;&gt;PCIe Thrash Cap&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Caps cold swap bandwidth&lt;br&gt;Prevents stall on shift" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="e1" source="c1" target="c2" value="pin" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" source="c2" target="c3" value="DDR5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" source="c3" target="c4" value="hot-expert hit telemetry" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="964" y="326"/><mxPoint x="196" y="326"/></Array></mxGeometry></mxCell>
-        <mxCell id="e4" source="c4" target="c5" value="swap" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" source="c5" target="c6" value="cap" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Where does the next token get its weights?" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="A planning and diagnosis sketch for a local mixture-of-experts model" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1">
+          <mxGeometry x="28" y="48" width="1104" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_top" value="MEMORY TIERS" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="28" y="84" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_bot" value="WHAT TO MEASURE DURING GENERATION" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="28" y="356" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Compare the same model, prompt, output length, cache state and concurrency before comparing speeds." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1">
+          <mxGeometry x="28" y="594" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;b&gt;GPU memory&lt;/b&gt;&lt;br&gt;Hold frequently used experts&lt;br&gt;and reserve room for runtime state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="48" y="134" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Host memory&lt;/b&gt;&lt;br&gt;Keep additional weights close&lt;br&gt;when the device cannot hold them" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="432" y="134" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;Storage&lt;/b&gt;&lt;br&gt;Keep model files here&lt;br&gt;and distinguish load from decode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="816" y="134" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;Check available memory&lt;/b&gt;&lt;br&gt;Can weights and runtime buffers fit?" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="48" y="406" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;Watch transfers and disk reads&lt;/b&gt;&lt;br&gt;Do they rise during generation?" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="432" y="406" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;Time the actual request&lt;/b&gt;&lt;br&gt;Record first token and decode separately" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="816" y="406" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" source="c1" target="c2" value="place" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" source="c2" target="c3" value="fetch" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" source="c3" target="c4" value="compare the three tiers" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="964" y="326" />
+              <mxPoint x="196" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" source="c4" target="c5" value="trace" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" source="c5" target="c6" value="time" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

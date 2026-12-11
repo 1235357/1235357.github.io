@@ -601,7 +601,7 @@ class NavigationTest(unittest.TestCase):
         for source in (build.ROOT / 'articles').glob('*.md'):
             number = source.stem.split('-', 1)[0]
             output = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
-            self.assertIn('FIELD NOTES / ' + number + '</p>', output)
+            self.assertIn(f'data-reading-section="{number}"', output)
 
     def test_generated_reading_links_use_supported_font_glyphs(self):
         # Manrope bundles U+2192, not U+2197. Cover the blog hub, journal mirror, and article template.
@@ -613,7 +613,7 @@ class NavigationTest(unittest.TestCase):
                 self.assertNotIn(label + ' ↗', hub)
         for source in (build.ROOT / 'articles').glob('*.md'):
             article = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
-            self.assertIn('href="blog.html">Series index →</a>', article)
+            self.assertIn('href="blog.html">Reading library</a>', article)
             self.assertNotIn('Series index ↗', article)
 
     def test_personal_entry_preserves_complete_journal_and_project_access(self):
@@ -631,7 +631,7 @@ class NavigationTest(unittest.TestCase):
         self.assertIn('href="blog.html"', output)
         self.assertIn('id="demo"', output)
         self.assertIn('id="project-demo"', output)
-        self.assertIn('src="browser-rag/inspector.html" loading="lazy"', output)
+        self.assertIn('src="browser-rag/systems-lab.html?embed=1" loading="lazy"', output)
         self.assertIn('https://www.linkedin.com/in/tony-zhentong-ye/', output)
         self.assertNotIn('media.licdn.com', output)
         self.assertIn('class="portrait-photo" src="assets/portrait/zhentong-ye.jpg"', output)
@@ -642,7 +642,7 @@ class NavigationTest(unittest.TestCase):
         self.assertTrue((build.ROOT / 'dist' / 'portfolio-demo.mjs').is_file())
         blog_hub = (build.ROOT / 'dist' / 'blog.html').read_text(encoding='utf-8')
         journal = (build.ROOT / 'dist' / 'journal.html').read_text(encoding='utf-8')
-        self.assertIn('FIELD NOTES / SERIES</p>', blog_hub)
+        self.assertIn('data-reading-section="SERIES"', blog_hub)
         self.assertIn('<link rel="canonical" href="blog.html">', journal)
         expected_cards = (
             len(list((build.ROOT / 'articles').glob('*.md')))
@@ -654,7 +654,7 @@ class NavigationTest(unittest.TestCase):
         atlas_html = (build.ROOT / 'dist' / 'atlas.html').read_text(encoding='utf-8')
         self.assertIn('data-atlas-root', atlas_html)
         self.assertNotIn('Qwen2.5-3B Serving', blog_hub)
-        self.assertIn('data-tip=', output)
+        self.assertIn('aria-label="Explore the portfolio"', output)
         self.assertNotIn('class="series-list"', blog_hub)
         self.assertNotIn('class="home-quick-nav"', output)
         self.assertIn('loading="eager" decoding="async"', blog_hub)
@@ -662,7 +662,7 @@ class NavigationTest(unittest.TestCase):
             self.assertIn(f'href="{source.stem}.html"', blog_hub)
             self.assertIn(f'href="{source.stem}.html"', journal)
             article = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
-            self.assertIn('href="blog.html">Series index', article)
+            self.assertIn('href="blog.html">Reading library</a>', article)
 
     def test_article_has_generated_section_navigation(self):
         # Removing the generated outline should fail even if headings still render.
@@ -880,7 +880,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                       if element['tag'] == 'a' and hero in element['ancestors']
                       and any('hero-actions' in ancestor['attrs'].get('class', '').split()
                               for ancestor in element['ancestors'])]
-        self.assertEqual(hero_links, ['browser-rag/notebook.html', 'atlas.html', 'projects/financial-rag.html'])
+        self.assertEqual(hero_links, ['#projects'])
         frames = [element for element in self.dom.elements if element['tag'] == 'iframe']
         self.assertEqual(len(frames), 1)
         self.assertEqual(frames[0]['attrs']['id'], 'project-demo')

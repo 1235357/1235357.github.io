@@ -861,7 +861,6 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                          has_agent_continue_blog=False, available_blog_pages=None, all_briefs=PROJECT_BRIEFS):
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="../SITE-LICENSE.txt">Site license</a>' if public_release else ''
-    rag_guide_nav = '<a href="../browser-rag/index.html">RAG guide</a>' if has_rag_guide else ''
 
     # Keep action links strictly valid in partial synthetic builds (e.g., FreshBuildTest without browser-rag or blog)
     actions_html = []
@@ -911,6 +910,9 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         for head, body, proof in brief['decisions']
     )
 
+    sections = [('decisions-title', 'Design decisions')]
+    if subsystems_html or archived_subsystems:
+        sections.insert(0, ('subsystems-title', 'System components'))
     extra_html = ''
     for sec in brief.get('extra_sections', ()):
         items = []
@@ -926,6 +928,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                 '</li>'
             )
         if items:
+            sections.append((sec['id'], sec['title']))
             extra_html += (
                 f'<section id="{escape(sec["id"], quote=True)}" class="portfolio-section">'
                 f'<div class="section-heading"><p class="eyebrow">{escape(sec["eyebrow"])}</p>'
@@ -933,6 +936,10 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                 f'<ul class="archive-index">{"".join(items)}</ul></section>'
             )
 
+    sections.append(('project-scope', 'Scope and evidence'))
+    section_links = ''.join(
+        f'<a href="#{escape(anchor, quote=True)}">{escape(label)}</a>' for anchor, label in sections
+    )
     sibling_links = ''.join(
         f'<a href="{escape(other["slug"])}.html">{escape(other["short_name"])} →</a>'
         for other in all_briefs if other['slug'] != brief['slug']
@@ -991,6 +998,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="hero-actions">{"".join(actions_html)}</div>
 </div>
 </section>
+<nav class="case-reading-nav" aria-label="On this case study">{section_links}</nav>
 <section class="gz-stats" aria-label="Key verified evidence">{stats_html}</section>
 {primary_fig}
 {secondary_fig}
@@ -1001,13 +1009,13 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
 </section>
 {extra_html}
-{archived_fig}{archived_subsystems}<section class="portfolio-section" aria-label="Scope and attribution">
+{archived_fig}{archived_subsystems}<section class="portfolio-section" id="project-scope" aria-label="Scope and attribution">
 <p class="course-bridge showcase-boundary">{escape(brief["boundary"])}</p>
 </section>
 <section class="portfolio-section project-brief-nav" aria-label="Explore other project briefs">
-<div class="section-heading"><p class="eyebrow">CONTINUE EXPLORING</p>
-<h2>Other architecture briefs</h2></div>
-<div class="project-links"><a href="../index.html#projects">← Back to full portfolio</a>{sibling_links}</div>
+<div class="section-heading"><h2>Explore other projects</h2></div>
+<p><a href="../index.html#projects">Project overview</a> · <a href="../atlas.html">Project map</a></p>
+<details><summary>All project briefs</summary><div class="project-links">{sibling_links}</div></details>
 </section>
 </main>
 <footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>

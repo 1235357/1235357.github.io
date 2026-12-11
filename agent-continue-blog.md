@@ -1,17 +1,14 @@
-# Designing Agent Continue v5.9.1: 6-Layer Health Diagnostics, Multi-Channel Relays, and Security-Unified MCP Control
+<a id="designing-agent-continue-v591-6-layer-health-diagnostics-multi-channel-relays-and-security-unified-mcp-control"></a>
 
-> **Scope guardrail:** Documentation covers the released Agent Continue v5.9.1 extension and local Windows/OpenSSH bridge architecture (`127.0.0.1:39140..39150`); private cluster hosts, keys, and UIA credentials remain strictly excluded and fail-closed on host boundaries.
+# Agent Continue v5.9.1: What a Connected Badge Can Tell You
 
-**Explore:** [Architecture & 26-Tool Setup](agent-continue.html) · [Extension Portal](agent-continue/index.html) · [Privacy & Security](agent-continue/privacy.html) · [Chinese (zh-CN) Blog Source](https://github.com/Spartina-Technology/agent-continue/blob/main/docs/ENGINEERING-BLOG.zh-CN.md) · [Spartina Repository](https://github.com/Spartina-Technology/agent-continue)
+A Windows bridge starts after reboot and the status badge turns green. The browser can reach a process on the machine, yet the assistant's tool call still cannot finish. Which part should you check next? A status page, a browser pairing token, and an authorized tool session each answer a different question.
 
-If you have ever wired a browser AI assistant to a local developer machine, you have likely hit two deceptively boring failure modes. First, background browser tabs drop DOM mutations mid-turn or click the wrong confirmation button when an outer toolbar shares affirmative text. Second, after a Windows reboot, a localhost port collision, or a VPN Fake-IP route shift, local MCP bridges either display a false "green" status badge while sessions are dead—or panic and prompt the user for a full reinstall when only a single OAuth token expired.
+Agent Continue is a Spartina Technology project with two independently usable components. The browser extension queues prompts in a web chat. The optional Windows bridge exposes authorized local tools through Model Context Protocol (MCP), the interface assistants use to call those tools. Follow the self-test below to see how the bridge distinguishes a reachable process from a working tool call.
 
-**Agent Continue v5.9.1** solves both problems by pairing an isolated Manifest V3 browser scheduler (**Product A**) with an observable 6-layer (`L1–L6`) Windows + OpenSSH MCP control plane (**Product B**) exposing **`18 core + 8 toggleable Computer Use = 26 tools`**, verified on demand by a bounded `<5s` live **`POST /ext/self-test`** probe.
+> Use the first failing check to choose what to inspect. If an intentional pause returns 423, the bridge is doing its job.
 
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">CONCEPT · CONTROL PLANE</span><strong class="def-term">Transport-Unified Fail-Closed Policy (HTTP + Stdio Parity)</strong></div>
-  <div class="def-body">A security gate enforced only in HTTPS middleware leaves child <code>stdio</code> tunnel processes wide open. Sharing one disk-synced <code>mcp-security.mjs</code> evaluator across Streamable HTTP and OpenAI Tunnel stdio guarantees identical Kill Switch (<code>423</code>) and Computer Use (<code>18 + 8 = 26</code>) enforcement.</div>
-</div>
+This walkthrough follows the v5.9.1 release and its published local test fixture. [Project architecture](agent-continue.html) · [Extension and bridge portal](agent-continue/index.html) · [Privacy and security](agent-continue/privacy.html) · [Chinese engineering article](https://github.com/Spartina-Technology/agent-continue/blob/v5.9.1/docs/ENGINEERING-BLOG.zh-CN.md) · [v5.9.1 release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1)
 
 <figure class="kunling-figure" id="agent-continue-architecture-diagram">
 <div class="diagram-scroll-frame"><img src="figures/agent-continue-system-architecture.svg" alt="Agent Continue v5.9.1 end-to-end 3-swimlane architecture, L1–L6 self-test gates, and mcp-security.mjs parity across 18 core + 8 toggleable Computer Use tools" loading="eager" decoding="async"></div>
@@ -34,7 +31,9 @@ If you have ever wired a browser AI assistant to a local developer machine, you 
 </table>
 </div>
 
-### Why Five Common Prototype Shortcuts Break in Real Sessions
+<a id="why-five-common-prototype-shortcuts-break-in-real-sessions"></a>
+
+### Why four prototype shortcuts break in real sessions
 
 <ol class="process">
   <li><strong>1. Background DOM Races</strong><span>Setting <code>element.value</code> without ProseMirror/React state observation causes double-submits or lost text; <code>editorCommit()</code> fences commits with a 64-entry UUID <code>receiptBoundaryToken</code> ring.</span></li>
@@ -77,80 +76,34 @@ If you have ever wired a browser AI assistant to a local developer machine, you 
 </table>
 </div>
 
-On the remote ingress path, **v5.9.1** defaults onboarding to a persistent **`cloudflare-worker`** relay (OAuth 2.1 PKCE `S256` + SQLite Durable Object WebSocket Hibernation with `256 KiB` chunked framing up to `8 MiB` payloads) so users never lose their URL across reboots. When a local proxy intercepts DNS with a reserved **`198.18.0.0/15` TUN Fake-IP** address, `public-endpoint.mjs` flags the exact route conflict immediately.
+On the remote ingress path, **v5.9.1** defaults onboarding to a persistent **`cloudflare-worker`** relay (OAuth 2.1 PKCE `S256` + SQLite Durable Object WebSocket Hibernation with `256 KiB` chunked framing up to `8 MiB` payloads) so the configured relay URL can be reused after reboot. When a local proxy intercepts DNS with a reserved **`198.18.0.0/15` TUN Fake-IP** address, `public-endpoint.mjs` flags the exact route conflict immediately.
 
 <div class="math-formula"><code>T<sub>drain_safe</sub> = T<sub>primary_healthy</sub> + &Delta;<sub>stand_down</sub> (120,000 ms) &nbsp;&nbsp;|&nbsp;&nbsp; Tools<sub>active</sub> = 18<sub>core</sub> + 8<sub>UIA</sub> &middot; &Iota;(computerUseEnabled &and; &not;paused)</code></div>
 
 ## Inside the Bounded `<5s` `POST /ext/self-test` & Shared Security Gate
 
-A static "connected" indicator cannot detect a stale session map or a broken policy file. Clicking **Run Self-Test** triggers a bounded `<5s` live probe sequence across `L1–L6` without disturbing user pause custody:
+Start at **Run Self-Test** to separate reachability, authorization, and a live tool call. Figure 3 follows the checks reported by `POST /ext/self-test` across the L1–L6 bridge health model.
 
 <figure class="kunling-figure" id="agent-continue-selftest-diagram">
 <div class="diagram-scroll-frame"><img src="figures/agent-continue-l1-l6-selftest.svg" alt="Step-by-step execution trace of Agent Continue v5.9.1 bounded under-5-second POST /ext/self-test across 401 auth fence, 404 unknown session guard, live echo and windows_status probe, public relay check, and non-destructive 423 pause verification" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 3 — Micro Execution Trace: Bounded <code>&lt;5s</code> <code>POST /ext/self-test</code> Across L1–L6.</strong> Six deterministic probes verify auth rejection (<code>401</code>), unknown session fencing (<code>404</code>), live tool round-trips, OAuth metadata, and pause custody (<code>423</code>). <a href="figures/agent-continue-l1-l6-selftest.svg">Open full-size SVG →</a> · <a href="figures/agent-continue-l1-l6-selftest.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-Below is a self-contained Node.js reference illustrating how `mcp-security.mjs` enforces fail-closed policy parity across both HTTP and stdio transports, alongside the JSON receipt returned by `POST /ext/self-test`:
+### Read one self-test result before changing the setup
 
-```javascript
-import fs from 'node:fs';
-import path from 'node:path';
+The release fixture boots an isolated bridge with temporary data and a mock relay on loopback. The local route starts with public discovery disabled. Read its results in order and ask which boundary each check crosses:
 
-export const COMPUTER_USE_TOOLS = new Set([
-  'desktop_screenshot', 'desktop_list_windows', 'desktop_focus_window',
-  'desktop_ui_tree', 'desktop_mouse', 'desktop_keyboard', 'desktop_clipboard', 'desktop_browser_open',
-]); // 8 toggleable UIA tools + 18 core shell/file/PTY/SSH tools = 26 total
+| Check in the fixture | Expected result | What you can conclude |
+| --- | --- | --- |
+| An MCP request without authorization | `checks.unauthRejected.httpStatus` is 401 | The unauthenticated request was rejected. |
+| A permitted session calls `echo` and `windows_status` | The echoed value matches and the status tool responds | The fixture completed a live tool round trip through this bridge. |
+| A new request refers to an unknown session | `checks.loopbackToolRoundTrip.unknownSessionStatus` is 404 | The bridge rejected the unknown session instead of treating it as active. |
+| A test request arrives while the bridge is paused | `checks.pauseGateVerified.pauseActiveBlocked` is 423 | The pause stopped an MCP request, and the test verifies state restoration separately. |
+| No public endpoint is configured | `checks.publicDiscovery.skipped` is true | This run gives you no evidence about remote access. |
 
-const BLOCKED_PATH_RE = /(?:^|[\\/])(?:\.ssh|\.aws|\.gnupg|AgentContinueBridge[\\/]secrets|Login Data|Cookies)(?:[\\/]|$)/i;
+A separate fixture branch points the bridge at a local stand-in for the relay and checks discovery. An already-paused run takes a different path and keeps that pause in place. The fixture checks a local run's `totalLatencyMs` against five seconds. The connected badge and this isolated run cannot establish that a deployed relay, a specific assistant session, or every tool is working. [Release fixture](https://github.com/Spartina-Technology/agent-continue/blob/v5.9.1/bridge/bridge.test.mjs#L2503) · [Self-test implementation](https://github.com/Spartina-Technology/agent-continue/blob/v5.9.1/bridge/streamable-http-server.mjs)
 
-export function evaluateToolCall({ policyFile, workspaceRoot, toolName, targetPath }) {
-  let paused = true;
-  let computerUseEnabled = false;
-  try {
-    const raw = JSON.parse(fs.readFileSync(policyFile, 'utf8'));
-    paused = raw.paused === true;
-    computerUseEnabled = raw.computerUseEnabled !== false;
-  } catch {
-    // Corrupt or missing bridge-policy.json fails closed across HTTP and stdio
-  }
-  if (paused) return { allowed: false, httpStatus: 423, code: 'BRIDGE_PAUSED' };
-  if (COMPUTER_USE_TOOLS.has(toolName) && !computerUseEnabled) {
-    return { allowed: false, httpStatus: 403, code: 'COMPUTER_USE_DISABLED' };
-  }
-  if (targetPath) {
-    const resolved = path.resolve(targetPath);
-    if (BLOCKED_PATH_RE.test(resolved) || !resolved.startsWith(path.resolve(workspaceRoot))) {
-      return { allowed: false, httpStatus: 403, code: 'SENSITIVE_OR_OUTSIDE_WORKSPACE' };
-    }
-  }
-  return { allowed: true, httpStatus: 200, code: 'OK' };
-}
-```
-
-When `POST /ext/self-test` completes on a healthy unpaused v5.9.1 host (`elapsedMs < 5000`), it emits a structured layer receipt:
-
-```json
-{
-  "version": "5.9.1",
-  "ok": true,
-  "elapsedMs": 642,
-  "tools": { "core": 18, "toggleableComputerUse": 8, "total": 26 },
-  "probes": {
-    "unauthMcpRejected": 401,
-    "unknownSessionRejected": 404,
-    "liveEchoNonceVerified": true,
-    "publicOAuthWellKnown": 200,
-    "pauseGateVerified": 423
-  }
-}
-```
-
-<div class="hchart" role="img" aria-label="Agent Continue v5.9.1 tool catalog and verification bounds">
-  <p class="hchart-title">ARCHITECTURE BUDGET · 26-TOOL CATALOG SPLIT &amp; RUNTIME BOUNDS</p>
-  <div class="hchart-row is-hi"><span class="hchart-label">Core Headless Tools (Shell · File · PTY · OpenSSH)</span><div class="hchart-track"><span class="hchart-fill" style="--w:69.2%"></span></div><strong class="hchart-val">18 core (69%)</strong></div>
-  <div class="hchart-row"><span class="hchart-label">Toggleable Computer Use UIA Tools (Consent-Gated)</span><div class="hchart-track"><span class="hchart-fill" style="--w:30.8%"></span></div><strong class="hchart-val">8 toggleable (31%)</strong></div>
-  <div class="hchart-row is-hi"><span class="hchart-label">Bounded L1–L6 Live Self-Test Typical Latency (&lt;5s Cap)</span><div class="hchart-track"><span class="hchart-fill" style="--w:13%"></span></div><strong class="hchart-val">0.64 s / 5.0 s</strong></div>
-</div>
+The bridge and the separate stdio path share a policy evaluator. This trace exercises the HTTP path, so its results belong to that path. Figure 3 shows where to look if a connection succeeds but a session or policy check blocks a call.
 
 ## Layer-by-Layer L1–L6 Operator Triage Reference
 

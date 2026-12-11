@@ -33,7 +33,6 @@ PUBLIC_SITE_MAX_BYTES = 1_000_000_000
 def render_page(title, content, *, section='SERIES', outline='', public_release=False, has_portfolio=False,
                 stylesheet_href='style.css', path_prefix='', has_rag_guide=False, page_class='',
                 demo_script_href='', has_agent_continue=False,
-                sidebar_subtitle='Evidence, interfaces,<br>and engineering decisions.',
                 back_href=None, back_label='Series index →',
                 active_nav='', breadcrumb_items=None, docs_tree_html='', canonical_href=''):
     desktop_outline_block = (
@@ -41,12 +40,11 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         f'<nav aria-label="Article sections">{outline}</nav></aside>'
         if outline else ''
     )
-    desktop_sidebar_nav = docs_tree_html
     if outline or docs_tree_html:
-        mobile_summary = 'On this page' if outline else 'RAG documentation'
+        mobile_summary = 'On this page' if outline else 'Reading paths'
         mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
         mobile_series = (
-            f'<details class="mobile-series-drawer"><summary>Browse 6-pillar engineering library</summary>{docs_tree_html}</details>'
+            f'<details class="mobile-series-drawer"><summary>Browse all reading paths</summary>{docs_tree_html}</details>'
             if (outline and docs_tree_html) else docs_tree_html
         )
         mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{mobile_nav}{mobile_series}</details>'
@@ -112,11 +110,11 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#fafaf8">
 {canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
-<body class="reading-page {escape(page_class, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
+<body class="reading-page {escape(page_class, quote=True)}" data-reading-section="{escape(section, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
-<main id="main-content" tabindex="-1"><aside><div class="docs-aside-head"><p>FIELD NOTES / {escape(section)}</p><p>{sidebar_subtitle}</p>
-{series_link}</div>{desktop_sidebar_nav}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
+<main id="main-content" tabindex="-1"><aside class="reading-sidebar"><div class="docs-aside-head"><p>Reading paths</p>
+{series_link if not docs_tree_html or section == 'AGENT CONTINUE' else ''}</div>{docs_tree_html}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
 
@@ -334,13 +332,11 @@ def render_site(root, output, *, public_release=False):
             opening, ending = chapter_aids(source.stem, has_notebook=has_rag_notebook)
             html = html.replace('</h1>', '</h1>' + opening, 1) + ending
             # Tables keep all cells and can be reached and scrolled by keyboard.
-            html = html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             html = html.replace('</table>', '</table></div>')
         elif has_portfolio and source.stem == 'qwen-serving-cutover':
             opening, ending = project_blog_aids(source.stem, available_blog_pages=available_blog_pages)
             html = html.replace('</h1>', '</h1>' + opening, 1) + ending
-            html = html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             html = html.replace('</table>', '</table></div>')
         name = source.stem + '.html'
@@ -481,12 +477,12 @@ def render_site(root, output, *, public_release=False):
              'Push ALLOWED_DOMAINS_BY_ROLE into SQL WHERE before RRF scoring and lock monotonic PROVENANCE_RANK.', '#ff6b35'),
             ('blog-weflow-03-mcp-pruner-ast.html', 'agents-mcp', 'WeFlow · Ch 03 · Pruner & AST', 'WeFlow-Harness: 34→11 RoleToolPruner & AST Merge Gates',
              'Compact role-scoped MCP tool schemas for KV prefix stability and enforce cross-file AST symbol gates.', '#ff6b35'),
-            ('blog-weflow-04-production-ops.html', 'agents-mcp', 'WeFlow · Ch 04 · Production Ops', 'WeFlow-Harness: WAL Single-Lease Claim, Staging Swap & OOM Guards',
-             'Eliminate split-brain task claims and clobbered Next.js deploys with atomic WAL leases and dual timers.', '#ff6b35'),
-            ('blog-strata-01-moe-offload.html', 'eval-systems', 'Strata LLM · Ch 01 · MoE Offload', 'Strata Heterogeneous Serving: 24 GB VRAM + 250 GB DDR5 MoE Offload',
-             'Pin hot MoE experts in 24 GB VRAM while streaming cold experts from 250 GB DDR5 at 228.6 vs 69.1 tok/s.', '#4a6400'),
-            ('blog-strata-02-kv-mtp-262k.html', 'eval-systems', 'Strata LLM · Ch 02 · 262K KV & MTP', '262K Context Budgeting: Gated DeltaNet, INT8 KV & 4-Token MTP',
-             'Budget 262K context across INT8 KV residency, 32 GiB DDR5 prefix caching, and 4-token speculative decode.', '#4a6400'),
+            ('blog-weflow-04-production-ops.html', 'agents-mcp', 'WeFlow · Chapter 4', 'When a worker goes quiet, who owns the job?',
+             'Trace one reassigned task through the public lease check. Then compare it with how a web release goes live.', '#ff6b35'),
+            ('blog-strata-01-moe-offload.html', 'eval-systems', 'Strata LLM · Ch 01 · MoE Offload', 'Where should the model weights live?',
+             'Follow the same generation request across device memory, host memory, and storage.', '#4a6400'),
+            ('blog-strata-02-kv-mtp-262k.html', 'eval-systems', 'Strata · Chapter 2', 'How much memory does a longer prompt need?',
+             'Calculate cache memory for two prompt lengths, then verify a four-token draft step by step.', '#4a6400'),
             ('qwen-serving-cutover.html', 'eval-systems', 'Strata LLM · Ch 03 · Cutover', 'Heterogeneous LLM Cutover: Dual-Node Standby & Tool-Call Contracts',
              'Compare dual-node hot-standby cutover telemetry, compatibility aliases, and strict JSON tool validation.', '#4a6400'),
             ('agent-continue-blog.html', 'agents-mcp', 'Agent Continue · Ch 01 · v5.9.1', 'Agent Continue v5.9.1: 4-Layer Windows–Linux Workflow Derivation',
@@ -550,8 +546,7 @@ def render_site(root, output, *, public_release=False):
         )
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
-            f'<p class="reading-kicker">ALL {len(catalog_entries)} ENGINEERING BLOGS · FILTER &amp; SEARCH</p>'
-            f'<h2 id="blog-directory-title">Browse all {len(catalog_entries)} RAG chapters &amp; project deep-dives</h2>'
+            '<h2 id="blog-directory-title">Find an article</h2>'
             '<search class="blog-controls" aria-label="Filter and search engineering blogs">'
             '<div class="blog-search-wrap">'
             f'<label for="blog-search-input">Search ({len(catalog_entries)} posts)</label>'
@@ -599,16 +594,50 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if has_portfolio else ''
 
-    intro = ('<h1>Engineering blog.<br>From chunks to production.</h1>'
-        f'<p>Follow 6 balanced engineering pillars ({len(catalog_entries)} chapters) across Full-Spectrum RAG, WeFlow-Harness, Strata Heterogeneous LLM Serving, Agent Continue, Universal Email MCP, and Multimodal Vision Research.</p>'
-        '<div class="journal-track-nav" aria-label="Track directory">'
-        + (f'<a href="#blog-directory">Browse all {len(catalog_entries)} chapters</a>' if blog_catalog_section else '')
-        + ('<a href="#track-atlas">Mind-Map Atlas</a>' if atlas_hub_section else '')
-        + ('<a href="#track-curriculum">Architecture triad</a>' if (blog_catalog_section and curriculum_track) else '')
-        + ('<a href="#track-labs">Interactive labs</a>' if labs_track else '')
-        + ('<a href="#track-systems">Project briefs</a>' if systems_track else '')
-        + '</div>'
-        + blog_catalog_section + atlas_hub_section + curriculum_track + labs_track + systems_track)
+    reading_routes = (
+        ('Retrieval and evidence', 'Follow one question from source text to a cited result.', '#002fa7', '01-two-lifecycles.html'),
+        ('Agent workflows', 'Trace a task as tools, context and permissions change.', '#c2410c', 'blog-weflow-harness.html'),
+        ('Model serving', 'See what happens when a long prompt delays the next request.', '#4a6400', 'qwen-serving-cutover.html'),
+        ('Agent Continue', 'Follow a reconnect from the browser to the local bridge.', '#4f46e5', 'agent-continue-blog.html'),
+        ('Email tools', 'Follow a message from provider search to a reviewable draft.', '#0e6b82', 'blog-universal-email-mcp.html'),
+        ('Video and evaluation', 'Read the OSEF paper figures to see how an action plan gets its evidence.', '#7a5f00', 'blog-osef-video-evidence.html'),
+    )
+    visible_urls = {entry[0] for entry in catalog_entries}
+    routes = ''.join(
+        f'<li style="--route-accent:{color}"><a href="{escape(href, quote=True)}">'
+        f'<strong>{escape(label)}</strong><span>{escape(description)}</span></a></li>'
+        for label, description, color, href in reading_routes if href in visible_urls
+    )
+
+    example_routes = (
+        ('03-ranking-is-not-confidence.html', 'Find the right financial evidence', 'Filtering by period, row, and unit helps you check whether the passage answers the question.'),
+        ('blog-weflow-02-rbac-ledger.html', 'Search within a worker’s permission', 'Follow what different callers can retrieve when the same query crosses a role boundary.'),
+        ('blog-cs496-evidence-agent.html', 'Check device compatibility before drafting', 'Filter support evidence by the operating system, firmware, and requested operation.'),
+        ('blog-osef-video-evidence.html', 'Match a plan to a video and time window', 'See how a video evidence task evaluates the selected recording, interval, and actions together.'),
+    )
+    evidence_paths = ''.join(
+        f'<li><a href="{href}">{escape(label)}</a><p>{escape(description)}</p></li>'
+        for href, label, description in example_routes if href in visible_urls
+    )
+    evidence_track = (
+        '<section class="journal-track" id="track-evidence" aria-labelledby="track-evidence-title">'
+        '<h2 id="track-evidence-title">How projects choose evidence</h2>'
+        '<p>Relevance helps a system find candidates. The project determines what makes a candidate usable.</p>'
+        f'<ul class="evidence-paths">{evidence_paths}</ul></section>'
+        if evidence_paths else ''
+    )
+    intro = (
+        '<h1>Engineering notes</h1>'
+        '<p class="journal-lead">Follow a real engineering problem from the first symptom to a test you can try. Start with one project, then look up related work as you need it.</p>'
+        f'<ul class="reading-routes" aria-label="Start with a project">{routes}</ul>'
+        '<nav class="journal-track-nav" aria-label="Explore the library">'
+        + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')
+        + ('<a href="#track-atlas">Explore the project map</a>' if atlas_hub_section else '')
+        + ('<a href="#track-evidence">Compare evidence tasks</a>' if evidence_track else '')
+        + ('<a href="#track-labs">Try a browser lab</a>' if labs_track else '')
+        + '</nav>'
+        + evidence_track + blog_catalog_section + atlas_hub_section + curriculum_track + labs_track + systems_track
+    )
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
         copy_portrait_assets(root, output)
@@ -673,7 +702,6 @@ def render_site(root, output, *, public_release=False):
             blog_html = blog_md.convert(blog_raw)
             opening, ending = project_blog_aids('agent-continue-blog', available_blog_pages=available_blog_pages)
             blog_html = blog_html.replace('</h1>', '</h1>' + opening, 1) + ending
-            blog_html = blog_html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             blog_html = blog_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable comparison table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             blog_html = blog_html.replace('</table>', '</table></div>')
             (output / 'agent-continue-blog.html').write_text(
@@ -682,7 +710,6 @@ def render_site(root, output, *, public_release=False):
                     public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
                     stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
                     has_agent_continue=has_agent_continue,
-                    sidebar_subtitle='MV3 scheduler, dual transport,<br>and OpenSSH security.',
                     back_href='agent-continue.html', back_label='Agent Continue showcase →',
                     active_nav='agent-continue',
                     breadcrumb_items=[('Home', 'index.html'), ('Agent Continue', 'agent-continue.html'), ('Engineering Blog', None)],
@@ -703,7 +730,6 @@ def render_site(root, output, *, public_release=False):
             pb_html = pb_md.convert(pb_raw)
             opening, ending = project_blog_aids(pb_source.stem, available_blog_pages=available_blog_pages)
             pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + ending
-            pb_html = pb_html.replace('</h2>', '</h2><p class="section-return"><a href="#main-content">Back to contents</a></p>')
             pb_html = pb_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
             pb_html = pb_html.replace('</table>', '</table></div>')
             (output / f'{pb_source.stem}.html').write_text(
@@ -712,7 +738,6 @@ def render_site(root, output, *, public_release=False):
                     public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
                     stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
                     has_agent_continue=has_agent_continue,
-                    sidebar_subtitle='Architecture, trade-offs,<br>and verification boundaries.',
                     back_href='blog.html', back_label='Series index →',
                     active_nav='blog',
                     breadcrumb_items=[('Home', 'index.html'), ('Blog', 'blog.html'), (pb_crumb, None)],
@@ -731,14 +756,14 @@ def render_site(root, output, *, public_release=False):
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             has_agent_continue=has_agent_continue, active_nav='blog',
             breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
-            docs_tree_html=blog_docs_tree)
+            docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else '')
         (output / 'blog.html').write_text(blog_hub_html, encoding='utf-8')
         journal_hub_html = render_page('Engineering blog', intro,
             public_release=public_release, has_portfolio=True, has_rag_guide=has_rag_guide,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             has_agent_continue=has_agent_continue, active_nav='blog',
             breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
-            docs_tree_html=blog_docs_tree, canonical_href='blog.html')
+            docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else 'blog.html')
         (output / 'journal.html').write_text(journal_hub_html, encoding='utf-8')
         write_project_pages(
             output,

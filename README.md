@@ -2,11 +2,11 @@
 
 A personal GitHub Pages portfolio for Zhentong (Tony) Ye, a Northwestern University MSCS student, featuring selected AI engineering systems, research projects, an interactive browser RAG lab, and a continuing technical journal.
 
-The homepage opens with direct links to the Financial RAG lab and its case study. Selected Work introduces four projects with a visible contribution and two primary links per card. The project archive follows the cards, and the embedded workspaces remain available at `#demo`.
+The homepage introduces four systems and research projects with direct links to their case studies. Start from one of six reading paths in the engineering library, or choose a project on the interactive map.
 
 The Forge × Zebra record links directly to the public, read-only [case-study site](https://zebra-techdocs-practicum.vercel.app/) and [archive repository](https://github.com/1235357/zebra-public-site-archive), keeps model comparisons explicitly pending, and distinguishes individual contributions from team progress.
 
-All site pages (`index.html`, `/projects/*.html`, `agent-continue.html`, `agent-continue-blog.html`, `agent-continue/index.html`, `agent-continue/privacy.html`, `journal.html`, `01`–`08`, and `browser-rag/index.html`) share unified top navigation (`Work`, `Agent Continue`, `Journal`, `RAG guide`, `RAG lab`), a singular Sunlit Paper & Forest Ink design system (`#f5f1e8` / `#faf7f0` / `#1a2e1f` / `#1f5b42`), dedicated `/projects/*.html` technical briefs with subsystem decomposition tables and contract snippets, self-hosted Manrope typography, and Kunling Draw.io v2 semantic architecture figures with responsive `.kunling-figure` mobile scroll frames.
+The single Qingzhi light theme uses neutral paper (#fafaf8), a recessed canvas (#f2f2ef), ink (#0a0a0a), and International Klein Blue (#002fa7) for the primary action. Project accents, self-hosted Manrope and editable Draw.io diagrams support the editorial layout.
 
 My first-author preprint [OSEF: One-Step Evidence Fusion](https://arxiv.org/abs/2607.29401v3) studies how to predict an ordered action sequence and identify its supporting video and time interval. In v3, compatible-mass decoding improved mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN.
 

@@ -1,6 +1,8 @@
 import {
   CORPUS_DISCLAIMER,
   CORPUS_COLLECTIONS,
+  PROJECT_SOURCE_COLLECTION,
+  PROJECT_SOURCE_DOCUMENTS,
   DOCUMENTS,
   STRUCTURED_TABLES,
   PRESET_QUESTIONS,
@@ -35,6 +37,7 @@ const COLLECTION_COLORS = {
   hardware: '#001d6b',
   policy: '#7a4f0e',
   agent_mcp_ops: '#c2410c',
+  project_sources: '#005b71',
   custom: '#b91c1c',
 };
 
@@ -200,7 +203,12 @@ function initEmbedMode() {
   }
 }
 
+function isPublicProjectCollection() {
+  return state.collection === PROJECT_SOURCE_COLLECTION.id;
+}
+
 function getActiveDocuments() {
+  if (isPublicProjectCollection()) return PROJECT_SOURCE_DOCUMENTS;
   if (state.collection === 'all') return state.documents;
   const filtered = state.documents.filter(d => d.collection === state.collection);
   return filtered.length ? filtered : state.documents;
@@ -492,7 +500,22 @@ async function ingestLocalFile(file) {
   }
 }
 
+function makeOriginalSourceLink(source) {
+  const link = el('a', 'nb-doc-link', source.section);
+  link.href = source.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
 function renderCell1() {
+  const sourceMode = isPublicProjectCollection();
+  document.getElementById('nb-disclaimer').textContent = sourceMode
+    ? 'Public project source summaries. Follow the source links for the original evidence.'
+    : CORPUS_DISCLAIMER;
+  document.getElementById('nb-collection-note').hidden = !sourceMode;
+  document.getElementById('nb-period-filter').disabled = sourceMode;
+  document.getElementById('nb-preset').disabled = sourceMode;
   const t0 = performance.now();
   const docs = getActiveDocuments();
   if (!docs.some(d => d.id === state.selectedDocId)) {
@@ -557,6 +580,22 @@ function renderCell1() {
     makeChip(activeDoc.docType || 'reference'),
   );
   preview.appendChild(meta);
+
+  if (activeDoc.source) {
+    const source = el('p', 'nb-hint', 'Original source: ');
+    source.appendChild(makeOriginalSourceLink(activeDoc.source));
+    const tryQuery = el('button', 'nb-btn nb-btn-sm', 'Try a question about this source');
+    tryQuery.type = 'button';
+    tryQuery.addEventListener('click', () => {
+      const input = document.getElementById('nb-query-input');
+      state.query = activeDoc.query;
+      state.inspectedChunkId = '';
+      input.value = state.query;
+      runFromRetrieval();
+      input.focus();
+    });
+    preview.append(source, tryQuery);
+  }
 
   const pages = activeDoc.pages || [];
   if (state.selectedPageIdx >= pages.length) state.selectedPageIdx = 0;
@@ -1403,6 +1442,14 @@ function renderChunkMathDrawer(host, ret) {
   }
 
   const cid = candidate.id || candidate.chunkId;
+  const source = isPublicProjectCollection()
+    ? PROJECT_SOURCE_DOCUMENTS.find(doc => doc.id === candidate.docId)?.source
+    : null;
+  if (source) {
+    const sourceNote = el('p', 'nb-hint', 'Read the original for this summary: ');
+    sourceNote.appendChild(makeOriginalSourceLink(source));
+    host.appendChild(sourceNote);
+  }
   const candidateVec = candidate.vector || state.indexResult?.vectors?.get?.(cid) || null;
   const math = explainCandidateMath(
     candidate,
@@ -1779,7 +1826,7 @@ function runCell4() {
     queryRewrite: state.queryRewrite,
     hyde: state.hyde,
     multiQuery: state.multiQuery,
-    periodFilter: state.periodFilter,
+    periodFilter: isPublicProjectCollection() ? 'all' : state.periodFilter,
     collectionFilter: state.collection,
   });
 
@@ -2033,9 +2080,17 @@ function runCell5() {
 /* ==================== CELL 6: STRUCTURED LOOKUP ==================== */
 function runCell6() {
   const t0 = performance.now();
-  state.structuredResult = runStructuredTableLookup(state.tables, state.query);
   const host = document.getElementById('nb-structured-view');
   clear(host);
+
+  if (isPublicProjectCollection()) {
+    state.structuredResult = { matched: false, reason: 'The public project notes contain no structured tables.' };
+    host.appendChild(el('p', 'nb-hint', state.structuredResult.reason));
+    writeJsonDrawer(6, state.structuredResult);
+    markCellDone(6, 'No tables in this collection');
+    return;
+  }
+  state.structuredResult = runStructuredTableLookup(state.tables, state.query);
 
   const sr = state.structuredResult || {};
   const riskCard = el('section', 'nb-card-risk');
@@ -2328,7 +2383,10 @@ function renderTriadSvg(host, metrics) {
 
 function runCell8() {
   const t0 = performance.now();
-  state.evalResult = runEvaluationBenchmark(state.documents, state.tables, EVAL_BENCHMARK, {
+  const sourceMode = isPublicProjectCollection();
+  const documents = sourceMode ? DOCUMENTS : state.documents;
+  const tables = sourceMode ? STRUCTURED_TABLES : state.tables;
+  state.evalResult = runEvaluationBenchmark(documents, tables, EVAL_BENCHMARK, {
     strategy: state.strategy,
     chunkSize: state.chunkSize,
     overlap: state.overlap,
@@ -2379,6 +2437,9 @@ function runCell8() {
 
   const tableHost = document.getElementById('nb-eval-table');
   clear(tableHost);
+  if (sourceMode) {
+    tableHost.appendChild(el('p', 'nb-hint', 'Choose All Collections in the toolbar to load a synthetic benchmark question into Cell 4.'));
+  }
   const qRows = state.evalResult?.perQuestionResults || [];
   const tbl = el('table', 'nb-table');
   const thead = el('thead');
@@ -2392,6 +2453,7 @@ function runCell8() {
     const tr = el('tr');
     const loadBtn = el('button', 'nb-btn nb-btn-sm', 'Load →');
     loadBtn.type = 'button';
+    loadBtn.disabled = sourceMode;
     loadBtn.addEventListener('click', () => {
       state.query = r.query;
       document.getElementById('nb-query-input').value = r.query;
@@ -2478,18 +2540,27 @@ function applyPreset(preset) {
 }
 
 function setupControls() {
-  document.getElementById('nb-disclaimer').textContent = CORPUS_DISCLAIMER;
-
   const colSel = document.getElementById('nb-collection');
   clear(colSel);
-  for (const col of CORPUS_COLLECTIONS) {
+  for (const col of [...CORPUS_COLLECTIONS, PROJECT_SOURCE_COLLECTION]) {
     const opt = el('option', '', col.label);
     opt.value = col.id;
     colSel.appendChild(opt);
   }
   colSel.value = state.collection;
+  let questionBeforeSources = state.query;
   colSel.addEventListener('change', () => {
+    const wasSourceMode = isPublicProjectCollection();
     state.collection = colSel.value;
+    state.inspectedChunkId = '';
+    if (isPublicProjectCollection()) {
+      questionBeforeSources = state.query;
+      state.query = PROJECT_SOURCE_DOCUMENTS[0].query;
+      document.getElementById('nb-query-input').value = state.query;
+    } else if (wasSourceMode) {
+      state.query = questionBeforeSources;
+      document.getElementById('nb-query-input').value = state.query;
+    }
     runAllCells();
   });
 

@@ -38,7 +38,7 @@ ATLAS_PILLARS = (
             ('blog-weflow-harness', 'Ch 01 · 8-Stage Harness', 'blog-weflow-harness.html', 'Edge/Hub isolation, PEP 562 lazy imports, and fail-closed RAG contracts.'),
             ('blog-weflow-02-rbac-ledger', 'Ch 02 · SQL RBAC & Ledger', 'blog-weflow-02-rbac-ledger.html', 'Pre-scoring SQL WHERE domain filters and 4-scope Lossless Context Ledger.'),
             ('blog-weflow-03-mcp-pruner-ast', 'Ch 03 · 34->11 Pruner & AST', 'blog-weflow-03-mcp-pruner-ast.html', 'RoleToolPruner schema compaction, AST merge gates, and 0-token SOP loops.'),
-            ('blog-weflow-04-production-ops', 'Ch 04 · WAL & Staging Swap', 'blog-weflow-04-production-ops.html', 'SQLite WAL single-lease claim, zero-clobber Next.js swap, and OOM guards.'),
+            ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
         ),
     },
     {
@@ -48,10 +48,10 @@ ATLAS_PILLARS = (
         'color': '#4a6400',
         'soft': '#f2f8e1',
         'hub_href': 'projects/heterogeneous-systems.html',
-        'summary': '24 GB VRAM + 250 GB DDR5 MoE expert offload, 262K DeltaNet KV + 4-token MTP, and dual-node hot-standby cutover.',
+        'summary': 'Follow the weight placement, context budget and request queue of a local model service.',
         'chapters': (
-            ('blog-strata-01-moe-offload', 'Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', '24 GB VRAM + 250 GB DDR5 MoE routing and 228.6 vs 69.1 tok/s mechanics.'),
-            ('blog-strata-02-kv-mtp-262k', 'Ch 02 · 262K KV & 4-Tok MTP', 'blog-strata-02-kv-mtp-262k.html', 'Gated DeltaNet, INT8 KV residency, 32 GiB prefix cache, and MTP acceptance.'),
+            ('blog-strata-01-moe-offload', 'Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', 'Distinguish capacity, host-memory pressure and disk reads during generation.'),
+            ('blog-strata-02-kv-mtp-262k', 'Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'Calculate attention-cache memory and trace which draft tokens the verifier accepts.'),
             ('qwen-serving-cutover', 'Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'Hot-standby cutover, compatibility routing aliases, and strict JSON tool checks.'),
         ),
     },
@@ -310,21 +310,21 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
   <div>
     <p class="eyebrow atlas-eyebrow">[ DYNAMIC SYSTEM ATLAS · 6 PILLARS · {total_chapters} CHAPTERS ]</p>
     <h2 id="atlas-stage-title">Interactive Mind-Map Navigator</h2>
-    <p class="atlas-subtitle">Click any pillar to focus its chapters, toggle cross-project engineering problem links, or zoom/pan the live system graph.</p>
+    <p class="atlas-subtitle">Choose a project to see its chapters. Turn on related projects to see where they share an engineering problem.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
 </div>
-<div class="atlas-toolbar" role="toolbar" aria-label="Mind-map controls">
+<div class="atlas-toolbar" role="group" aria-label="Map controls">
   <div class="atlas-filter-group" role="group" aria-label="Filter by pillar">{"".join(filter_pills)}</div>
   <div class="atlas-zoom-group" role="group" aria-label="Graph display controls">
-    <button type="button" class="atlas-ctrl-btn" data-atlas-cross aria-pressed="true">Cross-Project Edges</button>
+    <button type="button" class="atlas-ctrl-btn" data-atlas-cross aria-pressed="false">Related projects</button>
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="out" aria-label="Zoom out">-</button>
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="reset">Reset</button>
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="in" aria-label="Zoom in">+</button>
   </div>
 </div>
 <div class="atlas-canvas-wrap" data-atlas-viewport>
-  <svg class="atlas-svg is-overview" data-atlas-mode="overview" viewBox="0 0 1120 670" role="img" aria-label="Interactive mind-map graph connecting 6 engineering pillars, chapters, and live browser labs">
+  <svg class="atlas-svg is-overview is-cross-hidden" data-atlas-mode="overview" viewBox="0 0 1120 670" role="group" aria-label="Interactive project graph">
     <g class="atlas-pan-layer" data-atlas-layer>
       <g class="atlas-cross-layer">{"".join(svg_cross)}</g>
       <g class="atlas-edges-layer">{"".join(svg_edges)}</g>
@@ -335,8 +335,8 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 <div class="atlas-preview-bar" data-atlas-preview aria-live="polite">
   <div class="atlas-preview-copy">
     <span class="atlas-preview-kicker" data-atlas-preview-kicker>6 PILLARS · {total_chapters} CHAPTERS · {len(labs_visible)} LIVE LABS</span>
-    <strong class="atlas-preview-title" data-atlas-preview-title>Hover or focus any node in the graph to inspect its engineering scope</strong>
-    <p class="atlas-preview-desc" data-atlas-preview-desc>Use the pillar filter buttons above to isolate one system, or click any node to jump directly to its chapter or interactive lab.</p>
+    <strong class="atlas-preview-title" data-atlas-preview-title>Choose a project or lab</strong>
+    <p class="atlas-preview-desc" data-atlas-preview-desc>The map shows available chapters and browser labs.</p>
   </div>
   <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse Engineering Blogs →</a>
 </div>

@@ -22,9 +22,9 @@
     },
     {
       "id": "systems-lab",
-      "title": "Multi-System Glass-Box Lab",
-      "tab_label": "Multi-System Glass-Box Lab",
-      "subtitle": "Run 4 live computation cells: 4-Tier SQL RBAC Pre-Filter RRF, Strata 24GB/250GB MoE + 262K KV + 4-Token MTP, WeFlow 34->11 Pruner + Email MCP SHA-256 Gate, and OSEF Compatible-Mass Lattice.",
+      "title": "Systems Lab",
+      "tab_label": "Systems Lab",
+      "subtitle": "Try four small examples: filter search by role, estimate model memory, check a changed email draft, and compare competing video clips.",
       "src": "browser-rag/systems-lab.html?embed=1"
     },
     {
@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build retrieval and agent systems. My Financial RAG lab traces retrieved passages to the exact text in a PDF.",
+  "intro": "I build tools that retrieve evidence, run agent workflows, and make AI results easier to check. My projects span browser labs, model serving, and video understanding.",
   "availability": "Summer 2027 internships in applied AI, FDE, and software engineering",
   "selected_projects": [
     "nvidia-rag",

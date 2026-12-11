@@ -35,9 +35,8 @@
 <main class="nb-shell">
   <section class="nb-hero" aria-labelledby="nb-title">
     <div class="nb-hero-copy">
-      <p class="eyebrow">ZERO-DEPENDENCY ES MODULE JUPYTER WORKBENCH</p>
-      <h1 id="nb-title">Inspect every stage of a production RAG pipeline.</h1>
-      <p class="nb-hero-desc">Step live from a 64-document, 7-domain reference corpus (or your own local PDF, Markdown, CSV, or JSON files) through section/table chunking, 64-d vs. 384-d vector projections, query transformations, Dense/BM25/Hybrid RRF rank math, Attention U-curve prompt packing, exact table grounding, claim verification, 48-query failure diagnosis, and Ray scaling.</p>
+      <h1 id="nb-title">Follow a search from document to draft</h1>
+      <p class="nb-hero-desc">Start with 64 synthetic documents across seven collections, or choose four notes linked to public project sources. See how the browser splits documents, ranks passages, and chooses what goes into a draft. The notebook uses its own browser index and teaching models. The 48-question benchmark uses the synthetic documents.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
@@ -98,6 +97,7 @@
         </header>
 
         <div id="nb-corpus-stats" class="nb-chip-row"></div>
+        <p id="nb-collection-note" class="nb-hint" hidden>These four notes paraphrase public project sources. Open an original to check the details, or try its question and inspect the ranked results. Cell 8 still scores the separate 48-question synthetic benchmark.</p>
 
         <div id="nb-dropzone" class="nb-dropzone" tabindex="0" aria-label="Local document drop zone">
           <div class="nb-dropzone-copy">
