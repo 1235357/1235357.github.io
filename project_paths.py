@@ -25,6 +25,17 @@ INDIVIDUAL_PATHS = (
      'What can a title check tell you?', 'blog-academic-writing-skill'),
 )
 
+FOLLOW_ON_CHAPTERS = {
+    'zebra': (
+        ('blog-zebra-02-versioned-triage', 'Verify the edition before changing a guide', 'blog-zebra-02-versioned-triage.html',
+         'Compare the same support symptom in two editions and decide which documentation change the evidence supports.'),
+    ),
+    'cs496': (
+        ('blog-cs496-02-audit-the-receipt', 'Audit the answer and its receipt', 'blog-cs496-02-audit-the-receipt.html',
+         'Trace a support claim back to the reviewed source and decide which parts of a drafted answer have actually been checked.'),
+    ),
+}
+
 PROJECT_PATHS = (
     {
         'id': 'rag',
@@ -64,6 +75,7 @@ PROJECT_PATHS = (
             ('blog-weflow-04-production-ops', 'Ch 04 · Who owns the job?', 'blog-weflow-04-production-ops.html', 'Follow a task through reassignment and see which worker can publish its result.'),
             ('blog-weflow-05-evidence-and-completion', 'Ch 05 · Reconcile a delivery', 'blog-weflow-05-evidence-and-completion.html', 'Distinguish a timed-out request from an independently observed event for the same action.'),
             ('blog-weflow-06-durable-draft', 'Ch 06 · Replay a draft', 'blog-weflow-06-durable-draft.html', 'Reopen the draft database and see when the same key returns the original text or hits the queue limit.'),
+            ('blog-weflow-07-context-in-a-real-workflow', 'Ch 07 · What can the assistant recall?', 'blog-weflow-07-context-in-a-real-workflow.html', 'Follow a project question from Forge to Grass and compare the evidence available in private and group conversations.'),
         ),
     },
     {
@@ -80,6 +92,7 @@ PROJECT_PATHS = (
             ('blog-strata-02-kv-mtp-262k', 'Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'Calculate attention-cache memory and trace which draft tokens the verifier accepts.'),
             ('qwen-serving-cutover', 'Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'Hot-standby cutover, compatibility routing aliases, and strict JSON tool checks.'),
             ('blog-strata-04-request-admission', 'Ch 04 · Test request admission', 'blog-strata-04-request-admission.html', 'Separate a healthy model-list response, a long prompt completing, and a short request getting a slot.'),
+            ('blog-strata-05-context-to-generation', 'Ch 05 · Follow the routed answer', 'blog-strata-05-context-to-generation.html', 'Distinguish missing evidence, a generation timeout, and a claim that contradicts the source it cites.'),
         ),
     },
     {
@@ -135,7 +148,7 @@ PROJECT_PATHS = (
             'writing': 'agents-mcp',
         }.get(pid, 'eval-systems'),
         'hub_href': href, 'summary': summary,
-        'chapters': ((slug, lesson, f'{slug}.html', summary),),
+        'chapters': ((slug, lesson, f'{slug}.html', summary),) + FOLLOW_ON_CHAPTERS.get(pid, ()),
     }
     for pid, label, short, color, soft, href, summary, lesson, slug in INDIVIDUAL_PATHS
 )

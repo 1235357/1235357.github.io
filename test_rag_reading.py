@@ -197,9 +197,11 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(picker, expected)
         latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
                   if tag == 'a' and 'data-latest-project' in attrs}
-        self.assertEqual(latest['weflow'], 'blog-weflow-06-durable-draft.html')
+        self.assertEqual(latest['weflow'], 'blog-weflow-07-context-in-a-real-workflow.html')
+        self.assertEqual(latest['strata'], 'blog-strata-05-context-to-generation.html')
         self.assertEqual(latest['agent-continue'], 'blog-ac-04-rollback-evidence.html')
-        self.assertNotIn('zebra', latest)
+        self.assertEqual(latest['zebra'], 'blog-zebra-02-versioned-triage.html')
+        self.assertEqual(latest['cs496'], 'blog-cs496-02-audit-the-receipt.html')
         index = (self.output / 'blog.html').read_text(encoding='utf-8')
         zebra_card = next(card for card in index.split('</article>') if 'data-blog-project="zebra"' in card)
         self.assertIn('datetime="2026-12-02"', zebra_card)

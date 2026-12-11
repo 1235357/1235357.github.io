@@ -269,6 +269,7 @@ function syncPolicyFromDisk() {
         'actions': (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
             ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
+            ('Follow a project question through Forge and Grass', '../blog-weflow-07-context-in-a-real-workflow.html', False),
             ('Replay a staged draft', '../blog-weflow-06-durable-draft.html', False),
             ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
@@ -477,6 +478,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'actions': (
             ('Open Live Practicum Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
             ('Read Practicum Deep-Dive Blog', '../blog-zebra-techdocs.html', False),
+            ('Compare the same field across two documentation editions', '../blog-zebra-02-versioned-triage.html', False),
             ('Interactive Workflow Diagram', '../figures/forge-docs-workflow.html', False),
             ('Zebra Public Archive GitHub', 'https://github.com/1235357/zebra-public-site-archive', False),
             ('CS 496 Evidence Agent GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
@@ -589,6 +591,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('Explore WeFlow-Harness Brief', 'weflow-harness.html', True),
             ('Read the Qwen cutover note', '../qwen-serving-cutover.html', False),
             ('Work the single-slot timing exercise', '../blog-strata-04-request-admission.html', False),
+            ('Follow a retrieved passage to the model', '../blog-strata-05-context-to-generation.html', False),
             ('Explore Agent Continue Brief', 'agent-continue.html', False),
             ('Spartina Technology on GitHub', 'https://github.com/Spartina-Technology', False),
         ),

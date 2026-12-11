@@ -45,9 +45,10 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     if outline or docs_tree_html:
         mobile_summary = 'On this page' if outline else 'Reading paths'
         mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
+        mobile_tree = docs_tree_html.replace('name="reading-project"', 'name="mobile-reading-project"')
         mobile_series = (
-            f'<details class="mobile-series-drawer"><summary>Browse all reading paths</summary>{docs_tree_html}</details>'
-            if (outline and docs_tree_html) else docs_tree_html
+            f'<details class="mobile-series-drawer"><summary>Browse all reading paths</summary>{mobile_tree}</details>'
+            if (outline and mobile_tree) else mobile_tree
         )
         mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{mobile_nav}{mobile_series}</details>'
         if outline and '</h1>' in content:
@@ -230,19 +231,21 @@ def validate_local_references(output):
 def read_article_source(source):
     raw = source.read_text(encoding='utf-8')
     if not raw.startswith('---\n'):
-        return raw, None
+        return raw, None, None
     end = raw.find('\n---\n', 3)
     if end == -1:
         raise ValueError(f'Unclosed front matter in {source.name}')
     header, body = raw[4:end], raw[end + 5:]
-    match = re.search(r"""^created:[ \t]*(?P<quote>['"]?)(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})(?P=quote)[ \t]*$""",
-                      header, re.MULTILINE)
-    if match:
+    dates = {}
+    for match in re.finditer(
+        r"""^(?P<key>created|updated):[ \t]*(?P<quote>['"]?)(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})(?P=quote)[ \t]*$""",
+        header, re.MULTILINE,
+    ):
         try:
-            return body, date.fromisoformat(match['date'])
+            dates[match['key']] = date.fromisoformat(match['date'])
         except ValueError:
-            pass
-    return body, None
+            continue
+    return body, dates.get('created'), dates.get('updated')
 
 
 def render_site(root, output, *, public_release=False):
@@ -296,14 +299,21 @@ def render_site(root, output, *, public_release=False):
     links = []
     links_by_stem = {}
     article_dates = {}
+    latest_dates = {}
     project_blog_content = {}
-    if agent_blog and agent_blog[1]:
-        article_dates[blog_source.stem] = agent_blog[1]
+    if agent_blog:
+        _, created, updated = agent_blog
+        if created:
+            article_dates[blog_source.stem] = created
+        if updated or created:
+            latest_dates[blog_source.stem] = updated or created
     for source in project_blog_sources:
-        article, created = read_article_source(guard_path(source, root))
+        article, created, updated = read_article_source(guard_path(source, root))
         project_blog_content[source.stem] = article
         if created:
             article_dates[source.stem] = created
+        if updated or created:
+            latest_dates[source.stem] = updated or created
     has_rag_guide = (all((root / 'articles' / (slug + '.md')).is_file() for slug in CHAPTERS)
                      and (output / 'browser-rag' / 'inspector.html').is_file())
     reader_questions = {
@@ -321,9 +331,11 @@ def render_site(root, output, *, public_release=False):
     }
     for source in sorted(guard_path(root / 'articles', root).glob('*.md')):
         guard_path(source, root)
-        raw, created = read_article_source(source)
+        raw, created, updated = read_article_source(source)
         if created:
             article_dates[source.stem] = created
+        if updated or created:
+            latest_dates[source.stem] = updated or created
         title = next((line[2:] for line in raw.splitlines() if line.startswith('# ')), None)
         if title is None:
             raise ValueError(f'Missing title heading in {source.name}')
@@ -474,9 +486,18 @@ def render_site(root, output, *, public_release=False):
         '<section class="journal-track" id="track-labs" aria-labelledby="track-labs-title">'
         '<p class="reading-kicker">TRACK 02 · INTERACTIVE LABS</p>'
         '<h2 id="track-labs-title">Inspect computations directly in the browser</h2>'
-        + (guide_teaser() if has_rag_guide else '')
-        + notebook_card
-        + featured
+        + '<p>Open a workspace to test the behavior described in a project article.</p>'
+        + (
+            '<ul><li><a href="browser-rag/systems-lab.html">Systems lab</a> '
+            'for role filters, serving capacity, and interval pooling.</li>'
+            '<li><a href="browser-rag/notebook.html">Document RAG notebook</a> '
+            'for ranking, source spans, and structured calculations.</li></ul>'
+            if has_systems_lab and has_rag_notebook else notebook_card
+        )
+        + (
+            '<details class="architecture-overview"><summary>Open the Financial RAG lab and service paths</summary>'
+            + featured + '</details>' if featured else ''
+        )
         + '</section>'
     ) if (featured or notebook_card or has_rag_guide) else ''
 
@@ -546,9 +567,10 @@ def render_site(root, output, *, public_release=False):
             '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
             '<p class="reading-kicker">READING PATH · RAG VS FINE-TUNING VS LONG CONTEXT</p>'
             '<h2 id="track-curriculum-title">Start with the architecture triad</h2>'
+            + '<details class="architecture-overview"><summary>Open the document RAG reading path</summary>'
             + reading_path
             + triad_journal_figure
-            + '</section>'
+            + '</details></section>'
         ) if (reading_path or triad_journal_figure) else ''
         systems_track = (
             '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
@@ -573,11 +595,13 @@ def render_site(root, output, *, public_release=False):
         + '</section>'
     ) if has_portfolio else ''
 
-    project_picker = render_project_picker(all_atlas_pages, article_dates) if has_portfolio else ''
-    evidence_track = render_evidence_routes(available_blog_pages) if has_portfolio else ''
+    project_picker = render_project_picker(all_atlas_pages, latest_dates) if has_portfolio else ''
+    evidence_track = render_evidence_routes(
+        available_blog_pages, heading='How evidence moves through different projects',
+    ) if has_portfolio else ''
     intro = (
         '<h1>Engineering notes</h1>'
-        '<p class="journal-lead">Follow a real engineering problem from the first symptom to a test you can try. Start with one project, then look up related work as you need it.</p>'
+        '<p class="journal-lead">What broke, what changed in the implementation, and what did the next check show? Choose a project to read the decisions in order.</p>'
         + project_picker
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
         + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')
@@ -638,7 +662,7 @@ def render_site(root, output, *, public_release=False):
             ) if has_rag_guide else ''
         )
         if has_agent_continue_blog:
-            blog_raw, _ = agent_blog
+            blog_raw, _, _ = agent_blog
             blog_title = next((line[2:] for line in blog_raw.splitlines() if line.startswith('# ')), 'Agent Continue Engineering Blog')
             blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                         extension_configs={'toc': {'toc_depth': '2-3'}})

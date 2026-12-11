@@ -14,7 +14,9 @@ ATLAS_LABS = (
 CROSS_PROBLEM_EDGES = (
     ('rag', 'weflow', 'Retrieval and role scope'),
     ('weflow', 'email-mcp', 'Tool selection and write approval'),
-    ('rag', 'strata', 'KV Prefix Cache & Throughput'),
+    ('weflow', 'strata', 'Scoped evidence enters a routed generator'),
+    ('weflow', 'zebra', 'Check that the source applies before drafting'),
+    ('rag', 'strata', 'Context length and serving cost'),
     ('weflow', 'agent-continue', 'Local and remote boundaries'),
     ('rag', 'cs496', 'When evidence applies'),
     ('osef', 'llava-gi', 'Matching evidence to an answer'),

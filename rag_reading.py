@@ -389,21 +389,40 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
 
     for pid, plabel, pcolor, kept in filtered_pillars:
         open_attr = ' open' if pid == matched_pillar else ''
-        links = []
-        for label, rel_path, key in kept:
-            href = _resolve_doc_href(rel_path, path_prefix)
-            current = ' aria-current="page"' if key == current_key else ''
-            links.append(
-                f'<li><a href="{escape(href, quote=True)}"{current} data-doc-key="{escape(key, quote=True)}">{escape(label)}</a></li>'
-            )
+        current_index = next((i for i, item in enumerate(kept) if item[2] == current_key), 0)
+        start = max(0, min(current_index - 1, len(kept) - 3))
+        first = kept
+        more = []
+        if len(kept) > 5:
+            first = kept[start : start + 3]
+            more = kept[:start] + kept[start + 3 :]
+
+        def render_links(items):
+            links = []
+            for label, rel_path, key in items:
+                href = _resolve_doc_href(rel_path, path_prefix)
+                current = ' aria-current="page"' if key == current_key else ''
+                links.append(
+                    f'<li><a href="{escape(href, quote=True)}"{current} data-doc-key="{escape(key, quote=True)}">'
+                    f'{escape(label)}</a></li>'
+                )
+            return ''.join(links)
+
+        more_links = (
+            '<details class="docs-path-more">'
+            f'<summary>More in {escape(plabel)} ({len(more)})</summary>'
+            f'<ul>{render_links(more)}</ul></details>'
+            if more else ''
+        )
         chapter_count = sum(1 for _, rel, _ in kept if not rel.startswith('browser-rag/'))
         count_label = f'{chapter_count}' if chapter_count else f'{len(kept)}'
         pillars_html.append(
-            f'<details class="docs-pillar" data-pillar="{escape(pid, quote=True)}" style="--pillar-color:{escape(pcolor, quote=True)}"{open_attr}>'
+            f'<details class="docs-pillar" name="reading-project" data-pillar="{escape(pid, quote=True)}" '
+            f'style="--pillar-color:{escape(pcolor, quote=True)}"{open_attr}>'
             f'<summary><span class="docs-pillar-dot" aria-hidden="true"></span>'
             f'<span class="docs-pillar-name">{escape(plabel)}</span>'
             f'<span class="docs-pillar-count" aria-hidden="true">{count_label}</span></summary>'
-            f'<ul>{"".join(links)}</ul>'
+            f'<ul>{render_links(first)}</ul>{more_links}'
             '</details>'
         )
 
@@ -480,6 +499,9 @@ def guide_teaser():
 
 def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence'):
     rows = (
+        ('blog-weflow-07-context-in-a-real-workflow.html', '',
+         'Forge and Grass · Choose what a conversation may recall',
+         'Trace how a project question changes between a direct conversation and a group. Walk through the limits on what context can reach the assistant.'),
         ('blog-weflow-02-rbac-ledger.html', 'weflow-rbac-prefilter-figure',
          'WeFlow-Harness · Filter by the caller',
          'A customer and a sales colleague ask the same question. Compare the SQLite role gate and the hybrid search path, then switch roles in the browser exercise.'),
@@ -495,13 +517,13 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
         ('blog-osef-video-evidence.html', 'follow-two-saved-predictions',
          'OSEF · Find the recording behind the plan',
          'Read the original paper examples and check whether the recording, time window and action sequence agree. This is video procedure planning.'),
-        ('blog-strata-02-kv-mtp-262k.html', 'try-a-cache-miss-on-a-second-turn',
-         'Local LLM Systems · Budget the context that arrives',
-         'Compare memory and prompt reuse after passages reach the model. The cache experiment measures serving behavior. Retrieval quality has its own checks.'),
+        ('blog-strata-05-context-to-generation.html', '',
+         'Local LLM Systems · Trace the answer beyond retrieval',
+         'Follow an evidence request into the model-serving layer. Learn which failure belongs to access, search, or generation.'),
     )
     routes = ''.join(
-        f'<li><a href="{escape(path_prefix + page, quote=True)}#{anchor}">{escape(label)}</a>'
-        f'<p>{escape(description)}</p></li>'
+        f'<li><a href="{escape(path_prefix + page + ("#" + anchor if anchor else ""), quote=True)}">'
+        f'{escape(label)}</a><p>{escape(description)}</p></li>'
         for page, anchor, label, description in rows if page in available_pages
     )
     if not routes:

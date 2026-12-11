@@ -257,6 +257,7 @@ RESUME_CASE_STUDIES = (
         'actions': (
             ('Open the prototype source', 'https://github.com/1235357/cs496-evidence-agent', True),
             ('Read Engineering Deep-Dive Blog', '../blog-cs496-evidence-agent.html', False),
+            ('Audit an answer from its evidence receipt', '../blog-cs496-02-audit-the-receipt.html', False),
             ('See the separate Forge × Zebra team practicum', 'zebra-techdocs.html', False),
         ),
         'decisions': (
