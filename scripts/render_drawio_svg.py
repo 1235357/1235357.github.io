@@ -1,8 +1,8 @@
 """Deterministic stdlib Kunling Geng / Anyscale Semantic Draw.io XML -> SVG compiler (v5).
 
 Renders Draw.io XML (`mxfile`/`mxGraphModel`) into standalone portable SVG
-with system Times New Roman typography and semantic Anyscale / Kunling shapes
-plus v5 architectural card chrome:
+with embedded Atkinson Hyperlegible Next typography and semantic Anyscale /
+Kunling shapes plus v5 architectural card chrome:
   1. shape=cylinder3 (3D cylinder + top ellipse cap; size=...)
   2. shape=hexagon (6-point encoder / router / pruner; size=...)
   3. shape=document (wavy S-bottom document)
@@ -20,7 +20,9 @@ plus v5 architectural card chrome:
 from __future__ import annotations
 
 import argparse
+from base64 import b64encode
 from dataclasses import dataclass
+from functools import cache
 from html import escape, unescape
 from html.parser import HTMLParser
 import math
@@ -32,7 +34,9 @@ import xml.etree.ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIGURES_DIR = REPO_ROOT / "figures"
 SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
-FIGURE_FONT_FAMILY = "'Times New Roman',Times,'Liberation Serif',serif"
+TYPOGRAPHY_DIR = REPO_ROOT / "assets" / "typography"
+FIGURE_FONT_NAME = "Atkinson Hyperlegible Next"
+FIGURE_FONT_FAMILY = f"'{FIGURE_FONT_NAME}','Segoe UI Symbol','DejaVu Sans',sans-serif"
 
 FORBIDDEN_LEAK_RE = re.compile(
     r"(?<!\d)(?:192\.168\.\d+|10\.33\.\d+|/(?:data|home|opt)/[A-Za-z0-9._-]+|(?i:[a-z]:\\(?:Users|Desktop)\\[^\s\"'<>]+)|(?<![0-9a-zA-Z])\.(?:18|141|15)(?=[:/\s\"',)\x60]|$))"
@@ -1216,6 +1220,28 @@ def _render_flex_edge(
     return f'<polygon points="{pts_attr}" fill="{escape(poly_fill)}" stroke="{escape(stroke)}" stroke-width="{escape(stroke_w)}"/>'
 
 
+@cache
+def _embedded_figure_typography(include_italic: bool) -> tuple[str, str]:
+    """Keep article images and a standalone download visually consistent without a network fetch."""
+    variants = [("normal", "AtkinsonHyperlegibleNext-Variable.woff2")]
+    if include_italic:
+        variants.append(("italic", "AtkinsonHyperlegibleNext-Italic-Variable.woff2"))
+
+    css = []
+    for style, filename in variants:
+        data = b64encode((TYPOGRAPHY_DIR / filename).read_bytes()).decode("ascii")
+        css.append(
+            f"@font-face{{font-family:'{FIGURE_FONT_NAME}';font-style:{style};font-weight:200 800;"
+            f'src:url("data:font/woff2;base64,{data}") format("woff2");}}'
+        )
+    css.append(f"text,tspan{{font-family:{FIGURE_FONT_FAMILY};}}")
+
+    notice = (TYPOGRAPHY_DIR / "AtkinsonHyperlegibleNext-OFL.txt").read_text(encoding="utf-8")
+    # Preserve the license text including its line-end space in the parsed XML.
+    notice_xml = escape(notice).replace(" \n", "&#32;\n")
+    return f'<metadata id="figure-font-license">{notice_xml}</metadata>', f'<style>{"".join(css)}</style>'
+
+
 def render_drawio_to_svg(
     drawio_path: Path,
     *,
@@ -1380,12 +1406,9 @@ def render_drawio_to_svg(
         '<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1a2e1f" flood-opacity="0.08"/>'
         "</filter>"
     )
-    font_css = f"text,tspan{{font-family:{FIGURE_FONT_FAMILY};}}"
-
     svg_parts: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(drawio_path.stem)}">',
         "<defs>",
-        f'  <style>{font_css}</style>',
         shadow_filter,
         *defs_lines,
         "</defs>",
@@ -1702,6 +1725,8 @@ def render_drawio_to_svg(
 
     svg_parts.extend(top_pill_parts)
     svg_parts.extend(top_badge_parts)
+    include_italic = any('font-style="italic"' in part for part in svg_parts)
+    svg_parts[1:1] = _embedded_figure_typography(include_italic)
     svg_parts.append("</svg>")
     svg_text = "\n".join(svg_parts) + "\n"
     ET.fromstring(svg_text)
@@ -1808,7 +1833,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compile Kunling Semantic Draw.io XML files to portable SVGs.")
     parser.add_argument("stems", nargs="*", help="Figure stems under figures/ (or paths ending in .drawio)")
     parser.add_argument("--all", action="store_true", help="Compile all *.drawio files inside figures/")
-    # Retain the older opt-out flag so existing export commands still run.
+    # Keep accepting this legacy flag so existing export commands still run.
     parser.add_argument("--no-embed-font", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--check", action="store_true", help="Validate XML, leaks, arrows, entities, pill overlaps, and text fit")
     parser.add_argument("--dry-run", action="store_true", help="Validate without overwriting .svg files on disk")

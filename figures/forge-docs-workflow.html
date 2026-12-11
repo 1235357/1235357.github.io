@@ -14,6 +14,7 @@
       }
     })();
   </script>
+  <link rel="stylesheet" href="../assets/typography/atkinson.css">
   <style>
     :root {
       color-scheme: light;
@@ -32,13 +33,14 @@
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
     * { box-sizing: border-box; }
+    code, kbd, pre, samp { font-family: var(--font-code, 'Atkinson Hyperlegible Mono', Consolas, monospace); }
     body {
       margin: 0;
       padding: 1.25rem;
-      font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+      font-family: var(--font-reading, 'Atkinson Hyperlegible Next', Arial, sans-serif);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      line-height: 1.6;
     }
     [data-embed="true"] .standalone-bar,
     [data-embed="true"] .header-card { display: none; }
@@ -51,7 +53,7 @@
     .header-card, .detail-card {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 1.15rem 1.35rem;
     }
-    .header-card h1 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.35rem); }
+    .header-card h1 { margin: 0; font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 700; line-height: 1.2; }
     .header-card p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
     .pipeline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
     .gate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
@@ -80,10 +82,10 @@
     }
     button.stage-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--node-color); }
-    .title { font-size: 0.95rem; font-weight: 700; }
-    .sub { font-size: 0.82rem; color: var(--muted); }
-    .detail-card h2 { margin: 0 0 0.4rem; font-size: 1.02rem; }
-    .detail-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .title { font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+    .sub { font-size: 0.875rem; color: var(--muted); }
+    .detail-card h2 { margin: 0 0 0.4rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+    .detail-card p { margin: 0; font-size: 1rem; color: var(--muted); }
     .links { margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.55rem; }
     .links a {
       font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none;

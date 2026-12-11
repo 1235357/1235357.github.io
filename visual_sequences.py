@@ -10,11 +10,11 @@ def source_digest(spec):
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
 
 STYLE = '''
-.sq-panel{display:block;width:100%;max-width:480px;height:auto;background:#fff;color:#182b45;font-family:'Times New Roman',Times,'Liberation Serif',serif}
-.sq-panel .sq-title{font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:20px;font-weight:700;font-weight:700;fill:#182b45}
-.sq-panel .sq-role{font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:17px;font-weight:700;font-weight:700;fill:#182b45}
-.sq-panel .sq-message{font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:18px;font-weight:400;fill:#182b45}
-.sq-panel .sq-note{font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:17px;font-weight:400;fill:#39526d}
+.sq-panel{display:block;width:100%;max-width:480px;height:auto;background:#fff;color:#182b45;font-family:'Atkinson Hyperlegible Next',Arial,sans-serif}
+.sq-panel .sq-title{font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;font-size:20px;font-weight:700;font-weight:700;fill:#182b45}
+.sq-panel .sq-role{font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;font-size:17px;font-weight:700;font-weight:700;fill:#182b45}
+.sq-panel .sq-message{font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;font-size:18px;font-weight:400;fill:#182b45}
+.sq-panel .sq-note{font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;font-size:17px;font-weight:400;fill:#39526d}
 .sq-panel .sq-line{fill:none;stroke:#426488;stroke-width:2.5}
 .sq-panel .sq-life{stroke:#b3c2d1;stroke-width:1.5;stroke-dasharray:4 6}
 .sq-panel .sq-return{stroke-dasharray:6 4}

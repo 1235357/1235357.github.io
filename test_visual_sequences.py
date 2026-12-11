@@ -27,8 +27,8 @@ class SequenceTests(unittest.TestCase):
     def test_scoped_text_styles_win_host_specificity(self):
         from visual_sequences import STYLE
         for name in ['title','role','message','note']:
-            self.assertIn('.sq-panel .sq-'+name+"{font-family:'Times New Roman',Times,'Liberation Serif',serif;", STYLE)
-        self.assertIn(".sq-panel .sq-message{font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:18px;font-weight:400;", STYLE)
+            self.assertIn('.sq-panel .sq-'+name+"{font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;", STYLE)
+        self.assertIn(".sq-panel .sq-message{font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;font-size:18px;font-weight:400;", STYLE)
 
     def test_labels_and_return_semantics(self):
         for name in ['owned-generation','table-cell-selection']:

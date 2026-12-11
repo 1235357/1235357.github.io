@@ -6,8 +6,9 @@ import vm from 'node:vm';
 const figures = new URL('../../figures/', import.meta.url);
 const archify = fs.readdirSync(figures).filter(name => name.endsWith('.archify.html')).sort();
 const standalone = ['agent-continue-architecture.html', 'forge-docs-workflow.html'];
-const fontStack = /font-family:\s*'Times New Roman', Times, 'Liberation Serif', serif\s*;/;
-const svgStack = /\bsvg\s*\{[^{}]*font-family:\s*'Times New Roman', Times, 'Liberation Serif', serif\s*;[^{}]*\}/;
+const fontStack = /font-family:\s*var\(--font-reading, 'Atkinson Hyperlegible Next', Arial, sans-serif\)/;
+const monoStack = /code, kbd, pre, samp\s*\{\s*font-family:\s*var\(--font-code, 'Atkinson Hyperlegible Mono', Consolas, monospace\);\s*\}/;
+const svgStack = /\bsvg\s*\{[^{}]*font-family:\s*'Atkinson Hyperlegible Next', Arial, sans-serif\s*;[^{}]*\}/;
 
 function readFigure(name) {
   return fs.readFileSync(new URL(name, figures), 'utf8');
@@ -17,12 +18,14 @@ function interfacePolicy(html) {
   return html.match(/<style id="site-figure-typography">([\s\S]*?)<\/style>/)?.[1] ?? '';
 }
 
-test('the interactive figures use a local serif stack without downloadable font payloads', () => {
+test('the interactive figures share reading and code fonts without inline font payloads', () => {
   assert.equal(archify.length, 10);
   for (const name of [...archify, ...standalone]) {
     const html = readFigure(name);
+    assert.match(html, /<link rel="stylesheet" href="\.\.\/assets\/typography\/atkinson\.css">/, name);
     assert.match(html, fontStack, name);
-    assert.doesNotMatch(html, /@font-face|data:font|\bManrope\b|JetBrains Mono/, name);
+    assert.match(html, monoStack, name);
+    assert.doesNotMatch(html, /@font-face|data:font|Times New Roman|\bManrope\b|JetBrains Mono/, name);
   }
   for (const name of standalone) {
     assert.match(readFigure(name), /button\.[\w-]+\s*\{[^{}]*font:\s*inherit;/, name);
@@ -33,10 +36,9 @@ test('the interactive figures use a local serif stack without downloadable font 
     assert.match(policy, svgStack, name);
     assert.match(policy, /button, input, select, textarea\s*\{\s*font-family:\s*inherit;\s*\}/, name);
     assert.match(policy, /\.card\s*\{\s*overflow-wrap:\s*anywhere;\s*\}/, name);
-    for (const selector of ['body', 'html[data-preset] h1', 'html[data-preset] .card h3',
-      'html[data-preset] .header-row::after', 'html[data-preset] .diagram-container::after']) {
-      assert.ok(policy.includes(selector), `${name}: ${selector} shares the interface font`);
-    }
+    assert.match(policy, /html\[data-preset\] h1\s*\{[^}]*font-weight:\s*700;/, name);
+    assert.match(policy, /\.node-finder-result strong\s*\{\s*font-size:\s*0\.875rem;/, name);
+    assert.match(policy, /\.node-finder-result small\s*\{\s*font-size:\s*0\.75rem;/, name);
   }
 });
 
@@ -80,16 +82,39 @@ function serializeFigure(html, options) {
 }
 
 for (const name of archify) {
-  test(`${name}: SVG exports retain the viewer font stack without waiting for a web font`, () => {
+  test(`${name}: SVG exports retain the viewer font stack and can use local fallback`, () => {
     const html = readFigure(name);
     for (const options of [{}, {theme: 'auto'}, {theme: 'light', figure: true}]) {
       const serializedCss = serializeFigure(html, options);
       assert.match(serializedCss, svgStack, name);
       assert.doesNotMatch(serializedCss, /@font-face|data:font/, name);
     }
-    assert.doesNotMatch(html, /document\.fonts\.load|withSiteUiFont/);
     for (const entry of ['rasterize', 'renderShareCard', 'recordWebm']) {
-      assert.match(html, new RegExp(`async function ${entry}\\(`));
+      assert.match(html, new RegExp(`async function ${entry}\\(\\w+\\) \\{\\s*await waitForFigureTypography\\(\\);`));
     }
   });
 }
+
+test('raster export waits for layout fonts and continues with fallback on failure', async () => {
+  const source = readFigure(archify[0])
+    .match(/      async function waitForFigureTypography\(\) \{[\s\S]*?\n      \}/)?.[0];
+  assert.ok(source, 'the raster font wait is present');
+  let completeFontLoad;
+  const document = {fonts: {ready: new Promise(resolve => { completeFontLoad = resolve; })}};
+  const context = vm.createContext({document});
+  vm.runInContext(source, context);
+  let continued = false;
+  const result = vm.runInContext('waitForFigureTypography()', context).then(() => {
+    continued = true;
+  });
+  await Promise.resolve();
+  assert.equal(continued, false);
+  completeFontLoad();
+  await result;
+  assert.equal(continued, true);
+
+  document.fonts = undefined;
+  await assert.doesNotReject(vm.runInContext('waitForFigureTypography()', context));
+  document.fonts = {ready: Promise.reject(new Error('Missing font'))};
+  await assert.doesNotReject(vm.runInContext('waitForFigureTypography()', context));
+});

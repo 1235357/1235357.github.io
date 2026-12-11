@@ -1,4 +1,5 @@
-"""Static Draw.io exports use the portfolio system font and stay reproducible."""
+"""Static Draw.io exports embed the diagram typeface and stay reproducible."""
+import base64
 from pathlib import Path
 import re
 import unittest
@@ -12,19 +13,43 @@ SVG = '{http://www.w3.org/2000/svg}'
 
 
 class StaticFigureTypographyTest(unittest.TestCase):
-    def test_standalone_images_use_times_new_roman_without_a_font_request(self):
+    def test_standalone_images_embed_portfolio_font_and_only_needed_styles(self):
+        # An SVG displayed in <img> cannot inherit the page stylesheet or fetch its font.
+        assets = ROOT / 'assets' / 'typography'
+        regular = (assets / 'AtkinsonHyperlegibleNext-Variable.woff2').read_bytes()
+        italic = (assets / 'AtkinsonHyperlegibleNext-Italic-Variable.woff2').read_bytes()
+        license_text = (assets / 'AtkinsonHyperlegibleNext-OFL.txt').read_text(encoding='utf-8')
         for path in sorted((ROOT / 'figures').glob('*.svg')):
             with self.subTest(figure=path.name):
                 figure = ET.parse(path).getroot()
                 styles = '\n'.join(node.text or '' for node in figure.iter(SVG + 'style'))
-                # An SVG displayed in <img> cannot inherit the page stylesheet.
-                times_family = re.search(
-                    r"""text\s*,\s*tspan\s*\{\s*font-family:\s*['"]Times New Roman['"]\s*,[^;}]*\bserif\s*;""",
+                family = re.search(
+                    r"""text\s*,\s*tspan\s*\{\s*font-family:\s*['"]Atkinson Hyperlegible Next['"]\s*,[^;}]*\bsans-serif\s*;""",
                     styles,
                 )
-                self.assertIsNotNone(times_family, 'SVG text and spans must use Times New Roman first')
-                self.assertNotIn('@font-face', styles)
-                self.assertNotIn('@import', styles)
+                self.assertIsNotNone(family, 'SVG text and spans must use Atkinson Hyperlegible Next first')
+                self.assertIn(license_text, [node.text for node in figure.iter(SVG + 'metadata')])
+                self.assertTrue('@import' not in styles)
+
+                fonts = {'normal': regular}
+                if any(node.get('font-style') == 'italic' for node in figure.iter()):
+                    fonts['italic'] = italic
+                faces = re.findall(r'@font-face\s*\{([^}]+)\}', styles)
+                self.assertEqual(len(fonts), len(faces))
+                font_urls = set()
+                for face in faces:
+                    self.assertIn("font-family:'Atkinson Hyperlegible Next'", face)
+                    self.assertIn('font-weight:200 800', face)
+                    variant = re.search(r'font-style:(normal|italic)\b', face)
+                    self.assertIsNotNone(variant)
+                    self.assertIn(variant[1], fonts)
+                    font_url = re.search(r'url\("(data:font/woff2;base64,[A-Za-z0-9+/=]+)"\)', face)
+                    self.assertIsNotNone(font_url)
+                    font_urls.add(font_url[1])
+                    data = base64.b64decode(font_url[1].split(',', 1)[1], validate=True)
+                    self.assertTrue(data == fonts.pop(variant[1]), 'Embedded bytes must match the verified site font')
+                self.assertEqual({}, fonts)
+
                 resources = re.findall(r'url\(([^)]+)\)', styles)
                 for node in figure.iter():
                     self.assertNotIn('font-family', node.attrib)
@@ -33,7 +58,8 @@ class StaticFigureTypographyTest(unittest.TestCase):
                             resources.append(value)
                         resources.extend(re.findall(r'url\(([^)]+)\)', value))
                 for resource in resources:
-                    self.assertTrue(resource.strip().strip("\"'").startswith('#'), resource)
+                    url = resource.strip().strip("\"'")
+                    self.assertTrue(url.startswith('#') or url in font_urls, 'Unexpected SVG resource URL')
 
     def test_static_svg_matches_its_drawio_source(self):
         for source in sorted((ROOT / 'figures').glob('*.drawio')):

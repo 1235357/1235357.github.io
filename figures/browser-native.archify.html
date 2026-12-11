@@ -4720,17 +4720,29 @@
     :root { color-scheme: light; }
     .toolbar #btn-theme { display: none !important; }
   </style>
+  <link rel="stylesheet" href="../assets/typography/atkinson.css">
   <style id="site-figure-typography">
     .card { overflow-wrap: anywhere; }
-    body,
-    html[data-preset] h1,
-    html[data-preset] .card h3,
-    html[data-preset] .header-row::after,
-    html[data-preset] .diagram-container::after {
-      font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
-    }
-    svg { font-family: 'Times New Roman', Times, 'Liberation Serif', serif; }
+    body { font-family: var(--font-reading, 'Atkinson Hyperlegible Next', Arial, sans-serif); }
+    svg { font-family: 'Atkinson Hyperlegible Next', Arial, sans-serif; }
+    code, kbd, pre, samp { font-family: var(--font-code, 'Atkinson Hyperlegible Mono', Consolas, monospace); }
     button, input, select, textarea { font-family: inherit; }
+    html[data-preset] h1 {
+      font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    .node-finder-input { font-size: 0.875rem; }
+    .node-finder-result strong, .node-finder-result small {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .node-finder-result strong { font-size: 0.875rem; font-weight: 650; }
+    .node-finder-result small { font-size: 0.75rem; line-height: 1.4; }
   </style>
   <style id="site-figure-notes">
     /* Each notes row shares the available width; side rails keep their stack. */
@@ -4751,7 +4763,7 @@
   <style id="site-figure-notes-type">
     /* Explanatory notes stay readable in both rows and side panels. */
     @media screen {
-      html[data-preset] .cards > .card h3 { font-size: 1.125rem; line-height: 1.4; }
+      html[data-preset] .cards > .card h3 { font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
       html[data-preset] .cards > .card ul { font-size: 1rem; line-height: 1.65; }
     }
   </style>
@@ -6116,7 +6128,7 @@
         return {
           title: title,
           subtitle: subtitle,
-          family: titleNode ? getComputedStyle(titleNode).fontFamily : "'Times New Roman', Times, 'Liberation Serif', serif",
+          family: titleNode ? getComputedStyle(titleNode).fontFamily : "'Atkinson Hyperlegible Next', Arial, sans-serif",
           text: root.getPropertyValue('--text').trim() || '#111827',
           muted: root.getPropertyValue('--text-muted').trim() || '#64748b',
           accent: root.getPropertyValue('--frontend-stroke').trim() || '#0891b2',
@@ -6191,7 +6203,16 @@
         return { x: x + FIGURE_CARD_PADDING, y: y + FIGURE_CARD_PADDING };
       }
 
+      async function waitForFigureTypography() {
+        try {
+          await document.fonts?.ready;
+        } catch (_) {
+          // The measured system fallback can also render an export.
+        }
+      }
+
       async function rasterize(format) {
+        await waitForFigureTypography();
         // Serialize at a safe scale (RASTER_SCALE=4 by default, reduced if the
         // resulting canvas would exceed MAX_CANVAS_PIXELS). The SVG itself is
         // rasterized at target resolution natively; drawImage draws at natural
@@ -6242,7 +6263,7 @@
       function fitCanvasText(ctx, text, maxWidth, startSize, minSize, weight, fontFamily) {
         var value = String(text || '').trim();
         var size = startSize;
-        var family = fontFamily || "'Times New Roman', Times, 'Liberation Serif', serif";
+        var family = fontFamily || "'Atkinson Hyperlegible Next', Arial, sans-serif";
         while (size > minSize) {
           ctx.font = (weight || '600') + ' ' + size + 'px ' + family;
           if (ctx.measureText(value).width <= maxWidth) return value;
@@ -6268,6 +6289,7 @@
       }
 
       async function renderShareCard(options) {
+        await waitForFigureTypography();
         var routeSnapshot = options.routeSnapshot || null;
         var reachSnapshot = options.reachSnapshot || null;
         if (routeSnapshot && reachSnapshot) return Promise.reject(exportError('viewer.export.error.variantsCombined'));
@@ -6321,7 +6343,7 @@
                   })
                 : viewerText('viewer.export.card.reachBadge', { direction: directionLabel.toUpperCase() });
 
-              var family = titleNode ? getComputedStyle(titleNode).fontFamily : "'Times New Roman', Times, 'Liberation Serif', serif";
+              var family = titleNode ? getComputedStyle(titleNode).fontFamily : "'Atkinson Hyperlegible Next', Arial, sans-serif";
               var panelFill = bg;
 
               ctx.fillStyle = bg;
@@ -6432,6 +6454,7 @@
       // render an explicit time-varying signal scene over the real authored
       // relationship geometry on every captured canvas frame.
       async function recordWebm(options) {
+        await waitForFigureTypography();
         options = options || {};
         if (!canRecordMotion()) {
           return Promise.reject(exportError('viewer.export.error.webmRequirements'));

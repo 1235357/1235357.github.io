@@ -83,13 +83,7 @@ EXAMPLE_THREADS = {
 READING_META = {
     '01-two-lifecycles': {
         'read_time': '9 min read',
-        'prereq': ('browser-rag/index.html', 'RAG Field Guide'),
-        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Corpus Explorer'),
-        'takeaways': (
-            'Split offline ingestion and embedding from online query retrieval and generation.',
-            'Freeze SHA-256 document IDs and cache weights so follow-up questions reuse artifacts.',
-            'Recognize when RAG wins cleanly over fine-tuning or brute-force long context.',
-        ),
+        'notebook': ('browser-rag/notebook.html#first-search', 'Run the first search'),
     },
     '02-contracts-before-services': {
         'read_time': '8 min read',
