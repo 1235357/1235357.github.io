@@ -657,7 +657,8 @@ class NavigationTest(unittest.TestCase):
         self.assertIn('aria-label="Explore the portfolio"', output)
         self.assertNotIn('class="series-list"', blog_hub)
         self.assertNotIn('class="home-quick-nav"', output)
-        self.assertIn('loading="eager" decoding="async"', blog_hub)
+        self.assertIn('href="browser-rag/index.html#rag-vs-finetuning-longcontext-figure"', blog_hub)
+        self.assertNotIn('src="figures/00-rag-vs-finetuning-longcontext.svg"', blog_hub)
         for source in (build.ROOT / 'articles').glob('*.md'):
             self.assertIn(f'href="{source.stem}.html"', blog_hub)
             self.assertIn(f'href="{source.stem}.html"', journal)
@@ -670,8 +671,9 @@ class NavigationTest(unittest.TestCase):
         article = (build.ROOT / 'dist' / '02-contracts-before-services.html').read_text(encoding='utf-8')
         self.assertIn('aria-label="Article sections"', article)
         self.assertIn('href="#follow-one-http-request"', article)
-        self.assertIn('<summary>On this page</summary>', article)
-        self.assertLess(article.index('</h1>'), article.index('<summary>On this page</summary>'))
+        mobile_summary = '<summary>On this page<span class="mobile-outline-location"'
+        self.assertIn(mobile_summary, article)
+        self.assertLess(article.index('</h1>'), article.index(mobile_summary))
         index = (build.ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('aria-label="Article sections"', index)
 

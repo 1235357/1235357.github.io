@@ -71,6 +71,7 @@ h2[id],h3[id],section[id]{scroll-margin-top:84px}
 button,input,select,textarea{font-family:var(--ui)}
 pre,code,kbd,samp{font-family:var(--mono);font-variant-ligatures:none}
 h1,h2,h3{font-family:var(--ui);font-weight:700;text-wrap:balance}
+.reading-page h1{font-family:"Manrope",var(--ui)}
 h1{font-size:clamp(36px,5vw,64px);line-height:1.12;letter-spacing:-.035em;margin:0 0 38px}h2{font-size:29px;line-height:1.3;margin-top:55px;letter-spacing:-.025em}
 article{min-width:0}p{margin:22px 0}pre{overflow:auto;padding:22px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;font-size:15px;line-height:1.75}code{font-family:var(--mono);font-size:.9em}p code,li code,td code{background:var(--soft);padding:2px 5px;border-radius:4px;color:var(--ink)}pre code{font-size:1em;background:transparent;padding:0}li{margin:12px 0}footer{border-top:1px solid var(--line);padding:30px 5vw;color:var(--muted);font:500 14px/1.7 var(--ui)}
 body:not(.portfolio-page) article details:not(.mobile-outline){margin:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}
@@ -322,6 +323,12 @@ html:has(>body.portfolio-page){color-scheme:light}
 .reading-page .reading-table table{display:table;width:100%;font-size:15px;overflow:visible}
 .reading-page .reading-table :is(th,td){padding:13px 16px;line-height:1.7;min-width:150px}
 .reading-page .reading-table tr:last-child td{border-bottom:0}
+.reading-page .rank-comparison-table{display:table;width:100%;table-layout:fixed;font-size:.95rem;margin-block:24px 8px}
+.rank-comparison-table caption{text-align:start;color:var(--muted);font-size:.95rem;padding-block-end:8px}
+.rank-comparison-table :is(th,td){min-width:0;padding:8px 6px;line-height:1.4}
+.rank-comparison-table :is(th,td):first-child{width:61%;text-align:start;font-weight:650;overflow-wrap:anywhere}
+.rank-comparison-table :is(th,td):not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
+.rank-comparison-table tfoot{background:var(--tint);font-weight:750}
 .reading-page .reading-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;background:var(--accent);color:var(--accent-on);border-radius:0;font:700 15px/1.6 var(--ui);text-decoration:none}
 .reading-page .guide-teaser{padding:26px 28px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:2px;background:var(--panel);margin:36px 0}
 .reading-page .guide-teaser h2{font-size:27px;margin:8px 0 14px}
@@ -911,13 +918,16 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
 .atlas-hub-edge{stroke-width:2;opacity:0.75}
 .atlas-leaf-edge{stroke-width:1.25;opacity:0.45}
 .atlas-cross-edge{fill:none;stroke:#737370;stroke-width:1.35;stroke-dasharray:5 5;opacity:0.65}
+.atlas-cross-edge.is-unrelated{display:none}
+.atlas-compare-status{margin:8px 0;color:var(--muted);font-size:.9rem}
 .atlas-relationships{margin:14px 0;padding:12px 16px 12px 30px;border-left:2px solid var(--accent);background:var(--tint);font:500 13px/1.55 var(--ui);color:var(--ink)}
-.atlas-relationships li+li{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-subtle)}
+.atlas-relationships li:not([hidden])~li:not([hidden]){margin-top:10px;padding-top:10px;border-top:1px solid var(--line-subtle)}
 .atlas-relationships strong{display:block;margin-bottom:2px}
 .atlas-related-lessons{display:flex;flex-wrap:wrap;gap:4px 16px}
 .atlas-related-lessons a{display:inline-flex;align-items:center;min-height:28px}
 .atlas-svg.is-cross-hidden .atlas-cross-layer{display:none}
 .atlas-pillar-node{cursor:pointer}
+.atlas-svg.is-overview .atlas-pillar-node[aria-pressed="true"]>rect:first-child{stroke:var(--ink);stroke-width:3}
 .atlas-pillar-title{font:700 13px/1 var(--ui)}
 .atlas-pillar-count{font:550 11px/1 var(--ui);font-variant-numeric:tabular-nums}
 .atlas-root-title{font:800 13.5px/1 var(--ui);letter-spacing:.06em}
@@ -958,8 +968,14 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
   @starting-style{dialog.diagram-lightbox[open]{opacity:0;transform:scale(0.985)}}
 }
 
-.reading-page article .evidence-paths{display:grid;gap:10px;padding-left:20px;list-style:square}
-.reading-page article .evidence-paths p{margin:2px 0 0;color:var(--muted)}
+.evidence-questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:12px;margin-top:20px}
+.evidence-question{padding:14px 16px;border:1px solid var(--line);border-block-start:3px solid var(--evidence-accent);background:var(--paper);min-width:0}
+.evidence-question h3{margin:0 0 .75rem;font-size:1.1rem;line-height:1.35}
+.reading-page article .evidence-paths,.rag-index-page .evidence-paths{display:grid;gap:.75rem;padding:0;list-style:none;margin:0}
+.evidence-paths li{margin:0}
+.evidence-paths li + li{padding-block-start:.7rem;border-block-start:1px solid var(--line-subtle)}
+.evidence-paths a{font-weight:700;text-underline-offset:.15em}
+.reading-page article .evidence-paths p,.rag-index-page .evidence-paths p{margin:.2rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.5}
 .portfolio-page .home-kpi-card{position:relative}
 @media(min-width:1101px){
   .portfolio-page .home-kpi-card{padding-right:58px}
@@ -1044,11 +1060,9 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
 .blog-post-meta time{color:var(--muted);font-weight:500}
 .evidence-routes{scroll-margin-top:5rem}
 .rag-index-page .evidence-routes{margin:28px 0;padding:24px;border:1px solid var(--line);background:var(--panel)}
-.rag-index-page .evidence-paths{display:grid;gap:.75rem;padding-inline-start:1.2rem}
-.rag-index-page .evidence-paths li{margin:0}
-.rag-index-page .evidence-paths p{margin:.25rem 0 0}
 .reading-page article .journal-lead{max-width:63ch}
 .reading-page article .mobile-outline > nav a[aria-current="location"]{color:var(--accent);font-weight:750;text-decoration-thickness:2px}
+.mobile-outline-location:not([hidden]){display:block;margin:.2rem 0 0;font-weight:500;font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:560px){
   .reading-page article .reading-routes{grid-template-columns:1fr}
   .reading-page article .project-picker{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -2,7 +2,7 @@
 
 A personal GitHub Pages portfolio for Zhentong (Tony) Ye, a Northwestern University MSCS student, featuring selected AI engineering systems, research projects, an interactive browser RAG lab, and a continuing technical journal.
 
-The homepage introduces four systems and research projects with direct links to their case studies. Start at the first chapter of any of 13 project reading paths in the engineering library. Returning readers can open a project’s latest note or follow a related topic on the interactive map.
+The homepage introduces four systems and research projects with direct links to their case studies. The engineering library offers 13 project paths and an index organized by the reader's question: access, applicability, failure diagnosis, and evaluation. Returning readers can open a project's latest note or compare two projects on the interactive map.
 
 The Forge × Zebra record links directly to the public, read-only [case-study site](https://zebra-techdocs-practicum.vercel.app/) and [archive repository](https://github.com/1235357/zebra-public-site-archive), keeps model comparisons explicitly pending, and distinguishes individual contributions from team progress.
 
@@ -16,7 +16,7 @@ For a first source check, choose a short PDF you have permission to use. Find on
 
 New to RAG? Follow [the two lifecycles](articles/01-two-lifecycles.md), [source preservation](articles/04-preserve-evidence-before-embedding.md), [ranking](articles/03-ranking-is-not-confidence.md), [generation](articles/05-generation-is-not-verification.md) and [evaluation](articles/06-evaluation-labels-before-scores.md). For operating the lab, use [the execution walkthrough](articles/07-operational-receipts.md). For Python integration, read [service contracts](articles/02-contracts-before-services.md) and [verified startup](articles/08-source-bound-startup.md).
 
-See how each workflow changes what evidence means in [Forge–Grass scoped recall](project_blogs/blog-weflow-07-context-in-a-real-workflow.md), [routed model serving](project_blogs/blog-strata-05-context-to-generation.md), [Zebra version checks](project_blogs/blog-zebra-02-versioned-triage.md), and [support answer receipts](project_blogs/blog-cs496-02-audit-the-receipt.md). The reading library keeps the written date and uses the latest substantive update to select the newest note for each project. Adding a chapter to the [project catalog](project_paths.py) brings the same source into the library, sidebar, and project map. When a project changes, link the new note to the engineering problem, the observed change and the exact scope of its checks. Use a browser exercise, public source, or explicitly labeled teaching example so readers can follow the lesson without server access. Add an Atlas connection when two existing lessons answer a useful shared question. The map links to both lessons.
+See how each workflow changes what evidence means in [Forge–Grass scoped recall](project_blogs/blog-weflow-07-context-in-a-real-workflow.md), [routed model serving](project_blogs/blog-strata-05-context-to-generation.md), [Zebra's FAQ ranking replay](project_blogs/blog-zebra-03-rank-the-right-faq.md), and [support answer receipts](project_blogs/blog-cs496-02-audit-the-receipt.md). The reading library keeps the written date and uses the latest substantive update to select the newest note for each project. Adding a chapter to the [project catalog](project_paths.py) brings the same source into the library, sidebar, and project map. When a project changes, link the new note to the engineering problem, the observed change and the exact scope of its checks. Use a browser exercise, public source, or explicitly labeled teaching example so readers can follow the lesson without server access. Add a map connection when two existing lessons answer a useful shared question.
 
 <details>
 <summary>Design and runtime release history: dated observations and their limits</summary>
@@ -90,7 +90,7 @@ A separate Python experiment preserved raw financial text and added four geometr
 
 ## Read the engineering series
 
-The built site contains eight chapters. Use the beginner, lab-operation or Python-integration path above according to your task. Each chapter connects concrete examples to the mechanism and keeps dated development evidence available separately. [From installation to a source-bound service](articles/08-source-bound-startup.md) explains the installed corpus entry, optional statement snapshot and pre-listen checks with a light Archify map.
+The document RAG field guide contains ten chapters. Use the beginner, lab-operation or Python-integration path above according to your task. Each chapter connects concrete examples to the mechanism and keeps dated development evidence available separately. [From installation to a source-bound service](articles/08-source-bound-startup.md) explains the installed corpus entry, optional statement snapshot and pre-listen checks with a light Archify map.
 
 - [Public source review](docs/source-review.md): ten official RAG documentation pages, bounded blog/application observations and original course-to-project connections.
 - [Native source-cell acceptance](docs/2026-10-11-native-source-cell-acceptance.md): explicit development cases, source ownership and the distinction between actual IAB actions and synthetic races.

@@ -29,6 +29,8 @@ CROSS_PROBLEM_EDGES = (
      'blog-zebra-02-versioned-triage', 'blog-cs496-evidence-agent'),
     ('rag', 'cs496', 'Check the evidence behind a draft',
      '05-generation-is-not-verification', 'blog-cs496-02-audit-the-receipt'),
+    ('rag', 'zebra', 'Find the failures that a single metric hides',
+     '06-evaluation-labels-before-scores', 'blog-zebra-03-rank-the-right-faq'),
     ('osef', 'llava-gi', 'Match an answer to its video interval or image',
      'blog-osef-video-evidence', 'blog-llava-gi'),
     ('debate', 'reviewreceipt', 'Trace a reviewed decision to its record',
@@ -126,7 +128,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             links.append(f'<a href="{escape(href, quote=True)}">'
                          f'{escape(paths_by_id[project_id])} · {escape(label)}</a>')
         related.append(
-            f'<li><strong>{escape(edge_label)}</strong>'
+            f'<li data-from="{src_id}" data-to="{dst_id}"><strong>{escape(edge_label)}</strong>'
             f'<div class="atlas-related-lessons">{"".join(links)}</div></li>'
         )
 
@@ -311,6 +313,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     <button type="button" class="atlas-ctrl-btn" data-atlas-zoom="in" aria-label="Zoom in">+</button>
   </div>
 </div>
+<p class="atlas-compare-status" data-atlas-compare-status role="status" hidden></p>
 <div class="atlas-canvas-wrap" data-atlas-viewport>
   <svg class="atlas-svg is-overview is-cross-hidden" data-atlas-mode="overview" data-overview-viewbox="0 0 1120 670" viewBox="0 0 1120 670" role="group" aria-label="Interactive project graph">
     <g class="atlas-pan-layer" data-atlas-layer>

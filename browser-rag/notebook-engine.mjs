@@ -1842,6 +1842,14 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
         formula: `${legLat} / ${optLat} = ${ratio}x`,
       });
     }
+  } else if (bestTable.id === 'tbl-osef-dev-metrics') {
+    for (const row of selectedRows) {
+      computedMetrics.push({
+        label: `${row[labelCol]} · Published compatible-mass gain`,
+        value: row['Delta (pp)'],
+        formula: 'Paper reports the paired difference before rounding the displayed rates',
+      });
+    }
   } else {
     if (
       ['tbl-segment-fy2025', 'tbl-region-fy2025', 'tbl-q1-fy2026'].includes(bestTable.id) &&

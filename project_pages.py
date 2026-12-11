@@ -31,8 +31,8 @@ PROJECT_BRIEFS = (
         'eyebrow': 'RETRIEVAL · BROWSER LAB · 10-CHAPTER FIELD GUIDE',
         'title': 'NVIDIA Financial RAG',
         'subtitle': (
-            'Dual-lifecycle retrieval and evidence-inspection system: run PDF.js parsing, pure-JS Lexical BM25, '
-            'and optional WebGPU MiniLM/Qwen execution locally on the reader device, paired with a separately packaged Python service contract.'
+            'Follow a financial question from the source table to retrieved passages, then check whether those passages support the draft. '
+            'The PDF lab runs locally in your browser. The Python API is packaged separately.'
         ),
         'role': 'AI-assisted engineering project · Zhentong Ye',
         'period': 'September 2026 – Present',
@@ -43,12 +43,13 @@ PROJECT_BRIEFS = (
             ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#c59b00'),
         ),
         'actions': (
-            ('Launch 8-Cell Jupyter RAG Notebook', '../browser-rag/notebook.html', True),
-            ('Open Local PDF / WebGPU Lab', '../browser-rag/inspector.html', False),
-            ('Interactive RAG Notebook', '../browser-rag/notebook.html', False),
-            ('Start Reading Guide', '../browser-rag/index.html', False),
-            ('All 10 Chapters', '../blog.html', False),
-            ('Python API Source', 'https://github.com/1235357/nvidia-financial-rag', False),
+            ('Start with the worked example', '../browser-rag/index.html#source-exercise-title', True),
+            ('Try your own PDF', '../browser-rag/inspector.html', False),
+            ('Open the interactive notebook', '../browser-rag/notebook.html', False),
+            ('Read the five-step guide', '../browser-rag/index.html#reading-path', False),
+            ('Inspect an archived model run',
+             '../07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved', False),
+            ('Python API source', 'https://github.com/1235357/nvidia-financial-rag', False),
         ),
         'figure': {
             'stem': '01-rag-anyscale-architecture',
@@ -253,11 +254,11 @@ function syncPolicyFromDisk() {
         'short_name': 'WeFlow-Harness',
         'theme': 'safety-orange',
         'accent_bar': '#ff6b35',
-        'eyebrow': 'MULTI-AGENT HARNESS · FAIL-CLOSED SQL RBAC RAG · APACHE-2.0',
+        'eyebrow': 'MULTI-AGENT HARNESS · ROLE-SCOPED RETRIEVAL · APACHE-2.0',
         'title': 'WeFlow-Harness',
         'subtitle': (
             'Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, '
-            '4-tier fail-closed SQL RBAC hybrid retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
+            'role-scoped retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
         ),
         'role': 'Contributor & open-source showcase/verification builder · Apache-2.0 (foundation by Yingda Yu & contributors)',
         'period': '2026 – Present',
@@ -278,10 +279,10 @@ function syncPolicyFromDisk() {
         ),
         'figure': {
             'stem': 'weflow-harness-architecture',
-            'heading': '3-tier decoupled runtime: Edge adapters, Scope Matrix & SQL-level RBAC RAG',
+            'heading': '3-tier runtime: Edge adapters, scope matrix, and role-scoped retrieval',
             'caption': (
                 'Read the diagram first: zero-import edge adapters pass the symmetric two-way scope matrix and lossless context ledger '
-                'into 4-tier SQLite WAL+FTS5 RBAC, hybrid RRF, 34-tool MCP pruning, and the 5-stage browser parity pool.'
+                'into SQLite text and vector retrieval, hybrid rank fusion, tool filtering, and the five-stage browser lab.'
             ),
             'requires_file': True,
         },
@@ -292,8 +293,8 @@ function syncPolicyFromDisk() {
             ('2', 'Two-Way Scope Matrix & Ledger', 'weflow/power_context/ · LosslessContextLedger',
              'Symmetric inbound + outbound allowlist enforcing enterprise/private isolation',
              'Blocks private chat context from leaking into enterprise queries and vice versa'),
-            ('3', 'Role scopes in retrieval', 'weflow/rag/engine.py (SQLite WAL + FTS5)',
-             'The lexical reference restricts its query by domain; hybrid text candidates are filtered before fusion',
+            ('3', 'Role scopes in retrieval', 'weflow/rag/rbac_hybrid_rag.py and weflow/rag/engine.py',
+             'The lexical reference filters by domain in SQL. The hybrid store filters candidates before rank fusion.',
              'Lets the reader inspect where each route applies the role filter'),
             ('4', 'Hybrid RRF & Provenance Lock', 'weflow/rag/engine.py (PROVENANCE_RANK)',
              'BM25 + dense RRF (k=60), monotonic overwrite lock, 0-token abstention gate',
@@ -306,7 +307,7 @@ function syncPolicyFromDisk() {
              'Enables static interactive auditing across all fail-closed boundaries'),
         ),
         'contract_snippet': (
-            'Pre-scoring SQLite RBAC role domains and monotonic provenance overwrite rank',
+            'Role-to-domain mapping and provenance rank for fact updates',
             'Python · weflow/rag/engine.py & weflow/mcp_server.py',
             '''PROVENANCE_RANK: dict[str, int] = {
     "ai_candidate": 1,
@@ -322,10 +323,11 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'decisions': (
             (
-                '01 · Enforce RBAC Inside SQL Before Retrieval Scoring',
-                'Post-filtering vector search results leaks restricted document existence through rank shifts and empty top-k windows. '
-                'Applying the 4-tier role visibility predicate directly inside SQL guarantees unauthorized rows never enter BM25 or dense RRF scoring.',
-                'Verified via Python RBAC test suite and interactive Stage 2 RBAC RAG inspector.',
+                '01 · Scope candidates before rank fusion',
+                'The SQLite lexical reference applies the role filter before limiting the ordered results. '
+                'The hybrid store scores vectors only for eligible rows and filters up to 40 matches from a shared text index before combining the rankings. '
+                'That shared limit can leave eligible text matches out of the hybrid results.',
+                'The two public retrieval implementations show the filter order. The Stage 2 browser exercise illustrates scoped results.',
             ),
             (
                 '02 · Symmetric Two-Way Scope Matrix & Zero-Import Edge Decoupling',
@@ -894,8 +896,10 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     for act_label, href, is_primary in brief['actions']:
         if not has_rag_guide and ('browser-rag/' in href or href in ('../journal.html', '../blog.html')):
             continue
-        if href == '../browser-rag/notebook.html' and not (output_dir / 'browser-rag' / 'notebook.html').is_file():
-            continue
+        action_page = href.split('#', 1)[0]
+        if action_page in ('../browser-rag/notebook.html', '../07-operational-receipts.html'):
+            if not (output_dir / action_page.removeprefix('../')).is_file():
+                continue
         if not has_agent_continue_blog and href == '../agent-continue-blog.html':
             continue
         if available_blog_pages is not None:

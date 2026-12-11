@@ -505,13 +505,13 @@ if (typeof document !== 'undefined') {
     document.getElementById('sl-osef-kpis').replaceChildren(
       chip(`IoU(V1-A, V1-B) = ${res.iouV1AB.toFixed(2)} vs τ=${res.tau.toFixed(2)}`, res.v1Compatible ? 'sl-chip-ok' : 'sl-chip-warn'),
       chip(`Naive MAP Winner: ${res.naiveMapWinner.id} (${res.naiveMapWinner.mass.toFixed(2)})`),
-      chip(`OSEF CM Winner: ${res.cmWinner.id} (CM=${res.cmWinner.compatibleMass.toFixed(2)})`, 'sl-chip-ikb'),
+      chip(`Compatible-mass winner: ${res.cmWinner.id} (CM=${res.cmWinner.compatibleMass.toFixed(2)})`, 'sl-chip-ikb'),
       chip(res.winnerFlipped ? 'Winner Flipped: V1 beats V2 via Mass Pooling!' : 'No Flip (V2 retains lead)', res.winnerFlipped ? 'sl-chip-ok' : 'sl-chip-warn'),
     );
 
     const host = document.getElementById('sl-osef-svg');
     const W = 820, H = 148;
-    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'OSEF Compatible-Mass interval lattice' });
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Illustrative intervals and compatible-mass scores' });
     svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
     const px = sec => 150 + (sec / 52) * 480;
     [0, 10, 20, 30, 40, 50].forEach(s => {

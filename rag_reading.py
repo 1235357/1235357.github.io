@@ -498,45 +498,67 @@ def guide_teaser():
 
 
 def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence'):
-    rows = (
-        ('blog-weflow-07-context-in-a-real-workflow.html', '',
-         'Forge and Grass · Choose what a conversation may recall',
-         'Trace how a project question changes between a direct conversation and a group. Walk through the limits on what context can reach the assistant.'),
-        ('blog-weflow-02-rbac-ledger.html', 'weflow-rbac-prefilter-figure',
-         'WeFlow-Harness · Filter by the caller',
-         'A customer and a sales colleague ask the same question. Compare the SQLite role gate and the hybrid search path, then switch roles in the browser exercise.'),
-        ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
-         'Operator console · Show each source independently',
-         'Replay the scheduling change behind a real integration fault. See why a blocked upstream should not erase an independent result.'),
-        ('blog-weflow-08-qualify-one-record.html', '',
-         'Forge · Recover an incomplete lead assessment',
-         'Follow company records through a batch failure and a per-company replay. Check what a source, a model judgment and an empty result each establish.'),
-        ('blog-cs496-evidence-agent.html', 'try-three-versions-against-the-same-reviewed-rule',
-         'CS 496 Evidence Agent · Check whether a rule applies',
-         'Hold the reviewed source fixed and change the reported software version. Predict when the prototype asks for clarification or stops before drafting.'),
-        ('blog-zebra-techdocs.html', 'work-the-same-check-on-two-real-cases',
-         'Forge × Zebra TechDocs · Compare the report with the source',
-         'Use the StageNow examples to decide whether a forum report calls for a documentation change. Trace the product version, the documented behavior and the shared evidence.'),
-        ('blog-osef-video-evidence.html', 'follow-two-saved-predictions',
-         'OSEF · Find the recording behind the plan',
-         'Read the original paper examples and check whether the recording, time window and action sequence agree. This is video procedure planning.'),
-        ('blog-strata-05-context-to-generation.html', '',
-         'Local LLM Systems · Trace the answer beyond retrieval',
-         'Follow an evidence request into the model-serving layer. Learn which failure belongs to access, search, or generation.'),
+    questions = (
+        ('Which sources may the system use?', '#047857', (
+            ('blog-weflow-07-context-in-a-real-workflow.html', '',
+             'Forge and Grass · Recall a project decision',
+             'Ask the same question in two rooms. Check which room may read the handoff and which revision gives the current decision.'),
+            ('blog-weflow-02-rbac-ledger.html', 'weflow-rbac-prefilter-figure',
+             'WeFlow-Harness · Filter by the caller',
+             'Change the caller in the browser exercise and compare candidate counts before and after ranking.'),
+        )),
+        ('Does this evidence apply to the question?', '#002fa7', (
+            ('03-ranking-is-not-confidence.html', '',
+             'Financial RAG · Find the right reporting period',
+             'Compare lexical and semantic ranking, then check whether a top result answers the requested period.'),
+            ('blog-zebra-techdocs.html', 'work-the-same-check-on-two-real-cases',
+             'Forge × Zebra TechDocs · Resolve a version mismatch',
+             'Compare a support report with the vendor guide for the exact product and version before editing the documentation.'),
+            ('blog-cs496-evidence-agent.html', 'try-three-versions-against-the-same-reviewed-rule',
+             'CS 496 Evidence Agent · Check a device prerequisite',
+             'Keep one reviewed rule fixed and vary the reported version. Predict when the prototype can answer or must ask.'),
+        )),
+        ('Which step lost the evidence?', '#c2410c', (
+            ('blog-strata-05-context-to-generation.html', '',
+             'Local LLM Systems · Follow the answer across services',
+             'Inspect which candidate IDs and passages reached generation. Reproduce missing evidence, a model timeout and an unsupported answer separately.'),
+            ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
+             'Operator console · Keep independent results',
+             'Replay a real integration fault where one slow source held back an independent result.'),
+            ('blog-weflow-08-qualify-one-record.html', '',
+             'Forge · Recover an incomplete lead assessment',
+             'Compare a truncated batch with per-company calls. Separate a score of zero from an absent assessment.'),
+        )),
+        ('What does the result actually establish?', '#4f46e5', (
+            ('06-evaluation-labels-before-scores.html', '',
+             'Financial RAG · Audit the evaluation label',
+             'Inspect a result where document relevance passed even though the chosen table period was wrong.'),
+            ('blog-zebra-03-rank-the-right-faq.html', '',
+             'Zebra TechDocs · Inspect a ranking regression',
+             'Compare three archived DataWedge queries and see the regression that an unchanged top-1 total hid.'),
+            ('blog-osef-video-evidence.html', 'follow-two-saved-predictions',
+             'OSEF · Check a plan against a video',
+             'Use a figure from the paper to check if one reference supports the action sequence, source video and interval together.'),
+        )),
     )
-    routes = ''.join(
-        f'<li><a href="{escape(path_prefix + page + ("#" + anchor if anchor else ""), quote=True)}">'
-        f'{escape(label)}</a><p>{escape(description)}</p></li>'
-        for page, anchor, label, description in rows if page in available_pages
-    )
-    if not routes:
+    groups = []
+    for question, accent, rows in questions:
+        routes = ''.join(
+            f'<li><a href="{escape(path_prefix + page + ("#" + anchor if anchor else ""), quote=True)}">'
+            f'{escape(label)}</a><p>{escape(description)}</p></li>'
+            for page, anchor, label, description in rows if page in available_pages
+        )
+        if routes:
+            groups.append(f'<div class="evidence-question" style="--evidence-accent:{accent}">'
+                          f'<h3>{escape(question)}</h3><ul class="evidence-paths">{routes}</ul></div>')
+    if not groups:
         return ''
     return (
         '<section class="journal-track evidence-routes" id="track-evidence" aria-labelledby="track-evidence-title">'
         f'<h2 id="track-evidence-title">{escape(heading)}</h2>'
-        '<p>Open a real case to see what must be verified before the system can show, say or run something. '
-        'Some cases feed retrieved text to a model. Others check a structured source or a video interval.</p>'
-        f'<ul class="evidence-paths">{routes}</ul></section>'
+        '<p>Choose the question you need to answer. Compare document search with scoped recall, '
+        'version checks, model serving, and video evidence.</p>'
+        f'<div class="evidence-questions">{"".join(groups)}</div></section>'
     )
 
 

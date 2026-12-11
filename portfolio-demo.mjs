@@ -257,6 +257,7 @@ if (canEnhanceReading) {
   if (outlineLinks.length > 0) {
     const headingFor = link => document.getElementById(decodeURIComponent(link.hash.slice(1)));
     const activeChapters = [...document.querySelectorAll('.docs-tree [data-doc-key][aria-current="page"]')];
+    const mobileLocation = document.querySelector('[data-reading-location]');
     const sectionLinks = new Map();
     const chapterLinks = new Map();
     for (const link of outlineLinks) {
@@ -303,13 +304,19 @@ if (canEnhanceReading) {
         section = heading;
         if (heading.tagName === 'H2') chapter = heading;
       }
-      if (caseOutline && window.scrollY > 0
+      if (window.scrollY > 0
           && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
         section = headings.at(-1);
+        if (caseOutline || section?.tagName === 'H2') chapter = section;
+        else chapter = headings.findLast(heading => heading.tagName === 'H2');
       }
       if (!section || currentHeading === section) return;
       const wasReading = Boolean(currentHeading);
       currentHeading = section;
+      if (mobileLocation) {
+        mobileLocation.textContent = section.textContent.trim();
+        mobileLocation.hidden = !mobileLocation.textContent;
+      }
       for (const [heading, links] of sectionLinks) {
         for (const link of links) markCurrent(link, heading === section);
       }
@@ -630,6 +637,9 @@ if (canInspectManagedFrames) {
     const filterBtns = [...root.querySelectorAll('[data-atlas-filter]')];
     const crossBtn = root.querySelector('[data-atlas-cross]');
     const relationships = root.querySelector('[data-atlas-relationships]');
+    const compareStatus = root.querySelector('[data-atlas-compare-status]');
+    const compareRows = [...root.querySelectorAll('[data-atlas-relationships] [data-from][data-to]')];
+    const compareEdges = [...root.querySelectorAll('.atlas-cross-edge[data-from][data-to]')];
     const zoomBtns = [...root.querySelectorAll('[data-atlas-zoom]')];
     const pillarNodes = [...root.querySelectorAll('[data-pillar-toggle]')];
     const inspectables = [...root.querySelectorAll('[data-node-title]')];
@@ -639,6 +649,7 @@ if (canInspectManagedFrames) {
     const previewLink = root.querySelector('[data-atlas-preview-link]');
 
     let activePillar = 'all';
+    let compared = [];
     let scale = 1;
     let panX = 0;
     let panY = 0;
@@ -701,7 +712,6 @@ if (canInspectManagedFrames) {
         applyTransform();
         if (viewport) viewport.scrollLeft = 0;
       }
-      if (relationships) relationships.hidden = !isOverview || crossBtn?.getAttribute('aria-pressed') !== 'true';
       showPreview(selected);
       if (moveFocus) {
         const target = isOverview
@@ -712,13 +722,52 @@ if (canInspectManagedFrames) {
       }
     };
 
+    const compareMode = () => crossBtn?.getAttribute('aria-pressed') === 'true';
+    const renderComparison = () => {
+      const enabled = compareMode();
+      const matches = ({ dataset }) => compared.every(id => id === dataset.from || id === dataset.to);
+      for (const btn of filterBtns) {
+        const id = btn.dataset.atlasFilter;
+        btn.setAttribute('aria-pressed', String(id === 'all' ? !compared.length : compared.includes(id)));
+      }
+      for (const node of pillarNodes) {
+        if (node.matches('.atlas-pillar-node')) {
+          node.setAttribute('aria-pressed', String(compared.includes(node.dataset.pillar)));
+        }
+      }
+      for (const edge of compareEdges) edge.classList.toggle('is-unrelated', !matches(edge));
+      for (const row of compareRows) row.hidden = !matches(row);
+      const hasMatches = compareRows.some(row => !row.hidden);
+      if (relationships) relationships.hidden = !enabled || !hasMatches;
+      if (!compareStatus) return;
+      compareStatus.hidden = !enabled;
+      compareStatus.textContent = compared.length === 0
+        ? 'Choose two projects to see where their lessons connect.'
+        : compared.length === 1
+          ? 'Choose a second project to narrow these connections.'
+          : hasMatches
+            ? 'Paired lessons for the two selected projects appear below the map.'
+            : 'These projects have no paired lesson yet. Choose a different project.';
+    };
+    const selectComparison = id => {
+      compared = id === 'all'
+        ? []
+        : compared.includes(id)
+          ? compared.filter(project => project !== id)
+          : [...compared.slice(0, 1), id];
+      renderComparison();
+    };
     for (const btn of filterBtns) {
-      btn.addEventListener('click', () => applyPillarFilter(btn.dataset.atlasFilter));
+      btn.addEventListener('click', () => {
+        if (compareMode()) selectComparison(btn.dataset.atlasFilter);
+        else applyPillarFilter(btn.dataset.atlasFilter);
+      });
     }
     for (const node of pillarNodes) {
       const toggle = (moveFocus = false) => {
         const pid = node.dataset.pillarToggle;
-        applyPillarFilter(activePillar === pid ? 'all' : pid, moveFocus);
+        if (compareMode()) selectComparison(pid);
+        else applyPillarFilter(activePillar === pid ? 'all' : pid, moveFocus);
       };
       node.addEventListener('click', () => toggle());
       node.addEventListener('keydown', e => {
@@ -729,11 +778,12 @@ if (canInspectManagedFrames) {
       });
     }
     crossBtn?.addEventListener('click', () => {
-      const show = activePillar !== 'all' || crossBtn.getAttribute('aria-pressed') !== 'true';
+      const show = !compareMode();
       crossBtn.setAttribute('aria-pressed', String(show));
       svg?.classList.toggle('is-cross-hidden', !show);
       if (activePillar !== 'all') applyPillarFilter('all');
-      if (relationships) relationships.hidden = !show;
+      compared = [];
+      renderComparison();
     });
     for (const btn of zoomBtns) {
       btn.addEventListener('click', () => {
