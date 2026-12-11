@@ -36,11 +36,23 @@
   <section class="nb-hero" aria-labelledby="nb-title">
     <div class="nb-hero-copy">
       <h1 id="nb-title">Follow a search from document to draft</h1>
-      <p class="nb-hero-desc">Start with 64 synthetic documents across seven collections, or choose notes linked to public project sources. See how the browser splits documents, ranks passages, and chooses what goes into a draft. The notebook uses its own browser index and teaching models. The 48-question benchmark uses the synthetic documents.</p>
+      <p class="nb-hero-desc">Pick a question and see which passages the browser finds, which ones fit into the prompt, and whether the draft has supporting evidence.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">Synthetic &amp; educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.</p>
   </section>
 
+  <section class="nb-first-run" id="first-search" aria-labelledby="nb-first-run-title">
+    <div>
+      <h2 id="nb-first-run-title">Trace one answer</h2>
+      <p>Should the Financial RAG service start if it is asked to index statements without the required fiscal declarations? Run the question against a summary linked to the project’s startup guide.</p>
+      <button id="nb-source-example" type="button" class="nb-btn nb-btn-primary">Run the source example</button>
+    </div>
+    <ol>
+      <li><a href="#cell-retrieval">Find the top passage.</a> Open its source link and look for the condition that stops startup.</li>
+      <li><a href="#cell-context">Check the prompt.</a> See which passages fit and which were left out as you lower the token budget.</li>
+      <li><a href="#cell-generation">Inspect the draft.</a> Compare its claim with the cited passage. Would the same answer hold if statement indexing were off?</li>
+    </ol>
+  </section>
   <section id="nb-toolbar" class="nb-toolbar" aria-label="Notebook execution toolbar" tabindex="-1">
     <div class="nb-toolbar-controls">
       <button id="nb-run-all" type="button" class="nb-btn nb-btn-primary">▶ Run All Cells</button>

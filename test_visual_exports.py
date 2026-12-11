@@ -13,7 +13,7 @@ class ExportTests(unittest.TestCase):
    for row in rows:
     data=(root/row['file']).read_bytes();root_svg=ElementTree.fromstring(data)
     self.assertIn('width',root_svg.attrib);self.assertIn('height',root_svg.attrib)
-    self.assertNotIn(b'var(',data);self.assertNotIn(b'--ui:',data);self.assertIn(b'font-family:Arial,sans-serif;font-size:16px',data);self.assertNotIn(b'@font-face',data);self.assertNotIn(b'@import',data)
+    self.assertNotIn(b'var(',data);self.assertNotIn(b'--ui:',data);self.assertIn(b"font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:16px",data);self.assertNotIn(b'@font-face',data);self.assertNotIn(b'@import',data)
     self.assertNotIn(b'url(',data.replace(b'url(#',b'internal('))
     self.assertEqual(hashlib.sha256(data).hexdigest(),row['svg_sha256'])
     self.assertEqual(hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest(),row['source_digest'])

@@ -91,6 +91,9 @@ test('public project questions retrieve their source-backed summaries outside th
       mode: 'hybrid-rerank',
     });
     assert.equal(results.selectedCandidates[0]?.docId, doc.id);
+    const context = assemblePromptContext(results.selectedCandidates, doc.query, {projectSources: true});
+    assert.match(context.renderedPrompt, /Match evidence to the named project/);
+    assert.doesNotMatch(context.renderedPrompt.split('BEGIN EVIDENCE', 1)[0], /currency units/);
   }
 });
 

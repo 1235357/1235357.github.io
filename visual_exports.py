@@ -33,7 +33,7 @@ class _Legends(HTMLParser):
 def write_exports(html, name, spec, output, style):
     # Export only diagram styling, never the host site's font faces or URLs.
     style = '\n'.join(selector.strip()+'{'+body+'}' for selector,body in re.findall(r'([^{}]+)\{([^{}]*)\}',style) if ('owned-panel' in selector or 'flow-panel' in selector or '.v-' in selector) and '@' not in selector and 'url(' not in body and '@import' not in body)
-    style=style.replace('font:16px var(--ui)', 'font-family:Arial,sans-serif;font-size:16px')
+    style=style.replace('font:16px var(--ui)', "font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:16px")
     if 'var(' in style or '@font-face' in style: raise ValueError('Export CSS must use explicit portable values')
     digest=hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest()
     panels=re.findall(r'<svg\b.*?</svg>',html,re.S)
@@ -65,7 +65,7 @@ def write_exports(html, name, spec, output, style):
             ET.SubElement(footer, 'rect', {'x':'0','y':str(original_height),
                 'width':str(width),'height':str(height-original_height),'fill':'#fff'})
             caption = ET.SubElement(footer, 'text', {'x':'16','y':str(original_height+24),
-                'style':'font-family:Arial,sans-serif;font-size:16px;font-weight:400;fill:#182b45;text-anchor:start'})
+                'style':"font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:16px;font-weight:400;fill:#182b45;text-anchor:start"})
             for line_index, line in enumerate(lines):
                 ET.SubElement(caption, 'tspan', {'x':'16','dy':str(0 if line_index==0 else 22)}).text=line
         root.set('width', str(width))
@@ -79,6 +79,6 @@ def write_exports(html, name, spec, output, style):
         svg = ET.tostring(root, encoding='unicode')
         filename=f'{name}-panel-{index}-{layout[:10]}-{hashlib.sha256(svg.encode()).hexdigest()[:10]}.svg'
         (output/filename).write_bytes(svg.encode('utf-8'))
-        entries.append({'file':filename,'source_digest':digest,'layout_digest':layout,'svg_sha256':hashlib.sha256(svg.encode()).hexdigest(),'width':width,'height':height,'panel_height':original_height,'export_context':context,'style_digest':hashlib.sha256(style.encode()).hexdigest(),'font':'Arial/sans-serif fallback; self-contained export, no external font fetch'})
+        entries.append({'file':filename,'source_digest':digest,'layout_digest':layout,'svg_sha256':hashlib.sha256(svg.encode()).hexdigest(),'width':width,'height':height,'panel_height':original_height,'export_context':context,'style_digest':hashlib.sha256(style.encode()).hexdigest(),'font':'System Times New Roman stack; self-contained export, no external font fetch'})
     (output/(name+'-exports.json')).write_text(json.dumps(entries,indent=2),encoding='utf-8')
     return '<p class="visual-export-links">SVG panels: '+ ' · '.join(f'<a href="figures/{x["file"]}">Panel {i}</a>' for i,x in enumerate(entries,1)) +f' · <a href="figures/{name}-exports.json">Version mapping</a></p>'

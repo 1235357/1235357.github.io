@@ -1,12 +1,10 @@
-"""The standalone SVG image must carry its actual portfolio font and license."""
-import base64
-import hashlib
+"""Static Draw.io exports use the portfolio system font and stay reproducible."""
 from pathlib import Path
 import re
 import unittest
 import xml.etree.ElementTree as ET
 
-from site_typography_assets import TYPOGRAPHY_FILES
+from scripts import render_drawio_svg
 
 
 ROOT = Path(__file__).resolve().parent
@@ -14,43 +12,35 @@ SVG = '{http://www.w3.org/2000/svg}'
 
 
 class StaticFigureTypographyTest(unittest.TestCase):
-    def setUp(self):
-        self.figure = ET.parse(ROOT / 'figures/04-evidence-to-calculation.svg').getroot()
-        self.styles = '\n'.join(node.text or '' for node in self.figure.iter(SVG + 'style'))
+    def test_standalone_images_use_times_new_roman_without_a_font_request(self):
+        for path in sorted((ROOT / 'figures').glob('*.svg')):
+            with self.subTest(figure=path.name):
+                figure = ET.parse(path).getroot()
+                styles = '\n'.join(node.text or '' for node in figure.iter(SVG + 'style'))
+                # An SVG displayed in <img> cannot inherit the page stylesheet.
+                times_family = re.search(
+                    r"""text\s*,\s*tspan\s*\{\s*font-family:\s*['"]Times New Roman['"]\s*,[^;}]*\bserif\s*;""",
+                    styles,
+                )
+                self.assertIsNotNone(times_family, 'SVG text and spans must use Times New Roman first')
+                self.assertNotIn('@font-face', styles)
+                self.assertNotIn('@import', styles)
+                resources = re.findall(r'url\(([^)]+)\)', styles)
+                for node in figure.iter():
+                    self.assertNotIn('font-family', node.attrib)
+                    for key, value in node.attrib.items():
+                        if key == 'href' or key.endswith('}href'):
+                            resources.append(value)
+                        resources.extend(re.findall(r'url\(([^)]+)\)', value))
+                for resource in resources:
+                    self.assertTrue(resource.strip().strip("\"'").startswith('#'), resource)
 
-    def test_standalone_image_embeds_the_complete_pinned_manrope_font(self):
-        faces = re.findall(r'@font-face\s*\{([^}]+)\}', self.styles)
-        self.assertEqual(len(faces), 1, 'An SVG image cannot inherit the page font face')
-        face = faces[0]
-        self.assertRegex(face, r'font-family:\s*Manrope\s*;')
-        self.assertRegex(face, r'font-weight:\s*200\s+800\s*;')
-        self.assertRegex(face, r'font-style:\s*normal\s*;')
-        sources = re.findall(r"url\(['\"]?(data:font/ttf;base64,[A-Za-z0-9+/=]+)['\"]?\)", face)
-        self.assertEqual(len(sources), 1)
-        body = base64.b64decode(sources[0].split(',', 1)[1], validate=True)
-        pin = TYPOGRAPHY_FILES['Manrope-Variable.ttf']
-        self.assertEqual(len(body), pin['bytes'])
-        self.assertEqual(hashlib.sha256(body).hexdigest(), pin['sha256'])
-        self.assertEqual(body, (ROOT / 'assets/typography/Manrope-Variable.ttf').read_bytes())
-        self.assertNotIn('local(', face, 'Installed fonts must not override the portable bytes')
-
-    def test_embedded_font_carries_the_complete_unmodified_ofl_notice(self):
-        notices = self.figure.findall(SVG + 'metadata')
-        expected = (ROOT / 'assets/typography/Manrope-OFL.txt').read_text(encoding='utf-8')
-        self.assertIn(expected, [node.text for node in notices],
-                      'The copied font license must travel with the downloaded SVG')
-
-    def test_image_has_no_external_font_or_other_resource_request(self):
-        self.assertNotRegex(self.styles, r'@import\b')
-        resources = re.findall(r"url\(['\"]?([^)'\"]+)['\"]?\)", self.styles)
-        for node in self.figure.iter():
-            for key, value in node.attrib.items():
-                if key == 'href' or key.endswith('}href'):
-                    resources.append(value)
-                resources.extend(re.findall(r'url\(([^)]+)\)', value))
-        for resource in resources:
-            with self.subTest(resource=resource[:60]):
-                self.assertTrue(resource.startswith(('#', 'data:font/ttf;base64,')))
+    def test_static_svg_matches_its_drawio_source(self):
+        for source in sorted((ROOT / 'figures').glob('*.drawio')):
+            with self.subTest(figure=source.stem):
+                actual = source.with_suffix('.svg').read_bytes()
+                rendered = render_drawio_svg.render_drawio_to_svg(source).encode('utf-8')
+                self.assertTrue(actual == rendered, f'{source.name}: regenerate its SVG export')
 
     def test_all_non_osef_figures_meet_luminous_qingzhi_v2_contract(self):
         """Verify >=88 non-OSEF .drawio/.svg pairs at <=1160px on luminous #fafaf8/#ffffff ground with zero beige or 9.5px."""

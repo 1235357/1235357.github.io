@@ -1,14 +1,11 @@
 """Contracts for Jupyter RAG Notebook, 24 Anyscale diagrams, 3-column reading UI, Ch 09-10, Docs Tree, and Clear-Paper theme."""
-import base64
 import re
 import sys
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import build
 from test_build import MainNavExtractor
-from site_typography_assets import TYPOGRAPHY_FILES
 
 ROOT = Path(__file__).resolve().parent
 
@@ -261,10 +258,6 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('src="../figures/00-rag-vs-finetuning-longcontext.svg"', guide)
 
     def test_all_twenty_four_anyscale_diagrams_render_cleanly_and_embed_in_chapters(self):
-        expected_font = (ROOT / 'assets/typography/Manrope-Variable.ttf').read_bytes()
-        expected_ofl = (ROOT / 'assets/typography/Manrope-OFL.txt').read_text(encoding='utf-8')
-        pin = TYPOGRAPHY_FILES['Manrope-Variable.ttf']
-
         sys.path.insert(0, str(ROOT / 'scripts'))
         import render_drawio_svg as r4
 
@@ -282,15 +275,6 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertIn('data-bbox="', svg_text)
                 self.assertIn('data-shape="', svg_text)
                 self.assertNotIn('\u2197', svg_text)
-
-                root = ET.fromstring(svg_text)
-                b64 = svg_text.split('data:font/ttf;base64,', 1)[1].split('"', 1)[0]
-                font_bytes = base64.b64decode(b64)
-                self.assertEqual(len(font_bytes), pin['bytes'])
-                self.assertEqual(font_bytes, expected_font)
-                meta = root.find('{http://www.w3.org/2000/svg}metadata[@id="manrope-font-license"]')
-                self.assertIsNotNone(meta)
-                self.assertEqual(''.join(meta.itertext()), expected_ofl)
 
                 warnings = []
                 r4.render_drawio_to_svg(drawio_path, overflow_warnings=warnings)

@@ -2653,7 +2653,6 @@ def _strict_node_and_pill_audit(stem: str, svg_text: str) -> list[str]:
 
 
 def main() -> None:
-    data_uri, ofl_text = renderer.load_pinned_typography()
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     all_errors: list[str] = []
     for builder in BUILDERS:
@@ -2666,9 +2665,6 @@ def main() -> None:
         warnings: list[str] = []
         svg_text = renderer.render_drawio_to_svg(
             drawio_path,
-            data_uri=data_uri,
-            ofl_text=ofl_text,
-            embed_font=True,
             overflow_warnings=warnings,
         )
         all_errors.extend(renderer.validate_svg_and_drawio(drawio_path, svg_text, warnings))

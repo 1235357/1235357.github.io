@@ -92,8 +92,8 @@
             <button type="button" class="sl-seg-btn" data-rbac-role="owner" aria-pressed="false">owner</button>
           </div>
           <div class="sl-seg-group" role="group" aria-label="RBAC enforcement mode">
-            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Pre-Scoring SQL WHERE domain IN (...)</button>
-            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Broken Post-Filter (Existence Leak)</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Filter roles before ranking</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Rank first, filter afterward</button>
           </div>
         </div>
 
@@ -203,14 +203,14 @@
           <div class="sl-subcard">
             <div class="sl-subcard-head">
               <h3>Pruned Tool Schema &amp; Prefix-Cache Stability</h3>
-              <span class="sl-hint">Unadvertised tools fail closed at dispatcher</span>
+              <span class="sl-hint">Example list of tools shown to the agent</span>
             </div>
             <div id="sl-pruner-tools" class="sl-chip-row"></div>
           </div>
           <div class="sl-subcard">
             <div class="sl-subcard-head">
-              <h3>Gate 3 Pre-Send SHA-256(to | subject | body)</h3>
-              <span id="sl-gate-badge" class="sl-hint">Live hash verification</span>
+              <h3>Compare two draft fingerprints</h3>
+              <span id="sl-gate-badge" class="sl-hint">Computed locally from example fields</span>
             </div>
             <div class="sl-draft-fields">
               <label class="sl-field">
@@ -222,7 +222,7 @@
                 <input id="sl-draft-subject" type="text" value="Q1 FY2026 Audit Package Ready">
               </label>
               <label class="sl-field">
-                <span>Body (edit 1 character to trigger 403 DRAFT_HASH_MISMATCH)</span>
+                <span>Body (change a word and compare the fingerprints)</span>
                 <textarea id="sl-draft-body" rows="2">Approved canonical summary attached. Zero unverified figures included.</textarea>
               </label>
             </div>

@@ -132,7 +132,7 @@
       "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
       "phase": "Browser-native lab · 10-chapter guide & 64-doc / 48-query notebook",
-      "summary": "Upload any PDF locally and trace every answer to exact UTF-16 character spans using pure-JS Okapi BM25, optional WebGPU MiniLM/Qwen, and a 10-chapter field guide.",
+      "summary": "Open a local PDF and see which passages match a question. Inspect the source locations, then check whether they support a draft.",
       "description": "Separates offline evidence preparation from per-question verification directly in the browser with zero server upload. Inspect token-level BM25 weights, dense cosine scores, RRF fusion, and explicit refusal gates alongside a separately packaged Python FastAPI contract.",
       "details": [
         "Preserves exact page numbers and UTF-16 character offsets from PDF.js parsing through chunking, Lexical BM25, and optional WebGPU retrieval so near-miss fiscal years are immediately visible.",

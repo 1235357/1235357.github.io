@@ -490,37 +490,28 @@ def build_01_rag_architecture() -> DiagramBuilder:
 
 
 def build_01b_two_lifecycles() -> DiagramBuilder:
-    d = DiagramBuilder("01b-online-vs-offline-lifecycles", "rag-two-lifecycles-01b", "Offline Index Prep vs Online Request Lifecycles", 960, 420)
-    d.add_title("Decoupled Lifecycles — Immutable Offline Snapshot vs. Stateless Online Query")
+    d = DiagramBuilder("01b-online-vs-offline-lifecycles", "rag-two-lifecycles-01b",
+                       "Prepare once, search again", 960, 354)
+    d.add_title("Prepare once, search again")
+    d.add_header(32, 58, 850, "When a source changes", color="#047857", size=17)
+    d.add_node("filing", 32, 89, 180, 70, "Revised filing", subtitle="One source changes", kind="process", palette=PAL_DOC, font_size=17)
+    d.add_node("passages", 264, 89, 180, 70, "Extract passages", subtitle="Keep page and period", kind="process", palette=PAL_AMBER_STACK, font_size=17)
+    d.add_node("encode", 496, 89, 180, 70, "Encode the text", subtitle="Create searchable vectors", kind="process", palette=PAL_DATA, font_size=17)
+    d.add_node("snapshot", 728, 89, 200, 70, "Save an index", subtitle="Passages + locations", kind="process", palette=PAL_PERIWINKLE, font_size=17)
+    d.add_edge("filing", "passages")
+    d.add_edge("passages", "encode")
+    d.add_edge("encode", "snapshot")
 
-    d.add_pool("pool_off", 20, 46, 690, 152, "Offline · Run Only When Source Documents Change", stroke="#047857", zone_pill="OFFLINE BUILD", zone_pill_fill="#ecfdf5")
-    d.add_node("o_docs", 36, 98, 126, 76, "PDFs", kind="docStack", stack_count=4, palette=PAL_DOC, font_size=15)
-    d.add_node("o_chunk", 198, 98, 134, 76, "Chunks", kind="chunkStack", stack_count=5, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=15)
-    d.add_node("o_enc", 368, 94, 152, 82, "Passage\nEmbedder", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
-    d.add_node("o_hash", 554, 98, 136, 76, "SHA-256", subtitle="Artifact Lock", kind="process", palette=PAL_DATA, font_size=14.5)
-
-    d.add_node("snapshot", 760, 126, 174, 118, "Versioned\nSnapshot", subtitle="Vectors + Spans", kind="cylinder", palette=PAL_PERIWINKLE, font_size=15)
-
-    d.add_edge("o_docs", "o_chunk")
-    d.add_edge("o_chunk", "o_enc")
-    d.add_edge("o_enc", "o_hash")
-    d.add_edge("o_hash", "snapshot", ex=1.0, ey=0.5, nx=0.0, ny=0.35, points=[(728, 136), (728, 167)], label="Write")
-
-    d.add_pool("pool_on", 20, 240, 682, 152, "Online · Bounded Latency", stroke="#002fa7", zone_pill="ONLINE", zone_pill_fill="#eef2ff")
-    d.add_node("q_in", 34, 298, 118, 70, "Request", kind="ellipse", palette=PAL_DOC, font_size=15)
-    d.add_node("q_enc", 190, 294, 150, 78, "Query\nEmbed", kind="manualInput", palette=PAL_PERIWINKLE, font_size=14.5)
-    d.add_node("q_gate", 384, 288, 140, 90, "Gate\n>= 0.78", kind="rhombus", palette=PAL_STORAGE, font_size=15)
-    d.add_node("q_out", 554, 294, 128, 78, "Cited\nContext", kind="chunkStack", stack_count=4, back_fill="#ffffff", front_count=3, palette=PAL_AMBER_STACK, font_size=14.5)
-
-    d.add_badge(158, 276, 1)
-    d.add_badge(318, 182, 2)
-    d.add_badge(496, 246, 3)
-
-    d.add_edge("q_in", "q_enc")
-    d.add_edge("q_enc", "snapshot", ex=0.5, ey=0.0, nx=0.0, ny=0.68, points=[(265, 214), (732, 214), (732, 206)], label="Read Only", offset=(-35, 0))
-    d.add_edge("snapshot", "q_gate", ex=0.5, ey=1.0, nx=0.5, ny=0.0, points=[(847, 273), (454, 273)], label="Top-K", offset=(36, 0))
-    d.add_edge("q_gate", "q_out")
-    d.add_mono(24, 394, 680, 22, "index_id + encoder_digest must match across offline snapshot and online request", align="left", size=12.5, color="#881337")
+    d.add_header(32, 221, 850, "For each question", color="#002fa7", size=17)
+    d.add_node("question", 32, 253, 180, 70, "New question", subtitle="Annual revenue in FY2025?", kind="process", palette=PAL_DOC, font_size=17)
+    d.add_node("query", 264, 253, 180, 70, "Encode the query", subtitle="Use the matching encoder", kind="process", palette=PAL_DATA, font_size=17)
+    d.add_node("rank", 496, 253, 180, 70, "Rank saved passages", subtitle="Check source and period", kind="process", palette=PAL_PERIWINKLE, font_size=17)
+    d.add_node("evidence", 728, 253, 200, 70, "Return evidence", subtitle="Show sources or abstain", kind="process", palette=PAL_AMBER_STACK, font_size=17)
+    d.add_edge("question", "query")
+    d.add_edge("query", "rank")
+    d.add_edge("rank", "evidence")
+    d.add_edge("snapshot", "rank", ex=0.5, ey=1.0, nx=0.5, ny=0.0,
+               points=[(828, 193), (586, 193)], label="Reuse for the next question")
     return d
 
 
@@ -1381,7 +1372,6 @@ def main() -> None:
     outputs, errors = compiler.compile_directory(
         FIGURES_DIR,
         names=stems,
-        embed_font=True,
         check=True,
     )
     for out_path in outputs:

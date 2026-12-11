@@ -1,8 +1,8 @@
 """Deterministic stdlib Kunling Geng / Anyscale Semantic Draw.io XML -> SVG compiler (v5).
 
 Renders Draw.io XML (`mxfile`/`mxGraphModel`) into standalone portable SVG
-with optional embedded pinned Manrope font bytes, exact OFL license metadata,
-and semantic Anyscale / Kunling shapes + v5 architectural card chrome:
+with system Times New Roman typography and semantic Anyscale / Kunling shapes
+plus v5 architectural card chrome:
   1. shape=cylinder3 (3D cylinder + top ellipse cap; size=...)
   2. shape=hexagon (6-point encoder / router / pruner; size=...)
   3. shape=document (wavy S-bottom document)
@@ -20,7 +20,6 @@ and semantic Anyscale / Kunling shapes + v5 architectural card chrome:
 from __future__ import annotations
 
 import argparse
-import base64
 from dataclasses import dataclass
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -32,8 +31,8 @@ import xml.etree.ElementTree as ET
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIGURES_DIR = REPO_ROOT / "figures"
-ASSETS_TYPOGRAPHY = REPO_ROOT / "assets" / "typography"
 SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
+FIGURE_FONT_FAMILY = "'Times New Roman',Times,'Liberation Serif',serif"
 
 FORBIDDEN_LEAK_RE = re.compile(
     r"(?<!\d)(?:192\.168\.\d+|10\.33\.\d+|/(?:data|home|opt)/[A-Za-z0-9._-]+|(?i:[a-z]:\\(?:Users|Desktop)\\[^\s\"'<>]+)|(?<![0-9a-zA-Z])\.(?:18|141|15)(?=[:/\s\"',)\x60]|$))"
@@ -252,6 +251,7 @@ def _estimate_char_factor(ch: str, bold: bool, code: bool) -> float:
 
 
 def _estimate_line_width(line: list[TextSpan], font_size: float, base_bold: bool = False) -> float:
+    # Conservative estimates keep wrapping stable on hosts with different installed fonts.
     total = 0.0
     for span in line:
         is_b = base_bold or span.bold
@@ -491,8 +491,6 @@ def _render_tspans(
             attrs.append('font-weight="700"')
         if span.italic:
             attrs.append('font-style="italic"')
-        if span.code:
-            attrs.append("font-family=\"'Cascadia Code',Consolas,ui-monospace,monospace\"")
         if span.color:
             attrs.append(f'fill="{escape(span.color)}"')
         elif span.code and not base_bold:
@@ -508,8 +506,7 @@ def _render_tspans(
                 continue
             if len(sub) == 1 and "\u2460" <= sub <= "\u2473":
                 parts.append(
-                    f'<tspan font-family="\'Segoe UI Symbol\',\'Segoe UI\',Arial,sans-serif" '
-                    f'font-weight="700"{(" fill=\"" + escape(span.color) + "\"") if span.color else ""}>{escape(sub)}</tspan>'
+                    f'<tspan font-weight="700"{(" fill=\"" + escape(span.color) + "\"") if span.color else ""}>{escape(sub)}</tspan>'
                 )
             else:
                 parts.append(f"<tspan{attr_str}>{escape(sub)}</tspan>")
@@ -1153,7 +1150,7 @@ def _render_shape_geometry(
                 f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="20.0" rx="4" '
                 f'fill="{SUNLIT_SOFT}" stroke="{SUNLIT_BORDER}" stroke-width="1"/>'
                 f'<text x="{bx + bw / 2.0:.1f}" y="{by + 14.0:.1f}" text-anchor="middle" '
-                f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="12" font-weight="700" '
+                'font-size="12" font-weight="700" '
                 f'fill="{SUNLIT_INK}">{escape(badge_txt)}</text>'
             )
         if header_row:
@@ -1169,7 +1166,7 @@ def _render_shape_geometry(
                 f'<rect x="{cx_c:.1f}" y="{cy_c:.1f}" width="{cw:.1f}" height="19.0" rx="4" '
                 f'fill="{SUNLIT_SOFT}" stroke="{SUNLIT_BORDER}" stroke-width="1"/>'
                 f'<text x="{cx_c + cw / 2.0:.1f}" y="{cy_c + 13.5:.1f}" text-anchor="middle" '
-                f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="12" '
+                'font-size="12" '
                 f'fill="{SUNLIT_INK}">{escape(spec_chip)}</text>'
             )
             pad_bot_extra = 27.0
@@ -1219,29 +1216,11 @@ def _render_flex_edge(
     return f'<polygon points="{pts_attr}" fill="{escape(poly_fill)}" stroke="{escape(stroke)}" stroke-width="{escape(stroke_w)}"/>'
 
 
-def load_pinned_typography() -> tuple[str | None, str | None]:
-    ttf = ASSETS_TYPOGRAPHY / "Manrope-Variable.ttf"
-    ofl = ASSETS_TYPOGRAPHY / "Manrope-OFL.txt"
-    if not ttf.is_file() or not ofl.is_file():
-        return None, None
-    font_bytes = ttf.read_bytes()
-    ofl_text = ofl.read_text(encoding="utf-8")
-    data_uri = "data:font/ttf;base64," + base64.b64encode(font_bytes).decode("ascii")
-    return data_uri, ofl_text
-
-
 def render_drawio_to_svg(
     drawio_path: Path,
-    data_uri: str | None = None,
-    ofl_text: str | None = None,
     *,
-    embed_font: bool = True,
     overflow_warnings: list[str] | None = None,
 ) -> str:
-    if embed_font and (data_uri is None or ofl_text is None):
-        data_uri, ofl_text = load_pinned_typography()
-    use_embedded = bool(embed_font and data_uri and ofl_text)
-
     raw_xml = drawio_path.read_text(encoding="utf-8")
     leak = FORBIDDEN_LEAK_RE.search(raw_xml)
     if leak:
@@ -1401,27 +1380,18 @@ def render_drawio_to_svg(
         '<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1a2e1f" flood-opacity="0.08"/>'
         "</filter>"
     )
-    font_css = (
-        f'@font-face{{font-family:Manrope;src:url("{data_uri}") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}}'
-        " text{font-family:Manrope,'Segoe UI',system-ui,Arial,sans-serif;}"
-        if use_embedded
-        else "text{font-family:'Manrope','Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;}"
-    )
+    font_css = f"text,tspan{{font-family:{FIGURE_FONT_FAMILY};}}"
 
     svg_parts: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(drawio_path.stem)}">',
-    ]
-    if use_embedded and ofl_text is not None:
-        svg_parts.append(f'<metadata id="manrope-font-license">{escape(ofl_text)}</metadata>')
-    svg_parts.extend([
         "<defs>",
-        f'  <style id="embedded-portfolio-font">{font_css}</style>',
+        f'  <style>{font_css}</style>',
         shadow_filter,
         *defs_lines,
         "</defs>",
         f'<rect x="0" y="0" width="{width}" height="{height}" fill="{escape(bg)}"/>',
         f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="10" fill="none" stroke="{SUNLIT_BORDER}" stroke-width="1.2"/>',
-    ])
+    ]
 
     obstacle_rects: list[tuple[float, float, float, float]] = []
     top_badge_parts: list[str] = []
@@ -1582,7 +1552,7 @@ def render_drawio_to_svg(
                         f'<rect x="{zp_x:.1f}" y="{zp_y:.1f}" width="{zp_w:.1f}" height="20.0" rx="4" '
                         f'fill="{escape(zp_fill)}" stroke="{escape(zp_col)}" stroke-width="0.9"/>'
                         f'<text x="{zp_x + zp_w / 2.0:.1f}" y="{zp_y + 14.0:.1f}" text-anchor="middle" '
-                        f'font-family="\'Cascadia Code\',Consolas,ui-monospace,monospace" font-size="12" font-weight="700" '
+                        'font-size="12" font-weight="700" '
                         f'fill="{escape(zp_col)}">{escape(zp_txt)}</text>'
                     )
 
@@ -1804,11 +1774,9 @@ def compile_directory(
     figures_dir: Path = FIGURES_DIR,
     names: list[str] | None = None,
     *,
-    embed_font: bool = True,
     check: bool = False,
     dry_run: bool = False,
 ) -> tuple[list[Path], list[str]]:
-    data_uri, ofl_text = load_pinned_typography() if embed_font else (None, None)
     targets = (
         [figures_dir / f"{stem}.drawio" for stem in names]
         if names
@@ -1824,9 +1792,6 @@ def compile_directory(
         warnings: list[str] | None = [] if check else None
         svg_text = render_drawio_to_svg(
             drawio_path,
-            data_uri=data_uri,
-            ofl_text=ofl_text,
-            embed_font=embed_font,
             overflow_warnings=warnings,
         )
         if check:
@@ -1843,20 +1808,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compile Kunling Semantic Draw.io XML files to portable SVGs.")
     parser.add_argument("stems", nargs="*", help="Figure stems under figures/ (or paths ending in .drawio)")
     parser.add_argument("--all", action="store_true", help="Compile all *.drawio files inside figures/")
-    parser.add_argument("--no-embed-font", action="store_true", help="Omit Base64 Manrope font and use system sans fallback")
+    # Retain the older opt-out flag so existing export commands still run.
+    parser.add_argument("--no-embed-font", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--check", action="store_true", help="Validate XML, leaks, arrows, entities, pill overlaps, and text fit")
     parser.add_argument("--dry-run", action="store_true", help="Validate without overwriting .svg files on disk")
     args = parser.parse_args()
 
-    embed = not args.no_embed_font
     if args.stems:
         explicit_paths = [Path(s) for s in args.stems if s.endswith(".drawio") and (Path(s).is_file() or "/" in s or "\\" in s)]
         if explicit_paths and len(explicit_paths) == len(args.stems):
-            data_uri, ofl_text = load_pinned_typography() if embed else (None, None)
             errors: list[str] = []
             for p in explicit_paths:
                 warnings: list[str] | None = [] if args.check else None
-                svg_text = render_drawio_to_svg(p, data_uri=data_uri, ofl_text=ofl_text, embed_font=embed, overflow_warnings=warnings)
+                svg_text = render_drawio_to_svg(p, overflow_warnings=warnings)
                 if args.check:
                     errors.extend(validate_svg_and_drawio(p, svg_text, warnings))
                 out = p.with_suffix(".svg")
@@ -1880,7 +1844,6 @@ def main() -> None:
     paths, errors = compile_directory(
         FIGURES_DIR,
         stems,
-        embed_font=embed,
         check=args.check,
         dry_run=args.dry_run,
     )

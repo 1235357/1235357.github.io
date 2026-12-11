@@ -2008,6 +2008,7 @@ function runCell5() {
   state.contextResult = assemblePromptContext(state.retrievalResult.selectedCandidates || [], state.query, {
     ordering: state.ordering,
     maxTokens: state.maxTokens,
+    projectSources: isPublicProjectCollection(),
   });
 
   const tb = state.contextResult.tokenBreakdown || {};
@@ -2549,19 +2550,31 @@ function setupControls() {
   }
   colSel.value = state.collection;
   let questionBeforeSources = state.query;
-  colSel.addEventListener('change', () => {
+  function selectCollection(collection, useSourceExample = false) {
     const wasSourceMode = isPublicProjectCollection();
-    state.collection = colSel.value;
+    state.collection = collection;
     state.inspectedChunkId = '';
     if (isPublicProjectCollection()) {
-      questionBeforeSources = state.query;
-      state.query = PROJECT_SOURCE_DOCUMENTS[0].query;
-      document.getElementById('nb-query-input').value = state.query;
+      if (!wasSourceMode) questionBeforeSources = state.query;
+      if (!wasSourceMode || useSourceExample) state.query = PROJECT_SOURCE_DOCUMENTS[0].query;
     } else if (wasSourceMode) {
       state.query = questionBeforeSources;
-      document.getElementById('nb-query-input').value = state.query;
     }
+    document.getElementById('nb-query-input').value = state.query;
     runAllCells();
+  }
+
+  colSel.addEventListener('change', () => selectCollection(colSel.value));
+  document.getElementById('nb-source-example').addEventListener('click', () => {
+    colSel.value = PROJECT_SOURCE_COLLECTION.id;
+    state.mode = 'hybrid-rerank';
+    state.topK = 5;
+    document.getElementById('nb-topk').value = String(state.topK);
+    document.getElementById('nb-topk-val').textContent = String(state.topK);
+    selectCollection(colSel.value, true);
+    const results = document.getElementById('cell-retrieval');
+    results.focus({ preventScroll: true });
+    results.scrollIntoView({ block: 'start' });
   });
 
   const preSel = document.getElementById('nb-preset');

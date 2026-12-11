@@ -475,7 +475,7 @@ if (typeof document !== 'undefined') {
       chip(`Role: ${res.role}`, 'sl-chip-ikb'),
       chip(`Tools: ${res.exposedCount}/${res.totalTools} (pruned ${res.prunedCount})`, 'sl-chip-ok'),
       chip(`Schema Tokens Saved: ${res.savedTokens} tok`),
-      chip(`KV Prefix Hit: ${res.prefixHitPct}%`, 'sl-chip-ikb'),
+      chip(`Modeled prefix reuse: ${res.prefixHitPct}%`, 'sl-chip-ikb'),
       chip(`Gate 3: ${res.gateVerdict}`, res.hashMatches ? 'sl-chip-ok' : 'sl-chip-danger'),
     );
 
