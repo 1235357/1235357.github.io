@@ -106,6 +106,12 @@ class LayoutContractsTest(unittest.TestCase):
         self.assertIn('grid-template-columns:232px minmax(0,880px) 204px', css)
         self.assertIn('grid-template-columns:230px minmax(0,900px)', css)
         self.assertIn('scroll-margin-top:84px', css)
+        flex_rule = '.reading-page main>aside{display:flex;'
+        hide_rule = '@media(max-width:1100px){.reading-page main>aside{display:none !important;grid-row:auto}}'
+        self.assertIn(flex_rule, css)
+        self.assertIn(hide_rule, css)
+        self.assertGreater(css.rindex(hide_rule), css.rindex(flex_rule))
+        self.assertIn('.summary-card,.takeaways-card{position:static;', css)
 
 
 if __name__ == '__main__':

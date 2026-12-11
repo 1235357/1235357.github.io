@@ -174,22 +174,27 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'stroke="{pillar["color"]}" data-pillar="{pid}"/>'
         )
 
-        # Lay out leaf chapter pills in a clean arc around each pillar hub
+        # Lay out focused chapter pills in a spacious non-overlapping 2-column grid (visible when pillar is focused)
         n = len(chapters)
-        base_angle = math.atan2(py - cy, px - cx)
-        spread = min(1.55, 0.24 * max(n - 1, 1)) if n > 4 else min(1.15, 0.38 * max(n - 1, 1))
-        radius = 128 if n > 6 else 108
+        cols = 2 if n > 4 else 1
+        pill_w = 340 if cols == 2 else 420
+        pill_h = 38
+        row_gap = 14
+        col_gap = 36
+        total_w = cols * pill_w + (cols - 1) * col_gap
+        grid_x0 = (1120 - total_w) / 2
+        grid_y0 = 178
         leaf_links = []
         for idx, (slug, short_label, rel_href, desc) in enumerate(chapters):
-            frac = 0.0 if n == 1 else (idx / (n - 1)) - 0.5
-            ang = base_angle + frac * spread
-            lx = max(72, min(1048, px + math.cos(ang) * radius))
-            ly = max(34, min(556, py + math.sin(ang) * (radius * 0.72)))
+            col = idx % cols
+            row = idx // cols
+            lx = grid_x0 + col * (pill_w + col_gap)
+            ly = grid_y0 + row * (pill_h + row_gap)
             href = _resolve_href(rel_href, path_prefix)
             is_cur = slug == current_key
             cur_cls = ' is-current' if is_cur else ''
             svg_edges.append(
-                f'<line class="atlas-leaf-edge" x1="{px}" y1="{py}" x2="{lx:.1f}" y2="{ly:.1f}" '
+                f'<line class="atlas-leaf-edge" x1="560" y1="126" x2="{lx + pill_w / 2:.1f}" y2="{ly:.1f}" '
                 f'stroke="{pillar["color"]}" data-pillar="{pid}"/>'
             )
             svg_nodes.append(
@@ -198,8 +203,11 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
                 f'data-node-pillar="{escape(pillar["label"], quote=True)}" '
                 f'data-node-desc="{escape(desc, quote=True)}" '
                 f'data-node-href="{escape(href, quote=True)}">'
-                f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="{7 if is_cur else 5}" fill="{pillar["color"]}"/>'
-                f'<text x="{lx:.1f}" y="{ly - 10:.1f}" text-anchor="middle">{escape(short_label)}</text>'
+                f'<rect x="{lx:.1f}" y="{ly:.1f}" width="{pill_w}" height="{pill_h}" rx="0" '
+                f'fill="#ffffff" stroke="{pillar["color"]}" stroke-width="{2.2 if is_cur else 1.4}"/>'
+                f'<rect x="{lx:.1f}" y="{ly:.1f}" width="4" height="{pill_h}" fill="{pillar["color"]}"/>'
+                f'<text x="{lx + 16:.1f}" y="{ly + 23:.1f}" text-anchor="start">{escape(short_label)}</text>'
+                f'<text class="atlas-leaf-arrow" x="{lx + pill_w - 14:.1f}" y="{ly + 23:.1f}" text-anchor="end" fill="{pillar["color"]}">→</text>'
                 '</a>'
             )
             leaf_links.append(
@@ -209,16 +217,29 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             )
 
         svg_nodes.append(
+            f'<g class="atlas-focus-hub" tabindex="0" role="button" '
+            f'data-pillar="{pid}" data-pillar-toggle="{pid}" '
+            f'data-node-title="{escape(pillar["label"], quote=True)}" '
+            f'data-node-pillar="{escape(pillar["short"], quote=True)}" '
+            f'data-node-desc="{escape(pillar["summary"], quote=True)}" '
+            f'data-node-href="{escape(hub_href, quote=True)}">'
+            f'<rect x="380" y="64" width="360" height="58" rx="0" '
+            f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2.2"/>'
+            f'<text class="atlas-pillar-title" x="560" y="88" text-anchor="middle" fill="#0a0a0a">{escape(pillar["label"])}</text>'
+            f'<text class="atlas-pillar-count" x="560" y="108" text-anchor="middle" fill="{pillar["color"]}">{len(chapters)} chapters · click to return to all 6 pillars</text>'
+            '</g>'
+        )
+        svg_nodes.append(
             f'<g class="atlas-pillar-node" tabindex="0" role="button" aria-pressed="false" '
             f'data-pillar="{pid}" data-pillar-toggle="{pid}" '
             f'data-node-title="{escape(pillar["label"], quote=True)}" '
             f'data-node-pillar="{escape(pillar["short"], quote=True)}" '
             f'data-node-desc="{escape(pillar["summary"], quote=True)}" '
             f'data-node-href="{escape(hub_href, quote=True)}">'
-            f'<rect x="{px - 88}" y="{py - 22}" width="176" height="44" rx="0" '
+            f'<rect x="{px - 104}" y="{py - 26}" width="208" height="52" rx="0" '
             f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2"/>'
-            f'<text class="atlas-pillar-title" x="{px}" y="{py - 3}" text-anchor="middle" fill="#0a0a0a">{escape(pillar["short"])}</text>'
-            f'<text class="atlas-pillar-count" x="{px}" y="{py + 13}" text-anchor="middle" fill="{pillar["color"]}">{len(chapters)} chapters · click to filter</text>'
+            f'<text class="atlas-pillar-title" x="{px}" y="{py - 4}" text-anchor="middle" fill="#0a0a0a">{escape(pillar["short"])}</text>'
+            f'<text class="atlas-pillar-count" x="{px}" y="{py + 15}" text-anchor="middle" fill="{pillar["color"]}">{len(chapters)} chapters · click to expand</text>'
             '</g>'
         )
 
@@ -303,7 +324,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
   </div>
 </div>
 <div class="atlas-canvas-wrap" data-atlas-viewport>
-  <svg class="atlas-svg" viewBox="0 0 1120 670" role="img" aria-label="Interactive mind-map graph connecting 6 engineering pillars, chapters, and live browser labs">
+  <svg class="atlas-svg is-overview" data-atlas-mode="overview" viewBox="0 0 1120 670" role="img" aria-label="Interactive mind-map graph connecting 6 engineering pillars, chapters, and live browser labs">
     <g class="atlas-pan-layer" data-atlas-layer>
       <g class="atlas-cross-layer">{"".join(svg_cross)}</g>
       <g class="atlas-edges-layer">{"".join(svg_edges)}</g>

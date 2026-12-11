@@ -510,10 +510,10 @@ if (typeof document !== 'undefined') {
     );
 
     const host = document.getElementById('sl-osef-svg');
-    const W = 760, H = 148;
+    const W = 820, H = 148;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'OSEF Compatible-Mass interval lattice' });
     svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
-    const px = sec => 140 + (sec / 52) * 580;
+    const px = sec => 150 + (sec / 52) * 480;
     [0, 10, 20, 30, 40, 50].forEach(s => {
       svg.append(svgEl('line', { x1: px(s), y1: 14, x2: px(s), y2: 120, stroke: '#e2e2de', 'stroke-width': 1 }));
       svg.append(svgEl('text', { x: px(s), y: 136, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Cascadia Code, monospace', fill: '#525250' }, `${s}s`));

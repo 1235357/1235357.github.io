@@ -634,17 +634,26 @@ if (canInspectManagedFrames) {
 
     const applyPillarFilter = next => {
       activePillar = next || 'all';
+      const isOverview = activePillar === 'all';
       for (const btn of filterBtns) {
         btn.setAttribute('aria-pressed', String(btn.dataset.atlasFilter === activePillar));
       }
       if (svg) {
-        for (const el of svg.querySelectorAll('[data-pillar]')) {
-          const match = activePillar === 'all' || el.dataset.pillar === activePillar || el.dataset.pillar === 'labs';
+        svg.dataset.atlasMode = isOverview ? 'overview' : 'focus';
+        svg.classList.toggle('is-overview', isOverview);
+        svg.classList.toggle('is-focus', !isOverview);
+        for (const el of svg.querySelectorAll('.atlas-leaf-node,.atlas-leaf-edge,.atlas-focus-hub')) {
+          const match = !isOverview && el.dataset.pillar === activePillar;
+          el.classList.toggle('is-visible', match);
+        }
+        for (const el of svg.querySelectorAll('.atlas-pillar-node,.atlas-hub-edge')) {
+          const match = isOverview || el.dataset.pillar === activePillar;
           el.classList.toggle('is-dimmed', !match);
+          el.classList.toggle('is-focused-hub', !isOverview && el.dataset.pillar === activePillar);
         }
       }
       for (const card of root.querySelectorAll('.atlas-pillar-card')) {
-        card.hidden = activePillar !== 'all' && card.dataset.pillar !== activePillar;
+        card.hidden = !isOverview && card.dataset.pillar !== activePillar;
       }
     };
 
