@@ -29,47 +29,47 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import render_drawio_svg as renderer  # noqa: E402
 
-PAPER_BG = "#F7F5F0"
-PANEL_IVORY = "#FFFDF9"
-SOFT_SAND = "#EFECE4"
-INK = "#1B1E23"
-MUTED = "#525B6B"
+PAPER_BG = "#fafaf8"
+PANEL_IVORY = "#ffffff"
+SOFT_SAND = "#f0f0ee"
+INK = "#0a0a0a"
+MUTED = "#525250"
 
-# Harmonious Sunlit Paper (晴纸) semantic palette
-PERIWINKLE = "#EEF2FF"
-PERIWINKLE_STROKE = "#4338CA"
-CYL_BLUE = "#EEF4FF"
-CYL_GREEN = "#ECFDF3"
-CYL_AMBER = "#FEF9E7"
-CYL_INDIGO = "#EEF2FF"
-STACK_AMBER = "#FFF3EC"
-STACK_CREAM = "#FEF9E7"
-STACK_BLUE = "#EEF4FF"
-NOTE_BG = "#FEF9E7"
-NOTE_STROKE = "#CA8A04"
-NOTE_GREEN_BG = "#ECFDF3"
-NOTE_GREEN_STROKE = "#15803D"
+# Luminous :3001 "晴纸" (swiss-ikb) 4-Accent Swiss Semantic Palette
+PERIWINKLE = "#eef2ff"
+PERIWINKLE_STROKE = "#4f46e5"
+CYL_BLUE = "#e6edfa"
+CYL_GREEN = "#f2f8e1"
+CYL_AMBER = "#fbf6e1"
+CYL_INDIGO = "#eef2ff"
+STACK_AMBER = "#fee8de"
+STACK_CREAM = "#fbf6e1"
+STACK_BLUE = "#e6edfa"
+NOTE_BG = "#fbf6e1"
+NOTE_STROKE = "#7a5f00"
+NOTE_GREEN_BG = "#f2f8e1"
+NOTE_GREEN_STROKE = "#4a6400"
 
-SWIM_BLUE = "#EEF4FF"
-SWIM_GREEN = "#ECFDF3"
-SWIM_INDIGO = "#EEF2FF"
-SWIM_AMBER = "#FEF9E7"
-SWIM_RED = "#FEF2F2"
-SWIM_SLATE = "#EFECE4"
+SWIM_BLUE = "#e6edfa"
+SWIM_GREEN = "#f2f8e1"
+SWIM_INDIGO = "#eef2ff"
+SWIM_AMBER = "#fbf6e1"
+SWIM_RED = "#fef2f2"
+SWIM_SLATE = "#f0f0ee"
 
-GREEN = "#15803D"
-GREEN_BG = "#ECFDF3"
-BLUE = "#1D4ED8"
-BLUE_BG = "#EEF4FF"
-INDIGO = "#4338CA"
-INDIGO_BG = "#EEF2FF"
-AMBER = "#CA8A04"
-AMBER_BG = "#FEF9E7"
-TERRACOTTA = "#EA580C"
-TERRACOTTA_BG = "#FFF3EC"
-RED = "#B91C1C"
-RED_BG = "#FEF2F2"
-BORDER_WARM = "#D6D1C4"
+GREEN = "#4a6400"
+GREEN_BG = "#f2f8e1"
+BLUE = "#002fa7"
+BLUE_BG = "#e6edfa"
+INDIGO = "#4f46e5"
+INDIGO_BG = "#eef2ff"
+AMBER = "#7a5f00"
+AMBER_BG = "#fbf6e1"
+TERRACOTTA = "#ff6b35"
+TERRACOTTA_BG = "#fee8de"
+RED = "#b91c1c"
+RED_BG = "#fef2f2"
+BORDER_WARM = "#d4d4d0"
 
 FONT_STACK = "Manrope,'Segoe UI',system-ui,sans-serif"
 SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
@@ -2306,6 +2306,245 @@ def _v7_extra_builders() -> tuple:
             ),
             ("span", "eval", "component score report", "ship", "halt"),
             "Solid arrows: canary observability & promotion path | Dashed crimson: automated rollback on metric regression.",
+        ),
+        # 14 New Multi-Chapter Architecture Diagrams for WS-R4 (Total non-OSEF = 88)
+        (
+            "weflow-rbac-prefilter-vs-postfilter",
+            "WeFlow-Harness: SQLite Pre-Filter RBAC vs. Leaky Post-Filter Top-K",
+            "Injecting WHERE domain IN (...) before BM25 + Dense RRF prevents rank-starvation and existence leaks",
+            ("ZONE A · FAIL-CLOSED SQL PRE-FILTER (WEFLOW RBAC ENGINE)", BLUE_BG, BLUE),
+            ("ZONE B · MONOTONIC PROVENANCE LOCK & CONTRASTIVE REJECTION", GREEN_BG, GREEN),
+            (
+                ("01", "Role Allowlist", "client/welcoming/sales/dev", "Unknown role -> 0 rows", BLUE, PANEL_IVORY),
+                ("02", "SQL WHERE Filter", "Filters domain IN (...) first", "Zero restricted rows scored", INDIGO, PANEL_IVORY),
+                ("03", "Hybrid RRF (k=60)", "FTS5 BM25 + bge-m3 cosine", "Public FAQ ranks #1 clean", GREEN, PANEL_IVORY),
+                ("04", "Provenance Lock", "user_fact(3) > sys(2) > ai(1)", "Blocks AI summary clobber", AMBER, PANEL_IVORY),
+                ("05", "Dual-Floor Gate", "0.64/4.5 or 0.35 abstention", "0-token refusal on miss", TERRACOTTA, PANEL_IVORY),
+                ("06", "Post-Filter Trap", "Top-3 private -> 0 results", "Leaks confidential existence", RED, RED_BG),
+            ),
+            ("SQL", "RRF", "permitted candidate rows", "gate", "leak"),
+            "Solid arrows: verified pre-scoring SQLite RBAC path | Dashed crimson: why post-filtering leaks existence.",
+        ),
+        (
+            "weflow-lossless-context-ledger",
+            "WeFlow-Harness: 4-Scope Lossless Context Ledger & KV Prefix Pinning",
+            "Append-only SQLite WAL keeps raw turns intact while SQL triggers fence private DMs from RSI",
+            ("ZONE A · 4-SCOPE INTAKE & APPEND-ONLY WAL STORAGE", BLUE_BG, BLUE),
+            ("ZONE B · PREFIX-STABLE COMPACTION & PRIVACY-FENCED COLD READ", GREEN_BG, GREEN),
+            (
+                ("01", "4-Scope Router", "Group / Forward / DM / Org", "Exact allowlist classification", TERRACOTTA, PANEL_IVORY),
+                ("02", "WAL + JSONL Log", "Stores full raw turns", "Zero destructive truncation", BLUE, PANEL_IVORY),
+                ("03", "16-Hex Prefix Pin", "Locks immutable sys header", "Preserves KV cache hit rate", INDIGO, PANEL_IVORY),
+                ("04", "Verbatim Tail", "Older -> [system] summary", "Recent turns untouched", GREEN, PANEL_IVORY),
+                ("05", "RSI Cold Read", "SELECT WHERE rsi_elig = 1", "Feeds Draft-PR loop only", AMBER, PANEL_IVORY),
+                ("06", "DM Trigger Fence", "BEFORE INSERT -> elig = 0", "Zero 1-on-1 DM leak to RSI", RED, RED_BG),
+            ),
+            ("log", "pin", "eligible ledger slice", "read", "deny"),
+            "Solid arrows: lossless storage & KV-stable view | Dashed crimson: SQL trigger isolating private DMs.",
+        ),
+        (
+            "weflow-tool-pruner-ast-gate",
+            "WeFlow-Harness: 34->11 RoleToolPruner, AST Merge & 0-Token SOP Gates",
+            "Enforcing read-only allowlists BEFORE threshold<=20 early returns and validating diffs with ast.parse",
+            ("ZONE A · PRE-EARLY-RETURN MCP TOOL PRUNER (34 -> 11 TOOLS)", BLUE_BG, BLUE),
+            ("ZONE B · WORKTREE AST CROSS-FILE GATE & 0-TOKEN SOP CHECKS", GREEN_BG, GREEN),
+            (
+                ("01", "34 MCP Tools", "11 RO + 23 write tools", "Unlisted fails closed", BLUE, PANEL_IVORY),
+                ("02", "Pre-Prune Filter", "Drops writes BEFORE <=20", "Neutralizes pool-size trap", INDIGO, PANEL_IVORY),
+                ("03", "Role Projection", "Read-only sees 11 tools", "Write schema unreachable", GREEN, PANEL_IVORY),
+                ("04", "Worktree Slice", "Isolated branch per agent", "Zero shared working tree", AMBER, PANEL_IVORY),
+                ("05", "AST Symbol Gate", "ast.parse + arity verify", "0-token pre-merge audit", TERRACOTTA, PANEL_IVORY),
+                ("06", "Block Bad Merge", "Missing symbol -> exit 1", "Halts broken commit early", RED, RED_BG),
+            ),
+            ("drop", "11RO", "scoped tool execution", "AST", "halt"),
+            "Solid arrows: least-privilege MCP & AST pipeline | Dashed crimson: 0-token fail-closed merge rejection.",
+        ),
+        (
+            "weflow-wal-lease-and-staging-swap",
+            "WeFlow-Harness Ops: SQLite WAL Single-Lease & Zero-Clobber Next.js Swap",
+            "Preventing duplicate worker claims and mid-build 404 chunk clobbers on live operator consoles",
+            ("ZONE A · SQLITE WAL SINGLE-LEASE CLAIM & ATOMIC ATTEMPT LOCK", BLUE_BG, BLUE),
+            ("ZONE B · ISOLATED .next-staging BUILD & ATOMIC DIRECTORY SWAP", GREEN_BG, GREEN),
+            (
+                ("01", "Task Queue Row", "Pending attempt in SQLite", "WAL mode concurrent read", BLUE, PANEL_IVORY),
+                ("02", "BEGIN IMMEDIATE", "Atomic lease_owner claim", "1 winner, N-1 backoff", INDIGO, PANEL_IVORY),
+                ("03", "Build Staging", "NEXT_DIST_DIR=.next-staging", "Live .next/ stays untouched", AMBER, PANEL_IVORY),
+                ("04", "Smoke & tsc Gate", "BUILD_ID + HTTP 200 check", "Verifies before cutover", GREEN, PANEL_IVORY),
+                ("05", "Atomic Swap", "mv .next .next-prev && swap", "Instant 1-cmd rollback", TERRACOTTA, PANEL_IVORY),
+                ("06", "Abort on Fail", "Staging error -> keep live", "Zero 404 chunk window", RED, RED_BG),
+            ),
+            ("lock", "build", "verified staging bundle", "swap", "keep"),
+            "Solid arrows: atomic lease & zero-clobber deploy | Dashed crimson: aborting failed build without clobber.",
+        ),
+        (
+            "weflow-oom-and-dual-timer-guard",
+            "WeFlow-Harness Ops: OOM Guardrails, Dual-Timer Masking & UNKNOWN Sync",
+            "Stopping silent memory-pressure kills and overlapping cron/systemd double-dispatch incidents",
+            ("ZONE A · MEMORY WATERMARK & SINGLE-AUTHORITY TIMER CUTOVER", TERRACOTTA_BG, TERRACOTTA),
+            ("ZONE B · ATOMIC QUOTA LOCK & FAIL-CLOSED EXTERNAL SWITCHES", GREEN_BG, GREEN),
+            (
+                ("01", "OOM Watermark", "Watches RSS & GPU VRAM", "Sheds batch before OOM", TERRACOTTA, PANEL_IVORY),
+                ("02", "Mask Legacy Cron", "systemctl disable old timer", "Single active scheduler", BLUE, PANEL_IVORY),
+                ("03", "Daily Run Unique", "UNIQUE(proj, date, wf_ver)", "DB-level dedupe guard", INDIGO, PANEL_IVORY),
+                ("04", "Quota Reserve", "BEGIN IMMEDIATE per box", "5 racers vs lim=2 -> 2 win", GREEN, PANEL_IVORY),
+                ("05", "UNKNOWN Query", "Timeout -> read-only poll", "Never blind-retries send", AMBER, PANEL_IVORY),
+                ("06", "Env-Only Lock", "dry_run=True by default", "Requires --check-only OK", RED, RED_BG),
+            ),
+            ("mask", "uniq", "single-authority dispatch", "poll", "lock"),
+            "Solid arrows: OOM & single-timer ops flow | Dashed crimson: server-side env-only fail-closed switch.",
+        ),
+        (
+            "strata-moe-vram-ddr5-offload",
+            "Strata Heterogeneous MoE: 24 GiB VRAM + 250 GiB DDR5 Expert Offload",
+            "Why adaptive resident-expert caching lifts Qwen MoE decode from 69.1 to 228.6 tok/s on 1x A5000",
+            ("ZONE A · HOT RESIDENT LAYER IN 24 GiB RTX A5000 VRAM", BLUE_BG, BLUE),
+            ("ZONE B · ADAPTIVE EXPERT SWAP ENGINE OVER 250 GiB DDR5 RAM", GREEN_BG, GREEN),
+            (
+                ("01", "Dense + Router", "Pinned in 22.2 GiB VRAM", "Zero PCIe wait per token", BLUE, PANEL_IVORY),
+                ("02", "Resident Experts", "--resident-experts hot set", "Top active MoE experts", INDIGO, PANEL_IVORY),
+                ("03", "PLE-IO in DDR5", "--ple-io ram cold experts", "Fits 250 GiB host DDR5", TERRACOTTA, PANEL_IVORY),
+                ("04", "Adapt Tracker", "--adapt-every 2 decay 0.92", "Scores expert hit freq", AMBER, PANEL_IVORY),
+                ("05", "Swap Budget", "--adapt-swaps 192 / step", "228.6 vs 69.1 tok/s gain", GREEN, PANEL_IVORY),
+                ("06", "PCIe Thrash Cap", "Caps cold swap bandwidth", "Prevents stall on shift", RED, RED_BG),
+            ),
+            ("pin", "DDR5", "hot-expert hit telemetry", "swap", "cap"),
+            "Solid arrows: Strata VRAM+DDR5 adaptive offload | Dashed crimson: PCIe swap-budget throttle guard.",
+        ),
+        (
+            "strata-deltanet-kv-mtp-262k",
+            "Strata 262K Context Budgeting: DeltaNet, INT8 KV & 4-Token MTP",
+            "Fitting 262,144-token sessions into 24 GiB VRAM with INT8 KV, 32 GiB cache, and speculative draft",
+            ("ZONE A · 262K HYBRID ATTENTION & INT8 KV MEMORY BUDGET", BLUE_BG, BLUE),
+            ("ZONE B · 32 GiB CONVERSATION CACHE & 4-TOKEN MTP SPECULATION", INDIGO_BG, INDIGO),
+            (
+                ("01", "Hybrid DeltaNet", "Linear-time recurrent layers", "Slashes quadratic KV RAM", BLUE, PANEL_IVORY),
+                ("02", "INT8 KV Quant", "--kv int8 --max-context 262k", "Halves attention KV bytes", INDIGO, PANEL_IVORY),
+                ("03", "VRAM KV Window", "--kv-resident 32768 tokens", "Hot window stays on GPU", GREEN, PANEL_IVORY),
+                ("04", "32 GiB Conv Cache", "--conversation-cache-mib", "Reuses multi-turn prefix", AMBER, PANEL_IVORY),
+                ("05", "4-Token MTP", "--mtp --spec 4 min-p 0.5", "Verifies 4 drafts/pass", TERRACOTTA, PANEL_IVORY),
+                ("06", "Reject Fallback", "Draft miss -> exact token", "Zero quality degradation", RED, RED_BG),
+            ),
+            ("int8", "32k", "prefix-cached KV state", "MTP4", "exact"),
+            "Solid arrows: 262K KV quantization & 4-token MTP path | Dashed crimson: exact-distribution rejection fallback.",
+        ),
+        (
+            "strata-dual-node-hot-standby",
+            "Heterogeneous Serving: Dual-Node Hot-Standby Cutover & Vision Sidecar",
+            "Pairing a multi-slot primary master with a single-slot Strata standby and decoupled vision sidecar",
+            ("ZONE A · INTERACTIVE MASTER & VISION SIDECAR ROUTING", BLUE_BG, BLUE),
+            ("ZONE B · PRIORITY SLOT BUS & SUB-SECOND FAILOVER PREEMPTION", GREEN_BG, GREEN),
+            (
+                ("01", "Primary Master", "Multi-slot 262K interactive", "Pinned turn-boundary KV", BLUE, PANEL_IVORY),
+                ("02", "Vision Sidecar", "mmproj-BF16 decoupled", "Never blocks text slots", INDIGO, PANEL_IVORY),
+                ("03", "Health & Alias", "Verifies loaded weight ID", "Rejects stale model alias", AMBER, PANEL_IVORY),
+                ("04", "Priority Queue", "P0 FAILOVER > P1 > P2", "Cross-process slot lock", TERRACOTTA, PANEL_IVORY),
+                ("05", "Standby Strata", "Single-slot 262K fallback", "Preserves context window", GREEN, PANEL_IVORY),
+                ("06", "Preempt P2 <1s", "Aborts idle RSI on outage", "Zero interactive starve", RED, RED_BG),
+            ),
+            ("route", "probe", "failover P0 dispatch", "lock", "abort"),
+            "Solid arrows: dual-node serving & vision sidecar | Dashed crimson: sub-second background preemption.",
+        ),
+        (
+            "ac-4layer-workflow-derivation",
+            "Agent Continue v5.9.1: First-Principles 4-Layer Windows-Linux Derivation",
+            "Why local research workflows require separating Browser, Native Host, Tunnel, and Cluster MCP",
+            ("ZONE A · WINDOWS DESKTOP BOUNDARY (BROWSER + NATIVE HOST)", BLUE_BG, BLUE),
+            ("ZONE B · TUNNEL TRANSPORT & CLUSTER EXECUTION BOUNDARY", GREEN_BG, GREEN),
+            (
+                ("01", "L1 Browser DOM", "Chrome MV3 Web Tabs", "Captures context safely", TERRACOTTA, PANEL_IVORY),
+                ("02", "L2 Native Host", "Localhost loopback + stdio", "DPAPI secret isolation", BLUE, PANEL_IVORY),
+                ("03", "L3 Transport", "Workers Relay / OpenSSH", "Survives laptop sleep", INDIGO, PANEL_IVORY),
+                ("04", "L4 Cluster MCP", "Remote GPU/repo tools", "Scoped workspace root", GREEN, PANEL_IVORY),
+                ("05", "Audit Ledger", "Append-only audit.jsonl", "Zero raw secret logging", AMBER, PANEL_IVORY),
+                ("06", "Layer Isolation", "Fault stays in 1 layer", "No cascading restart", RED, RED_BG),
+            ),
+            ("MV3", "pipe", "authenticated tunnel", "MCP", "fence"),
+            "Solid arrows: 4-layer Windows-to-Linux derivation | Dashed crimson: per-layer fault containment boundary.",
+        ),
+        (
+            "ac-mv3-gemini-guard-26tools",
+            "Agent Continue v5.9.1: MV3 Gemini Guard & 26-Tool Unified Security Gate",
+            "Pairing Deny+Allow DOM guards with one shared mcp-security.mjs gate across HTTP and Stdio",
+            ("ZONE A · CHROME MV3 SCHEDULER & PAIRED GEMINI BANNER GUARD", TERRACOTTA_BG, TERRACOTTA),
+            ("ZONE B · UNIFIED 26-TOOL (18 CORE + 8 UIA) SECURITY GATE", BLUE_BG, BLUE),
+            (
+                ("01", "MV3 Scheduler", "Manages active IDE tabs", "Detects stalled turns", TERRACOTTA, PANEL_IVORY),
+                ("02", "Gemini Guard", "Paired Deny+Allow selectors", "Blocks accidental clicks", AMBER, PANEL_IVORY),
+                ("03", "18 Core Tools", "Shell, file, PTY, SSH", "Strict workspace root", BLUE, PANEL_IVORY),
+                ("04", "8 UIA Tools", "Opt-in Computer Use", "Disabled unless consented", INDIGO, PANEL_IVORY),
+                ("05", "mcp-security.mjs", "Unified HTTP + Stdio gate", "Checks kill-switch + path", GREEN, PANEL_IVORY),
+                ("06", "Sanitized Deny", "Paused/unsafe -> 423/403", "0 secrets in error body", RED, RED_BG),
+            ),
+            ("guard", "route", "policy-checked tool call", "allow", "deny"),
+            "Solid arrows: MV3 guard & 26-tool policy path | Dashed crimson: fail-closed 423/403 sanitized rejection.",
+        ),
+        (
+            "ac-l1-l6-reboot-ladder",
+            "Agent Continue v5.9.1: L1-L6 Reboot Recovery Ladder & <5s Self-Test",
+            "Pinpointing exact failures across /readyz, /ext/status, and bounded POST /ext/self-test in <5s",
+            ("ZONE A · LAYERED L1-L6 HEALTH PROBES (<5s BOUNDED SELF-TEST)", INDIGO_BG, INDIGO),
+            ("ZONE B · DETERMINISTIC REBOOT LADDER & PAUSE-PRESERVING RECOVERY", GREEN_BG, GREEN),
+            (
+                ("01", "L1-L2 Local", "MV3 worker + /readyz", "Confirms host PID + port", BLUE, PANEL_IVORY),
+                ("02", "L3-L4 Relay", "/ext/status + 198.18 TUN", "Catches Fake-IP / DNS", INDIGO, PANEL_IVORY),
+                ("03", "L5-L6 MCP", "tools/list 26-tool check", "Validates SSH jump-host", GREEN, PANEL_IVORY),
+                ("04", "Pause Respect", "paused==true -> keep 423", "Never overrides operator", AMBER, PANEL_IVORY),
+                ("05", "120s Stand-Down", "Clean drain -> standby", "Zero split-brain loops", TERRACOTTA, PANEL_IVORY),
+                ("06", "Exact Fault ID", "Returns failing L1..L6", "Halts blind retry storm", RED, RED_BG),
+            ),
+            ("L2->3", "L4->6", "self-test verdict", "drain", "stop"),
+            "Solid arrows: bounded <5s L1-L6 diagnostic ladder | Dashed crimson: fail-closed halt with exact layer code.",
+        ),
+        (
+            "email-mcp-9stdio-27cloud-router",
+            "Universal Email MCP: 9-Tool Local Stdio vs. 27-Tool Cloud HTTP Router",
+            "Shared provider core with strict transport separation between desktop stdio and cloud Streamable HTTP",
+            ("ZONE A · DUAL-TRANSPORT MCP INGRESS (LOCAL STDIO vs. CLOUD HTTP)", BLUE_BG, BLUE),
+            ("ZONE B · SHARED PROVIDER CORE & BOUNDED MIME NORMALIZATION", GREEN_BG, GREEN),
+            (
+                ("01", "9-Tool Stdio", "Local IDE / Claude / Codex", "Zero public HTTP socket", BLUE, PANEL_IVORY),
+                ("02", "27-Tool Cloud", "Streamable HTTP + SSE", "Multi-tenant tool router", INDIGO, PANEL_IVORY),
+                ("03", "MIME Clipper", "2.4 MB HTML -> 4,096 chars", "Tags untrusted_content", TERRACOTTA, PANEL_IVORY),
+                ("04", "Gmail REST", "OAuth thread/label sync", "Native users.drafts API", GREEN, PANEL_IVORY),
+                ("05", "IMAP / SMTP", "Unified folder & envelope", "TLS-enforced transport", AMBER, PANEL_IVORY),
+                ("06", "Direct Send Ban", "No unfenced send_email", "Forces draft-first flow", RED, RED_BG),
+            ),
+            ("9/27", "clip", "normalized provider call", "draft", "ban"),
+            "Solid arrows: dual-transport provider routing | Dashed crimson: banning direct unfenced send tools.",
+        ),
+        (
+            "email-mcp-sha256-tamper-fence",
+            "Universal Email MCP: 3-Gate Out-of-Band Approval & SHA-256 Tamper Fence",
+            "Cryptographically binding recipient, subject, and body digest so prompt injection cannot swap targets",
+            ("ZONE A · DRAFT STAGING & SHA-256 CONTENT BINDING (GATES 1 & 2)", TERRACOTTA_BG, TERRACOTTA),
+            ("ZONE B · SINGLE-USE APPROVAL TOKEN & UNKNOWN RECONCILIATION (GATE 3)", GREEN_BG, GREEN),
+            (
+                ("01", "Gate 1: Draft", "create_draft -> draft_id", "0 outbound bytes sent", TERRACOTTA, PANEL_IVORY),
+                ("02", "Gate 2: SHA-256", "Hash(id | to | subj | body)", "Locks exact wire payload", AMBER, PANEL_IVORY),
+                ("03", "Human Review UI", "Out-of-band confirmation", "Single-use signed token", BLUE, PANEL_IVORY),
+                ("04", "Gate 3: Verify", "Recomputes digest + HMAC", "Matches exact staged text", INDIGO, PANEL_IVORY),
+                ("05", "Audited Send", "Transmits + logs msg_id", "Invalidates token once", GREEN, PANEL_IVORY),
+                ("06", "Tamper / 403", "Edited recipient -> abort", "Timeout -> UNKNOWN poll", RED, RED_BG),
+            ),
+            ("hash", "sign", "out-of-band approval", "send", "abort"),
+            "Solid arrows: 3-gate cryptographic approval path | Dashed crimson: fail-closed tamper abort & timeout guard.",
+        ),
+        (
+            "email-mcp-oauth-pkce-neon-isolation",
+            "Universal Email MCP: OAuth 2.1 PKCE S256 & Isolated Cloud Deployment",
+            "Isolating multi-tenant credentials, Neon Postgres state, and Vercel deploys from static web sites",
+            ("ZONE A · OAUTH 2.1 PKCE S256 & PER-TENANT TOKEN SCOPING", INDIGO_BG, INDIGO),
+            ("ZONE B · ISOLATED VERCEL PROJECT, NEON STATE & 323-TEST CI GATE", GREEN_BG, GREEN),
+            (
+                ("01", "PKCE S256 Auth", "code_challenge + verifier", "Blocks auth-code intercept", INDIGO, PANEL_IVORY),
+                ("02", "Tenant Scopes", "1 mailbox -> 1 project_id", "Zero cross-tenant reads", BLUE, PANEL_IVORY),
+                ("03", "Isolated Vercel", "Dedicated cloud project", "Decoupled from docs site", TERRACOTTA, PANEL_IVORY),
+                ("04", "Neon Ledger", "Approval & job audit rows", "Parameterized SQL only", GREEN, PANEL_IVORY),
+                ("05", "323 Vitest CI", "Lint + typecheck + build", "Every PR verified green", AMBER, PANEL_IVORY),
+                ("06", "Scope Reject", "Foreign tenant -> 403", "Zero secret echo in logs", RED, RED_BG),
+            ),
+            ("PKCE", "bind", "isolated cloud deploy", "test", "403"),
+            "Solid arrows: OAuth 2.1 PKCE & isolated cloud pipeline | Dashed crimson: cross-tenant fail-closed block.",
         ),
     ]
     return tuple((lambda s=sp: _sunlit_6step_doc(*s)) for sp in specs)

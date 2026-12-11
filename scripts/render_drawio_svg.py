@@ -39,41 +39,41 @@ FORBIDDEN_LEAK_RE = re.compile(
     r"(?<!\d)(?:192\.168\.\d+|10\.33\.\d+|/(?:data|home|opt)/[A-Za-z0-9._-]+|(?i:[a-z]:\\(?:Users|Desktop)\\[^\s\"'<>]+)|(?<![0-9a-zA-Z])\.(?:18|141|15)(?=[:/\s\"',)\x60]|$))"
     r"|EasyConnect|elephant-goldfish|c3dgx\d*",
 )
-LEGACY_BEIGE_RE = re.compile(r"#(?:f2f0e9|f5f1e8|faf7f0|eee8dc|f8f7f4|e8dcc8)\b", re.IGNORECASE)
+LEGACY_BEIGE_RE = re.compile(r"#(?:f2f0e9|f5f1e8|faf7f0|eee8dc|f8f7f4|e8dcc8|f7f5f0|f6f5f0|efece4|fffdf9)\b", re.IGNORECASE)
 
 CONTAINER_PREFIXES = ("lane", "zone", "pool", "hdr", "ftr")
 CONTAINER_IDS = frozenset(("panel", "tiers", "legend", "title", "hdr_title", "hdr_sub", "ftr_legend"))
 LEGACY_UNMANAGED_STEMS = frozenset()
 OSEF_OWNED_STEMS = frozenset(("osef-compatible-mass-pooling", "osef-evidence-fusion"))
 
-SUNLIT_BG = "#F7F5F0"
-SUNLIT_CARD = "#FFFDF9"
-SUNLIT_SOFT = "#EFECE4"
-SUNLIT_BORDER = "#D6D1C4"
-SUNLIT_INK = "#1B1E23"
-SUNLIT_MUTED = "#525B6B"
+SUNLIT_BG = "#fafaf8"
+SUNLIT_CARD = "#ffffff"
+SUNLIT_SOFT = "#f0f0ee"
+SUNLIT_BORDER = "#d4d4d0"
+SUNLIT_INK = "#0a0a0a"
+SUNLIT_MUTED = "#525250"
 
 
 def _sunlit_map(color: str, role: str = "fill") -> str:
     low = (color or "").strip().lower()
     if role == "bg":
-        if low in ("", "#ffffff", "#fff", "#f8fafc", "#f7f8fa", "#fafaf8"):
+        if low in ("", "#ffffff", "#fff", "#f8fafc", "#f7f8fa", "#fafaf8", "#f7f5f0", "#f6f5f0"):
             return SUNLIT_BG
         return color
     if role == "fill":
-        if low in ("#ffffff", "#fff"):
+        if low in ("#ffffff", "#fff", "#fffdf9"):
             return SUNLIT_CARD
-        if low in ("#f8fafc", "#f1f5f9", "#f7f8fa", "#fafaf8"):
+        if low in ("#f8fafc", "#f1f5f9", "#f7f8fa", "#fafaf8", "#efece4", "#f0f0ee"):
             return SUNLIT_SOFT
         return color
     if role == "stroke":
-        if low in ("#cbd5e1", "#e2e8f0", "#94a3b8", "#d8dfeb"):
+        if low in ("#cbd5e1", "#e2e8f0", "#94a3b8", "#d8dfeb", "#d6d1c4", "#e2ded5"):
             return SUNLIT_BORDER
         return color
     if role == "ink":
-        if low in ("#0f172a", "#172033", "#0a0a0a", "#111827"):
+        if low in ("#0f172a", "#172033", "#0a0a0a", "#111827", "#1b1e23"):
             return SUNLIT_INK
-        if low in ("#475569", "#64748b", "#46536b"):
+        if low in ("#475569", "#64748b", "#46536b", "#525b6b"):
             return SUNLIT_MUTED
         return color
     return color

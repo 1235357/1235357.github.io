@@ -52,28 +52,35 @@ class StaticFigureTypographyTest(unittest.TestCase):
             with self.subTest(resource=resource[:60]):
                 self.assertTrue(resource.startswith(('#', 'data:font/ttf;base64,')))
 
-    def test_all_non_osef_figures_meet_sunlit_paper_v7_contract(self):
-        """Verify >=72 non-OSEF .drawio/.svg pairs at <=1160px on #F7F5F0 Sunlit Paper with zero 9.5px micro-text."""
-        osef_owned = {'osef-compatible-mass-pooling', 'osef-evidence-fusion'}
-        drawios = {p.stem for p in (ROOT / 'figures').glob('*.drawio') if p.stem not in osef_owned}
-        svgs = {p.stem for p in (ROOT / 'figures').glob('*.svg') if p.stem not in osef_owned}
-        self.assertGreaterEqual(len(drawios), 72, f'Expected >=72 non-OSEF .drawio diagrams, got {len(drawios)}')
+    def test_all_non_osef_figures_meet_luminous_qingzhi_v2_contract(self):
+        """Verify >=88 non-OSEF .drawio/.svg pairs at <=1160px on luminous #fafaf8/#ffffff ground with zero beige or 9.5px."""
+        synthetic_osef = sorted(p.name for p in (ROOT / 'figures').glob('osef-*.drawio')) + sorted(
+            p.name for p in (ROOT / 'figures').glob('osef-*.svg')
+        )
+        self.assertEqual(synthetic_osef, [], f'Synthetic OSEF drawio/svg must not exist: {synthetic_osef}')
+
+        drawios = {p.stem for p in (ROOT / 'figures').glob('*.drawio')}
+        svgs = {p.stem for p in (ROOT / 'figures').glob('*.svg')}
+        self.assertGreaterEqual(len(drawios), 88, f'Expected >=88 non-OSEF .drawio diagrams, got {len(drawios)}')
         self.assertEqual(drawios, svgs, f'Mismatched .drawio/.svg stems: {drawios ^ svgs}')
         self.assertIn('two-lifecycles', svgs)
 
         for stem in sorted(svgs):
             svg_path = ROOT / 'figures' / f'{stem}.svg'
             raw = svg_path.read_text(encoding='utf-8')
+            low = raw.lower()
             with self.subTest(svg=svg_path.name):
                 self.assertNotIn('<foreignObject', raw)
                 self.assertNotIn('font-size="9.5"', raw)
+                self.assertNotIn('#f7f5f0', low, f'{svg_path.name}: muddy #f7f5f0 beige found')
+                self.assertNotIn('#f6f5f0', low, f'{svg_path.name}: muddy #f6f5f0 beige found')
                 m_vb = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', raw)
                 self.assertIsNotNone(m_vb, f'{svg_path.name}: missing viewBox')
                 vb_w = float(m_vb.group(1))
                 self.assertLessEqual(vb_w, 1160.0, f'{svg_path.name}: width {vb_w} > 1160')
                 self.assertTrue(
-                    '#f7f5f0' in raw.lower() or '#f6f5f0' in raw.lower(),
-                    f'{svg_path.name}: missing Sunlit Paper #F7F5F0 ground',
+                    '#fafaf8' in low or '#ffffff' in low,
+                    f'{svg_path.name}: missing luminous #fafaf8/#ffffff ground',
                 )
                 font_sizes = [float(x) for x in re.findall(r'font-size="(\d+(?:\.\d+)?)"', raw)]
                 self.assertTrue(font_sizes, f'{svg_path.name}: no font-size attributes found')
