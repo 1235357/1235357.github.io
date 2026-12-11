@@ -76,7 +76,7 @@ test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunk
 });
 
 test('public project questions retrieve their source-backed summaries outside the fixture benchmark', () => {
-  assert.equal(PROJECT_SOURCE_DOCUMENTS.length, 10);
+  assert.equal(PROJECT_SOURCE_DOCUMENTS.length, 11);
   const ids = new Set(PROJECT_SOURCE_DOCUMENTS.map(doc => doc.id));
   assert.equal(ids.size, PROJECT_SOURCE_DOCUMENTS.length);
   assert.ok(DOCUMENTS.every(doc => !ids.has(doc.id)));
@@ -91,6 +91,10 @@ test('public project questions retrieve their source-backed summaries outside th
       mode: 'hybrid-rerank',
     });
     assert.equal(results.selectedCandidates[0]?.docId, doc.id);
+    if (doc.id === 'public-zebra-datawedge-ranking') {
+      assert.match(results.selectedCandidates[0].text, /three questions used for tuning/);
+      assert.match(results.selectedCandidates[0].text, /2\/3, 2\/3, and 3\/3/);
+    }
     const context = assemblePromptContext(results.selectedCandidates, doc.query, {projectSources: true});
     assert.match(context.renderedPrompt, /Match evidence to the named project/);
     assert.doesNotMatch(context.renderedPrompt.split('BEGIN EVIDENCE', 1)[0], /currency units/);
@@ -554,9 +558,20 @@ test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, comp
   assert.equal(wf.tableId, 'tbl-weflow-rbac-tiers');
   assert.ok(wf.computedMetrics.length >= 2 && !wf.computedMetrics.some((m) => /YoY/i.test(m.label)));
 
-  const osef = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Baseline Joint (%) and OSEF Fusion (%) on CrossTask Matched Dev-B.');
+  const osef = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Baseline Joint (%) and OSEF Fusion (%) for CrossTask and the original-endpoints check.');
   assert.equal(osef.matched, true);
   assert.equal(osef.tableId, 'tbl-osef-dev-metrics');
+  const osefResults = osef.matchedRows.map((row) => [
+    row['Matched Evaluation Split'], row['Baseline Joint (%)'], row['OSEF Fusion (%)'], row['Delta (pp)'],
+  ]);
+  assert.deepEqual(osefResults, [
+    ['CrossTask 3-action (locator + window planner)', 24.62, 27.25, '+2.63 pp'],
+    ['NIV 3-action (original endpoints)', 19.42, 16.32, '-3.10 pp'],
+  ]);
+  assert.deepEqual(osef.computedMetrics.map((metric) => metric.value), ['+2.63 pp', '-3.10 pp']);
+  assert.ok(osef.computedMetrics.every((metric) => metric.formula.includes('before rounding')));
+  const niv = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare joint success for NIV.');
+  assert.ok(niv.computedMetrics.some((metric) => metric.label.includes('NIV 4-action') && metric.value === '+2.78 pp'));
 
   const oob = runStructuredTableLookup(STRUCTURED_TABLES, 'Compare Gate 1 Deterministic Draft Render, Gate 2 Out-of-Band Human Sign-Off, and Gate 3 Pre-Send Digest Re-Hash.');
   assert.equal(oob.matched, true);

@@ -257,6 +257,7 @@ if (canEnhanceReading) {
   if (outlineLinks.length > 0) {
     const headingFor = link => document.getElementById(decodeURIComponent(link.hash.slice(1)));
     const activeChapters = [...document.querySelectorAll('.docs-tree [data-doc-key][aria-current="page"]')];
+    const mobileLocation = document.querySelector('[data-reading-location]');
     const sectionLinks = new Map();
     const chapterLinks = new Map();
     for (const link of outlineLinks) {
@@ -303,13 +304,19 @@ if (canEnhanceReading) {
         section = heading;
         if (heading.tagName === 'H2') chapter = heading;
       }
-      if (caseOutline && window.scrollY > 0
+      if (window.scrollY > 0
           && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
         section = headings.at(-1);
+        if (caseOutline || section?.tagName === 'H2') chapter = section;
+        else chapter = headings.findLast(heading => heading.tagName === 'H2');
       }
       if (!section || currentHeading === section) return;
       const wasReading = Boolean(currentHeading);
       currentHeading = section;
+      if (mobileLocation) {
+        mobileLocation.textContent = section.textContent.trim();
+        mobileLocation.hidden = !mobileLocation.textContent;
+      }
       for (const [heading, links] of sectionLinks) {
         for (const link of links) markCurrent(link, heading === section);
       }

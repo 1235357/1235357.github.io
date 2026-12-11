@@ -186,6 +186,19 @@ export const PROJECT_SOURCE_DOCUMENTS = Object.freeze([
     },
     text: 'The local approval ledger checks the account, draft identifier, approved content hash, expiry, and prior use. A token for a different content hash fails the check. A token already consumed is rejected on replay. These ledger tests use local fixtures. Provider submission and mailbox receipt are separate events.',
   }),
+  publicProjectNote({
+    id: 'public-zebra-datawedge-ranking',
+    title: 'Zebra TechDocs: trace the NFC and reboot FAQ ranks',
+    system: 'Lexical retrieval evaluation',
+    query: 'How did the DataWedge 15.0 FAQ rank the NFC, reboot, and DWDemo questions across v0, v1, and v2?',
+    source: {
+      section: 'Zebra TechDocs practicum · DataWedge 15.0 FAQ ranking run notes',
+      url: 'https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/V2-NOTES.md',
+    },
+    text:
+      'All three runs used the same DataWedge 15.0 FAQ snapshot. On the three questions used for tuning, v0, v1, and v2 ranked DWDemo first each time, NFC outside the top three then first twice, and reboot first, second, then first. The top-rank totals were 2/3, 2/3, and 3/3. The runs recorded no model generation or device testing.\n\n' +
+      'Version 2 scored the heading and body separately, normalized each by the square root of its unique-term count, and doubled the heading weight.',
+  }),
 ]);
 
 export const STRUCTURED_TABLES = Object.freeze([
@@ -472,21 +485,18 @@ export const STRUCTURED_TABLES = Object.freeze([
 
   Object.freeze({
     id: 'tbl-osef-dev-metrics',
-    title: 'OSEF (arXiv:2607.29401v3) Compatible-Mass Decoding Matched Comparisons',
+    title: 'OSEF (arXiv:2607.29401v3): Joint Success in Table 3(b) and Section 6.5',
     docId: 'mm-osef-compatible-mass',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
     unit: 'percentage points (pp)',
     columns: Object.freeze(['Matched Evaluation Split', 'Baseline Joint (%)', 'OSEF Fusion (%)', 'Delta (pp)']),
     rows: Object.freeze([
-      Object.freeze({ 'Matched Evaluation Split': 'NIV 3-action (16-bin ref)', 'Baseline Joint (%)': 28.10, 'OSEF Fusion (%)': 30.50, 'Delta (pp)': '+2.40 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'NIV 3-action (original endpoints)', 'Baseline Joint (%)': 28.10, 'OSEF Fusion (%)': 25.00, 'Delta (pp)': '-3.10 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'CrossTask Matched Dev-A', 'Baseline Joint (%)': 19.40, 'OSEF Fusion (%)': 24.15, 'Delta (pp)': '+4.75 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'CrossTask Matched Dev-B', 'Baseline Joint (%)': 21.80, 'OSEF Fusion (%)': 28.59, 'Delta (pp)': '+6.79 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'COIN Step Grounding Split', 'Baseline Joint (%)': 23.60, 'OSEF Fusion (%)': 27.10, 'Delta (pp)': '+3.50 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'Zero-Retrain Adapter Ensemble', 'Baseline Joint (%)': 22.90, 'OSEF Fusion (%)': 26.80, 'Delta (pp)': '+3.90 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'Single-Clip No-Pooling Ablation', 'Baseline Joint (%)': 20.10, 'OSEF Fusion (%)': 20.10, 'Delta (pp)': '0.00 pp' }),
-      Object.freeze({ 'Matched Evaluation Split': 'Multi-Video Distractor Pool (K=8)', 'Baseline Joint (%)': 16.50, 'OSEF Fusion (%)': 20.20, 'Delta (pp)': '+3.70 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'NIV 3-action (16-bin ref)', 'Baseline Joint (%)': 26.93, 'OSEF Fusion (%)': 29.33, 'Delta (pp)': '+2.40 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'NIV 4-action (16-bin ref)', 'Baseline Joint (%)': 18.29, 'OSEF Fusion (%)': 21.06, 'Delta (pp)': '+2.78 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'CrossTask 3-action (locator + window planner)', 'Baseline Joint (%)': 24.62, 'OSEF Fusion (%)': 27.25, 'Delta (pp)': '+2.63 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'COIN 3-action', 'Baseline Joint (%)': 24.77, 'OSEF Fusion (%)': 31.57, 'Delta (pp)': '+6.79 pp' }),
+      Object.freeze({ 'Matched Evaluation Split': 'NIV 3-action (original endpoints)', 'Baseline Joint (%)': 19.42, 'OSEF Fusion (%)': 16.32, 'Delta (pp)': '-3.10 pp' }),
     ]),
   }),
 
@@ -3397,60 +3407,47 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 1,
         label: 'MM-OSEF-P1',
         text:
-          '# OSEF: Evidence-to-Plan Adapter & Compatible-Mass Interval Pooling\n' +
-          'Given start and goal state descriptions over candidate videos, OSEF conditions ordered action-sequence predictions per candidate temporal interval and pools probability mass across overlapping same-video spans supporting the identical plan without retraining.\n\n' +
+          '# OSEF: Joint success under MAP and compatible-mass decoding\n' +
+          'This notebook transcribes four matched development comparisons from Table 3(b) and one reference-sensitivity check from Section 6.5 in OSEF v3, by Zhentong Ye and co-authors. Baseline Joint (%) is point MAP. OSEF Fusion (%) applies compatible-mass decoding to the same trained system within each row. CrossTask uses a CONQUER-derived locator and a window planner. The paper computes paired changes before rounding.\n\n' +
           '| Matched Evaluation Split | Baseline Joint (%) | OSEF Fusion (%) | Delta (pp) |\n' +
           '| --- | ---: | ---: | ---: |\n' +
-          '| NIV 3-action (16-bin ref) | 28.10 | 30.50 | +2.40 pp |\n' +
-          '| NIV 3-action (original endpoints) | 28.10 | 25.00 | -3.10 pp |\n' +
-          '| CrossTask Matched Dev-B | 21.80 | 28.59 | +6.79 pp |\n' +
-          '| COIN Step Grounding Split | 23.60 | 27.10 | +3.50 pp |',
-        tables: Object.freeze([TABLES_BY_ID['tbl-osef-dev-metrics']].filter(Boolean)),
+          TABLES_BY_ID['tbl-osef-dev-metrics'].rows.map((row) => {
+            const split = row['Matched Evaluation Split'];
+            const baseline = row['Baseline Joint (%)'].toFixed(2);
+            const compatibleMass = row['OSEF Fusion (%)'].toFixed(2);
+            return `| ${split} | ${baseline} | ${compatibleMass} | ${row['Delta (pp)']} |`;
+          }).join('\n') + '\n\n' +
+          'Sources: https://arxiv.org/html/2607.29401v3#S5.T3 and https://arxiv.org/html/2607.29401v3#S6.SS5',
+        tables: Object.freeze([TABLES_BY_ID['tbl-osef-dev-metrics']]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'MM-OSEF-P2',
         text:
-          '## Joint Success Predicates & No-Retrain Gains\n' +
-          'Across four matched development-data comparisons spanning NIV, CrossTask, and COIN (11 video sources, 14 evaluation settings across 9 planner families), compatible-mass decoding lifted mean joint success by +2.40 to +6.79 percentage points without updating model weights.\n\n' +
-          '### Zero-Gradient Adapter Log-Probability Reuse\n' +
-          'Pooling calibrated interval probabilities purely at decode time requires zero backward passes or optimizer state updates across held-out video benchmarks. Inference pipelines accumulate soft temporal overlaps cleanly using constant compute per candidate proposal.\n\n' +
-          '### Multi-Source Evaluation Parity\n' +
-          'Evaluating matched planner hypotheses across NIV, CrossTask, and COIN holds visual encoders and prompt schemas fixed so gains come strictly from evidence aggregation. Cross-dataset comparability stays clean because backbone architectures remain completely untouched across baselines.\n\n' +
-          '### Temporal Overlap Density Filtering\n' +
-          'Filtering spurious low-overlap video boundary shards ahead of probability fusion prevents noisy boundary proposals from distorting compatible sequence scores.\n\n' +
-          '### Discrete Planner Vocabulary Canonicalization\n' +
-          'Mapping synonymous procedural action verb pairs to unified label tokens prevents superficial phrasing variations from breaking interval compatibility grouping.',
+          '## What counts as joint success?\n' +
+          'Cross-video scene procedure planning returns a video, a time interval, and an ordered action plan. Joint success requires the correct video, at least 0.5 intersection over union for the interval, and every action label in order to match a single annotated reference. A plan that matches one reference can pass the plan score while a time window in another recording passes the video–interval score. That combination fails joint success.\n\n' +
+          'Across four matched development comparisons on NIV, CrossTask, and COIN, compatible-mass decoding increased mean joint success by 2.40 to 6.79 percentage points. Within each pair the weights, candidates, interval-conditioned predictions, and references stay fixed. Those comparisons measure a change in decoding within each system.\n\n' +
+          'Sources: https://arxiv.org/html/2607.29401v3#S4 and https://arxiv.org/html/2607.29401v3#S6.SS3',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'MM-OSEF-P3',
         text:
-          '## Single-Reference Endpoint Sensitivity Diagnostic\n' +
-          'Evaluating fixed model predictions on the 3-action NIV subset shifts joint success from +2.40 pp (16-bin temporal targets) down to -3.10 pp against original human endpoints.\n\n' +
-          'Exposing single-reference endpoint brittleness avoids overclaiming fixed-threshold localization precision.\n\n' +
-          'Compatible-mass decoding evaluates overlap IoU strictly across same-video interval hypotheses supporting identical action step sequences.\n\n' +
-          'No model weight gradients update during pooling; inference reuses existing adapter log-probabilities across overlapping candidate temporal spans.\n\n' +
-          'Cross-dataset protocols keep video sources, planner families, and evaluation split definitions unified across 14 reproducible benchmark tracks.\n\n' +
-          '### Probability Mass Pooling Across Compatible Same-Video Intervals\n' +
-          'When adjacent candidate clips in the same source video support the identical ordered action sequence, compatible-mass fusion accumulates evidence probability across overlapping temporal bounds.\n\n' +
-          '### Sensitivity Diagnosis Against Endpoint Annotation Noise\n' +
-          'Testing fixed model outputs on 16-bin targets versus original endpoints isolates dataset boundary variance cleanly from true procedural sequence accuracy.',
+          '## Why the reference endpoints matter\n' +
+          'Section 6.5 holds every NIV three-action prediction and reference-example identity fixed. With 16-bin reference intervals, MAP scores 26.93% and compatible mass scores 29.33%. With the original annotation endpoints, MAP scores 19.42% and compatible mass scores 16.32%. The paired gain moves from +2.40 to -3.10 percentage points. The selected videos, intervals, and plans are the same under each scoring convention.\n\n' +
+          'A prediction near the evaluation cutoff can pass with one reference projection and fail with another. In supplementary Figure S3, the horizontal axis varies the evaluation IoU cutoff while compatible-mass decoding keeps its own cutoff fixed at 0.5.\n\n' +
+          'Source: https://arxiv.org/html/2607.29401v3#S6.SS5',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'MM-OSEF-P4',
         text:
-          '## Separation of Grounding Hypotheses\n' +
-          'Retaining per-interval hypotheses prior to pooling keeps competing temporal evidence candidates distinct when the same video illustrates alternative step orderings.\n\n' +
-          '### Compatible-Plan Equivalence Classes\n' +
-          'Grouping temporal intervals strictly by identical canonical step sequences prevents conflating superficially overlapping action spans with diverging task goals. Interval probability pooling accumulates calibrated likelihood cleanly across matching same-video boundaries.\n\n' +
-          '### Diagnostic Breakdown by Sequence Length\n' +
-          'Stratifying joint success across 3-step and 4-step procedure horizons isolates cumulative compounding error from initial state localization errors. Single-reference endpoint ablations measure sensitivity against discrete human boundary annotations transparently.\n\n' +
-          '### Preserving Unmerged Competing Plan Hypotheses\n' +
-          'Maintaining distinct per-interval probability traces prior to equivalence pooling ensures competing procedure alternatives remain inspectable throughout downstream multimodal evaluation audits.',
+          '## How compatible-mass decoding pools complete plans\n' +
+          'Point MAP picks the single highest-probability video–interval–plan hypothesis. Compatible mass instead scores a proposed interval and complete plan by adding the joint probabilities of that same ordered plan across intervals from the same video with IoU at least 0.5 to the proposed interval. Each interval can contribute even when a different plan is its own most probable sequence. The compatible sets are computed for each proposed interval and can overlap.\n\n' +
+          'Figure 3(b) is an illustration. Two same-video intervals contribute about 0.30 and 0.29 to one complete plan, giving it more support than a single hypothesis at 0.31. The full example in the supplement uses all candidate intervals to choose the final endpoints. The reported experiments evaluate the resulting decision on development data.\n\n' +
+          'Sources: https://arxiv.org/html/2607.29401v3#S5.SS3 and https://arxiv.org/html/2607.29401v3#osef-cm-examples',
         tables: Object.freeze([]),
       }),
     ]),
@@ -4897,9 +4894,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-29',
     category: 'multimodal-osef-table',
-    query: 'Compare Baseline Joint (%) and OSEF Fusion (%) across CrossTask Matched Dev-B and NIV 3-action original endpoints.',
+    query: 'Compare Baseline Joint (%) and OSEF Fusion (%) for CrossTask and the original-endpoints check.',
     expectedDocIds: Object.freeze(['mm-osef-compatible-mass']),
-    expectedKeywords: Object.freeze(['6.79', '3.10', 'Compatible-Mass']),
+    expectedKeywords: Object.freeze(['2.63', '3.10', 'compatible-mass']),
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-osef-dev-metrics',

@@ -44,13 +44,14 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     )
     if outline or docs_tree_html:
         mobile_summary = 'On this page' if outline else 'Reading paths'
+        mobile_location = '<span class="mobile-outline-location" data-reading-location hidden></span>' if outline else ''
         mobile_nav = f'<nav aria-label="Article sections (mobile)">{outline}</nav>' if outline else ''
         mobile_tree = docs_tree_html.replace('name="reading-project"', 'name="mobile-reading-project"')
         mobile_series = (
             f'<details class="mobile-series-drawer"><summary>Browse all reading paths</summary>{mobile_tree}</details>'
             if (outline and mobile_tree) else mobile_tree
         )
-        mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}</summary>{mobile_nav}{mobile_series}</details>'
+        mobile_outline = f'<details class="mobile-outline"><summary>{mobile_summary}{mobile_location}</summary>{mobile_nav}{mobile_series}</details>'
         if outline and '</h1>' in content:
             content = content.replace('</h1>', '</h1>' + mobile_outline, 1)
         else:
@@ -470,18 +471,6 @@ def render_site(root, output, *, public_release=False):
         if has_rag_notebook else ''
     )
     has_triad_figure = (output / 'figures' / '00-rag-vs-finetuning-longcontext.svg').is_file()
-    triad_journal_figure = (
-        '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
-        '<div class="diagram-scroll-frame">'
-        '<img src="figures/00-rag-vs-finetuning-longcontext.svg" '
-        'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across update frequency, latency, and auditability." loading="eager" decoding="async">'
-        '</div>'
-        '<figcaption>Overview · Choosing between RAG, Fine-Tuning (LoRA), and Long-Context Prompting across Anyscale pillars. '
-        '<a href="figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · '
-        '<a href="figures/00-rag-vs-finetuning-longcontext.drawio">Editable Draw.io XML →</a></figcaption>'
-        '</figure>'
-        if has_triad_figure else ''
-    )
     labs_track = (
         '<section class="journal-track" id="track-labs" aria-labelledby="track-labs-title">'
         '<p class="reading-kicker">TRACK 02 · INTERACTIVE LABS</p>'
@@ -565,13 +554,13 @@ def render_site(root, output, *, public_release=False):
     if blog_catalog_section:
         curriculum_track = (
             '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
-            '<p class="reading-kicker">READING PATH · RAG VS FINE-TUNING VS LONG CONTEXT</p>'
-            '<h2 id="track-curriculum-title">Start with the architecture triad</h2>'
-            + '<details class="architecture-overview"><summary>Open the document RAG reading path</summary>'
-            + reading_path
-            + triad_journal_figure
-            + '</details></section>'
-        ) if (reading_path or triad_journal_figure) else ''
+            '<h2 id="track-curriculum-title">Document RAG field guide</h2>'
+            '<p>Start with one question from a fictional financial report, then follow the answer through retrieval and evidence checks.</p>'
+            '<a href="browser-rag/index.html#reading-path">Open the five-step reading path</a>'
+            + ('<p id="rag-vs-finetuning-longcontext-figure"><a href="browser-rag/index.html#rag-vs-finetuning-longcontext-figure">'
+               'Compare retrieval, fine-tuning and longer prompts</a></p>' if has_triad_figure and has_rag_guide else '')
+            + '</section>'
+        ) if has_rag_guide else ''
         systems_track = (
             '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
             '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
@@ -597,19 +586,18 @@ def render_site(root, output, *, public_release=False):
 
     project_picker = render_project_picker(all_atlas_pages, latest_dates) if has_portfolio else ''
     evidence_track = render_evidence_routes(
-        available_blog_pages, heading='How evidence moves through different projects',
+        all_atlas_pages, heading='Solve the same problem across projects',
     ) if has_portfolio else ''
     intro = (
         '<h1>Engineering notes</h1>'
         '<p class="journal-lead">What broke, what changed in the implementation, and what did the next check show? Choose a project to read the decisions in order.</p>'
-        + project_picker
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
         + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')
         + ('<a href="#track-atlas">Explore the project map</a>' if atlas_hub_section else '')
-        + ('<a href="#track-evidence">Compare evidence tasks</a>' if evidence_track else '')
+        + ('<a href="#track-evidence">Find a case by problem</a>' if evidence_track else '')
         + ('<a href="#track-labs">Try a browser lab</a>' if labs_track else '')
         + '</nav>'
-        + evidence_track + blog_catalog_section + atlas_hub_section + curriculum_track + labs_track + systems_track
+        + project_picker + evidence_track + atlas_hub_section + blog_catalog_section + curriculum_track + labs_track + systems_track
     )
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
@@ -753,7 +741,7 @@ def render_site(root, output, *, public_release=False):
         (output / 'browser-rag' / 'index.html').write_text(render_page(
             'A field guide to retrieval-augmented generation',
             render_guide(public_release=public_release, has_notebook=has_rag_notebook,
-                         has_triad_figure=has_triad_figure, available_project_blogs=available_blog_pages),
+                         has_triad_figure=has_triad_figure, available_project_blogs=all_atlas_pages),
             section='RAG',
             public_release=public_release, has_portfolio=has_portfolio, has_rag_guide=True,
             stylesheet_href='../' + stylesheet_href, path_prefix='../', page_class='rag-index-page',

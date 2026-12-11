@@ -17,7 +17,7 @@ tags:
 
 # OSEF: Which videos belong in the ranking?
 
-The OSEF paper's inventory contains **25,750 eligible videos** at the three-action setting. Just **9,986** come from sources with native procedure labels. If a summary calls the first number the number of videos on which we ranked the methods, what evidence should you ask for?
+In Figure 2, our three-action inventory contains **25,750 eligible videos**. Sources with native procedure labels account for **9,986**. Before using either count to describe a ranking experiment, find which videos and cases that experiment actually used.
 
 In cross-video scene procedure planning (CVSPP), one case asks for the recording, the time window, and an ordered set of actions that connects a described start state to a goal state. A source can supply enough material to construct many such cases while still making it difficult to tell whether a model learned to choose among plausible plans. This chapter follows that decision from the inventory to the audit. [Task and prediction examples](blog-osef-video-evidence.html) · [Paper section on benchmark construction](https://arxiv.org/html/2607.29401v3#S3)
 
@@ -25,7 +25,7 @@ In cross-video scene procedure planning (CVSPP), one case asks for the recording
 
 <figure class="kunling-figure" id="osef-benchmark-audit-fig2">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img src="figures/osef-paper-fig2-benchmark-audit.png" alt="Original OSEF Figure 2. Panel (a) shows the native query screening step. Panel (b) counts 25,750 eligible videos across four audit groups and shows a separate scale for three-action windows." width="2400" height="1350" loading="eager" decoding="async"></a></div>
-<figcaption><strong>Paper Figure 2.</strong> In panel (b), the left bars count videos and the right bars count constructed three-action windows. Follow the four labels under the chart to see how each group was used. <a href="https://arxiv.org/html/2607.29401v3#S3.F2">Figure 2 in the paper</a>.</figcaption>
+<figcaption><strong>Paper Figure 2.</strong> In panel (a), the wording check covers queries from sources with native procedure labels. In panel (b), the left bars count videos, and the right bars count constructed three-action windows. Figure reproduced from OSEF v3 by Zhentong Ye and co-authors. <a href="https://arxiv.org/html/2607.29401v3#S3.F2">Figure 2 in the paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
 </figure>
 
 Start with three sources that supply original action labels: NIV, COIN and CrossTask. Their left bars add to **147 + 7,341 + 2,498 = 9,986 videos**, or **38.8%** of the inventory. Add the right bars for those same sources and get **1,024 + 19,269 + 14,886 = 35,179 windows**, or **18.3%** of all **192,493** three-action windows. One video can produce multiple windows. The proportions answer different questions. [Original source counts and label types in Table 2](https://arxiv.org/pdf/2607.29401v3#page=4)

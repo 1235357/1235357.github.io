@@ -206,7 +206,7 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(latest['newspulse'], 'blog-newspulse-02-keep-the-run-together.html')
         self.assertEqual(latest['writing'], 'blog-academic-writing-02-sentence-count.html')
         self.assertEqual(latest['agent-continue'], 'blog-ac-04-rollback-evidence.html')
-        self.assertEqual(latest['zebra'], 'blog-zebra-02-versioned-triage.html')
+        self.assertEqual(latest['zebra'], 'blog-zebra-03-rank-the-right-faq.html')
         self.assertEqual(latest['cs496'], 'blog-cs496-02-audit-the-receipt.html')
         index = (self.output / 'blog.html').read_text(encoding='utf-8')
         zebra_card = next(card for card in index.split('</article>') if 'data-blog-project="zebra"' in card)

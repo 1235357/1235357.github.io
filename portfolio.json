@@ -132,7 +132,7 @@
       "role": "Builder of the Python index and browser lab",
       "period": "September 2026–present",
       "phase": "Browser-native lab · 10-chapter guide & 64-doc / 48-query notebook",
-      "summary": "Open a local PDF and see which passages match a question. Inspect the source locations, then check whether they support a draft.",
+      "summary": "Follow a financial question from the source table to retrieved passages, then check whether those passages support the draft.",
       "description": "Separates offline evidence preparation from per-question verification directly in the browser with zero server upload. Inspect token-level BM25 weights, dense cosine scores, RRF fusion, and explicit refusal gates alongside a separately packaged Python FastAPI contract.",
       "details": [
         "Preserves exact page numbers and UTF-16 character offsets from PDF.js parsing through chunking, Lexical BM25, and optional WebGPU retrieval so near-miss fiscal years are immediately visible.",
@@ -152,33 +152,37 @@
           "href": "projects/financial-rag.html"
         },
         {
-          "label": "Open browser lab",
+          "label": "Start with the worked example",
+          "href": "browser-rag/index.html#source-exercise-title"
+        },
+        {
+          "label": "Try your own PDF",
           "href": "browser-rag/inspector.html"
         },
         {
-          "label": "10-chapter field guide",
-          "href": "blog.html"
-        },
-        {
-          "label": "RAG guide",
-          "href": "browser-rag/index.html"
+          "label": "Read the five-step guide",
+          "href": "browser-rag/index.html#reading-path"
         },
         {
           "label": "Python API source",
           "href": "https://github.com/1235357/nvidia-financial-rag"
         },
         {
-          "label": "Inspect archived run",
+          "label": "Inspect an archived model run",
           "href": "07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved"
         }
       ],
       "featured_links": [
         {
+          "label": "Start with the worked example",
+          "href": "browser-rag/index.html#source-exercise-title"
+        },
+        {
           "label": "Project brief",
           "href": "projects/financial-rag.html"
         },
         {
-          "label": "Open browser lab",
+          "label": "Try your own PDF",
           "href": "browser-rag/inspector.html"
         }
       ]

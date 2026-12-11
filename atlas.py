@@ -29,6 +29,8 @@ CROSS_PROBLEM_EDGES = (
      'blog-zebra-02-versioned-triage', 'blog-cs496-evidence-agent'),
     ('rag', 'cs496', 'Check the evidence behind a draft',
      '05-generation-is-not-verification', 'blog-cs496-02-audit-the-receipt'),
+    ('rag', 'zebra', 'Find the failures that a single metric hides',
+     '06-evaluation-labels-before-scores', 'blog-zebra-03-rank-the-right-faq'),
     ('osef', 'llava-gi', 'Match an answer to its video interval or image',
      'blog-osef-video-evidence', 'blog-llava-gi'),
     ('debate', 'reviewreceipt', 'Trace a reviewed decision to its record',

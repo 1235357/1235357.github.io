@@ -49,6 +49,8 @@ FOLLOW_ON_CHAPTERS = {
     'zebra': (
         ('blog-zebra-02-versioned-triage', 'Verify the edition before changing a guide', 'blog-zebra-02-versioned-triage.html',
          'Compare the same support symptom in two editions and decide which documentation change the evidence supports.'),
+        ('blog-zebra-03-rank-the-right-faq', 'Why did the right FAQ rank lower?', 'blog-zebra-03-rank-the-right-faq.html',
+         'Trace three saved DataWedge queries and find the regression hidden by a flat top-1 count.'),
     ),
     'cs496': (
         ('blog-cs496-02-audit-the-receipt', 'Audit the answer and its receipt', 'blog-cs496-02-audit-the-receipt.html',
