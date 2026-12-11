@@ -13,7 +13,7 @@ tags: [nu-mscs, type/article, domain/financial-rag, architecture, learning]
 
 # One financial question, two software lifecycles
 
-A reader asks for NVIDIA’s annual revenue in FY2025. The search returns three passages: the right number, a note about that number, and a similarly titled table for the previous year. If the draft cites the wrong table, where do you start looking?
+A reader asks, “What was NVIDIA's annual revenue in FY2025?” The search returns three passages: the right number, a note about that number, and a similarly titled table for the previous year. If the draft cites the wrong table, where do you start looking?
 
 Start with what was already stored before anyone asked the question. Did the index preserve each table’s fiscal period, page, rows, and units? Then inspect the request. Which passages did it retrieve, and which made it into the prompt? Those two checks tell you whether the failure starts with the evidence already on disk or with how the question used it.
 
