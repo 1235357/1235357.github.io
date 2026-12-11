@@ -54,6 +54,27 @@ test('question guidance returns to retained passages after cancelled generation 
   await act(d.get('clear'));gate.resolve();await tick();await tick();await tick();
   assert.equal(guidance(),'Choose a PDF to begin.');assert.equal(d.get('run-query').disabled,true);assert.equal(d.get('status-title').textContent,'Waiting for a PDF');
 });
+test('clearing the question or source removes both views of BM25 evidence',async()=>{
+  const d=mount();
+  const summary=d.get('instant-evidence-summary');
+  const comparison=d.get('bm25-comparison');
+  d.get('pdf-file').files=[{name:'READER.pdf'}];
+  await act(d.get('pdf-file'),'change');
+  await act(d.get('build-chunks'));
+
+  for(const action of ['clear-query','clear']){
+    d.get('question-input').value='PRIVATE_ALPHA';
+    await act(d.get('run-bm25-query'));
+    assert.equal(summary.hidden,false);
+    assert.match(summary.textContent,/PRIVATE_ALPHA/);
+    assert.equal(comparison.hidden,false);
+
+    await act(d.get(action));
+    assert.equal(summary.hidden,true);
+    assert.equal(summary.textContent,'');
+    assert.equal(comparison.hidden,true);
+  }
+});
 test('an older mount template without optional question guidance retains parsing and preparation gates',async()=>{
   const d=dom();d.root.nodes.delete('question-guidance');d.get('pdf-file').disabled=true;
   assert.doesNotThrow(()=>app.mountPdfApp({document:d.document,root:d.root}));

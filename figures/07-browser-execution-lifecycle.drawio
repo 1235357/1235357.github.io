@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Browser RAG Runtime — Worker Isolation, Opt-In BM25 &amp; Stale-Write Epoch Lock" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Browser Inspector · From a selected PDF to an accepted retrieval" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
           <mxGeometry x="20" y="10" width="920" height="24" as="geometry" />
         </mxCell>
         <mxCell id="pdf" value="&lt;b&gt;Local PDF /&lt;/b&gt;&lt;br&gt;&lt;b&gt;Demo PDF&lt;/b&gt;" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0a0a0a;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
@@ -13,16 +13,16 @@
         <mxCell id="pw" value="&lt;b&gt;PDF.js Worker&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;UTF-16 Spans&lt;/span&gt;" style="shape=process;size=11;whiteSpace=wrap;html=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="204" y="152" width="150" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="idb" value="&lt;b&gt;Browser&lt;/b&gt;&lt;br&gt;&lt;b&gt;Store&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;IndexedDB&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="idb" value="&lt;b&gt;PDF Session&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Source + Chunks&lt;/span&gt;" style="shape=cylinder3;size=13;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=15;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="398" y="140" width="138" height="108" as="geometry" />
         </mxCell>
         <mxCell id="wgpu" value="&lt;b&gt;WebGPU&lt;/b&gt;&lt;br&gt;&lt;b&gt;MiniLM&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Dense Vectors&lt;/span&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="588" y="64" width="174" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="bm25" value="&lt;b&gt;Pure-JS BM25&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;Zero WebGPU Mode&lt;/span&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="bm25" value="&lt;b&gt;Pure-JS BM25&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12.5px;color:#475569&quot;&gt;No WebGPU&lt;/span&gt;" style="shape=manualInput;size=11;direction=east;whiteSpace=wrap;html=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="588" y="240" width="174" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="epoch" value="&lt;b&gt;Epoch&lt;/b&gt;&lt;br&gt;&lt;b&gt;UI Lock&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fee8de;strokeColor=#ff6b35;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
+        <mxCell id="epoch" value="&lt;b&gt;Active&lt;/b&gt;&lt;br&gt;&lt;b&gt;Attempt&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fee8de;strokeColor=#ff6b35;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="810" y="148" width="126" height="94" as="geometry" />
         </mxCell>
         <mxCell id="step_11" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -70,7 +70,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="txt_20" value="&lt;code&gt;BM25 lexical preview is opt-in and never acts as a silent fallback for failed WebGPU dense indexing&lt;/code&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#881337;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="txt_20" value="&lt;code&gt;A result must match the active runtime, document epoch and operation.&lt;/code&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#881337;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="24" y="362" width="912" height="24" as="geometry" />
         </mxCell>
       </root>

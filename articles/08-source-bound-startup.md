@@ -5,7 +5,7 @@ category: technical-article
 domain: financial-rag
 status: published
 created: 2026-10-13
-updated: 2026-12-10
+updated: 2026-12-11
 source_type: implementation-and-official-documentation-review
 metadata_version: 2
 tags: [nu-mscs, type/article, domain/financial-rag, api, packaging, software-design, provenance]
@@ -13,160 +13,151 @@ tags: [nu-mscs, type/article, domain/financial-rag, api, packaging, software-des
 
 # From installation to a source-bound service
 
-> **Scope guardrail:** Verifying SHA-256 artifact closure before binding an HTTP port prevents half-upgraded or tampered corpus indexes from ever serving live queries; optional features (such as structured statement selection) stay explicitly disabled when omitted rather than guessing defaults.
+An operator restarts a financial search service after a corpus build. The new `chunks.jsonl` is on disk, while `manifest.json` still describes the previous bytes. On another machine the snapshot is consistent, and the operator has deliberately left statement lookup unconfigured. Which machine should start?
 
-**Question.** Why does a service launcher refuse to listen on its TCP port whenever even one chunk file's SHA-256 differs from its manifest — and how do you safely serve **multi-hop queries** across that pinned corpus?
-
-A packaged RAG service rarely fails completely at import time; instead it starts cleanly and serves silently stale vectors, dangling chunk IDs, or half-enabled config flags. By gating startup on **cryptographic hash closure** (`Manifest -> Chunks -> Optional Statement Snapshot -> /readyz`), **leaving a feature off cleanly differs from misconfiguring it**, and compound multi-hop questions decompose safely over verified snapshots.
-
-<div class="def-card-swiss">
-  <div class="def-meta"><span class="def-kicker">DEPLOYMENT HYGIENE · SOURCE CLOSURE</span><strong class="def-term">Fail-Closed Startup Closure</strong></div>
-  <div class="def-body">Before accepting a single HTTP request, startup computes SHA-256 digests across the manifest, index shards, encoder config, and optional statement catalog. Any dangling link or checksum drift aborts launch rather than serving unverified context.</div>
-</div>
+The installed Python package makes these distinct outcomes. Its startup factory loads a verified **lexical** corpus. Supplying both the local PDFs and their reviewed fiscal declarations additionally enables a statement-cell snapshot. A mixed corpus stops construction. A consistent corpus with both optional inputs omitted can serve lexical queries. [Pinned startup guide](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/docs/verified-corpus-startup.md)
 
 <div class="notebook-callout">
-<span><strong>▶ Try this in the Jupyter RAG Notebook:</strong> Switch across corpus snapshots and watch versioned document sets drive retrieval and context packing cleanly inside <code>In [1]</code> &amp; <code>In [5]</code>.</span>
+<span><strong>Preview the evidence model.</strong> The separate browser Notebook lets you inspect source identities in <code>In [1]</code> and retained passages in <code>In [5]</code>. Run the Python example below to exercise the actual package startup factory.</span>
 <a href="browser-rag/notebook.html#cell-corpus">Open In [1] Pinned Corpus Explorer →</a>
 </div>
 
 ## Decide what the service will serve
 
-Read the diagram first to see how `Manifest & Chunks`, `Byte Match SHA-256`, and `Integrity Gate` establish the immutable `Corpus Registry` before `/readyz` turns green:
+Read the diagram first as a sketch of the startup sequence. The core corpus consists of an exact source registry, a manifest, newline-delimited chunk records and a completed build receipt. The factory checks their identities and the relationships among them before returning an HTTP application. For example, the document and page named by a chunk must agree with the registered source and the manifest's page count. [Pinned corpus verification](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py)
 
 <figure class="kunling-figure" id="source-bound-startup-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/08-source-bound-startup.svg" alt="Source-bound startup pipeline: Artifact Inputs (Manifest & Chunks) -> Byte Match (Pinned SHA-256) -> No Links Dangling? rhombus -> Corpus Registry -> Bind /readyz, with dashed fail-closed Abort Startup branch on mismatch." loading="eager" decoding="async">
+<img src="figures/08-source-bound-startup.svg" alt="Sketch of local artifact inputs, hash checks and relationship validation leading to a ready application or an aborted startup." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1 · Fail-closed startup closure verifying SHA-256 checksums and link integrity before binding /readyz. <a href="figures/08-source-bound-startup.svg">Open full-size SVG →</a> · <a href="figures/08-source-bound-startup.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · A schematic of verified inputs and the application boundary. In the package, the HTTP runner starts after the factory returns. The authenticated <code>/readyz</code> route reports that the application assembled. <a href="figures/08-source-bound-startup.svg">Open full-size SVG →</a> · <a href="figures/08-source-bound-startup.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 ### System Functional Decomposition (Diagram Nodes 1-6)
 
 <ol class="process">
-  <li><strong>Resolve Installed Artifact Roots</strong><span>Locate pinned manifest JSON, passage index, and encoder metadata relative to the immutable release directory.</span></li>
-  <li><strong>Verify SHA-256 Byte Closure</strong><span>Hash every referenced shard on startup so stale caches or interrupted builds cannot load silently.</span></li>
-  <li><strong>Check Cross-Reference Links</strong><span>Confirm every passage <code>doc_id</code> and parent table ID resolves inside the active registry with zero dangling links.</span></li>
-  <li><strong>Validate Optional Subsystems Explicitly</strong><span>Separate "cleanly omitted" optional features (both flags absent → OFF) from broken partial paths (one flag present → Abort).</span></li>
-  <li><strong>Bind <code>/readyz</code> Only After Gate Pass</strong><span>Expose live HTTP listeners strictly once immutable read-only stores are verified in memory.</span></li>
-  <li><strong>Decompose Multi-Hop Queries Safely</strong><span>Split compound questions across independent source-pinned sub-queries and refuse if any hop lacks grounded evidence.</span></li>
+  <li><strong>Check startup settings.</strong><span>Resolve the API credential, then require the two optional statement paths together when either is supplied.</span></li>
+  <li><strong>Capture the input bytes.</strong><span>Resolve absolute local paths. Catch unfinished or failed builds using their marker files. Record the source registry, manifest, chunk file and build receipt hashes.</span></li>
+  <li><strong>Read and validate the corpus.</strong><span>Verify hashes, expected counts, registered document identities and page references. Fit the in-memory lexical retriever on the requested registered scope.</span></li>
+  <li><strong>Build the optional statement snapshot.</strong><span>Load the declared local PDFs in the same selected scope and bind their bytes to explicit reviewed fiscal periods.</span></li>
+  <li><strong>Check again after assembly.</strong><span>Recheck the corpus closure and, if configured, the startup inputs for the statement snapshot. A changed input during assembly causes the factory to fail.</span></li>
+  <li><strong>Hand the accepted app to the runner.</strong><span>The CLI invokes the server after the factory returns. The application uses its accepted in-memory snapshot for requests.</span></li>
 </ol>
 
 ## Leaving a feature off differs from configuring it incorrectly
 
-Notice a critical boundary highlighted inside the interactive Archify startup graph below: if an operator provides **neither** the optional statement index nor its lookup flag, that capability stays cleanly **disabled** (`OFF`) while core retrieval still serves. However, supplying a path that fails hash verification **aborts startup immediately** — never silently degrading a configured capability into "disabled":
+The optional paths are the directory holding the original PDFs and the file containing fiscal declarations. Omit both for lexical mode. Supply one by itself and the factory rejects the settings before reading the corpus. Supply both and the loader validates the declarations, registered PDF bytes and requested document scope. The declaration names the fiscal year and quarter explicitly, including a null quarter for an annual report. When the configuration selects no declared reports, statement startup fails. [Factory and CLI](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py) · [Statement startup checks](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/statement_startup.py)
 
 <figure class="architecture-figure" aria-label="Installed corpus API startup and optional statement snapshot">
-<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP / VERIFIED CONTRACT</span><p>Follow accepted settings through verified passage data, the optional statement snapshot and a final input check. The dashed branch leaves statement selection unconfigured.</p></div>
+<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP</span><p>Follow the source registry and the completed corpus into the application. The optional branch adds the explicit fiscal declarations and original PDFs before the final input checks.</p></div>
 <iframe src="figures/corpus-startup.archify.html?theme=light" title="Archify map of the installed corpus startup path" loading="lazy"></iframe>
-<figcaption>Startup composition, with each component linked to its pinned source. Only accepted inputs advance; a failed startup check prevents listening. Original PDFs can produce retained layout omissions without invalidating startup. Editable <a href="figures/corpus-startup.archify.json">JSON</a> · <a href="figures/corpus-startup.archify.html?theme=light">Open full-size →</a>. This diagram explains the installed corpus launcher; it does not depict a GPU model run.</figcaption>
+<figcaption>Startup composition with pinned source references. The dashed path represents deliberately unconfigured statement selection. Original PDFs may record layout omissions in the accepted snapshot. Editable <a href="figures/corpus-startup.archify.json">JSON</a> · <a href="figures/corpus-startup.archify.html?theme=light">Open full-size →</a>.</figcaption>
 </figure>
 
-```python
-import hashlib, json
-from pathlib import Path
-
-def verify_corpus_closure(manifest_path: Path) -> dict:
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    root = manifest_path.parent
-    for entry in manifest["artifacts"]:
-        target = root / entry["path"]
-        if not target.is_file():
-            raise RuntimeError(f"Startup aborted: missing artifact {entry['path']}")
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
-        if actual != entry["sha256"]:
-            raise RuntimeError(f"Startup aborted: SHA-256 drift on {entry['path']}")
-    # Optional statement snapshot: both absent -> disabled cleanly; partial -> error
-    has_stmt = bool(manifest.get("statement_snapshot"))
-    has_flag = bool(manifest.get("enable_statement_route"))
-    if has_stmt != has_flag:
-        raise RuntimeError("Startup aborted: partial statement configuration (provide both or neither)")
-    return {"ready": True, "statement_enabled": has_stmt}
-```
+Both omitted, incomplete configuration and a failed byte check can therefore look different to an operator. Lexical mode produces an HTTP application. A partially configured or inconsistent startup raises an error before the runner receives an application. The exercise below lets you compare the outcomes using the package code.
 
 ## Multi-hop query decomposition over a pinned corpus
 
-Once a verified source-bound corpus is online, readers frequently ask compound questions that single-chunk retrieval cannot answer in one shot — such as *"Compare Q4 FY25 Data Center growth against our FY26 capex guidance"* (`Hop 1`: revenue history; `Hop 2`: forward capex guidance).
+A stable snapshot makes it possible to compare what two requests saw. Consider a dashboard comparing last year's gross margin against this year's target. The first request can cite a table with the historical margin. The second still needs a passage stating the target. A matching historical passage cannot supply that missing fact.
 
-Using **query decomposition**, an orchestrator splits the multi-hop query into smaller, independent sub-queries (`q1`, `q2`), queries the pinned corpus for each hop separately, and synthesizes an answer **only if every required hop retrieves grounded evidence**:
+An application orchestrator can ask the two questions separately, carry the relevant source and period for each, and check each requirement before comparing the two values. The installed lexical entry point takes one question per request. The orchestration below is a design sketch at the application layer. [Pinned query handler](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278)
 
 <figure class="kunling-figure" id="multihop-decomposition-loop-figure">
 <div class="diagram-scroll-frame">
-<img src="figures/08b-multihop-decomposition-loop.svg" alt="Multi-hop reasoning loop: Multi-Hop Question -> Query Decomposer -> parallel Sub-Query q1 and Sub-Query q2 -> Pinned Corpus -> All Hops Found? rhombus branching to Synthesized Cited Reply or Missing-Hop Refusal." loading="eager" decoding="async">
+<img src="figures/08b-multihop-decomposition-loop.svg" alt="Application design sketch showing two named evidence requirements, followed by a comparison when both are supported or an explicit missing-fact result." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 2 · Query decomposition loop checking each sub-hop independently against a pinned index before synthesis. <a href="figures/08b-multihop-decomposition-loop.svg">Open full-size SVG →</a> · <a href="figures/08b-multihop-decomposition-loop.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2 · A caller-side decomposition sketch. Check each requested value against its own source and period before calculating the comparison. <a href="figures/08b-multihop-decomposition-loop.svg">Open full-size SVG →</a> · <a href="figures/08b-multihop-decomposition-loop.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
-
-```python
-def run_multihop_rag(question: str, decomposer, retriever) -> dict:
-    sub_queries = decomposer(question)  # e.g. ["Q4 FY25 Data Center growth", "FY26 capex guidance"]
-    hop_evidence = {sq: retriever(sq) for sq in sub_queries}
-    missing = [sq for sq, hits in hop_evidence.items() if not hits or hits[0]["score"] < 0.78]
-    if missing:
-        return {"mode": "REFUSE", "missing_hops": missing, "evidence": hop_evidence}
-    return {"mode": "READY_FOR_SYNTHESIS", "missing_hops": [], "evidence": hop_evidence}
-```
-
-<div class="compare-pair">
-  <div class="compare-card is-positive">
-    <p class="compare-badge">VERIFIED PATTERN · HASH CLOSURE + HOP AUDIT</p>
-    <p class="compare-title">Verify full SHA-256 closure at boot and refuse incomplete multi-hop chains</p>
-    <p>Prevents mixed-version shard lookups at runtime and ensures multi-hop synthesis only proceeds when every decomposed sub-query clears the evidence floor.</p>
-  </div>
-  <div class="compare-card is-negative">
-    <p class="compare-badge">COMMON ANTI-PATTERN · SILENT FEATURE DISABLE</p>
-    <p class="compare-title">Dropping broken config flags silently and synthesizing from partial single-hop hits</p>
-    <p>Turns mistyped paths into invisible missing capabilities and lets models hallucinate missing Hop 2 figures from outdated Hop 1 chunks.</p>
-  </div>
-</div>
-
-<details class="audit-drawer">
-  <summary>Package Entrypoint &amp; Source Acceptance Scope Notes</summary>
-  <div class="audit-drawer-body">
-    <p>Startup acceptance tests distinguish cleanly between valid unconfigured optional snapshots (both config fields absent) and tampered artifacts (corrupted digests abort listener startup prior to binding HTTP ports). Retained OCR/layout warnings recorded during PDF build remain logged inside manifest diagnostics without masking startup parity.</p>
-  </div>
-</details>
-
-<aside class="summary-card" aria-label="Key engineering takeaways">
-  <p class="summary-kicker">KEY ENGINEERING TAKEAWAYS</p>
-  <div class="summary-grid">
-    <div class="summary-item"><strong>1. Abort Early on Digest Drift</strong><p>Verify every shard and manifest hash before exposing <code>/readyz</code>.</p></div>
-    <div class="summary-item"><strong>2. Off != Broken Configuration</strong><p>Require symmetric opt-in flags so partial/mistyped paths never degrade silently.</p></div>
-    <div class="summary-item"><strong>3. Audit Every Hop in Multi-Hop RAG</strong><p>Decompose compound questions and abstain explicitly whenever any sub-query lacks support.</p></div>
-  </div>
-</aside>
 
 ## Concrete Worked Trace: Fail-Fast Readiness Probe on Startup
 
-Suppose a deployment container boots with a freshly rebuilt `384`-dimension MiniLM chunk index (`index_manifest.json`), but an outdated environment variable still points the online query encoder to a `768`-dimension checkpoint. Without source-bound startup checks, the server binds port `8000`, passes a naive `GET /health -> 200` liveness check, and only crashes (or worse, truncates vectors silently) when the first real user query arrives.
+Run this script from the pinned Python checkout. The repo's `Artifact` test helper creates a one-passage synthetic corpus with known bytes. In an isolated Python 3.11 or newer environment, install the checkout with `python -m pip install ".[api]" pytest`. Save the example as a Python script and run it from the checkout root. It calls the actual startup factory and uses FastAPI's in-process `TestClient`. All fixture writes go to a temporary directory. [Pinned checkout](https://github.com/1235357/nvidia-financial-rag/tree/b94c92f0fa4c98914e5a2907e5044a943bea134a) · [Synthetic corpus helper](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_corpus_recipe.py#L38-L79)
 
-With source-bound startup, boot executes four deterministic checks *before* flipping `/ready` to `200`:
+```python
+from pathlib import Path
+from secrets import token_urlsafe
+from tempfile import TemporaryDirectory
+import sys
 
-```json
-{
-  "step1_manifest_sha256": "matched (64 docs, 1,240 chunks)",
-  "step2_embedding_dim": "FAIL (index=384 vs query_encoder=768)",
-  "step3_canary_query": "SKIPPED (halted at step2)",
-  "startup_decision": "EXIT_NON_ZERO (refuse live traffic)"
-}
+from fastapi.testclient import TestClient
+from nvidia_rag.serving import create_corpus_app
+
+sys.path.insert(0, str(Path.cwd() / "tests"))
+from test_corpus_recipe import Artifact
+
+
+token = token_urlsafe(32)
+headers = {"Authorization": f"Bearer {token}"}
+
+
+def create(artifact, **statement_options):
+    return create_corpus_app(
+        {"NVIDIA_RAG_API_TOKEN": token},
+        artifact_dir=artifact.directory,
+        source_registry=artifact.registry,
+        threshold=0.0,
+        top_k=5,
+        document_ids=None,
+        **statement_options,
+    )
+
+
+def show_failure(label, artifact, **statement_options):
+    try:
+        create(artifact, **statement_options)
+    except ValueError as error:
+        print(f"{label}: {error}")
+    else:
+        raise AssertionError(f"Expected startup to refuse {label}")
+
+
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    artifact = Artifact(root)
+    with TestClient(create(artifact)) as client:
+        ready = client.get("/readyz", headers=headers)
+        lexical = client.post(
+            "/v1/query", headers=headers, json={"question": "Revenue"}
+        )
+        statement = client.post(
+            "/v1/statement-candidates", headers=headers,
+            json={"question": "What was net income?"},
+        )
+        print("readiness:", ready.status_code, ready.json()["status"])
+        print("lexical:", lexical.status_code, lexical.json()["citations"])
+        print("statement:", statement.status_code, statement.json()["reason"])
+
+    show_failure("one optional path", artifact, statement_source_dir=root)
+    chunks = artifact.directory / "chunks.jsonl"
+    chunks.write_bytes(chunks.read_bytes() + b"\n")
+    show_failure("changed chunk bytes", artifact)
 ```
 
+```text
+readiness: 200 ready
+lexical: 200 ['report p.1']
+statement: 503 STATEMENT_INDEX_NOT_CONFIGURED
+one optional path: statement_source_dir and statement_fiscal_declarations must be supplied together
+changed chunk bytes: manifest chunks hash mismatch
+```
+
+Here, readiness means an application has been assembled. An unavailable optional route can coexist with that result. The invalid startup cases have no route response because the factory raises before returning. The public test suite also alters synthetic inputs during app assembly and verifies that the final recheck refuses the resulting snapshot. [Pinned startup tests](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py)
+
 <figure class="kunling-figure" id="startup-readiness-probe-figure">
-<div class="diagram-scroll-frame"><img src="figures/08c-startup-readiness-probe.svg" alt="Source-bound startup pipeline verifying manifest checksum, 384-d embedding dimension parity, and golden canary citation before exposing HTTP 200 readiness" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 3 — Source-Bound Startup &amp; Fail-Fast Readiness Probe.</strong> Verifying manifest checksums, vector dimensions, and a golden canary citation before opening traffic eliminates silent index-encoder drift. <a href="figures/08c-startup-readiness-probe.svg">Open full-size SVG →</a> · <a href="figures/08c-startup-readiness-probe.drawio">Editable Draw.io XML →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/08c-startup-readiness-probe.svg" alt="Schematic of a vector service design with checksum checks, dimension checks, a canary query and a readiness route." loading="lazy" decoding="async"></div>
+<figcaption>Figure 3 · A separate vector-service design sketch. The illustration's embedding dimensions and canary query are prospective checks. The observed Python example uses lexical retrieval and the package's authenticated <code>/readyz</code> marker. <a href="figures/08c-startup-readiness-probe.svg">Open full-size SVG →</a> · <a href="figures/08c-startup-readiness-probe.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-| Startup Verification Gate | Failure Caught at Boot | Consequence If Skipped |
-| :--- | :--- | :--- |
-| **Manifest &amp; File Checksum** | Truncated index upload or half-written disk snapshot | Intermittent runtime `KeyError` or silent missing filings |
-| **Dimension &amp; Metric Parity** | `384-d` index paired with `768-d` or unnormalized query model | Shape crash on first request or garbage cosine rankings |
-| **Golden Canary Citation** | Empty BM25 table or broken tokenizer config after upgrade | Live users receive 100% abstentions despite `HTTP 200` health |
-
-<div class="gz-callout is-verify">
-<p class="gz-callout-title">Unseen-Case Self-Check (Predict Before Inspecting)</p>
-<p>Suppose <code>q1</code> (<em>"FY25 gross margin"</em>) retrieves an exact passage with cosine <code>0.88</code>, while <code>q2</code> (<em>"FY26 gross margin target"</em>) hits nothing above <code>0.54</code> because management gave no quantitative target. Under naive Top-K merge vs. per-hop verification, what does the generator risk emitting?</p>
+<details class="audit-drawer">
+<summary>Package Entrypoint &amp; Source Acceptance Scope Notes</summary>
+<div class="audit-drawer-body">
+<p>The in-process script exercises the package's app factory and responses. The separate <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">recorded package acceptance</a> ran the installed command on owned local fixture listeners at revision <code>9687491</code>. Those fixtures exercised the configured and unconfigured routes. A financial claim still needs review against its original report, period, row, and units.</p>
 </div>
+</details>
+
+**Try another case.** A producer creates a fresh copy of the fixture and updates the chunk's page to 3. It also regenerates the manifests and receipts so every digest matches. The manifest still describes a two-page PDF. Which check should reject the snapshot?
 
 <details class="chapter-note">
-<summary>Check your prediction: hop-by-hop abstention</summary>
-<p>Naive chunk merging fills the prompt with strong <code>q1</code> FY25 passages alone, tempting an unconstrained LLM to extrapolate or copy FY25's gross margin as a "FY26 target." Per-hop gating detects <code>missing_hops=["FY26 gross margin target"]</code> and refuses the second comparison cleanly while citing verified FY25 figures.</p>
+<summary>Check your prediction</summary>
+<p>The corpus loader checks that a passage's page is within its referenced document. Matching byte hashes only show that the files agree with the recorded bytes. To replay the semantic check, make a fresh <code>Artifact</code>, set <code>artifact.records[0]["page_number"] = 3</code>, and call <code>artifact.sync()</code> before passing it to <code>show_failure</code>. The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_corpus_recipe.py#L87-L95">pinned fixture test</a> also checks this case.</p>
 </details>

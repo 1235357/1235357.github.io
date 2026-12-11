@@ -83,15 +83,17 @@ The public report lets a writer inspect sources without installing anything. The
 
 For a writer checklist, compare parameter meanings, names and types with an example before publication. Track whether independent case families expose the same issue. For the support pilot, freeze a version-aware question set and have a reviewer classify every draft as correct, needing clarification or incorrect. Clarification is useful when a missing version changes which source applies. The resulting answer review measures the pilot, while a documentation finding still needs evidence on its own page. [Proposed pilot in the decision brief](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md)
 
+**Work a DataWedge 15.0 case.** Open *Get Scanner Status* and read the opening description, then the first sentence under *Return Values*. The opening describes the status of the selected scanner. The return sentence describes the active DataWedge Profile, while the listed values include `WAITING` and `SCANNING` and the receiver example reads `RESULT_SCANNER_STATUS`. The source is enough to flag the return sentence for editorial review and keep the documented state list. Evidence about what a specific device returns would require a check on that device and version. [Official Get Scanner Status reference](https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/) · [December 8 decision brief](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md)
+
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
 ## Try the decision on a new case
 
-An older forum question says a command returned a value that contradicted the guide. Today, a script flags the same word in the current guide's migration notice. The issue reporter supplied no version. What can you record now, and what evidence would justify a writer edit?
+A developer using DataWedge 15.0 asks which result key to read for Get Config. Find *Return Values* and *Receive the GET_CONFIG result* in the same official guide. Compare the exact spelling in the two sections. What can you record for the writer, and what would justify recommending a key to the developer? [Official Get Config reference](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/)
 
 <details>
 <summary>Check yourself</summary>
 
-Keep the forum report as historical context. Open the current guide at the command description, the return-value table and the example. Confirm whether those passages describe the same version and operation. A migration notice can be correct. If the applicable version remains unknown, ask for it before drafting the answer. Open a writer case when you can show a concrete disagreement in a versioned source.
+The return section lists `com.symbol.datawedge.api.GET_CONFIG_RESULT` and the receiver example reads `com.symbol.datawedge.api.RESULT_GET_CONFIG`. Record both strings and their sections in the writer's issue. Ask engineering to confirm the key for the applicable release using an authoritative contract or an authorized device observation before giving a definitive support answer. Then align both sections with that result. [Official Get Config reference](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/) · [December 8 decision brief](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md)
 
 </details>
