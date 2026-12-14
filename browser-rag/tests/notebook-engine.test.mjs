@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 import {
@@ -11,6 +12,16 @@ import {
   PROJECT_SOURCE_DOCUMENTS,
   STRUCTURED_TABLES,
 } from '../notebook-corpus.mjs';
+
+test('the introductory WeFlow example names a public revision and scope test independently of corpus order', () => {
+  const html = readFileSync(new URL('../notebook.html', import.meta.url), 'utf8');
+  const intro = html.split('id="nb-first-run-title"')[1].split('</section>')[0];
+  const id = intro.match(/id="nb-source-example"[^>]*data-source="([^"]+)"/)?.[1];
+  const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.id === id);
+  assert.match(note.query, /WeFlow.*revision.*another room/);
+  assert.match(intro, /WeFlow.*version.*conversation/);
+  assert.doesNotMatch(intro, /fiscal declarations|statement indexing/);
+});
 import {
   assemblePromptContext,
   buildBm25TermContribData,

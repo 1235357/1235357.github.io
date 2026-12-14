@@ -2569,13 +2569,14 @@ function setupControls(sourceExample) {
   }
 
   colSel.addEventListener('change', () => selectCollection(colSel.value, null));
-  document.getElementById('nb-source-example').addEventListener('click', () => {
+  document.getElementById('nb-source-example').addEventListener('click', event => {
+    const handoff = PROJECT_SOURCE_DOCUMENTS.find(note => note.id === event.currentTarget.dataset.source);
     colSel.value = PROJECT_SOURCE_COLLECTION.id;
     state.mode = 'hybrid-rerank';
     state.topK = 5;
     document.getElementById('nb-topk').value = String(state.topK);
     document.getElementById('nb-topk-val').textContent = String(state.topK);
-    selectCollection(colSel.value);
+    selectCollection(colSel.value, handoff);
     const results = document.getElementById('cell-retrieval');
     results.focus({ preventScroll: true });
     results.scrollIntoView({ block: 'start' });
