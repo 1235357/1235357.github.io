@@ -9,6 +9,7 @@ ATLAS_LABS = (
     ('lab-notebook', 'Search public project notes', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Inspect ranked passages from notes on real projects, then open the pinned sources.'),
     ('lab-systems', 'Multi-System Glass-Box Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live interactive cells: SQL RBAC, Strata MoE/KV, RoleToolPruner+SHA-256, OSEF CM.'),
     ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Interactive L1-L6 bridge architecture, auth boundaries, and reboot recovery.'),
+    ('lab-handbook', 'Agent Delivery Handbook', 'https://1235357.github.io/agent-delivery-handbook/', '#002fa7', 'Four synthetic walkthroughs covering two-clock ledgers, outboxes, render gates, and storefront POD delivery.'),
 )
 
 def render_project_picker(available_pages, article_dates):
@@ -44,6 +45,8 @@ def render_project_picker(available_pages, article_dates):
 
 
 def _resolve_href(rel_path, path_prefix=''):
+    if rel_path.startswith(('http://', 'https://')):
+        return rel_path
     if path_prefix == '../' and rel_path.startswith('browser-rag/'):
         return rel_path[len('browser-rag/'):]
     return path_prefix + rel_path
@@ -207,8 +210,8 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         if lab[0] != 'lab-systems' or has_systems_lab
     ]
     lab_y = 626
-    lab_w = 228
-    gap = 20
+    lab_w = 228 if len(labs_visible) <= 4 else 198
+    gap = 20 if len(labs_visible) <= 4 else 14
     start_x = (1120 - (len(labs_visible) * lab_w + (len(labs_visible) - 1) * gap)) / 2
     for idx, (lab_id, lab_title, lab_rel, lab_color, lab_desc) in enumerate(labs_visible):
         lx = start_x + idx * (lab_w + gap)

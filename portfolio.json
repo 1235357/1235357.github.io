@@ -54,6 +54,26 @@
     "label": "Agent Continue v5.9.1 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
+  "handbook_entry": {
+    "eyebrow": "OPEN-SOURCE HANDBOOK · SYNTHETIC FIELD CASES",
+    "title": "Agent Delivery Handbook",
+    "summary": "Four standalone Python + interactive browser walkthroughs isolating production agent-delivery failure modes — two-clock ledger drift, outbox receipt reconciliation, prompt/model revision binding, and storefront HMAC + 300-DPI shell manifests — built strictly from synthetic fixtures.",
+    "meta": "Dedicated repository · 4 interactive walkthroughs · 83 offline stdlib unit tests",
+    "links": [
+      {
+        "label": "Open interactive handbook",
+        "href": "https://1235357.github.io/agent-delivery-handbook/"
+      },
+      {
+        "label": "Case 04 · Storefront & POD gate",
+        "href": "https://1235357.github.io/agent-delivery-handbook/storefront/index.html"
+      },
+      {
+        "label": "GitHub repository",
+        "href": "https://github.com/1235357/agent-delivery-handbook"
+      }
+    ]
+  },
   "methodology": {
     "title": "How I learn, then build",
     "intro": "I combine pattern-transfer diagnostics with the Elephant–Goldfish Model (EGM) as a working methodology: make understanding testable, make intent explicit, and keep implementation accountable to both.",
