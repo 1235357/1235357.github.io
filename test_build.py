@@ -918,18 +918,31 @@ class ProfileHierarchyTest(unittest.TestCase):
             self.assertIn(item['school'], self.output)
         self.assertIn('June 2028 (expected)', self.output)
 
-    def test_handbook_entry_and_atlas_expose_five_walkthroughs_and_case_05(self):
+    def test_handbook_entry_and_atlas_expose_six_walkthroughs_and_case_06(self):
         card = next(element for element in self.dom.elements
                     if element['tag'] == 'aside' and element['attrs'].get('id') == 'agent-delivery-handbook')
         content = ' '.join(' '.join(card['text']).split())
-        self.assertIn('5 interactive walkthroughs', content)
-        self.assertIn('113 offline stdlib unit tests', content)
+        self.assertIn('6 interactive walkthroughs', content)
+        self.assertIn('149 offline stdlib unit tests', content)
+        self.assertIn('Desktop Computer Use & UI receipt verification', content)
         case5_links = [element for element in self.dom.elements
                        if element['tag'] == 'a' and card in element['ancestors']
                        and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/outreach/index.html']
         self.assertEqual(len(case5_links), 1)
         self.assertEqual(''.join(case5_links[0]['text']), 'Case 05 · B2B outreach & RSI gate →')
-        self.assertIn('Five synthetic walkthroughs covering', self.output)
+        case6_links = [element for element in self.dom.elements
+                       if element['tag'] == 'a' and card in element['ancestors']
+                       and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/cua/index.html']
+        self.assertEqual(len(case6_links), 1)
+        self.assertEqual(''.join(case6_links[0]['text']), 'Case 06 · Computer Use & UI receipt →')
+        atlas_lab = next(element for element in self.dom.elements
+                         if element['tag'] == 'a'
+                         and element['attrs'].get('class') == 'atlas-lab-node'
+                         and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/')
+        atlas_desc = atlas_lab['attrs'].get('data-node-desc', '')
+        self.assertIn('Six synthetic walkthroughs covering', atlas_desc)
+        self.assertIn('Desktop Computer Use & UI receipt verification', atlas_desc)
+        self.assertIn('Six synthetic walkthroughs covering', self.output)
 
 
 def _wcag_luminance(hex_color):

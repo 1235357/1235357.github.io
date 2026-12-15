@@ -9,7 +9,7 @@ ATLAS_LABS = (
     ('lab-notebook', 'Search public project notes', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Inspect ranked passages from notes on real projects, then open the pinned sources.'),
     ('lab-systems', 'Multi-System Glass-Box Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live interactive cells: SQL RBAC, Strata MoE/KV, RoleToolPruner+SHA-256, OSEF CM.'),
     ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Interactive L1-L6 bridge architecture, auth boundaries, and reboot recovery.'),
-    ('lab-handbook', 'Agent Delivery Handbook', 'https://1235357.github.io/agent-delivery-handbook/', '#002fa7', 'Five synthetic walkthroughs covering two-clock ledgers, outboxes, render gates, storefront POD delivery, and B2B outreach + 72h RSI gates.'),
+    ('lab-handbook', 'Agent Delivery Handbook', 'https://1235357.github.io/agent-delivery-handbook/', '#002fa7', 'Six synthetic walkthroughs covering two-clock ledgers, outboxes, render gates, storefront POD delivery, B2B outreach + 72h RSI gates, and Desktop Computer Use & UI receipt verification.'),
 )
 
 def render_project_picker(available_pages, article_dates):
