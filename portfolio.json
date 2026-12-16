@@ -57,8 +57,8 @@
   "handbook_entry": {
     "eyebrow": "OPEN-SOURCE HANDBOOK · SYNTHETIC FIELD CASES",
     "title": "Agent Delivery Handbook",
-    "summary": "Six standalone Python + interactive browser walkthroughs isolating production agent-delivery failure modes — two-clock ledger drift, outbox receipt reconciliation, prompt/model revision binding, storefront HMAC + 300-DPI shell manifests, B2B outreach + 72h RSI deliverability gates, and Desktop Computer Use & UI receipt verification — built strictly from synthetic fixtures.",
-    "meta": "Dedicated repository · 6 interactive walkthroughs · 149 offline stdlib unit tests",
+    "summary": "Seven standalone Python + interactive browser walkthroughs isolating production agent-delivery failure modes — two-clock ledger drift, outbox receipt reconciliation, prompt/model revision binding, storefront HMAC + 300-DPI shell manifests, B2B outreach + 72h RSI deliverability gates, Desktop Computer Use & UI receipt verification, and noisy-reply/role gating + silent write-tool receipt checks + delayed cloud spend guardrails — built strictly from synthetic fixtures.",
+    "meta": "Dedicated repository · 7 interactive walkthroughs · 189 offline stdlib unit tests",
     "links": [
       {
         "label": "Open interactive handbook",
@@ -75,6 +75,10 @@
       {
         "label": "Case 06 · Computer Use & UI receipt",
         "href": "https://1235357.github.io/agent-delivery-handbook/cua/index.html"
+      },
+      {
+        "label": "Case 07 · Noise, Role & Spend gate",
+        "href": "https://1235357.github.io/agent-delivery-handbook/governance/index.html"
       },
       {
         "label": "GitHub repository",

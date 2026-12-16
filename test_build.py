@@ -918,13 +918,16 @@ class ProfileHierarchyTest(unittest.TestCase):
             self.assertIn(item['school'], self.output)
         self.assertIn('June 2028 (expected)', self.output)
 
-    def test_handbook_entry_and_atlas_expose_six_walkthroughs_and_case_06(self):
+    def test_handbook_entry_and_atlas_expose_seven_walkthroughs_and_case_07(self):
         card = next(element for element in self.dom.elements
                     if element['tag'] == 'aside' and element['attrs'].get('id') == 'agent-delivery-handbook')
         content = ' '.join(' '.join(card['text']).split())
-        self.assertIn('6 interactive walkthroughs', content)
-        self.assertIn('149 offline stdlib unit tests', content)
+        self.assertIn('7 interactive walkthroughs', content)
+        self.assertIn('189 offline stdlib unit tests', content)
         self.assertIn('Desktop Computer Use & UI receipt verification', content)
+        self.assertIn('noisy-reply/role gating', content)
+        self.assertIn('silent write-tool receipt checks', content)
+        self.assertIn('delayed cloud spend guardrails', content)
         case5_links = [element for element in self.dom.elements
                        if element['tag'] == 'a' and card in element['ancestors']
                        and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/outreach/index.html']
@@ -935,14 +938,22 @@ class ProfileHierarchyTest(unittest.TestCase):
                        and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/cua/index.html']
         self.assertEqual(len(case6_links), 1)
         self.assertEqual(''.join(case6_links[0]['text']), 'Case 06 · Computer Use & UI receipt →')
+        case7_links = [element for element in self.dom.elements
+                       if element['tag'] == 'a' and card in element['ancestors']
+                       and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/governance/index.html']
+        self.assertEqual(len(case7_links), 1)
+        self.assertEqual(''.join(case7_links[0]['text']), 'Case 07 · Noise, Role & Spend gate →')
         atlas_lab = next(element for element in self.dom.elements
                          if element['tag'] == 'a'
                          and element['attrs'].get('class') == 'atlas-lab-node'
                          and element['attrs'].get('href') == 'https://1235357.github.io/agent-delivery-handbook/')
         atlas_desc = atlas_lab['attrs'].get('data-node-desc', '')
-        self.assertIn('Six synthetic walkthroughs covering', atlas_desc)
+        self.assertIn('Seven synthetic walkthroughs covering', atlas_desc)
         self.assertIn('Desktop Computer Use & UI receipt verification', atlas_desc)
-        self.assertIn('Six synthetic walkthroughs covering', self.output)
+        self.assertIn('role-aware reply gating', atlas_desc)
+        self.assertIn('write-tool receipts', atlas_desc)
+        self.assertIn('delayed cloud spend guardrails', atlas_desc)
+        self.assertIn('Seven synthetic walkthroughs covering', self.output)
 
 
 def _wcag_luminance(hex_color):
