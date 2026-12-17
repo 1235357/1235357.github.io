@@ -71,21 +71,6 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     selected = [by_id[identifier] for identifier in selected_ids if identifier in by_id]
     more = [project for project in profile['projects'] if project['id'] not in selected_ids]
     selected_cards = ''.join(project_card(project, number) for number, project in enumerate(selected, 1))
-    handbook = profile.get('handbook_entry')
-    handbook_html = ''
-    if handbook:
-        handbook_meta = f'<p class="handbook-entry-meta">{text(handbook["meta"])}</p>' if handbook.get('meta') else ''
-        handbook_html = (
-            '<aside class="handbook-entry-card" id="agent-delivery-handbook" aria-label="Agent Delivery Handbook">'
-            '<div class="handbook-entry-copy">'
-            f'<p class="eyebrow">{text(handbook["eyebrow"])}</p>'
-            f'<h3>{text(handbook["title"])}</h3>'
-            f'<p class="handbook-entry-summary">{text(handbook["summary"])}</p>'
-            f'{handbook_meta}'
-            '</div>'
-            f'<div class="handbook-entry-links">{links(handbook["links"])}</div>'
-            '</aside>'
-        )
     more_rows = ''.join(archive_row(project) for project in more)
     more_projects = (
         f'''<section class="portfolio-section archive-section" aria-label="Additional open-source and research projects">
@@ -183,7 +168,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <img class="portrait-photo" src="{text(portrait['src'])}" width="2048" height="2048" alt="Portrait of Zhentong Ye" decoding="async"></a>
 <figcaption><a href="{text(portrait['profile'])}">LinkedIn →</a></figcaption></figure></section>
 {home_kpi_strip}
-<section id="projects" class="portfolio-section selected-work" aria-labelledby="projects-title"><div class="section-heading gz-sec-head"><h2 id="projects-title">Selected work</h2></div><div class="project-list selected-project-list">{selected_cards}</div>{handbook_html}</section>
+<section id="projects" class="portfolio-section selected-work" aria-labelledby="projects-title"><div class="section-heading gz-sec-head"><h2 id="projects-title">Selected work</h2></div><div class="project-list selected-project-list">{selected_cards}</div></section>
 {more_projects}
 <section class="demo-stage" id="demo" aria-labelledby="demo-title"><div class="demo-stage-head gz-sec-head"><p class="eyebrow">Browser labs</p><h2 id="demo-title">{text(demos[0]['title'])}</h2><p class="demo-stage-subtitle">{text(demos[0].get('subtitle', 'Ask your PDF a question. Follow the evidence on your device.'))}</p></div>
 <div class="demo-tabs" role="region" aria-label="Workspace controls">{switcher_html}<div class="demo-actions"><button class="demo-expand-button" type="button" aria-controls="project-demo" aria-expanded="false" hidden>Expand workspace</button><a class="demo-fullscreen-link" href="{text(demos[0]['src'])}" target="_blank" rel="noopener">Open in a full page →</a></div><p class="demo-expand-status" role="status" aria-live="polite"></p></div>
