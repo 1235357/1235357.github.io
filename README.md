@@ -1,5 +1,7 @@
 # Zhentong Ye — personal portfolio and engineering journal
 
+[Development and release handoff](docs/PORTFOLIO-HANDOFF.md)
+
 A personal GitHub Pages portfolio for Zhentong (Tony) Ye, a Northwestern University MSCS student, featuring selected AI engineering systems, research projects, an interactive browser RAG lab, and a continuing technical journal.
 
 The homepage introduces four systems and research projects with direct links to their case studies. The engineering library offers 13 project paths and an index organized by the reader's question: access, applicability, failure diagnosis, and evaluation. Returning readers can open a project's latest note or compare two projects on the interactive map.

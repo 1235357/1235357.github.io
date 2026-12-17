@@ -782,7 +782,7 @@ class ProfileHierarchyTest(unittest.TestCase):
             self.assertFalse(any(ancestor['attrs'].get('class') == 'contribution-record'
                                  for ancestor in row['ancestors']))
             folded.append(row['attrs']['id'])
-        self.assertEqual(visible, ['nvidia-rag', 'agent-continue', 'weflow-harness', 'osef'])
+        self.assertEqual(visible, ['agent-continue', 'nvidia-rag', 'weflow-harness', 'osef'])
         self.assertEqual(folded, [
             'forge-docs', 'cs496-evidence-agent', 'debate-engine',
             'reviewreceipt-deepspace', 'llava-gi', 'universal-email-mcp',

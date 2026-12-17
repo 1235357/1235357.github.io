@@ -130,7 +130,7 @@ html:has(>body.portfolio-page){color-scheme:light}
 .portfolio-page .personal-hero:not(.showcase-hero){padding:36px 0 25px}
 .portfolio-page #personal-title{font-size:clamp(46px,5.35vw,72px);margin:10px 0 12px;text-wrap:balance}
 .portfolio-page #personal-title span{white-space:nowrap}
-.portfolio-page .hero-intro{max-width:52ch;font-size:20px;line-height:1.65;color:var(--ink);margin:0 0 18px}
+.portfolio-page .hero-intro{max-width:54ch;text-wrap:pretty;font-size:20px;line-height:1.65;color:var(--ink);margin:0 0 18px}
 .portfolio-page .availability{font:600 15px/1.7 var(--ui);color:var(--muted);max-width:620px;margin:18px 0;padding-left:16px;border-left:3px solid var(--accent)}
 .portfolio-page .hero-actions{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:24px;font:650 16px/1.7 var(--ui)}
 .portfolio-page .personal-hero:not(.showcase-hero) .hero-actions{gap:4px 20px;margin-top:16px}
@@ -154,7 +154,7 @@ html:has(>body.portfolio-page){color-scheme:light}
 .portfolio-page .project-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .portfolio-page .selected-project-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .portfolio-page .portfolio-project{display:flex;flex-direction:column;min-width:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:var(--shadow-card);scroll-margin-top:84px;overflow:hidden}
-.portfolio-page .selected-project-list .portfolio-project{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(136px,0.78fr);align-items:stretch}
+.portfolio-page .selected-project-list .portfolio-project{display:grid;grid-template-columns:minmax(0,1fr) clamp(88px,9vw,132px);align-items:stretch}
 .portfolio-page .selected-project-list .project-card-body{order:1}
 .portfolio-page .selected-project-list .gz-art-banner{order:2;height:100%;min-height:220px;border-bottom:0;border-left:1px solid var(--line);border-radius:0}
 .portfolio-page .project-card-body{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;padding:22px 24px 24px}
@@ -162,7 +162,7 @@ html:has(>body.portfolio-page){color-scheme:light}
 .portfolio-page .project-heading .eyebrow{margin:0;font-size:12px;letter-spacing:.045em;line-height:1.6;color:var(--muted)}
 .portfolio-page .project-copy{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
 .portfolio-page .project-copy h3{font-size:25px;line-height:1.25;min-height:0;margin:0 0 10px}
-.portfolio-page .project-copy>.project-summary{margin:0 0 12px;color:var(--ink);font-size:16px;line-height:1.7}
+.portfolio-page .project-copy>.project-summary{text-wrap:pretty;margin:0 0 12px;color:var(--ink);font-size:16px;line-height:1.7}
 .portfolio-page .project-copy .project-role{margin:0 0 10px;color:var(--accent);font:750 14px/1.5 var(--ui)}
 .portfolio-page .project-copy .project-phase{margin:0 0 12px;color:var(--scope-ink);font:650 13.5px/1.6 var(--ui)}
 .portfolio-page .technology-list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
