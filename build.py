@@ -595,9 +595,16 @@ def render_site(root, output, *, public_release=False):
         '<p>Open the first article or read what changed most recently.</p>'
         f'{project_picker}</section>'
     ) if project_picker else ''
+    opening_case = (
+        '<p class="journal-lead">The model list loaded in about 35 milliseconds. '
+        'Why did the short chat requests in the same test time out? '
+        '<a href="blog-strata-04-request-admission.html">Follow the two requests</a>.</p>'
+        if 'blog-strata-04-request-admission.html' in all_atlas_pages else
+        '<p class="journal-lead">Choose a project or a question to follow a decision from problem to test.</p>'
+    )
     intro = (
         '<h1>Engineering notes</h1>'
-        '<p class="journal-lead">Follow the problems that shaped these projects, from which sources an assistant can read to how a local model’s answer is verified.</p>'
+        + opening_case
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
         + ('<a href="#track-projects">Read by project</a>' if project_track else '')
         + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')

@@ -11,8 +11,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
         'title': 'E-Commerce LLM Agent Platform',
         'subtitle': (
-            'A requirements, data audit, and architecture project for routing customer support, inventory questions, '
-            'and product content through shared retrieval, inference, and tool interfaces.'
+            'I designed shared interfaces for customer support, inventory forecasts and product descriptions. '
+            'My data audit identified nine repeated product IDs and a restocking rule that needed clarification.'
         ),
         'role': 'Agent Engineer / AI Technical Lead · Wenzhou-Kean University',
         'period': 'August 2026 – Present',
@@ -49,8 +49,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
         'title': 'Overseas Lead Qualification System',
         'subtitle': (
-            'An evidence-based comparison of B2B search providers and a prototype workflow that carries '
-            'product relevance, buyer identity, and contact verification into a human review step.'
+            'A company can match the product search even when its buyer or contact details are unclear. '
+            'I helped compare five providers and mapped the results to CRM fields so sales staff could trace each lead to its source.'
         ),
         'role': 'Agent Engineer and technical contributor · Wenzhou-Kean University',
         'period': 'August 2026 – Present',
@@ -87,8 +87,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'SOFTWARE ENGINEERING INTERNSHIP',
         'title': 'Artisk AI-Agent Product Project',
         'subtitle': (
-            'A collaborative AI-agent interface that lets four expert views share context and uses a typed knowledge '
-            'graph to keep recommendations connected to evidence.'
+            'I helped build four specialist views that share the same case and flag recommendations missing a source. '
+            'Our team recorded 41 tests covering the application architecture and citation rules.'
         ),
         'role': 'Engineer Intern · Artisk Inc. · Remote',
         'period': 'June–August 2026',
@@ -128,8 +128,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'NORTHWESTERN CS 310 · TEAM PROJECT',
         'title': 'NewsPulse Serverless News-to-Signal Pipeline',
         'subtitle': (
-            'A team-built pipeline for evaluating how derived news sentiment relates to a signal. My part focused '
-            'on the Python AWS Lambda signal and walk-forward backtest, plus a CLI for the upstream workflow.'
+            'Can a news signal beat a rule that always predicts a rise? I built a walk-forward backtest that fits the lag '
+            'on past observations and scores both rules on the same later trading dates.'
         ),
         'role': 'Signal/backtest and CLI contributor · Northwestern University',
         'period': 'Fall 2026',
@@ -145,7 +145,8 @@ RESUME_CASE_STUDIES = (
         'decisions': (
             (
                 'Respect the time boundary',
-                'I implemented the signal and walk-forward backtest in Python. The evaluation fits on earlier observations and excludes same-day news at prediction time.',
+                'I implemented the signal and walk-forward backtest in Python. The lag fit uses only earlier observations. '
+                'The signal can include news from the decision date and is scored against a later return.',
                 'The workflow includes an always-up comparison baseline.',
             ),
             (
@@ -167,8 +168,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'NORTHWESTERN CS 381 · INDIVIDUAL PROJECT',
         'title': 'Browser RAG Evidence Inspector',
         'subtitle': (
-            'A browser UI refactor that gives each document load and query its own result ownership, '
-            'so a late response cannot replace the evidence shown for a newer PDF or question.'
+            'I changed the browser interface to discard late search results when you switch PDFs or ask another question. '
+            'Eight new regression tests passed on the course version.'
         ),
         'role': 'Individual engineering project · Northwestern University',
         'period': 'Fall 2026',
@@ -206,8 +207,9 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'NORTHWESTERN CS 461 · INDIVIDUAL PROJECT',
         'title': 'Qwen2.5-3B Tool-Call Controller',
         'subtitle': (
-            'A Python controller for frozen Qwen2.5-3B-Instruct that validates model requests, retains typed '
-            'tool results by reference, and handles invalid inputs and missing capabilities explicitly.'
+            'I built a Python controller to validate tool calls and reuse earlier results. '
+            'On seven fixed course tasks, the same frozen model passed none with direct prompting and all seven with the controller, '
+            'including one expected refusal.'
         ),
         'role': 'Individual model-systems experiment · Northwestern University',
         'period': 'Fall 2026',
@@ -244,8 +246,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'NORTHWESTERN CS 496 · INDIVIDUAL PROJECT',
         'title': 'Version-Aware Support Evidence Gate',
         'subtitle': (
-            'A technical-documentation agent prototype that checks the product version, hardware, '
-            'and numeric prerequisites before it generates a support draft.'
+            'I built a prototype that checks a device and its software version against a guide before drafting support advice. '
+            'It asks for missing details and stops when a known requirement fails.'
         ),
         'role': 'Individual evidence-agent prototype · Northwestern University',
         'period': 'Fall 2026',
@@ -285,8 +287,8 @@ RESUME_CASE_STUDIES = (
         'eyebrow': 'WKU STUDENT PARTNERING WITH FACULTY',
         'title': 'Fine-Tuning LLaVA-GI for Medical Visual Question Answering',
         'subtitle': (
-            'A collaborative study of adapting LLaVA-13B to gastrointestinal visual question answering using '
-            'Kvasir-VQA and parameter-efficient LoRA fine-tuning.'
+            'Our team adapted LLaVA-13B to answer research questions about gastrointestinal images. '
+            'I helped prepare the examples and wrote scripts to generate answers for comparison with the Kvasir-VQA references.'
         ),
         'role': 'Research collaborator · Wenzhou-Kean University',
         'period': 'September 2024 – September 2025',

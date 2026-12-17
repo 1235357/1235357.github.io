@@ -43,6 +43,47 @@ def _dist_pt_svg_path(px, py, d):
 
 
 class ProjectPagesAndDiagramsTest(unittest.TestCase):
+    def test_partial_site_keeps_a_visible_first_action(self):
+        from project_pages import render_project_brief
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            for brief in (*PROJECT_BRIEFS, *RESUME_CASE_STUDIES):
+                with self.subTest(slug=brief['slug']):
+                    page = render_project_brief(brief, output_dir=Path(directory),
+                                                has_rag_guide=False, has_agent_continue_blog=False,
+                                                available_blog_pages=set())
+                    hero = page.split('class="hero-actions">')[1].split('</section>')[0]
+                    self.assertEqual(hero.split('<details')[0].count('class="primary-link"'), 1)
+                    if brief['slug'] in ('financial-rag', 'osef-video-evidence'):
+                        self.assertIn('href="#decisions-title"', hero)
+                        self.assertIn('id="decisions-title"', page)
+
+    def test_resume_entry_has_one_primary_route_and_keeps_other_resources(self):
+        from project_pages import render_project_brief
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for brief in (*PROJECT_BRIEFS, *RESUME_CASE_STUDIES):
+                for _, href, _ in brief['actions']:
+                    if href.startswith('../blog-'):
+                        (root / href[3:]).touch()
+            (root / 'blog-weflow-02-rbac-ledger.html').touch()
+            for brief in (*PROJECT_BRIEFS, *RESUME_CASE_STUDIES):
+                with self.subTest(slug=brief['slug']):
+                    page = render_project_brief(brief, output_dir=root, has_rag_guide=True,
+                                                has_agent_continue_blog=True)
+                    hero = page.split('class="hero-actions">')[1].split('</section>')[0]
+                    visible = hero.split('<details')[0]
+                    self.assertEqual(visible.count('<a '), 1)
+                    self.assertIn('class="primary-link"', visible)
+                    self.assertNotRegex(visible, r'href="[\w-]+\.html"')
+                    self.assertNotIn('class="primary-link"', hero[len(visible):])
+                    if brief['slug'] == 'artisk-agent-product':
+                        self.assertIn('href="#decisions-title"', visible)
+                        self.assertIn('href="financial-rag.html"', hero)
+                    if brief['slug'] == 'heterogeneous-systems':
+                        self.assertIn('blog-strata-04-request-admission.html', visible)
+
     def test_all_seven_canonical_project_brief_pages_build_cleanly(self):
         build.build()
         dist = ROOT / 'dist'

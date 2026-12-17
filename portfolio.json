@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build tools that retrieve evidence, run agent workflows, and make AI results easier to check. My projects span browser labs, model serving, and video understanding.",
+  "intro": "I build AI tools that let people check the answer. At Artisk, I worked on tracing recommendations back to sources. In my research, I match each plan to the video clip that supports it.",
   "availability": "Summer 2027 internships in applied AI, FDE, and software engineering",
   "selected_projects": [
     "nvidia-rag",
@@ -197,7 +197,7 @@
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
       "phase": "Public release v5.9.1 · MV3 scheduler + 26-tool (18+8) Windows/SSH MCP bridge",
-      "summary": "Cross-browser MV3 multi-turn automation paired with a 6-layer diagnostic Windows/OpenSSH MCP bridge (18 core + 8 toggleable Computer Use tools) keeping Linux GPU nodes off the public internet.",
+      "summary": "I built a browser extension to schedule follow-ups and a bridge to run tools on Windows and Linux. A failed upgrade test checks that the bridge can still return to the right version.",
       "description": "Routes browser agents through one shared fail-closed security gate across both OpenAI Official Tunnel stdio and persistent Cloudflare Workers OAuth 2.1 relays, while forwarding Windows OpenSSH agent identity cleanly to private Linux hosts without exposing keys or ports.",
       "details": [
         "Combines Chrome/Edge/Firefox MV3 automation (with paired-button Gemini consent gating and receipt-boundary dedup) with targeted L1–L6 reboot probing across loopback ports 39140–39150.",
@@ -261,7 +261,7 @@
       "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
       "period": "2026–present",
       "phase": "Public v6.3 source · Scoped retrieval, candidate tool selection and browser exercises",
-      "summary": "Multi-agent harness with conversation scopes, role-aware retrieval, a separate candidate-tool filter, and static checks during worktree integration.",
+      "summary": "A customer and a sales rep ask the same question. Should they see the same documents? I built tests and a browser lab to show how the caller’s role changes the results.",
       "description": "The public repo contains the edge adapter, SQLite retrieval code, and a browser lab. Its CI configuration runs source and browser checks on Linux and Windows.",
       "details": [
         "Uses domain-scoped lexical queries in the SQLite reference and filters hybrid text candidates before rank fusion. A separate context ledger controls which messages can enter or leave a role scope.",
@@ -325,7 +325,7 @@
       "role": "First author · Wenzhou-Kean University",
       "period": "September 2025–present",
       "phase": "First-author arXiv preprint · v3 · Three reader guides",
-      "summary": "Predicts an ordered action sequence and the video interval that supports it from a start–goal query and candidate videos.",
+      "summary": "Several clips can support the same sequence of actions. Pooling their scores improved joint success by 2.40–6.79 percentage points across four matched development comparisons.",
       "description": "Introduces Cross-Video Scene Procedure Planning (CVSPP), an 11-source benchmark with 25,750 eligible videos at the three-action setting, and compatible-mass decoding. The reader guides use four figures from the main paper and three from the supplement.",
       "details": [
         "Compatible-mass decoding improves mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN. The three-action NIV query-only control reaches 71.87% plan accuracy and 8.01% joint success.",

@@ -76,7 +76,7 @@ DOCS_TREE_GROUPS = (
 
 EXAMPLE_THREADS = {
     '01-two-lifecycles': ('Prepare the report once; a question about the other year needs its own query computation.', 'Reusable passages do not supply a permanently correct answer.'),
-    '04-preserve-evidence-before-embedding': ('Extract the table and keep the 240 value connected to its row, date, unit, and source page.', 'A retained number alone does not preserve the table relationship.'),
+    '04-preserve-evidence-before-embedding': ('Trace the Net income row back to the sample PDF and find the heading split across two passages.', 'Both amounts can survive a split even when the unit is cut off.'),
     '03-ranking-is-not-confidence': ('Compare a question with prepared passage representations to obtain ranked candidates.', 'A high similarity score is not a probability that the period and amount are correct.'),
     '05-generation-is-not-verification': ('Assemble the question and selected evidence into a prompt for an answer draft.', 'A valid citation can identify evidence without proving that the draft uses the right year.'),
     '06-evaluation-labels-before-scores': ('Compare the draft with the source row, period, and unit, then record the judgment.', 'This exposed teaching example cannot establish accuracy on unseen financial questions.'),
@@ -614,7 +614,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <span class="path-number" aria-hidden="true">0{ordinal}</span><div>
 <p class="reading-kicker">{escape(category)} · Chapter {slug[:2]}</p>
 <h3>{escape(title)}</h3><p>{escape(goal)}</p><span class="path-action">Read the lesson</span>
-<p class="path-example"><strong>Follow the example:</strong> {escape(example)}</p><p class="path-limit"><strong>Keep in mind:</strong> {escape(limit)}</p>
+<p class="path-example"><strong>Try this.</strong> {escape(example)}</p><p class="path-limit">{escape(limit)}</p>
 </div></a></li>''')
     notebook_hero_card = (
         '<section class="rag-launch-card" aria-labelledby="rag-launch-title">'
@@ -670,9 +670,26 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <p class="map-caption">Concept map only. No model runs on this page.</p></figure></section>
 ''' + evidence_track + notebook_hero_card + '''
 
-<section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">TRY THE IDEA BEFORE THE CODE</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04. These are not NVIDIA figures or model output.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>The candidate is <strong>240 million dollars (currency code unspecified)</strong>. The value 180 belongs to the previous year. A passage can mention the right metric while carrying the wrong period. Keep the row, date, and unit together when you inspect the source.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
+<section class="source-exercise" id="source-exercise-title" aria-labelledby="source-exercise-heading">
+<div><p class="reading-kicker">TRY THE IDEA BEFORE THE CODE</p>
+<h2 id="source-exercise-heading">The right row.<br>The right year.</h2>
+<p>How much net income did the company report for the year ended January 31, 2025? Include the unit in your answer.</p>
+<p class="example-label">Fictional teaching example. The figures were written for this guide.</p></div>
+<div>
+<div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0">
+<p class="table-hint">Dollars in millions · scroll horizontally if needed</p>
+<table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead>
+<tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div>
+<details><summary>Check your reasoning</summary>
+<p>Net income was <strong>240 million dollars</strong>. The 2025 column gives 240, and the heading supplies the unit. The 2024 column gives 180. The table leaves the currency code unspecified.</p></details>
+<h3>What if the unit is missing?</h3>
+<p>In a different table, a passage shows <code>Revenue | 240 | 180</code>. Can you report FY2025 revenue in dollars? What would you check first?</p>
+<p><a href="../04-preserve-evidence-before-embedding.html#your-learning-task">Inspect both passages in Chapter 04</a></p>
+<details><summary>Check the revenue question</summary>
+<p>Find the original table. Check that 240 falls under FY2025 in the Revenue row and look for the currency and scale. If the heading says USD thousands, the amount is <strong>$240,000</strong>. Without the unit, leave the dollar amount unresolved.</p></details>
+</div></section>
 <section class="rag-guide-section" id="reading-path" aria-labelledby="path-title">
-<div class="guide-section-heading"><p class="reading-kicker">01 / BUILD THE MENTAL MODEL</p><h2 id="path-title">One question. Five useful distinctions.</h2>
+<div class="guide-section-heading"><p class="reading-kicker">01 / BUILD THE MENTAL MODEL</p><h2 id="path-title">Five checks for a financial answer</h2>
 <p>Read in this order on your first visit. The chapter numbers preserve the original series; the steps follow the path from source to evaluation. These are reading steps, not the lab's operation stages.</p></div>
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">

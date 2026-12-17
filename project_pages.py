@@ -48,19 +48,21 @@ PROJECT_BRIEFS = (
         'eyebrow': 'RETRIEVAL · BROWSER LAB · 10-CHAPTER FIELD GUIDE',
         'title': 'NVIDIA Financial RAG',
         'subtitle': (
-            'Follow a financial question from the source table to retrieved passages, then check whether those passages support the draft. '
-            'The PDF lab runs locally in your browser. The Python API is packaged separately.'
+            'How can you check a figure quoted from an annual report? I built a browser tool that takes you from a search result '
+            'to the exact page and passage in your PDF. The file stays on your device.'
         ),
         'role': 'AI-assisted engineering project · Zhentong Ye',
         'period': 'September 2026 – Present',
         'metrics': (
-            ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#002fa7'),
-            ('10 Chapters', 'Decision-by-decision field guide with luminous Qingzhi Draw.io figures', '#ff6b35'),
-            ('Contract Tests', 'Browser retrieval, source integrity, and release checks', '#4a6400'),
+            ('64 documents', 'Seven subject areas, including 15 synthetic filings, for 48 evaluation queries', '#002fa7'),
+            ('14 project notes', 'Separate search collection with links to public sources', '#ff6b35'),
+            ('14 project-note queries', 'Hybrid reranking put the expected note first in each built-in check', '#4a6400'),
             ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#c59b00'),
         ),
         'actions': (
             ('Start with the worked example', '../browser-rag/index.html#source-exercise-title', True),
+            ('Search the 14 project notes', '../browser-rag/notebook.html?collection=project_sources#cell-retrieval', False),
+            ('Inspect the 14 project-note checks', 'https://github.com/1235357/1235357.github.io/blob/a114cc9a86a340cbae92164f1776e46aab3e8c22/browser-rag/tests/notebook-engine.test.mjs#L78-L101', False),
             ('Try your own PDF', '../browser-rag/inspector.html', False),
             ('Open the interactive notebook', '../browser-rag/notebook.html', False),
             ('Read the five-step guide', '../browser-rag/index.html#reading-path', False),
@@ -123,10 +125,11 @@ export function assembleProvenanceContext(input) {
                 'Verified in Chapters 01 & 04 plus live PDF.js chunk inspection in browser-rag/inspector.html.',
             ),
             (
-                '02 · Ranking Order Is Not Confidence',
-                'Cosine similarity always returns a top-k list even when the requested fiscal year or line item is absent. '
-                'Combining Lexical BM25 inspection with calibrated abstention rules separates relevant passages from high-scoring near-misses.',
-                'Demonstrated interactively via the Lexical BM25 term-breakdown panel and Chapter 03 threshold diagram.',
+                '02 · Check which revenue figure the top result supports',
+                'In Chapter 03, the search asks for both segment revenue and company-wide revenue. '
+                'Reranking put the Data Center Compute row first in the synthetic Horizon Photonics filing.',
+                'That row shows $3,560 million for Q1 FY2026 and $2,410 million for Q1 FY2025. '
+                'A separate paragraph gives the company totals of $4,480 million and $3,180 million for those quarters.',
             ),
             (
                 '03 · Explicit Failure Contracts & Pinned Same-Origin Assets',
@@ -167,8 +170,8 @@ export function assembleProvenanceContext(input) {
         'eyebrow': 'AGENTIC RUNTIME · MV3 EXTENSION · WINDOWS–LINUX MCP BRIDGE',
         'title': 'Agent Continue v5.9.1',
         'subtitle': (
-            'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a 6-layer (L1–L6) '
-            'verified 26-tool (18 core + 8 toggleable Computer Use) Windows and OpenSSH MCP bridge keeping Linux GPU workstations off the public internet.'
+            'I built a browser extension that schedules follow-up requests and connects to tools on Windows and Linux. '
+            'When an upgrade failed in a test, the Windows bridge restored both the working version and its rollback target.'
         ),
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
@@ -248,10 +251,10 @@ function syncPolicyFromDisk() {
                 'The v5.9.1 source and local test fixtures document the specific responses. The chapter traces what the probes can establish.',
             ),
             (
-                '02 · Persistent Workers Default, Targeted Reboot Recovery & 18+8 Tool Split',
-                'Switching remote relay default from ephemeral Quick Tunnels to persistent cloudflare-worker URLs, replacing blind reinstall fallback with targeted /readyz vs 401 probes, '
-                'and auditing the exact 18 core + 8 toggleable Computer Use tools eliminates silent disconnects and tool-count confusion.',
-                'Verified across Connect Hub diagnostic ladders, TUN Fake-IP (198.18.0.0/15) checks, and OpenSSH Agent Forwarding.',
+                '02 · Diagnose a failed connection after restart',
+                'The bridge uses a persistent Cloudflare Worker address by default. The connection screen checks whether '
+                'the bridge responds and whether it recognizes the browser. These checks help users decide when to pair again.',
+                'In the chapter example, the local service returned HTTP 200 while the browser’s pairing check returned HTTP 403.',
             ),
             (
                 '03 · Paired-Button Gemini Consent Guard & Honest Channel Prompts',
@@ -274,8 +277,8 @@ function syncPolicyFromDisk() {
         'eyebrow': 'MULTI-AGENT HARNESS · ROLE-SCOPED RETRIEVAL · APACHE-2.0',
         'title': 'WeFlow-Harness',
         'subtitle': (
-            'Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, '
-            'role-scoped retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
+            'I built tests and a browser lab to check which documents the team’s assistant could show each user. '
+            'In a local test, the same search returned only the public FAQ for the customer role and added an internal note for sales.'
         ),
         'role': 'Contributor & open-source showcase/verification builder · Apache-2.0 (foundation by Yingda Yu & contributors)',
         'period': '2026 – Present',
@@ -283,14 +286,14 @@ function syncPolicyFromDisk() {
             ('34 MCP Tools', 'JSON-RPC tool registry and a separate candidate filter', '#ff6b35'),
             ('4-Tier RBAC', 'Role-scoped lexical reference and filtering before hybrid rank fusion', '#002fa7'),
             ('5-Stage Lab', 'Browser exercises for comparing scope, search, and tool selection', '#047857'),
-            ('6-Chapter Guide', 'Published showcase docs & collision-free Draw.io architecture SVGs', '#ffd500'),
+            ('2 sample records', 'One public FAQ and one internal note in the role test', '#ffd500'),
         ),
         'actions': (
             ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
             ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
             ('Follow a project question through Forge and Grass', '../blog-weflow-07-context-in-a-real-workflow.html', False),
             ('Replay a staged draft', '../blog-weflow-06-durable-draft.html', False),
-            ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
+            ('Read the companion guide on the WeFlow site', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
             ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
             ('Systems Case Study', 'heterogeneous-systems.html', False),
         ),
@@ -353,10 +356,11 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
                 'Tested across dual-OS GitHub Actions CI (ubuntu-latest + windows-latest) and browser lab Stage 1.',
             ),
             (
-                '03 · RoleToolPruner & AST Cross-File Merge Gates',
-                'Giving every worker full write access inflates tool-selection error rates and breaks concurrent edits. '
-                'Pruning the 34-tool catalog by role and validating cross-file imports via AST before merge prevents silent regressions.',
-                'Implemented and verified in Python harness tests and mirrored in browser lab Stage 4.',
+                '03 · Check tool choices and code changes separately',
+                'The assistant filters the proposed tools when a task requires read-only access. '
+                'A separate check looks for Python calls that a change in another file would break.',
+                'Stage 4 of the browser lab illustrates tool selection. In a merge test, the checker caught a call '
+                'with two arguments after a change on another branch made a third argument mandatory.',
             ),
         ),
         'extra_sections': (),
@@ -373,8 +377,9 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'eyebrow': 'FIRST-AUTHOR RESEARCH · ARXIV:2607.29401V3 · VIDEO EVIDENCE GROUNDING',
         'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Scene Procedure Planning',
         'subtitle': (
-            'Given a redacted start–goal query, a requested action count, and shuffled candidate videos, OSEF predicts an ordered action sequence '
-            'linked to its supporting video and time interval—pooling compatible overlapping intervals at decode time without retraining.'
+            'I studied how to predict a sequence of actions and locate it in the right video. '
+            'Pooling evidence from overlapping clips for the same sequence improved joint success by 2.40–6.79 percentage points '
+            'in four matched comparisons on development data.'
         ),
         'social_preview': {
             'title': 'OSEF v3: Video Evidence for Procedure Planning',
@@ -485,8 +490,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'eyebrow': 'PRACTICUM DELIVERY · VERSION-AWARE DOCUMENTATION VERIFICATION',
         'title': 'Northwestern Forge × Zebra & CS 496 Evidence Agent',
         'subtitle': (
-            'The practicum team reviewed 54 public forum cases and verified nine findings in a separate audit of live Zebra TechDocs. '
-            'The public portal presents both. My individual CS 496 hardware-precondition agent is described separately below.'
+            'Which support questions point to gaps in the documentation? I helped our team review 54 forum cases '
+            'and publish nine findings from a separate audit of Zebra’s guides. My CS 496 prototype checks whether a guide applies to a device.'
         ),
         'role': 'Team contributor (Northwestern The Forge Practicum) & prototype author (CS 496)',
         'period': 'Fall 2026 (Delivered December 2026)',
@@ -597,8 +602,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'eyebrow': 'SYSTEMS ENGINEERING CASE STUDY · LOCAL MOE INFERENCE & MULTI-AGENT OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
         'subtitle': (
-            'A 125B-A6B MoE model configured for a 262,144-token context on a single 24 GB GPU with 250 GiB of DDR5 host memory. '
-            'The one-slot local runtime is configured as a standby tier in a three-tier routing design. The platform also uses script-based evidence gates and on-demand media generation.'
+            'I helped the team check whether a model server could accept a chat while busy. '
+            'In one test, a long request occupied the only slot. The server returned its model list in about 35 ms while short chat requests timed out.'
         ),
         'role': 'Technical Co-Lead & Infrastructure Contributor · Spartina Technology (co-developed with Founder & Architect Yingda Yu)',
         'period': 'May 2026 – Present',
@@ -695,8 +700,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'eyebrow': 'EVALUATION SYSTEMS · STRUCTURED CRITIQUE & BLIND HUMAN REVIEW',
         'title': 'DebateEngine v0.2.0 & ReviewReceipt',
         'subtitle': (
-            'Two open-source evaluation tools addressing AI review bias: DebateEngine enforces Pydantic v2 typed cross-critique with mandatory '
-            'Devil’s Advocate rotation and SARIF CI export; ReviewReceipt masks candidate identity and order for reproducible blind human ballots.'
+            'I built two tools to make disagreements easier to inspect. DebateEngine can preserve a dissenting critique alongside the final verdict. '
+            'ReviewReceipt hides who wrote each answer and shows the answers in opposite orders to two reviewers.'
         ),
         'role': 'Author & builder · Open-source Python package, GitHub Action & React/Hono web app',
         'period': '2026',
@@ -910,12 +915,30 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
                 break
 
     # Keep action links strictly valid in partial synthetic builds (e.g., FreshBuildTest without browser-rag or blog)
+    # The first click from a resume should explain this case, even for private work.
+    primary_target = {
+        'wku-ecommerce-agent': ('See the inventory audit', '#decisions-title'),
+        'wku-overseas-lead-qualification': ('See the provider comparison', '#decisions-title'),
+        'artisk-agent-product': ('See how the views share a case', '#decisions-title'),
+        'qwen-tool-call-controller': ('Compare the two task sets', '#project-summary'),
+        'heterogeneous-systems': ('Trace the timeout', '../blog-strata-04-request-admission.html'),
+        'weflow-harness': ('Compare the two roles', '../blog-weflow-02-rbac-ledger.html'),
+        'agent-continue': ('Trace a failed upgrade', '../blog-ac-04-rollback-evidence.html'),
+    }.get(brief['slug'])
+    if primary_target and primary_target[1].startswith('../') and not (output_dir / primary_target[1][3:]).is_file():
+        primary_target = ('See the design decisions', '#decisions-title')
+    actions = list(brief['actions'])
+    if primary_target:
+        actions = [(*primary_target, True)] + [
+            (label, href, False) for label, href, _ in actions if href != primary_target[1]
+        ]
+    primary_html = ''
     actions_html = []
     has_reading_entry = False
-    for act_label, href, is_primary in brief['actions']:
+    for act_label, href, is_primary in actions:
         if not has_rag_guide and ('browser-rag/' in href or href in ('../journal.html', '../blog.html')):
             continue
-        action_page = href.split('#', 1)[0]
+        action_page = href.split('#', 1)[0].split('?', 1)[0]
         if action_page in ('../browser-rag/notebook.html', '../07-operational-receipts.html'):
             if not (output_dir / action_page.removeprefix('../')).is_file():
                 continue
@@ -931,11 +954,19 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         entry = ' data-case-reading-entry' if href == reading_href else ''
         has_reading_entry = has_reading_entry or bool(entry)
         suffix = ' <span>→</span>' if is_primary else ' →'
-        actions_html.append(f'<a{cls}{entry} href="{escape(href, quote=True)}">{escape(act_label)}{suffix}</a>')
-    reading_link = (
-        f'<p class="case-path-link"><a data-case-reading-entry href="{escape(reading_href, quote=True)}">'
-        f'{escape(reading_label)}</a></p>'
-        if reading_href and not has_reading_entry else ''
+        link = f'<a{cls}{entry} href="{escape(href, quote=True)}">{escape(act_label)}{suffix}</a>'
+        if is_primary:
+            primary_html = link
+        else:
+            actions_html.append(link)
+    if not primary_html:
+        primary_html = '<a class="primary-link" href="#decisions-title">See the design decisions <span>→</span></a>'
+    if reading_href and not has_reading_entry:
+        actions_html.append(f'<a data-case-reading-entry href="{escape(reading_href, quote=True)}">{escape(reading_label)} →</a>')
+    resources = (
+        '<details class="case-resources"><summary>More links</summary>'
+        f'<div class="project-links">{"".join(actions_html)}</div></details>'
+        if actions_html else ''
     )
 
     stats_html = ''.join(
@@ -963,7 +994,9 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         f'<h3>{escape(head)}</h3>'
         f'<p>{escape(body)}</p>'
         f'<p class="methodology-practice">{escape(proof)}</p>'
-        '</article>'
+        + ('<a href="../03-ranking-is-not-confidence.html#ranking-vs-threshold-figure">Compare the ranked passages →</a>'
+           if brief['slug'] == 'financial-rag' and head.startswith('02') and has_rag_guide else '')
+        + '</article>'
         for head, body, proof in brief['decisions']
     )
 
@@ -1055,8 +1088,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <h1 id="brief-title">{escape(brief["title"])}</h1>
 <p class="hero-intro">{escape(brief["subtitle"])}</p>
 <p class="availability"><strong>{escape(brief["role"])}</strong> · {escape(brief["period"])}</p>
-<div class="hero-actions">{"".join(actions_html)}</div>
-{reading_link}
+<div class="hero-actions">{primary_html}{resources}</div>
 </div>
 </section>
 <div class="case-reading-content">

@@ -1077,7 +1077,19 @@ ol.process>li>span{grid-column:2;font:400 15px/1.65 var(--ui);color:var(--muted)
   .portfolio-page .home-kpi-card{padding:12px}
 }
 
-.project-brief-page .case-path-link{margin:14px 0 0;font:650 .95rem/1.5 var(--ui)}
+.project-brief-page .personal-hero h1{font-size:clamp(34px,4.3vw,60px);text-wrap:balance;overflow-wrap:anywhere}
+.project-brief-page .hero-intro{max-width:66ch;line-height:1.5;text-wrap:pretty}
+.project-brief-page .project-brief-hero{padding-block:22px}
+.project-brief-page .project-brief-hero-copy{max-width:980px}
+.project-brief-page .hero-actions{margin-top:16px;gap:8px 20px;align-items:flex-start}
+.project-brief-page .case-resources{min-width:0;flex:1 1 136px}
+.project-brief-page .case-resources summary{width:fit-content;padding-block:12px;color:var(--accent);cursor:pointer}
+@media(max-width:640px){.project-brief-page .case-resources{flex-basis:100%}}
+.project-brief-page .case-resources .project-links{margin:0;gap:8px 22px}
+.project-brief-page #project-summary{scroll-margin-top:4.5rem}
+.portfolio-page .home-kpi-value span{color:var(--accent)}
+.portfolio-page .home-kpi-label{font-size:14px;text-wrap:pretty}
+.portfolio-page .home-kpi-card:focus-visible{outline-offset:-4px}
 .project-brief-page .case-reading-content{grid-column:content;min-width:0}
 .project-brief-page .case-reading-nav{
   position:sticky;inset-block-start:0;z-index:5;display:flex;gap:4px;margin:0 0 20px;

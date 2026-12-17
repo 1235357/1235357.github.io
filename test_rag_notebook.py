@@ -130,8 +130,13 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIn('class="gz-art-badge"', home)
         self.assertNotIn('class="home-quick-nav"', home)
         self.assertIn('aria-label="Explore the portfolio"', home)
-        for label in ('Project case studies', 'Engineering notes', 'Browser labs', 'Project map'):
-            self.assertIn(f'>{label}</strong>', home)
+        routes = home.split('aria-label="Explore the portfolio">', 1)[1].split('</nav>', 1)[0]
+        self.assertEqual(routes.count('class="home-kpi-card"'), 4)
+        for slug, label in (('artisk-agent-product', 'Agent development'), ('zebra-techdocs', 'Documentation audit'),
+                            ('heterogeneous-systems', 'Model serving'), ('osef-video-evidence', 'Video research')):
+            self.assertIn(f'href="projects/{slug}.html"', routes)
+            self.assertIn(f'>{label} <span', routes)
+            self.assertTrue((self.dist / 'projects' / f'{slug}.html').is_file())
         self.assertIn('v5.9.1', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
