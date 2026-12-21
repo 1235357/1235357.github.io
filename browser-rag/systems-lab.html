@@ -76,7 +76,8 @@
         <header class="sl-cell-header">
           <div>
             <p class="eyebrow">Cell 1</p>
-            <h2 id="h-sl-1">Which search candidates can this role see?</h2>
+            <h2 id="h-sl-1">Which messages can I read?</h2>
+            <a class="sl-doc-link" href="#sl-context-scope">Try the two-chat ranking experiment ↓</a>
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../blog-weflow-harness.html" target="_top">WeFlow Docs →</a>
@@ -107,12 +108,13 @@
         </details>
 
         <section class="sl-subcard sl-context-compare" id="sl-context-scope" aria-labelledby="sl-context-title">
-          <h3 id="sl-context-title">A search preference and a room's access scope</h3>
-          <p>Search three invented passages. Compare a project preference over all sample passages with a simulated lookup restricted to the allowed room.</p>
+          <h3 id="sl-context-title">Can a better ranking keep a message private?</h3>
+          <p>Two sample chats mention a release window. Training says Tuesday. Packaging says Thursday. You can read only Packaging. Keep both room menus on Packaging and change the bonus from 2× to 4×. Which search still shows Tuesday?</p>
           <form id="sl-context-form" class="sl-param-grid">
             <label class="sl-field"><span>Search words</span><input name="term" type="search" value="release window" maxlength="120"></label>
             <label class="sl-field"><span>Project preference</span><select name="hint"><option>Packaging</option><option>Training</option><option value="">None</option></select></label>
             <label class="sl-field"><span>Allowed room</span><select name="scope"><option>Packaging</option><option>Training</option></select></label>
+            <label class="sl-field">Ranking bonus<select name="bonus"><option value="2">2×</option><option value="4">4×</option></select></label>
             <button type="submit" class="sl-btn sl-btn-sm">Compare searches</button>
           </form>
           <p id="sl-context-summary" role="status" aria-live="polite"></p>

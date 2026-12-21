@@ -24,7 +24,7 @@
       "id": "systems-lab",
       "title": "Systems Lab",
       "tab_label": "Systems Lab",
-      "subtitle": "Change a user’s permissions or estimate how much GPU memory a model needs.",
+      "subtitle": "Try giving one chat a higher search score. Can you keep a private message out of the results?",
       "src": "browser-rag/systems-lab.html?embed=1"
     },
     {
@@ -260,7 +260,7 @@
       "role": "Contributor & harness builder · Apache-2.0 (base by Yingda Yu)",
       "period": "2026–present",
       "phase": "5-stage lab · 10 Part II notes · Dual-OS CI",
-      "summary": "Run the same search as two people with different permissions. See which messages each person can read.",
+      "summary": "Two chats give different release dates. I built a test harness to check whether a search could reveal a message from a private chat.",
       "description": "Imagine asking a work assistant about a deadline you also discussed in a private chat. Which messages can it use?",
       "details": [
         "The search filters messages by permission before it combines the rankings. A strong keyword match in a private chat stays out of the work results.",

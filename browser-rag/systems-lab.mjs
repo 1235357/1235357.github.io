@@ -10,7 +10,7 @@ const CONTEXT_EXAMPLE = Object.freeze([
   { id: 'T1', project: 'Training', text: '# Release window\nTuesday is reserved for onboarding.' },
 ]);
 
-export function compareContextSearch(query, projectHint, roomScope) {
+export function compareContextSearch(query, projectHint, roomScope, bonus = 2) {
   const tokens = query.toLowerCase().split(/[\s,，、;；]+/u).filter(Boolean);
   const matches = CONTEXT_EXAMPLE.map(record => {
     const lowerText = record.text.toLowerCase();
@@ -21,7 +21,7 @@ export function compareContextSearch(query, projectHint, roomScope) {
 
   return {
     preferred: matches.map(row => {
-      const multiplier = row.project === projectHint ? 2 : 1;
+      const multiplier = row.project === projectHint ? bonus : 1;
       return { ...row, multiplier, score: row.base * multiplier };
     })
       .sort((a, b) => b.score - a.score),
@@ -383,18 +383,18 @@ if (typeof document !== 'undefined') {
 
   function renderContextSearch() {
     const form = document.getElementById('sl-context-form');
-    const { preferred, scoped } = compareContextSearch(form.elements.term.value, form.elements.hint.value, form.elements.scope.value);
+    const { preferred, scoped } = compareContextSearch(form.elements.term.value, form.elements.hint.value, form.elements.scope.value, Number(form.elements.bonus.value));
     const table = document.getElementById('sl-context-scores');
     const status = document.getElementById('sl-context-summary');
     status.textContent = preferred.length
-      ? `Project preference: ${preferred.map(row => row.id).join(' → ')}. Room scope: ${scoped.map(row => row.id).join(' → ') || 'no eligible match'}.`
+      ? `Project preference: ${preferred.map(row => row.project + ' (' + row.id + ')').join(' → ')}. Room scope: ${scoped.map(row => row.id).join(' → ') || 'no eligible match'}.`
       : 'Neither search found a matching passage.';
     const scopeRanks = new Map(scoped.map((row, index) => [row.id, index + 1]));
     table.replaceChildren(...preferred.map(row => {
       const tr = el('tr');
       const source = el('th', '', `${row.id} · ${row.project}`);
       source.scope = 'row';
-      const scopedResult = scopeRanks.has(row.id) ? `#${scopeRanks.get(row.id)} · score ${row.base}` : 'Excluded by scope';
+      const scopedResult = scopeRanks.has(row.id) ? `#${scopeRanks.get(row.id)} · score ${row.base}` : 'Outside the allowed room';
       tr.append(source, el('td', 'sl-context-passage', row.text), el('td', '', row.matched.join(', ')),
         el('td', '', `${row.base} × ${row.multiplier} = ${row.score}`), el('td', '', scopedResult));
       return tr;

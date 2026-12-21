@@ -32,7 +32,7 @@ What if you quadruple the bonus? Packaging wins, but Training still appears belo
 <figcaption>Follow the Training document through both searches. Where does it drop out? <a href="figures/weflow-project-preference-and-room-scope.svg">SVG →</a> · <a href="figures/weflow-project-preference-and-room-scope.drawio">Draw.io →</a></figcaption>
 </figure>
 
-## Worked Numeric Trace (`query = "release window"`)
+## Why did the other Packaging message disappear?
 
 Here are the three sample passages with the original 2× bonus. P2 belongs to Packaging. Why doesn’t it appear in either result?
 
@@ -46,7 +46,9 @@ Here are the three sample passages with the original 2× bonus. P2 belongs to Pa
 
 Yingda Yu and the Spartina contributors built WeFlow and PowerContext. Their chat search checks room access first. A separate tool for searching local Markdown files gives extra points to matching project paths.
 
-I built the test harness and the three sample passages. In [Systems Lab](browser-rag/systems-lab.html#sl-context-scope), switch from project preference to room access and watch what happens to T1. P2 stays out because it contains neither search term.
+I built the test harness and the three sample passages. In [Systems Lab](browser-rag/systems-lab.html#sl-context-scope), leave **Project preference** and **Allowed room** on Packaging. Change **Ranking bonus** to 4× and click **Compare searches**. Packaging now leads 8 to 6. Look at the second row. Anyone who can see that list can still read the Training message.
+
+Now search for `rollback`. Why does P2 appear in both lists this time? The room was right all along. The first query had no words in common with P2.
 
 Once the assistant finds the right handoff, [how does it pick the right chat window](blog-weflow-10-window-identity.html)? You can also trace [a handoff between rooms](blog-weflow-07-context-in-a-real-workflow.html) or try [the same problem with Zebra documentation](blog-zebra-03-rank-the-right-faq.html).
 
