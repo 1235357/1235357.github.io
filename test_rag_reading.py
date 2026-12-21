@@ -35,7 +35,7 @@ def original_html(slug):
     raw = (ROOT / 'articles' / (slug + '.md')).read_text(encoding='utf-8')
     if raw.startswith('---\n'):
         raw = raw.split('---\n', 2)[2]
-    return markdown.markdown(raw, extensions=['fenced_code', 'tables', 'toc'],
+    return markdown.markdown(raw, extensions=['fenced_code', 'tables', 'attr_list', 'toc'],
         extension_configs={'toc': {'toc_depth': '2-3'}})
 
 class LatestProjectNoteTest(unittest.TestCase):
@@ -298,6 +298,7 @@ class RAGReadingTest(unittest.TestCase):
                 after = parsed(current)
                 current_ids = {a['id'] for _, a in after.elements if 'id' in a}
                 original_ids = {a['id'] for _, a in before.elements if 'id' in a}
+                self.assertIn('applied-in-my-project', current_ids)
                 self.assertTrue(original_ids <= current_ids)
                 self.assertEqual([(a.get('src') + '&embed=1' if re.fullmatch(r'figures/[a-z0-9-]+\.archify\.html\?theme=light', a.get('src', '')) else a.get('src')) for t, a in before.elements if t == 'iframe'],
                                  [a.get('src') for t, a in after.elements if t == 'iframe'])
