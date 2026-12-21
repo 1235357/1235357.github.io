@@ -144,10 +144,10 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('26 Tools (18+8)', '18 core shell/PTY/SSH + 8 UIA', '#002fa7'),
-            ('L1–L6 Probe', 'Readiness, pairing, exec, revocation', '#047857'),
-            ('Workers Default', 'Cloudflare OAuth 2.1 + Tunnel stdio', '#ff6b35'),
-            ('Gemini Guard', 'Paired Deny+Allow DOM check', '#ffd500'),
+            ('26 Tools (18+8)', '18 command-line tools and 8 desktop controls', '#002fa7'),
+            ('L1–L6 Probe', 'Check the bridge, pairing and command access', '#047857'),
+            ('Default relay', 'Cloudflare OAuth 2.1 + Tunnel stdio', '#ff6b35'),
+            ('Gemini access', 'Check for both Allow and Deny buttons', '#ffd500'),
         ),
         'actions': (
             ('Read Part III', '../agent-continue-blog.html', True),
@@ -224,9 +224,9 @@ function syncPolicyFromDisk() {
         'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP Tools', 'Role-pruned JSON-RPC registry', '#ff6b35'),
-            ('4-Tier RBAC', 'Pre-fusion SQL domain filtering', '#002fa7'),
-            ('5-Stage Lab', 'Browser parity across safety gates', '#047857'),
+            ('34 MCP Tools', 'Your role determines which tools you see', '#ff6b35'),
+            ('4-Tier RBAC', 'SQL filters messages before ranking', '#002fa7'),
+            ('5-Stage Lab', 'Try the same search with different permissions', '#047857'),
             ('10 Notes', 'Part II with diagrams', '#ffd500'),
         ),
         'actions': (
@@ -692,7 +692,7 @@ def _render_subsystems_block(brief):
     return (
         '<section class="portfolio-section project-decomposition-section" aria-labelledby="subsystems-title">'
         '<div class="section-heading"><p class="eyebrow">SYSTEM DECOMPOSITION</p>'
-        '<h2 id="subsystems-title">Modules, boundaries &amp; wire contracts</h2></div>'
+        '<h2 id="subsystems-title">How the parts work together</h2></div>'
         f'{table_html}{snippet_html}</section>'
     )
 

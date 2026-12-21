@@ -2,6 +2,16 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 follow-up for the next editor
+
+A recruiter following a resume link can start at Part III without ever seeing Part I. Use the task as the card label (Browser automation, Chat permissions). Keep the part numbers in the reading sequence. A link should tell readers what they will see or do.
+
+Two readers tripped over the same Windows example. One wanted to know where the command went. The other could not tell installation from troubleshooting. Walk through one failure before naming the components. A skipped remote check leaves the remote state unknown. The endpoint manager retires a backup connection independently of the diagnostic test. Give those actions separate subjects and sentences.
+
+When a job calls for reconciling reports, turn that task into a small exercise. Ask what error could survive the obvious check. Run it, show the differing rows and change one input. Keep employer details and personal correspondence out of examples. Label simulated data once beside the example. Link a case study only when it documents the author's actual contribution.
+
+Before publishing, read the homepage, one resume deep link and one article on a phone. Can a new reader explain the problem and point to the next click? Check the public build before reporting a local review badge as a production issue.
+
 ## Lessons from the December 21 edit
 
 The previous handoff asked for a stock attribution line. Fifteen projects ended up with the same preamble. State the contribution directly. Credit the original WeFlow developers before naming the test harness I built. Keep the team Zebra practicum distinct from my individual CS 496 prototype.
@@ -136,4 +146,4 @@ First match the reporting day, time zone and refresh cutoff. Compare rows by sto
 
 Then change one condition. A correction arrives at 10:05. Import last refreshed at 10:00 and DirectQuery reads at 10:10. Compare both at the same cutoff before changing the SQL. Repeat after refresh. Which difference disappears?
 
-For a future lab, save the two synthetic inputs, SQL, row differences and refresh times. Check that a swapped store fails even when totals match and a late correction reconciles after refresh. This is an interview exercise, separate from the original catalog audit.
+Run the [synthetic SQLite exercise](reconcile.sql) in an empty database. The output shows both totals and each differing line at the stated times. Check that a swapped store fails even when totals match and a late correction reconciles after refresh. This is an interview exercise, separate from the original catalog audit.

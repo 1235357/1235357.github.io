@@ -1214,9 +1214,9 @@ XGR_UNIT_DATA: dict[str, dict] = {
                 "who sees a green extension badge while remote tool calls silently fail or drop mid-run."
             ),
             "pm": (
-                "Running POST /ext/self-test reports separate L1 through L6 results, marks skipped "
-                "remote checks explicitly, and holds any active Quick Tunnel backup warm for 120 "
-                "seconds after primary recovery."
+                "POST /ext/self-test shows a result for each layer (L1 through L6). Look for skipped "
+                "remote checks before assuming the host is reachable. When the primary relay recovers, "
+                "the endpoint manager keeps the backup tunnel open for 120 seconds so requests can finish."
             ),
             "engineer": (
                 "Firewall rules blocking outbound Cloudflare tunnels, port collisions outside the "

@@ -42,8 +42,8 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build tools that help people check an AI answer. You can open the page behind a financial figure, find the video clip behind a predicted step, or trace where a browser task stalled.",
-  "availability": "Summer 2027 internships · Applied AI, FDE & SWE",
+  "intro": "I build AI tools that let you check their work. Click a figure to see the original report, or follow a predicted step back to the video clip that supports it.",
+  "availability": "Seeking a Summer 2027 internship in applied AI, software or forward deployed engineering",
   "selected_projects": [
     "agent-continue",
     "nvidia-rag",
@@ -127,7 +127,7 @@
       "brief_href": "projects/financial-rag.html",
       "gz_theme": "lemon-green",
       "gz_seed": 1,
-      "category": "PART I · DOCUMENT RAG",
+      "category": "Financial reports",
       "title": "NVIDIA Financial RAG",
       "role": "Builder · Python API & browser lab",
       "period": "Sept 2026–present",
@@ -147,7 +147,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/financial-rag.html"
         },
         {
@@ -177,7 +177,7 @@
           "href": "browser-rag/index.html#source-exercise-title"
         },
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/financial-rag.html"
         },
         {
@@ -191,7 +191,7 @@
       "brief_href": "projects/agent-continue.html",
       "gz_theme": "ikb",
       "gz_seed": 2,
-      "category": "PART III · MCP BRIDGE",
+      "category": "Browser automation",
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
@@ -211,7 +211,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/agent-continue.html"
         },
         {
@@ -219,7 +219,7 @@
           "href": "agent-continue-blog.html"
         },
         {
-          "label": "6-layer showcase",
+          "label": "Trace a command",
           "href": "agent-continue.html"
         },
         {
@@ -241,7 +241,7 @@
       ],
       "featured_links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/agent-continue.html"
         },
         {
@@ -255,7 +255,7 @@
       "brief_href": "projects/weflow-harness.html",
       "gz_theme": "safety-orange",
       "gz_seed": 3,
-      "category": "PART II · RBAC HARNESS",
+      "category": "Chat permissions",
       "title": "WeFlow-Harness",
       "role": "Contributor & harness builder · Apache-2.0 (base by Yingda Yu)",
       "period": "2026–present",
@@ -275,7 +275,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/weflow-harness.html"
         },
         {
@@ -301,7 +301,7 @@
       ],
       "featured_links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/weflow-harness.html"
         },
         {
@@ -319,7 +319,7 @@
       "brief_href": "projects/osef-video-evidence.html",
       "gz_theme": "lemon",
       "gz_seed": 4,
-      "category": "PART VI · VIDEO EVIDENCE",
+      "category": "Video evidence",
       "title": "OSEF: One-Step Evidence Fusion",
       "role": "First author · Wenzhou-Kean University",
       "period": "Sept 2025–present",
@@ -338,7 +338,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/osef-video-evidence.html"
         },
         {
@@ -356,7 +356,7 @@
       ],
       "featured_links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/osef-video-evidence.html"
         },
         {
@@ -371,7 +371,7 @@
     },
     {
       "id": "forge-docs",
-      "category": "PART V · DOCS EVAL",
+      "category": "Developer documentation",
       "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
       "role": "Contributor · Northwestern The Forge",
       "period": "Fall 2026",
@@ -385,7 +385,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/zebra-techdocs.html"
         },
         {
@@ -404,7 +404,7 @@
     },
     {
       "id": "cs496-evidence-agent",
-      "category": "PART V · PRECONDITION GATES",
+      "category": "Device troubleshooting",
       "title": "CS496 Evidence-Oriented Documentation Agent",
       "role": "Author · Northwestern CS 496",
       "period": "Fall 2026",
@@ -418,7 +418,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/cs496-support-evidence-gate.html"
         },
         {
@@ -433,7 +433,7 @@
     },
     {
       "id": "debate-engine",
-      "category": "PART V · CRITIQUE",
+      "category": "Model disagreements",
       "title": "DebateEngine",
       "role": "Co-author · PyPI & GitHub Action (with JerryshuaiwuDong)",
       "period": "2026",
@@ -448,7 +448,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/debate-engine.html"
         },
         {
@@ -467,7 +467,7 @@
     },
     {
       "id": "reviewreceipt-deepspace",
-      "category": "PART V · BLIND EVAL",
+      "category": "Blind review",
       "title": "ReviewReceipt (DeepSpace)",
       "role": "Builder · Blind review app",
       "period": "2026",
@@ -482,7 +482,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/debate-engine.html#reviewreceipt-blind"
         },
         {
@@ -501,7 +501,7 @@
     },
     {
       "id": "llava-gi",
-      "category": "PART VI · VQA",
+      "category": "Visual question answering",
       "title": "Fine-Tuning LLaVA-GI",
       "role": "Collaborator · WKU Research",
       "period": "2024–2025",
@@ -515,7 +515,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/llava-gi.html"
         },
         {
@@ -534,7 +534,7 @@
     },
     {
       "id": "universal-email-mcp",
-      "category": "PART III · MCP",
+      "category": "Email tools",
       "title": "Universal Email MCP",
       "role": "Audit · Spartina (by Yingda Yu)",
       "period": "2026",
@@ -559,7 +559,7 @@
     },
     {
       "id": "newspulse-cs310-demo",
-      "category": "PART VI · BACKTEST",
+      "category": "Forecast testing",
       "title": "NewsPulse CS 310 Pipeline Demo",
       "role": "Backtest & CLI · Northwestern CS 310",
       "period": "Fall 2026",
@@ -573,7 +573,7 @@
       ],
       "links": [
         {
-          "label": "Brief",
+          "label": "Case study",
           "href": "projects/newspulse-cs310.html"
         },
         {
@@ -588,7 +588,7 @@
     },
     {
       "id": "research-english-academic-paper-writing-guide",
-      "category": "PART VI · CRAFT",
+      "category": "Research writing",
       "title": "Research & English Academic Paper Writing Guide",
       "role": "Author · Open-source Skill",
       "period": "2026",

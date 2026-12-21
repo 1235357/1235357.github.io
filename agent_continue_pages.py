@@ -50,7 +50,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="eyebrow">PART III · AGENT CONTINUE v5.9.1</p>
 <h1 id="ac-hero-title">Agent Continue<span>.</span></h1>
 <p class="hero-intro">Keep multi-step prompts running in ChatGPT, Gemini, and Claude while connecting them safely to local Windows tools or private Linux machines.</p>
-<p class="availability">A shell command can run on a locked Windows PC, while clicking a button on screen requires an unlocked desktop. When a task stalls, one built-in self-test shows which hop stopped.</p>
+<p class="availability">A shell command can run on a locked Windows PC, while clicking a button on screen requires an unlocked desktop. If a task stalls, run the self-test. It tells you which checks passed, failed or were skipped.</p>
 <div class="hero-actions">
 <a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest Release <span>→</span></a>
 <a href="projects/agent-continue.html">Project Brief →</a>
@@ -76,7 +76,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <section class="portfolio-section" aria-labelledby="ac-steps-title">
 <div class="section-heading">
 <p class="eyebrow">ONBOARDING</p>
-<h2 id="ac-steps-title">Three steps on Windows</h2>
+<h2 id="ac-steps-title">Troubleshoot a Windows connection</h2>
 </div>
 <div class="education-grid showcase-grid-3">
 <article class="methodology-card ac-tier-cobalt">
