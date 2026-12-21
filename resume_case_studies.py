@@ -23,22 +23,22 @@ RESUME_CASE_STUDIES = (
         ),
         'decisions': (
             (
-                'Shared workflow contracts',
-                'Standardized retrieval, inference, and tool schemas so three teams keep distinct rules on shared plumbing.',
-                'Unified support, inventory, and content flows.',
+                'Which tools does each team need?',
+                'I defined a common way to search the catalog and call tools across all three workflows.',
+                'Support can look up an item while inventory planners set their own rules for reordering it.',
             ),
             (
-                'Audit SKU rules first',
-                'Separated duplicate IDs from ambiguous replenishment rules prior to modeling.',
-                'Caught 9 repeated SKU IDs pre-training.',
+                'Which item should we reorder?',
+                'I found nine repeated product IDs. A reorder rule that names only an ID can point to more than one row.',
+                'I flagged the duplicates before modeling and tracked unclear reorder rules separately.',
             ),
             (
-                'Rolling-origin evaluation',
-                'Specified chronological P50/P80/P90 checks with stockout and promo flags to prevent leakage.',
-                'Locked planned forecast evaluation rules.',
+                'What does zero sales mean?',
+                'Imagine a store sells its last unit on Monday. Tuesday shows zero sales. How many customers would have bought one?',
+                'The planned forecast evaluation flags stockouts and promotions so we can examine those days separately.',
             ),
         ),
-        'boundary': 'As technical lead on this university–industry project, I audited the catalog data, caught nine duplicate SKU IDs before modeling, defined the shared retrieval and tool contracts across all three workflows, and specified the chronological P50/P80/P90 forecast evaluation rules. Standardizing shared plumbing while keeping per-task tool rules separate avoids cross-team regressions; the industry partner and production data remain confidential.',
+        'boundary': 'As technical lead, I designed a backtest for the 50th, 80th and 90th percentiles. At each forecast date, use only information available then. For the 90th percentile, check how often observed demand falls at or below the forecast. Over many periods, that share should be close to 90%.',
     },
     {
         'slug': 'wku-overseas-lead-qualification',

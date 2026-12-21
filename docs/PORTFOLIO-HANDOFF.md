@@ -89,3 +89,12 @@ For future recruiting updates, record the public engineering task, one changed i
 [Autonomy data engineering](https://www.linkedin.com/jobs/view/4501040265/) asks how to line up sensor recordings with vehicle signals. For a practice exercise, shift one stream by a second and check whether a braking event still lines up with the video. Keep this hypothetical exercise separate from the author's work.
 
 The [OSEF Figure S3 walkthrough](https://1235357.github.io/blog-osef-03-reference-sensitivity.html) provides a useful comparison. Each decoder kept its predictions. The scorer changed the reference boundaries. Ask the reader to identify what moved in each case and which comparison would reveal it. Always name the evaluation set before quoting an aggregate score.
+
+## Forecasting and evaluation interviews
+
+Two questions turn a list of techniques into a case a reader can discuss.
+
+1. [What does zero sales mean?](https://1235357.github.io/projects/wku-ecommerce-agent.html) Ask what a customer could buy after the last unit sold. The example is hypothetical. The audit found nine repeated IDs. Publish measured coverage only once there are dated forecasts, observable outcomes and a rule for stockouts.
+2. [What changed the ranking?](https://1235357.github.io/blog-osef-03-reference-sensitivity.html) Keep predictions fixed and change the reference intervals. Ask the reader to identify the winner under each reference before interpreting the difference.
+
+Use job descriptions to find questions the project can answer. Keep applications, correspondence and partner data private. Open the exact resume link and check whether a new reader can explain the decision without hearing the interview story.
