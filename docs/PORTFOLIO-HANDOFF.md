@@ -250,3 +250,11 @@ Open the [two-chat experiment](https://1235357.github.io/browser-rag/systems-lab
 For an interview, show the second row before discussing the algorithm. Then search for `rollback`. P2 appears in both lists. Ask the reader to explain how a missing keyword differs from a missing permission. These are invented chats in a browser exercise.
 
 For the next edit, follow the résumé link as a new visitor. Match every verb to a visible control, change one input, and point to the result. Keep the project owner's contribution near the start and put implementation details next to the decision they explain. Record the job requirement and public source here. Keep candidate correspondence private.
+
+### 21 Dec 2026 | What changed for the person using the automation?
+
+The [SyntheticFi growth engineering posting](https://www.linkedin.com/jobs/view/4504002943/) asks for a system, the problem it solved and the result. Use the [buyer review case](https://1235357.github.io/projects/wku-overseas-lead-qualification.html) to practice that explanation.
+
+Start with a hypothetical buyer and an expired address. Ask which part of the record changes when the reviewer finds a current address. Contact quality changes. Product fit stays fixed. Walk through the source, export and draft approval in that order.
+
+The previous page listed the scorecard three times. Keep one comparison and spend the remaining space showing what the reviewer can decide. Credit the founder for the demonstration. The five providers describe the size of the comparison. A conversion rate would need separate sales records.
