@@ -209,3 +209,13 @@ The Aemon exercise above exposed a writing problem too. A reader could see the s
 4. On the technical page, explain why a refusal can be the expected result. A paused bridge that returns 423 has replied. A timeout leaves the cause open.
 
 For the next edit, read the first screen and then enter through the resume link directly. Can a newcomer name the symptom, explain one cause and choose the next check without opening the repository? If two paragraphs answer the same question, keep the clearer one. Keep private hiring records out of the example.
+
+### 21 Dec 2026 | Give a hiring manager a one-minute demo
+
+[Griffin Funding's AI Builder listing](https://app.joinhandshake.com/jobs/12161918) asks applicants to show something they built and explain the problem, their approach and what they learned. A class project or working prototype qualifies. Use this as a rehearsal prompt.
+
+Open [Financial RAG](https://1235357.github.io/projects/financial-rag.html). Pick a figure in an annual report. Before opening the citation, ask the viewer which reporting period they expect to see.
+
+> Two reports can use the same heading for different years. I wanted someone reading an answer to be able to check the year as easily as the number. I saved the page and character positions of each passage. Let me open the source so we can check the column heading together. The detail that matters here is the period attached to the figure. Even the right page can contain several years.
+
+Then change the year in the question. Does the selected passage support the new answer? If the result is wrong, show where it goes wrong. Check the retrieved text first, then the selected column, then the generated answer. Record the actual outcome before publishing a comparison. This is a suggested demonstration, not a reported experiment.
