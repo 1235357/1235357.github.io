@@ -219,3 +219,11 @@ Open [Financial RAG](https://1235357.github.io/projects/financial-rag.html). Pic
 > Two reports can use the same heading for different years. I wanted someone reading an answer to be able to check the year as easily as the number. I saved the page and character positions of each passage. Let me open the source so we can check the column heading together. The detail that matters here is the period attached to the figure. Even the right page can contain several years.
 
 Then change the year in the question. Does the selected passage support the new answer? If the result is wrong, show where it goes wrong. Check the retrieved text first, then the selected column, then the generated answer. Record the actual outcome before publishing a comparison. This is a suggested demonstration, not a reported experiment.
+
+### 21 Dec 2026 | Keep the question intact across pages
+
+The Financial RAG project asked about revenue in 2024. Its first link asked about net income in 2025. We changed the opening so a reader can carry one question from the [project](https://1235357.github.io/projects/financial-rag.html) into the [worked example](https://1235357.github.io/browser-rag/index.html#source-exercise-title).
+
+For the next edit, follow the first link with the question still in mind. Keep the metric, date and units fixed until the reader can answer. Then vary one detail. In this fictional table, changing only the year changes the answer from $240 million to $180 million. Both answers cite the same page.
+
+The same distinction comes up in recruiting software. A job board can show a submission notice when it opens an external form. To practice event tracking, model two visits to one listing and one acknowledgement from the employer. Count one application. Keep the original acknowledgement date. Use synthetic events in public examples.

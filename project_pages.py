@@ -47,14 +47,14 @@ PROJECT_BRIEFS = (
         'accent_bar': '#002fa7',
         'eyebrow': 'PART I · DOCUMENT RAG & LAB',
         'title': 'NVIDIA Financial RAG',
-        'subtitle': 'You ask for revenue in fiscal 2024. The first result says “revenue” and gives a number for 2023. Would you use it?',
+        'subtitle': 'A search for net income brings up two numbers on the same row. Which one belongs to the year ended January 31, 2025?',
         'role': 'Builder · Zhentong Ye',
         'period': 'Sept 2026 – Present',
         'metrics': (
-            ('64 Docs · 48 Eval', '8-cell notebook + WebGPU PDF lab', '#002fa7'),
-            ('10 Notes', 'Part I with diagrams', '#ff6b35'),
-            ('SHA-256 Pins', 'Verified ONNX weights & contract tests', '#4a6400'),
-            ('UTF-16 Spans', 'Exact page & offset provenance', '#c59b00'),
+            ('64 documents', '48 questions in the notebook evaluation', '#002fa7'),
+            ('10 notes', 'From PDF extraction to answer checking', '#ff6b35'),
+            ('SHA-256', 'Checks for changes to the model files', '#4a6400'),
+            ('UTF-16 offsets', 'Where the passage starts and ends', '#c59b00'),
         ),
         'actions': (
             ('Worked example', '../browser-rag/index.html#source-exercise-title', True),
@@ -97,19 +97,19 @@ export function assembleProvenanceContext(input) {
         ),
         'decisions': (
             (
-                '01 · Save the location before searching',
-                'I store the start and end of each passage as UTF-16 offsets. If the highlighted text looks wrong, I can check the extraction before I investigate the answer.',
-                'Verified in Ch 01, Ch 04, and the live PDF inspector.',
+                '01 · Find the row',
+                'I save the page number and the start and end of each passage. That lets me open the PDF at the words the search engine found.',
+                'Does the highlight land on net income or on a nearby row?',
             ),
             (
                 '02 · Check the column heading',
-                'BM25 shows which words matched. A high similarity score can still lead to the wrong year. Now suppose the same table includes both years. Which column contains the figure you need?',
-                'Tested across Ch 03 and the 48-query notebook eval.',
+                'Both years share the same row label. A keyword search can find “net income” even when the passage has lost the dates above the figures.',
+                'Trace the number up to its date. Then check the unit above the table.',
             ),
             (
-                '03 · Why did the answer box stay empty?',
-                'I check the model files against their SHA-256 hashes. If a request fails, I check the connection. If the service returns REFUSE, I look for missing evidence in the passages.',
-                'Enforced by release-manifest and contract test suites.',
+                '03 · Change the year',
+                'Now ask for the year ended January 31, 2024. The same page still answers the question, but the number has to change.',
+                'If the answer stays the same, check whether the model received both column headings.',
             ),
         ),
         'extra_sections': (
@@ -131,7 +131,7 @@ export function assembleProvenanceContext(input) {
                 ),
             },
         ),
-        'boundary': 'I built both the standalone Python retrieval service and the local browser PDF lab with pinned model weights. Keeping generation optional and refusing unsupported periods trades convenience for inspectability: always check a generated draft against the original filing page before citing its numbers.',
+        'boundary': 'I built the Python retrieval service and the browser PDF lab. I kept text generation optional so I could inspect the passages even when the model gave me no answer.',
     },
     {
         'slug': 'agent-continue',
