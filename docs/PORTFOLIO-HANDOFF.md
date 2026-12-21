@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 15 of 51 articles reviewed
+
+[WeFlow chapter 10](../project_blogs/blog-weflow-10-window-identity.md) follows a draft to a recycled window. Run the timing exercise with a changed, unchanged and missing target. The expected decisions are wait, ready and wait. Keep this teaching example separate from the adapter tests. Continue with Strata.
+
 ## December 21 - 14 of 51 articles reviewed
 
 [WeFlow chapter 9](../project_blogs/blog-weflow-09-project-hint-and-scope.md) follows a release question through ranking, permissions and the final reply. Keep the two messages aligned with systems-lab.mjs. Removing the pending sentence is a paper exercise. Chapter 10 follows the reply to its destination.
