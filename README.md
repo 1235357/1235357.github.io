@@ -3,13 +3,13 @@
 Explore my applied AI projects, read the engineering notes or run a browser experiment. Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
 
 - **Portfolio:** [1235357.github.io](https://1235357.github.io/)
-- **Embedded 6-Part GitBook:** [Engineering Learning Notes](https://1235357.github.io/blog.html)
-- **Interactive Project Map:** [System Atlas](https://1235357.github.io/atlas.html)
+- **Engineering Notes:** [51 Technical Notes & Exercises](https://1235357.github.io/blog.html)
+- **Interactive Project Map:** [Project Map](https://1235357.github.io/atlas.html)
 - **Live Browser Labs:** [Systems Lab](https://1235357.github.io/browser-rag/systems-lab.html) · [8-Cell RAG Notebook](https://1235357.github.io/browser-rag/notebook.html) · [WebGPU PDF Inspector](https://1235357.github.io/browser-rag/inspector.html)
 
-## Embedded 6-Part Engineering Learning Notes GitBook
+## Engineering Notes
 
-Every technical note, research walkthrough, and project brief lives inside one of six structured Learning Parts (51 total notes). Reading pages embed our Sunlit Paper web port of [`obsidian-xuexiguan-reader v1.0.0`](https://github.com/1235357/obsidian-xuexiguan-reader) (`gitbook-reader.json`, 5-type `#d`–`#c` material spotlight, 3-Lens Companion Guide, book-wide concept search, local `Resume reading` progress, and focus-isolated two-step condition-shift practice with zero auto-grading scores).
+All 51 technical notes, research walkthroughs, and linked project briefs are organized into six topics. Reading pages include section filters (`Principles`, `Examples`, `Comparisons`, `Checks`, `Limits`), a per-note reading guide, cross-note concept search, local `Resume reading` progress, and two-step self-check exercises with no auto-grading scores.
 
 | Part | Topic | Notes & Labs | Embedded Projects |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Every technical note, research walkthrough, and project brief lives inside one o
 ## Interactive Browser Labs
 
 - **Systems Lab (`browser-rag/systems-lab.html`)**: Instant zero-download cells for SQL RBAC filtering, MoE/KV VRAM sizing, SHA-256 draft locks, and OSEF interval pooling.
-- **8-Cell Jupyter RAG Notebook (`browser-rag/notebook.html`)**: 64-document, 48-query glass-box RAG pipeline (UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, SQL tables, claim checks).
+- **8-Cell Jupyter RAG Notebook (`browser-rag/notebook.html`)**: 64-document, 48-query interactive RAG pipeline (UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, SQL tables, claim checks).
 - **Local PDF / WebGPU Inspector (`browser-rag/inspector.html`)**: Client-side PDF.js 6.4.299 parsing, BM25 lexical recall, and optional WebGPU MiniLM / Qwen2.5-0.5B inference with pinned SHA-256 assets—zero document upload.
 
 ## Local Build & Verification
@@ -55,7 +55,7 @@ npm test --prefix browser-rag
 ## Structure & Licensing
 
 - `portfolio.json`, `portfolio.py`, `project_pages.py`, `resume_case_studies.py`: Homepage, 7 canonical project briefs, and 8 résumé case studies.
-- `project_paths.py`, `rag_reading.py`, `atlas.py`, `build.py`: 6-Part Embedded Learning Notes GitBook (`GITBOOK_PARTS`), sidebar tree, System Atlas, and static site compiler.
+- `project_paths.py`, `rag_reading.py`, `atlas.py`, `build.py`: Topic index (`GITBOOK_PARTS`), sidebar tree, interactive project map, and static site compiler.
 - `articles/`, `project_blogs/`, `agent-continue-blog.md`, `figures/`: 51 authored notes and editable Draw.io/SVG/PNG figures.
 - Maintainer workflow: see [docs/PORTFOLIO-HANDOFF.md](docs/PORTFOLIO-HANDOFF.md) and [docs/public-release-guide.md](docs/public-release-guide.md).
 - **License:** Original site code, notes, and authored figures are [MIT licensed](LICENSE). Third-party runtimes, fonts, Archify viewers, and model weights retain their respective notices under `assets/`, `figures/`, and `browser-rag/notices/`.

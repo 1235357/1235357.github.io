@@ -16,9 +16,13 @@ tags:
 
 # Why did the sentence count change when the draft stayed the same?
 
-A prose checker reports a different sentence count and rhythm score after an upgrade on an unchanged draft. Before editing text, verify which units the parser kept.
+You upgrade a prose-rhythm checker, re-run it on an untouched manuscript draft, and suddenly the sentence count jumps from `5` to `6` while sentence-length variability nearly doubles (`0.129` to `0.234`). Nothing in your paper changed—the upgraded parser stopped discarding short three-word findings like *"Transfer was weak."*
+
+Before rewriting prose to chase a diagnostic number, check which text units the parser actually kept.
 
 ## Compare the two splitter filters
+
+Dropping short sentences hides punchy conclusions and makes pacing look flatter than readers experience:
 
 <div class="compare-pair">
 <div class="compare-card is-negative">
@@ -35,7 +39,7 @@ A prose checker reports a different sentence count and rhythm score after an upg
 
 ## Minimal reproducible LaTeX diff
 
-Run `python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex` on this fixture:
+Save this invented six-sentence `.tex` fixture as `example.tex` and run `python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex`:
 
 ~~~tex
 \begin{document}
@@ -49,26 +53,23 @@ Transfer was weak.
 \end{document}
 ~~~
 
+Measuring spread via the coefficient of variation (`CV = standard deviation / mean`) across both pinned commits produces two different profiles for the exact same file:
+
 | Metric | Earlier (`>=4`w) | Current |
 | --- | ---: | ---: |
 | Sentences | 5 (`6,5,6,7,5`) | 6 (`+3`w) |
 | Mean words | 5.8 | 5.3 |
 | Std / mean (CV) | 0.129 | 0.234 |
 
-## Applied in Academic Writing Guide Skill
+## What changed inside the prose-rhythm splitter {#applied-in-academic-writing-guide-skill}
 
-Inspect the [earlier filter](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117), [current filter](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L118), [LaTeX filter](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L95), [reported fields](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L121-L156), and [Chapter 1](blog-academic-writing-skill.html).
+Comparing the [earlier sentence filter](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117) against the [current splitter and LaTeX stripper](https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118) shows how a single minimum-word threshold shifts summary metrics without touching a single word of the manuscript. Rhythm statistics guide inspection rather than dictating edits—for how deterministic text rules stay separate from scientific claim verification, see [Chapter 1](blog-academic-writing-skill.html).
 
-*Scope & attribution:* Replay of two pinned commits on an invented fixture; rhythm numbers guide inspection rather than dictating edits.
+## Why did a PDF export shift the sentence count against the source file? {#quick-unseen-self-check}
 
-## Check yourself {#quick-unseen-self-check}
-
-<div class="gz-callout is-verify">
-<p class="gz-callout-title">Separate extraction from body prose</p>
-<p>A PDF export inserts <em>"Figure saved."</em> between paragraphs, shifting counts vs. <code>.tex</code> under the current script. How do you diagnose it?</p>
-</div>
+Exporting a draft to PDF inserts the standalone caption *"Figure saved."* between two paragraphs, changing sentence counts compared with `.tex` under the current script. How do you diagnose the discrepancy?
 
 <details>
 <summary>Check yourself</summary>
-<p>Check whether <em>"Figure saved."</em> is a caption in <code>.tex</code>. The LaTeX path strips figure blocks before splitting, whereas plain text counts every line—compare identical body text under one revision.</p>
+<p>Check whether <em>"Figure saved."</em> lives inside a figure block in <code>.tex</code>. The LaTeX path strips figure environments before splitting sentences, whereas plain-text PDF extraction counts every line—always compare identical body text under one script revision.</p>
 </details>

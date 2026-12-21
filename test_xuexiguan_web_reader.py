@@ -108,13 +108,13 @@ class XuexiguanWebReaderBuildTest(unittest.TestCase):
             with self.subTest(page=hub_name):
                 html = (self.dist / hub_name).read_text(encoding='utf-8')
                 self.assertIn('class="xgr-home-strip"', html)
-                self.assertIn('aria-label="Interactive GitBook reader"', html)
+                self.assertIn('aria-label="Interactive note reader"', html)
                 self.assertLess(html.index('class="xgr-home-strip"'), html.index('id="gitbook-parts"'))
                 self.assertIn('href="01-two-lifecycles.html">Read the first article →</a>', html)
                 self.assertIn('data-xgr-resume href="01-two-lifecycles.html"', html)
                 self.assertIn('data-xgr-practice-entry href="01-two-lifecycles.html?practice=1"', html)
-                self.assertIn('href="https://github.com/1235357/obsidian-xuexiguan-reader"', html)
-                self.assertIn('Engine: obsidian-xuexiguan-reader v1.0.0', html)
+                self.assertNotIn('obsidian-xuexiguan-reader', html)
+                self.assertNotIn('xgr-engine-badge', html)
                 self.assertNotIn('\u2197', html)
                 self.assertIsNone(PRIVACY_AND_ISOLATION_RE.search(html))
 
@@ -133,14 +133,26 @@ class XuexiguanWebReaderBuildTest(unittest.TestCase):
                 self.assertIn('data-xgr-practice-toggle', html)
                 self.assertIn('data-xgr-outline-only', html)
                 self.assertIn('data-xgr-clear-spotlight', html)
-                for mtype in ('d', 'e', 't', 'v', 'c'):
+                for mtype, label in (
+                    ('d', 'Principles'),
+                    ('e', 'Examples'),
+                    ('t', 'Comparisons'),
+                    ('v', 'Checks'),
+                    ('c', 'Limits'),
+                ):
                     self.assertIn(f'data-xgr-type-filter="{mtype}"', html)
+                    self.assertIn(f'>{label}</button>', html)
 
                 self.assertIn('<aside class="xgr-web-drawer" hidden', html)
                 self.assertIn('data-xgr-panel="guide"', html)
                 self.assertIn('data-xgr-panel="concepts"', html)
                 self.assertIn('data-xgr-concept-input', html)
-                self.assertIn('Engine: obsidian-xuexiguan-reader v1.0.0', html)
+                self.assertIn('Who is affected?', html)
+                self.assertIn('How would we know it worked?', html)
+                self.assertIn('What could break?', html)
+                self.assertIn('>Try an exercise</button>', html)
+                self.assertNotIn('obsidian-xuexiguan-reader', html)
+                self.assertNotIn('xgr-drawer-engine', html)
 
                 self.assertIn('<section class="xgr-web-practice" hidden data-xgr-practice', html)
                 for attr in ('data-xgr-ask="', 'data-xgr-check="', 'data-xgr-retry="', 'data-xgr-compare="'):
@@ -168,6 +180,29 @@ class XuexiguanWebReaderBuildTest(unittest.TestCase):
                 closes = len(re.findall(r'</div>', html))
                 self.assertEqual(opens, closes, f'Unbalanced <div> in {rel}: {opens} open vs {closes} close')
                 self.assertNotIn('\u2197', html)
+
+    def test_no_ai_template_boilerplate_in_built_pages(self):
+        banned_phrases = (
+            'Scope &amp; attribution:',
+            'Scope & attribution:',
+            'Unseen Scenario',
+            'Unseen transfer check',
+            'Unseen-Case Self-Check',
+            'FIRST-PRINCIPLES PATTERN',
+            'NAIVE ANTI-PATTERN',
+            'PROTOTYPE SHORTCUTS',
+            'LENS 1',
+            'Embedded 6-Part Engineering Learning Notes',
+            'obsidian-xuexiguan-reader',
+        )
+        targets = sorted(self.dist.glob('*.html')) + sorted((self.dist / 'projects').glob('*.html'))
+        self.assertGreater(len(targets), 50, 'Expected built root and project HTML pages')
+        for page in targets:
+            rel = str(page.relative_to(self.dist))
+            html = page.read_text(encoding='utf-8')
+            for phrase in banned_phrases:
+                with self.subTest(page=rel, phrase=phrase):
+                    self.assertNotIn(phrase, html, f'Banned template phrase {phrase!r} found in {rel}')
 
     def test_synthetic_isolated_build_without_unit_data_succeeds_safely(self):
         with tempfile.TemporaryDirectory(prefix='xgr-synthetic-test-') as tmp:

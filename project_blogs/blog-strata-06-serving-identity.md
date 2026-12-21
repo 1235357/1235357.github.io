@@ -16,15 +16,17 @@ tags:
 
 # Which model service actually did the work?
 
-A job condenses a doc locally, then tries to score it on a primary tier. The primary fails, so the router falls back locally. Total tokens (`270`) look exact, yet the ledger still bills the primary — hiding local GPU saturation.
+A document-review job condenses a file on a local graphics card, then tries to score it on a primary inference tier. The primary server times out, so the failover router quietly retries the scoring call on the local card. Total tokens (`270`) look exact on the summary screen, yet the ledger still bills the primary server—hiding why the local GPU just saturated.
 
-Never credit tokens to the **planned** route. Bind usage strictly to the **responding tier receipt**, and mark incomplete hops `usage: unknown`.
+Never credit token usage to the **planned** route. Bind every count to the **responding tier receipt**, and leave incomplete hops explicitly marked `usage: unknown`.
 
-## 1. Visual Contrast: Planned vs. Receipt-Bound Accounting
+## Planned route vs. responding receipt {#1-visual-contrast-planned-vs-receipt-bound-accounting}
+
+Logging intended tiers instead of confirmed responders distorts capacity planning every time failover fires:
 
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-badge">FIXED-INTENT LEDGER</p>
+<p class="compare-badge">PLANNED-ROUTE LEDGER</p>
 <p class="compare-title">Logs planned tier (Local 200, Primary 70)</p>
 <p>Masks failover saturation on the local GPU and skews capacity metrics whenever fallback triggers.</p>
 </div>
@@ -37,9 +39,9 @@ Never credit tokens to the **planned** route. Bind usage strictly to the **respo
 
 <a id="read-a-dated-engine-receipt"></a>
 
-## 2. Read a dated engine receipt
+## Read a dated engine receipt {#2-read-a-dated-engine-receipt}
 
-Keep host configuration snapshots separate from per-request usage receipts. Below is a screened December 11, 2026 engine readback:
+Keep host configuration snapshots separate from per-request usage receipts. Below is a screened December 11, 2026 engine readback showing why an alias in a catalog cannot replace the file the engine actually loaded:
 
 ```json
 {
@@ -54,9 +56,9 @@ Keep host configuration snapshots separate from per-request usage receipts. Belo
 }
 ```
 
-A separate check confirmed six shards (`158,286,406,650` bytes); earlier streams showed empty text at a `16`-token cap vs. `512 ms` first text at `128` tokens — uncorrelated observations without shared request IDs.
+A separate file-system check confirmed six shards (`158,286,406,650` bytes); earlier streams showed empty text at a `16`-token cap versus `512 ms` to first text at `128` tokens—uncorrelated observations without shared request IDs, and without shard checksums or full-window runs.
 
-### Worked Fallback Ledger
+### Worked Fallback Ledger {#worked-fallback-ledger}
 
 | Step | Planned Tier | Responding Tier | Tokens | Fixed Ledger | Receipt Ledger |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -64,13 +66,24 @@ A separate check confirmed six shards (`158,286,406,650` bytes); earlier streams
 | Score | Primary | Local (fallback) | `60 + 10` | Primary `70` | Local `70` |
 | **Total** | — | — | **`270`** | Local `200`, Primary `70` | **Local `270`** |
 
+You can check the accounting rule on any list of attempt records with five lines of Python:
+
+```python
+def credit_usage(attempts: list[dict]) -> dict[str, int]:
+    totals = {}
+    for hop in attempts:
+        if hop["status"] == "ok" and hop["tokens"] is not None:
+            totals[hop["responder"]] = totals.get(hop["responder"], 0) + hop["tokens"]
+    return totals  # failed hops remain usage: unknown instead of billing planned tiers
+```
+
 ## How to identify the model that replied {#3-applied-in-my-project}
 
-We updated the **Forge document-review worker** (Dec 11, 2026) to store the responding alias and usage from the [public failover router](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110) in SQLite. See [Ch. 03 · Cutover](qwen-serving-cutover.html), [Ch. 04 · Admission](blog-strata-04-request-admission.html), [Ch. 05 · Evidence](blog-strata-05-context-to-generation.html), and [Systems Brief](projects/heterogeneous-systems.html).
+In the joint serving integration at Spartina Technology, we updated the **Forge document-review worker** on December 11, 2026 to persist the responding alias and usage emitted by the [public failover router](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110) in SQLite. Our SQLite regression tests verify fallback attribution through a stub router rather than forcing physical node failover.
 
-*Scope & attribution:* Joint serving work at Spartina Technology; SQLite tests verify fallback attribution via a stub router (not physical failover), and Dec 11 metadata/file sizes omit shard checksums and full-window runs.
+This closes the Strata serving arc—linking back to [cutover verification](qwen-serving-cutover.html), [single-slot admission](blog-strata-04-request-admission.html), [retrieval-to-model isolation](blog-strata-05-context-to-generation.html), and the [Systems Brief](projects/heterogeneous-systems.html).
 
-## Check yourself {#4-quick-unseen-self-check}
+## Which tier gets billed after a fallback succeeds? {#4-quick-unseen-self-check}
 
 A call tries local, fails over to standby, and gets `90 + 12 = 102` tokens back from standby. A later health check finds local healthy. How should the ledger record both attempts?
 

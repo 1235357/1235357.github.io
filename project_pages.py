@@ -131,7 +131,7 @@ export function assembleProvenanceContext(input) {
                 ),
             },
         ),
-        'boundary': 'I built the local demo with a fixed set of model weights. Check each draft against the original filing before using its figures.',
+        'boundary': 'I built both the standalone Python retrieval service and the local browser PDF lab with pinned model weights. Keeping generation optional and refusing unsupported periods trades convenience for inspectability: always check a generated draft against the original filing page before citing its numbers.',
     },
     {
         'slug': 'agent-continue',
@@ -150,7 +150,7 @@ export function assembleProvenanceContext(input) {
             ('Gemini Guard', 'Paired Deny+Allow DOM check', '#ffd500'),
         ),
         'actions': (
-            ('Read part III', '../agent-continue-blog.html', True),
+            ('Read Part III', '../agent-continue-blog.html', True),
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('6-Layer Explorer', '../agent-continue.html', False),
             ('v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
@@ -211,7 +211,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I created Agent Continue at Spartina Technology. Its eight Windows automation tools need an unlocked desktop. Chrome never saves the keys.',
+        'boundary': 'I created and maintain Agent Continue at Spartina Technology, including the cross-browser MV3 extension, the Windows-to-Linux OpenSSH bridge, and the L1–L6 self-test probes. The 18 core shell, file, and SSH tools run headlessly, while the eight Windows UI automation tools require an unlocked desktop and stay behind a kill switch; API keys and Operator PINs never enter extension storage.',
     },
     {
         'slug': 'weflow-harness',
@@ -231,7 +231,7 @@ function syncPolicyFromDisk() {
         ),
         'actions': (
             ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/', True),
-            ('Read part II', '../blog-weflow-harness.html', False),
+            ('Read Part II', '../blog-weflow-harness.html', False),
             ('Room recall note', '../blog-weflow-07-context-in-a-real-workflow.html', False),
             ('Durable draft note', '../blog-weflow-06-durable-draft.html', False),
             ('GitHub', 'https://github.com/1235357/weflow-harness', False),
@@ -284,7 +284,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Yingda Yu and the Spartina contributors built the foundation. I built the verification harness, set up continuous integration on two operating systems and created the diagrams and five-stage lab (Apache-2.0).',
+        'boundary': 'Yingda Yu and the Spartina contributors built the original WeFlow codebase. On top of that Apache-2.0 base, I built the verification harness, pre-fusion role-filtering tests, dual-OS Linux and Windows CI gates, architecture diagrams, and the five-stage browser lab so readers can inspect each safety check without installing desktop hooks.',
     },
     {
         'slug': 'osef-video-evidence',
@@ -309,7 +309,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ('7 Figures', '4 main + 3 supplement figures', '#c59b00'),
         ),
         'actions': (
-            ('Read part VI', '../blog-osef-video-evidence.html', True),
+            ('Read Part VI', '../blog-osef-video-evidence.html', True),
             ('Benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
             ('Scoring study', '../blog-osef-03-reference-sensitivity.html', False),
             ('arXiv v3', 'https://arxiv.org/abs/2607.29401v3', False),
@@ -335,7 +335,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ('2', 'Interval Lattice', 'Multi-video temporal spans', 'Tracks overlapping spans + IoU', 'Retains runner-up supporting clips'),
             ('3', 'E2P Adapter', 'Per-interval plan conditioning', 'Predicts ordered steps per span', 'Splits conflicting spans in 1 video'),
             ('4', 'Compatible-Mass', 'Training-free overlap pooling', 'Sums mass over overlapping spans', '+2.40–6.79 pp on NIV/CrossTask/COIN'),
-            ('5', 'CVSPP Audit', '11 sources (25,750 T=3 videos)', 'Splits 4 native vs. 8 diagnostic', 'Withholds leaky GUIDE split'),
+            ('5', 'CVSPP Audit', '11 sources (25,750 T=3 videos)', 'Splits 3 native vs. 8 converted', 'Withholds leaky GUIDE split'),
             ('6', 'Endpoint Check', '16-bin vs. raw NIV endpoints', 'Fixed predictions: +2.40 -> −3.10', 'Surfaces scoring-rule sensitivity'),
         ),
         'contract_snippet': (
@@ -364,7 +364,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I’m the first author of arXiv:2607.29401v3. We report the NIV, DaRA and EventKitchen diagnostics separately from the main results.',
+        'boundary': 'I am the first author of arXiv:2607.29401v3, leading the CVSPP benchmark audit, the interval-conditioned E2P adapter experiments, and compatible-mass decoding. Because scoring rules can flip rankings on fixed predictions, we keep the NIV endpoint sensitivity check and the DaRA and EventKitchen diagnostics separate from the main dev-cohort results.',
     },
     {
         'slug': 'zebra-techdocs',
@@ -384,7 +384,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
-            ('Read part V', '../blog-zebra-techdocs.html', False),
+            ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),
             ('Zebra GitHub', 'https://github.com/1235357/zebra-public-site-archive', False),
@@ -447,7 +447,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 ),
             },
         ),
-        'boundary': 'Our Forge practicum team reviewed public Zebra documentation. I built the CS 496 prototype separately to check whether a proposed answer fits the device version.',
+        'boundary': 'As part of the Northwestern Forge practicum team, I contributed to reviewing 54 developer forum cases, verifying nine documentation discrepancies directly against public Zebra TechDocs, and shipping the public handoff portal without unverified leaderboard scores. Separately, I built the CS 496 Evidence Agent on my own to enforce device, OS, and hardware preconditions before an LLM drafts an answer.',
     },
     {
         'slug': 'heterogeneous-systems',
@@ -520,7 +520,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I developed this system with Yingda Yu, founder of Spartina Technology. The diagram shows how the components connect and omits private deployment details.',
+        'boundary': 'I co-developed this local serving and multi-agent control plane with Yingda Yu, founder of Spartina Technology, focusing on the 24 GB VRAM / 250 GiB DDR5 memory-tiering math, hot-standby failover routing, and zero-token build, test, and AST gates. Offloading cold MoE experts to system RAM trades peak throughput for fitting a 262K-context standby model on a single workstation GPU; private deployment details are omitted here.',
     },
     {
         'slug': 'debate-engine',
@@ -540,7 +540,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Live Demo', 'https://1235357.github.io/debate-engine/', True),
-            ('Read part V', '../blog-debate-engine.html', False),
+            ('Read Part V', '../blog-debate-engine.html', False),
             ('ReviewReceipt Note', '../blog-reviewreceipt-blind.html', False),
             ('DebateEngine GitHub', 'https://github.com/1235357/debate-engine', False),
             ('ReviewReceipt App', 'https://scopecheck-zye.app.space/', False),
@@ -607,7 +607,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                 ),
             },
         ),
-        'boundary': 'JerryshuaiwuDong and I built DebateEngine together. I built ReviewReceipt independently. The models flag potential problems for a person to review.',
+        'boundary': 'JerryshuaiwuDong and I co-authored DebateEngine (typed critique rounds, CIS uptake tracking, and SARIF CI export). I built ReviewReceipt independently in TypeScript, React, and Hono to test whether masking identities and flipping answer order changes human judgments. Neither tool replaces a human reviewer: structured critiques surface risks and dissent, and a person makes the final call.',
     },
 )
 
@@ -884,6 +884,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 </section>
 {extra_html}
 {archived_fig}{archived_subsystems}<section class="portfolio-section" id="project-scope" aria-label="Scope and attribution">
+<div class="section-heading"><h2>My role</h2></div>
 <p class="course-bridge showcase-boundary">{escape(brief["boundary"])}</p>
 </section>
 <section class="portfolio-section project-brief-nav" aria-label="Explore other project briefs">
@@ -893,7 +894,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 </section>
 </div>
 </main>
-<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Embedded 6-Part Engineering Learning Notes.</span></footer>
+<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Engineering notes.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''
 
 

@@ -16,11 +16,13 @@ tags:
 
 # Local inference: When a healthy service cannot take a chat request
 
-`/v1/models` answered `HTTP 200` in **35 ms**, yet every short chat request timed out on the exact same host. Why did a "healthy" service drop interactive traffic?
+Your monitoring script queries the model list endpoint `/v1/models` and gets an `HTTP 200` reply in **35 milliseconds**. Ten seconds later, every short chat request sent to the exact same host times out. How can a service report healthy while dropping interactive traffic?
 
-Model listing reads control-plane metadata without touching the generation queue, while chat completions must acquire the engine's **single execution slot** — locked inside a multi-hour prefill.
+Listing loaded models reads control-plane metadata without touching the generation queue. Chat completions must acquire the engine's **single execution slot**—and on a local host running a giant multi-hour prompt prefill, that slot is already locked.
 
-## 1. Visual Contrast: Control Plane vs. Single-Slot Queue
+## Control-plane health vs. data-plane admission {#1-visual-contrast-control-plane-vs-single-slot-queue}
+
+A liveness ping only proves the HTTP server loop can answer; admission testing proves a prompt can actually enter generation before the caller's deadline expires:
 
 <div class="compare-pair">
 <div class="compare-card is-negative">
@@ -35,11 +37,13 @@ Model listing reads control-plane metadata without touching the generation queue
 </div>
 </div>
 
-## 2. Queue Math, Incident Log & Replay
+## Queue math, November 8 logs, and a single-slot replay {#2-queue-math-incident-log-replay}
 
-Measure every stage on one clock (or correlated server trace):
+Measure admission, queue delay, and time to first token (TTFT) on one clock or a correlated server trace:
 
 <div class="math-formula"><code>admission = max(arrival, slot_free);  queue_wait = admission − arrival;  TTFT = queue_wait + prefill</code></div>
+
+Across screened internal operational logs from our serving host, three separate observations showed why capacity checks, liveness pings, and interactive admission must stay distinct:
 
 | Check | Recorded Outcome | Scope Limit |
 | :--- | :--- | :--- |
@@ -47,7 +51,9 @@ Measure every stage on one clock (or correlated server trace):
 | **Nov 8 contention** | `/v1/models` `35 ms` HTTP 200; short chats timed out | Proves slot blocking; lacks matched queue timestamps |
 | **Dec 11 readback** | `Qwen3.8-Flash-Next`, `6` `UD-Q5_K_XL` shards, `1` slot, `262,144` ctx | Later runtime config only, not a benchmark |
 
-### Single-Slot Replay (`arrival=1`, `work=0.4s`, `deadline=2s`)
+### Single-Slot Replay (`arrival=1`, `work=0.4s`, `deadline=2s`) {#single-slot-replay-arrival1-work04s-deadline2s}
+
+You can reproduce the timeout transition without a GPU using this 9-line synthetic schedule:
 
 ```js
 function firstToken({ arrival, slotFree, work, deadline }) {
@@ -61,15 +67,13 @@ function firstToken({ arrival, slotFree, work, deadline }) {
 // Busy (slotFree=8) → timeout_awaiting_slot (cutoff t=3, 5s before slot frees)
 ```
 
-Treat timeouts as an explicit bucket, never averaged out. Refs: [llama.cpp slots](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) · [vLLM timing](https://docs.vllm.ai/en/stable/benchmarking/cli/).
+Report timeouts as an explicit bucket instead of dropping them from average latency. For engine-side slot semantics and benchmark timing definitions, see the [llama.cpp server slot docs](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) and [vLLM's benchmarking CLI guide](https://docs.vllm.ai/en/stable/benchmarking/cli/).
 
 ## What happens when the queue fills up {#3-applied-in-my-project}
 
-This incident shaped admission probes and standby routing in **Heterogeneous Strata Serving** ([Ch. 03 · Cutover](qwen-serving-cutover.html) · [Systems Brief](projects/heterogeneous-systems.html) · [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata)).
+The November 8 incident shaped the admission probes and standby routing Yingda Yu and I built for **Heterogeneous Strata Serving** at Spartina Technology. The Nov 8 and Dec 11 rows above come from screened internal operational logs, while the JavaScript replay uses synthetic timings so anyone can trace the deadline math locally. For the cutover checklist and failover topology, see [Chapter 3](qwen-serving-cutover.html) and the [Systems Brief](projects/heterogeneous-systems.html), or test VRAM and slot budgets in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata).
 
-*Scope & attribution:* Joint serving work with Yingda Yu at Spartina Technology; Nov 8 and Dec 11 rows are screened internal operational logs, while the JS schedule uses synthetic timings.
-
-## Check yourself {#4-quick-unseen-self-check}
+## Does a failover retry fit inside the original deadline? {#4-quick-unseen-self-check}
 
 A request has a `2.0 s` deadline. A router waits `0.9 s` on the primary, then fails over to a standby taking `1.4 s`. Does it meet the window, and what must the receipt record?
 

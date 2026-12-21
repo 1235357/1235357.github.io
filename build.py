@@ -122,7 +122,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 <meta name="theme-color" content="#fafaf8">
 {canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}" data-reading-section="{escape(section, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
-<header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ LEARNING NOTES</span></span></a>
+<header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
 {reading_navigation}</header>
 <main id="main-content" tabindex="-1"><aside class="reading-sidebar"><div class="docs-aside-head"><p>Topics</p>
 {series_link if not docs_tree_html or section == 'AGENT CONTINUE' else ''}</div>{docs_tree_html}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
@@ -458,7 +458,7 @@ def render_site(root, output, *, public_release=False):
         '<a href="08-source-bound-startup.html">service startup</a>.</p>')
     systems_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Architecture briefs">'
-        '<p class="reading-kicker">PROJECT BRIEFS · ONE-CLICK SPECS</p>'
+        '<p class="reading-kicker">PROJECT BRIEFS</p>'
         '<h2>System diagrams</h2>'
         '<p>Inspect subsystem contracts and Draw.io/SVG diagrams for '
         '<a href="projects/financial-rag.html">Financial RAG</a>, '
@@ -627,15 +627,15 @@ def render_site(root, output, *, public_release=False):
         )
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
-            '<h2 id="blog-directory-title">Search all learning notes</h2>'
-            '<search class="blog-controls" aria-label="Filter and search engineering learning notes">'
+            '<h2 id="blog-directory-title">Search all notes</h2>'
+            '<search class="blog-controls" aria-label="Filter and search engineering notes">'
             '<div class="blog-search-wrap">'
             f'<label for="blog-search-input">Search ({len(catalog_entries)} notes)</label>'
             '<input id="blog-search-input" class="blog-search-input" type="search" '
             'placeholder="Try: scoped recall, token accounting, OSEF, or VRAM">'
             '</div>'
             f'<div class="blog-filter-pills" role="group" aria-label="Filter by topic">{pills_html}</div>'
-            f'<p id="blog-filter-status" class="blog-filter-status" role="status" aria-live="polite">Showing {len(catalog_entries)} of {len(catalog_entries)} learning notes.</p>'
+            f'<p id="blog-filter-status" class="blog-filter-status" role="status" aria-live="polite">Showing {len(catalog_entries)} of {len(catalog_entries)} engineering notes.</p>'
             '</search>'
             f'<div class="blog-catalog-grid">{cards_html}</div>'
             '<p id="blog-empty-state" class="blog-empty" hidden>No matching notes found. Clear the filter or choose “All” above.</p>'
@@ -811,14 +811,14 @@ def render_site(root, output, *, public_release=False):
             public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             active_nav='notes',
-            breadcrumb_items=[('Home', 'index.html'), ('Learning Notes', None)],
+            breadcrumb_items=[('Home', 'index.html'), ('Engineering Notes', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else '')
         (output / 'blog.html').write_text(blog_hub_html, encoding='utf-8')
         journal_hub_html = render_page('Engineering notes', intro,
             public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             active_nav='notes',
-            breadcrumb_items=[('Home', 'index.html'), ('Learning Notes', None)],
+            breadcrumb_items=[('Home', 'index.html'), ('Engineering Notes', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else 'blog.html')
         (output / 'journal.html').write_text(journal_hub_html, encoding='utf-8')
         write_project_pages(

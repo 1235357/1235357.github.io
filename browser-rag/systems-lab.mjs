@@ -479,8 +479,8 @@ if (typeof document !== 'undefined') {
     });
     const limX = 12 + res.vramBudgetMiB * scale;
     svg.append(svgEl('line', { x1: limX.toFixed(1), y1: 12, x2: limX.toFixed(1), y2: 56, stroke: '#b91c1c', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
-    svg.append(svgEl('text', { x: 12, y: 78, 'font-size': 12, 'font-family': 'Cascadia Code, monospace', fill: '#0a0a0a' },
-      `Active ${res.breakdownMiB.baseActiveWeightsMiB} + Experts ${res.breakdownMiB.hotExpertsMiB} + KV ${res.breakdownMiB.residentKvMiB} + Misc ${res.breakdownMiB.overheadMiB} = ${res.breakdownMiB.totalVramMiB} MiB`));
+    svg.append(svgEl('text', { x: 12, y: 78, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', fill: '#0a0a0a' },
+      `Wts ${res.breakdownMiB.baseActiveWeightsMiB} + Exp ${res.breakdownMiB.hotExpertsMiB} + KV ${res.breakdownMiB.residentKvMiB} + Misc ${res.breakdownMiB.overheadMiB} = ${res.breakdownMiB.totalVramMiB} MiB`));
     vHost.replaceChildren(svg);
 
     const tHost = document.getElementById('sl-strata-tps-svg');
@@ -488,14 +488,14 @@ if (typeof document !== 'undefined') {
     tSvg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
     const maxTps = Math.max(250, res.strataTps, res.llamaCppTps);
     const bars = [
-      { label: 'Strata (MoE + MTP-4)', val: res.strataTps, fill: '#002fa7', y: 18 },
+      { label: 'Strata (MoE+MTP-4)', val: res.strataTps, fill: '#002fa7', y: 18 },
       { label: 'Naive llama.cpp', val: res.llamaCppTps, fill: '#737370', y: 54 },
     ];
     bars.forEach(b => {
-      const bw = (b.val / maxTps) * 290;
-      tSvg.append(svgEl('text', { x: 12, y: b.y + 16, 'font-size': 12, 'font-family': 'Manrope, sans-serif', 'font-weight': 700, fill: '#0a0a0a' }, b.label));
-      tSvg.append(svgEl('rect', { x: 170, y: b.y, width: bw.toFixed(1), height: 22, fill: b.fill }));
-      tSvg.append(svgEl('text', { x: (176 + bw).toFixed(1), y: b.y + 16, 'font-size': 12, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: '#0a0a0a' }, `${b.val} tok/s`));
+      const bw = (b.val / maxTps) * 235;
+      tSvg.append(svgEl('text', { x: 10, y: b.y + 15, 'font-size': 11.5, 'font-family': 'Manrope, sans-serif', 'font-weight': 700, fill: '#0a0a0a' }, b.label));
+      tSvg.append(svgEl('rect', { x: 162, y: b.y, width: bw.toFixed(1), height: 22, fill: b.fill }));
+      tSvg.append(svgEl('text', { x: (168 + bw).toFixed(1), y: b.y + 15, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: '#0a0a0a' }, `${b.val} tok/s`));
     });
     tHost.replaceChildren(tSvg);
 
@@ -556,20 +556,20 @@ if (typeof document !== 'undefined') {
     );
 
     const host = document.getElementById('sl-osef-svg');
-    const W = 820, H = 148;
+    const W = 540, H = 152;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Illustrative intervals and compatible-mass scores' });
     svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
-    const px = sec => 150 + (sec / 52) * 480;
+    const px = sec => 118 + (sec / 52) * 250;
     [0, 10, 20, 30, 40, 50].forEach(s => {
-      svg.append(svgEl('line', { x1: px(s), y1: 14, x2: px(s), y2: 120, stroke: '#e2e2de', 'stroke-width': 1 }));
-      svg.append(svgEl('text', { x: px(s), y: 136, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Cascadia Code, monospace', fill: '#525250' }, `${s}s`));
+      svg.append(svgEl('line', { x1: px(s).toFixed(1), y1: 14, x2: px(s).toFixed(1), y2: 122, stroke: '#e2e2de', 'stroke-width': 1 }));
+      svg.append(svgEl('text', { x: px(s).toFixed(1), y: 140, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Cascadia Code, monospace', fill: '#525250' }, `${s}s`));
     });
     res.intervals.forEach((iv, i) => {
-      const y = 20 + i * 32;
+      const y = 20 + i * 33;
       const col = iv.video === 'V1' ? '#002fa7' : '#ff6b35';
-      svg.append(svgEl('text', { x: 12, y: y + 16, 'font-size': 12, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: '#0a0a0a' }, `${iv.id} (m=${iv.mass.toFixed(2)})`));
-      svg.append(svgEl('rect', { x: px(iv.start), y, width: px(iv.end) - px(iv.start), height: 22, fill: col, opacity: '0.88' }));
-      svg.append(svgEl('text', { x: px(iv.end) + 8, y: y + 16, 'font-size': 12, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: col }, `CM=${iv.compatibleMass.toFixed(2)} [${iv.pooledMembers.join('+')}]`));
+      svg.append(svgEl('text', { x: 8, y: y + 15, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: '#0a0a0a' }, `${iv.id} (${iv.mass.toFixed(2)})`));
+      svg.append(svgEl('rect', { x: px(iv.start).toFixed(1), y, width: (px(iv.end) - px(iv.start)).toFixed(1), height: 22, fill: col, opacity: '0.88' }));
+      svg.append(svgEl('text', { x: 378, y: y + 15, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: col }, `CM=${iv.compatibleMass.toFixed(2)} [${iv.pooledMembers.join('+')}]`));
     });
     host.replaceChildren(svg);
 

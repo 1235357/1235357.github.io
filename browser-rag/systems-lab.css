@@ -215,8 +215,8 @@ html.embedded-lab .sl-embed-links, body.embedded-lab .sl-embed-links { display: 
 .sl-subcard-head h3 { margin: 0; font-size: 15.5px; font-weight: 750; }
 .sl-hint { font-size: 14px; color: var(--muted); }
 .sl-svg-host { width: 100%; min-width: 0; overflow-x: auto; }
-.sl-svg-host svg { display: block; width: 100%; min-width: 30rem; height: auto; }
-#sl-osef-svg svg { min-width: 46rem; }
+.sl-svg-host svg { display: block; width: 100%; max-width: 100%; min-width: 0; height: auto; }
+#sl-osef-svg svg { max-width: 760px; }
 
 .sl-draft-fields { display: grid; gap: 8px; margin-bottom: 10px; }
 .sl-field { display: flex; flex-direction: column; gap: 3px; }

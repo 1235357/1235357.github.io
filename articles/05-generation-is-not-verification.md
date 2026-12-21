@@ -13,7 +13,7 @@ tags: [nu-mscs, type/article, domain/financial-rag, generation, verification, le
 
 # Generation is not verification
 
-A generated draft says net income was **16,599 million dollars** and cites passage `E4`, where `16,599` literally appears. Yet `E4` lists both **three-month** (`16,599`) and **six-month** (`31,480`) figures under repeated July 28, 2024 dates. Valid JSON and a real citation ID prove the model *copied from the prompt* — never that it read the right table column.
+Suppose you ask for NVIDIA’s three-month net income and a draft answers **16,599 million dollars**, citing printed page 4 of the quarterly report where `16,599` literally appears. Yet that same table lists both **three-month** (`16,599`) and **six-month** (`31,480`) totals under repeated July 28, 2024 column dates. A valid response format and a real page citation prove only that the model *copied from the prompt* — never that it read the right column.
 
 <div class="notebook-callout">
 <span><strong>Test ordering &amp; checks live:</strong> In <code>[5] Context</code>, switch Score-Descending to Edges-First and watch slots shift; then inspect per-claim <code>Period OK</code> and <code>Numeric OK</code> gates in <code>In [7]</code>.</span>
@@ -22,16 +22,18 @@ A generated draft says net income was **16,599 million dollars** and cites passa
 
 ## Read the prompt as a contract proposal
 
-The notebook uses a fictional FY2024/FY2025 exercise to test prompt packing and claim checks, while the archived browser run below captures real WebGPU execution. Trace left-to-right how passages enter a fixed token budget before a separate verification gate decides whether a claim can ship.
+The notebook uses a fictional FY2024/FY2025 exercise to test prompt packing and claim checks, while the archived browser run below captures real WebGPU execution.
+
+Trace Figure 1 left-to-right from ranked chunks to final verdict. Retrieved passages enter a strict **token budget** (on-device Qwen allows at most `1,920` input tokens plus `128` reserved output tokens inside its `2,048`-token window). The model runs with **greedy decoding** (`do_sample: false` — always choosing the single highest-probability next token so outputs are repeatable) and returns structured JSON. Only *after* generation finishes do two separate checks run: a fast format check (confirming valid JSON, known citation IDs, and normal **EOS**, the model’s end-of-sequence stop signal) and an independent factual verification gate.
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/05-prompt-budget-verifier.svg" alt="Ranked passages enter a budgeted prompt. A proposed support check separates a cited final answer from an unverified draft that is held or refused." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1 · Prompt-to-verdict boundary: top-k spans pack into a bounded prompt (up to 1,920 input + 128 output tokens on device), greedy JSON decoding emits a draft, and a separate verifier gates release versus refusal. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Prompt-to-verdict boundary: top-k spans pack into a bounded prompt (up to 1,920 input and 128 output tokens on device), greedy JSON decoding emits a draft, and a separate verifier gates release versus refusal. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-### System Functional Decomposition (Diagram Nodes 1-6)
+### Six steps from ranked passages to a gated draft {#system-functional-decomposition-diagram-nodes-1-6}
 
 <ol class="process">
   <li><strong>Bind passage IDs</strong><span>Tag every chunk with a stable citation ID plus page and UTF-16 offsets.</span></li>
@@ -44,7 +46,7 @@ The notebook uses a fictional FY2024/FY2025 exercise to test prompt packing and 
 
 ## Recorded run `d75`: schema passed, support unestablished
 
-Archived WebGPU run `d75` consumed **1,745 input IDs** and generated **33 output IDs** to EOS. Follow how execution passed cleanly while financial support remained open:
+Archived WebGPU run `d75` consumed **1,745 input IDs** and generated **33 output IDs** to normal EOS, emitting valid **JSON** citing passage `E4`. Follow the left lane (what the browser actually executed) beside the right panel (what remains unresolved in `E4` even after schema and citation-ID checks pass):
 
 <figure class="generation-trace" aria-labelledby="generation-trace-caption">
   <figcaption id="generation-trace-caption">Execution passed. The financial claim is still unverified.</figcaption>
@@ -74,11 +76,13 @@ Archived WebGPU run `d75` consumed **1,745 input IDs** and generated **33 output
   <p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
 
-Opening printed page 4 of [NVIDIA’s Form 10-Q on EDGAR](https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm) resolves the ambiguity: `16,599` million USD is the **three-month** Net income column, while `31,480` million USD is the **six-month** column. That column alignment lives in the filing, not in the JSON validator.
+Opening printed page 4 of [NVIDIA’s Form 10-Q on EDGAR](https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm) resolves the ambiguity: `16,599` million USD is the **three-month** Net income column, while `31,480` million USD is the **six-month** column. That column alignment lives in the filing itself, not in the JSON validator.
 
 ## Reordering for the U-shaped attention curve
 
-Long-context models attend most reliably to the beginning and end of their prompt ([Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)). **Edges-First** packing moves top-ranked chunks to the boundaries — transforming `[E1, E2, E3, E4, E5]` into `[E1, E3, E5, E4, E2]` at identical token cost (`478` tokens in Notebook Preset 1).
+Even when the right chunks fit inside the token budget, *where* you place them matters. Long-context language models recall facts most reliably near the very beginning and very end of a prompt while missing details buried in the middle ([Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)).
+
+Look at Figure 2: packing passages strictly in descending score order puts your second-best passage (`E2`) further from the end boundary. **Edges-First** packing moves the highest-ranked chunks to the two attention peaks — turning `[E1, E2, E3, E4, E5]` into `[E1, E3, E5, E4, E2]` at identical token cost (`478` tokens in Notebook Preset 1).
 
 <figure class="kunling-figure" id="lost-in-the-middle-figure">
 <div class="diagram-scroll-frame">
@@ -89,13 +93,15 @@ Long-context models attend most reliably to the beginning and end of their promp
 
 ## Understand what the validator actually rejects
 
-Different layers catch completely different failure classes. Confusing a syntax validator with a fact verifier is the single most common RAG production bug:
+Different layers catch completely different bugs. Treating a syntax validator as a fact verifier is one of the easiest ways to ship wrong numbers with green checkmarks:
 
 | Layer | What It Catches | What Slips Through |
 | :--- | :--- | :--- |
 | **Native Output Inspector** ([Inspector](browser-rag/inspector.html)) | Truncated EOS, invalid JSON, missing/extra keys, unknown or duplicate citation IDs | Right number read from the wrong duration column (e.g., 6-month vs. 3-month) |
 | **Extractive Audit** ([Notebook In [7]](browser-rag/notebook.html#cell-generation)) | Requested vs. chunk `fiscalPeriod` mismatch (`PARTIAL`), missing numbers, explicit out-of-scope rules (`REFUSE`) | Flattened table ambiguity when two columns share a period or unit is omitted |
 | **Independent Verification** (Design Gate) | Contradicting source versions (authority/effective-date policy) + recomputed arithmetic outside weights | Requires verified operands, denominator population, and authoritative source table |
+
+Figure 3 shows why verification needs two distinct gates in sequence. Gate 1 checks syntax and citation IDs (catching malformed JSON or invented `[E9]` tags); Gate 2 checks whether every factual claim and calculation is actually backed by the cited span before releasing the answer.
 
 <figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
 <div class="diagram-scroll-frame">
@@ -104,23 +110,25 @@ Different layers catch completely different failure classes. Confusing a syntax 
 <figcaption>Figure 3 · Two-gate verification: schema and citation-ID checks confirm structural validity, while an independent grounding and recomputation check decides whether claims are supported or held. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
+Two failures show up repeatedly once basic schema checks pass: conflicting documents and mental math. Figure 4 splits them cleanly — the top lane resolves conflicting passages using an explicit source-authority or effective-date rule (never letting the model guess which draft wins), while the bottom lane offloads arithmetic (`USD 1.5M / 10,000 orders = USD 150/order`) to deterministic code running on verified operands.
+
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/05d-contradiction-and-math-tool-verification.svg" alt="One proposed path compares conflicting sources under an explicit policy. A second recomputes arithmetic using source-backed inputs." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 4 · Contradiction and math offloading: resolve conflicting passages via explicit authority/date rules (top lane) and execute derived math externally on verified operands — e.g., USD 1.5M / 10,000 orders = USD 150/order (bottom lane). <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 4 · Contradiction and math offloading: resolve conflicting passages via explicit authority and date rules (top lane) and execute derived math externally on verified operands — e.g., USD 1.5M / 10,000 orders = USD 150/order (bottom lane). <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 ## Right number, wrong year {#applied-in-my-project}
 
-Try asking for FY2025 while limiting the search to FY2024. The value can match the source exactly and still answer the wrong question.
+Try asking for FY2025 while limiting the search to FY2024. The number can match the source text verbatim and still answer the wrong question.
 
-In the [Browser Inspector](browser-rag/inspector.html), native Qwen runs (`d75`) enforce greedy decoding, EOS checks, and strict JSON/citation binding while labeling accepted output **UNVERIFIED financial draft**. In [Notebook In [7]](browser-rag/notebook.html#cell-generation), forcing a `FY2024` filter on a `FY2025` question triggers `PARTIAL` (`Period OK: FAIL`, `Numeric OK: PASS`), while [Preset 8](browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation) triggers `REFUSE` with `0` citations ([engine test](https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330)), complementing [NVIDIA Financial RAG](projects/financial-rag.html).
+In the [Browser Inspector](browser-rag/inspector.html), native Qwen runs like `d75` enforce greedy decoding, EOS checks, and strict JSON/citation binding while still stamping accepted output as **UNVERIFIED financial draft**. In [Notebook In [7]](browser-rag/notebook.html#cell-generation) — which runs deterministic extractive checks without loading a language model — forcing a `FY2024` filter on a `FY2025` question triggers `PARTIAL` (`Period OK: FAIL`, `Numeric OK: PASS`), while [Preset 8](browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation) triggers `REFUSE` with `0` citations ([engine test](https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330)).
 
-Cell [7] checks text extracted from the document without loading a language model. For a recorded WebGPU run, see `d75`. The examples draw on [Anyscale Generation Strategies](https://docs.anyscale.com/rag/quality-improvement/generation-strategies) and Liu et al. (TACL 2024).
+This complements the evidence-only API contract in [NVIDIA Financial RAG](projects/financial-rag.html); the prompting and ordering ideas draw on [Anyscale Generation Strategies](https://docs.anyscale.com/rag/quality-improvement/generation-strategies) and Liu et al. (TACL 2024).
 
 <div class="gz-callout is-verify">
-<p class="gz-callout-title">Unseen-Case Self-Check</p>
+<p class="gz-callout-title">Try a subtle mismatch: same month, wrong depot</p>
 <p><code>E1</code> states East depot shipped <code>21,000</code> parcels in May; <code>E2</code> states West depot logged <code>300</code> dispatch hours in May. The model returns <code>{"answer":"East depot shipped 70 parcels per dispatch hour in May","citations":["E1","E2"],"insufficient_evidence":false}</code>. Does the native schema check pass, should you release the claim, and what exact evidence is missing?</p>
 </div>
 

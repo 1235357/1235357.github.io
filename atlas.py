@@ -7,7 +7,7 @@ from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID
 ATLAS_LABS = (
     ('lab-inspector', 'WebGPU PDF Inspector', 'browser-rag/inspector.html', '#002fa7', 'Load any local PDF and inspect UTF-16 spans + BM25/WebGPU retrieval.'),
     ('lab-notebook', 'Jupyter RAG Notebook', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Run 8 live RAG cells over 64 docs and public project sources.'),
-    ('lab-systems', 'Systems Glass-Box Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live cells: SQL RBAC, MoE VRAM math, SHA-256 locks, and OSEF pooling.'),
+    ('lab-systems', 'Systems Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live cells: SQL RBAC, MoE VRAM math, SHA-256 locks, and OSEF pooling.'),
     ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Inspect L1–L6 bridge auth, reboot recovery, and privilege stops.'),
 )
 
@@ -178,10 +178,11 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
                 f'<text class="atlas-leaf-arrow" x="{lx + pill_w - 14:.1f}" y="{ly + 23:.1f}" text-anchor="end" fill="{pillar["color"]}">→</text>'
                 '</a>'
             )
+            leaf_desc = '' if desc == pillar['summary'] else f'<span>{escape(desc)}</span>'
             leaf_links.append(
                 f'<li><a href="{escape(href, quote=True)}"'
                 f'{" aria-current=\"page\"" if is_cur else ""}>{escape(short_label)}</a>'
-                f'<span>{escape(desc)}</span></li>'
+                f'{leaf_desc}</li>'
             )
 
         svg_nodes.append(
@@ -238,10 +239,10 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         f'<g class="atlas-root-node" data-node-title="Engineering notes" '
         f'data-node-pillar="{part_count} parts · {path_count} projects · {total_chapters} notes" '
         f'data-node-desc="Select any project to open its articles, or compare projects across shared engineering problems." '
-        'data-node-link-label="Open 6-Part Learning Notes →" '
+        'data-node-link-label="Browse engineering notes →" '
         f'data-node-href="{escape(_resolve_href("blog.html", path_prefix), quote=True)}">'
         f'<rect x="{cx - 102}" y="{cy - 28}" width="204" height="56" rx="0" fill="#0a0a0a" stroke="#002fa7" stroke-width="2.5"/>'
-        f'<text class="atlas-root-title" x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#ffffff">6-PART GITBOOK</text>'
+        f'<text class="atlas-root-title" x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#ffffff">ENGINEERING NOTES</text>'
         f'<text class="atlas-root-sub" x="{cx}" y="{cy + 14}" text-anchor="middle" fill="#e6edfa">{path_count} projects · {total_chapters} notes</text>'
         '</g>'
     )
@@ -273,10 +274,11 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     ) if related else ''
     cards_block = '' if compact else f'<div class="atlas-pillar-grid">{"".join(fallback_groups)}</div>'
 
+    heading_tag = 'h2' if compact else 'h1'
     return f'''<section class="atlas-stage{" is-compact" if compact else ""}" data-atlas-root aria-labelledby="atlas-stage-title">
 <div class="atlas-head">
   <div>
-    <h2 id="atlas-stage-title">Project map</h2>
+    <{heading_tag} id="atlas-stage-title">Project map</{heading_tag}>
     <p class="atlas-subtitle">Choose a project to see its articles. Select Compare projects to explore two approaches side by side.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
@@ -306,7 +308,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     <strong class="atlas-preview-title" data-atlas-preview-title>Choose a project or lab</strong>
     <p class="atlas-preview-desc" data-atlas-preview-desc></p>
   </div>
-  <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Open 6-Part Learning Notes →</a>
+  <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse engineering notes →</a>
 </div>
 {related_list}
 {cards_block}
@@ -329,7 +331,7 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>Project map — Zhentong Ye</title>
-<meta name="description" content="Interactive map connecting all 6 Learning Notes GitBook parts, 13 projects, 51 notes, and live browser labs.">
+<meta name="description" content="Interactive map connecting 6 engineering topics, 13 projects, 51 notes, and live browser labs.">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page atlas-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -339,5 +341,5 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
 <main class="portfolio-main" id="main-content">
 {atlas_html}
 </main>
-<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Embedded 6-Part Engineering Learning Notes.</span></footer>
+<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Engineering notes.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''

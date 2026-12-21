@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build tools that help people check an AI answer against the original document and find out why an automated task stopped.",
+  "intro": "I build reliable AI agents and browser-to-desktop bridges, document retrieval systems that trace every claim back to its source, and evaluation methods for multimodal video and vision models.",
   "availability": "Summer 2027 internships · Applied AI, FDE & SWE",
   "selected_projects": [
     "agent-continue",
@@ -435,7 +435,7 @@
       "id": "debate-engine",
       "category": "PART V · CRITIQUE",
       "title": "DebateEngine",
-      "role": "Author · PyPI & GitHub Action",
+      "role": "Co-author · PyPI & GitHub Action (with JerryshuaiwuDong)",
       "period": "2026",
       "phase": "PyPI v0.2.0 · Typed critique, CIS & SARIF CI",
       "summary": "Two models critique each other’s answers. The review shows which objections changed the final answer.",
@@ -506,7 +506,7 @@
       "role": "Collaborator · WKU Research",
       "period": "2024–2025",
       "phase": "Kvasir-VQA LoRA (non-clinical)",
-      "summary": "I fine-tuned a vision model to answer questions about endoscopy images.",
+      "summary": "Our team adapted a vision-language model to answer questions about endoscopy images, then checked how we split and scored the examples.",
       "description": "LLaVA-13B LoRA study.",
       "details": [],
       "stack": [

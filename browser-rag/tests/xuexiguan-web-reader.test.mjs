@@ -406,11 +406,11 @@ function mountReadingFixture(doc, {
     mkBtn('Block ↓', { 'data-xgr-block-nav': '1' }),
     mkBtn('A−', { 'data-xgr-font': '-1' }),
     mkBtn('A+', { 'data-xgr-font': '1' }),
-    mkBtn('3-Lens Guide', { 'data-xgr-drawer': 'guide', 'aria-pressed': 'false' }),
+    mkBtn('Guide', { 'data-xgr-drawer': 'guide', 'aria-pressed': 'false' }),
     mkBtn('Concepts', { 'data-xgr-drawer': 'concepts', 'aria-pressed': 'false' }),
   );
   if (practice) {
-    row1.appendChild(mkBtn('Try 2-Step Practice · 试一题', {
+    row1.appendChild(mkBtn('Try an exercise', {
       'data-xgr-practice-toggle': '',
       'aria-pressed': 'false',
     }, 'xgr-btn xgr-btn-primary xgr-practice-toggle'));
@@ -420,8 +420,8 @@ function mountReadingFixture(doc, {
   row2.className = 'xgr-bar-row xgr-bar-spotlight xgr-reading-only';
   bar.appendChild(row2);
   for (const [key, label] of [
-    ['all', 'All'], ['d', '#d Principle'], ['e', '#e Project Case'],
-    ['t', '#t Compare'], ['v', '#v Verify'], ['c', '#c Scope'],
+    ['all', 'All'], ['d', 'Principles'], ['e', 'Examples'],
+    ['t', 'Comparisons'], ['v', 'Checks'], ['c', 'Limits'],
   ]) {
     row2.appendChild(mkBtn(label, { 'data-xgr-type-filter': key, 'aria-pressed': key === 'all' ? 'true' : 'false' }, 'xgr-chip'));
   }
@@ -445,7 +445,7 @@ function mountReadingFixture(doc, {
   dHead.className = 'xgr-drawer-head';
   const dTitle = doc.createElement('strong');
   dTitle.setAttribute('data-xgr-drawer-title', '');
-  dTitle.textContent = '3-Lens Companion Guide';
+  dTitle.textContent = 'Reading guide';
   const dClose = mkBtn('Close ×', { 'data-xgr-drawer-close': '' });
   dHead.append(dTitle, dClose);
   drawer.appendChild(dHead);
@@ -522,7 +522,7 @@ function mountReadingFixture(doc, {
 
   const cta = doc.createElement('div');
   cta.className = 'xgr-practice-cta-wrap';
-  const ctaBtn = mkBtn('Open 2-step condition-shift practice', { 'data-xgr-practice-open': '' }, 'xgr-btn xgr-btn-primary');
+  const ctaBtn = mkBtn('Try an exercise', { 'data-xgr-practice-open': '' }, 'xgr-btn xgr-btn-primary');
   cta.appendChild(ctaBtn);
   article2.appendChild(cta);
 
@@ -536,7 +536,19 @@ test('pure helpers classify all 5 material types, compute spotlight visibility, 
   assert.equal(classifySectionType('Applied in My Project: WeFlow-Harness'), 'e');
   assert.equal(classifySectionType('Choosing RAG vs. fine-tuning vs. long context'), 't');
   assert.equal(classifySectionType('Quick Unseen Self-Check'), 'v');
+  assert.equal(classifySectionType('Check yourself'), 'v');
   assert.equal(classifySectionType('Scope & Attribution'), 'c');
+  assert.equal(classifySectionType('Limits and caveats'), 'c');
+
+  // Check-yourself <details> disclosure classifies as 'v' even with a varied scenario H2
+  const { doc: checkDoc } = createMockEnv();
+  const bodyWrap = checkDoc.createElement('div');
+  const det = checkDoc.createElement('details');
+  const sum = checkDoc.createElement('summary');
+  sum.textContent = 'Check yourself';
+  det.appendChild(sum);
+  bodyWrap.appendChild(det);
+  assert.equal(classifySectionType('Two chats named Support', 'Scenario details', bodyWrap), 'v');
 
   assert.equal(spotlightVisible('d', 's1', [], []), true);
   assert.equal(spotlightVisible('d', 's1', ['d'], []), true);
@@ -555,6 +567,8 @@ test('pure helpers classify all 5 material types, compute spotlight visibility, 
     practice: SAMPLE_PRACTICE,
     record: { attempts: [], draft: { answer: 'Offline', reason: 'Header lives there' } },
   });
+  assert.match(t0, /Engineering Notes/);
+  assert.doesNotMatch(t0, /6-Part/);
   assert.match(t0, /Scenario <b>A<\/b>/);
   assert.match(t0, /Draft \(Unlocked\)/);
   assert.doesNotMatch(t0, /Offline ingestion owns/);
@@ -582,6 +596,7 @@ test('default reading is uninterrupted and 5-type spotlight, Ctrl multi-select, 
 
   const segs = reader.getSegments();
   assert.deepEqual([...segs].map(s => s.type), ['d', 't', 'e', 'v', 'c']);
+  assert.deepEqual([...segs].map(s => s.pill.textContent), ['Principle', 'Comparison', 'Example', 'Check', 'Limit']);
   assert.ok(segs.every(s => !s.el.classList.contains('xgr-muted')));
   assert.equal(f.fig.dataset.xgrType, 't');
 
@@ -673,7 +688,7 @@ test('font scale adjusts article CSS custom property locally and persists progre
   reader.dispose();
 });
 
-test('3-Lens Guide drawer and lazy book-wide Concept search work offline and with gitbook-reader.json', async () => {
+test('Reading guide drawer and lazy cross-note Concept search work offline and with gitbook-reader.json', async () => {
   const { initXuexiguanWebReader } = loadReaderRuntime();
   const { doc, win, storage, sessionStore } = createMockEnv();
   const f = mountReadingFixture(doc);
@@ -756,9 +771,9 @@ test('2-step practice enforces empty-input guard, Ctrl/Meta+Enter, immutable loc
   assert.equal(f.practiceHost.textContent.includes(SAMPLE_PRACTICE.retry), false);
   assert.equal(f.practiceHost.textContent.includes(SAMPLE_PRACTICE.compare), false);
 
-  const judgment1 = f.practiceHost.querySelector('textarea[aria-label="Your judgment"]');
+  const judgment1 = f.practiceHost.querySelector('textarea[aria-label="Your answer"]');
   const reason1 = f.practiceHost.querySelector('textarea[aria-label="Your reasoning"]');
-  const lock1Btn = f.practiceHost.querySelector('button[aria-label="Lock 1st answer & view check"]');
+  const lock1Btn = f.practiceHost.querySelector('button[aria-label="Lock 1st answer & see what to check"]');
 
   // Empty-input guard: empty judgment focuses judgment and blocks commit
   judgment1.value = '   ';
@@ -805,7 +820,7 @@ test('2-step practice enforces empty-input guard, Ctrl/Meta+Enter, immutable loc
   assert.equal(f.practiceHost.textContent.includes('MUTATED LATE'), false);
 
   // Step 2: Meta+Enter locks Attempt 2 and reveals compare with NO auto-grading score
-  const judgment2 = f.practiceHost.querySelector('textarea[aria-label="Your judgment"]');
+  const judgment2 = f.practiceHost.querySelector('textarea[aria-label="Your answer"]');
   const reason2 = f.practiceHost.querySelector('textarea[aria-label="Your reasoning"]');
   judgment2.value = 'Online retrieval';
   await judgment2.dispatch('input');
@@ -817,6 +832,7 @@ test('2-step practice enforces empty-input guard, Ctrl/Meta+Enter, immutable loc
   assert.ok(Object.isFrozen(rec.attempts[1]));
   assert.equal(f.practiceHost.querySelectorAll('textarea').length, 0);
   assert.ok(f.practiceHost.textContent.includes(SAMPLE_PRACTICE.compare));
+  assert.equal(doc.activeElement?.textContent, 'What changed between the two cases');
   assert.doesNotMatch(f.practiceHost.textContent, /\b\d+\s*\/\s*\d+\b|\bscore\b|\b100%\b/i);
 
   // Copy after Step 2 includes both attempts + check + retry + compare
@@ -839,6 +855,7 @@ test('2-step practice enforces empty-input guard, Ctrl/Meta+Enter, immutable loc
   assert.equal(f.lead.hidden, false);
   assert.equal(f.article2.hidden, false);
   assert.equal(f.drawer.hidden, false);
+  assert.equal(toggleBtn.textContent, 'Try an exercise');
   assert.deepEqual(scrollCalls.at(-1), [0, 485]);
   assert.equal(doc.activeElement, toggleBtn);
 
@@ -855,7 +872,7 @@ test('Not sure yet locks explicit unknown state, Skip preserves draft, and ?prac
   assert.ok(reader.getPracticeSession());
   assert.equal(f.practiceHost.hidden, false);
 
-  const judgment = f.practiceHost.querySelector('textarea[aria-label="Your judgment"]');
+  const judgment = f.practiceHost.querySelector('textarea[aria-label="Your answer"]');
   judgment.value = 'Partial hunch';
   await judgment.dispatch('input');
 
@@ -864,10 +881,10 @@ test('Not sure yet locks explicit unknown state, Skip preserves draft, and ?prac
   assert.equal(reader.getPracticeSession(), null);
 
   await f.ctaBtn.dispatch('click');
-  assert.equal(f.practiceHost.querySelector('textarea[aria-label="Your judgment"]').value, 'Partial hunch');
+  assert.equal(f.practiceHost.querySelector('textarea[aria-label="Your answer"]').value, 'Partial hunch');
 
   // Not sure yet locks with unknown: true and retains draft text
-  await f.practiceHost.querySelector('button[aria-label="Not sure yet & view check"]').dispatch('click');
+  await f.practiceHost.querySelector('button[aria-label="Not sure yet & see what to check"]').dispatch('click');
   assert.equal(reader.getPracticeSession().record.attempts[0].unknown, true);
   assert.ok(f.practiceHost.textContent.includes('Not sure yet'));
   assert.ok(f.practiceHost.textContent.includes('Partial hunch'));
@@ -895,7 +912,7 @@ test('clipboard denial renders selectable read-only fallback and stale rejection
   const r1 = initXuexiguanWebReader({ doc, win, storage, sessionStore, practiceRecords: sharedMap });
 
   await f1.bar.querySelector('[data-xgr-practice-toggle]').dispatch('click');
-  const j1 = f1.practiceHost.querySelector('textarea[aria-label="Your judgment"]');
+  const j1 = f1.practiceHost.querySelector('textarea[aria-label="Your answer"]');
   j1.value = 'Chapter 1 draft';
   await j1.dispatch('input');
 
@@ -924,7 +941,7 @@ test('clipboard denial renders selectable read-only fallback and stale rejection
   await pendingCopy;
 
   assert.equal(f2.practiceHost.querySelector('textarea[aria-label="Manual copy transcript"]'), null);
-  assert.equal(f2.practiceHost.querySelector('textarea[aria-label="Your judgment"]').value, '');
+  assert.equal(f2.practiceHost.querySelector('textarea[aria-label="Your answer"]').value, '');
 
   r2.dispose();
 });
@@ -982,4 +999,52 @@ test('blog.html home strip updates Resume reading and Practice links from localS
   initXuexiguanWebReader({ doc: envBad.doc, win: envBad.win, storage: badStorage });
   assert.equal(resumeBad.getAttribute('href'), '01-two-lifecycles.html');
   assert.equal(resumeBad.textContent, 'Resume reading');
+});
+
+test('filter chips matching zero sections on the current page are hidden and disabled', () => {
+  const { initXuexiguanWebReader } = loadReaderRuntime();
+  const { doc, win, storage, sessionStore } = createMockEnv();
+  const main = doc.createElement('main');
+  main.id = 'main-content';
+  doc.body.appendChild(main);
+  const article = doc.createElement('article');
+  main.appendChild(article);
+
+  const bar = doc.createElement('section');
+  bar.className = 'xgr-web-bar';
+  bar.setAttribute('data-xgr-unit', '01-two-lifecycles');
+  bar.setAttribute('data-xgr-title', '01 · Two lifecycles');
+  for (const [key, label] of [
+    ['all', 'All'], ['d', 'Principles'], ['e', 'Examples'],
+    ['t', 'Comparisons'], ['v', 'Checks'], ['c', 'Limits'],
+  ]) {
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'xgr-chip';
+    b.setAttribute('data-xgr-type-filter', key);
+    b.textContent = label;
+    bar.appendChild(b);
+  }
+  article.appendChild(bar);
+
+  const h2a = doc.createElement('h2');
+  h2a.textContent = 'Offline work creates a reusable representation';
+  const pa = doc.createElement('p');
+  pa.textContent = 'Core principle.';
+  const h2b = doc.createElement('h2');
+  h2b.textContent = 'Applied in my project';
+  const pb = doc.createElement('p');
+  pb.textContent = 'Concrete example.';
+  article.append(h2a, pa, h2b, pb);
+
+  const reader = initXuexiguanWebReader({ doc, win, storage, sessionStore, practiceRecords: new Map() });
+  assert.equal(bar.querySelector('[data-xgr-type-filter="all"]').hidden, false);
+  assert.equal(bar.querySelector('[data-xgr-type-filter="d"]').hidden, false);
+  assert.equal(bar.querySelector('[data-xgr-type-filter="e"]').hidden, false);
+  for (const missing of ['t', 'v', 'c']) {
+    const chip = bar.querySelector(`[data-xgr-type-filter="${missing}"]`);
+    assert.equal(chip.hidden, true, `Expected ${missing} chip to be hidden`);
+    assert.equal(chip.disabled, true, `Expected ${missing} chip to be disabled`);
+  }
+  reader.dispose();
 });

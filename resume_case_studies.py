@@ -38,7 +38,7 @@ RESUME_CASE_STUDIES = (
                 'Locked planned forecast evaluation rules.',
             ),
         ),
-        'boundary': 'I audited the workflow and designed the changes described here. The client remains anonymous.',
+        'boundary': 'As technical lead on this university–industry project, I audited the catalog data, caught nine duplicate SKU IDs before modeling, defined the shared retrieval and tool contracts across all three workflows, and specified the chronological P50/P80/P90 forecast evaluation rules. Standardizing shared plumbing while keeping per-task tool rules separate avoids cross-team regressions; the industry partner and production data remain confidential.',
     },
     {
         'slug': 'wku-overseas-lead-qualification',
@@ -73,7 +73,7 @@ RESUME_CASE_STUDIES = (
                 'Covers scoring, multilingual copy, and RFQs.',
             ),
         ),
-        'boundary': 'I built the benchmark and prototype. The underlying client records are private.',
+        'boundary': 'I designed the five-provider benchmark scorecard, separated product-fit scoring from contact verification so noisy email lists would not skew company ranking, and built the review dashboard and CRM export templates demoed to stakeholders by the project founder. Keeping a human sign-off gate before outreach trades automation speed for avoiding wrong-recipient emails; actual buyer records stay private.',
     },
     {
         'slug': 'artisk-agent-product',
@@ -108,7 +108,7 @@ RESUME_CASE_STUDIES = (
                 'Verified by 41 architecture and citation tests.',
             ),
         ),
-        'boundary': 'I worked with the team during an unpaid internship and used AI coding tools. The company keeps its source code private.',
+        'boundary': 'During my unpaid software engineering internship at Artisk Inc., I built the four React/TypeScript specialist views that carry structured case state across handoffs, modeled the 180-node / 571-edge concept graph, and wrote 41 architecture and citation checks with the team (using AI coding assistants alongside manual review). Enforcing citation schemas before downstream display adds validation overhead but blocks unsupported recommendations; Artisk retains the private source repository.',
     },
     {
         'slug': 'newspulse-cs310',
@@ -124,7 +124,7 @@ RESUME_CASE_STUDIES = (
             ('Always-Up', 'Directional benchmark baseline', ORANGE),
         ),
         'actions': (
-            ('Read part VI', '../blog-newspulse-cs310.html', True),
+            ('Read Part VI', '../blog-newspulse-cs310.html', True),
             ('Demo source', 'https://github.com/1235357/newspulse-cs310-demo', False),
         ),
         'decisions': (
@@ -144,7 +144,7 @@ RESUME_CASE_STUDIES = (
                 'Reproducible independently of team AWS stacks.',
             ),
         ),
-        'boundary': 'For our CS 310 team project, I wrote the Python backtest, built the command-line interface and created the public demo.',
+        'boundary': 'For our Northwestern CS 310 team project, I wrote the Python walk-forward backtest (fitting strictly on prior dates and benchmarking against an always-up baseline to prevent lookahead leakage), built the stage-validated CLI, and published the standalone static demo with synthetic fixtures so anyone can reproduce the pipeline without our team AWS stack.',
     },
     {
         'slug': 'browser-rag-evidence-inspector',
@@ -180,7 +180,7 @@ RESUME_CASE_STUDIES = (
                 'Verified in native Windows Chromium.',
             ),
         ),
-        'boundary': 'For CS 381, I refactored how the interface tracks which operation owns a result and wrote regression tests for it.',
+        'boundary': 'In this individual Northwestern CS 381 project, I split UI status projection, record-pane lifetime, and query bindings into three explicit modules and wrote the eight lifecycle and ownership regression tests plus the Windows Chromium smoke check. Checking document and query epoch IDs at the view boundary adds small state-tracking overhead in exchange for stopping stale worker replies from overwriting a newly opened PDF.',
     },
     {
         'slug': 'qwen-tool-call-controller',
@@ -215,7 +215,7 @@ RESUME_CASE_STUDIES = (
                 '7 / 10 passed; 3 isolated planner limits.',
             ),
         ),
-        'boundary': 'I tested tool calls for CS 461 with the weights of Qwen2.5-3B-Instruct held fixed.',
+        'boundary': 'In this individual Northwestern CS 461 study, I kept Qwen2.5-3B-Instruct frozen and moved tool validation, argument checking, and output reference storage into a deterministic Python controller. That shift raised the fixed test suite from 0 / 7 to 7 / 7 (including expected refusals), while a 10-task extension set (7 / 10) isolated the remaining tradeoff: schema validation catches malformed arguments, not semantically wrong tool choices.',
     },
     {
         'slug': 'cs496-support-evidence-gate',
@@ -231,7 +231,7 @@ RESUME_CASE_STUDIES = (
             ('Receipts', 'Immutable local audit trail', ORANGE),
         ),
         'actions': (
-            ('Read part V', '../blog-cs496-evidence-agent.html', True),
+            ('Read Part V', '../blog-cs496-evidence-agent.html', True),
             ('Audit receipt note', '../blog-cs496-02-audit-the-receipt.html', False),
             ('GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
             ('Forge × Zebra', 'zebra-techdocs.html', False),
@@ -253,7 +253,7 @@ RESUME_CASE_STUDIES = (
                 'Zero silent network or model calls on inspect.',
             ),
         ),
-        'boundary': 'I built this prototype independently for CS 496. The Forge × Zebra practicum was a separate team project.',
+        'boundary': 'I built this Python prototype independently for Northwestern CS 496—separate from the team Forge × Zebra practicum. Splitting missing facts (ask a follow-up question) from failed prerequisites (halt before generation) trades fewer immediate replies for stopping version-mismatched troubleshooting steps, and every inspection writes an immutable local receipt with zero silent network calls.',
     },
     {
         'slug': 'llava-gi',
@@ -269,7 +269,7 @@ RESUME_CASE_STUDIES = (
             ('PEFT LoRA', 'r=128, α=256 on small GPUs', ORANGE),
         ),
         'actions': (
-            ('Read part VI', '../blog-llava-gi.html', True),
+            ('Read Part VI', '../blog-llava-gi.html', True),
             ('Training code', 'https://github.com/Lareina2441/LLaVA-GI', False),
             ('Checkpoint', 'https://huggingface.co/Lareina2441/LLaVA-GI', False),
         ),
@@ -290,6 +290,6 @@ RESUME_CASE_STUDIES = (
                 'Open GitHub repo and Hugging Face checkpoint.',
             ),
         ),
-        'boundary': 'We conducted this non-clinical study together at WKU. My teammate Lareina2441 hosts the public materials.',
+        'boundary': 'I collaborated on this non-clinical research study at Wenzhou-Kean University, helping prepare Kvasir-VQA image–question pairs, audit train/validation splits for duplicate clinical frames, and run reproducible PEFT LoRA evaluation with ROUGE-1 and CIDEr scripts on memory-bounded GPUs. Because surface text overlap does not equal clinical validity, this remains a research benchmark only; teammate Lareina2441 hosts the public code and checkpoint.',
     },
 )

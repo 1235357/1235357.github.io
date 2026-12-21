@@ -30,7 +30,7 @@ Grass uses the old handle to decide where to look first. To decide whether to ac
 
 <figure class="kunling-figure" id="chat-window-rediscovery">
 <div class="diagram-scroll-frame"><img src="figures/grass-chat-window-rediscovery.svg" alt="The saved conversation matches identifier A. The old handle 101 and the same-title candidate 102 now both report B. Reopened window 103 reports A and is selected after validation. If no window matches A, the action stops." loading="eager" decoding="async"></div>
-<figcaption><strong>Visual walkthrough — Identity survives handle reuse.</strong> Binding expects <code>A</code>: recycled <code>101</code> and same-title <code>102</code> report <code>B</code> and are rejected; reopened <code>103</code> verifies as <code>A</code> and takes over. <a href="figures/grass-chat-window-rediscovery.svg">SVG →</a> · <a href="figures/grass-chat-window-rediscovery.drawio">Draw.io →</a></figcaption>
+<figcaption>Identity survives handle reuse: the saved binding expects <code>A</code>, so recycled handle <code>101</code> and same-title window <code>102</code> (both reporting <code>B</code>) are rejected while reopened window <code>103</code> verifies as <code>A</code> and takes over. <a href="figures/grass-chat-window-rediscovery.svg">SVG →</a> · <a href="figures/grass-chat-window-rediscovery.drawio">Draw.io →</a></figcaption>
 </figure>
 
 ## Why window 103 wins {#three-window-recovery-table-bound_id-a}
@@ -51,7 +51,7 @@ Finding the right window is only half the job. [Chapter 9](blog-weflow-09-projec
 
 We tested this with simulated windows. Before using the same approach in another app, reopen a chat and check whether its `AutomationId` stays the same and differs from the other chat’s ID. If either check fails, the adapter needs another way to identify the conversation.
 
-## Check yourself {#quick-unseen-self-check}
+## What if the original chat never reopens? {#quick-unseen-self-check}
 
 **Scenario:** Remove window `103` while keeping `bound_id = "A"`. `IsWindow(101)` is true and both `101` and `102` match the title. Which window should run?
 

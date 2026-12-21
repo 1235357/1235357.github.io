@@ -1,4 +1,4 @@
-"""Additive reading aids and 6-Part Embedded Learning Notes GitBook navigation."""
+"""Additive reading aids and engineering notes navigation."""
 from html import escape
 
 from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS
@@ -19,45 +19,45 @@ BEGINNER_PATH = (
 )
 CHAPTERS = {
     '01-two-lifecycles': ('Prepare once. Ask again.', 'Architecture',
-        'Separate offline document indexing from per-question retrieval and verification.',
+        'Separate one-time document preparation from per-question search and answer checking.',
         (('offline-work-creates-a-reusable-representation', 'Document preparation'),
          ('the-actual-request-contract', 'One new question'))),
     '04-preserve-evidence-before-embedding': ('Keep the source attached.', 'Source evidence',
-        'Trace a passage back to its exact page, UTF-16 span, date, row, and unit.',
+        'Keep every passage tied to its exact page, text position, date, row, and unit.',
         (('trace-one-document-through-the-actual-code', 'Follow the source'),
          ('walk-one-chunk-back-to-the-source', 'Inspect a chunk'))),
     '03-ranking-is-not-confidence': ('Read a ranking carefully.', 'Retrieval',
-        'Compute cosine and BM25 scores and see why top-k rank does not guarantee factual fit.',
+        'See how search scores rank passages and why the top result can still cite the wrong year.',
         (('first-understand-the-exact-calculation', 'Calculate a score'),
          ('top-k-is-a-ranking-budget-not-a-quality-guarantee', 'Understand Top K'))),
     '05-generation-is-not-verification': ('Inspect the answer draft.', 'Generation',
-        'Trace selected evidence into prompts and separate schema validation from factual support.',
+        'Trace which passages reach the model and why a valid output format does not prove a claim.',
         (('read-the-prompt-as-a-contract-proposal', 'Read the prompt'),
          ('understand-what-the-validator-actually-rejects', 'Check the output'))),
     '06-evaluation-labels-before-scores': ('Decide what counts as correct.', 'Evaluation',
-        'Define retrieval and faithfulness rubrics before aggregating scores.',
+        'Decide what counts as a supported answer before summarizing quality into a single score.',
         (('work-a-retrieval-metric-by-hand', 'Work a small example'),
          ('a-financial-rubric-that-a-reviewer-can-actually-use', 'Check the claim'))),
     '07-operational-receipts': ('Follow a browser operation.', 'Browser lab',
-        'Run lexical search and verify which artifacts survive query resets or PDF swaps.',
+        'Run search in the browser and see which saved state survives new questions or swapped files.',
         (('the-readers-browser-owns-the-work', 'Follow the browser exercise'),
          ('explicit-epoch-cancellation-in-javascript', 'Replay a late result'))),
     '02-contracts-before-services': ('Read the service contract.', 'Python integration',
-        'Trace request validation, retrieval, and typed REFUSE vs. transport error responses.',
+        'Trace how a service checks inputs, reports an explicit refusal, and separates missing evidence from crashes.',
         (('follow-one-http-request', 'Trace a request'),
          ('failure-is-part-of-the-interface', 'Interpret failures'))),
     '08-source-bound-startup': ('Start with explicit sources.', 'Python integration',
-        'Verify corpus digests and config flags before a service accepts traffic.',
+        'Check document fingerprints and configuration flags before a service accepts questions.',
         (('decide-what-the-service-will-serve', 'Choose the inputs'),
          ('leaving-a-feature-off-differs-from-configuring-it-incorrectly', 'Check the configuration'))),
     '09-structured-data-rag': ('Integrate structured tables and tools.', 'Structured data & tools',
-        'Route table math to SQL tools and catch values pulled from the wrong year.',
+        'Send table arithmetic to structured queries so numbers from the wrong year cannot mix.',
         (('the-limits-of-unstructured-chunk-similarity', 'Check the period'),
          ('deterministic-table-and-sql-tool-paths', 'Read the table trace'))),
     '10-production-scalability': ('Scale ingestion, prefix caching, and multi-level caches.', 'Production scalability',
-        'Find the ingestion bottleneck and measure which serving stages a cache skips.',
-        (('heterogeneous-cpu-gpu-ingestion-pipelines', 'CPU/GPU ingestion'),
-         ('prefix-caching-and-multi-level-cache-design', 'Prefix & multi-level caching'))),
+        'Find which document-processing step slows down first and see what work a cache lets you skip.',
+        (('heterogeneous-cpu-gpu-ingestion-pipelines', 'Ingestion bottlenecks'),
+         ('prefix-caching-and-multi-level-cache-design', 'Prompt & result caching'))),
 }
 
 DOCS_TREE_GROUPS = (
@@ -97,93 +97,48 @@ READING_META = {
     },
     '02-contracts-before-services': {
         'read_time': '8 min read',
-        'prereq': ('10-production-scalability.html', 'Ch 10 · Production Scalability'),
+        'prereq': ('10-production-scalability.html', 'Ch 10 · Scaling ingestion and caches'),
         'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Query Pipeline'),
-        'takeaways': (
-            'Bind every HTTP request to validation, timeouts, and request-ID scoping.',
-            'Separate semantic REFUSE responses from transport or runtime failures.',
-            'Surface missing dependencies directly instead of fabricating fallback prose.',
-        ),
     },
     '03-ranking-is-not-confidence': {
         'read_time': '10 min read',
-        'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Ingestion & Spans'),
-        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Hybrid Retrieval'),
-        'takeaways': (
-            'Filter metadata before Top-K scoring so decoy fiscal years cannot outrank targets.',
-            'Combine query rewrites/HyDE, BM25 + dense RRF, and cross-encoder reranking.',
-            'Treat cosine rank as candidate order, never factual certainty.',
-        ),
+        'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Keeping passages tied to sources'),
+        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Search Ranking'),
     },
     '04-preserve-evidence-before-embedding': {
         'read_time': '9 min read',
-        'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two Lifecycles'),
-        'notebook': ('browser-rag/notebook.html#cell-chunking', 'Open In [2] UTF-16 Chunking'),
-        'takeaways': (
-            'Preserve UTF-16 offsets and avoid destructive normalization during PDF parsing.',
-            'Keep table headers bound inside atomic chunks instead of splitting rows.',
-            'Pair tight retrieval chunks with contextual parent metadata headers.',
-        ),
+        'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two lifecycles'),
+        'notebook': ('browser-rag/notebook.html#cell-chunking', 'Open In [2] Passage Splitting'),
     },
     '05-generation-is-not-verification': {
         'read_time': '10 min read',
-        'prereq': ('03-ranking-is-not-confidence.html', 'Ch 03 · Retrieval & Rerank'),
-        'notebook': ('browser-rag/notebook.html#cell-context', 'Open In [5] Context U-Curve'),
-        'takeaways': (
-            'Order evidence edges-first ([E1, E3, E5, E4, E2]) to counter lost-in-the-middle drops.',
-            'Use strict JSON schemas and citation IDs as locators, not truth proofs.',
-            'Run grounded claim self-checks before releasing generated drafts.',
-        ),
+        'prereq': ('03-ranking-is-not-confidence.html', 'Ch 03 · Search ranking and confidence'),
+        'notebook': ('browser-rag/notebook.html#cell-context', 'Open In [5] Context Order'),
     },
     '06-evaluation-labels-before-scores': {
         'read_time': '11 min read',
-        'prereq': ('05-generation-is-not-verification.html', 'Ch 05 · Generation & Citations'),
-        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] RAG Eval & Quiz'),
-        'takeaways': (
-            'Measure retriever recall/NDCG separately from generator faithfulness.',
-            'Bucket failures across the RAG Triad before tuning prompts.',
-            'Run batch LLM judges offline in Ray Data pipelines.',
-        ),
+        'prereq': ('05-generation-is-not-verification.html', 'Ch 05 · Generation and citation checks'),
+        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Evaluation Lab'),
     },
     '07-operational-receipts': {
         'read_time': '9 min read',
-        'prereq': ('02-contracts-before-services.html', 'Ch 02 · Service Contracts'),
+        'prereq': ('02-contracts-before-services.html', 'Ch 02 · Service contracts'),
         'notebook': ('browser-rag/inspector.html#lab-workspace', 'Open the Browser Inspector'),
-        'takeaways': (
-            'Match lexical hits directly to physical PDF pages in the bundled example.',
-            'Keep parsed chunks intact when clearing or changing a question.',
-            'Drop late worker replies using runtime, document, and operation IDs.',
-        ),
     },
     '08-source-bound-startup': {
         'read_time': '7 min read',
-        'prereq': ('07-operational-receipts.html', 'Ch 07 · Browser Operational Lab'),
-        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Corpus Snapshot'),
-        'takeaways': (
-            'Verify corpus digests and page bindings before booting the service.',
-            'Separate disabled features from broken configuration paths.',
-            'Catch one-byte corpus drift deterministically at startup.',
-        ),
+        'prereq': ('07-operational-receipts.html', 'Ch 07 · Browser operations and receipts'),
+        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Document Snapshot'),
     },
     '09-structured-data-rag': {
         'read_time': '7 min read',
-        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
+        'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation labels before scores'),
         'notebook': ('browser-rag/notebook.html#cell-structured', 'Open In [6] Table Tool'),
-        'takeaways': (
-            'Compute ratios across all applicable rows rather than top-k fragments.',
-            'Verify returned table ID, period, and units before accepting arithmetic.',
-            'Guard database tool loops with explicit schema and read-only checks.',
-        ),
     },
     '10-production-scalability': {
         'read_time': '8 min read',
-        'prereq': ('09-structured-data-rag.html', 'Ch 09 · Structured Data & Tools'),
-        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Ray Scaling Calc'),
-        'takeaways': (
-            'Identify whether PDF parsing, embedding, or writes bottleneck ingestion.',
-            'Measure how prompt-prefix affinity and caches cut time-to-first-token.',
-            'Separate /models health checks from queued generation latency.',
-        ),
+        'prereq': ('09-structured-data-rag.html', 'Ch 09 · Structured tables and tools'),
+        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Evaluation Lab'),
     },
 }
 
@@ -281,14 +236,14 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-strata-01-moe-offload': (
         ('projects/heterogeneous-systems.html', 'Heterogeneous Systems Brief'),
-        ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
+        ('qwen-serving-cutover.html', 'Ch 03 · Switching local model servers'),
     ),
     'blog-strata-02-kv-mtp-262k': (
-        ('blog-strata-01-moe-offload.html', 'Ch 01 · Strata MoE Offload'),
-        ('qwen-serving-cutover.html', 'Ch 03 · Dual-Node Cutover'),
+        ('blog-strata-01-moe-offload.html', 'Ch 01 · Fitting a large model on one GPU'),
+        ('qwen-serving-cutover.html', 'Ch 03 · Switching local model servers'),
     ),
     'blog-ac-02-security-relay': (
-        ('agent-continue-blog.html', 'Ch 01 · 4-Layer Derivation'),
+        ('agent-continue-blog.html', 'Ch 01 · Browser-to-Linux bridge layers'),
         ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
     ),
     'blog-ac-03-l1-l6-recovery': (
@@ -300,7 +255,7 @@ PROJECT_BLOG_REFERENCES = {
         ('projects/agent-continue.html', 'Agent Continue Project Brief'),
     ),
     'blog-email-02-sha256-approval': (
-        ('blog-universal-email-mcp.html', 'Ch 01 · 9+27 Dual Transport'),
+        ('blog-universal-email-mcp.html', 'Ch 01 · Dual-transport email tools'),
         ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
     ),
     'blog-email-03-oauth-cloud-deploy': (
@@ -311,7 +266,7 @@ PROJECT_BLOG_REFERENCES = {
 
 
 def project_blog_aids(slug, *, available_blog_pages=None):
-    """Provide GitBook Part context, embedded project links, and chapter pagination."""
+    """Provide topic context, related project links, and note pagination."""
     project = next((path for path in PROJECT_PATHS
                     if any(key == slug for key, _, _, _ in path['chapters'])), None)
     if not project:
@@ -349,7 +304,7 @@ def project_blog_aids(slug, *, available_blog_pages=None):
     total_posts = len(CHAPTERS) + len(all_articles)
     prev_link = (
         f'<a href="{hrefs[prev_slug]}"><span>Previous Note</span>{escape(labels[prev_slug])}</a>'
-        if prev_slug in hrefs else f'<a href="blog.html"><span>All {total_posts} Notes</span>6-Part Learning GitBook</a>'
+        if prev_slug in hrefs else f'<a href="blog.html"><span>All {total_posts} Notes</span>Engineering notes</a>'
     )
     next_link = (
         f'<a href="{hrefs[next_slug]}"><span>Next Note</span>{escape(labels[next_slug])}</a>'
@@ -357,7 +312,7 @@ def project_blog_aids(slug, *, available_blog_pages=None):
     )
     ending = (
         f'<nav class="chapter-pagination" aria-label="Continue reading">{prev_link}{next_link}</nav>'
-        f'<p class="reading-return"><a href="blog.html">6-Part Learning Notes ({total_posts})</a> · '
+        f'<p class="reading-return"><a href="blog.html">Engineering notes ({total_posts})</a> · '
         '<a href="atlas.html">Project map</a> · '
         '<a href="index.html#projects">Portfolio</a></p>'
     )
@@ -372,7 +327,7 @@ def _resolve_doc_href(rel_path, path_prefix=''):
 
 def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
                      has_systems_lab=False, available_project_blogs=None):
-    """Render the 6-Part Embedded Engineering Learning Notes GitBook sidebar."""
+    """Render the engineering notes sidebar tree."""
     blog_href = _resolve_doc_href('blog.html', path_prefix)
     atlas_href = _resolve_doc_href('atlas.html', path_prefix)
     utility_slot = (
@@ -451,7 +406,7 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
             )
 
     return (
-        f'<nav class="docs-tree" aria-label="6-Part Engineering Learning Notes GitBook">'
+        f'<nav class="docs-tree" aria-label="Engineering notes">'
         f'{utility_slot}'
         f'<div class="docs-tree-scroll" data-pillar-accordion>{"".join(groups_html)}</div>'
         '</nav>'
@@ -511,7 +466,7 @@ def chapter_aids(slug, *, has_notebook=True):
               f'<a href="{next_slug}.html"><span>Continue</span>{escape(CHAPTERS[next_slug][0])}</a></nav>'
               '<p class="reading-return"><a href="browser-rag/index.html">Part I guide &amp; terms</a> · '
               '<a href="browser-rag/inspector.html">Open browser lab</a> · '
-              '<a href="blog.html">All 6 GitBook parts</a></p>')
+              '<a href="blog.html">All engineering notes</a></p>')
     return opening, ending
 
 
@@ -547,10 +502,10 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
     questions = (
         ('source-access', 'Who can read this?', '#047857', (
             ('blog-weflow-09-project-hint-and-scope.html', '',
-             'Grass · Project hint vs. room scope',
+             'WeFlow-Harness (Grass) · Project hint vs. room scope',
              'Compare keyword preference against strict room-scoped lookup.'),
             ('blog-weflow-07-context-in-a-real-workflow.html', '',
-             'Forge & Grass · Recall a project decision',
+             'WeFlow-Harness (Forge & Grass) · Recall a project decision',
              'Check which room may read a handoff and which revision is current.'),
             ('blog-weflow-02-rbac-ledger.html', 'weflow-rbac-prefilter-figure',
              'WeFlow-Harness · Pre-fusion role filter',
@@ -575,10 +530,10 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'Local LLM Systems · Identify the replying model',
              'Attribute token usage to the fallback service that actually replied.'),
             ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
-             'Operator console · Keep independent reads',
+             'WeFlow-Harness · Keep independent reads',
              'Keep fast source reads alive when another backend stalls.'),
             ('blog-weflow-08-qualify-one-record.html', '',
-             'Forge · Recover an empty screening batch',
+             'WeFlow-Harness (Forge) · Recover an empty screening batch',
              'Distinguish a scored zero from a missing model assessment.'),
         )),
         ('result-checks', 'What did the test measure?', '#4f46e5', (
@@ -610,7 +565,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
     track = (
         '<section class="journal-track evidence-routes" id="track-evidence" aria-labelledby="track-evidence-title">'
         f'<h2 id="track-evidence-title">{escape(heading)}</h2>'
-        '<p>Compare access control, version gates, serving traces, and grounding across all 6 Parts. '
+        '<p>Compare access control, version gates, serving traces, and grounding across projects. '
         f'<a href="{path_prefix}blog.html?topic=retrieval-evidence#blog-directory">Filter retrieval &amp; evidence notes</a>.</p>'
         f'<div class="evidence-questions">{"".join(groups)}</div></section>'
     )
@@ -684,7 +639,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">PART I · DOCUMENT RAG FIELD GUIDE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
-<p class="rag-intro">Start here for Part I of the 6-Part Learning Notes GitBook: work one financial RAG example end to end, then compare how access scopes, product versions, and serving routes reuse the same verification loop.</p>
+<p class="rag-intro">Work one financial RAG example from raw filing to verified answer, then compare how access scopes, product versions, and serving routes reuse the same checks.</p>
 <div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start Ch 01</a><a href="#reading-path">Five-step path</a>''' + evidence_jump + '''</div>
 <p class="rag-meta">5 core notes · 5 deeper dives''' + notebook_summary_line + '''</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Python repo:</strong> BGE evidence-only baseline; TF-IDF retrieval and optional table-cell lookup, not generated answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
@@ -723,8 +678,8 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 <div><p class="reading-kicker">PILLAR 3 · STRUCTURED DATA</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Route exact table arithmetic to deterministic SQL tools instead of chunk similarity.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
 <div><p class="reading-kicker">PILLAR 4 · PRODUCTION</p><h3>Ray Scaling, Caching &amp; Contracts</h3><p>Size CPU/GPU pipelines, KV prefix caches, HTTP error semantics, and digest-bound startup.</p><a href="../10-production-scalability.html">Ch 10 · Production scalability</a><a href="../02-contracts-before-services.html">Ch 02 · Service contracts</a><a href="../07-operational-receipts.html">Ch 07 · Browser operations</a><a href="../08-source-bound-startup.html">Ch 08 · Source-bound startup</a></div>
 </div></section>
-<section class="guide-evidence-note" aria-label="Scope and references"><h2>References &amp; full GitBook.</h2>
-<p>Architecture workflows adapt <a href="https://docs.anyscale.com/rag">Anyscale’s RAG documentation</a> and <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a> with editable Draw.io/SVG pairs across Ch 01–10. <a href="../blog.html">Return to the 6-Part Learning Notes GitBook →</a></p></section>'''
+<section class="guide-evidence-note" aria-label="References"><h2>References &amp; all notes.</h2>
+<p>Architecture workflows adapt <a href="https://docs.anyscale.com/rag">Anyscale’s RAG documentation</a> and <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a> with editable Draw.io/SVG pairs across Ch 01–10. <a href="../blog.html">Browse all engineering notes →</a></p></section>'''
 
 
 XGR_ENGINE_REPO = 'https://github.com/1235357/obsidian-xuexiguan-reader'
@@ -773,7 +728,7 @@ def _normalize_xgr_concepts(value):
 
 
 def build_gitbook_reader_manifest(available_pages, page_titles=None):
-    """Build gitbook-reader.json payload across all available GitBook notes."""
+    """Build gitbook-reader.json payload across all available engineering notes."""
     page_titles = page_titles or {}
     projects_by_id = {project['id']: project for project in PROJECT_PATHS}
     parts_out = []
@@ -837,7 +792,7 @@ def build_gitbook_reader_manifest(available_pages, page_titles=None):
 
     return {
         'schema': 1,
-        'title': '6-Part Engineering Learning Notes GitBook',
+        'title': 'Engineering Notes',
         'author': 'Zhentong (Tony) Ye',
         'engine': {
             'name': 'obsidian-xuexiguan-reader',
@@ -851,14 +806,14 @@ def build_gitbook_reader_manifest(available_pages, page_titles=None):
 
 
 def render_xgr_home_strip(available_pages):
-    """Render the GitBook Home interactive reader launch strip on blog.html and journal.html."""
+    """Render the interactive reader launch strip on blog.html and journal.html."""
     start_href = (
         '01-two-lifecycles.html'
         if '01-two-lifecycles.html' in available_pages
         else next(iter(sorted(available_pages)), 'blog.html')
     )
     return (
-        '<section class="xgr-home-strip" aria-label="Interactive GitBook reader">'
+        '<section class="xgr-home-strip" aria-label="Interactive note reader">'
         '<div class="xgr-home-copy">'
         '<p class="reading-kicker">FIRST TIME HERE?</p>'
         '<p class="xgr-home-lead">Start with a question about a financial report. '
@@ -868,7 +823,6 @@ def render_xgr_home_strip(available_pages):
         f'<a class="xgr-home-btn is-primary" href="{escape(start_href, quote=True)}">Read the first article →</a>'
         f'<a class="xgr-home-btn" data-xgr-resume href="{escape(start_href, quote=True)}">Resume reading</a>'
         f'<a class="xgr-home-btn" data-xgr-practice-entry href="{escape(start_href, quote=True)}?practice=1">Try an exercise</a>'
-        f'<a class="xgr-engine-badge" href="{XGR_ENGINE_REPO}" target="_blank" rel="noopener noreferrer">{XGR_ENGINE_LABEL}</a>'
         '</div>'
         '</section>'
     )
@@ -921,7 +875,7 @@ def render_xgr_reading_chrome(slug, reader_manifest):
     practice_toggle_btn = (
         '<button type="button" class="xgr-btn xgr-btn-primary xgr-practice-toggle" '
         'data-xgr-practice-toggle aria-pressed="false" '
-        'title="Try the question, then change one detail">Try an exercise · 试一题</button>'
+        'title="Try the question, then change one condition">Try an exercise</button>'
         if practice else ''
     )
 
@@ -931,7 +885,7 @@ def render_xgr_reading_chrome(slug, reader_manifest):
         f'data-xgr-part="{escape(unit["partTitle"], quote=True)}" '
         f'data-xgr-prev="{escape(prev_href, quote=True)}" '
         f'data-xgr-next="{escape(next_href, quote=True)}" '
-        'aria-label="Xuexiguan interactive reader controls">'
+        'aria-label="Interactive reading controls">'
         '<div class="xgr-bar-row xgr-bar-primary">'
         f'{prev_el}'
         f'<select class="xgr-chapter-select" aria-label="Jump to note">{"".join(optgroups)}</select>'
@@ -941,12 +895,12 @@ def render_xgr_reading_chrome(slug, reader_manifest):
         '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-block-nav="1" aria-label="Next block" title="Jump to next block">Block ↓</button>'
         '<button type="button" class="xgr-btn" data-xgr-font="-1" aria-label="Decrease reading font size" title="Decrease font size">A−</button>'
         '<button type="button" class="xgr-btn" data-xgr-font="1" aria-label="Increase reading font size" title="Increase font size">A+</button>'
-        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="guide" aria-pressed="false" title="Toggle Reading guide">Guide</button>'
+        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="guide" aria-pressed="false" title="Toggle reading guide">Guide</button>'
         '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="concepts" aria-pressed="false" title="Search concepts across all 51 notes">Concepts</button>'
         f'{practice_toggle_btn}'
         '</span>'
         '</div>'
-        '<div class="xgr-bar-row xgr-bar-spotlight xgr-reading-only" role="group" aria-label="Material spotlight">'
+        '<div class="xgr-bar-row xgr-bar-spotlight xgr-reading-only" role="group" aria-label="Filter sections by type">'
         '<button type="button" class="xgr-chip is-active" data-xgr-type-filter="all" aria-pressed="true">All</button>'
         '<button type="button" class="xgr-chip xgr-chip-d" data-xgr-type-filter="d" aria-pressed="false">Principles</button>'
         '<button type="button" class="xgr-chip xgr-chip-e" data-xgr-type-filter="e" aria-pressed="false">Examples</button>'
@@ -987,10 +941,10 @@ def render_xgr_reading_chrome(slug, reader_manifest):
     ) or '<p class="xgr-empty">Type a term to search concepts across all 51 notes.</p>'
 
     drawer_html = (
-        '<aside class="xgr-web-drawer" hidden aria-label="Companion guide and concepts">'
+        '<aside class="xgr-web-drawer" hidden aria-label="Reading guide and concepts">'
         '<div class="xgr-drawer-head">'
         '<strong class="xgr-drawer-heading" data-xgr-drawer-title>Reading guide</strong>'
-        '<button type="button" class="xgr-btn xgr-drawer-close" data-xgr-drawer-close aria-label="Close companion drawer">Close ×</button>'
+        '<button type="button" class="xgr-btn xgr-drawer-close" data-xgr-drawer-close aria-label="Close reading guide">Close ×</button>'
         '</div>'
         '<div class="xgr-drawer-panel" data-xgr-panel="guide">'
         '<div class="xgr-lens-grid">'
@@ -1005,7 +959,6 @@ def render_xgr_reading_chrome(slug, reader_manifest):
         f'<p>{escape(engineer_text)}</p></div>'
         '</div>'
         f'{chapter_concepts_block}'
-        f'<p class="xgr-drawer-engine"><a href="{XGR_ENGINE_REPO}" target="_blank" rel="noopener noreferrer">{XGR_ENGINE_LABEL}</a></p>'
         '</div>'
         '<div class="xgr-drawer-panel" data-xgr-panel="concepts" hidden>'
         '<label class="xgr-concept-search-label" for="xgr-concept-search-input">Search concepts across all 51 notes</label>'
@@ -1026,15 +979,15 @@ def render_xgr_reading_chrome(slug, reader_manifest):
             f'data-xgr-check="{escape(practice["check"], quote=True)}" '
             f'data-xgr-retry="{escape(practice["retry"], quote=True)}" '
             f'data-xgr-compare="{escape(practice["compare"], quote=True)}" '
-            'aria-label="Two-step condition-shift practice"></section>'
+            'aria-label="Two-step exercise"></section>'
         )
         bottom_cta_html = (
             '<div class="xgr-practice-cta-wrap">'
             '<div class="xgr-practice-cta-copy">'
-            '<p class="reading-kicker">TWO-STEP CONDITION-SHIFT PRACTICE · 试一题</p>'
-            '<p>Commit your first judgment, inspect the check, then re-evaluate when a boundary condition shifts. Local tab memory only—no scores.</p>'
+            '<p class="reading-kicker">TRY AN EXERCISE</p>'
+            '<p>Write down your first answer, check what to watch for, then try the same problem with one condition changed. Notes stay in this browser tab—no scores.</p>'
             '</div>'
-            '<button type="button" class="xgr-btn xgr-btn-primary" data-xgr-practice-open>Open 2-step condition-shift practice</button>'
+            '<button type="button" class="xgr-btn xgr-btn-primary" data-xgr-practice-open>Try an exercise</button>'
             '</div>'
         )
 

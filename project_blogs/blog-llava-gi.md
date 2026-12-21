@@ -20,42 +20,50 @@ tags:
 
 # LLaVA-GI: What counts as a held-out question?
 
-One endoscopy image often spawns a dozen short VQA questions (*"Is there a green/black box artifact?"*). Joining outputs on image ID alone attaches answers to the wrong prompt; deduplicating only exact `(image, Q, A)` triples lets the same frame leak across train and validation.
+A single gastrointestinal endoscopy image often generates a dozen short visual question answering (VQA) prompts (*"Is there a green/black box artifact?"*, *"How many polyps are visible?"*). Join saved model predictions on image ID alone and answers silently slide onto the wrong question. Deduplicate only exact `(image, question, answer)` rows and the exact same endoscopy frame can sit in both training and validation splits under a different question—inflating validation metrics on an image the model already memorized.
 
-Before trusting any score, verify three things: composite-key alignment, image-ID split disjointness, and metrics that penalize verbose hedging.
+Before trusting any score on a multi-question image dataset, verify three boundaries: composite-key alignment, image-level split disjointness, and scoring rules that reject hedged non-answers.
 
 <a id="1-original-project-pipeline-authentic-sample-evaluation"></a>
 <a id="2-system-functional-decomposition"></a>
 <a id="3-worked-data-trace-from-endoscopy-pixels-to-visual-tokens"></a>
 
-## Visual walkthrough: LoRA adaptation and audit
+## Adapt the model with LoRA, then audit the saved splits {#visual-walkthrough-lora-adaptation-and-audit}
 
-LLaVA-GI adapts LLaVA v1.5 13B with LoRA (`r = 128`, `alpha = 256`) and a two-layer multimodal projector.
+LLaVA-GI fine-tunes LLaVA v1.5 13B on Kvasir-VQA using Low-Rank Adaptation (LoRA—injecting compact trainable rank-`128`, `alpha = 256` adapter matrices instead of updating all 13 billion frozen weights) alongside a two-layer multimodal vision-to-language projector.
+
+Walk through the three figures below in sequence. Figure 1 shows the authentic project artifacts—a Kvasir-VQA example record, the training loss curve, and sample outputs—whose split hygiene cannot be inferred from a falling loss curve alone.
 
 <figure class="kunling-figure" id="llava-gi-authentic-figure">
 <div class="diagram-scroll-frame"><img src="figures/llava-gi-authentic-pipeline-eval.png" alt="LLaVA-GI Kvasir-VQA example record, training loss curve, and sample predictions." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1.</strong> Authentic project artifact showing Kvasir-VQA format and training loss; split disjointness is audited directly on the saved JSON files below.</figcaption>
+<figcaption><strong>Figure 1 — Authentic Kvasir-VQA training artifacts.</strong> Example prompt record, training loss curve, and sample predictions; split disjointness is audited separately on the saved JSON files below.</figcaption>
 </figure>
+
+Figure 2 separates the model-adaptation pipeline on the left from the post-hoc dataset audit on the right, showing why adapter training and held-out verification are independent gates.
 
 <figure class="kunling-figure" id="llava-gi-lora-pipeline-figure">
 <div class="diagram-scroll-frame"><img src="figures/llava-gi-lora-pipeline.svg" alt="LLaVA-13B LoRA adaptation pipeline followed by output alignment and split auditing." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2.</strong> Training adapts LLaVA-13B via LoRA; testing unseen images requires auditing split IDs separately. <a href="figures/llava-gi-lora-pipeline.svg">SVG</a> · <a href="figures/llava-gi-lora-pipeline.drawio">Draw.io</a></figcaption>
+<figcaption><strong>Figure 2 — LoRA training versus split auditing.</strong> Training adapts LLaVA-13B with LoRA; verifying generalization to unseen frames requires checking split IDs separately. <a href="figures/llava-gi-lora-pipeline.svg">SVG →</a> · <a href="figures/llava-gi-lora-pipeline.drawio">Draw.io →</a></figcaption>
 </figure>
+
+Figure 3 traces the concrete file check on the pinned snapshot: joining predictions on composite `(image_id, prompt)` keys aligns all `322/322` answers, while intersecting image IDs across `train.json` and `validation.json` exposes `1` shared image covering `16` validation rows.
 
 <figure class="kunling-figure" id="llava-gi-lora-vqa-flow-figure">
 <div class="diagram-scroll-frame"><img src="figures/llava-gi-lora-vqa-flow.svg" alt="Audit flow matching 322 outputs on composite keys and finding 1 shared image covering 16 validation rows." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 3.</strong> Composite <code>(image_id, prompt)</code> keys match <code>322/322</code> outputs; train–val image intersection exposes 1 shared image (16 rows). <a href="figures/llava-gi-lora-vqa-flow.svg">SVG</a> · <a href="figures/llava-gi-lora-vqa-flow.drawio">Draw.io</a></figcaption>
+<figcaption><strong>Figure 3 — Composite-key join and image-ID intersection.</strong> Composite <code>(image_id, prompt)</code> keys match <code>322/322</code> outputs; train–val image intersection exposes 1 shared frame (16 rows). <a href="figures/llava-gi-lora-vqa-flow.svg">SVG →</a> · <a href="figures/llava-gi-lora-vqa-flow.drawio">Draw.io →</a></figcaption>
 </figure>
 
 ## Split audit and ROUGE-1 vs. CIDEr
 
-In the pinned snapshot (`322` validation questions across `19` images), composite keys align `322/322` rows, yet `1` image ID leaks across splits:
+In the pinned snapshot (`322` validation questions spanning `19` images), exact row deduplication reported zero leaks while an image-ID intersection caught the shared frame immediately:
 
 | Audit check | Observed count | Takeaway |
 | --- | --- | --- |
 | Composite join `(id, prompt)` | `322 / 322` (`19` images) | Every prediction binds to its exact question. |
 | Exact `(image, Q, A)` dedup | `0` duplicates | Misses shared frames asked new questions. |
 | Image-ID intersection | `1` shared ID (`16` rows) | Assign whole image IDs to one split. |
+
+Run this 8-line Python script directly on `train.json`, `validation.json`, and `answers.jsonl` to reproduce the exact `322`, `1`, `16` counts without a GPU:
 
 ~~~python
 import json
@@ -70,6 +78,8 @@ print(len(vk & pk), len(shared), sum(r["id"] in shared for r in va))  # 322 1 16
 
 <a id="4-why-rouge-1-recall-alone-lies-and-how-paired-cider-catches-it"></a>
 
+Metric choice matters just as much as split hygiene. **ROUGE-1** unigram recall checks only whether reference words appear anywhere in the output, so a hedged reply like `"yes or no"` ties `"yes"` at `1.0`. Pairing exact match with **CIDEr** (a consensus score that weights rarer domain terms higher via TF-IDF) exposes hedging immediately:
+
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">ROUGE-1 UNIGRAM RECALL</p>
@@ -83,22 +93,17 @@ print(len(vk & pk), len(shared), sum(r["id"] in shared for r in va))  # 322 1 16
 </div>
 </div>
 
-## Applied in LLaVA-GI
+## What the split audit caught in LLaVA-GI {#applied-in-llava-gi}
 
-Inspect the pinned [LLaVA-GI repository](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a) ([training config](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/README.md#3-model-training), plus train/validation JSON and `answer1.jsonl` in the repo), the [LLaVA-GI brief](projects/llava-gi.html), and [Chapter 2 inference trace](blog-llava-gi-02-question-through-inference.html).
-
-*Scope & attribution:* Collaborative student–faculty dataset-QA research at Wenzhou-Kean University; text-overlap metrics measure dataset agreement only and carry zero clinical validation.
+LLaVA-GI was collaborative student–faculty dataset-QA research at Wenzhou-Kean University, pinned in the [LLaVA-GI repository](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a) (including the [training configuration](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/README.md#3-model-training), `train.json`, `validation.json`, and `answer1.jsonl`). Text-overlap metrics measure dataset agreement strictly for non-clinical research and carry zero clinical validation. For a static audit of whether prompts actually reach `model.generate`, continue to [Chapter 2](blog-llava-gi-02-question-through-inference.html), or view the [LLaVA-GI brief](projects/llava-gi.html).
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Check yourself {#quick-unseen-self-check}
+## What if the same frame appears in both splits with new questions? {#quick-unseen-self-check}
 
-<div class="gz-callout is-verify">
-<p class="gz-callout-title">Catch split leakage beyond exact duplicates</p>
-<p>Frame <code>A</code> appears in train and validation with different questions and answers. What does exact row deduplication report, and what should you check next?</p>
-</div>
+Endoscopy frame `A` appears in both training and validation splits, paired with different questions and answers in each split. What does exact row deduplication report, and what check catches the leak?
 
 <details>
 <summary>Check yourself</summary>
-<p>Exact row deduplication reports zero duplicates because the Q&amp;A strings differ. Intersect image IDs across splits next—and group frames by recording or patient whenever testing generalization to unseen procedures.</p>
+<p>Exact row deduplication reports zero duplicates because the question and answer strings differ. Intersect image IDs across splits next—and group frames by recording or patient whenever testing generalization to unseen procedures.</p>
 </details>

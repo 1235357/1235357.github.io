@@ -1,6 +1,6 @@
-"""Canonical 6-Part Embedded Learning Notes GitBook and project reading paths."""
+"""Canonical topic parts and project reading paths for the engineering notes."""
 
-# 6-Part Default Learning Notes GitBook organizing all 51 notes & embedded projects.
+# Six topic groups organizing all 51 engineering notes and linked projects.
 GITBOOK_PARTS = (
     {
         'id': 'part-1',
@@ -118,28 +118,35 @@ PART_BY_PROJECT_ID = {
 INDIVIDUAL_PATHS_PART_V = (
     ('zebra', 'Zebra TechDocs', 'Zebra TechDocs', '#002fa7', '#e6edfa',
      'projects/zebra-techdocs.html', 'Map support reports to exact vendor guide editions and ranking replays.',
-     'When should the guide change?', 'blog-zebra-techdocs'),
+     'When should the guide change?', 'blog-zebra-techdocs',
+     'Check 54 forum questions and verify nine findings directly against public TechDocs.'),
     ('cs496', 'CS 496 Evidence Agent', 'CS 496 Evidence Agent', '#0e6b82', '#e6f4f7',
      'projects/cs496-support-evidence-gate.html', 'Enforce OS/SKU/RAM preconditions before prompting and audit receipts.',
-     'Does the evidence apply to this device?', 'blog-cs496-evidence-agent'),
+     'Does the evidence apply to this device?', 'blog-cs496-evidence-agent',
+     'Check device, OS, and hardware prerequisites before retrieved text enters the prompt.'),
     ('debate', 'DebateEngine', 'DebateEngine', '#4f46e5', '#eef2ff',
      'projects/debate-engine.html', 'Trace typed critiques through CIS uptake scoring and SARIF export.',
-     'Counting adopted critiques', 'blog-debate-engine'),
+     'Counting adopted critiques', 'blog-debate-engine',
+     'Track which objections change a revised answer and export surviving warnings to CI.'),
     ('reviewreceipt', 'ReviewReceipt', 'ReviewReceipt', '#4f46e5', '#eef2ff',
      'blog-reviewreceipt-blind.html', 'Mask candidate identities with opposite display orders and locked ballots.',
-     'Comparing blind-review ballots', 'blog-reviewreceipt-blind'),
+     'Comparing blind-review ballots', 'blog-reviewreceipt-blind',
+     'Show two raters opposite answer orders without labels and reveal after both lock.'),
 )
 
 INDIVIDUAL_PATHS_PART_VI = (
     ('llava-gi', 'LLaVA-GI', 'LLaVA-GI', '#0e6b82', '#e6f4f7',
      'projects/llava-gi.html', 'Audit Kvasir-VQA splits for shared images and verify inference inputs.',
-     'What counts as held-out data?', 'blog-llava-gi'),
+     'What counts as held-out data?', 'blog-llava-gi',
+     'Check train and validation splits for shared clinical images before trusting scores.'),
     ('newspulse', 'NewsPulse', 'NewsPulse', '#c2410c', '#fee8de',
      'projects/newspulse-cs310.html', 'Align prior-day fits, daily sentiment, and next-day returns without leakage.',
-     'What did the model know that day?', 'blog-newspulse-cs310'),
+     'What did the model know that day?', 'blog-newspulse-cs310',
+     'Fit strictly on prior dates and compare predictions against an always-up baseline.'),
     ('writing', 'Academic Writing Skill', 'Academic Writing Skill', '#4a6400', '#f2f8e1',
      'blog-academic-writing-skill.html', 'Run deterministic title and sentence checks against claims and tables.',
-     'What can a title check tell you?', 'blog-academic-writing-skill'),
+     'What can a title check tell you?', 'blog-academic-writing-skill',
+     'Use automated checks to flag bloated titles and long sentences before review.'),
 )
 
 INDIVIDUAL_PATHS = INDIVIDUAL_PATHS_PART_V + INDIVIDUAL_PATHS_PART_VI
@@ -187,9 +194,9 @@ def _build_individual_paths(rows):
                 'writing': 'agents-mcp',
             }.get(pid, 'eval-systems'),
             'hub_href': href, 'summary': summary,
-            'chapters': ((slug, lesson, f'{slug}.html', summary),) + FOLLOW_ON_CHAPTERS.get(pid, ()),
+            'chapters': ((slug, lesson, f'{slug}.html', first_desc),) + FOLLOW_ON_CHAPTERS.get(pid, ()),
         }
-        for pid, label, short, color, soft, href, summary, lesson, slug in rows
+        for pid, label, short, color, soft, href, summary, lesson, slug, first_desc in rows
     )
 
 
@@ -206,16 +213,16 @@ PROJECT_PATHS = (
         'hub_href': 'browser-rag/index.html',
         'summary': 'Ten notes on span indexing, hybrid retrieval, table tools, and RAG evaluation.',
         'chapters': (
-            ('01-two-lifecycles', '01 · Two Lifecycles', '01-two-lifecycles.html', 'Separate offline index builds from online per-query verification.'),
-            ('02-contracts-before-services', '02 · Service Contracts', '02-contracts-before-services.html', 'Bind request IDs, timeouts, and REFUSE vs. transport errors.'),
-            ('03-ranking-is-not-confidence', '03 · Retrieval & Hybrid RRF', '03-ranking-is-not-confidence.html', 'Compare dense vs. lexical ranks and inspect RRF shifts.'),
-            ('04-preserve-evidence-before-embedding', '04 · UTF-16 Ingestion', '04-preserve-evidence-before-embedding.html', 'Keep exact UTF-16 offsets and atomic table headers intact.'),
-            ('05-generation-is-not-verification', '05 · Generation & Citations', '05-generation-is-not-verification.html', 'Order context edges-first and verify citations against spans.'),
-            ('06-evaluation-labels-before-scores', '06 · Eval & Batch Ray', '06-evaluation-labels-before-scores.html', 'Audit retrieval recall separately from generator faithfulness.'),
-            ('07-operational-receipts', '07 · Browser Ops Lab', '07-operational-receipts.html', 'Enforce worker ownership, cancellation, and pinned asset hashes.'),
-            ('08-source-bound-startup', '08 · Source-Bound Startup', '08-source-bound-startup.html', 'Verify immutable corpus digests before serving traffic.'),
-            ('09-structured-data-rag', '09 · Structured Data & Tools', '09-structured-data-rag.html', 'Route table math to SQL tools and catch wrong-year rows.'),
-            ('10-production-scalability', '10 · Production Scalability', '10-production-scalability.html', 'Size CPU/GPU ingest bottlenecks and KV prefix caches.'),
+            ('01-two-lifecycles', '01 · Two lifecycles', '01-two-lifecycles.html', 'Separate one-time document indexing from per-question verification.'),
+            ('02-contracts-before-services', '02 · Service contracts', '02-contracts-before-services.html', 'Bind request IDs, timeouts, and explicit refusals vs. transport errors.'),
+            ('03-ranking-is-not-confidence', '03 · Search ranking and confidence', '03-ranking-is-not-confidence.html', 'Compare lexical and dense ranks and see why top rank does not prove fit.'),
+            ('04-preserve-evidence-before-embedding', '04 · Keeping passages tied to sources', '04-preserve-evidence-before-embedding.html', 'Keep exact text offsets, page numbers, and table headers intact.'),
+            ('05-generation-is-not-verification', '05 · Generation and citation checks', '05-generation-is-not-verification.html', 'Order retrieved passages carefully and check claims against cited spans.'),
+            ('06-evaluation-labels-before-scores', '06 · Evaluation labels before scores', '06-evaluation-labels-before-scores.html', 'Measure retrieval recall separately from answer faithfulness.'),
+            ('07-operational-receipts', '07 · Browser operations and receipts', '07-operational-receipts.html', 'Track active worker ownership, cancellation, and pinned model hashes.'),
+            ('08-source-bound-startup', '08 · Source-bound startup', '08-source-bound-startup.html', 'Verify immutable document digests before accepting queries.'),
+            ('09-structured-data-rag', '09 · Structured tables and tools', '09-structured-data-rag.html', 'Route table math to structured queries and catch wrong-year rows.'),
+            ('10-production-scalability', '10 · Scaling ingestion and caches', '10-production-scalability.html', 'Find ingestion bottlenecks and measure which stages a cache skips.'),
         ),
     },
     # Part II · Scoped Context, RBAC & Multi-Agent Harnesses
@@ -252,7 +259,7 @@ PROJECT_PATHS = (
         'hub_href': 'agent-continue.html',
         'summary': 'Four notes on MV3 automation, shared security gates, L1–L6 diagnostics, and rollback recovery.',
         'chapters': (
-            ('agent-continue-blog', 'Ch 01 · 4-Layer Derivation', 'agent-continue-blog.html', 'Keep private Linux GPUs off the internet behind a Windows bridge.'),
+            ('agent-continue-blog', 'Ch 01 · Browser-to-Linux bridge layers', 'agent-continue-blog.html', 'Keep private Linux GPUs off the internet behind a Windows bridge.'),
             ('blog-ac-02-security-relay', 'Ch 02 · Where permission is checked', 'blog-ac-02-security-relay.html', 'Trace one request from OAuth relay through local policy gates.'),
             ('blog-ac-03-l1-l6-recovery', 'Ch 03 · Diagnose the recovery layer', 'blog-ac-03-l1-l6-recovery.html', 'Separate bridge readiness, pairing state, and credential revocation.'),
             ('blog-ac-04-rollback-evidence', 'Ch 04 · Recover a failed upgrade', 'blog-ac-04-rollback-evidence.html', 'Verify which release pointers a failed upgrade must restore.'),
@@ -268,7 +275,7 @@ PROJECT_PATHS = (
         'hub_href': 'blog-universal-email-mcp.html',
         'summary': 'Three notes on dual-transport email tools, SHA-256 draft locks, and OAuth deployment checks.',
         'chapters': (
-            ('blog-universal-email-mcp', 'Ch 01 · 9+27 Dual Transport', 'blog-universal-email-mcp.html', 'Unify provider-agnostic email search, drafting, and bounded MIME reads.'),
+            ('blog-universal-email-mcp', 'Ch 01 · Dual-transport email tools', 'blog-universal-email-mcp.html', 'Unify provider-agnostic email search, drafting, and bounded MIME reads.'),
             ('blog-email-02-sha256-approval', 'Ch 02 · Approval follows the draft', 'blog-email-02-sha256-approval.html', 'Invalidate approval tokens whenever draft content changes.'),
             ('blog-email-03-oauth-cloud-deploy', 'Ch 03 · OAuth and deployment checks', 'blog-email-03-oauth-cloud-deploy.html', 'Audit scoped OAuth and isolate preview from production configs.'),
         ),
@@ -284,9 +291,9 @@ PROJECT_PATHS = (
         'hub_href': 'projects/heterogeneous-systems.html',
         'summary': 'Six notes on MoE offload, KV-cache math, hot-standby cutovers, and request queues.',
         'chapters': (
-            ('blog-strata-01-moe-offload', 'Ch 01 · Strata MoE Offload', 'blog-strata-01-moe-offload.html', 'Separate VRAM capacity, host-RAM pressure, and disk paging.'),
-            ('blog-strata-02-kv-mtp-262k', 'Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'Size INT8 KV caches and trace speculative draft acceptance.'),
-            ('qwen-serving-cutover', 'Ch 03 · Dual-Node Cutover', 'qwen-serving-cutover.html', 'Run hot-standby cutovers, alias routing, and strict tool schemas.'),
+            ('blog-strata-01-moe-offload', 'Ch 01 · Fitting a large model on one GPU', 'blog-strata-01-moe-offload.html', 'Separate GPU memory, host RAM pressure, and disk paging.'),
+            ('blog-strata-02-kv-mtp-262k', 'Ch 02 · Context memory', 'blog-strata-02-kv-mtp-262k.html', 'Size quantized context caches and trace speculative draft acceptance.'),
+            ('qwen-serving-cutover', 'Ch 03 · Switching local model servers', 'qwen-serving-cutover.html', 'Run hot-standby cutovers, alias routing, and strict tool schemas.'),
             ('blog-strata-04-request-admission', 'Ch 04 · Test request admission', 'blog-strata-04-request-admission.html', 'Separate healthy model lists from single-slot queueing delays.'),
             ('blog-strata-05-context-to-generation', 'Ch 05 · Follow the routed answer', 'blog-strata-05-context-to-generation.html', 'Separate missing context, timeouts, and unsupported claims.'),
             ('blog-strata-06-serving-identity', 'Ch 06 · Which model service did the work?', 'blog-strata-06-serving-identity.html', 'Attribute token usage to the actual backend that replied.'),

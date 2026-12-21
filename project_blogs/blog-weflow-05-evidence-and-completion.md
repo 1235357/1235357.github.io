@@ -16,25 +16,25 @@ tags:
 
 # When Can a Delivery Count as Complete?
 
-A worker dispatches a report to a chat room and its TCP connection drops before the HTTP response returns. Did the message arrive, or did the request die in flight? Blindly retrying risks duplicate posts; blindly marking `PUBLISHED` hides a silent drop.
+An assistant sends a daily report to a team chat room, and the network connection drops before the server replies "OK." Did the post show up in the room, or did it die in transit? Guessing "failed" and retrying risks posting twice; guessing "published" hides a silent drop.
 
-In distributed systems, a sender timeout is fundamentally ambiguous. Closing an ambiguous delivery safely requires reading back an independent event from the destination and matching four bound fields: project, stable destination ID, operation key, and UTF-8 content SHA-256 digest.
+A sender timeout is genuinely ambiguous—you cannot tell from silence alone what happened at the other end. Closing an ambiguous delivery safely means reading back an independent event from the destination and matching four fields together: the project, the stable destination room ID, the operation key, and the **SHA-256** fingerprint of the UTF-8 message body.
 
 ## Four-Tuple Reconciliation Model
 
-Track an explicit chain of evidence across three boundaries so a dropped response never forces a guess:
+Record evidence at three separate points so a dropped HTTP response never forces a guess:
 
 | Stage | Recorded Artifact | What It Proves |
 | --- | --- | --- |
-| **1. Prepare** | `destination_id`, `operation_key`, `sha256(body)` | Exact intended payload and target room |
-| **2. Dispatch** | `operation_key` + HTTP status or timeout | Worker attempted delivery (outcome still open on timeout) |
-| **3. Read back** | Authoritative destination `event_id` matching all 4 fields | Exactly one verified event exists at the destination |
+| **1. Prepare** | `destination_id`, `operation_key`, `sha256(body)` | The exact intended message and target room |
+| **2. Dispatch** | `operation_key` + HTTP status or timeout | The worker tried to send (outcome stays open on timeout) |
+| **3. Read back** | Destination `event_id` matching all four fields | Exactly one verified post exists at the destination |
 
-Why all four fields? Matching body text alone misfires if identical text landed in a different room; matching a room alone misfires if an older message exists; and finding *two* distinct matching `event_id`s signals a duplicate send that needs human inspection.
+Why require all four fields? Matching body text alone misfires if the same text landed in a different room; matching a room alone misfires if an older post already sits there; and finding *two* distinct matching `event_id` values signals a duplicate post that needs human cleanup.
 
 ## Four-Case Reconciliation Matrix & Minimal Contract
 
-Evaluate readback rows by collecting unique `event_id`s that match `(project, destination, operation, digest)`:
+In this simulated readback check, collect the unique `event_id` values whose `(project, destination, operation, digest)` tuple matches the intended send:
 
 | Readback Case | Matching Unique `event_id`s | Local Transition |
 | --- | :---: | --- |
@@ -43,7 +43,7 @@ Evaluate readback rows by collecting unique `event_id`s that match `(project, de
 | Two distinct matching IDs (`event-17`, `event-18`) | `2` | `AMBIGUOUS_MANUAL_CHECK` (duplicate alert) |
 | Single verified ID (`event-17`, even if returned twice) | `1` | `PUBLISHED` |
 
-Minimal reconciliation contract using WeFlow's SQLite registry (Python 3.11+):
+You can trace the core reconciliation rule locally in five lines of Python (Python 3.11+)—even with plain dictionaries and no external chat server:
 
 ```python
 ids = {
@@ -57,13 +57,17 @@ outcome = ledger.reconcile_ambiguous_timeout(project, job["job_id"], remote_post
 
 ## What counts as a delivery in WeFlow {#applied-in-my-project-weflow-harness}
 
-In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), [`growth_registry.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289) implements `reconcile_ambiguous_timeout()` alongside the [timeout test fixture](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115), continuing the worker lease boundary from [Ch 04](blog-weflow-04-production-ops.html). Core registry by Yingda Yu and contributors; my harness tests verify local SQLite state transitions on synthetic events—confirming a human actually read the message requires a separate read receipt from the destination platform.
+Yingda Yu and the Spartina contributors built WeFlow's distribution registry (`6a967e3`), where `reconcile_ambiguous_timeout()` records whether an ambiguous timeout resolves to `PUBLISHED` or stays flagged for review. I built the harness tests verifying these local SQLite state transitions on synthetic timeout events, continuing the worker-ownership boundary from [Chapter 4](blog-weflow-04-production-ops.html).
 
-## Check yourself {#quick-unseen-self-check}
+Keep the evidence boundary explicit: matching one destination `event_id` proves that one post landed in the room, not that any human actually read it—read confirmation requires a separate receipt from the destination platform.
 
-**Scenario:** An operator sends a corrected report with a new operation key and content digest, hits a timeout, and readback returns the *original* report's event twice. Later, readback returns the same verified `event_id` for the corrected report twice. What should the operator do at each step?
+- Overview and implementation: [WeFlow-Harness brief](projects/weflow-harness.html), timeout reconciliation in [`growth_registry.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289), and the local fixture in [`test_v630_context_ledger_and_growth_engine.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115).
+
+## When does a repeated readback close a corrected post? {#quick-unseen-self-check}
+
+Trace this timeout case: an operator sends a corrected report with a new operation key and content digest, hits a timeout, and readback returns the *original* report's event twice. Later, readback returns the same verified `event_id` for the corrected report twice. What should the operator do after each readback?
 
 <details class="chapter-note">
 <summary>Check yourself</summary>
-<p>Keep the correction in <code>AMBIGUOUS_MANUAL_CHECK</code> after the first readback—repeated hits for the old key and digest prove nothing about the correction. After the second readback, deduplicating the matching set yields one verified <code>event_id</code>, which establishes one observed post for the correction (though not that anyone read it).</p>
+<p>Keep the correction in <code>AMBIGUOUS_MANUAL_CHECK</code> after the first readback—repeated hits for the old key and digest prove nothing about the correction. After the second readback, deduplicating the matching set yields one verified <code>event_id</code>, establishing one observed post for the correction (though not that anyone read it).</p>
 </details>

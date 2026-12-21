@@ -459,7 +459,10 @@ if (canEnhanceReading) {
       const rawSrc = img.getAttribute('src') || '';
       const captionText = figcaption ? figcaption.textContent.trim() : '';
 
-      img.addEventListener('click', () => openLightbox(img, captionText, drawioHref, img));
+      img.addEventListener('click', event => {
+        event?.preventDefault?.();
+        openLightbox(img, captionText, drawioHref, img);
+      });
 
       if (!fig.querySelector('.diagram-tools') && typeof dialog.showModal === 'function') {
         const tools = document.createElement('div');
@@ -533,8 +536,8 @@ if (canInspectManagedFrames) {
       if (emptyEl) emptyEl.hidden = shown > 0;
       if (statusEl) {
         statusEl.textContent = q
-          ? `Showing ${shown} of ${postCards.length} posts matching "${searchInput.value.trim()}".`
-          : `Showing ${shown} of ${postCards.length} engineering blogs.`;
+          ? `Showing ${shown} of ${postCards.length} notes matching "${searchInput.value.trim()}".`
+          : `Showing ${shown} of ${postCards.length} engineering notes.`;
       }
     };
     for (const btn of filterBtns) {
@@ -836,26 +839,31 @@ const XGR_DEFAULT_FONT = 19;
 const XGR_MATERIAL_TYPES = ['d', 'e', 't', 'v', 'c'];
 const XGR_TYPE_LABELS = {
   d: 'Principle',
-  e: 'Project Case',
-  t: 'Compare',
-  v: 'Verify',
-  c: 'Scope',
+  e: 'Example',
+  t: 'Comparison',
+  v: 'Check',
+  c: 'Limit',
 };
 
 function classifySectionType(headingText, bodyText = '', element = null) {
   const h = String(headingText || '').trim().toLowerCase();
   const b = String(bodyText || '').trim().toLowerCase();
+  const summaries = [...(element?.querySelectorAll?.('details summary') || [])];
+  const hasCheckDisclosure = summaries.some(s =>
+    /\b(check yourself|check your reasoning|check your answer)\b/i.test(s.textContent || ''),
+  );
   if (
-    /\b(self[- ]?check|verify|verification|audit|eval(?:uation)?|rubric|metric|canary|test|triage|receipt|check yourself|unseen|quorum|abstain|regression|held-out|backtest|blind)\b/i.test(h)
+    /\b(self[- ]?check|verify|verification|audit|eval(?:uation)?|rubric|metric|canary|test|triage|receipt|check yourself|unseen|quorum|abstain|regression|held-out|backtest|blind|what if|try a different|try it yourself)\b/i.test(h)
     || Boolean(element?.querySelector?.('.gz-callout.is-verify'))
+    || hasCheckDisclosure
   ) {
     return 'v';
   }
-  if (/\b(scope|attribution|limitation|caveat|non-goal|disclaimer|privacy|license|out of scope)\b/i.test(h)) {
+  if (/\b(scope|attribution|limitation|limits|caveat|non-goal|disclaimer|privacy|license|out of scope|where this stops|what this does not|my role)\b/i.test(h)) {
     return 'c';
   }
   if (
-    /\b(applied in|in my project|project case|implementation|reference implementation|recorded run|real failure|real workflow|walk one|follow one|follow the|production|cutover|deployment|runnable|python|javascript|typescript|sql|case study|weflow|strata|agent continue|zebra|osef|llava|newspulse|debateengine|reviewreceipt|cs 496|qwen)\b/i.test(h)
+    /\b(applied in|in my project|project case|implementation|reference implementation|recorded run|real failure|real workflow|walk one|follow one|follow the|production|cutover|deployment|runnable|python|javascript|typescript|sql|case study|in practice|weflow|strata|agent continue|zebra|osef|llava|newspulse|debateengine|reviewreceipt|cs 496|qwen)\b/i.test(h)
   ) {
     return 'e';
   }
@@ -892,32 +900,32 @@ function formatPracticeResponse(attempt) {
   if (!attempt || typeof attempt !== 'object') return '';
   const lines = [];
   if (attempt.unknown) lines.push('Not sure yet');
-  if (String(attempt.answer || '').trim()) lines.push('Judgment: ' + String(attempt.answer));
+  if (String(attempt.answer || '').trim()) lines.push('Answer: ' + String(attempt.answer));
   if (String(attempt.reason || '').trim()) lines.push('Reasoning: ' + String(attempt.reason));
   return lines.join('\n');
 }
 
 function formatPracticeTranscript(session) {
-  const bookTitle = session?.bookTitle || '6-Part Engineering Learning Notes';
+  const bookTitle = session?.bookTitle || 'Engineering Notes';
   const unitTitle = session?.unitTitle || '';
   const practice = session?.practice || {};
   const record = session?.record || { attempts: [], draft: { answer: '', reason: '' } };
   const [first, second] = record.attempts || [];
   const lines = [
-    `${bookTitle} · ${unitTitle} · 2-Step Practice`,
-    `Step 1 — First Judgment\n${practice.ask || ''}`,
+    `${bookTitle} · ${unitTitle} · Exercise`,
+    `Step 1 — Try the question\n${practice.ask || ''}`,
   ];
   if (first) {
     lines.push(
       `Attempt 1 (Locked)\n${formatPracticeResponse(first)}`,
-      `Editor Check\n${practice.check || ''}`,
-      `Step 2 — Condition Shift\n${practice.retry || ''}`,
+      `What to check\n${practice.check || ''}`,
+      `Step 2 — Now change one condition\n${practice.retry || ''}`,
     );
   }
   if (second) {
     lines.push(
       `Attempt 2 (Locked)\n${formatPracticeResponse(second)}`,
-      `Editor Comparison\n${practice.compare || ''}`,
+      `What changed between the two cases\n${practice.compare || ''}`,
     );
   }
   const draft = formatPracticeResponse(record.draft);
@@ -1128,8 +1136,8 @@ function initXuexiguanWebReader(options = {}) {
           pill.className = `xgr-seg-pill xgr-type-${type}`;
           pill.dataset.xgrSegSelect = segId;
           pill.setAttribute('aria-pressed', 'false');
-          pill.title = 'Click to focus; Ctrl/⌘-click to multi-select spotlight';
-          pill.textContent = `#${type} ${XGR_TYPE_LABELS[type] || type}`;
+          pill.title = 'Click to focus this section; Ctrl/⌘-click to filter sections';
+          pill.textContent = XGR_TYPE_LABELS[type] || type;
 
           flowNode.insertBefore(section, h2);
           segHead.appendChild(pill);
@@ -1235,8 +1243,19 @@ function initXuexiguanWebReader(options = {}) {
   const typeChips = [...bar.querySelectorAll('[data-xgr-type-filter]')];
   const outlineCheckbox = bar.querySelector('[data-xgr-outline-only]');
   const clearBtn = bar.querySelector('[data-xgr-clear-spotlight]');
+  const availableTypes = new Set(segments.map(seg => seg.type));
+
+  for (const chip of typeChips) {
+    const key = chip.dataset?.xgrTypeFilter || chip.getAttribute?.('data-xgr-type-filter');
+    if (key !== 'all' && XGR_MATERIAL_TYPES.includes(key)) {
+      const hasMatches = availableTypes.has(key);
+      chip.hidden = !hasMatches;
+      chip.disabled = !hasMatches;
+    }
+  }
 
   const applySpotlight = () => {
+    selectedTypes = selectedTypes.filter(type => availableTypes.has(type));
     for (const seg of segments) {
       const visible = spotlightVisible(seg.type, seg.id, selectedTypes, selectedSegments);
       const isSelected = selectedSegments.includes(seg.id);
@@ -1297,7 +1316,7 @@ function initXuexiguanWebReader(options = {}) {
       const key = chip.dataset?.xgrTypeFilter || chip.getAttribute?.('data-xgr-type-filter');
       if (key === 'all') {
         selectedTypes = [];
-      } else if (XGR_MATERIAL_TYPES.includes(key)) {
+      } else if (XGR_MATERIAL_TYPES.includes(key) && availableTypes.has(key)) {
         if (event?.ctrlKey || event?.metaKey) {
           selectedTypes = selectedTypes.includes(key)
             ? selectedTypes.filter(item => item !== key)
@@ -1453,7 +1472,7 @@ function initXuexiguanWebReader(options = {}) {
     drawer.hidden = false;
     if (drawerTitleEl) {
       drawerTitleEl.textContent = tab === 'concepts'
-        ? 'Book-Wide Concept Index (51 Notes)'
+        ? 'Concepts across all 51 notes'
         : 'Reading guide';
     }
     for (const btn of drawerButtons) {
@@ -1553,27 +1572,27 @@ function initXuexiguanWebReader(options = {}) {
     const card = session.card = makeNode(practiceHost, 'div', 'xgr-practice-card');
     const isCurrent = () => !disposed && practiceSession === session && session.card === card;
 
-    makeNode(card, 'p', 'xgr-practice-meta', `2-Step Condition-Shift Practice · ${unitTitle}`);
-    makeNode(card, 'p', 'xgr-practice-meta', 'Drafts and locked responses stay only in this browser tab session. Use Copy transcript to save your notes.');
+    makeNode(card, 'p', 'xgr-practice-meta', `Exercise · ${unitTitle}`);
+    makeNode(card, 'p', 'xgr-practice-meta', 'Your drafts and locked answers stay only in this browser tab. Use Copy transcript to save your notes.');
 
-    let targetHeading = makeNode(card, 'h3', 'xgr-practice-heading', 'First Judgment');
+    let targetHeading = makeNode(card, 'h3', 'xgr-practice-heading', 'Try the question');
     makeNode(card, 'p', 'xgr-practice-text', ask);
 
     if (first) {
       makeNode(card, 'h4', 'xgr-practice-subhead', 'Attempt 1 · Locked');
       makeNode(card, 'p', 'xgr-practice-response', formatPracticeResponse(first));
-      targetHeading = makeNode(card, 'h4', 'xgr-practice-subhead', 'Editor Check');
+      targetHeading = makeNode(card, 'h4', 'xgr-practice-subhead', 'What to check');
       makeNode(card, 'p', 'xgr-practice-text', check);
-      makeNode(card, 'h3', 'xgr-practice-heading', 'Condition Shift — Try Again');
+      makeNode(card, 'h3', 'xgr-practice-heading', 'Now change one condition');
       makeNode(card, 'p', 'xgr-practice-text', retry);
     }
 
     if (second) {
       makeNode(card, 'h4', 'xgr-practice-subhead', 'Attempt 2 · Locked');
       makeNode(card, 'p', 'xgr-practice-response', formatPracticeResponse(second));
-      targetHeading = makeNode(card, 'h4', 'xgr-practice-subhead', 'Editor Comparison');
+      targetHeading = makeNode(card, 'h4', 'xgr-practice-subhead', 'What changed between the two cases');
       makeNode(card, 'p', 'xgr-practice-text', compare);
-      makeNode(card, 'p', 'xgr-practice-meta', 'Review both locked attempts side by side. Which changed boundary condition made you keep or revise your reasoning?');
+      makeNode(card, 'p', 'xgr-practice-meta', 'Compare both locked answers above. Which changed detail made you keep or revise your reasoning?');
     } else {
       const warning = doc.createElement('p');
       warning.className = 'xgr-practice-warning';
@@ -1597,7 +1616,7 @@ function initXuexiguanWebReader(options = {}) {
         return area;
       };
 
-      const answerEl = buildField('answer', 'Your judgment', 2);
+      const answerEl = buildField('answer', 'Your answer', 2);
       const reasonEl = buildField('reason', 'Your reasoning', 3);
       makeNode(card, 'p', 'xgr-practice-meta', 'Locked answers cannot be edited. Press Ctrl + Enter or ⌘ + Enter to lock.');
       card.appendChild(warning);
@@ -1609,7 +1628,7 @@ function initXuexiguanWebReader(options = {}) {
           : !String(reasonEl.value || '').trim() ? reasonEl : null;
         if (!unknown && missing) {
           warning.textContent = missing === answerEl
-            ? 'Please write your judgment, or choose "Not sure yet".'
+            ? 'Please write your answer, or choose "Not sure yet".'
             : 'Please write your reasoning, or choose "Not sure yet".';
           missing.focus?.();
           return;
@@ -1625,8 +1644,8 @@ function initXuexiguanWebReader(options = {}) {
       };
 
       const actions = makeNode(card, 'div', 'xgr-practice-actions');
-      const primaryLabel = first ? 'Lock 2nd answer & compare' : 'Lock 1st answer & view check';
-      const unknownLabel = first ? 'Not sure yet & compare' : 'Not sure yet & view check';
+      const primaryLabel = first ? 'Lock 2nd answer & compare' : 'Lock 1st answer & see what to check';
+      const unknownLabel = first ? 'Not sure yet & compare' : 'Not sure yet & see what to check';
       makeBtn(actions, primaryLabel, primaryLabel, () => commit(false), 'xgr-btn-primary');
       makeBtn(actions, unknownLabel, unknownLabel, () => commit(true));
 
@@ -1685,7 +1704,11 @@ function initXuexiguanWebReader(options = {}) {
 
     targetHeading.tabIndex = -1;
     if (focusHeading) {
+      if (doc.activeElement?.classList?.contains?.('skip-link')) {
+        doc.activeElement.blur?.();
+      }
       targetHeading.focus?.({ preventScroll: true });
+      targetHeading.scrollIntoView?.({ block: 'nearest' });
     }
   };
 
@@ -1745,7 +1768,7 @@ function initXuexiguanWebReader(options = {}) {
       record,
       unitId,
       unitTitle,
-      bookTitle: '6-Part Engineering Learning Notes',
+      bookTitle: 'Engineering Notes',
       practice,
       savedScrollY,
       drawerWasOpen,
@@ -1753,6 +1776,7 @@ function initXuexiguanWebReader(options = {}) {
       hiddenRestore,
       card: null,
     };
+    practiceHost.scrollIntoView?.({ block: 'start' });
     renderPractice(true);
   };
 
@@ -1770,8 +1794,8 @@ function initXuexiguanWebReader(options = {}) {
       el.hidden = wasHidden;
     }
     if (togglePracticeBtn) {
-      togglePracticeBtn.textContent = 'Try 2-Step Practice · 试一题';
-      togglePracticeBtn.title = 'Open focus-isolated two-step condition-shift practice';
+      togglePracticeBtn.textContent = 'Try an exercise';
+      togglePracticeBtn.title = 'Try the question, then change one condition';
       togglePracticeBtn.setAttribute('aria-pressed', 'false');
     }
     if (!restore || disposed) return;
