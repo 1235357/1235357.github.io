@@ -770,6 +770,16 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         if brief.get('secondary_figure') else ''
     )
 
+    receipt_exercise = ""
+    if brief["slug"] == "wku-ecommerce-agent":
+        receipt_exercise = """
+<h3>Would you count the second upload?</h3>
+<p>Practice case · A shop sells two mugs on receipt R1 and three on R2. The register uploads both receipts, loses its connection before the confirmation arrives and uploads them again. How many mugs should the assistant report?</p>
+<details><summary>Check your count</summary>
+<p>Five. Counting every row gives ten. Keeping just one row per product loses a real purchase. Match the store, receipt and line number to recognize the same sale on the second upload.</p>
+<p>Now R2 says four mugs. The receipt number is unchanged and there is no revision number. Would you change the total?</p>
+<details><summary>Compare the two versions of R2</summary>
+<p>Keep five as the last confirmed total and flag R2 for review. If the shop confirms the correction, replace three with four. The new total is six. The assistant should cite R1 and the corrected R2 so the manager can check what changed.</p></details></details>"""
     decisions_html = ''.join(
         '<article class="methodology-card project-decision-card">'
         f'<h3>{escape(head)}</h3>'
@@ -881,6 +891,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="section-heading"><p class="eyebrow">DESIGN DECISIONS</p>
 <h2 id="decisions-title">{escape(brief.get('decisions_heading', 'How the design works'))}</h2></div>
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
+{receipt_exercise}
 </section>
 {extra_html}
 {archived_fig}{archived_subsystems}<section class="portfolio-section" id="project-scope" aria-label="Scope and attribution">

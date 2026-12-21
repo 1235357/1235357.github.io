@@ -115,3 +115,13 @@ Suppose a store sells two units on receipt R1 and three on R2. Both receipts ref
 Implement the four cases as a fixture and run them through the actual import code. Before connecting an agent, inspect the accepted rows and the conflict log. Then ask the agent how many units sold and which receipt changed. Check the cited rows as well as the number. A correct total with the wrong receipt is still a failed explanation.
 
 This is a proposed exercise. The nine duplicate catalog IDs in the original project concern product identity. A repeated sales event is a separate problem. Link a runnable example and its output before describing implementation results on the public site.
+
+## December 21 · From an interview question to a readable project page
+
+A visitor who opens Technical details on Agent Continue used to see a port range before learning why a connected extension could still hang. Start with the stalled task. Trace extension, bridge and host in order. Keep port numbers in the diagnostic guide where someone can use them.
+
+The [shop exercise](https://1235357.github.io/projects/wku-ecommerce-agent.html#decisions-title) now lets a reader commit to a count before revealing the explanation. Ask them to explain why an identical upload and a conflicting quantity require different decisions. This is a worked example. The import fixture above remains open.
+
+For each new recruiting insight, record the recurring task, a concrete failure and one changed condition that would alter the answer. Keep employer correspondence private. Put training exercises in the handbook. Update this site when a project illustrates the decision, with a direct link to the relevant section. Preserve the difference between a team result, a personal contribution and a hypothetical example.
+
+Next review: open the four featured projects from a phone. Can a visitor explain why the number changed in OSEF, or which message a search must exclude in WeFlow? If the answer requires opening a glossary first, revise the example before adding another label.

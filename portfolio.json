@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build reliable AI agents and browser-to-desktop bridges, document retrieval systems that trace every claim back to its source, and evaluation methods for multimodal video and vision models.",
+  "intro": "I build tools that help people check an AI answer. You can open the page behind a financial figure, find the video clip behind a predicted step, or trace where a browser task stalled.",
   "availability": "Summer 2027 internships · Applied AI, FDE & SWE",
   "selected_projects": [
     "agent-continue",
@@ -133,10 +133,10 @@
       "period": "Sept 2026–present",
       "phase": "Browser lab · 10 notes · 64-doc / 48-query notebook",
       "summary": "Ask a question about an NVIDIA annual report, then open the exact passage behind the answer.",
-      "description": "Splits offline UTF-16 span indexing from online RRF ranking, citation checks, and a standalone FastAPI contract.",
+      "description": "Two annual reports can use the same heading and give different figures. How do you spot a citation from the wrong year?",
       "details": [
-        "Preserves PDF page numbers and UTF-16 offsets so wrong-year decoys surface immediately.",
-        "Pairs an 8-cell browser notebook (64 docs, 48 queries) with 10 Part I notes."
+        "I saved the page number and character positions of each passage so you can jump straight to the number and check the reporting period.",
+        "Try one of 48 queries in the notebook and compare the passages it ranks across 64 documents."
       ],
       "stack": [
         "Python",
@@ -197,10 +197,10 @@
       "period": "2026–present",
       "phase": "MV3 extension · Windows bridge · OpenSSH",
       "summary": "When a browser task stalls, check whether the extension, the Windows bridge, or the remote host stopped responding.",
-      "description": "Applies one fail-closed gate across OpenAI Tunnel stdio and Workers OAuth 2.1 relays with Windows OpenSSH forwarding.",
+      "description": "A browser task can stall even when the extension is connected. The Windows bridge still has to reach the remote host.",
       "details": [
-        "Pairs Chrome/Edge/Firefox MV3 Gemini guards with L1–L6 reboot probes on 127.0.0.1:39140–39150.",
-        "Runs <5s POST /ext/self-test separating readiness, pairing, execution, and revocation."
+        "After a reboot, I check each connection in turn. The self-test shows whether the bridge is ready, the devices are paired and a command can run.",
+        "Both relay routes check permissions before forwarding a command over SSH. Revoking access should stop the next command."
       ],
       "stack": [
         "MV3",
@@ -261,10 +261,10 @@
       "period": "2026–present",
       "phase": "5-stage lab · 10 Part II notes · Dual-OS CI",
       "summary": "Run the same search as two people with different permissions. See which messages each person can read.",
-      "description": "Combines zero-import edge adapters, two-way scope ledgers, RBAC SQLite RAG, and 34-tool MCP pruning.",
+      "description": "Imagine asking a work assistant about a deadline you also discussed in a private chat. Which messages can it use?",
       "details": [
-        "Filters SQL domains pre-fusion and isolates private vs. enterprise chat context.",
-        "Ships a 5-stage browser lab and Linux/Windows CI contract gates."
+        "The search filters messages by permission before it combines the rankings. A strong keyword match in a private chat stays out of the work results.",
+        "I built a five-stage browser lab and wrote tests to check that the search respects each user’s role."
       ],
       "stack": [
         "Python",
@@ -325,10 +325,10 @@
       "period": "Sept 2025–present",
       "phase": "First-author arXiv v3 · 3 Part VI notes",
       "summary": "Given several videos of a task, which steps belong in the plan? OSEF also points to the footage that supports each step.",
-      "description": "Introduces CVSPP (11 sources, 25,750 videos at T=3) and training-free compatible-mass decoding.",
+      "description": "If a model predicts the right step, can it also find the moment when that step happens?",
       "details": [
-        "+2.40 to +6.79 pp joint-success gain on 4 dev cohorts (NIV, CrossTask, COIN) without retraining.",
-        "Exposes NIV endpoint sensitivity (+2.40 pp 16-bin vs. −3.10 pp raw) plus DaRA and EventKitchen checks."
+        "Across four development groups, the share of examples with both parts correct rose by 2.40 to 6.79 percentage points without retraining.",
+        "On NIV, the comparison swung from a 2.40-point gain to a 3.10-point loss when we scored the same predictions against the original timestamps instead of 16 time bins."
       ],
       "stack": [
         "Video Grounding",

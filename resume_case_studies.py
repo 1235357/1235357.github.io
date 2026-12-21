@@ -35,7 +35,7 @@ RESUME_CASE_STUDIES = (
             (
                 'What does zero sales mean?',
                 'Imagine a store sells its last unit on Monday. Tuesday shows zero sales. How many customers would have bought one?',
-                'The planned forecast evaluation flags stockouts and promotions so we can examine those days separately.',
+                'The sales log cannot tell us. Even if ten people wanted one, the store had none to sell. I plan to flag days when stock ran out and examine them separately.',
             ),
         ),
         'boundary': 'As technical lead, I designed a backtest for the 50th, 80th and 90th percentiles. At each forecast date, use only information available then. For the 90th percentile, check how often observed demand falls at or below the forecast. Over many periods, that share should be close to 90%.',
