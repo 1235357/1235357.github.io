@@ -2,6 +2,20 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - First reading pass, 7 of 51 articles
+
+Keep the examples linked across chapters. In Agent Continue, follow the same click from permission to pairing to the running release. In WeFlow, ask where the public result disappeared before calculating its rank. In CS 496, check the version first and then compare the proposed fix with its source.
+
+- [blog-ac-02-security-relay](../project_blogs/blog-ac-02-security-relay.md)
+- [blog-ac-03-l1-l6-recovery](../project_blogs/blog-ac-03-l1-l6-recovery.md)
+- [blog-ac-04-rollback-evidence](../project_blogs/blog-ac-04-rollback-evidence.md)
+- [blog-cs496-02-audit-the-receipt](../project_blogs/blog-cs496-02-audit-the-receipt.md)
+- [blog-cs496-evidence-agent](../project_blogs/blog-cs496-evidence-agent.md)
+- [blog-weflow-02-rbac-ledger](../project_blogs/blog-weflow-02-rbac-ledger.md)
+- [blog-weflow-harness](../project_blogs/blog-weflow-harness.md)
+
+Next, read the remaining WeFlow chapters in order. Check each example against the implementation before describing a result as observed.
+
 ## From a product interview to a project page
 
 A product team needs to decide what the user should see when information arrives late or incomplete. Give the reader that decision before naming the code.

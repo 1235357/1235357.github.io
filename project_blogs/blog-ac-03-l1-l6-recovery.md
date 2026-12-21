@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "agent-continue-diagnostics"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -20,24 +20,24 @@ tags:
 
 # Agent Continue Ch. 03 — The Bridge Is Up. Where Did the Request Stop?
 
-You sign back into Windows after a restart, and your browser assistant refuses to run commands. Reinstalling the whole desktop helper feels tempting—until you ask the local service two quick questions. First: "Are you awake?" It answers yes (`HTTP 200`). Second: "Do you recognize this browser?" It answers no (`HTTP 403`).
+After a Windows restart, the browser can reach Agent Continue, but your command fails. You have two clues. The bridge, a small program on your computer, answers `GET /readyz` with `200`. The same bridge answers `GET /ext/status` with `403 invalid_extension_token`.
 
-The desktop helper is healthy; only the browser pairing token went stale. Reinstalling would tear down a working service to fix a missing handshake. Organizing health checks into six additive layers (**L1–L6**) maps each failure signal to the smallest fix that leaves working lower layers alone.
+Which part would you repair? The first reply tells you the program started. The second tells you it rejected the browser’s pairing token. Pair the browser again, then repeat the second check. You can leave the running bridge alone.
 
 <a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a>
 
-## Six Additive Probes, Minimal Fixes
+## Where does the request stop?
 
-Walk L1 through L6 in order and stop at the first failure. The diagram below traces how each check narrows the fault—routing a live local service (`L2 = 200`) plus a rejected browser token (`L4 = 403`) straight to browser re-pairing, while keeping a deliberate Kill Switch lock (`L6 = 423`) untouched.
+Follow the arrows from the browser to the tool. At each step, ask what had to work for that reply to reach you. If the browser never reached the bridge, for example, the bridge couldn’t have sent back a `403`.
 
 <figure class="kunling-figure" id="ac-l1-l6-recovery-figure">
 <div class="diagram-scroll-frame"><img src="figures/ac-l1-l6-reboot-ladder.svg" alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." loading="eager" decoding="async"></div>
-<figcaption>Six additive recovery layers: a live local daemon (L2 HTTP 200) paired with a rejected token (L4 HTTP 403) points straight to browser re-pairing instead of reinstall, while L6 HTTP 423 preserves an intentional pause. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="figures/ac-l1-l6-reboot-ladder.drawio">Draw.io →</a></figcaption>
+<figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="figures/ac-l1-l6-reboot-ladder.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="2-why-immutable-versioned-releases-5s-extself-test-close-the-upgrade-race"></a>
 
-## L1–L6 Signal & Recovery Table
+## Six checks and what to do next (L1–L6)
 
 | Layer | Probe | Failure Signal | Targeted Fix |
 | --- | --- | --- | --- |
@@ -48,15 +48,17 @@ Walk L1 through L6 in order and stop at the first failure. The diagram below tra
 | **L5 · Tools** | `POST /ext/self-test` | `echo`/`windows_status` fails | Inspect probe detail and local policy |
 | **L6 · Revocation** | Kill Switch | HTTP `423` paused | **Preserve pause** until resumed |
 
-Two design choices keep these probes dependable after an upgrade or crash. First, each release lives in its own immutable folder so a half-copied update cannot race with Windows logon startup at L2. Second, every check inside `POST /ext/self-test` carries its own timeout so diagnostics finish within a 5-second budget on local loopback fixtures instead of hanging forever.
+## Try a different failure
 
-You can trace the table locally without private infrastructure: take any three probe results—say `/readyz = 200`, `/ext/status = 200`, and `POST /ext/self-test` failing only on `windows_status`—and you immediately know browser permissions, local process startup, and pairing all passed, so the fault sits inside L5 policy or tool execution.
+This time both requests return `200`. You run `POST /ext/self-test`. The bridge echoes your message, but `windows_status` fails. Would pairing the browser again help?
+
+The echo already made the round trip. Start with the failed tool’s report at L5. Check whether local policy allows that tool and whether it returned an execution error. The two successful requests alone couldn’t have told you which tool failed.
 
 ## Tracing a request through Agent Continue {#applied-in-my-project-agent-continue-v591}
 
-I created Agent Continue at Spartina Technology; in release `v5.9.1`, the browser popup and local HTTP bridge expose all six L1–L6 probes, while the release manager stages immutable build directories so startup checks never read partial files.
+I built Agent Continue at Spartina Technology. In `v5.9.1`, the browser popup and the Windows bridge expose these six checks. Each self-test has a timeout so a stalled tool can’t leave you waiting indefinitely.
 
-The 5-second self-test budget is verified on local loopback fixtures rather than live remote relays, whose latency depends on external networks. For the shared local policy check behind L5, see [Chapter 2](blog-ac-02-security-relay.html); for how failed upgrades roll back without losing older releases, continue to [Chapter 4](blog-ac-04-rollback-evidence.html).
+The local tests use a five-second budget on the same computer. To measure how long a remote user waits, time the request through the relay as well. Another timing problem appears when Windows starts the bridge during an update. [Chapter 4](blog-ac-04-rollback-evidence.html) follows the two files that decide which version starts.
 
 - Overview: [Agent Continue brief](projects/agent-continue.html) and [6-layer showcase](agent-continue.html).
 - Implementation and tests: L1–L6 probe handlers in [`connect.js`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/connect.js#L1819-L1868) and [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L665-L725), 5-second local budget assertions in [`bridge.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/bridge.test.mjs#L2549-L2564), immutable release staging in [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs), and runbook notes in [`TROUBLESHOOTING.md`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/docs/TROUBLESHOOTING.md).
