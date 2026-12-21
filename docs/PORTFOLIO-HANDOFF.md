@@ -2,6 +2,22 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 · Follow one failure from the homepage to the fix
+
+The old introduction sent people looking for a financial report or a video. The first project was a browser extension. Its main link said “Read Part III”. Both entry points made readers guess where to start.
+
+Open [Agent Continue](https://1235357.github.io/projects/agent-continue.html) directly from a résumé, then [read the diagnosis](https://1235357.github.io/agent-continue-blog.html). A reader should be able to explain why a green indicator and a failed command can coexist. Ask what they would do if pairing failed. Then restore pairing and pause commands. If they still suggest pairing again, show exactly which observation changed.
+
+### How to use a finding from recruiting
+
+1. Extract a task from a role, such as testing an AI-generated report. Keep application records and correspondence private.
+2. Find a matching artifact. For a report, ask whether the cited passage supports the number **and the year**. For automation, distinguish a reachable helper from permission to run a command.
+3. Give the reader an input, a prediction and an observable result. Switch one condition and explain why the remedy changes. Label hypothetical examples where they appear.
+4. State personal contributions once. Keep qualifications beside the specific result they limit. Cut repeated disclaimers and lists of acronyms from the opening.
+5. Check both entry paths on a narrow screen. Keep résumé URLs and anchors stable. Run the build and tests, then read the deployed copy. Record the next unresolved question here.
+
+Next review: can a reader open the financial report example, locate two similar figures from different years and explain which one answers the question?
+
 ## December 21 follow-up for the next editor
 
 A recruiter following a resume link can start at Part III without ever seeing Part I. Use the task as the card label (Browser automation, Chat permissions). Keep the part numbers in the reading sequence. A link should tell readers what they will see or do.
