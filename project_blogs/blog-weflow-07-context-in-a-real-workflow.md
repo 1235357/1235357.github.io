@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "scoped-operational-context"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -16,22 +16,33 @@ tags:
 
 # From Project Evidence to a Chat Handoff
 
-Drop into a busy project chat and ask, "What still needs a decision before Thursday?" Pasting the latest message a teammate happens to remember breaks in three ways at once: nobody can trace where the claim started, whether a newer update replaced it, or whether this room is even permitted to see it.
+“Did we get approval for Thursday?”
 
-Reliable chat recall treats every handoff as a **scoped, versioned artifact**. Access rules narrow the candidate scopes first, revision chains keep superseded history separate from the current decision, and completed actions stay separate from summaries.
+Imagine you’ve just joined the Packaging team. You ask the assistant to catch you up. It finds three notes:
 
-## Scoped, Versioned Handoffs Across Two Roles
+| Where the note came from | What it says |
+| --- | --- |
+| Packaging, first draft | Approval due Wednesday |
+| Packaging, revised draft | Moved to Thursday. Still waiting for approval. |
+| A private chat about another project | Thursday approved. |
 
-Splitting operational memory across two distinct roles keeps permissions and provenance visible:
+Which note would you quote in the team chat? The shortest answer is also the easiest one to get wrong. “Thursday approved” looks like a perfect match.
 
-- **Context Assembler (Forge)** ingests source records under an explicit scope—either a shared project workspace or an isolated private group—and writes immutable, versioned handoff records linked back to their sources.
-- **Chat Reader (Grass)** translates the active chat room's permissions into a scoped read request, pulling only authorized revisions so anyone in the room can verify a disagreement directly against the original note.
+## First decide what the room can see
 
-The same boundary separates *qualification* from *completion* in multi-step sales workflows: discovering a company page, passing a screening rubric, staging a draft email, and getting back a Customer Relationship Management (**CRM**) write receipt are four distinct milestones—a summary later in the thread can never upgrade a pending draft into a completed send.
+I’ve shown you all three notes so you can debug the example. Someone in the Packaging room should see just the first two. Even mentioning that another group approved something could reveal a private conversation.
 
-## Scope & Revision Decision Matrix
+Forge keeps the project notes, their sources and their earlier versions. Grass asks for the notes available to the room where the question came from. That choice matters when the same person belongs to several groups.
 
-Take this illustrative scenario: the Packaging project has Revision 1 ("approval by Wednesday"), later replaced by Revision 2 ("moved to Thursday, approval still pending"), while an isolated private group mentions an unrelated Thursday deadline:
+## Now compare the two drafts
+
+The second note replaces the first. Wednesday explains why someone might remember a different deadline. Thursday is the current deadline. Neither note records an approval.
+
+Here’s the reply I’d want in the chat:
+
+> Approval is still pending. The Packaging team moved the deadline from Wednesday to Thursday. See the second revision of the Packaging note.
+
+Switch rooms and ask the same question. What should change?
 
 | Active Room | Authorized Scope | Verifiable Answer |
 | --- | --- | --- |
@@ -39,11 +50,17 @@ Take this illustrative scenario: the Packaging project has Revision 1 ("approval
 | **Other project group** | Its own project scope | Abstain if no authorized Packaging record exists |
 | **Isolated private group** | Isolated private scope | Cite only its own private Thursday thread |
 
-Trace any chat question locally by hand along this four-step chain before trusting an answer:
+## What would change the answer?
+
+A new deadline changes *when* approval is due. To report approval, the assistant needs a decision from someone who can approve the work. Try replacing the second note with “Approved on Thursday” and keeping the room permissions unchanged. The Packaging answer changes. The other rooms still have the same access.
+
+You can trace the lookup in four steps:
 
 ```text
 Request(room) -> ScopeFilter(allowed_scopes) -> LatestRevision(artifact_id) -> GroundedHandoff(rev, source_refs)
 ```
+
+The same distinction comes up in a sales workflow. A company may qualify as a lead, an email may be waiting for review, and a customer database may already contain the lead. To answer “Did we email them?”, look for the send result. [Chapter 5](blog-weflow-05-evidence-and-completion.html) covers what to do when that result goes missing.
 
 ## How WeFlow hands work to a chat {#applied-in-my-project-weflow-harness}
 
