@@ -4,7 +4,7 @@ category: "Systems & Serving"
 domain: "serving-identity-and-usage"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -16,32 +16,34 @@ tags:
 
 # Which model service actually did the work?
 
-A document-review job condenses a file on a local graphics card, then tries to score it on a primary inference tier. The primary server times out, so the failover router quietly retries the scoring call on the local card. Total tokens (`270`) look exact on the summary screen, yet the ledger still bills the primary server—hiding why the local GPU just saturated.
+Two reports agree that a document review used 270 tokens. One says the local GPU handled 200. The other says it handled all 270. Which report would you use to decide whether the GPU can take another job?
 
-Never credit token usage to the **planned** route. Bind every count to the **responding tier receipt**, and leave incomplete hops explicitly marked `usage: unknown`.
+Try this example. A local model spends 160 tokens reading a document and 40 writing a summary. The worker sends the summary to a second server for scoring. That request times out. The worker tries again locally and gets a score, along with a count of 60 input tokens and 10 output tokens.
+
+The tricky part is counting the calls. There were two tasks, three attempts and only two replies with usage figures.
 
 ## Planned route vs. responding receipt {#1-visual-contrast-planned-vs-receipt-bound-accounting}
 
-Logging intended tiers instead of confirmed responders distorts capacity planning every time failover fires:
-
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-badge">PLANNED-ROUTE LEDGER</p>
-<p class="compare-title">Logs planned tier (Local 200, Primary 70)</p>
-<p>Masks failover saturation on the local GPU and skews capacity metrics whenever fallback triggers.</p>
+<p class="compare-badge">Where the worker sent each task first</p>
+<p class="compare-title">Local 200 &middot; Primary 70</p>
+<p>This report assigns the score to the first server the worker tried. Where did it get the number 70? From the local retry.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-badge">RECEIPT-BOUND LEDGER</p>
-<p class="compare-title">Logs responding tier (Local 270)</p>
-<p>Credits tokens only to the service that completed the call; failed hops stay explicitly <code>unknown</code>.</p>
+<p class="compare-badge">Where the replies came from</p>
+<p class="compare-title">Local 270 &middot; Primary unknown</p>
+<p>Both replies came from the local GPU. The primary server might have kept working after the client stopped waiting.</p>
 </div>
 </div>
+
+The second report tells us where the confirmed work happened. To decide whether to admit another job, we still need to check [which slots are free](blog-strata-04-request-admission.html). Token counts alone cannot tell us that.
 
 <a id="read-a-dated-engine-receipt"></a>
 
 ## Read a dated engine receipt {#2-read-a-dated-engine-receipt}
 
-Keep host configuration snapshots separate from per-request usage receipts. Below is a screened December 11, 2026 engine readback showing why an alias in a catalog cannot replace the file the engine actually loaded:
+Could we look up the model name later? On December 11 I had two names for what looked like one service. Look for "Qwen" in this snapshot and compare the file the engine reported with the name a client could request.
 
 ```json
 {
@@ -56,38 +58,47 @@ Keep host configuration snapshots separate from per-request usage receipts. Belo
 }
 ```
 
-A separate file-system check confirmed six shards (`158,286,406,650` bytes); earlier streams showed empty text at a `16`-token cap versus `512 ms` to first text at `128` tokens—uncorrelated observations without shared request IDs, and without shard checksums or full-window runs.
+The catalog still offered a Qwen4 name. The engine reported a Qwen3.8 Flash Next file. The suffix `00001-of-00006` identifies the first of six pieces. A disk check found all six, totaling 158,286,406,650 bytes. That tells us what was present at the time of the check. To identify an earlier reply, we need a record from that call.
 
-### Worked Fallback Ledger {#worked-fallback-ledger}
+The same distinction matters for speed. One earlier stream returned no text under a 16-token cap. Another, capped at 128, took 512 ms to show its first text. Without request IDs linking those streams to this snapshot, I can't assign either result to this build. The 262,144 figure describes the configured context limit. Neither short run tested that limit.
 
-| Step | Planned Tier | Responding Tier | Tokens | Fixed Ledger | Receipt Ledger |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Condense | Local | Local | `160 + 40` | Local `200` | Local `200` |
-| Score | Primary | Local (fallback) | `60 + 10` | Primary `70` | Local `70` |
-| **Total** | — | — | **`270`** | Local `200`, Primary `70` | **Local `270`** |
+### Replay the three attempts {#worked-fallback-ledger}
 
-You can check the accounting rule on any list of attempt records with five lines of Python:
+Here is the opening example in Python. Each row records an attempt, the service that replied and the token count it returned. Keep the timeout in the result so someone investigating the job can find it later.
 
 ```python
-def credit_usage(attempts: list[dict]) -> dict[str, int]:
+def credit_usage(attempts):
     totals = {}
-    for hop in attempts:
-        if hop["status"] == "ok" and hop["tokens"] is not None:
-            totals[hop["responder"]] = totals.get(hop["responder"], 0) + hop["tokens"]
-    return totals  # failed hops remain usage: unknown instead of billing planned tiers
+    unknown = []
+    for attempt, responder, tokens in attempts:
+        if responder is None or tokens is None:
+            unknown.append(attempt)
+        else:
+            totals[responder] = totals.get(responder, 0) + tokens
+    return totals, unknown
+
+attempts = [
+    ("summarize locally", "local", 160 + 40),
+    ("score on primary", None, None),
+    ("retry locally", "local", 60 + 10),
+]
+print(credit_usage(attempts))
+# ({'local': 270}, ['score on primary'])
 ```
+
+Now replace the last row with `("retry locally", "local", None)`. The score arrived, but its usage field was missing. You should see 200 confirmed tokens and two attempts to investigate. If you see 270 again, check whether you accidentally reused the previous reply.
 
 ## How to identify the model that replied {#3-applied-in-my-project}
 
-In the joint serving integration at Spartina Technology, we updated the **Forge document-review worker** on December 11, 2026 to persist the responding alias and usage emitted by the [public failover router](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110) in SQLite. Our SQLite regression tests verify fallback attribution through a stub router rather than forcing physical node failover.
+In our work on Forge at Spartina Technology, the document-review worker had access to both the original plan and the [reply from the router](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110). On December 11 we changed what the worker saved in SQLite. It now records the responding alias and usage from the router.
 
-This closes the Strata serving arc—linking back to [cutover verification](qwen-serving-cutover.html), [single-slot admission](blog-strata-04-request-admission.html), [retrieval-to-model isolation](blog-strata-05-context-to-generation.html), and the [Systems Brief](projects/heterogeneous-systems.html).
+Our regression test substitutes a router that returns a fallback reply. That lets us check the saved row without taking a server offline. The Python exercise above adds a separate list of unknown attempts so you can see what the successful reply leaves unanswered.
 
-## Which tier gets billed after a fallback succeeds? {#4-quick-unseen-self-check}
+## What if the first server looks healthy a minute later? {#4-quick-unseen-self-check}
 
 A call tries local, fails over to standby, and gets `90 + 12 = 102` tokens back from standby. A later health check finds local healthy. How should the ledger record both attempts?
 
 <details>
 <summary>Check yourself</summary>
-<p>Credit <code>102</code> tokens to standby and retain the failed local hop as <code>usage: unknown</code> unless correlated telemetry proves otherwise. A later health check confirms current availability only and cannot backfill an earlier attempt.</p>
+<p>Credit <code>102</code> tokens to standby and retain the failed local hop as <code>usage: unknown</code> until you find a usage record for that attempt. The health check tells you the server can answer now. It says nothing about how far it got on the earlier call.</p>
 </details>
