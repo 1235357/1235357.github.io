@@ -1,33 +1,81 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="weflow-rbac-query-trace" name="WeFlow-Harness SQL RBAC and Tool Pruner Trace">
-    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="WeFlow-Harness | Eligibility before the result window" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="A lexical query and a tool-list selection each apply their own scope." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zone_sql" value="Lexical reference: allow domains before the result limit" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="86.9" width="1084.9" height="260.8" as="geometry"/></mxCell>
-        <mxCell id="zone_prune" value="Tool pruner: filter the list before the small-list shortcut" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="373.1" width="1084.9" height="231.1" as="geometry"/></mxCell>
-        <mxCell id="sb_wr1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="52.9" y="127.2" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="wr_req" value="&lt;b&gt;Query Envelope&lt;/b&gt;&lt;br&gt;Role: welcoming&lt;br&gt;Query: pricing" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=3;backFill=#ffffff;frontCount=2;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="59.6" y="159" width="157.1" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="sb_wr2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="274.6" y="127.2" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="wr_sql" value="&lt;b&gt;Allowed Domains&lt;/b&gt;&lt;br&gt;public_client or&lt;br&gt;welcoming_showcase" style="shape=trapezoid;direction=east;size=13;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="284.9" y="159" width="214.9" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="wr_drop" value="&lt;b&gt;Filtered from Results&lt;/b&gt;&lt;br&gt;Three internal notes&lt;br&gt;outside the allowed domains" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=10;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="568.5" y="258.6" width="173.2" height="76.3" as="geometry"/></mxCell>
-        <mxCell id="sb_wr3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="562.9" y="114.5" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="wr_rrf" value="&lt;b&gt;FTS5 Order and Limit&lt;/b&gt;&lt;br&gt;Rank matching terms&lt;br&gt;Limit the eligible rows" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="569.3" y="142" width="200.4" height="101.8" as="geometry"/></mxCell>
-        <mxCell id="wr_brc" value="" style="shape=curlyBracket;direction=left;fillColor=none;strokeColor=#4a6400;strokeWidth=2.2;shadow=0;" vertex="1" parent="1"><mxGeometry x="798.4" y="148.4" width="15.4" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="wr_topk" value="&lt;b&gt;One FAQ Returned&lt;/b&gt;&lt;br&gt;Onboarding showcase&lt;br&gt;Matches the pricing query" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="832.6" y="150.5" width="255.5" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="sb_wr4" value="4" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="52.9" y="411.3" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="wr_cat" value="&lt;b&gt;Four Candidate Names&lt;/b&gt;&lt;br&gt;Two reads and two actions" style="shape=cylinder3;size=14;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="63.8" y="441" width="181.2" height="123" as="geometry"/></mxCell>
-        <mxCell id="wr_prn" value="&lt;b&gt;Apply Read-Only Registry&lt;/b&gt;&lt;br&gt;Check before threshold&lt;br&gt;Return in input order" style="shape=trapezoid;direction=east;size=14;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="322.2" y="445.2" width="206.9" height="114.5" as="geometry"/></mxCell>
-        <mxCell id="wr_11" value="&lt;b&gt;Two Candidate Names&lt;/b&gt;&lt;br&gt;Time and organization brief" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=11/34;specChip=least_privilege;" vertex="1" parent="1"><mxGeometry x="607.3" y="436.7" width="214.9" height="129.3" as="geometry"/></mxCell>
-        <mxCell id="wr_ast" value="&lt;b&gt;Execution Policy&lt;/b&gt;&lt;br&gt;An independent check&lt;br&gt;at tool dispatch" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=top;icon=terminal;badge=AST;specChip=exit_code=0;" vertex="1" parent="1"><mxGeometry x="891.8" y="436.7" width="200.4" height="129.3" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="The left row follows the lexical query. The right example follows selection of a request&apos;s tool list." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="ewr1" source="wr_req" target="wr_sql" value="bind role" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ewr2" source="wr_sql" target="wr_rrf" value="eligible" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.35;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ewr3" source="wr_sql" target="wr_drop" value="excluded" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.78;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ewr4" source="wr_cat" target="wr_prn" value="select" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ewr5" source="wr_prn" target="wr_11" value="return" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="WeFlow-Harness | Eligibility before the result window" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="A lexical query and a tool-list selection each apply their own scope." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_sql" value="Lexical reference: allow domains before the result limit" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="86.9" width="1084.9" height="260.8" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_prune" value="Tool pruner: filter the list before the small-list shortcut" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="373.1" width="1084.9" height="231.1" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_wr1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="6.5" y="40.3" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_req" value="Query Envelope&lt;br&gt;Role: welcoming&lt;br&gt;Query: pricing" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=3;backFill=#ffffff;frontCount=2;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="12.5" y="72.1" width="146" height="118.7" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_wr2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="242.5" y="40.3" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_sql" value="Allowed Domains&lt;br&gt;public_client or&lt;br&gt;welcoming_showcase" style="shape=trapezoid;direction=east;size=13;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="252.5" y="72.1" width="192" height="118.7" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_drop" value="Filtered from Results&lt;br&gt;Three internal notes&lt;br&gt;outside the allowed domains" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="538.5" y="171.7" width="190" height="76.3" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_wr3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="530.5" y="27.6" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_rrf" value="FTS5 Order and Limit&lt;br&gt;Rank matching terms&lt;br&gt;Limit the eligible rows" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="538.5" y="55.1" width="190" height="101.8" as="geometry" />
+        </mxCell>
+        <mxCell id="ewr_topk" value="top-k" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;plainEdgeLabel=1;labelBackgroundColor=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontSize=12;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;curved=0;" edge="1" parent="1" source="wr_rrf" target="wr_topk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_topk" value="One FAQ Returned&lt;br&gt;Onboarding showcase&lt;br&gt;Matches the pricing query" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_sql">
+          <mxGeometry x="820.5" y="53.1" width="244" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_wr4" value="4" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_prune">
+          <mxGeometry x="15.4" y="38.2" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_cat" value="Four Candidate Names&lt;br&gt;Two reads and two actions" style="shape=cylinder3;size=14;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_prune">
+          <mxGeometry x="26.3" y="67.9" width="181.2" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_prn" value="Apply Read-Only Registry&lt;br&gt;Check before threshold&lt;br&gt;Return in input order" style="shape=trapezoid;direction=east;size=14;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_prune">
+          <mxGeometry x="284.7" y="72.1" width="206.9" height="114.5" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_11" value="&lt;font color=&quot;#4a6400&quot;&gt;Two Candidate Names&lt;/font&gt;&lt;br&gt;Time and organization brief" style="rounded=0;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=11/34;specChip=least_privilege;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_prune">
+          <mxGeometry x="569.8" y="63.6" width="214.9" height="129.3" as="geometry" />
+        </mxCell>
+        <mxCell id="wr_ast" value="&lt;font color=&quot;#002fa7&quot;&gt;Execution Policy&lt;/font&gt;&lt;br&gt;An independent check&lt;br&gt;at tool dispatch" style="rounded=0;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#002fa7;cardAccentPos=top;icon=terminal;badge=AST;specChip=exit_code=0;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_prune">
+          <mxGeometry x="854.3" y="63.6" width="200.4" height="129.3" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="The top row follows the lexical query. The bottom row follows selection of a request's tool list." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="ewr1" source="wr_req" target="wr_sql" value="bind role" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ewr2" source="wr_sql" target="wr_rrf" value="eligible" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.35;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ewr3" source="wr_sql" target="wr_drop" value="excluded" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.78;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ewr4" source="wr_cat" target="wr_prn" value="select" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ewr5" source="wr_prn" target="wr_11" value="return" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

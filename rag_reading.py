@@ -1,7 +1,7 @@
-"""Additive reading aids for the existing RAG notes. No runtime or model work."""
+"""Additive reading aids and 6-Part Embedded Learning Notes GitBook navigation."""
 from html import escape
 
-from project_paths import CROSS_PROBLEM_EDGES, PROJECT_PATHS
+from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS
 
 # Order is pedagogical, not the original publication numbering.
 BEGINNER_PATH = (
@@ -11,43 +11,43 @@ BEGINNER_PATH = (
 )
 CHAPTERS = {
     '01-two-lifecycles': ('Prepare once. Ask again.', 'Architecture',
-        'Separate reusable document preparation from the work each new question needs.',
+        'Separate offline document indexing from per-question retrieval and verification.',
         (('offline-work-creates-a-reusable-representation', 'Document preparation'),
          ('the-actual-request-contract', 'One new question'))),
     '04-preserve-evidence-before-embedding': ('Keep the source attached.', 'Source evidence',
-        'Follow a passage back to its page, then check the date, row, and unit around it.',
+        'Trace a passage back to its exact page, UTF-16 span, date, row, and unit.',
         (('trace-one-document-through-the-actual-code', 'Follow the source'),
          ('walk-one-chunk-back-to-the-source', 'Inspect a chunk'))),
     '03-ranking-is-not-confidence': ('Read a ranking carefully.', 'Retrieval',
-        'Work through a similarity score and identify what it cannot tell you about an answer.',
+        'Compute cosine and BM25 scores and see why top-k rank does not guarantee factual fit.',
         (('first-understand-the-exact-calculation', 'Calculate a score'),
          ('top-k-is-a-ranking-budget-not-a-quality-guarantee', 'Understand Top K'))),
     '05-generation-is-not-verification': ('Inspect the answer draft.', 'Generation',
-        'Trace evidence into a prompt and distinguish output checks from factual support.',
+        'Trace selected evidence into prompts and separate schema validation from factual support.',
         (('read-the-prompt-as-a-contract-proposal', 'Read the prompt'),
          ('understand-what-the-validator-actually-rejects', 'Check the output'))),
     '06-evaluation-labels-before-scores': ('Decide what counts as correct.', 'Evaluation',
-        'Choose what to judge before computing a metric, then check the financial claim against its source.',
+        'Define retrieval and faithfulness rubrics before aggregating scores.',
         (('work-a-retrieval-metric-by-hand', 'Work a small example'),
          ('a-financial-rubric-that-a-reviewer-can-actually-use', 'Check the claim'))),
     '07-operational-receipts': ('Follow a browser operation.', 'Browser lab',
-        'Run a lexical search, then see which artifacts survive when you clear a question or replace its PDF.',
+        'Run lexical search and verify which artifacts survive query resets or PDF swaps.',
         (('the-readers-browser-owns-the-work', 'Follow the browser exercise'),
          ('explicit-epoch-cancellation-in-javascript', 'Replay a late result'))),
     '02-contracts-before-services': ('Read the service contract.', 'Python integration',
-        'Follow a request through validation, retrieval, and the response a caller can interpret.',
+        'Trace request validation, retrieval, and typed REFUSE vs. transport error responses.',
         (('follow-one-http-request', 'Trace a request'),
          ('failure-is-part-of-the-interface', 'Interpret failures'))),
     '08-source-bound-startup': ('Start with explicit sources.', 'Python integration',
-        'Follow the prepared inputs and checks that determine what a running service can serve.',
+        'Verify corpus digests and config flags before a service accepts traffic.',
         (('decide-what-the-service-will-serve', 'Choose the inputs'),
          ('leaving-a-feature-off-differs-from-configuring-it-incorrectly', 'Check the configuration'))),
     '09-structured-data-rag': ('Integrate structured tables and tools.', 'Structured data & tools',
-        'Recompute a share from all table rows and catch a result drawn from the wrong fiscal year.',
+        'Route table math to SQL tools and catch values pulled from the wrong year.',
         (('the-limits-of-unstructured-chunk-similarity', 'Check the period'),
          ('deterministic-table-and-sql-tool-paths', 'Read the table trace'))),
     '10-production-scalability': ('Scale ingestion, prefix caching, and multi-level caches.', 'Production scalability',
-        'Estimate the throughput of an ingest pipeline and test which serving work a cache can skip.',
+        'Find the ingestion bottleneck and measure which serving stages a cache skips.',
         (('heterogeneous-cpu-gpu-ingestion-pipelines', 'CPU/GPU ingestion'),
          ('prefix-caching-and-multi-level-cache-design', 'Prefix & multi-level caching'))),
 }
@@ -75,11 +75,11 @@ DOCS_TREE_GROUPS = (
 )
 
 EXAMPLE_THREADS = {
-    '01-two-lifecycles': ('Prepare the report once; a question about the other year needs its own query computation.', 'Reusable passages do not supply a permanently correct answer.'),
-    '04-preserve-evidence-before-embedding': ('Extract the table and keep the 240 value connected to its row, date, unit, and source page.', 'A retained number alone does not preserve the table relationship.'),
-    '03-ranking-is-not-confidence': ('Compare a question with prepared passage representations to obtain ranked candidates.', 'A high similarity score is not a probability that the period and amount are correct.'),
-    '05-generation-is-not-verification': ('Assemble the question and selected evidence into a prompt for an answer draft.', 'A valid citation can identify evidence without proving that the draft uses the right year.'),
-    '06-evaluation-labels-before-scores': ('Compare the draft with the source row, period, and unit, then record the judgment.', 'This exposed teaching example cannot establish accuracy on unseen financial questions.'),
+    '01-two-lifecycles': ('Index the filing once; each new year question runs its own query lifecycle.', 'Reusable passages still require per-question verification.'),
+    '04-preserve-evidence-before-embedding': ('Keep the 240 value bound to its row, date, unit, and source page.', 'A raw number without table headers loses period meaning.'),
+    '03-ranking-is-not-confidence': ('Rank prepared passages against the query with lexical and dense scores.', 'High similarity is a ranking score, not answer certainty.'),
+    '05-generation-is-not-verification': ('Pass selected chunks into the prompt to produce a cited draft.', 'A valid citation locates text; it does not prove the year matches.'),
+    '06-evaluation-labels-before-scores': ('Check the draft against the source row, period, and unit before scoring.', 'Validate the rubric on unseen financial questions beyond this small table.'),
 }
 
 READING_META = {
@@ -92,9 +92,9 @@ READING_META = {
         'prereq': ('10-production-scalability.html', 'Ch 10 · Production Scalability'),
         'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Query Pipeline'),
         'takeaways': (
-            'Bind every HTTP request to explicit validation, timeouts, and request-ID scoping.',
-            'Distinguish semantic abstentions (REFUSE) from transport or runtime outages.',
-            'Never hide missing upstream dependencies behind fabricated fallback prose.',
+            'Bind every HTTP request to validation, timeouts, and request-ID scoping.',
+            'Separate semantic REFUSE responses from transport or runtime failures.',
+            'Surface missing dependencies directly instead of fabricating fallback prose.',
         ),
     },
     '03-ranking-is-not-confidence': {
@@ -102,9 +102,9 @@ READING_META = {
         'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Ingestion & Spans'),
         'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Hybrid Retrieval'),
         'takeaways': (
-            'Apply metadata filters before Top-K scoring so decoy fiscal years never outrank targets.',
-            'Combine query transformation (rewrite/HyDE), BM25 + dense RRF, and cross-encoder reranking.',
-            'Never equate high cosine similarity rank with factual answer certainty.',
+            'Filter metadata before Top-K scoring so decoy fiscal years cannot outrank targets.',
+            'Combine query rewrites/HyDE, BM25 + dense RRF, and cross-encoder reranking.',
+            'Treat cosine rank as candidate order, never factual certainty.',
         ),
     },
     '04-preserve-evidence-before-embedding': {
@@ -112,9 +112,9 @@ READING_META = {
         'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two Lifecycles'),
         'notebook': ('browser-rag/notebook.html#cell-chunking', 'Open In [2] UTF-16 Chunking'),
         'takeaways': (
-            'Preserve UTF-16 source spans and disable destructive normalization during PDF parse.',
-            'Keep Markdown/SEC table headers bound inside atomic chunks instead of slicing rows in half.',
-            'Pair small child retrieval chunks with rich parent/contextual metadata headers.',
+            'Preserve UTF-16 offsets and avoid destructive normalization during PDF parsing.',
+            'Keep table headers bound inside atomic chunks instead of splitting rows.',
+            'Pair tight retrieval chunks with contextual parent metadata headers.',
         ),
     },
     '05-generation-is-not-verification': {
@@ -122,9 +122,9 @@ READING_META = {
         'prereq': ('03-ranking-is-not-confidence.html', 'Ch 03 · Retrieval & Rerank'),
         'notebook': ('browser-rag/notebook.html#cell-context', 'Open In [5] Context U-Curve'),
         'takeaways': (
-            'Reorder selected chunks edges-first ([E1, E3, E5, E4, E2]) to counter lost-in-the-middle drops.',
-            'Treat strict schema JSON + citation IDs as claim locators, never truth verification.',
-            'Run grounded self-checks before exposing generated drafts to downstream readers.',
+            'Order evidence edges-first ([E1, E3, E5, E4, E2]) to counter lost-in-the-middle drops.',
+            'Use strict JSON schemas and citation IDs as locators, not truth proofs.',
+            'Run grounded claim self-checks before releasing generated drafts.',
         ),
     },
     '06-evaluation-labels-before-scores': {
@@ -132,9 +132,9 @@ READING_META = {
         'prereq': ('05-generation-is-not-verification.html', 'Ch 05 · Generation & Citations'),
         'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] RAG Eval & Quiz'),
         'takeaways': (
-            'Evaluate Retriever (Context Relevance/Recall/NDCG) independently of Generator faithfulness.',
-            'Score across the RAG Triad (20 eval cases) and isolate 4 failure buckets [A..D] before tuning prompts.',
-            'Run offline batch judges in Ray Data pipelines rather than blocking online requests.',
+            'Measure retriever recall/NDCG separately from generator faithfulness.',
+            'Bucket failures across the RAG Triad before tuning prompts.',
+            'Run batch LLM judges offline in Ray Data pipelines.',
         ),
     },
     '07-operational-receipts': {
@@ -142,9 +142,9 @@ READING_META = {
         'prereq': ('02-contracts-before-services.html', 'Ch 02 · Service Contracts'),
         'notebook': ('browser-rag/inspector.html#lab-workspace', 'Open the Browser Inspector'),
         'takeaways': (
-            'Compare a lexical hit with its page in the bundled example PDF.',
-            'Explain why clearing a question retains the source and chunks.',
-            'Use runtime, document and operation identities to reject late worker messages.',
+            'Match lexical hits directly to physical PDF pages in the bundled example.',
+            'Keep parsed chunks intact when clearing or changing a question.',
+            'Drop late worker replies using runtime, document, and operation IDs.',
         ),
     },
     '08-source-bound-startup': {
@@ -152,9 +152,9 @@ READING_META = {
         'prereq': ('07-operational-receipts.html', 'Ch 07 · Browser Operational Lab'),
         'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Corpus Snapshot'),
         'takeaways': (
-            'Check corpus digests and page references before creating the service.',
-            'Ask the lexical and statement endpoints what each can serve.',
-            'Replay missing configuration and a one-byte corpus change against the factory.',
+            'Verify corpus digests and page bindings before booting the service.',
+            'Separate disabled features from broken configuration paths.',
+            'Catch one-byte corpus drift deterministically at startup.',
         ),
     },
     '09-structured-data-rag': {
@@ -162,9 +162,9 @@ READING_META = {
         'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation & Batch Ray'),
         'notebook': ('browser-rag/notebook.html#cell-structured', 'Open In [6] Table Tool'),
         'takeaways': (
-            'Use the complete set of applicable rows when calculating a share.',
-            'Read the returned table ID, period and units before accepting a calculation.',
-            'Recognize which checks a separate database integration would need.',
+            'Compute ratios across all applicable rows rather than top-k fragments.',
+            'Verify returned table ID, period, and units before accepting arithmetic.',
+            'Guard database tool loops with explicit schema and read-only checks.',
         ),
     },
     '10-production-scalability': {
@@ -172,9 +172,9 @@ READING_META = {
         'prereq': ('09-structured-data-rag.html', 'Ch 09 · Structured Data & Tools'),
         'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Ray Scaling Calc'),
         'takeaways': (
-            'Calculate whether parsing, embedding or writing limits ingestion.',
-            'Change one Notebook input and calculate the expected effect.',
-            'Distinguish a model-list response from first-token latency under load.',
+            'Identify whether PDF parsing, embedding, or writes bottleneck ingestion.',
+            'Measure how prompt-prefix affinity and caches cut time-to-first-token.',
+            'Separate /models health checks from queued generation latency.',
         ),
     },
 }
@@ -301,12 +301,14 @@ PROJECT_BLOG_REFERENCES = {
     ),
 }
 
+
 def project_blog_aids(slug, *, available_blog_pages=None):
-    """Provide project references and neighboring chapters for an article."""
+    """Provide GitBook Part context, embedded project links, and chapter pagination."""
     project = next((path for path in PROJECT_PATHS
                     if any(key == slug for key, _, _, _ in path['chapters'])), None)
     if not project:
         return '', ''
+    part = PART_BY_PROJECT_ID.get(project['id'])
     references = PROJECT_BLOG_REFERENCES.get(slug)
     if not references:
         hub = (project['hub_href'], f'{project["short"]} project')
@@ -318,10 +320,14 @@ def project_blog_aids(slug, *, available_blog_pages=None):
         for href, label in distinct_references
         if (available_blog_pages is None or href not in chapter_pages or href in available_blog_pages)
     )
+    part_badge = (
+        f'<a class="reading-time-badge" href="blog.html#{escape(part["id"], quote=True)}">{escape(part["short"])}</a>'
+        if part else ''
+    )
     opening = (
         '<nav class="chapter-guide-meta project-article-links" aria-label="Related project">'
-        f'{relevant_links}</nav>'
-    ) if relevant_links else ''
+        f'{part_badge}{relevant_links}</nav>'
+    ) if (part_badge or relevant_links) else ''
     all_articles = [
         item[2] for item in PROJECT_BLOG_LINKS
         if available_blog_pages is None or item[1] in available_blog_pages
@@ -334,18 +340,18 @@ def project_blog_aids(slug, *, available_blog_pages=None):
     next_slug = order[idx + 1] if (0 <= idx < len(order) - 1) else 'blog'
     total_posts = len(CHAPTERS) + len(all_articles)
     prev_link = (
-        f'<a href="{hrefs[prev_slug]}"><span>Previous Deep-Dive</span>{escape(labels[prev_slug])}</a>'
-        if prev_slug in hrefs else f'<a href="blog.html"><span>All {total_posts} Chapters</span>Engineering Blog Hub</a>'
+        f'<a href="{hrefs[prev_slug]}"><span>Previous Note</span>{escape(labels[prev_slug])}</a>'
+        if prev_slug in hrefs else f'<a href="blog.html"><span>All {total_posts} Notes</span>6-Part Learning GitBook</a>'
     )
     next_link = (
-        f'<a href="{hrefs[next_slug]}"><span>Next Deep-Dive</span>{escape(labels[next_slug])}</a>'
-        if next_slug in hrefs else '<a href="atlas.html"><span>Explore related work</span>Project map</a>'
+        f'<a href="{hrefs[next_slug]}"><span>Next Note</span>{escape(labels[next_slug])}</a>'
+        if next_slug in hrefs else '<a href="atlas.html"><span>Explore connections</span>Project map</a>'
     )
     ending = (
         f'<nav class="chapter-pagination" aria-label="Continue reading">{prev_link}{next_link}</nav>'
-        f'<p class="reading-return"><a href="blog.html">Browse all {total_posts} chapters</a> · '
-        '<a href="atlas.html">Open Mind-Map Atlas</a> · '
-        '<a href="index.html#projects">Back to portfolio</a></p>'
+        f'<p class="reading-return"><a href="blog.html">6-Part Learning Notes ({total_posts})</a> · '
+        '<a href="atlas.html">Project map</a> · '
+        '<a href="index.html#projects">Portfolio</a></p>'
     )
     return opening, ending
 
@@ -358,7 +364,7 @@ def _resolve_doc_href(rel_path, path_prefix=''):
 
 def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
                      has_systems_lab=False, available_project_blogs=None):
-    """Render an overview or the reading path for the current chapter."""
+    """Render the 6-Part Embedded Engineering Learning Notes GitBook sidebar."""
     blog_href = _resolve_doc_href('blog.html', path_prefix)
     atlas_href = _resolve_doc_href('atlas.html', path_prefix)
     utility_slot = (
@@ -368,9 +374,8 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
         '</div>'
     )
 
-    pillars_html = []
     matched_pillar = ''
-    filtered_pillars = []
+    filtered_by_pid = {}
     for pid, plabel, pcolor, items in PILLAR_TREE:
         kept = []
         for label, rel_path, key in items:
@@ -385,51 +390,62 @@ def render_docs_tree(*, current_key='', path_prefix='', has_notebook=True,
                 matched_pillar = pid
             kept.append((label, rel_path, key))
         if kept:
-            filtered_pillars.append((pid, plabel, pcolor, kept))
+            filtered_by_pid[pid] = (pid, plabel, pcolor, kept)
 
-    for pid, plabel, pcolor, kept in filtered_pillars:
-        open_attr = ' open' if pid == matched_pillar else ''
-        current_index = next((i for i, item in enumerate(kept) if item[2] == current_key), 0)
-        start = max(0, min(current_index - 1, len(kept) - 3))
-        first = kept
-        more = []
-        if len(kept) > 5:
-            first = kept[start : start + 3]
-            more = kept[:start] + kept[start + 3 :]
+    def render_links(items):
+        links = []
+        for label, rel_path, key in items:
+            href = _resolve_doc_href(rel_path, path_prefix)
+            current = ' aria-current="page"' if key == current_key else ''
+            links.append(
+                f'<li><a href="{escape(href, quote=True)}"{current} data-doc-key="{escape(key, quote=True)}">'
+                f'{escape(label)}</a></li>'
+            )
+        return ''.join(links)
 
-        def render_links(items):
-            links = []
-            for label, rel_path, key in items:
-                href = _resolve_doc_href(rel_path, path_prefix)
-                current = ' aria-current="page"' if key == current_key else ''
-                links.append(
-                    f'<li><a href="{escape(href, quote=True)}"{current} data-doc-key="{escape(key, quote=True)}">'
-                    f'{escape(label)}</a></li>'
-                )
-            return ''.join(links)
-
-        more_links = (
-            '<details class="docs-path-more">'
-            f'<summary>More in {escape(plabel)} ({len(more)})</summary>'
-            f'<ul>{render_links(more)}</ul></details>'
-            if more else ''
-        )
-        chapter_count = sum(1 for _, rel, _ in kept if not rel.startswith('browser-rag/'))
-        count_label = f'{chapter_count}' if chapter_count else f'{len(kept)}'
-        pillars_html.append(
-            f'<details class="docs-pillar" name="reading-project" data-pillar="{escape(pid, quote=True)}" '
-            f'style="--pillar-color:{escape(pcolor, quote=True)}"{open_attr}>'
-            f'<summary><span class="docs-pillar-dot" aria-hidden="true"></span>'
-            f'<span class="docs-pillar-name">{escape(plabel)}</span>'
-            f'<span class="docs-pillar-count" aria-hidden="true">{count_label}</span></summary>'
-            f'<ul>{render_links(first)}</ul>{more_links}'
-            '</details>'
-        )
+    groups_html = []
+    for part in GITBOOK_PARTS:
+        part_pillars = []
+        for pid in part['project_ids']:
+            if pid not in filtered_by_pid:
+                continue
+            _, plabel, pcolor, kept = filtered_by_pid[pid]
+            open_attr = ' open' if pid == matched_pillar else ''
+            current_index = next((i for i, item in enumerate(kept) if item[2] == current_key), 0)
+            start = max(0, min(current_index - 1, len(kept) - 3))
+            first = kept
+            more = []
+            if len(kept) > 5:
+                first = kept[start : start + 3]
+                more = kept[:start] + kept[start + 3 :]
+            more_links = (
+                '<details class="docs-path-more">'
+                f'<summary>More in {escape(plabel)} ({len(more)})</summary>'
+                f'<ul>{render_links(more)}</ul></details>'
+                if more else ''
+            )
+            chapter_count = sum(1 for _, rel, _ in kept if not rel.startswith('browser-rag/'))
+            count_label = f'{chapter_count}' if chapter_count else f'{len(kept)}'
+            part_pillars.append(
+                f'<details class="docs-pillar" name="reading-project" data-pillar="{escape(pid, quote=True)}" '
+                f'style="--pillar-color:{escape(pcolor, quote=True)}"{open_attr}>'
+                f'<summary><span class="docs-pillar-dot" aria-hidden="true"></span>'
+                f'<span class="docs-pillar-name">{escape(plabel)}</span>'
+                f'<span class="docs-pillar-count" aria-hidden="true">{count_label}</span></summary>'
+                f'<ul>{render_links(first)}</ul>{more_links}'
+                '</details>'
+            )
+        if part_pillars:
+            groups_html.append(
+                f'<div class="docs-tree-group" data-gitbook-part="{escape(part["id"], quote=True)}">'
+                f'<p class="docs-tree-title">{escape(part["short"])}</p>'
+                f'{"".join(part_pillars)}</div>'
+            )
 
     return (
-        f'<nav class="docs-tree" aria-label="Engineering reading paths">'
+        f'<nav class="docs-tree" aria-label="6-Part Engineering Learning Notes GitBook">'
         f'{utility_slot}'
-        f'<div class="docs-tree-scroll" data-pillar-accordion>{"".join(pillars_html)}</div>'
+        f'<div class="docs-tree-scroll" data-pillar-accordion>{"".join(groups_html)}</div>'
         '</nav>'
     )
 
@@ -448,11 +464,11 @@ def chapter_aids(slug, *, has_notebook=True):
     )
     if slug in BEGINNER_PATH:
         position = BEGINNER_PATH.index(slug)
-        label = f'Foundations · Step {position + 1} of {len(BEGINNER_PATH)}'
+        label = f'Part I · Step {position + 1} of {len(BEGINNER_PATH)}'
         next_slug = BEGINNER_PATH[position + 1] if position + 1 < len(BEGINNER_PATH) else extra_chain[0]
         previous = BEGINNER_PATH[position - 1] if position else None
     else:
-        label = category
+        label = f'Part I · {category}'
         idx = extra_chain.index(slug)
         previous = ('06-evaluation-labels-before-scores' if idx == 0 else extra_chain[idx - 1])
         next_slug = (extra_chain[idx + 1] if idx + 1 < len(extra_chain) else '01-two-lifecycles')
@@ -485,16 +501,17 @@ def chapter_aids(slug, *, has_notebook=True):
                      if previous else '<a href="browser-rag/index.html"><span>Start here</span>RAG reading guide</a>')
     ending = (f'<nav class="chapter-pagination" aria-label="Continue reading">{previous_link}'
               f'<a href="{next_slug}.html"><span>Continue</span>{escape(CHAPTERS[next_slug][0])}</a></nav>'
-              '<p class="reading-return"><a href="browser-rag/index.html">All paths and key terms</a> · '
-              '<a href="browser-rag/inspector.html">Open the browser lab</a></p>')
+              '<p class="reading-return"><a href="browser-rag/index.html">Part I guide &amp; terms</a> · '
+              '<a href="browser-rag/inspector.html">Open browser lab</a> · '
+              '<a href="blog.html">All 6 GitBook parts</a></p>')
     return opening, ending
 
 
 def guide_teaser():
     return ('<section class="guide-teaser" aria-label="Beginner RAG guide">'
-            '<p class="reading-kicker">NEW TO RAG?</p><h2>Start with the whole picture.</h2>'
-            '<p>Ten structured chapters, an 8-cell visual Jupyter notebook, and a client-side WebGPU PDF lab.</p>'
-            '<a class="reading-button" href="browser-rag/index.html">Explore the reading guide</a></section>')
+            '<p class="reading-kicker">PART I · DOCUMENT RAG</p><h2>Start with the full picture.</h2>'
+            '<p>Ten structured notes, an 8-cell visual Jupyter notebook, and a local WebGPU PDF lab.</p>'
+            '<a class="reading-button" href="browser-rag/index.html">Open the RAG guide</a></section>')
 
 
 def render_cross_project_links(slug, available_pages):
@@ -522,50 +539,50 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
     questions = (
         ('source-access', 'Which sources may the system use?', '#047857', (
             ('blog-weflow-09-project-hint-and-scope.html', '',
-             'Grass · Prefer one project or restrict the room',
-             'Run the same phrase in two lookup modes. Inspect the matched words and see which passage is eligible to support the answer.'),
+             'Grass · Project hint vs. room scope',
+             'Compare keyword preference against strict room-scoped lookup.'),
             ('blog-weflow-07-context-in-a-real-workflow.html', '',
-             'Forge and Grass · Recall a project decision',
-             'Ask the same question in two rooms. Check which room may read the handoff and which revision gives the current decision.'),
+             'Forge & Grass · Recall a project decision',
+             'Check which room may read a handoff and which revision is current.'),
             ('blog-weflow-02-rbac-ledger.html', 'weflow-rbac-prefilter-figure',
-             'WeFlow-Harness · Filter by the caller',
-             'Change the caller in the browser exercise and compare candidate counts before and after ranking.'),
+             'WeFlow-Harness · Pre-fusion role filter',
+             'Switch caller roles and compare candidate counts before ranking.'),
         )),
         ('source-applicability', 'Does this evidence apply to the question?', '#002fa7', (
             ('03-ranking-is-not-confidence.html', '',
-             'Financial RAG · Find the right reporting period',
-             'Compare lexical and semantic ranking, then check whether a top result answers the requested period.'),
+             'Financial RAG · Match the reporting period',
+             'Compare lexical and dense ranks to spot wrong-year decoys.'),
             ('blog-zebra-techdocs.html', 'work-the-same-check-on-two-real-cases',
-             'Forge × Zebra TechDocs · Resolve a version mismatch',
-             'Compare a support report with the vendor guide for the exact product and version before editing the documentation.'),
+             'Forge × Zebra · Resolve a version mismatch',
+             'Match a support report to the exact vendor edition before editing.'),
             ('blog-cs496-02-audit-the-receipt.html', '',
-             'CS 496 Evidence Agent · Check what the receipt verifies',
-             'Follow a support claim back to the passage and the device prerequisites needed to apply it.'),
+             'CS 496 Agent · Audit the support receipt',
+             'Trace a claim back to its source span and device prerequisites.'),
         )),
         ('request-tracing', 'Which step lost the evidence?', '#c2410c', (
             ('blog-strata-05-context-to-generation.html', '',
-             'Local LLM Systems · Follow the answer across services',
-             'Inspect which candidate IDs and passages reached generation. Reproduce missing evidence, a model timeout and an unsupported answer separately.'),
+             'Local LLM Systems · Trace across services',
+             'Separate missing context, generation timeouts, and unsupported claims.'),
             ('blog-strata-06-serving-identity.html', '',
-             'Local LLM Systems · Identify the service that replied',
-             'Follow a fallback response into the usage ledger and attribute token counts to the service that did the work.'),
+             'Local LLM Systems · Identify the replying model',
+             'Attribute token usage to the fallback service that actually replied.'),
             ('blog-weflow-04-production-ops.html', 'show-a-successful-read-even-when-another-source-is-blocked',
-             'Operator console · Keep independent results',
-             'Replay a real integration fault where one slow source held back an independent result.'),
+             'Operator console · Keep independent reads',
+             'Keep fast source reads alive when another backend stalls.'),
             ('blog-weflow-08-qualify-one-record.html', '',
-             'Forge · Recover an incomplete lead assessment',
-             'Compare a truncated batch with per-company calls. Separate a score of zero from an absent assessment.'),
+             'Forge · Recover an empty screening batch',
+             'Distinguish a scored zero from a missing model assessment.'),
         )),
         ('result-checks', 'What does the result actually establish?', '#4f46e5', (
             ('06-evaluation-labels-before-scores.html', '',
-             'Financial RAG · Audit the evaluation label',
-             'Inspect a result where document relevance passed even though the chosen table period was wrong.'),
+             'Financial RAG · Audit the eval label',
+             'Catch a passing doc-relevance score that picked the wrong fiscal period.'),
             ('blog-zebra-03-rank-the-right-faq.html', '',
-             'Zebra TechDocs · Inspect a ranking regression',
-             'Compare three archived DataWedge queries and see the regression that an unchanged top-1 total hid.'),
+             'Zebra TechDocs · Catch a ranking regression',
+             'Replay three DataWedge queries to spot a drop hidden by top-1 totals.'),
             ('blog-osef-video-evidence.html', 'follow-two-saved-predictions',
              'OSEF · Check a plan against a video',
-             'Use a figure from the paper to check if one reference supports the action sequence, source video and interval together.'),
+             'Verify whether one reference supports plan, video, and interval together.'),
         )),
     )
     groups = []
@@ -585,8 +602,8 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
     track = (
         '<section class="journal-track evidence-routes" id="track-evidence" aria-labelledby="track-evidence-title">'
         f'<h2 id="track-evidence-title">{escape(heading)}</h2>'
-        '<p>Compare document search, scoped recall, version checks, model serving, and video evidence. '
-        f'<a href="{path_prefix}blog.html?topic=retrieval-evidence#blog-directory">Browse retrieval and evidence articles</a>.</p>'
+        '<p>Compare access control, version gates, serving traces, and grounding across all 6 Parts. '
+        f'<a href="{path_prefix}blog.html?topic=retrieval-evidence#blog-directory">Filter retrieval &amp; evidence notes</a>.</p>'
         f'<div class="evidence-questions">{"".join(groups)}</div></section>'
     )
     if not include_shortcuts:
@@ -602,9 +619,9 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
         'MiniLM retrieval; Qwen generation is disabled in this local build.'
     )
     model_scope = (
-        'Embedding and generation are optional, explicit actions. They require compatible browser hardware and can involve large downloads. The uncached generator assets total about 816 MB. Treat any generated answer as an unverified draft.'
+        'Embedding and generation run only on click (uncached generator weights total ~816 MB). Treat generated answers as drafts until checked.'
         if public_release else
-        'Embedding is an optional, explicit action that downloads model assets and requires compatible browser hardware. Qwen generation is disabled in this local build. The public profile enables a separate generation stage; it is not part of this source-check exercise.'
+        'Embedding runs only on click and requires WebGPU. Qwen generation is disabled in this local build.'
     )
     cards = []
     for ordinal, slug in enumerate(BEGINNER_PATH, 1):
@@ -613,14 +630,14 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
         cards.append(f'''<li><a class="path-card" href="../{slug}.html">
 <span class="path-number" aria-hidden="true">0{ordinal}</span><div>
 <p class="reading-kicker">{escape(category)} · Chapter {slug[:2]}</p>
-<h3>{escape(title)}</h3><p>{escape(goal)}</p><span class="path-action">Read the lesson</span>
-<p class="path-example"><strong>Follow the example:</strong> {escape(example)}</p><p class="path-limit"><strong>Keep in mind:</strong> {escape(limit)}</p>
+<h3>{escape(title)}</h3><p>{escape(goal)}</p><span class="path-action">Read note</span>
+<p class="path-example"><strong>Example:</strong> {escape(example)}</p><p class="path-limit"><strong>Check:</strong> {escape(limit)}</p>
 </div></a></li>''')
     notebook_hero_card = (
         '<section class="rag-launch-card" aria-labelledby="rag-launch-title">'
         '<p class="reading-kicker">INTERACTIVE JUPYTER RAG LAB · ZERO DOWNLOADS</p>'
         '<h2 id="rag-launch-title">Run all 8 glass-box RAG stages live in your browser.</h2>'
-        '<p>Step through <strong>64 multi-domain documents</strong>, table-safe UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF fusion, context ordering, SQL tables, claim checks, and a <strong>48-query evaluation harness</strong> — with Shift+Enter cell execution and raw intermediate JSON.</p>'
+        '<p>Step through <strong>64 multi-domain documents</strong>: table-safe UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, edges-first ordering, SQL tables, claim checks, and <strong>48-query eval</strong> with raw intermediate JSON.</p>'
         '<ol class="rag-launch-pills" aria-label="8 notebook pipeline cells">'
         '<li><span>In [1]</span> Corpus (64 Docs)</li><li><span>In [2]</span> UTF-16 Chunking</li>'
         '<li><span>In [3]</span> Vectors &amp; PCA</li><li><span>In [4]</span> Hybrid RRF</li>'
@@ -629,14 +646,14 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
         '</ol>'
         '<div class="reading-actions">'
         '<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook (64 Docs) →</a>'
-        '<a class="reading-button reading-button-secondary" href="notebook.html#nb-source-example">Try public project notes</a><a class="reading-button reading-button-secondary" href="inspector.html">Open Local PDF / WebGPU Inspector →</a>'
+        '<a class="reading-button reading-button-secondary" href="notebook.html#nb-source-example">Search public project notes</a><a class="reading-button reading-button-secondary" href="inspector.html">Open Local PDF / WebGPU Lab →</a>'
         '</div>'
-        '<p class="rag-launch-note">Static field guide page — no model runs on this page. Launching the notebook runs instant deterministic JS cells locally; optional WebGPU models download only on explicit click inside the lab.</p>'
+        '<p class="rag-launch-note">No model runs on this page; notebook cells execute instantly in JS and WebGPU weights download only on click.</p>'
         '</section>'
         if has_notebook else ''
     )
     notebook_hero_cta = ('<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook →</a>'
-                         if has_notebook else '<a class="reading-button" href="../01-two-lifecycles.html">Start the first lesson</a>')
+                         if has_notebook else '<a class="reading-button" href="../01-two-lifecycles.html">Start Ch 01</a>')
     notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Explore 8-cell Jupyter Notebook →</a>'
                              if has_notebook else '')
     evidence_track = render_evidence_routes(
@@ -650,55 +667,53 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
         '<img src="../figures/00-rag-vs-finetuning-longcontext.svg" '
         'alt="Decision triad comparing RAG Pipeline, Fine-Tuning LoRA, and Long-Context Prompting across knowledge update cost, latency, and citation auditability." loading="eager" decoding="async">'
         '</div>'
-        '<figcaption>Architecture Triad · Choosing between RAG, Fine-Tuning, and Long-Context Prompting. '
+        '<figcaption>Architecture Triad · RAG vs. Fine-Tuning vs. Long-Context Prompting. '
         '<a href="../figures/00-rag-vs-finetuning-longcontext.svg">Open full-size SVG →</a> · '
         '<a href="../figures/00-rag-vs-finetuning-longcontext.drawio">Editable Draw.io XML →</a></figcaption>'
         '</figure>'
         if has_triad_figure else ''
     )
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
-<div class="rag-hero-copy"><p class="reading-kicker">THE RAG FIELD GUIDE / ZHENTONG YE</p>
+<div class="rag-hero-copy"><p class="reading-kicker">PART I · DOCUMENT RAG FIELD GUIDE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
-<p class="rag-intro">Follow the financial lab for a worked example of document RAG. The projects below show how the same idea changes when evidence must respect a chat scope, match a product version or reach a separate model service.</p>
-<div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start the first lesson</a><a href="#reading-path">See the five-step path</a>''' + evidence_jump + '''</div>
-<p class="rag-meta">5 foundation lessons · 5 deeper dives''' + notebook_summary_line + ''' · No setup to read</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Separate Python paths:</strong> BGE evidence-only baseline; installed TF-IDF retrieval and optional source-cell selection, not generated answers.</p></div>
+<p class="rag-intro">Start here for Part I of the 6-Part Learning Notes GitBook: work one financial RAG example end to end, then compare how access scopes, product versions, and serving routes reuse the same verification loop.</p>
+<div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start Ch 01</a><a href="#reading-path">Five-step path</a>''' + evidence_jump + '''</div>
+<p class="rag-meta">5 core notes · 5 deeper dives''' + notebook_summary_line + '''</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Python repo:</strong> BGE evidence-only baseline; TF-IDF retrieval and optional table-cell lookup, not generated answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
 <figcaption id="evidence-map-title">THE IDEA IN THREE STAGES</figcaption>
-<ol><li><span class="map-number">01</span><div><strong>Your document</strong><p>Keep the text connected to its page.</p><div class="map-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></li>
-<li><span class="map-number">02</span><div><strong>Retrieved passages</strong><p>Find candidates for one question.</p><span class="map-tag">Source page + exact quote</span></div></li>
-<li><span class="map-number">03</span><div><strong>An answer draft</strong><p>Check the claim against its source.</p><span class="map-tag map-warning">Still needs verification</span></div></li></ol>
+<ol><li><span class="map-number">01</span><div><strong>Your document</strong><p>Keep text bound to exact page offsets.</p><div class="map-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></li>
+<li><span class="map-number">02</span><div><strong>Retrieved passages</strong><p>Rank candidates for one query.</p><span class="map-tag">Source page + exact quote</span></div></li>
+<li><span class="map-number">03</span><div><strong>An answer draft</strong><p>Verify the claim against its source.</p><span class="map-tag map-warning">Check period &amp; unit</span></div></li></ol>
 <p class="map-caption">Concept map only. No model runs on this page.</p></figure></section>
 ''' + evidence_track + notebook_hero_card + '''
 
-<section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">TRY THE IDEA BEFORE THE CODE</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04. These are not NVIDIA figures or model output.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>The candidate is <strong>240 million dollars (currency code unspecified)</strong>. The value 180 belongs to the previous year. A passage can mention the right metric while carrying the wrong period. Keep the row, date, and unit together when you inspect the source.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
+<section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">WARM-UP CHECK</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>The candidate is <strong>240 million dollars</strong>; 180 belongs to FY2024. Always bind row, date, and unit together when inspecting chunks.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
 <section class="rag-guide-section" id="reading-path" aria-labelledby="path-title">
-<div class="guide-section-heading"><p class="reading-kicker">01 / BUILD THE MENTAL MODEL</p><h2 id="path-title">One question. Five useful distinctions.</h2>
-<p>Read in this order on your first visit. The chapter numbers preserve the original series; the steps follow the path from source to evaluation. These are reading steps, not the lab's operation stages.</p></div>
+<div class="guide-section-heading"><p class="reading-kicker">01 / FIVE-STEP READING ORDER</p><h2 id="path-title">One question. Five distinctions.</h2>
+<p>Follow this conceptual order on your first visit. Chapter numbers keep original order; these are reading steps, not the lab's operation stages.</p></div>
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">
-<div><p class="reading-kicker">02 / TRY BOTH INTERACTIVE WORKSPACES</p><h2 id="practice-title">Start small.<br>Inspect every calculation.</h2>
-<p>Step through the preloaded 64-document, 48-query 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF and verify UTF-16 spans directly in the WebGPU lab.</p>
+<div><p class="reading-kicker">02 / LIVE WORKSPACES</p><h2 id="practice-title">Inspect every step live.</h2>
+<p>Run the 64-doc 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF in the WebGPU lab.</p>
 <div class="reading-actions"><a class="reading-button" href="inspector.html">Open the browser lab</a>''' + notebook_practice_cta + '''</div></div>
-<ol class="practice-steps"><li><strong>Predict.</strong> Find one answer-bearing sentence in the PDF or compare chunking and BM25 vs Dense retrieval in the 8-cell notebook.</li>
-<li><strong>Inspect.</strong> Select the PDF in the lab and build chunks. Compare one chunk with the original sentence and page.</li>
-<li><strong>Explain.</strong> What survived the extraction? What would you still need to check before accepting an answer?</li></ol>
+<ol class="practice-steps"><li><strong>Predict.</strong> Locate one answer sentence or compare BM25 vs. Dense ranks in the notebook.</li>
+<li><strong>Inspect.</strong> Build chunks and compare exact UTF-16 spans against the original page.</li>
+<li><strong>Verify.</strong> Check what survived extraction and what still requires period/unit validation.</li></ol>
 <p class="practice-boundary">''' + model_scope + '''</p></section>
-<section class="rag-guide-section" aria-labelledby="terms-title"><div class="guide-section-heading"><p class="reading-kicker">03 / A FEW WORDS TO KEEP NEARBY</p><h2 id="terms-title">The terms, in plain language.</h2></div>
-<dl class="rag-glossary"><div><dt>Chunk</dt><dd>A passage prepared from a document. Its source mapping lets you trace it back to the original text.</dd></div>
-<div><dt>Embedding</dt><dd>A numerical representation used to compare a question with passages. Similarity does not establish truth.</dd></div>
-<div><dt>Retrieval</dt><dd>Selecting and ranking candidate passages for a question.</dd></div>
-<div><dt>Context</dt><dd>The selected evidence assembled for the model. Missing or unsuitable evidence can limit the answer.</dd></div>
-<div><dt>Citation</dt><dd>A reference to retained evidence. Check whether that evidence supports the particular claim.</dd></div>
-<div><dt>Receipt</dt><dd>A record of an operation's inputs, settings, and outcome. Read its stated scope before drawing conclusions.</dd></div></dl></section>
+<section class="rag-guide-section" aria-labelledby="terms-title"><div class="guide-section-heading"><p class="reading-kicker">03 / CORE GLOSSARY</p><h2 id="terms-title">Key terms in plain language.</h2></div>
+<dl class="rag-glossary"><div><dt>Chunk</dt><dd>A source-mapped passage traceable to its exact page and UTF-16 offset.</dd></div>
+<div><dt>Embedding</dt><dd>Vector representation for ranking similarity—never a truth probability.</dd></div>
+<div><dt>Retrieval</dt><dd>Filtering and ranking candidate passages for one query.</dd></div>
+<div><dt>Context</dt><dd>Selected evidence passed to the prompt within a strict token budget.</dd></div>
+<div><dt>Citation</dt><dd>Pointer to retained evidence; must still be checked for period and unit match.</dd></div>
+<div><dt>Receipt</dt><dd>Recorded inputs, digests, and outcomes scoped to one execution.</dd></div></dl></section>
 <section class="rag-guide-section" aria-labelledby="deeper-title"><div class="guide-section-heading"><p class="reading-kicker">04 / FOUR ANYSCALE RAG PILLARS</p><h2 id="deeper-title">Choose your architecture pillar.</h2></div>
 ''' + triad_figure + '''
 <div class="deeper-paths">
-<div><p class="reading-kicker">PILLAR 1 · QUALITY IMPROVEMENT</p><h3>Ingestion, Hybrid Search &amp; Context</h3><p>Keep UTF-16 table provenance intact, pair BM25 + dense RRF, and reorder evidence to resist lost-in-the-middle drops.</p><a href="../04-preserve-evidence-before-embedding.html">Ch 04 · Data ingestion &amp; chunking</a><a href="../03-ranking-is-not-confidence.html">Ch 03 · Retrieval &amp; hybrid search</a><a href="../05-generation-is-not-verification.html">Ch 05 · Generation &amp; citations</a></div>
-<div><p class="reading-kicker">PILLAR 2 · EVALUATION &amp; BATCH RAY</p><h3>Labels Before Scores &amp; Batch Judges</h3><p>Compute retrieval recall/NDCG alongside faithfulness rubrics and understand online vs batch Ray Data evaluators.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Try In [8] Automated Eval →</a>' if has_notebook else '') + '''</div>
-<div><p class="reading-kicker">PILLAR 3 · STRUCTURED DATA &amp; TOOLS</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Recognize when vector similarity fails exact numeric lookups and pair RAG with deterministic table/SQL tools.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
-<div><p class="reading-kicker">PILLAR 4 · PRODUCTION &amp; CONTRACTS</p><h3>Ray Scaling, Caching &amp; Contracts</h3><p>Design heterogeneous CPU/GPU pipelines, KV prefix affinity, HTTP error boundaries, and source-bound startup.</p><a href="../10-production-scalability.html">Ch 10 · Production scalability</a><a href="../02-contracts-before-services.html">Ch 02 · Service contracts</a><a href="../07-operational-receipts.html">Ch 07 · Browser operations</a><a href="../08-source-bound-startup.html">Ch 08 · Source-bound startup</a></div>
+<div><p class="reading-kicker">PILLAR 1 · QUALITY</p><h3>Ingestion, Hybrid Search &amp; Context</h3><p>Keep UTF-16 table spans intact, fuse BM25 + dense RRF, and order context edges-first.</p><a href="../04-preserve-evidence-before-embedding.html">Ch 04 · Data ingestion &amp; chunking</a><a href="../03-ranking-is-not-confidence.html">Ch 03 · Retrieval &amp; hybrid search</a><a href="../05-generation-is-not-verification.html">Ch 05 · Generation &amp; citations</a></div>
+<div><p class="reading-kicker">PILLAR 2 · EVALUATION</p><h3>Labels Before Scores &amp; Batch Ray</h3><p>Separate retrieval recall/NDCG from faithfulness rubrics and run offline Ray judges.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Try In [8] Automated Eval →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 3 · STRUCTURED DATA</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Route exact table arithmetic to deterministic SQL tools instead of chunk similarity.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 4 · PRODUCTION</p><h3>Ray Scaling, Caching &amp; Contracts</h3><p>Size CPU/GPU pipelines, KV prefix caches, HTTP error semantics, and digest-bound startup.</p><a href="../10-production-scalability.html">Ch 10 · Production scalability</a><a href="../02-contracts-before-services.html">Ch 02 · Service contracts</a><a href="../07-operational-receipts.html">Ch 07 · Browser operations</a><a href="../08-source-bound-startup.html">Ch 08 · Source-bound startup</a></div>
 </div></section>
-<section class="guide-evidence-note" aria-label="How to read the evidence"><h2>Keep the evidence in view.</h2>
-<p>The notes distinguish fictional teaching examples, controlled tests, and dated model runs. These support different claims. The Python service and browser lab use different runtimes; neither a test count nor a generated citation establishes financial accuracy.</p>
-<p>Diagram workflows and lifecycle boundaries draw directly on <a href="https://docs.anyscale.com/rag">Anyscale’s RAG architecture documentation</a> and the <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a>, with editable Draw.io and static SVG source pairs embedded across Chapters 01–10.</p>
-<p>Find the curriculum, project chapters and archived observations in the reading library. <a href="../blog.html">Browse the complete blog</a>.</p></section>'''
+<section class="guide-evidence-note" aria-label="Scope and references"><h2>References &amp; full GitBook.</h2>
+<p>Architecture workflows adapt <a href="https://docs.anyscale.com/rag">Anyscale’s RAG documentation</a> and <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a> with editable Draw.io/SVG pairs across Ch 01–10. <a href="../blog.html">Return to the 6-Part Learning Notes GitBook →</a></p></section>'''

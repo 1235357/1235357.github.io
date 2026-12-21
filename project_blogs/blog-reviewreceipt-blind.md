@@ -20,66 +20,65 @@ tags:
 
 # ReviewReceipt: What does a two-person preference tell you?
 
-Two people review the same pair of answers. One picks Answer A and the other picks Answer B. They may agree because they saw the candidates in different orders. ReviewReceipt records each choice against the reviewer's own order, then maps both choices back to the original candidates.
-
-Try the public example with a real question about an on-screen barcode trigger. The two proposed documentation edits and the two review slots are illustrative. Freeze the question and rubric before voting, then see how swapping the order changes the meaning of A and B. [ReviewReceipt example](https://scopecheck-zye.app.space/) · [Example packet and order mapping](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/blind-demo.ts)
+Two reviewers grade the same pair of answers: one picks **A** and the other picks **B**. If they viewed the pair in opposite orders, those opposite letters mean complete agreement. Counterbalanced blind evaluation freezes the rubric, assigns complementary orders (`Order 1` vs `Order 2`), and reveals candidate identities only after both votes lock.
 
 <a id="1-architecture-server-sealed-identities-complementary-order-masking"></a>
 
-## Give each reviewer the same question and a different order
+## Seal identities behind complementary orders
 
-The signed-in workspace assigns two distinct registered reviewers and stores one random first order plus its opposite. While either ballot is pending, the owner can see progress. Each reviewer can see the frozen question, criteria and answers labeled A and B in their assigned order. The candidate identity fields, the other reviewer's choice and their reasons are withheld until both votes are locked. [Room creation and reader-specific view](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44)
+The server binds two distinct registered reviewers to one random presentation order and its exact reverse, withholding candidate IDs, peer votes, and reasons until both lock.
 
 <figure class="kunling-figure" id="reviewreceipt-blind-ballot-flow-figure">
-<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-blind-ballot-flow.svg" alt="Two reviewers receive the same answer pair in opposite orders. Only after both choices and reasons are stored does the application map those choices back to the original candidates and show a result." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1. From assigned answer order to a review result.</strong> Compare the assigned slots in the middle with the mapped result on the right. The exported receipt records the comparison. <a href="figures/reviewreceipt-blind-ballot-flow.svg">Open full-size SVG</a> · <a href="figures/reviewreceipt-blind-ballot-flow.drawio">Editable Draw.io source</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-blind-ballot-flow.svg" alt="Two reviewers see opposite orders; server unmasks candidate identities only after both ballots lock." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1. Complementary orders to unmasked receipt.</strong> Compare opposite slot assignments in the middle with server-mapped identities revealed only after both locks. <a href="figures/reviewreceipt-blind-ballot-flow.svg">SVG</a> · <a href="figures/reviewreceipt-blind-ballot-flow.drawio">Draw.io</a></figcaption>
 </figure>
 
 <a id="2-worked-permutation-trace-why-order1-order2-cancels-column-bias"></a>
 
-## Map two visible answers back to the candidates
+## Unmask visible slots back to candidates
 
 <figure class="kunling-figure" id="reviewreceipt-permutation-unmask-figure">
-<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-permutation-unmask.svg" alt="Illustrative trace. Reviewer 1 sees Candidate 2 in slot B and votes B. Reviewer 2 sees Candidate 2 in slot A and votes A. Both votes therefore map to Candidate 2." loading="lazy" decoding="async"></div>
-<figcaption><strong>Figure 2. Follow the same candidate through the swap.</strong> Circle Candidate 2 in both reviewer rows. After the two votes lock, trace each chosen label to the candidate it actually identifies. The example uses two hypothetical votes. <a href="figures/reviewreceipt-permutation-unmask.svg">Open full-size SVG</a> · <a href="figures/reviewreceipt-permutation-unmask.drawio">Editable Draw.io source</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/reviewreceipt-permutation-unmask.svg" alt="Candidate 2 appears in slot B for Order 1 and slot A for Order 2; votes B and A both map to Candidate 2." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 2. Trace Candidate 2 across swapped slots.</strong> Order 1 votes B and Order 2 votes A—both unmask to Candidate 2. <a href="figures/reviewreceipt-permutation-unmask.svg">SVG</a> · <a href="figures/reviewreceipt-permutation-unmask.drawio">Draw.io</a></figcaption>
 </figure>
 
-| Reviewer | Visible Answer A | Visible Answer B | Example vote | Mapped choice |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Candidate 1 | Candidate 2 | B | Candidate 2 |
-| 2 | Candidate 2 | Candidate 1 | A | Candidate 2 |
+| Assignment | Slot A | Slot B | Agreement (`B`, `A`) | Position bias (`A`, `A`) |
+|---|---|---|---|---|
+| Order 1 (Reviewer 1) | Candidate 1 | Candidate 2 | `B` → **Candidate 2** | `A` → **Candidate 1** |
+| Order 2 (Reviewer 2) | Candidate 2 | Candidate 1 | `A` → **Candidate 2** | `A` → **Candidate 2** |
 
-Now give both reviewers an A vote. The first vote maps to Candidate 1 and the second to Candidate 2. Both candidates occupy the first position once. This balances position exposure for that pair. It cannot tell you how much position, answer style or prior familiarity influenced either reviewer. A tie stays separate from a vote for either candidate. [Mapping logic and order tests](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32)
+Each candidate holds Slot A once, so pure first-slot bias splits instead of faking consensus (ties stay separate; order balance alone never proves factual accuracy).
 
 <a id="3-concrete-server-to-client-payload-boundary-srcactionsblindts"></a>
 
-## Separate a saved vote from a progress update
+## Separate locked ballots from progress sync
 
-After a reviewer locks a choice and a reason, another action cannot overwrite it with a different choice or rationale. The separate progress receipt carries the room and reviewer identifiers for participants. It has no choice or reason. If progress fails to sync after the ballot saves, the ballot remains recorded and the reviewer can resync without voting again. [Vote and progress actions](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L45-L62) · [Progress receipt schema](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/schemas/blind-schema.ts)
+Locked ballots are immutable; a separate progress receipt carries only room and reviewer IDs so sync retries never leak votes or trigger re-voting:
 
-| Moment | What the reader can use |
-| :--- | :--- |
-| One vote is locked | Submitted count and their own locked state. |
-| Both votes are locked | The candidate identities, original answers, both visible choices, mapped choices and reasons. |
-| Results are exported | Raw result JSON for inspection or a readable receipt showing the question, criteria, result and reasons. |
-
-The readable receipt is a text export of the revealed review. The app also offers a raw JSON export. These describe the result and its reasoning. They provide no cryptographic attestation. [Workspace export and result view](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/pages/%28app%29/%28protected%29/blind.tsx) · [Readable receipt formatter](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts)
+| State | Exposed payload |
+|---|---|
+| 1 vote locked | Submission count and caller's lock status only |
+| 2 votes locked | Candidate IDs, answers, visible votes, mapped choices, reasons |
+| Export | Raw JSON or readable text receipt (no cryptographic attestation) |
 
 <a id="4-honest-operational-boundaries-statistical-limits"></a>
 
-## Decide what the agreement supports
+## Applied in ReviewReceipt
 
-The result tells you what two reviewers preferred under a particular question and rubric. To adopt the barcode note, check the selected claims against the versioned Soft Scan Trigger guide and the supported device configuration. The no-account comparison runs in two slots on the same device. The authenticated workspace has registered reviewers and membership checks. The public repository records local validation scope and leaves full production multi-account collaboration unverified. [Official Soft Scan Trigger guide](https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/) · [Project verification scope](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/README.md)
+In my React + Hono app, the [public demo](https://scopecheck-zye.app.space/) compares two illustrative edits for Zebra's [Soft Scan Trigger](https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/) doc in two local slots, while the authenticated room enforces registered membership; shipping a preferred edit still requires verifying technical claims against the official guide.
+
+*Scope & attribution:* Repo tests verify local permutation mapping, lock immutability, and payload gating; multi-account production collaboration remains outside local validation. [Demo](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/blind-demo.ts) · [Actions](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44) · [Tests](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32) · [Schema](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/schemas/blind-schema.ts) · [Formatter](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts) · [README](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/README.md)
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Try a new review pair
+## Quick self-check
 
-Reviewer 1 sees `[K, L]` and votes B. Reviewer 2 sees `[L, K]` and selects tie because the two answers cite different SDK versions. Predict what the receipt can say when both votes have been recorded. What evidence would you seek before shipping?
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen unmasking check</p>
+<p>Reviewer 1 sees <code>[K, L]</code> and votes <strong>B</strong>; Reviewer 2 sees <code>[L, K]</code> and picks <strong>Tie</strong> over conflicting SDK versions. What does the receipt report, and what comes next?</p>
+</div>
 
 <details>
 <summary>Check yourself</summary>
-
-The first vote maps to L. The second records no candidate, so the outcomes differ. Neither visible slot label can settle which SDK version the prompt concerns. Verify the requested version and the relevant official sections under the same frozen rubric before deciding.
-
+<p>Vote 1 maps to <strong>L</strong> and Vote 2 maps to <code>null</code> (tie), yielding disagreement with no winner. Confirm the target SDK version and verify matching official docs under the same rubric before shipping.</p>
 </details>

@@ -13,139 +13,126 @@ tags: [nu-mscs, type/article, domain/financial-rag, retrieval, reranking, learni
 
 # Ranking is not confidence
 
-The Notebook asks how much consolidated revenue and Data Center Compute revenue **Horizon Photonics** reported in Q1 FY2026 compared with Q1 FY2025. With **Dense** retrieval and **all periods**, its first result scores **0.631381**. The passage gives a customer concentration limit for the full FY2025 year. It supplies neither quarterly total. The score explains why the passage comes first in this run. Reading the passage tells you whether it can answer the question. Horizon Photonics and its filings are synthetic teaching material. [Question and source corpus](https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-corpus.mjs)
+Ask for **Horizon Photonics** Q1 FY2026 vs. Q1 FY2025 revenue using unfiltered dense search. The #1 passage scores **0.631381** — yet it discusses a full-year FY2025 customer-concentration cap and contains neither quarterly figure. Cosine similarity only ranks which stored chunk sits closest in vector space; it never guarantees that the chunk answers your fiscal period or metric.
+
+Fixing retrieval therefore requires four distinct levers: **metadata pre-filtering**, **query transformation**, **hybrid lexical + dense fusion (RRF)**, and **two-stage reranking**.
 
 <div class="notebook-callout">
-<span><strong>Reproduce the trace in the Notebook.</strong> Choose <em>All Collections (64 Docs)</em>. Select preset 2, <em>Period Isolation: Q1 FY2026 Revenue vs Q1 FY2025</em>, then follow the three settings below in In [4].</span>
+<span><strong>Reproduce live:</strong> Load Preset 2 (<em>Period Isolation: Q1 FY2026 vs Q1 FY2025</em>) in <code>In [4]</code> and toggle Dense, Period Filter, Hybrid RRF, and Hybrid + Rerank one setting at a time.</span>
 <a href="browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">Load the period-decoy example in In [4] →</a>
 </div>
 
 <a id="first-understand-the-exact-calculation"></a>
 
-## Change one setting at a time
+## Why top-1 cosine still misses the target period
 
-1. Reset the Notebook if you have edited the corpus or settings. Choose **All Collections (64 Docs)**, select preset 2 and leave the default `section-table` chunking at size 360 with overlap 64. Leave **Query Rewrite** on and **HyDE Expansion** and **Multi-Query** off. Keep **Top-K** at 5.
-2. In In [4], choose **Dense** and change **Period Filter** to **all periods**. Find the first result in the dense column. Change only the period filter to **Q1 FY2026** and read the new first result.
-3. Return to **all periods**. Compare **Hybrid RRF** with **Hybrid + Rerank**. Open **Inspect Raw Intermediate JSON · Cell [4]** and compare the first `selectedCandidates` record. Save its `chunkId`, `fiscalPeriod`, and relevant score. For the full passage, use the Notebook's **[2] Chunking** link. Under **Inline Span & Overlap Highlighter**, select the document in **Inspect doc** and look for the exact `chunkId`. The card in [4] shows a preview and opens the ranking math.
+Start from one fixed question across 1,204 chunks (`64` synthetic docs, `section-table` chunking 360/64, Top-K `5`, Query Rewrite ON). Changing one retrieval lever at a time exposes what each stage can — and cannot — establish:
 
-| In [4] settings | First selected passage | What it supports |
+| In [4] Setting | #1 Returned Chunk &amp; Score | What It Actually Supports |
 | :--- | :--- | :--- |
-| Dense, all periods | `fin-fy2025-ops::p2::u16-651-772`, cosine **0.631381** | A 6% limit for an FY2025 category of customer deployments. The requested quarterly revenue amounts are absent. |
-| Dense, Q1 FY2026 | `fin-q1-fy2026::p3::u16-0-211`, cosine **0.603122** | A product shipment contribution of 14% in Q1 FY2026. The requested quarterly revenue amounts are absent. |
-| Hybrid RRF, all periods | The same Q1 FY2026 product-ramp passage, RRF **0.031754** | The product fact is unchanged. Fusion moved it ahead of other candidates. |
-| Hybrid + Rerank, all periods | `fin-q1-fy2026::p1::u16-696-978`, RRF **0.030310**, final score **0.042363** | The **Data Center Compute** row supplies **3,560** and **2,410** in the Q1 FY2026 and Q1 FY2025 columns. The header specifies millions of dollars. |
+| **Dense, all periods** | `fin-fy2025-ops::p2::u16-651-772` · cos **0.631381** | Full-year FY2025 6% customer cap — wrong period &amp; metric. |
+| **Dense, Q1 FY2026 filter** | `fin-q1-fy2026::p3::u16-0-211` · cos **0.603122** | Q1 FY2026 14% product-ramp share — right period, wrong metric. |
+| **Hybrid RRF, all periods** | Same Q1 FY2026 ramp chunk · RRF **0.031754** | Outranks the FY2025 decoy, still missing revenue totals. |
+| **Hybrid + Rerank, all periods** | `fin-q1-fy2026::p1::u16-696-978` · final **0.042363** | Data Center Compute row: **3,560** vs. **2,410** ($M). |
 
-The period filter narrows **1,204** candidate chunks to **18** in this run. The product-ramp passage keeps the same cosine score (**0.603122**) and moves from dense rank 2 to dense rank 1. It still supplies a product share. Eligibility and answer support are two checks. The Q1 FY2026 document can also contain a Q1 FY2025 comparison value, so read the column headers after filtering by the document's period label. [Filtering, scoring and ranking](https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145)
-
-To answer the consolidated part, read the separate narrative span `fin-q1-fy2026::p1::u16-161-305`. It gives **4,480** versus **3,180** million dollars in the same two quarters. The row and the narrative span answer different parts of the original question. The suffixes in each ID identify an exact page and UTF-16 span in the fixture. They let you compare the retrieval trace with the source.
+Pre-filtering by `Q1 FY2026` shrinks the pool from **1,204** to **18** chunks without altering any chunk’s cosine score (`0.603122` simply rises from rank 2 to rank 1). Even after reranking promotes the segment table (`3,560` vs. `2,410`), consolidated revenue (`4,480` vs. `3,180` $M) still lives in a separate span (`fin-q1-fy2026::p1::u16-161-305`).
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/03-ranking-vs-threshold.svg" alt="Three Notebook runs show why the top annual note and quarterly product note cannot answer the question. The reranked table supplies the Data Center Compute comparison only." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1. Follow each row from the Notebook settings to the first hit, then check what the hit actually says. The first two rows use cosine scores. The last uses a reranking score and supports only the segment comparison. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Four retrieval runs on the same query: read left-to-right from retrieval settings to #1 hit and verdict. Only Hybrid + Rerank surfaces the Data Center Compute table, and even that row covers only the segment portion. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 <a id="system-functional-decomposition-diagram-nodes-1-6"></a>
 
-### What each stage can establish
+### What each retrieval lever controls
 
-- **Query transformation** determines what text the retrievers search for. Read the resolved query before comparing scores.
-- **Candidate filtering** selects eligible chunks. Preserve the company's identity, exact period, and document access rules where those fields are available.
-- **Retrieval and reranking** decide which passages to inspect first. A high score provides a reason to inspect that passage.
-- **Source verification** checks issuer, period, metric, unit, and the exact value or wording for each part of the final answer.
+- **Query transformation** rewrites acronyms or vocabulary mismatch before search.
+- **Metadata pre-filtering** removes ineligible issuers, fiscal periods, or unauthorized scopes *before* Top-K scoring.
+- **Hybrid fusion + reranking** combines exact-term precision (BM25) with semantic recall (dense vectors) and reorders candidates.
+- **Source verification** still checks issuer, period, row, and unit before any number enters an answer.
 
-## Fixing misunderstood user intent: Rewrite, Multi-Query, HyDE
+## Query transformation: Rewrite, Multi-Query, and HyDE
 
-In the worked trace, query rewriting appends <em>quarterly three months</em>. Compare the original and rewritten query in **Query Transformation & Expansion Pipeline**. Try a second run with **Query Rewrite** off while leaving the period filter and retrieval mode fixed. If the first result changes, check which words changed and whether the new passage supplies the requested amounts. An acronym expansion can help retrieval while the fiscal period still needs its own check. [Notebook query transformation](https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L838-L932)
+When users write shorthand (`Q1`) while filings write `three months ended`, rewriting bridges the lexical gap before scoring ([Anyscale retrieval strategies](https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies)).
 
 <figure class="kunling-figure" id="query-transformation-hyde-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/03c-query-transformation-hyde.svg" alt="Three ways to formulate a query before looking up passages, with a separate path for precomputed hypothetical questions." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 2. Trace what each transformation actually changes in the query. Compare the output of the rewrite in In [4] with the passages found after the change. <a href="figures/03c-query-transformation-hyde.svg">Open full-size SVG →</a> · <a href="figures/03c-query-transformation-hyde.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2 · Query-side transformations: rewrite normalizes terms, Multi-Query fans out paraphrases, and HyDE embeds a synthetic answer passage to match document phrasing — never treat HyDE text itself as evidence. <a href="figures/03c-query-transformation-hyde.svg">Open full-size SVG →</a> · <a href="figures/03c-query-transformation-hyde.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-Production systems can search several rewritten questions or embed a generated hypothetical answer to surface documents that use different terms. The Notebook's **Multi-Query** mode combines its constructed variants into a search string, and its **HyDE Expansion** blends a deterministic hypothetical passage into the query vector. Use the transformed strings to understand why a candidate moved. The generated search text gives no source for the financial answer. [Retrieval strategies and trade-offs](https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies)
+## Hybrid search and exact Reciprocal Rank Fusion (RRF)
 
-## Hybrid search + worked Python RRF implementation
-
-Dense cosine ranks chunks by closeness in vector space. The baseline Notebook uses its deterministic **64-dimensional** encoder for this trace. BM25 ranks by indexed terms, their rarity, and how often they occur in a chunk, with document-length normalization. RRF combines positions in the ranked lists so the raw cosine and BM25 values keep their separate meanings. A chunk absent from a contributing list receives no term for that list.
+Dense cosine captures semantic paraphrases; BM25 rewards exact rare terms like `Q1` and `Data Center Compute` with length normalization. Because cosine (`[0, 1]`) and BM25 (unbounded) live on incompatible scales, **RRF** fuses rank positions instead of raw scores: `score(d) = Σ 1 / (k + rank_i)` with `k = 60`.
 
 <figure class="kunling-figure" id="query-intent-hybrid-rerank-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/03b-query-intent-hybrid-rerank.svg" alt="Dense and lexical searches produce separate ranked lists. Rank fusion combines the lists before candidates are handed to later stages." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 3. Follow the separate rankings to the fusion step. Read the ranks for one candidate before looking at the combined score. <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 3 · Dual-branch hybrid retrieval: dense and BM25 rank candidates independently, then RRF merges both rank lists without brittle score-scale normalization before handing top candidates to reranking. <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-For the **all periods** run, the annual distraction ranks first in Dense and 62nd in BM25. The product-ramp passage ranks second and fourth. These two sums from the participating lists explain why their ordering changes under fusion:
+Plug the actual Notebook ranks into `rrf_score` (`k = 60`) to see why the FY2025 decoy (Dense #1, BM25 #62) loses to the Q1 passage (Dense #2, BM25 #4) and why the segment table (Dense #5, BM25 #7 → RRF `0.030310`) needs rerank boost `+0.012053` to take #1 (`0.042363`):
 
 ```python
-def rrf_score(*ranks, k=60):
-    return sum(1 / (k + rank) for rank in ranks)
+def rrf_score(*ranks: int, k: int = 60) -> float:
+    return sum(1.0 / (k + r) for r in ranks)
 
-print(f"{rrf_score(1, 62):.6f}")  # 0.024590: annual customer-concentration passage
-print(f"{rrf_score(2, 4):.6f}")   # 0.031754: quarterly product-ramp passage
+print(f"{rrf_score(1, 62):.6f}")  # 0.024590 -> FY2025 customer-cap decoy
+print(f"{rrf_score(2, 4):.6f}")   # 0.031754 -> Q1 FY2026 product-ramp passage
+print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -> Q1 segment table (+0.012053 rerank = 0.042363)
 ```
-
-The two-quarter segment table has Dense rank 5 and BM25 rank 7 under those settings. Its RRF score is **0.030310**. Switching to **Hybrid + Rerank** adds **0.012053** to the table's score and promotes it to first place. The Notebook implements this boost as a scoring heuristic. Its result can be compared with the two earlier rankings using the **Candidate Score Breakdown** chart and `rrfScore` versus `finalScore` in the JSON. The next step is still to read the two quarter labels and the cell values.
-
 
 ## Top-k is a ranking budget, not a quality guarantee
 
-Top-K is the number of candidates handed to the next stage. A larger budget gives a buried passage another chance to reach the prompt, and it can add more distracting text. With a fixed budget, improving the ordering helps only if the relevant span makes it into the candidate pool. For a wrong answer, first check whether the target passage is missing, retrieved but ranked too low, or present with a value that was read from the wrong column.
+A bi-encoder embeds query and document separately — fast over millions of chunks, but blind to fine token-to-token alignment. Two-stage retrieval casts a wide first-stage net (e.g., Top-50) and spends heavier reranker compute only on that shortlist (Top-5). If the true passage misses Top-50, no reranker can rescue it.
 
 <figure class="kunling-figure" id="biencoder-to-crossencoder-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/03d-biencoder-to-crossencoder-rerank.svg" alt="Two-stage architecture with a larger retrieved set and a smaller reranked set." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 4. Locate the two budgets in the pipeline. Its top 50 and top 5 are illustrative. The Notebook trace uses its own Top-K control. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 4 · Two-stage funnel: fast bi-encoder + BM25 recall pulls a wide pool (e.g., Top-50), and a second-stage reranker prunes to the tight context budget (e.g., Top-5) sent downstream. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
-
-### Choosing among three reranking paradigms
-
-A **cross-encoder** reads the query and each candidate together to score the pair. A **late-interaction** model such as ColBERT can precompute document token representations and compare those tokens at query time. A **listwise reranker** considers multiple candidate passages together. These are ways of changing order. The Notebook's heuristic is the comparison you can reproduce here. [Anyscale's reranking approaches](https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies)
 
 <figure class="kunling-figure" id="reranking-paradigms-colbert-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/03f-reranking-paradigms-colbert.svg" alt="Three ways of scoring a retrieved candidate set, with different treatment of query and document tokens." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 5. Compare what each reranker scores and what information it needs at query time. <a href="figures/03f-reranking-paradigms-colbert.svg">Open full-size SVG →</a> · <a href="figures/03f-reranking-paradigms-colbert.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 5 · Three reranker trade-offs: cross-encoders jointly attend query-document pairs (highest accuracy, highest latency), ColBERT computes MaxSim over pre-encoded token vectors, and listwise models compare candidates jointly. <a href="figures/03f-reranking-paradigms-colbert.svg">Open full-size SVG →</a> · <a href="figures/03f-reranking-paradigms-colbert.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-## Domain adaptation: fine-tuning embeddings with MNRL
+### When to fine-tune the embedding model (MNRL)
 
-Consider adapting the encoder if eligible passages consistently rank low because the corpus and users use different terms. Build a reviewable set of paired questions and relevant passages, then measure retrieval on separate queries before and after training. With **MultipleNegativesRankingLoss**, each paired passage is a positive and other passages in its batch serve as negatives. Review for duplicate positives or questions that share a correct passage before using those batches. A model that learns domain terms still needs the original quarter, row and unit at answer time.
+If eligible passages keep failing recall because domain terms diverge from general pretraining, fine-tune the bi-encoder on `(query, positive_passage)` pairs with **MultipleNegativesRankingLoss (MNRL)**, treating other in-batch passages as negatives (deduplicated so no batch hides a false negative).
 
 <figure class="kunling-figure" id="embedding-finetuning-mnrl-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/03e-embedding-finetuning-mnrl.svg" alt="An example of pairing domain questions with supporting passages for contrastive encoder training." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 6. Follow the training pairs into the embedding model. Separate the pairs used to train from the queries used to evaluate retrieval. <a href="figures/03e-embedding-finetuning-mnrl.svg">Open full-size SVG →</a> · <a href="figures/03e-embedding-finetuning-mnrl.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 6 · Contrastive encoder adaptation: pull matched query-passage vectors together while pushing in-batch negatives apart, evaluating strictly on held-out queries. <a href="figures/03e-embedding-finetuning-mnrl.svg">Open full-size SVG →</a> · <a href="figures/03e-embedding-finetuning-mnrl.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-## Inspect exact 384-d similarity in the Browser Lab
+## Applied in my project
 
-The Notebook trace above uses the built-in 64-dimensional demonstration. The embedded inspector below works with a PDF you choose. It exposes the actual query and passage vectors for the local **384-dimensional** encoder path when you explicitly prepare assets, build chunks, embed and query. **Pure-JS BM25** is a separate mode. Open **Inspect how similarity selects passages** and compare the component products with the text of one ranked result.
+In the [Jupyter RAG Notebook](browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval), `In [4]` runs deterministic 64-d dense, BM25, RRF, and heuristic reranking over 64 synthetic documents ([notebook-engine.mjs](https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145)); the embedded [Browser Inspector](browser-rag/inspector.html) exposes coordinate-by-coordinate **384-d** MiniLM dot products on any local PDF alongside [NVIDIA Financial RAG](projects/financial-rag.html). The same pre-filter-before-RRF rule protects role-scoped access in [WeFlow-Harness Ch. 02](blog-weflow-02-rbac-ledger.html) and the [Systems Lab](browser-rag/systems-lab.html).
 
 <figure class="architecture-figure" id="browser-ranking-lab" aria-label="Browser lab for the similarity walkthrough">
 <div class="figure-heading"><span class="figure-status">TRY IT / COMPUTATION NOTEBOOK</span><h2>Inspect one passage, coordinate by coordinate.</h2></div>
 <iframe src="browser-rag/inspector.html" title="Browser RAG lab — inspect actual query and passage similarity" loading="lazy"></iframe>
-<details class="chapter-note"><summary>How to use this lab and interpret its result</summary><p>Choose your own PDF and explicitly build, embed and query its passages. Then open Notebook → Inspect how similarity selects passages to compare the complete ranking and one passage's component products.</p></details><figcaption>The lab uses the reader's device and the host's build profile. Model preparation starts through your actions; no worked-example vectors are inserted into an empty session. <a href="browser-rag/inspector.html">Open the lab full-size →</a> · <a href="07-operational-receipts.html">Follow the execution walkthrough →</a>. A retrieved passage or generated draft still needs checking against the original source.</figcaption>
+<figcaption>Select a PDF, build chunks, run BM25 or explicit 384-d WebGPU embeddings, and inspect component products against the raw source text. <a href="browser-rag/inspector.html">Open full-size →</a> · <a href="07-operational-receipts.html">Execution contracts →</a>.</figcaption>
 </figure>
 
-## Decide whether a high-ranked passage supports a new question
+*Scope & Attribution:* Retrieval taxonomy follows [Anyscale Retrieval Strategies](https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies); Notebook numbers come from the synthetic Horizon Photonics corpus and deterministic 64-d/heuristic scorers, while live 384-d WebGPU runs start only on explicit click.
 
-The Notebook has a separate preset, **8. Unanswerable Guardrail: Audited FY2027 Yen Outlook**. It asks for audited FY2027 net income guidance in Japanese yen. Before opening In [7], predict what you would do if In [4] returned a familiar issuer and an attractive score on FY2025 balance-sheet text. What source would change your decision? Select **Hybrid + Rerank**, leave **all periods** and the worked-example defaults in place, and compare **Inspect Raw Intermediate JSON** for Cells [4] and [7].
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check</p>
+<p>Load Notebook Preset 8 (<em>Audited FY2027 Net Income Outlook in Japanese Yen</em>) with <strong>Hybrid + Rerank</strong> and <strong>all periods</strong>. Even if <code>In [4]</code> returns a familiar issuer chunk with a high RRF score (~<code>0.0315</code>), what should <code>In [7]</code> output and why?</p>
+</div>
 
 <details class="chapter-note">
 <summary>Check yourself</summary>
-
-Cell [4] ranks `fin-fy2025-10k::p3::u16-0-285` first with RRF **0.031498**. That chunk gives older cash and liquidity information. An eligible disclosure for the requested issuer, audit status, reporting period, metric and currency would be needed to answer. In the built-in fixture, Cell [7] reports **REFUSE** with **0 citations**. Its rule-based verifier recognizes the explicit `FY2027` and `Japanese Yen` markers. The result shows how this predefined case is handled. A different unanswerable query still needs source review. [Notebook verification rules](https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L1979-L2027)
-
+<p><code>In [4]</code> ranks <code>fin-fy2025-10k::p3::u16-0-285</code> first (RRF <code>0.031498</code>), which only describes older FY2025 cash and liquidity. Because no eligible source supplies audited FY2027 yen guidance, <code>In [7]</code> returns <strong>REFUSE</strong> with <code>0</code> citations — high rank never overrides missing issuer, period, audit status, and currency (<a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L1979-L2027">verification rules</a>).</p>
 </details>
-
-## Pre-Scoring Authorization: Why RBAC Must Run Before RRF
-
-Filtering a shared top-k list can leave too few eligible results because excluded documents already occupied candidate slots. WeFlow's SQLite reference filters by domain in its lexical query. Its hybrid route restricts dense rows by domain, retrieves a shared FTS list, and filters that text list before fusion. The browser exercise isolates the top-k effect with a small example. [Glass-Box Lab](browser-rag/systems-lab.html) · [WeFlow-Harness Ch. 02](blog-weflow-02-rbac-ledger.html).

@@ -31,8 +31,8 @@ PAL_LLM = ("#eef2ff", "#4f46e5", "#0a0a0a")
 PAL_GUARD = ("#fef2f2", "#b91c1c", "#7f1d1d")
 PAL_NOTE = ("#fbf6e1", "#7a5f00", "#0a0a0a")
 PAL_DOC = ("#ffffff", "#0a0a0a", "#0a0a0a")
-PAL_NEUTRAL = ("#f0f0ee", "#525250", "#0a0a0a")
-INK_EDGE = "#252524"
+PAL_NEUTRAL = ("#f0f0ee", "#0a0a0a", "#0a0a0a")
+INK_EDGE = "#0a0a0a"
 
 
 @dataclass
@@ -52,17 +52,17 @@ class DiagramBuilder:
     def add_title(self, text: str) -> None:
         self.cells.append(
             f'        <mxCell id="hdr_title" value="{escape(text)}" '
-            f'style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" '
+            f'style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#0a0a0a;shadow=0;rounded=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="20" y="10" width="{self.width - 40}" height="24" as="geometry" />\n'
             f'        </mxCell>'
         )
 
-    def add_header(self, x: float, y: float, w: float, text: str, *, color: str = "#0F172A", size: int = 14) -> str:
+    def add_header(self, x: float, y: float, w: float, text: str, *, color: str = "#0a0a0a", size: int = 14) -> str:
         cid = self._next_id("lbl")
         self.cells.append(
             f'        <mxCell id="{cid}" value="{escape(text)}" '
-            f'style="text;html=1;align=center;verticalAlign=middle;fontSize={size};fontStyle=1;fontColor={color};" '
+            f'style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize={max(12, size)};fontStyle=0;fontColor={color};shadow=0;rounded=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="24" as="geometry" />\n'
             f'        </mxCell>'
@@ -79,19 +79,18 @@ class DiagramBuilder:
         *,
         align: str = "center",
         size: int = 14,
-        bold: bool = True,
-        color: str = "#0F172A",
+        bold: bool = False,
+        color: str = "#0a0a0a",
         html_raw: bool = False,
         transparent: bool = False,
         cid: str | None = None,
     ) -> str:
         node_id = cid or self._next_id("txt")
-        b_flag = ";fontStyle=1" if bold else ""
         bg_flag = ";fillColor=none;strokeColor=none" if transparent else ""
         val = escape(text, quote=True)
         self.cells.append(
             f'        <mxCell id="{node_id}" value="{val}" '
-            f'style="text;html=1;align={align};verticalAlign=middle;fontSize={size}{b_flag};fontColor={color}{bg_flag};" '
+            f'style="text;html=1;align={align};verticalAlign=middle;fontFamily=Arial;fontSize={max(12, size)};fontStyle=0;fontColor={color}{bg_flag};shadow=0;rounded=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry" />\n'
             f'        </mxCell>'
@@ -107,7 +106,7 @@ class DiagramBuilder:
         html_text: str,
         *,
         align: str = "center",
-        size: int = 12.5,
+        size: int = 12,
         color: str = "#166534",
         transparent: bool = True,
     ) -> str:
@@ -118,7 +117,7 @@ class DiagramBuilder:
             h,
             f"<code>{html_text}</code>",
             align=align,
-            size=int(round(size)),
+            size=max(12, int(round(size))),
             bold=False,
             color=color,
             html_raw=True,
@@ -133,13 +132,13 @@ class DiagramBuilder:
         *,
         size: float = 26.0,
         fill: str = "#f59e0b",
-        stroke: str = "#1e293b",
+        stroke: str = "#0a0a0a",
         cid: str | None = None,
     ) -> str:
         node_id = cid or self._next_id("step")
         self.cells.append(
             f'        <mxCell id="{node_id}" value="{escape(str(number))}" '
-            f'style="stepBadge=1;fillColor={fill};strokeColor={stroke};strokeWidth=1.5;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" '
+            f'style="stepBadge=1;fillColor={fill};strokeColor={stroke};strokeWidth=1.5;fontFamily=Arial;fontColor=#0a0a0a;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;shadow=0;rounded=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{size}" height="{size}" as="geometry" />\n'
             f'        </mxCell>'
@@ -154,18 +153,11 @@ class DiagramBuilder:
         h: float = 84.0,
         *,
         direction: str = "left",
-        stroke: str = "#475569",
+        stroke: str = "#0a0a0a",
         cid: str | None = None,
     ) -> str:
-        node_id = cid or self._next_id("brk")
-        self.cells.append(
-            f'        <mxCell id="{node_id}" value="" '
-            f'style="shape=curlyBracket;direction={direction};fillColor=none;strokeColor={stroke};strokeWidth=2.4;" '
-            f'vertex="1" parent="1">\n'
-            f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry" />\n'
-            f'        </mxCell>'
-        )
-        return node_id
+        # Unlabeled decorative brackets are omitted under ZLab DRAW.4; keep API no-op compatible.
+        return cid or self._next_id("brk")
 
     def add_pool(
         self,
@@ -182,7 +174,7 @@ class DiagramBuilder:
         size: int = 13,
         dashed: bool = True,
         zone_pill: str | None = None,
-        zone_pill_fill: str = "#f8fafc",
+        zone_pill_fill: str = "#eef2ff",
         zone_pill_color: str | None = None,
     ) -> str:
         dash = "dashed=1;dashPattern=8 5;" if dashed else ""
@@ -193,8 +185,8 @@ class DiagramBuilder:
             zpill = f"zonePill={escape(zone_pill, quote=True)};zonePillFill={zone_pill_fill};zonePillColor={zpc};"
         self.cells.append(
             f'        <mxCell id="{cid}" value="{escape(title)}" '
-            f'style="rounded=1;arcSize=6;fillColor={fill};strokeColor={stroke};strokeWidth=1.7;{dash}'
-            f'fontColor=#0F172A;fontSize={size};fontStyle=1;align={align};verticalAlign=top;spacingTop=6{pad_edge};{zpill}html=1;container=1;shadow=0;" '
+            f'style="rounded=0;fillColor={fill};strokeColor={stroke};strokeWidth=1.7;{dash}'
+            f'fontFamily=Arial;fontColor=#0a0a0a;fontSize={max(12, size)};fontStyle=0;align={align};verticalAlign=top;spacingTop=6{pad_edge};{zpill}html=1;container=1;shadow=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry" />\n'
             f'        </mxCell>'
@@ -217,9 +209,9 @@ class DiagramBuilder:
         font_size: int = 14,
     ) -> str:
         self.cells.append(
-            f'        <mxCell id="{cid}" value="{escape(f"<b>{escape(title)}</b>", quote=True)}" '
-            f'style="shape=swimlane;rounded=1;startSize={start_size};fillColor={hdr_fill};swimlaneFillColor={body_fill};'
-            f'strokeColor={stroke};strokeWidth=1.7;fontColor=#0F172A;fontSize={font_size};fontStyle=1;align=center;verticalAlign=middle;html=1;container=1;shadow=0;" '
+            f'        <mxCell id="{cid}" value="{escape(title, quote=True)}" '
+            f'style="shape=swimlane;rounded=0;startSize={start_size};fillColor={hdr_fill};swimlaneFillColor={body_fill};'
+            f'strokeColor={stroke};strokeWidth=1.7;fontFamily=Arial;fontColor=#0a0a0a;fontSize={max(12, font_size)};fontStyle=0;align=center;verticalAlign=middle;html=1;container=1;shadow=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry" />\n'
             f'        </mxCell>'
@@ -244,7 +236,7 @@ class DiagramBuilder:
         front_count: int | None = None,
         direction: str = "east",
         font_size: float = 15.0,
-        sub_size: float = 12.5,
+        sub_size: float = 12.0,
         card_accent: str | None = None,
         accent_pos: str = "top",
         badge: str | None = None,
@@ -255,40 +247,41 @@ class DiagramBuilder:
     ) -> str:
         fill, stroke, ink = palette
         if subtitle:
-            title_html = "<br>".join(f"<b>{escape(t)}</b>" for t in title.split("\n"))
+            title_html = "<br>".join(escape(t) for t in title.split("\n"))
+            sub_pt = max(12.0, round(sub_size, 1)) if sub_size <= 12.0 else 12.0
             sub_html = "<br>".join(
-                f'<span style="font-size:{sub_size:g}px;color:#475569">{escape(s)}</span>'
+                f'<span style="font-size:{sub_pt:g}pt;color:#0a0a0a">{escape(s)}</span>'
                 for s in subtitle.split("\n")
             )
             val_html = f"{title_html}<br>{sub_html}"
         else:
-            val_html = "<br>".join(f"<b>{escape(t)}</b>" for t in title.split("\n"))
+            val_html = "<br>".join(escape(t) for t in title.split("\n"))
 
         bf = f"backFill={back_fill};" if back_fill else ""
         fc = f"frontCount={front_count};" if front_count else ""
         shape_styles = {
-            "rect": "rounded=1;arcSize=10;",
-            "cloud": "ellipse;shape=cloud;",
-            "hexagon": "shape=hexagon;size=16;",
-            "cylinder": "shape=cylinder3;size=13;",
-            "document": "shape=document;size=0.15;",
-            "docStack": f"shape=mxgraph.flowchart.multi-document;docStack=1;stackCount={stack_count or 4};{bf}{fc}",
-            "chunkStack": f"rounded=1;arcSize=10;chunkStack=1;stackCount={stack_count or 5};{bf}{fc}",
-            "process": "shape=process;size=11;",
-            "ellipse": "ellipse;",
-            "rhombus": "rhombus;",
-            "manualInput": f"shape=manualInput;size=11;direction={direction};",
-            "trapezoid": f"shape=trapezoid;size=14;direction={direction};",
-            "note": "shape=note;",
+            "rect": "rounded=0;",
+            "cloud": "ellipse;shape=cloud;rounded=0;",
+            "hexagon": "shape=hexagon;size=16;rounded=0;",
+            "cylinder": "shape=cylinder3;size=13;rounded=0;",
+            "document": "shape=document;size=0.15;rounded=0;",
+            "docStack": f"shape=mxgraph.flowchart.multi-document;docStack=1;stackCount={stack_count or 4};{bf}{fc}rounded=0;",
+            "chunkStack": f"rounded=0;chunkStack=1;stackCount={stack_count or 5};{bf}{fc}",
+            "process": "shape=process;size=11;rounded=0;",
+            "ellipse": "ellipse;rounded=0;",
+            "rhombus": "rhombus;rounded=0;",
+            "manualInput": f"shape=manualInput;size=11;direction={direction};rounded=0;",
+            "trapezoid": f"shape=trapezoid;size=14;direction={direction};rounded=0;",
+            "note": "shape=note;rounded=0;",
         }
         base_shape = shape_styles[kind]
         dash = "dashed=1;dashPattern=6 4;" if dashed else ""
         v5_chrome = ""
         node_fill, node_stroke, node_sw = fill, stroke, "1.8"
         if kind == "rect" and not flat_rect:
-            eff_accent = card_accent or (stroke if stroke != "#1E293B" else "#002fa7")
+            eff_accent = card_accent or (stroke if stroke not in ("#1E293B", "#525250") else "#002fa7")
             node_fill = "#ffffff" if palette != PAL_GUARD else "#fef2f2"
-            node_stroke = "#d4d4d0" if palette != PAL_GUARD else "#fca5a5"
+            node_stroke = eff_accent if palette != PAL_GUARD else "#b91c1c"
             node_sw = "1.3"
             v5_chrome += f"cardAccent={eff_accent};cardAccentPos={accent_pos};"
             if icon:
@@ -297,10 +290,10 @@ class DiagramBuilder:
                 v5_chrome += f"badge={escape(badge, quote=True)};"
             if spec_chip:
                 v5_chrome += f"specChip={escape(spec_chip, quote=True)};"
-        shadow_val = "1" if (kind == "rect" and not flat_rect) else "0"
         style = (
             f"{base_shape}whiteSpace=wrap;html=1;fillColor={node_fill};strokeColor={node_stroke};"
-            f"strokeWidth={node_sw};{dash}fontColor={ink};fontSize={font_size:g};align=center;verticalAlign=middle;shadow={shadow_val};{v5_chrome}{extra_style}"
+            f"strokeWidth={node_sw};{dash}fontFamily=Arial;fontColor={ink};fontSize={max(12.0, font_size):g};"
+            f"fontStyle=0;align=center;verticalAlign=middle;shadow=0;{v5_chrome}{extra_style}"
         )
         self.cells.append(
             f'        <mxCell id="{cid}" value="{escape(val_html, quote=True)}" style="{style}" vertex="1" parent="1">\n'
@@ -318,12 +311,12 @@ class DiagramBuilder:
         *,
         direction: str = "down",
         fill: str = "#ffffff",
-        stroke: str = "#334155",
+        stroke: str = "#0a0a0a",
     ) -> str:
         cid = self._next_id("darr")
         self.cells.append(
             f'        <mxCell id="{cid}" value="" '
-            f'style="blockArrow={direction};fillColor={fill};strokeColor={stroke};strokeWidth=1.7;shadow=0;" '
+            f'style="blockArrow={direction};fillColor={fill};strokeColor={stroke};strokeWidth=1.7;fontFamily=Arial;fontSize=12;fontStyle=0;shadow=0;rounded=0;" '
             f'vertex="1" parent="1">\n'
             f'          <mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry" />\n'
             f'        </mxCell>'
@@ -354,11 +347,10 @@ class DiagramBuilder:
     ) -> str:
         cid = self._next_id("e")
         dash = "dashed=1;dashPattern=6 4;" if dashed else ""
-        b_flag = ";fontStyle=1" if bold else ""
         style = (
-            f"edgeStyle=orthogonalEdgeStyle;html=1;startArrow={start_arrow};endArrow={end_arrow};strokeColor={color};"
+            f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;html=1;startArrow={start_arrow};endArrow={end_arrow};strokeColor={color};"
             f"strokeWidth={stroke_w};{dash}plainEdgeLabel=1;labelBackgroundColor=none;"
-            f"fontSize={font_size:g}{b_flag};fontColor=#1E293B;"
+            f"fontFamily=Arial;fontSize={max(12.0, font_size):g};fontStyle=0;fontColor=#0a0a0a;shadow=0;"
             f"exitX={ex};exitY={ey};entryX={nx};entryY={ny};"
         )
         src_attr = f' source="{src}"' if src else ""
@@ -393,12 +385,12 @@ class DiagramBuilder:
 
     def to_xml(self) -> str:
         body = "\n".join(self.cells)
-        return (
+        raw_xml = (
             f'<mxfile host="app.diagrams.net" modified="2026-12-10T18:00:00.000Z" agent="Spartina Forge v6" version="24.7.17">\n'
             f'  <diagram id="{escape(self.diagram_id)}" name="{escape(self.title)}">\n'
             f'    <mxGraphModel dx="{self.width}" dy="{self.height}" grid="1" gridSize="10" guides="1" tooltips="1" '
             f'connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="{self.width}" pageHeight="{self.height}" '
-            f'background="#fafaf8" canvasBorder="0">\n'
+            f'shadow="0" background="#fafaf8" canvasBorder="0">\n'
             f'      <root>\n'
             f'        <mxCell id="0" />\n'
             f'        <mxCell id="1" parent="0" />\n'
@@ -408,6 +400,12 @@ class DiagramBuilder:
             f'  </diagram>\n'
             f'</mxfile>\n'
         )
+        scripts_dir = str(REPO_ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import upgrade_portfolio_drawio as upgrader
+
+        return upgrader.upgrade_drawio_xml(raw_xml, self.stem)
 
 
 def build_00_rag_vs_ft() -> DiagramBuilder:

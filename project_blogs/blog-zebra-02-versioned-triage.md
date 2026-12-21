@@ -16,31 +16,40 @@ tags:
 
 # Which edition answers the ticket?
 
-A developer building a Zebra handheld application wanted to enable Free-Form OCR from code. The forum post linked to the DataWedge 11.2 guide for Set Config and to the `latest` guide for Switch Data Capture. One reply pointed to an image capture example. The developer then clarified that the application needed recognized text and asked about the separate OCR setting. The documents looked related, but each one needed to be checked against the operation and version in the request. [Archived forum conversation](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html)
+A developer asks how to enable Free-Form OCR from code, citing DataWedge 11.2 **Set Config** alongside `latest` **Switch Data Capture**. Answering from the first search hit conflates two software editions and two distinct APIs. Pin both the operation and the installed build before replying or editing a guide.
 
-## Compare the same field in two editions
+## Compare the same field across editions
 
-Set Config changes a DataWedge profile. Switch Data Capture changes the capture input at runtime, with the change in effect until DataWedge switches profiles. Start with the Set Config field below. When investigating the switch command, read its own contract and examples for the target version. [Set Config](https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/) · [Switch Data Capture](https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/)
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-title">Naive: edition-blind reply</p>
+<p>Treats a missing 11.2 row as a universal bug and mixes profile config with runtime capture switching.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-title">Verified: edition-pinned triage</p>
+<p>Compares identical tables across editions, splits <code>Set Config</code> (profile) from <code>Switch Data Capture</code> (runtime until profile switch), and asks the installed build.</p>
+</div>
+</div>
 
-| Evidence | What it establishes |
-| --- | --- |
-| Archived opening post | The application needs programmatic text recognition. The post cites the 11.2 guide and leaves the target installed build unspecified. |
-| DataWedge 11.2, Set Config, Workflow Input Parameters | The `selected_workflow_name` list includes `free_form_capture`. A separate example uses that value for Free-Form Image Capture. The list has no `free_form_ocr` entry. |
-| DataWedge 15.0, same operation and table | The list includes `free_form_capture` and `free_form_ocr` as distinct values. The Workflow Input guide describes Free-Form OCR as extracting text from an image. |
+| Source | What it establishes |
+|---|---|
+| Archived post | Needs programmatic OCR text; cites 11.2 but omits installed build |
+| DataWedge 11.2 `Set Config` | `selected_workflow_name` lists `free_form_capture`; omits `free_form_ocr` |
+| DataWedge 15.0 `Set Config` | Lists `free_form_capture` and `free_form_ocr` separately; Workflow Input defines OCR |
 
-Keep the missing row tied to the 11.2 **document**. The newer table shows that the 15.0 document describes the requested setting. Establishing whether it works on a particular build or device requires version-specific support evidence. A forum reply reports that the documentation was updated, but gives no installed build from the original developer. [11.2 Set Config table](https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters) · [15.0 Set Config table](https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters) · [15.0 Workflow Input](https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/)
+The missing row proves only that the **11.2 page** omits it—not whether a specific 11.2 build lacks runtime support.
 
-## Choose who needs to do what next
+## Applied in Zebra versioned triage
 
-For support, ask which DataWedge build the application will target. If the customer has several device configurations under consideration, give the documented 15.0 behavior as a conditional answer. The 15.0 Set Config table can explain what its profile setting means, while the separate question about switching still needs the matching command evidence.
+In our Zebra workflow, support requests the target DataWedge build (giving 15.0 behavior conditionally), while the writer logs operation, field, and edition for engineering to pick an 11.2 fix or compatibility link.
 
-For the writer, record the action, field, edition and observation so engineering can check the supported contract. If engineering confirms the target 11.2 build accepts the OCR setting, the missing row is a candidate correction in that edition. If support starts in a later build, a release note or compatibility link would help readers choose the right guide. This applies the same decision process to an archived ticket that names two different source editions. [Zebra project audit](blog-zebra-techdocs.html)
+*Scope & attribution:* Applies the Forge × Zebra triage model to one archived thread; runtime behavior on a given build still requires release-specific confirmation. [Thread](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html) · [11.2 table](https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters) · [15.0 table](https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters) · [Workflow Input](https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/) · [Switch Data Capture](https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/) · [Zebra audit](blog-zebra-techdocs.html)
 
-## Try a patch-level decision
+## Quick self-check
 
-An integrator has confirmed DataWedge `15.0.68`. They ask why a setting in the 15.0 Set Config table, **Auto-capture Mode** for Free-Form OCR, is unavailable. They give you a device and exact build. Which source resolves the timing, and what should support say before changing the guide? [DataWedge 15.0 release notes](https://techdocs.zebra.com/datawedge/15-0/guide/about/)
+An integrator on confirmed DataWedge `15.0.68` cannot find **Auto-capture Mode** for Free-Form OCR, despite seeing it in the 15.0 table. Which source resolves this before changing the guide? [Release notes](https://techdocs.zebra.com/datawedge/15-0/guide/about/)
 
 <details>
-<summary>Check your reasoning</summary>
-<p>Read the patch-specific release notes. Zebra lists this Auto-capture Mode under <code>15.0.69</code>, one patch after the integrator's reported build. Tell the integrator where the documented introduction sits and check supported upgrade options for their device. A writer can consider a minimum-build note next to the entry if readers are relying on the shared 15.0 table. A device check would be a separate way to confirm behavior. <a href="https://techdocs.zebra.com/datawedge/15-0/guide/about/#newindatawedge15069">DataWedge 15.0.69 release notes</a></p>
+<summary>Check yourself</summary>
+<p>Check the patch release notes: Auto-capture Mode ships in <code>15.0.69</code>, one patch newer. Point the customer to the upgrade path and consider adding a minimum-build note on the shared 15.0 table. <a href="https://techdocs.zebra.com/datawedge/15-0/guide/about/#newindatawedge15069">15.0.69 notes</a></p>
 </details>

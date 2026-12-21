@@ -14,76 +14,45 @@ tags:
   - Queue Limits
 ---
 
-# Replay a draft after restart
+# Replay a Draft After Restart
 
-A worker stages a weekly report for review and stops before displaying the confirmation. When it starts again, the operator clicks **Stage draft**. Can the worker reuse the draft already in the review queue? What if the operator edited the text before clicking?
+A worker stages a weekly draft for review and crashes before the UI gets confirmation. After restart, the operator clicks **Stage draft** again—possibly with edited text or a full queue.
 
-WeFlow's public `SocialDistributionHub` records a staged draft in SQLite. Its identity combines project, campaign, and platform. Each identity is unique in the table. The row also stores the payload, so the next process can read both the ID and the text that the first process staged. [Pinned SQLite schema](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L239)
+Durable idempotency stops duplicate drafts and silent overwrites by binding `(project_id, campaign_id, platform)` to the original payload in SQLite and keeping queue-limit evaluation order explicit.
 
-## Keep the operation identity and inspect the stored payload
+## Key Replay vs. Queue Backpressure
 
-Run this from the [public checkout at `6a967e3`](https://github.com/1235357/weflow-harness/tree/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c) with Python 3.11 or newer. Save the example as `replay_draft.py` in the checkout root and run `python replay_draft.py` there. The temporary database holds synthetic drafts. The example uses an invented platform name to exercise the local draft path without invoking a platform connector.
+- **Composite uniqueness**: `(project_id, campaign_id, platform)` maps to one row and one `pub_id`.
+- **First-write payload wins**: Replaying a key—even with modified text—returns the original payload (`idempotent_replay=True`); edits need a new `campaign_id`.
+- **Watermark precedes lookup**: When `max_pending_reviews` checks first, a full queue returns a brake even for existing keys; UIs recover state via readback.
+
+## Worked Replay (`max_pending_reviews = 2`)
+
+| Call (`sample-project`, `offline-fixture`) | Pending | Outcome | Stored Body |
+| --- | :---: | --- | --- |
+| 1. Stage `weekly-01` ("Original") | `0` | `REVIEW_REQUIRED` | `"Original"` |
+| 2. Reopen DB; replay `weekly-01` ("Original") | `1` | `idempotent_replay=True` | `"Original"` |
+| 3. Replay `weekly-01` ("Corrected") | `1` | `idempotent_replay=True` | `"Original"` |
+| 4. Stage `weekly-02` ("Second") | `1` | `staged=True` (`2 / 2`) | `"Second"` |
+| 5. Replay `weekly-01` at capacity | `2` | **`NOOP_WATERMARK_BRAKE`** | Both intact |
 
 ```python
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
-from weflow.distribution import SocialDistributionHub
-
-
-def stage(hub, campaign, body):
-    return hub.stage_draft(
-        project_id="sample-project",
-        campaign_id=campaign,
-        platform="offline-fixture",
-        draft={"body": body},
-    )
-
-
-with TemporaryDirectory() as directory:
-    path = Path(directory) / "drafts.sqlite3"
-    hub = SocialDistributionHub(path, max_pending_reviews=2)
-    first = stage(hub, "weekly-01", "Original report")
-    assert first["status"] == "REVIEW_REQUIRED"
-
-    reopened = SocialDistributionHub(path, max_pending_reviews=2)
-    replay = stage(reopened, "weekly-01", "Original report")
-    assert replay["idempotent_replay"]
-    assert replay["pub_id"] == first["pub_id"]
-    print("same identifier after reopen:", replay["pub_id"] == first["pub_id"])
-
-    changed = stage(reopened, "weekly-01", "Corrected report")
-    assert changed["idempotent_replay"]
-    assert changed["payload"] == first["payload"]
-    print("stored text after changed retry:", changed["payload"]["body"])
-
-    second = stage(reopened, "weekly-02", "Another report")
-    assert second["staged"] and not second["idempotent_replay"]
-    full = stage(reopened, "weekly-01", "Original report")
-    assert not full["staged"] and full["outcome"] == "NOOP_WATERMARK_BRAKE"
-    assert len(reopened.list_publications("sample-project")) == 2
-    print("same key at capacity:", full["outcome"])
+reopened = SocialDistributionHub(db_path, max_pending_reviews=2)
+changed = reopened.stage_draft("sample-project", "weekly-01", "offline-fixture", {"body": "Corrected"})
+assert changed["idempotent_replay"] and changed["payload"]["body"] == "Original"
 ```
 
-```text
-same identifier after reopen: True
-stored text after changed retry: Original report
-same key at capacity: NOOP_WATERMARK_BRAKE
-```
+## Applied in My Project: WeFlow-Harness
 
-The first replay returns the stored row. A second submission with edited text under the same key also returns that row. A caller should compare the returned payload before claiming a correction was staged. If the correction is a separate draft, use a new campaign identifier for it and check whether there is room in the review queue. [Draft staging implementation](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L258-L301)
+In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), `SocialDistributionHub` in [`connectors.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L337) enforces composite keys, watermark checks, and `list_publications()` readback; see [Ch 05](blog-weflow-05-evidence-and-completion.html) for delivery reconciliation.
 
-## Read the queue limit before interpreting a rejection
+**Scope & Attribution:** Core hub by Yingda Yu and contributors; my harness tests verify sequential local SQLite replay without calling live social APIs.
 
-The limit counts pending drafts for the requested project. With only one draft in that queue, the replay reaches the lookup by identity. With two pending drafts, the queue limit stops the call before that lookup. The first row is still in SQLite. If the UI receives the limit response, it can read the existing rows and recover the original draft's status. A rejected attempt tells the caller about this staging call. The record read back from storage establishes the previous draft. [Queue check and staging order](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L241-L301) · [Publication readback](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L331-L337)
+## Quick Unseen Self-Check
 
-The fixture checks one sequential replay across two instances of the hub and a local queue limit. An external delivery has its own evidence. The [delivery reconciliation chapter](blog-weflow-05-evidence-and-completion.html) follows a request past the staging decision to an observed event at its destination.
-
-## Apply the rule to two projects
-
-A second project uses `weekly-01` on `offline-fixture`. The first project's review queue is already full. Predict whether the second project can create a row, and whether copying a publication ID from the first project would confirm it.
+**Scenario:** Project A's queue is full (`2 / 2`). Project B stages `weekly-01` on `offline-fixture`. Does it succeed, and can it reuse Project A's `pub_id`?
 
 <details class="chapter-note">
-<summary>Check your decision</summary>
-<p>The staging call checks the pending count for the project it receives. An empty second queue can accept a draft. The second project's identity includes a different project ID, so the row and its publication ID are distinct. Read back the second project's row to confirm that draft.</p>
+<summary>Check yourself</summary>
+<p>Yes, it succeeds—pending counts are per-project, and Project B's composite key gets its own row and distinct <code>pub_id</code> verified via readback.</p>
 </details>

@@ -16,40 +16,55 @@ tags:
 
 # When does one NewsPulse run end?
 
-Suppose you run Analyze for `AAPL` over 90 days. Before running Correlation, you shorten the window to 30 days. Both response cards would show the same ticker, so a screen could make them look like two steps of one run. The NewsPulse browser console prevents this combination by remembering the inputs from the first operation. [Pinned public console source](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L5)
+Run **Analyze** for `AAPL` over 90 days, then switch the window to 30 days before clicking **Correlation**. Both cards still display `AAPL`, disguising mismatched time windows as one run.
 
-## Reset when a request changes
+Multi-step clients must pin the full normalized request tuple across steps and mark pasted bundles unverified without a backend run ID.
 
-The console trims and uppercases the ticker and converts the history window to a number. It stores those values together with the operating mode and the normalized endpoint for that run. Before the next operation it compares the new values with the stored ones. If they differ, the existing cards remain visible and the console asks for a reset before making another request.
+## Pin normalized inputs across stages
 
-The table records a local replay of the public console's script in synthetic mode. You can repeat the steps in the console. Each row starts from the 90-day Analyze result. [Console controls and request code](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5)
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-badge">UNPINNED UI</p>
+<p class="compare-title">Ticker match hides drift</p>
+<p>Pairs 90-day Analyze with 30-day Correlation under one <code>AAPL</code> label.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-badge">PINNED RUN STATE</p>
+<p class="compare-title">Locks full request tuple</p>
+<p>Saves ticker, window, mode, and endpoint at Step 1; blocks drift until reset.</p>
+</div>
+</div>
 
-| Change after Analyze | What happens next |
+## Replay & import provenance
+
+Starting from 90-day `AAPL` Analyze in synthetic mode:
+
+| Edit after 90-day Analyze | Observed behavior |
 | --- | --- |
-| Change `90` to `30` and select **Run correlation** | The console says **Inputs changed. Reset first.** The 90-day Analyze card remains the only result. |
-| Keep `90` and enter ` aapl ` | The normalized ticker is still `AAPL`. Correlation runs with the 90-day window. |
-| Set `30`, reset, and run the pipeline | Analyze and Correlation both show `?days=30`. The Signal request is `GET /signal/AAPL`. The console's history check still covers that step, even though the request URL omits the window. |
+| Set `30` → **Run correlation** | Blocked: **Inputs changed. Reset first.** |
+| Keep `90`, enter ` aapl ` | Normalizes to `AAPL`; runs cleanly. |
+| Reset at `30`, run pipeline | `?days=30` pinned; guard covers `GET /signal/AAPL`. |
 
-## Check what an imported bundle proves
-
-Paste this synthetic bundle into the console's import view. Analyze uses the 30-day fixture counts and Correlation uses the 90-day fixture count. The code checks three response bodies for a consistent ticker and validates each operation's fields. [Import validation and display labels](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L5)
+Pasting a mismatched bundle (`"days": 30` Analyze + `"days": 90` Correlation) passes field checks yet flags **Imported response — not independently verified**:
 
 ```json
-{
-  "analyze": {"message":"success","ticker":"AAPL","articles":90,"new_articles":30,"days":30},
-  "correlation": {"message":"success","ticker":"AAPL","correlation":0.24,"best_lag":1,"pairs":72,"days":90},
-  "signal": {"message":"success","ticker":"AAPL","signal":"neutral","backtest_days":20,
-             "backtest_accuracy":0.45,"baseline_accuracy":0.55}
-}
+{"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
 ```
 
-The bundle passes and receives the console's **Imported response — not independently verified** label. A shared run identifier or source-snapshot reference from the backend would give readers a way to check whether the records belong together.
+## Applied in NewsPulse CS 310
 
-## Try it on a different service
+Guards live in the [pinned console](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5). See [Chapter 1](blog-newspulse-cs310.html) and the [NewsPulse brief](projects/newspulse-cs310.html).
 
-A reporting tool imports a table and a chart. Both say `Q3` and pass schema validation. The chart was exported before refunds were posted. What single piece of evidence would help you decide whether to publish them together?
+*Scope & attribution:* Synthetic-mode replay of the public console; proving backend coherence requires a shared `run_id` or snapshot digest.
+
+## Quick unseen self-check
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Verify artifact provenance</p>
+<p>A <code>Q3</code> table and <code>Q3</code> chart both pass schema checks, yet the chart predates late refunds. What single field decides if they match?</p>
+</div>
 
 <details>
-<summary>Check your reasoning</summary>
-<p>Compare the source snapshot recorded by each export. If they came from different revisions, regenerate both from one snapshot. A shared quarter label describes the period covered and leaves the underlying revision open.</p>
+<summary>Check yourself</summary>
+<p>Compare the source snapshot revision in each export. Shared <code>Q3</code> labels only name the period; mismatched revisions require regenerating both from one snapshot.</p>
 </details>

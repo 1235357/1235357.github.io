@@ -1,15 +1,16 @@
 """Dynamic Graphical Mind-Map / System Atlas Navigator GUI (atlas.html + embedded stage)."""
 from html import escape
 from project_pages import BRAND_MARK_HTML, render_main_navigation
-from project_paths import CROSS_PROBLEM_EDGES, PROJECT_PATHS
+from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS
 
 
 ATLAS_LABS = (
-    ('lab-inspector', 'WebGPU PDF Inspector', 'browser-rag/inspector.html', '#002fa7', 'Upload any PDF locally and inspect UTF-16 spans + BM25/WebGPU retrieval.'),
-    ('lab-notebook', 'Search public project notes', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Inspect ranked passages from notes on real projects, then open the pinned sources.'),
-    ('lab-systems', 'Multi-System Glass-Box Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live interactive cells: SQL RBAC, Strata MoE/KV, RoleToolPruner+SHA-256, OSEF CM.'),
-    ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Interactive L1-L6 bridge architecture, auth boundaries, and reboot recovery.'),
+    ('lab-inspector', 'WebGPU PDF Inspector', 'browser-rag/inspector.html', '#002fa7', 'Load any local PDF and inspect UTF-16 spans + BM25/WebGPU retrieval.'),
+    ('lab-notebook', 'Jupyter RAG Notebook', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Run 8 live RAG cells over 64 docs and public project sources.'),
+    ('lab-systems', 'Systems Glass-Box Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live cells: SQL RBAC, MoE VRAM math, SHA-256 locks, and OSEF pooling.'),
+    ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Inspect L1–L6 bridge auth, reboot recovery, and privilege stops.'),
 )
+
 
 def render_project_picker(available_pages, article_dates):
     links = []
@@ -33,10 +34,12 @@ def render_project_picker(available_pages, article_dates):
                 f'aria-label="{escape(latest_label, quote=True)}"><span>Latest</span> '
                 f'{escape(latest[1].split(" · ", 1)[-1])}</a>'
             )
+        part = PART_BY_PROJECT_ID.get(pillar['id'])
+        part_prefix = f'{part["numeral"]} · ' if part else ''
         links.append(
             f'<li style="--route-accent:{escape(pillar["color"], quote=True)}">'
             f'<a href="{escape(first_page, quote=True)}" data-project-path="{escape(pillar["id"], quote=True)}">'
-            f'{escape(pillar["short"])} <span>{escape(chapters[0][1].split(" · ", 1)[-1])}</span></a>{latest_link}</li>'
+            f'{escape(pillar["short"])} <span>{escape(part_prefix + chapters[0][1].split(" · ", 1)[-1])}</span></a>{latest_link}</li>'
         )
     if not links:
         return ''
@@ -60,10 +63,11 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     """Render interactive SVG + HTML Dynamic Mind-Map / System Atlas navigator."""
     cx, cy = 560, 290
     hub_positions = {
-        'rag': (155, 105), 'weflow': (425, 105), 'strata': (695, 105), 'agent-continue': (965, 105),
-        'email-mcp': (155, 222), 'osef': (965, 222),
-        'llava-gi': (155, 365), 'zebra': (965, 365), 'cs496': (560, 425),
-        'debate': (155, 535), 'reviewreceipt': (425, 535), 'newspulse': (695, 535), 'writing': (965, 535),
+        'rag': (155, 90), 'weflow': (425, 90), 'agent-continue': (695, 90), 'strata': (965, 90),
+        'email-mcp': (155, 205), 'osef': (965, 205),
+        'llava-gi': (155, 310), 'zebra': (965, 310),
+        'debate': (155, 415), 'cs496': (965, 415),
+        'reviewreceipt': (290, 525), 'newspulse': (560, 525), 'writing': (830, 525),
     }
 
     svg_edges = []
@@ -109,7 +113,9 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         if not chapters:
             continue
         total_chapters += len(chapters)
-        chapter_label = '1 article' if len(chapters) == 1 else f'{len(chapters)} articles'
+        part = PART_BY_PROJECT_ID.get(pid)
+        part_tag = f'{part["numeral"]} · ' if part else ''
+        chapter_label = '1 note' if len(chapters) == 1 else f'{len(chapters)} notes'
         hub_href = _resolve_href(pillar['hub_href'], path_prefix)
 
         svg_edges.append(
@@ -117,7 +123,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'stroke="{pillar["color"]}" data-pillar="{pid}"/>'
         )
 
-        # Lay out focused chapter pills in a spacious non-overlapping 2-column grid (visible when pillar is focused)
+        # Lay out focused chapter pills in a non-overlapping 2-column grid.
         n = len(chapters)
         cols = 2 if n > 4 else 1
         pill_w = 340 if cols == 2 else 420
@@ -136,13 +142,13 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'<g class="atlas-focus-hub" tabindex="0" role="button" aria-label="Back to all projects" '
             f'data-pillar="{pid}" data-pillar-toggle="{pid}" data-focus-viewbox="{focus_viewbox}" '
             f'data-node-title="{escape(pillar["label"], quote=True)}" '
-            f'data-node-pillar="{escape(pillar["short"], quote=True)}" '
+            f'data-node-pillar="{escape(part_tag + pillar["short"], quote=True)}" '
             f'data-node-desc="{escape(pillar["summary"], quote=True)}" '
             f'data-node-href="{escape(hub_href, quote=True)}">'
             f'<rect x="380" y="64" width="360" height="58" rx="0" '
             f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2.2"/>'
             f'<text class="atlas-pillar-title" x="560" y="88" text-anchor="middle" fill="#0a0a0a">{escape(pillar["label"])}</text>'
-            f'<text class="atlas-pillar-count" x="560" y="108" text-anchor="middle" fill="{pillar["color"]}">{chapter_label} · Back to map</text>'
+            f'<text class="atlas-pillar-count" x="560" y="108" text-anchor="middle" fill="{pillar["color"]}">{escape(part_tag + chapter_label)} · Back to map</text>'
             '</g>'
         )
 
@@ -162,7 +168,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             svg_nodes.append(
                 f'<a class="atlas-leaf-node{cur_cls}" href="{escape(href, quote=True)}" '
                 f'data-pillar="{pid}" data-node-title="{escape(short_label, quote=True)}" '
-                f'data-node-pillar="{escape(pillar["label"], quote=True)}" '
+                f'data-node-pillar="{escape(part_tag + pillar["short"], quote=True)}" '
                 f'data-node-desc="{escape(desc, quote=True)}" '
                 f'data-node-href="{escape(href, quote=True)}">'
                 f'<rect x="{lx:.1f}" y="{ly:.1f}" width="{pill_w}" height="{pill_h}" rx="0" '
@@ -182,19 +188,19 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
             f'<g class="atlas-pillar-node" tabindex="0" role="button" aria-pressed="false" '
             f'data-pillar="{pid}" data-pillar-toggle="{pid}" '
             f'data-node-title="{escape(pillar["label"], quote=True)}" '
-            f'data-node-pillar="{escape(pillar["short"], quote=True)}" '
+            f'data-node-pillar="{escape(part_tag + pillar["short"], quote=True)}" '
             f'data-node-desc="{escape(pillar["summary"], quote=True)}" '
             f'data-node-href="{escape(hub_href, quote=True)}">'
             f'<rect x="{px - 104}" y="{py - 26}" width="208" height="52" rx="0" '
             f'fill="{pillar["soft"]}" stroke="{pillar["color"]}" stroke-width="2"/>'
             f'<text class="atlas-pillar-title" x="{px}" y="{py - 4}" text-anchor="middle" fill="#0a0a0a">{escape(pillar["short"])}</text>'
-            f'<text class="atlas-pillar-count" x="{px}" y="{py + 15}" text-anchor="middle" fill="{pillar["color"]}">{chapter_label}</text>'
+            f'<text class="atlas-pillar-count" x="{px}" y="{py + 15}" text-anchor="middle" fill="{pillar["color"]}">{escape(part_tag + chapter_label)}</text>'
             '</g>'
         )
 
         fallback_groups.append(
             f'<article class="atlas-pillar-card" data-pillar="{pid}" style="--pillar-accent:{pillar["color"]};--pillar-soft:{pillar["soft"]}">'
-            f'<p class="atlas-card-eyebrow">{chapter_label}</p>'
+            f'<p class="atlas-card-eyebrow">{escape(part_tag + chapter_label)}</p>'
             f'<h3><a href="{escape(hub_href, quote=True)}">{escape(pillar["label"])} →</a></h3>'
             f'<p class="atlas-card-summary">{escape(pillar["summary"])}</p>'
             f'<ul class="atlas-card-list">{"".join(leaf_links)}</ul>'
@@ -216,7 +222,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         svg_nodes.append(
             f'<a class="atlas-lab-node" href="{escape(href, quote=True)}" '
             f'data-pillar="labs" data-node-title="{escape(lab_title, quote=True)}" '
-            f'data-node-pillar="Live Computation Lab" '
+            f'data-node-pillar="Live Browser Lab" '
             f'data-node-desc="{escape(lab_desc, quote=True)}" '
             f'data-node-href="{escape(href, quote=True)}">'
             f'<rect x="{lx:.1f}" y="{lab_y - 20}" width="{lab_w}" height="40" rx="0" '
@@ -227,15 +233,16 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
         )
 
     # Center root node
+    part_count = len(GITBOOK_PARTS)
     svg_nodes.append(
-        f'<g class="atlas-root-node" data-node-title="Zhentong (Tony) Ye — Engineering Atlas" '
-        f'data-node-pillar="{path_count} projects · {total_chapters} articles" '
-        f'data-node-desc="Choose a project to read its articles or show relationships between projects." '
-        'data-node-link-label="Browse engineering notes →" '
+        f'<g class="atlas-root-node" data-node-title="6-Part Engineering Learning Notes GitBook" '
+        f'data-node-pillar="{part_count} parts · {path_count} projects · {total_chapters} notes" '
+        f'data-node-desc="Select any project to open its GitBook chapters, or compare projects across shared engineering problems." '
+        'data-node-link-label="Open 6-Part Learning Notes →" '
         f'data-node-href="{escape(_resolve_href("blog.html", path_prefix), quote=True)}">'
         f'<rect x="{cx - 102}" y="{cy - 28}" width="204" height="56" rx="0" fill="#0a0a0a" stroke="#002fa7" stroke-width="2.5"/>'
-        f'<text class="atlas-root-title" x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#ffffff">SYSTEMS ATLAS</text>'
-        f'<text class="atlas-root-sub" x="{cx}" y="{cy + 14}" text-anchor="middle" fill="#e6edfa">{path_count} projects · {total_chapters} articles</text>'
+        f'<text class="atlas-root-title" x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#ffffff">6-PART GITBOOK</text>'
+        f'<text class="atlas-root-sub" x="{cx}" y="{cy + 14}" text-anchor="middle" fill="#e6edfa">{path_count} projects · {total_chapters} notes</text>'
         '</g>'
     )
 
@@ -270,7 +277,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 <div class="atlas-head">
   <div>
     <h2 id="atlas-stage-title">Project map</h2>
-    <p class="atlas-subtitle">Choose a project for its articles. Compare projects to read two lessons about a shared problem.</p>
+    <p class="atlas-subtitle">Maps all {part_count} Learning Notes GitBook parts to {path_count} projects, {total_chapters} notes, and {len(labs_visible)} live labs.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
 </div>
@@ -295,11 +302,11 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 </div>
 <div class="atlas-preview-bar" data-atlas-preview aria-live="polite">
   <div class="atlas-preview-copy">
-    <span class="atlas-preview-kicker" data-atlas-preview-kicker>{path_count} projects · {total_chapters} articles · {len(labs_visible)} labs</span>
+    <span class="atlas-preview-kicker" data-atlas-preview-kicker>{part_count} GitBook parts · {path_count} projects · {total_chapters} notes</span>
     <strong class="atlas-preview-title" data-atlas-preview-title>Choose a project or lab</strong>
     <p class="atlas-preview-desc" data-atlas-preview-desc></p>
   </div>
-  <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Browse engineering notes →</a>
+  <a class="atlas-preview-link" data-atlas-preview-link href="{escape(_resolve_href('blog.html', path_prefix), quote=True)}">Open 6-Part Learning Notes →</a>
 </div>
 {related_list}
 {cards_block}
@@ -321,8 +328,8 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
-<title>System Atlas &amp; Mind-Map Navigator — Zhentong Ye</title>
-<meta name="description" content="Explore engineering projects, their articles, the problems they share, and browser labs.">
+<title>Project Map &amp; 6-Part GitBook Atlas — Zhentong Ye</title>
+<meta name="description" content="Interactive map connecting all 6 Learning Notes GitBook parts, 13 projects, 51 notes, and live browser labs.">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page atlas-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -332,5 +339,5 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
 <main class="portfolio-main" id="main-content">
 {atlas_html}
 </main>
-<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>
+<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Embedded 6-Part Engineering Learning Notes.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''

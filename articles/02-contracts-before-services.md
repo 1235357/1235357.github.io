@@ -13,24 +13,24 @@ tags: [nu-mscs, type/article, domain/financial-rag, software-design, api]
 
 # Contracts before services
 
-A financial dashboard sends the same question twice. Both responses have an empty answer. In the first, the search completed and found no usable passage. In the second, the query service stopped before it could return evidence. The dashboard should suggest rephrasing the first question and show a service error for the second. Looking only at the answer field makes those two cases indistinguishable.
+A financial dashboard sends the same question twice and gets an empty `answer` both times. On the first call, retrieval finished cleanly but found no supporting passage; on the second, the backend crashed before searching. If the caller only checks `answer == ""`, it cannot tell whether to ask the user to rephrase or page on-call.
 
-Follow the companion Python API at commit `b94c92f`. Its `POST /v1/query` handler gives the caller three places to look: HTTP status, the machine-readable `error_code`, and any retained evidence. The example below runs that handler through FastAPI's in-process `TestClient` with controlled query services. The site hosts a separate browser Notebook for the retrieval and answer stages. [Pinned Python API](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278)
+A production RAG API therefore defines its failure contract before its retrieval logic. Every caller reads three orthogonal fields: HTTP status code, machine-readable `error_code`, and retained `evidence`.
 
 <div class="notebook-callout">
-<span><strong>Follow the browser stages.</strong> Inspect the returned passages in <code>In [4]</code> and the support check in <code>In [7]</code>. These exercises run in the Notebook and give you a result to compare with the Python request trace below.</span>
+<span><strong>Compare with the browser pipeline:</strong> Inspect scored candidates in <code>In [4]</code> and claim checks in <code>In [7]</code> before tracing the Python HTTP envelope below.</span>
 <a href="browser-rag/notebook.html#cell-retrieval">Open In [4] Query Pipeline →</a>
 </div>
 
 ## Follow one HTTP request
 
-Follow each row from the request body to the client’s next action. The first row stops at validation. The next two send the same valid question to the query service. The fixture gives both paths an empty answer, with different status and diagnostic fields.
+Trace each row left-to-right from the incoming JSON body to the client’s next UI action. Validation rejects bad schemas before touching the query service; valid requests enter the service and return distinct envelopes for empty evidence versus runtime faults.
 
 <figure class="kunling-figure" id="contract-api-flow-figure">
 <div class="diagram-scroll-frame">
 <img src="figures/02-contract-api-flow.svg" alt="Three authenticated fixture requests: the extra field returns 422 before calling the service; the valid request returns 200 with no evidence or 503 when the service raises." loading="eager" decoding="async">
 </div>
-<figcaption>Figure 1 · Three requests to the same Python handler in the test fixture. Read the service column before choosing a client action. The case of generation failing after evidence has passed appears in the table below. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · Three paths through POST /v1/query: extra fields stop at 422 with zero service calls, empty retrieval completes with 200 and error_code=null, and backend exceptions return 503 with query_service_unavailable. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 <a id="system-functional-decomposition-diagram-nodes-1-6"></a>
@@ -38,109 +38,92 @@ Follow each row from the request body to the client’s next action. The first r
 ### What the handler checks
 
 <ol class="process">
-  <li><strong>Authenticate the caller.</strong><span>The handler requires the configured bearer credential. A valid request without it returns 401.</span></li>
-  <li><strong>Check the request shape.</strong><span>The Pydantic request model allows a single nonblank <code>question</code> of at most 500 characters. Additional fields produce 422 on the authenticated path.</span></li>
-  <li><strong>Route to the intended operation.</strong><span><code>/v1/query</code> takes a question. The separately attached <code>/v1/statement</code> route has its own schema for selecting a statement cell.</span></li>
-  <li><strong>Send the question to the configured service.</strong><span>The handler injects a query service. That service owns retrieval and any evidence gate. Request IDs correlate the HTTP response with the outcome.</span></li>
-  <li><strong>Report a dependency failure.</strong><span>A query-service exception produces <code>503</code> with empty evidence. A generation failure after evidence passed retains the gated passages and keeps <code>answer</code> empty.</span></li>
-  <li><strong>Return the completed result.</strong><span>A normal response includes <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code>, and <code>evidence</code>. A consumer checks the fields before displaying a draft.</span></li>
+  <li><strong>Authenticate caller</strong><span>Require the configured bearer token; reject missing or invalid credentials with <code>401</code>.</span></li>
+  <li><strong>Validate strict schema</strong><span>Allow only one nonblank <code>question</code> (≤ 500 chars); reject extra fields like <code>top_k</code> with <code>422</code>.</span></li>
+  <li><strong>Bind request ID</strong><span>Echo <code>X-Request-ID</code> on every response header and JSON body for log correlation.</span></li>
+  <li><strong>Invoke query service</strong><span>Delegate retrieval and evidence gating while keeping the HTTP layer stateless.</span></li>
+  <li><strong>Preserve partial evidence</strong><span>Return <code>503</code>/<code>504</code> on dependency or generation outages; retain gated passages whenever evidence already passed.</span></li>
+  <li><strong>Return typed envelope</strong><span>Expose <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code>, and <code>evidence</code> explicitly.</span></li>
 </ol>
 
-## Strict Pydantic & FastAPI request implementation
+## Failure is part of the interface
 
-A client might send `top_k` because a different endpoint accepts it. The simplest way to find out how this API behaves is to send the extra field and count calls to its query service. The fixture below also sends the same valid body to two service implementations, one that returns no evidence and one that raises before returning.
+Inspect HTTP status first, then `error_code` and `evidence_passed`. That three-field boundary separates client mistakes, semantic abstentions, and infrastructure outages:
 
-To reproduce the trace, check out `b94c92f0fa4c98914e5a2907e5044a943bea134a` in the [companion Python repository](https://github.com/1235357/nvidia-financial-rag/tree/b94c92f0fa4c98914e5a2907e5044a943bea134a), create an isolated Python environment with `python -m venv .venv`, and install `python -m pip install ".[api]"` inside it. Run this script with that interpreter. It uses synthetic data, an ephemeral credential, and in-process HTTP handling.
+| HTTP Status &amp; Fields | Meaning | Dashboard Action |
+| --- | --- | --- |
+| `401` | Bearer credential missing or invalid | Prompt re-authentication; keep query text intact. |
+| `422`, `extra_forbidden` (`["body", "top_k"]`) | Client sent an unsupported parameter | Surface integration error; do not retry unchanged. |
+| `200`, `error_code=null`, `evidence_passed=false` | Search ran; no usable passage passed gate | Suggest narrowing the period, metric, or source. |
+| `200`, `evidence_passed=true`, `answer=""` | Evidence-only mode or prompt budget withheld draft | Render retained passages and citations directly. |
+| `503`, `query_service_unavailable` | Query service raised before returning evidence | Show service outage banner; log `request_id`. |
+| `503` / `504`, `generation_unavailable` / `generation_timeout` | Optional LLM stage failed after evidence passed | Keep gated passages visible; flag draft outage separately. |
+
+### Minimal contract test & trace
+
+Running three requests against `create_app` via FastAPI’s `TestClient` proves the boundary in 20 lines — watch the service call counter (`fixture.calls`) stay `0` on `422` and `1` on both valid calls:
 
 ```python
 from secrets import token_urlsafe
-
 from fastapi.testclient import TestClient
 from nvidia_rag.api import create_app
 from nvidia_rag.core import build_grounded_context
 
-
 class FixtureService:
-    def __init__(self, *, available):
-        self.available = available
-        self.calls = 0
-
-    def query(self, question):
+    def __init__(self, *, available: bool):
+        self.available, self.calls = available, 0
+    def query(self, question: str):
         self.calls += 1
         if not self.available:
             raise RuntimeError("synthetic dependency failure")
         return build_grounded_context(question, evidence=())
 
-
 token = token_urlsafe(32)
-headers = {"Authorization": f"Bearer {token}", "X-Request-ID": "contract-demo"}
+hdrs = {"Authorization": f"Bearer {token}", "X-Request-ID": "contract-demo"}
 valid = {"question": "What revenue did the fixture report?"}
-for label, available, payload in (
-    ("extra field", True, {**valid, "top_k": 8}),
-    ("no evidence", True, valid),
-    ("service fault", False, valid),
-):
-    fixture = FixtureService(available=available)
-    with TestClient(create_app(service=fixture, api_token=token)) as client:
-        response = client.post("/v1/query", headers=headers, json=payload)
-    body = response.json()
-    assert response.headers["X-Request-ID"] == "contract-demo"
-    if response.status_code == 422:
-        error = body["detail"][0]
-        print(label, response.status_code, error["type"], error["loc"], fixture.calls)
-    else:
-        assert body["request_id"] == "contract-demo"
-        print(label, response.status_code, body["error_code"],
-              body["evidence_passed"], body["answer"] == "", fixture.calls)
+for label, ok, body in (("extra field", True, {**valid, "top_k": 8}), ("no evidence", True, valid), ("service fault", False, valid)):
+    svc = FixtureService(available=ok)
+    with TestClient(create_app(service=svc, api_token=token)) as client:
+        r = client.post("/v1/query", headers=hdrs, json=body)
+    d = r.json()
+    print(label, r.status_code, d["detail"][0]["type"] if r.status_code == 422 else (d["error_code"], d["evidence_passed"], d["answer"] == ""), svc.calls)
 ```
-
-Save the status beside the diagnostic field when comparing cases. Both valid requests enter the service once. The `422` record uses the validation error shape with `detail`. The `200` and `503` records use the query result shape. [Request model and response fields](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L74-L107)
-
-## Failure is part of the interface
-
-Inspect the status first, then the fields that exist for that outcome. The `X-Request-ID` header is available in all three fixture cases. The normal query response and operational failure response also carry the same ID in their JSON body.
-
-| Observation | Meaning in this revision | What the dashboard can do |
-| --- | --- | --- |
-| `401` | Credential missing or rejected | Ask the user to restore access and keep the query available. |
-| `422`, `detail[0].loc = ["body", "top_k"]` | The client supplied an unsupported field | Report the field to the integration owner and correct the request before sending it again. |
-| `200`, `error_code=null`, `evidence_passed=false` in the fixture | Retrieval returned no usable evidence | Offer a more specific question or a different relevant source. |
-| `200`, `evidence_passed=true`, empty `answer` | The response can carry evidence without a generated answer | Give the reader the retained passages and respect the response message. |
-| `503`, `query_service_unavailable` | The query service failed before producing a usable result | Show an outage and log the request ID. The response evidence list is empty. |
-| `503`, `generation_unavailable`, or `504`, `generation_timeout`, after evidence passed | The optional generation stage failed | Keep the gated passages visible and display the generation failure. |
-
-The pinned [failure-contract tests](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py) check that operational failures produce structured responses. The installed test fixture uses a synthetic model transport. Its statuses establish behavior at the API boundary within the test. A live listener, recovery time, and actual financial answers require their own checks.
-
-### Browser work has a commit boundary too
-
-The browser uses a related idea at a different boundary. When a reader replaces a PDF, the session increments its document epoch. A worker message carries an operation ID and document epoch. A result from the old document can finish successfully and still lose permission to modify the active document's state. The browser controller code is in `browser-rag/protocol.mjs`. The [browser execution walkthrough](07-operational-receipts.html) follows those receipts through the Inspector.
-
-<figure class="architecture-figure" id="browser-operation-contract" aria-label="Pure operation lifecycle contract, not an executed browser RAG pipeline">
-<div class="figure-heading"><span class="figure-status">CONTROLLER CONTRACT</span><h3>Finishing work is not permission to commit.</h3><p>One active operation. Validate before writing. Reject stale messages without changing state. Cancellation closes the commit boundary before replacement.</p></div>
-<iframe src="figures/browser-operation.archify.html?theme=light" title="Operation lifecycle contract — controller only" loading="lazy"></iframe>
-<figcaption>Figure 2 · Archify contract illustration, not repository-provenance validation or PDF/model execution. The validation gate and rejection boxes show decisions. A recorded terminal is a result, an error or a cancellation. <a href="figures/browser-operation.archify.html?theme=light">Open full-size →</a> · <a href="figures/browser-operation.archify.json">Editable JSON</a>.</figcaption>
-</figure>
-
-## Concrete Worked Trace: Validating an Untrusted Query Payload Before Retrieval
-
-The same question reaches three different boundaries. Compare the final number in each line, which counts calls to the injected query service.
 
 ```text
-extra field 422 extra_forbidden ['body', 'top_k'] 0
-no evidence 200 None False True 1
-service fault 503 query_service_unavailable False True 1
+extra field   422 extra_forbidden                   0
+no evidence   200 (None, False, True)               1
+service fault 503 ('query_service_unavailable', False, True) 1
 ```
 
-For the two valid requests, the boolean fields show `evidence_passed` and whether `answer` is empty. Both have the same booleans. Only the status and `error_code` tell you whether the service completed. For the first request, the counter confirms the input never reached the service.
+Both valid calls share `evidence_passed=False` and `answer==""`; only status + `error_code` separate a clean miss (`200 / None`) from an outage (`503 / query_service_unavailable`).
 
 <figure class="kunling-figure" id="contract-failure-modes-figure">
 <div class="diagram-scroll-frame"><img src="figures/02b-contract-failure-modes.svg" alt="Design sketch contrasting a validation rejection before the query service with separate evidence provenance and index version checkpoints." loading="eager" decoding="async"></div>
-<figcaption>Figure 3 · Example boundaries for validation and traceability. The fixture exercises rejection of the extra <code>top_k</code> field. Version pinning and span offsets are separate design checks shown for context. <a href="figures/02b-contract-failure-modes.svg">Open full-size SVG →</a> · <a href="figures/02b-contract-failure-modes.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2 · Contract checkpoints: strict Pydantic rejection blocks malformed inputs at the edge (0 service calls), while index version pinning and span offsets guard downstream retrieval and provenance. <a href="figures/02b-contract-failure-modes.svg">Open full-size SVG →</a> · <a href="figures/02b-contract-failure-modes.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-**Try another case.** The dashboard receives evidence for both requests. In one request, the token counter returns 101 for a 100-token limit. In the other, the counter raises an exception before it returns a count. The model runs in neither case. Predict the status, `error_code`, `evidence_passed`, and whether the reader can inspect the retained passages.
+### Browser work has a commit boundary too
+
+Asynchronous UI workers need the same discipline: replacing a PDF increments `documentEpoch`, so a late worker result from the previous PDF finishes cleanly yet is rejected before mutating state ([Chapter 07](07-operational-receipts.html)).
+
+<figure class="architecture-figure" id="browser-operation-contract" aria-label="Pure operation lifecycle contract, not an executed browser RAG pipeline">
+<div class="figure-heading"><span class="figure-status">CONTROLLER CONTRACT</span><h3>Finishing work is not permission to commit.</h3><p>One active operation per epoch; validate identity before writing state; cancellation closes the commit gate.</p></div>
+<iframe src="figures/browser-operation.archify.html?theme=light" title="Operation lifecycle contract — controller only" loading="lazy"></iframe>
+<figcaption>Figure 3 · Archify contract illustration, not repository-provenance validation or PDF/model execution. Follow the active operation gate left-to-right: stale messages fail identity checks and drop without touching committed artifacts. <a href="figures/browser-operation.archify.html?theme=light">Open full-size →</a> · <a href="figures/browser-operation.archify.json">Editable JSON</a>.</figcaption>
+</figure>
+
+## Applied in my project
+
+In [NVIDIA Financial RAG](projects/financial-rag.html), `POST /v1/query` ([api.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278)) enforces strict `extra="forbid"` Pydantic schemas, bearer auth, `X-Request-ID` propagation, and typed failure envelopes verified by [test_generation_failure_contract.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py). The [Browser RAG Inspector](browser-rag/inspector.html) mirrors this commit gate in `browser-rag/protocol.mjs`.
+
+*Scope & Attribution:* Contract behavior above is pinned to commit `b94c92f` via in-process FastAPI `TestClient` fixtures with synthetic transports; live network recovery times and financial answer accuracy are validated separately.
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Unseen-Case Self-Check</p>
+<p>Evidence passes for two requests, and neither invokes the LLM. On Request A, the token counter returns <code>101</code> against a <code>100</code>-token prompt limit; on Request B, the token counter throws an exception. Predict HTTP status, <code>error_code</code>, <code>evidence_passed</code>, and whether retained passages stay visible for each.</p>
+</div>
 
 <details class="chapter-note">
-<summary>Check against the pinned fixture</summary>
-<p>The 101-token request returns <code>200</code> with <code>error_code=null</code>. The guard completed and withheld generation because the prompt exceeded the budget. The counter exception returns <code>503</code> with <code>error_code="generation_unavailable"</code>. Both responses keep <code>evidence_passed=true</code>, an empty answer, and the gated passage and citation. Show the context in both cases. The first can invite the reader to narrow the prompt, and the second should show a generation-service error and record the request ID for investigation. These outcomes are checked by the <code>prompt_budget</code> and <code>token_counter_failure</code> cases in the <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/acceptance/api_failure_contract.py">pinned acceptance script</a>.</p>
+<summary>Check yourself</summary>
+<p>Request A returns <code>200</code> with <code>error_code=null</code> (budget guard succeeded and withheld generation). Request B returns <code>503</code> with <code>error_code="generation_unavailable"</code>. Both keep <code>evidence_passed=true</code>, empty <code>answer</code>, and retained passages so the UI can show source evidence while distinguishing a prompt-budget stop from a service fault (checked in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/acceptance/api_failure_contract.py">api_failure_contract.py</a>).</p>
 </details>

@@ -1,34 +1,94 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="zebra-source-pinned-audit" name="Zebra TechDocs Source-Pinned Audit Trace">
-    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="Forge x Zebra TechDocs: From Evidence to a Writer Decision" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="54 historical forum questions and nine direct documentation findings support different decisions." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zone_cap" value="Track A: Forum Questions / Track B: Versioned Documentation" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="86.9" width="1084.9" height="282" as="geometry"/></mxCell>
-        <mxCell id="zone_pubz" value="Human Review and Published Deliverables" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="394.3" width="1084.9" height="209.9" as="geometry"/></mxCell>
-        <mxCell id="sb_zs1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="52.9" y="125.1" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zs_for" value="&lt;b&gt;54 Forum Questions&lt;/b&gt;&lt;br&gt;&lt;i&gt;2021-2026 dev threads&lt;/i&gt;&lt;br&gt;SDK / OS migration friction" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="88" y="129.3" width="192.4" height="101.8" as="geometry"/></mxCell>
-        <mxCell id="zs_live" value="&lt;b&gt;Official TechDocs&lt;/b&gt;&lt;br&gt;&lt;i&gt;Guide version and section&lt;/i&gt;" style="shape=cloud;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="81.9" y="248" width="204.7" height="103.9" as="geometry"/></mxCell>
-        <mxCell id="sb_zs2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="339.5" y="125.1" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zs_pat" value="&lt;b&gt;Writer Check Taxonomy&lt;/b&gt;&lt;br&gt;&lt;i&gt;missing OS bound · stale&lt;/i&gt;&lt;br&gt;&lt;i&gt;XML flag · broken cross-link&lt;/i&gt;" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="373.6" y="129.3" width="214.9" height="101.8" as="geometry"/></mxCell>
-        <mxCell id="zs_sha" value="&lt;b&gt;Page Reference&lt;/b&gt;&lt;br&gt;&lt;i&gt;URL, version and observation&lt;/i&gt;" style="shape=cylinder3;size=15;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="373.6" y="245.9" width="214.9" height="108.1" as="geometry"/></mxCell>
-        <mxCell id="sb_zs3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="655.1" y="184.4" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zs_adj" value="&lt;b&gt;Human Wording Check&lt;/b&gt;&lt;br&gt;&lt;i&gt;Compare purpose, rules&lt;/i&gt;&lt;br&gt;&lt;i&gt;and examples&lt;/i&gt;" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="688.1" y="182.3" width="181.2" height="114.5" as="geometry"/></mxCell>
-        <mxCell id="zs_9" value="&lt;b&gt;9 Published Findings&lt;/b&gt;&lt;br&gt;&lt;i&gt;Versioned URLs and&lt;/i&gt;&lt;br&gt;&lt;i&gt;next writer actions&lt;/i&gt;" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4a6400;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="939.9" y="180.2" width="160.4" height="118.7" as="geometry"/></mxCell>
-        <mxCell id="sb_zs4" value="4" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="52.9" y="441" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zs_gate" value="&lt;b&gt;Enough evidence&lt;br&gt;to publish?&lt;/b&gt;" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="81.9" y="434.6" width="174" height="133.6" as="geometry"/></mxCell>
-        <mxCell id="zs_no" value="&lt;b&gt;Needs More Evidence&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Forum questions suggest what to check.&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Verify any claim about device behavior.&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;icon=filter;specChip=verify_source;" vertex="1" parent="1"><mxGeometry x="326" y="443.1" width="330.6" height="116.6" as="geometry"/></mxCell>
-        <mxCell id="zs_yes" value="&lt;b&gt;Public Report and Case Register&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;54 forum questions / 9 separate findings&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot;&gt;Report checksums in DELIVERY.md&lt;/font&gt;" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=left;icon=shield;badge=SHIPPED;specChip=separate_counts;" vertex="1" parent="1"><mxGeometry x="737.1" y="443.1" width="359.6" height="116.6" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="&lt;b&gt;Trace:&lt;/b&gt; Use forum questions to choose checks. Verify wording against the applicable versioned guide." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="ezs1" source="zs_for" target="zs_pat" value="mine gaps" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ezs2" source="zs_live" target="zs_sha" value="identify" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ezs3" source="zs_pat" target="zs_adj" value="rubric" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=1.9;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.32;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="632.9" y="180.2"/><mxPoint x="632.9" y="219.4"/></Array></mxGeometry></mxCell>
-        <mxCell id="ezs4" source="zs_sha" target="zs_adj" value="source" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.68;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="632.9" y="300"/><mxPoint x="632.9" y="259.7"/></Array></mxGeometry></mxCell>
-        <mxCell id="ezs5" source="zs_adj" target="zs_9" value="verify" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ezs6" source="zs_gate" target="zs_no" value="check" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=2;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ezs7" source="zs_no" target="zs_yes" value="after review" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Forge x Zebra TechDocs: From Evidence to a Writer Decision" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="54 historical forum questions and nine direct documentation findings support different decisions." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_cap" value="Track A: Forum Questions / Track B: Versioned Documentation" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="86.9" width="1084.9" height="282" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_pubz" value="Human Review and Published Deliverables" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="394.3" width="1084.9" height="209.9" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_zs1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="15.4" y="38.2" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_for" value="54 Forum Questions&lt;br&gt;&lt;i&gt;2021-2026 dev threads&lt;/i&gt;&lt;br&gt;SDK &amp; platform migration friction" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="50.5" y="42.4" width="192.4" height="101.8" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_live" value="Official TechDocs&lt;br&gt;&lt;i&gt;Guide version and section&lt;/i&gt;" style="shape=cloud;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="44.4" y="161.1" width="204.7" height="103.9" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_zs2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="302" y="38.2" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_pat" value="Writer Check Taxonomy&lt;br&gt;&lt;i&gt;missing OS bound · stale&lt;/i&gt;&lt;br&gt;&lt;i&gt;XML flag · broken cross-link&lt;/i&gt;" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="336.1" y="42.4" width="214.9" height="101.8" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_sha" value="Page Reference&lt;br&gt;&lt;i&gt;URL, version and observation&lt;/i&gt;" style="shape=cylinder3;size=15;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="336.1" y="159" width="214.9" height="108.1" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_zs3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="617.6" y="97.5" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_adj" value="Human Wording Check&lt;br&gt;&lt;i&gt;Compare purpose, rules&lt;/i&gt;&lt;br&gt;&lt;i&gt;and examples&lt;/i&gt;" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="650.6" y="95.4" width="181.2" height="114.5" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_9" value="9 Published Findings&lt;br&gt;&lt;i&gt;Versioned URLs and&lt;/i&gt;&lt;br&gt;&lt;i&gt;next writer actions&lt;/i&gt;" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_cap">
+          <mxGeometry x="902.4" y="93.3" width="160.4" height="118.7" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_zs4" value="4" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_pubz">
+          <mxGeometry x="15.4" y="46.7" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_gate" value="Enough evidence&lt;br&gt;to publish?" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_pubz">
+          <mxGeometry x="44.4" y="40.3" width="174" height="133.6" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_no" value="&lt;font color=&quot;#b91c1c&quot;&gt;Needs More Evidence&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;Forum questions suggest what to check.&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;Verify any claim about device behavior.&lt;/font&gt;" style="rounded=0;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;icon=filter;specChip=verify_source;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_pubz">
+          <mxGeometry x="288.5" y="48.8" width="330.6" height="116.6" as="geometry" />
+        </mxCell>
+        <mxCell id="zs_yes" value="&lt;font data-size=&quot;15&quot; color=&quot;#4a6400&quot;&gt;Public Report and Case Register&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;54 forum questions / 9 separate findings&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;Report checksums in DELIVERY.md&lt;/font&gt;" style="rounded=0;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=left;icon=shield;badge=SHIPPED;specChip=separate_counts;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_pubz">
+          <mxGeometry x="699.6" y="48.8" width="359.6" height="116.6" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Trace: Use forum questions to choose checks. Verify wording against the applicable versioned guide." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="ezs1" source="zs_for" target="zs_pat" value="mine gaps" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ezs2" source="zs_live" target="zs_sha" value="identify" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ezs3" source="zs_pat" target="zs_adj" value="rubric" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=1.9;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.32;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="632.9" y="180.2" />
+              <mxPoint x="632.9" y="219.4" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ezs4" source="zs_sha" target="zs_adj" value="source" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.68;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="632.9" y="300" />
+              <mxPoint x="632.9" y="259.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ezs5" source="zs_adj" target="zs_9" value="verify" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ezs6" source="zs_gate" target="zs_no" value="check" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=2;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ezs7" source="zs_no" target="zs_yes" value="after review" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -16,42 +16,49 @@ tags:
 
 # Why did the right FAQ rank lower?
 
-A developer asks whether DataWedge can capture near-field communication (NFC) data. A search of the DataWedge 15.0 frequently asked questions (FAQ) returns a general setup section first. The dedicated NFC section misses the first three results. In an October 18, 2026 development run, removing common words moved the NFC section to first place. It also pushed the right section for a reboot question down to second place. The overall count stayed at two first-place hits out of three.
+A developer asks whether DataWedge captures NFC data, yet a pooled FAQ search buries the NFC section past rank 3. Stripping stop words lifts NFC to rank 1, but quietly drops a reboot query from rank 1 to 2—keeping Top-1 flat at `2/3`. Aggregate pass counts hide offsetting regressions unless you track every query's rank.
 
-## Follow each question across the three versions
+## Track rank drops behind a flat score
 
-The three saved runs share a source hash for the same 15-entry DataWedge 15.0 FAQ. Each question has one expected section, identified by its URL and anchor. Compare the rank of the expected section across runs. The top-three lists show which other sections competed for the same query. [Official DataWedge 15.0 FAQ](https://techdocs.zebra.com/datawedge/15-0/guide/faq/)
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-title">Naive: pooled bag-of-words + stop-word strip</p>
+<p>Repeated body words drown direct titles, while stop-word lists discard timing cues like “just” and “after.”</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-title">Verified: field-separated √length IDF</p>
+<p>Deduplicates terms per field, normalizes by √unique-terms, and weights headings 2× so exact titles win.</p>
+</div>
+</div>
 
-<table class="rank-comparison-table">
-<caption>Rank of the expected FAQ section by query</caption>
-<thead><tr><th scope="col">Development question</th><th scope="col">v0</th><th scope="col">v1</th><th scope="col">v2</th></tr></thead>
-<tbody>
-<tr><th scope="row">Scans reach DWDemo but miss the app</th><td>1</td><td>1</td><td>1</td></tr>
-<tr><th scope="row">Can DataWedge capture NFC data?</th><td>&gt;3</td><td>1</td><td>1</td></tr>
-<tr><th scope="row">An Intent API call fails just after reboot</th><td>1</td><td>2</td><td>1</td></tr>
-</tbody>
-<tfoot><tr><th scope="row">Expected section at rank 1</th><td>2/3</td><td>2/3</td><td>3/3</td></tr></tfoot>
-</table>
+All three Oct 18, 2026 runs share the same source hash over the 15-entry [DataWedge 15.0 FAQ](https://techdocs.zebra.com/datawedge/15-0/guide/faq/):
 
-v0 pooled heading and body text. v1 removed common words. v2 scored heading and body separately. The saved results stop after rank 3, so `>3` means the expected section was outside the recorded results.
+| Development query | v0 (pooled) | v1 (stop words) | v2 (field-weighted) |
+|---|:-:|:-:|:-:|
+| Scans reach DWDemo but miss app | 1 | 1 | 1 |
+| Can DataWedge capture NFC data? | >3 | 1 | 1 |
+| Intent API call fails just after reboot | 1 | 2 | 1 |
+| **Top-1 / MRR** | **2/3 (≤0.75)** | **2/3 (0.83)** | **3/3 (1.00)** |
 
-For the reboot case, v1 scored the multithreaded Intent API section at 3.578 and the reboot-specific section at 3.275. Both headings match the shared API terms. The stop-word list also discards words such as “just” and “after,” which carry timing information in the question. That run changed the word list as a whole, so the individual contribution of any one word remains unknown. [Saved v0 ranks](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v0.json) · [Saved v1 ranks](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v1.json) · [Saved v2 ranks](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v2.json)
+In `v1`, multithreaded Intent API edged out the reboot section (`3.578` vs. `3.275`) because both matched API words while stop-word filtering stripped `just` and `after` together.
 
-## Give the heading its own score
+## Weight headings separately from body text
 
-The first two versions pool the heading and body into one bag of words and allow repeated terms to contribute more. The third keeps a set of unique terms for each field. It sums the weights of matching query terms in each field, then divides by the square root of that field’s unique-term count. The weights are larger for terms that occur in fewer FAQ entries. The final rank uses twice the heading score plus the body score. This lets a direct heading compete with a long answer that mentions the same topic in passing. The run changed field separation, length normalization, and repetition handling together. [Ranking implementation](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/retrieve_v2.py#L17-L29)
+<div class="math-formula"><code>Score(q, d) = 2 × (Σ IDF(t ∈ q∩H) / √|H|) + (Σ IDF(t ∈ q∩B) / √|B|)</code></div>
 
-Version 2 put the expected section first for all three questions used during tuning. An evaluation of generalization would need a separate set of questions and source judgments fixed before tuning. The October records cover local ranking, with model generation and device tests recorded as `NOT_RUN`. Browser integration and field outcomes require separate observations. You can run the 18 parser and ranker checks with `python -B -m unittest -v test_retrieve test_retrieve_v2` from `prototype/retrieval`. To compare a fresh FAQ capture with the saved runs, check the source hash before comparing ranks. [Run notes and test scope](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/V2-NOTES.md)
+Using unique-term sets per field prevents body repetition from overwhelming a focused heading.
 
-## Try a different support question
+## Applied in the Zebra FAQ prototype
 
-A technician asks whether badge printing works offline after a firmware rollback. Use equal weights for the three query terms `badge`, `offline`, and `rollback`. A general maintenance page matches none of those terms in its heading and all three in a body of four unique terms. A second page matches two terms in a heading of four unique terms and one in a body of nine unique terms.
+Version 2 hit `3/3` Top-1 (`MRR 1.00`) on the tuning queries with 18 unit checks (`python -B -m unittest -v test_retrieve test_retrieve_v2` in `prototype/retrieval`); check the source hash before comparing fresh captures.
 
-Compute the heading-weighted score for each page before opening the answer. Then suppose the second page is for firmware 8.4 and the technician runs 9.2. What evidence would you need before answering?
+*Scope & attribution:* Local ranking diagnostics on 3 tuning queries against one hash-pinned FAQ snapshot; `v2` changed field split, normalization, and deduplication together, generation/device tests are `NOT_RUN`, and generalization needs held-out queries. [v0](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v0.json) · [v1](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v1.json) · [v2](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v2.json) · [Code](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/retrieve_v2.py#L17-L29) · [Notes](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/V2-NOTES.md) · [Versioned triage](blog-zebra-02-versioned-triage.html) · [Receipt audit](blog-cs496-02-audit-the-receipt.html)
+
+## Quick self-check
+
+With equal weights on `badge`, `offline`, `rollback`: Page A matches 0 heading terms and 3 in a 4-term body; Page B matches 2 in a 4-term heading and 1 in a 9-term body (for firmware 8.4, while the device runs 9.2). Which ranks first, and what evidence is still required?
 
 <details>
-<summary>Check your reasoning</summary>
-<p>The general page scores <code>3/√4 = 1.50</code>. The second page scores <code>2 × (2/√4) + 1/√9 ≈ 2.33</code>, so it ranks first in this exercise. Before using it to answer a 9.2 question, establish that the guidance applies to 9.2. Look for a guide or compatibility note for that version. The general page’s three matching words establish a candidate, while the answer requires a passage that connects offline badge printing, rollback, and the relevant firmware version.</p>
+<summary>Check yourself</summary>
+<p>Page A scores <code>3/√4 = 1.50</code> vs. Page B's <code>2 × (2/√4) + 1/√9 ≈ 2.33</code>, so Page B wins. Because Page B covers 8.4, you still need a 9.2 guide or compatibility note before answering.</p>
 </details>
-
-[Revisit the Zebra case on documentation editions](blog-zebra-02-versioned-triage.html) · [See how the CS 496 prototype audits a selected passage](blog-cs496-02-audit-the-receipt.html)

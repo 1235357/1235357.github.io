@@ -20,51 +20,53 @@ tags:
 
 # Strata context: How much memory does a longer prompt need?
 
-A request with a short prompt fits on the GPU. A much longer one arrives with the same model weights, but it leaves less room to generate. What grew? Start with the state that attention keeps for earlier tokens. Then ask which parts of the request a prefix cache or speculative decoding could make faster.
+Identical model weights serve a short prompt cleanly yet exhaust GPU memory at `262k` tokens. Weights stay constant — the **key-value (KV) attention cache** grows linearly with sequence length.
 
-> Budget memory, time to the first token, and generation speed separately. Each can improve without the others.
+Budget three knobs independently: **KV precision** (VRAM), **prefix reuse** (TTFT), and **speculative MTP** (decode speed).
 
 <a id="1-hybrid-deltanet-two-tier-int8-kv-paging-4-token-mtp"></a>
 
-## Trace three mechanisms through a long request
+## 1. Visual Walkthrough: Hybrid State, INT8 KV & 4-Token MTP
 
-The top row budgets cache for two example prompt lengths. The bottom row follows a four-token draft through verification. The calculation uses assumed model dimensions and excludes runtime buffers.
+Top row contrasts fixed-size DeltaNet recurrent state with linear attention KV growth; bottom row traces 4 speculative draft tokens through verification.
 
 <figure class="kunling-figure" id="strata-kv-mtp-figure">
 <div class="diagram-scroll-frame"><img src="figures/strata-deltanet-kv-mtp-262k.svg" alt="Illustrative design combining recurrent and attention state, two memory tiers, and candidate-token verification." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1.</strong> Follow the longer prompt to the state it allocates, then follow the draft tokens into verification. The worked examples are specified below. <a href="figures/strata-deltanet-kv-mtp-262k.svg">Open full-size SVG</a> · <a href="figures/strata-deltanet-kv-mtp-262k.drawio">Editable Draw.io source</a></figcaption>
+<figcaption><strong>Figure 1 — Hybrid State, Two-Tier KV &amp; MTP.</strong> Top row budgets 32K vs. 262K attention cache; bottom row shows prefix-only acceptance of 4 draft tokens. <a href="figures/strata-deltanet-kv-mtp-262k.svg">SVG →</a> · <a href="figures/strata-deltanet-kv-mtp-262k.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="exact-context-speculation-flags-on-node-b-a5000-standby"></a>
 
-### Calculate a cache budget by hand
+## 2. KV Cache Math & Knob Trade-Offs
 
-For one request with a full-history key and value cache, estimated payload bytes equal **attention layers × tokens × KV heads × head width × 2 tensors × bytes per element**. Assume 16 attention layers, eight KV heads, and a head width of 128 elements. At 32,768 tokens, that is 1 GiB if each cache value occupies one byte, or 2 GiB if it occupies two. At 262,144 tokens, the same calculation gives 8 GiB or 16 GiB. These are teaching inputs, excluding metadata, quantization scales, and workspace. Use the actual model and runtime to estimate those costs.
+For full-attention layers only (`16` layers, `8` KV heads, `128` width = `32,768` elements/token), raw KV payload bytes are:
 
-Recurrent layers maintain a state whose size can stay fixed as the sequence grows. Only apply the full-history calculation to layers that maintain that cache. Paying for an attention cache is also different from reusing an earlier request’s prefix. The former affects allocated bytes, while the latter can avoid recomputing tokens that the runtime recognizes as unchanged.
+<div class="math-formula"><code>KV = L_attn × Tokens × H_kv × D_head × 2 × Bytes → 32K: 1 GiB (INT8) / 2 GiB (FP16) · 262K: 8 GiB / 16 GiB</code></div>
 
 <a id="2-worked-trade-off-table-where-each-knob-pays-off-and-where-it-hurts"></a>
 
-## Measure the effect that each setting can change
+| Knob | What It Changes | Metric to Verify |
+| :--- | :--- | :--- |
+| **INT8 KV** | Halves bytes/element | Allocated VRAM + long-context accuracy |
+| **Prefix Cache** | Skips unchanged prompt tokens | Reused tokens + cold vs. warm TTFT |
+| **4-Token MTP** | Consecutive tokens committed/step | Accepted-prefix length + total wall time |
+| **Long Prefill** | Input compute before token 1 | TTFT + concurrent queue wait |
 
-| Mechanism | What it changes | What to measure |
-| --- | --- | --- |
-| Lower-precision KV | Bytes per cache value | Actual allocated memory, then accuracy on a long-context test set. |
-| Prefix reuse | Amount of prompt that must be recomputed | Reused tokens and time to first token, compared on cold and warm requests. |
-| Speculative decoding | How many consecutive candidate tokens can be accepted per round | Accepted-prefix lengths and total wall-clock cost, including draft and verification work. |
-| Longer prefill | Amount of input that must be processed before generation | Time to first token and queue delays on a shared endpoint. |
+MTP commits strictly by **prefix**: if draft tokens 1–2 pass and token 3 fails, only **2 tokens** commit even if token 4 looks right alone.
 
-For a four-token illustrative draft, suppose the verifier accepts the first two positions and rejects the third. The accepted prefix contains **two** draft tokens, even if the fourth would look plausible in isolation. A four-token proposal therefore says nothing on its own about how many tokens commit or how fast they arrive. The [systems lab](browser-rag/systems-lab.html#sl-cell-strata) exposes a modeled acceptance input. Use it to examine the assumptions, then collect a matched trace for a real comparison.
+## 3. Applied in My Project
+
+In **Heterogeneous Strata Serving**, applying KV math only to attention layers (leaving recurrent DeltaNet state fixed) fits `262k` prompts alongside hot experts in 24 GiB VRAM. Explore knobs in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata), revisit [Ch. 01 · MoE Offload](blog-strata-01-moe-offload.html), or continue to [Ch. 03 · Cutover](qwen-serving-cutover.html).
+
+*Scope & attribution:* Joint serving work with Yingda Yu at Spartina Technology; the 16-layer KV math and lab sliders are teaching formulas excluding scales and runtime workspace.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Try a cache miss on a second turn
+## 4. Quick Unseen Self-Check
 
-Two requests have identical conversation history except for a changing timestamp near the start. Their time to first token looks like a cold request. Separately, a four-token proposal frequently fails at its first position. What do you check in each case?
+Two turns share identical history except for a changing UTC timestamp on line 1, yet turn 2 has cold TTFT. Separately, 4-token MTP fails often at position 1. What do you check?
 
 <details>
 <summary>Check yourself</summary>
-<p>Inspect the serialized prefix and the runtime’s measured reused-token count. A timestamp early in the serialized prompt can shorten the matching prefix. For speculation, record the length of the accepted prefix and the combined draft and verification times. Frequent first-position failures can add work without adding accepted draft tokens.</p>
+<p>Inspect serialized prompt bytes and reused-token counts: a changing line-1 timestamp invalidates prefix matching from token 1 onward. For MTP, track accepted-prefix length and combined draft-plus-verify time — frequent position-1 rejects add overhead without committing extra tokens.</p>
 </details>
-
-[Revisit the model-weight budget](blog-strata-01-moe-offload.html)

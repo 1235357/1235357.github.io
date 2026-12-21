@@ -16,25 +16,49 @@ tags:
 
 # LLaVA-GI: Did the model get the question?
 
-Two questions refer to the same picture. One asks for a color, and the other asks for a shape. An evaluation spreadsheet can show both questions in the right rows even if the script that ran the model never passed either question to it. The public LLaVA-GI team repository gives us two ways to trace that handoff. [LLaVA-GI team repository at the pinned revision](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a)
+Two questions target one image—asking for its color and its shape. An evaluation CSV can display both questions cleanly even when the wrapper script never sent either prompt to the model.
 
-## Read what goes into the program
+A filled question column only proves what the outer script logged. Verify what actually reaches `model.generate`.
 
-The repository's `batch_test.py` reads the question and expected answer from the example. It gives the image filename to an interactive command and copies the question into the results row. The command gets no question argument, and the call to `subprocess.run` supplies no question on standard input. Follow the interactive command into `llava/serve/cli.py` and you can see that it waits for a line of input. It leaves the loop on a blank line or end of input before the generation call. A filled question column therefore tells you what the outer script saved. To establish what the model received, inspect what the child process actually reads. This is a reading of the checked-in code. [Batch wrapper](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/batch_test.py#L13-L33) · [Interactive input and generation](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/serve/cli.py#L67-L104)
+## Compare outer logging vs. actual model input
 
-## Follow a question through the evaluation path
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-badge">BROKEN · batch_test.py → cli.py</p>
+<p class="compare-title">Logs prompt without sending it</p>
+<p>Copies the question to CSV but invokes <code>cli.py</code> with only the image flag and empty <code>stdin</code>; EOF exits before <code>model.generate</code> runs.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-badge">VERIFIED · model_vqa.py</p>
+<p class="compare-title">Binds prompt, token, and pixels</p>
+<p>Reads JSONL prompts, injects the image token into the chat template, and passes tokenized text + pixels together to <code>model.generate</code>.</p>
+</div>
+</div>
 
-The documented evaluation route exports a question ID, image filename and question text to a file with one JSON record per line. The reference answer stays in the data used later for scoring. The evaluation script reads each question, inserts an image marker into the chat template, and passes the tokenized prompt and processed image together to `model.generate`. It records the original question text in the answer row. The rendered chat prompt has additional context, including the image marker and the template's roles. [Question export and evaluation command](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/README.md#L263-L294) · [Prompt construction, generation, and answer record](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/eval/model_vqa.py#L36-L81)
+## Handoff contract & dry-run check
 
-Try a dry run with a drawing of a blue circle. Prepare two questions for the same image, “What color is it?” and “What shape is it?” Replace the model with a test double that records the request it receives. You should see two different question payloads, the image attached to both, and neither reference answer appended. Keep the reference labels `blue` and `circle` in the scorer's fixtures. This dry run checks the handoff without having to interpret a model's answers.
+Replace the model with a recording test double on a blue-circle image with two questions (*"What color?"*, *"What shape?"*):
 
-## Test a different failure
+| Field | Must reach `model.generate`? | Test-double assertion |
+| --- | --- | --- |
+| Prompt + image marker | Yes (distinct per row) | Two distinct rendered prompts, each with the image token. |
+| Pixel tensor | Yes (row's image) | Matches expected preprocessed fixture pixels, not just filename. |
+| Reference answer | **No** (scorer only) | Labels (`blue`, `circle`) never appear in the prompt. |
 
-Both rows of a new test carry the correct question text and the correct image filename. The test double sees two distinct questions and an image marker in each prompt, but it receives the same image pixels in both calls. The requests were supposed to load two different fixture images. Which check would catch the problem?
+## Applied in LLaVA-GI
 
-<details class="chapter-note">
-<summary>Check your reasoning</summary>
-<p>Have the test double compare the pixels passed to it with the two expected fixture images, using a known preprocessing path. The saved filenames and image markers show that image references were present. Inspecting the actual image inputs catches the case where a loader or cache binds both requests to one picture.</p>
+Compare [batch_test.py](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/batch_test.py#L13-L33) and [cli.py](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/serve/cli.py#L67-L104) against the [eval command](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/README.md#L263-L294) and [model_vqa.py](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/eval/model_vqa.py#L36-L81), then review the [split audit](blog-llava-gi.html) and [LLaVA-GI brief](projects/llava-gi.html).
+
+*Scope & attribution:* Static code inspection of the pinned collaborative, non-clinical [LLaVA-GI repository](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a).
+
+## Quick unseen self-check
+
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Catch a silent image-loader bug</p>
+<p>Two rows log distinct filenames, prompts, and image markers, yet the test double receives identical pixel arrays for two different fixture images. What check catches it?</p>
+</div>
+
+<details>
+<summary>Check yourself</summary>
+<p>Hash or compare the preprocessed pixel tensors passed to the test double against both fixture images. Filenames and prompt markers only check string metadata, whereas pixel inspection catches stale caches binding both calls to one image.</p>
 </details>
-
-This walkthrough inspects public code from a collaborative, non-clinical research project. For the next step, follow the saved outputs through the separate join and split audit. [Read the LLaVA-GI data and evaluation audit](blog-llava-gi.html)

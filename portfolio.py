@@ -88,7 +88,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     methodology_html = ''
     methodology_bridge = ''
     if methodology:
-        methodology_bridge = '<p>Practice grounded in my <a href="#methodology">learning &amp; engineering methodology</a>.</p>'
+        methodology_bridge = '<p>Grounded in my <a href="#methodology">learning &amp; engineering approach</a>.</p>'
         layers = ''.join(f'''<article class="methodology-card"><p class="eyebrow">{text(item['label'])}</p>
 <h3>{text(item['title'])}</h3><p>{text(item['text'])}</p>
 <p class="methodology-practice">{text(item['practice'])}</p>
@@ -134,10 +134,10 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         compact=True,
     )
     entry_points = (
-        ('#projects', 'Project case studies', 'See what I built and how I checked it.', '#002fa7'),
-        ('blog.html', 'Engineering notes', 'Read the decisions behind the systems.', '#d1522b'),
-        ('#demo', 'Browser labs', 'Change an input and inspect the result.', '#4a6400'),
-        ('atlas.html', 'Project map', 'Browse by project and follow related topics.', '#a08209'),
+        ('#projects', 'Project case studies', '12+ AI systems & research briefs.', '#002fa7'),
+        ('blog.html', 'Engineering notes', 'Embedded 6-Part Learning Notes GitBook (51 notes).', '#d1522b'),
+        ('#demo', 'Browser labs', 'Run RAG, RBAC, VRAM & bridge labs locally.', '#4a6400'),
+        ('atlas.html', 'Project map', 'Explore how all 6 GitBook parts connect.', '#a08209'),
     )
     home_kpi_strip = (
         '<nav class="home-kpi-strip" aria-label="Explore the portfolio">'
@@ -153,7 +153,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
-<meta name="description" content="Northwestern MSCS student. AI engineering, multimodal research, interactive financial RAG and multi-agent runtimes.">
+<meta name="description" content="Northwestern MSCS student. AI systems, multimodal research, browser labs, and an embedded 6-Part Engineering Learning Notes GitBook.">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
@@ -177,6 +177,6 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <section id="system-atlas" class="portfolio-section atlas-home-section" aria-label="Dynamic System Atlas">{atlas_embed_html}</section>
 <section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading gz-sec-head"><p class="eyebrow">[ BACKGROUND ]</p><h2 id="background-title">Education &amp; toolkit</h2>{methodology_bridge}</div><div class="education-grid">{education}</div>
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>
-<p class="course-bridge">My engineering notes connect these systems to language-model execution contracts, tool isolation, heterogeneous inference (<a href="projects/heterogeneous-systems.html">systems brief →</a>), and reproducible evaluation.</p></details></section>
+<p class="course-bridge">Every project lives inside the <a href="blog.html">6-Part Engineering Learning Notes GitBook →</a>, covering RAG, RBAC harnesses, MCP bridges, and local LLM serving (<a href="projects/heterogeneous-systems.html">systems brief →</a>).</p></details></section>
 {methodology_html}
 </main><footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="{text(portrait['profile'])}">LinkedIn</a>{license_link}</footer><script type="module" src="{text(demo_script_href)}"></script></body></html>'''

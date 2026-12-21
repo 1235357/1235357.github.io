@@ -10,40 +10,40 @@
       "id": "nvidia-rag",
       "title": "NVIDIA Financial RAG",
       "tab_label": "Financial RAG Lab",
-      "subtitle": "Choose a local PDF or synthetic sample, inspect source spans, and trace Lexical BM25 or WebGPU retrieval.",
+      "subtitle": "Inspect local PDF spans with BM25 or WebGPU retrieval.",
       "src": "browser-rag/inspector.html"
     },
     {
       "id": "rag-notebook",
       "title": "Interactive RAG Notebook",
       "tab_label": "Jupyter RAG Notebook",
-      "subtitle": "Step through 8 live visual cells across a 64-document corpus: table-aware chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, context ordering, SQL tables, claim checks, and 48-query eval.",
+      "subtitle": "8 live cells across 64 docs: chunking, vectors, RRF, SQL, and 48-query eval.",
       "src": "browser-rag/notebook.html?embed=1"
     },
     {
       "id": "systems-lab",
       "title": "Systems Lab",
       "tab_label": "Systems Lab",
-      "subtitle": "Try four small examples: filter search by role, estimate model memory, check a changed email draft, and compare competing video clips.",
+      "subtitle": "Live gates: RBAC search, MoE VRAM math, SHA-256 locks, video pooling.",
       "src": "browser-rag/systems-lab.html?embed=1"
     },
     {
       "id": "agent-continue",
       "title": "Agent Continue · 6-Layer Bridge",
       "tab_label": "Agent Continue Bridge",
-      "subtitle": "Select any layer to inspect authentication, reboot recovery, and privilege boundaries.",
+      "subtitle": "Inspect L1–L6 auth, reboot recovery, and privilege stops.",
       "src": "figures/agent-continue-architecture.html?embed=1"
     },
     {
       "id": "forge-docs",
       "title": "Forge Docs · Verification Workflow",
       "tab_label": "Forge Docs Pipeline",
-      "subtitle": "Explore the team's 54 retrospective forum cases and nine human-verified findings from a separate live TechDocs audit.",
+      "subtitle": "54 forum patterns and 9 live TechDocs findings traced to source.",
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build AI tools that people can check. Trace a stalled browser task, see which records an assistant can read, or verify a number against its source.",
-  "availability": "Summer 2027 internships in applied AI, FDE, and software engineering",
+  "intro": "Inspectable AI systems paired with an embedded 6-part engineering learning notes GitBook.",
+  "availability": "Summer 2027 internships · Applied AI, FDE & SWE",
   "selected_projects": [
     "agent-continue",
     "nvidia-rag",
@@ -56,32 +56,32 @@
   },
   "methodology": {
     "title": "How I learn, then build",
-    "intro": "I combine pattern-transfer diagnostics with the Elephant–Goldfish Model (EGM) as a working methodology: make understanding testable, make intent explicit, and keep implementation accountable to both.",
+    "intro": "Pair transfer tests with the Elephant–Goldfish Model (EGM): test unseen cases and write cold-readable specs.",
     "layers": [
       {
-        "label": "LEARNING / PATTERN TRANSFER",
-        "title": "Build a model I can use",
-        "text": "Inspired by Yu Jianguo (于建国)’s learning-transfer methodology, I take a practical question: can I use what I learned in a situation I have not seen before? I connect an explanation to concrete examples, diagnose where my understanding breaks, and revisit it with new cases.",
-        "practice": "In my practice: describe the capability, separate recall from understanding, and test transfer with examples outside the learning material.",
+        "label": "LEARNING / TRANSFER",
+        "title": "Test on unseen cases",
+        "text": "From Yu Jianguo (于建国): can I apply a concept in a situation I have not seen before?",
+        "practice": "Expose gaps with edge cases outside the source text.",
         "links": [
           {
-            "label": "Original essay · modevol.com",
+            "label": "Essay · modevol.com",
             "href": "https://www.modevol.com/p/xxg"
           }
         ]
       },
       {
         "label": "ENGINEERING / EGM",
-        "title": "Make the design survive a fresh reader",
-        "text": "I adopt the Elephant–Goldfish Model described by Dave Rensin and presented by Brian Suchy at Northwestern. A context-rich design conversation captures intent and trade-offs; a fresh review without the prior conversation tests whether the written design stands on its own.",
-        "practice": "In my practice: resolve missing assumptions in the specification, implement within its boundaries, then check the result against explicit acceptance criteria.",
+        "title": "Survive a cold read",
+        "text": "From Dave Rensin and Brian Suchy (Northwestern) on the Elephant–Goldfish Model: specs must stand alone without prior chat.",
+        "practice": "Freeze contracts and acceptance checks before coding.",
         "links": [
           {
-            "label": "Dave Rensin · original article",
+            "label": "Dave Rensin · article",
             "href": "https://research.google/pubs/elephants-goldfish-and-the-new-golden-age-of-software-engineering/"
           },
           {
-            "label": "Brian Suchy · Northwestern talk",
+            "label": "Brian Suchy · talk",
             "href": "https://planitpurple.northwestern.edu/event/647083"
           }
         ]
@@ -89,36 +89,36 @@
     ],
     "steps": [
       {
-        "title": "Understand the task",
-        "text": "Name the capability, constraints and evidence needed. Check what I can already explain and apply."
+        "title": "Define",
+        "text": "State capability, constraints, and proof."
       },
       {
-        "title": "Write the design",
-        "text": "Record decisions, interfaces, failure cases and acceptance criteria in a document a new reader can use."
+        "title": "Spec",
+        "text": "Lock interfaces and failure modes."
       },
       {
-        "title": "Challenge assumptions",
-        "text": "Ask a fresh reviewer to find ambiguity and counterexamples. Revise the design before implementation."
+        "title": "Cold-read",
+        "text": "Audit assumptions with fresh context."
       },
       {
-        "title": "Build and verify",
-        "text": "Implement a bounded change. Test behavior, retain failures and use new cases to revisit my understanding."
+        "title": "Verify",
+        "text": "Ship bounded diffs; test unseen cases."
       }
     ],
-    "boundary": "This is my synthesis for learning and engineering, grounded in these authors’ work. A passing software test and my ability to explain or apply a concept are separate things to verify."
+    "boundary": "Passing tests and conceptual mastery are separate things to verify."
   },
   "education": [
     {
       "school": "Northwestern University",
       "degree": "M.S. in Computer Science",
-      "period": "September 2026–June 2028 (expected)",
-      "detail": "Current study: Large Language Models, Agent AI, Scalable Software Architectures, and Software Design Principles and Practices."
+      "period": "Sept 2026–June 2028 (expected)",
+      "detail": "LLMs, Agent AI, Scalable Architectures, Software Design."
     },
     {
       "school": "Wenzhou-Kean University",
-      "degree": "B.A. in Mathematical Sciences · Data Analytics Option · Computer Science minor",
-      "period": "September 2022–June 2026",
-      "detail": "GPA 3.822/4.00 · Magna Cum Laude. Completed coursework includes Applied Machine Learning, Algorithms and Operating Systems."
+      "degree": "B.A. Math Sciences (Data Analytics) · CS minor",
+      "period": "Sept 2022–June 2026",
+      "detail": "GPA 3.822/4.00 · Magna Cum Laude. Applied ML, Algorithms, OS."
     }
   ],
   "projects": [
@@ -127,62 +127,61 @@
       "brief_href": "projects/financial-rag.html",
       "gz_theme": "lemon-green",
       "gz_seed": 1,
-      "category": "RETRIEVAL / BROWSER LAB",
+      "category": "PART I · DOCUMENT RAG",
       "title": "NVIDIA Financial RAG",
-      "role": "Builder of the Python index and browser lab",
-      "period": "September 2026–present",
-      "phase": "Browser-native lab · 10-chapter guide & 64-doc / 48-query notebook",
-      "summary": "Follow a financial question from the source table to retrieved passages, then check whether those passages support the draft.",
-      "description": "Separates offline evidence preparation from per-question verification directly in the browser with zero server upload. Inspect token-level BM25 weights, dense cosine scores, RRF fusion, and explicit refusal gates alongside a separately packaged Python FastAPI contract.",
+      "role": "Builder · Python API & browser lab",
+      "period": "Sept 2026–present",
+      "phase": "Browser lab · 10 notes · 64-doc / 48-query notebook",
+      "summary": "Trace financial claims from PDF table spans through BM25/WebGPU retrieval to refusal gates—zero server upload.",
+      "description": "Splits offline UTF-16 span indexing from online RRF ranking, citation checks, and a standalone FastAPI contract.",
       "details": [
-        "Preserves exact page numbers and UTF-16 character offsets from PDF.js parsing through chunking, Lexical BM25, and optional WebGPU retrieval so near-miss fiscal years are immediately visible.",
-        "Pairs an interactive 8-cell Jupyter-style browser notebook (64-document corpus, 48 evaluation queries) with a 10-chapter engineering guide and deterministic Sunlit Paper architecture diagrams."
+        "Preserves PDF page numbers and UTF-16 offsets so wrong-year decoys surface immediately.",
+        "Pairs an 8-cell browser notebook (64 docs, 48 queries) with 10 Part I notes."
       ],
       "stack": [
         "Python",
         "JavaScript",
         "PDF.js",
-        "Transformers.js",
         "WebGPU",
-        "Lexical BM25"
+        "BM25"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/financial-rag.html"
         },
         {
-          "label": "Start with the worked example",
+          "label": "Worked example",
           "href": "browser-rag/index.html#source-exercise-title"
         },
         {
-          "label": "Try your own PDF",
+          "label": "Try PDF lab",
           "href": "browser-rag/inspector.html"
         },
         {
-          "label": "Read the five-step guide",
-          "href": "browser-rag/index.html#reading-path"
+          "label": "Part I Notes",
+          "href": "01-two-lifecycles.html"
         },
         {
-          "label": "Python API source",
+          "label": "Python API",
           "href": "https://github.com/1235357/nvidia-financial-rag"
         },
         {
-          "label": "Inspect an archived model run",
+          "label": "Archived run",
           "href": "07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved"
         }
       ],
       "featured_links": [
         {
-          "label": "Start with the worked example",
+          "label": "Worked example",
           "href": "browser-rag/index.html#source-exercise-title"
         },
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/financial-rag.html"
         },
         {
-          "label": "Try your own PDF",
+          "label": "Try PDF lab",
           "href": "browser-rag/inspector.html"
         }
       ]
@@ -192,31 +191,31 @@
       "brief_href": "projects/agent-continue.html",
       "gz_theme": "ikb",
       "gz_seed": 2,
-      "category": "BROWSER AUTOMATION",
+      "category": "PART III · MCP BRIDGE",
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "Browser extension · Windows · OpenSSH",
-      "summary": "When a browser task stops halfway through, where did it fail? Follow an upgrade across the extension, the Windows bridge and a remote machine.",
-      "description": "Routes browser agents through one shared fail-closed security gate across both OpenAI Official Tunnel stdio and persistent Cloudflare Workers OAuth 2.1 relays, while forwarding Windows OpenSSH agent identity cleanly to private Linux hosts without exposing keys or ports.",
+      "phase": "MV3 extension · Windows bridge · OpenSSH",
+      "summary": "Pinpoint stalled browser-agent failures across an MV3 scheduler, 26-tool Windows MCP bridge, and private Linux hosts.",
+      "description": "Applies one fail-closed gate across OpenAI Tunnel stdio and Workers OAuth 2.1 relays with Windows OpenSSH forwarding.",
       "details": [
-        "Combines Chrome/Edge/Firefox MV3 automation (with paired-button Gemini consent gating and receipt-boundary dedup) with targeted L1–L6 reboot probing across loopback ports 39140–39150.",
-        "Applies shared tool-policy checks on the Windows HTTP bridge and managed stdio entry point. The HTTP self-test records separate readiness, session, and revocation checks."
+        "Pairs Chrome/Edge/Firefox MV3 Gemini guards with L1–L6 reboot probes on 127.0.0.1:39140–39150.",
+        "Runs <5s POST /ext/self-test separating readiness, pairing, execution, and revocation."
       ],
       "stack": [
-        "MV3 Extension",
+        "MV3",
         "26 MCP Tools",
         "OpenAI Tunnel",
-        "OAuth 2.1 DCR",
-        "OpenSSH Agent"
+        "OAuth 2.1",
+        "OpenSSH"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Part III Notes",
           "href": "agent-continue-blog.html"
         },
         {
@@ -228,21 +227,21 @@
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
-          "label": "Privacy & security",
+          "label": "Privacy",
           "href": "agent-continue/privacy.html"
         },
         {
-          "label": "Extension portal",
+          "label": "Portal",
           "href": "agent-continue/index.html"
         },
         {
-          "label": "6-layer interactive explorer",
+          "label": "Explorer",
           "href": "figures/agent-continue-architecture.html"
         }
       ],
       "featured_links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/agent-continue.html"
         },
         {
@@ -256,61 +255,61 @@
       "brief_href": "projects/weflow-harness.html",
       "gz_theme": "safety-orange",
       "gz_seed": 3,
-      "category": "AGENTS / ACCESS CONTROL",
+      "category": "PART II · RBAC HARNESS",
       "title": "WeFlow-Harness",
-      "role": "Contributor & showcase builder · Apache-2.0 (foundation by Yingda Yu & contributors)",
+      "role": "Contributor & harness builder · Apache-2.0 (base by Yingda Yu)",
       "period": "2026–present",
-      "phase": "Interactive lab · Cross-platform checks",
-      "summary": "Change the allowed conversation in the browser lab. Watch a strong keyword match disappear when the user lacks permission to read it.",
-      "description": "The public repo contains the edge adapter, SQLite retrieval code, and a browser lab. Its CI configuration runs source and browser checks on Linux and Windows.",
+      "phase": "5-stage lab · 10 Part II notes · Dual-OS CI",
+      "summary": "Switch caller roles in the lab and watch unauthorized matches disappear before rank fusion.",
+      "description": "Combines zero-import edge adapters, two-way scope ledgers, RBAC SQLite RAG, and 34-tool MCP pruning.",
       "details": [
-        "Uses domain-scoped lexical queries in the SQLite reference and filters hybrid text candidates before rank fusion. A separate context ledger controls which messages can enter or leave a role scope.",
-        "The published guide links to code and browser exercises. Benchmarks and deployment checks require separate evidence."
+        "Filters SQL domains pre-fusion and isolates private vs. enterprise chat context.",
+        "Ships a 5-stage browser lab and Linux/Windows CI contract gates."
       ],
       "stack": [
         "Python",
-        "MCP Server",
-        "RBAC Hybrid RAG",
-        "Context Ledger",
-        "AST Merge Gates"
+        "MCP",
+        "RBAC RAG",
+        "Ledger",
+        "AST Gates"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/weflow-harness.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Part II Notes",
           "href": "blog-weflow-harness.html"
         },
         {
-          "label": "Live 5-stage lab",
+          "label": "5-stage lab",
           "href": "https://1235357.github.io/weflow-harness/"
         },
         {
-          "label": "6-chapter field guide",
+          "label": "Guide",
           "href": "https://1235357.github.io/weflow-harness/guide/index.html"
         },
         {
-          "label": "Repository on GitHub",
+          "label": "GitHub",
           "href": "https://github.com/1235357/weflow-harness"
         },
         {
-          "label": "Systems case study",
+          "label": "Systems brief",
           "href": "projects/heterogeneous-systems.html"
         }
       ],
       "featured_links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/weflow-harness.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Part II Notes",
           "href": "blog-weflow-harness.html"
         },
         {
-          "label": "Live 5-stage lab",
+          "label": "5-stage lab",
           "href": "https://1235357.github.io/weflow-harness/"
         }
       ]
@@ -320,110 +319,110 @@
       "brief_href": "projects/osef-video-evidence.html",
       "gz_theme": "lemon",
       "gz_seed": 4,
-      "category": "RESEARCH / VIDEO EVIDENCE",
+      "category": "PART VI · VIDEO EVIDENCE",
       "title": "OSEF: One-Step Evidence Fusion",
       "role": "First author · Wenzhou-Kean University",
-      "period": "September 2025–present",
-      "phase": "First-author arXiv preprint · v3 · Three reader guides",
-      "summary": "Which part of a video supports a predicted sequence of actions? Follow one example from the proposed steps to the time interval that supports them.",
-      "description": "Introduces Cross-Video Scene Procedure Planning (CVSPP), an 11-source benchmark with 25,750 eligible videos at the three-action setting, and compatible-mass decoding. The reader guides use four figures from the main paper and three from the supplement.",
+      "period": "Sept 2025–present",
+      "phase": "First-author arXiv v3 · 3 Part VI notes",
+      "summary": "Predict an ordered action plan and its supporting video interval by pooling overlapping spans at decode time.",
+      "description": "Introduces CVSPP (11 sources, 25,750 videos at T=3) and training-free compatible-mass decoding.",
       "details": [
-        "Compatible-mass decoding improves mean joint success by 2.40–6.79 percentage points without retraining across four matched development-data comparisons on NIV, CrossTask, and COIN. The three-action NIV query-only control reaches 71.87% plan accuracy and 8.01% joint success.",
-        "With the three-action NIV predictions fixed, the gain changes from +2.40 to −3.10 percentage points when scoring uses unsnapped annotation endpoints. The supplement also reports visual-feature comparisons on 103 NIV training recordings and separate diagnostics on DaRA and EventKitchen."
+        "+2.40 to +6.79 pp joint-success gain on 4 dev cohorts (NIV, CrossTask, COIN) without retraining.",
+        "Exposes NIV endpoint sensitivity (+2.40 pp 16-bin vs. −3.10 pp raw) plus DaRA and EventKitchen checks."
       ],
       "stack": [
-        "Multimodal Retrieval",
-        "Structured Prediction",
         "Video Grounding",
-        "Benchmark Design"
+        "Multimodal RAG",
+        "Structured Prediction",
+        "Benchmarks"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/osef-video-evidence.html"
         },
         {
-          "label": "Author's paper walkthrough",
+          "label": "Part VI Notes",
           "href": "blog-osef-video-evidence.html"
         },
         {
-          "label": "arXiv preprint (v3)",
+          "label": "arXiv v3",
           "href": "https://arxiv.org/abs/2607.29401v3"
         },
         {
-          "label": "July 2026 archive (v1)",
+          "label": "arXiv v1",
           "href": "https://arxiv.org/abs/2607.29401v1"
         }
       ],
       "featured_links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/osef-video-evidence.html"
         },
         {
-          "label": "Author's paper walkthrough",
+          "label": "Part VI Notes",
           "href": "blog-osef-video-evidence.html"
         },
         {
-          "label": "arXiv preprint (v3)",
+          "label": "arXiv v3",
           "href": "https://arxiv.org/abs/2607.29401v3"
         }
       ]
     },
     {
       "id": "forge-docs",
-      "category": "HUMAN–AI / DOCUMENTATION EVALUATION",
+      "category": "PART V · DOCS EVAL",
       "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
-      "role": "Team contributor · Northwestern The Forge",
+      "role": "Contributor · Northwestern The Forge",
       "period": "Fall 2026",
       "phase": "Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings",
-      "summary": "Separates 54 retrospective developer forum friction patterns from 9 separately verified findings from live TechDocs. The public portal links readers to the vendor documentation.",
-      "description": "Northwestern Forge × Zebra practicum evaluation.",
+      "summary": "Separates 54 retrospective developer forum friction patterns from 9 separately verified findings from live TechDocs.",
+      "description": "Forge × Zebra practicum.",
       "details": [],
       "stack": [
-        "LLM evaluation",
-        "Source verification"
+        "LLM eval",
+        "Verification"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/zebra-techdocs.html"
         },
         {
-          "label": "Case-study site",
+          "label": "Portal",
           "href": "https://zebra-techdocs-practicum.vercel.app/"
         },
         {
-          "label": "GitHub archive",
+          "label": "GitHub",
           "href": "https://github.com/1235357/zebra-public-site-archive"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-zebra-techdocs.html"
         }
       ]
     },
     {
       "id": "cs496-evidence-agent",
-      "category": "COURSE PROJECT / VERSION-AWARE RAG",
+      "category": "PART V · PRECONDITION GATES",
       "title": "CS496 Evidence-Oriented Documentation Agent",
-      "role": "Course research prototype · Northwestern CS 496",
+      "role": "Author · Northwestern CS 496",
       "period": "Fall 2026",
-      "phase": "Northwestern CS 496 · 3-valued precondition gate & crash-safe workbench",
-      "summary": "Enforces a deterministic MISSING / FAILED / MET OS, SKU, and RAM gate before any retrieval chunk enters an LLM prompt, preventing high-cosine obsolete documentation from leaking into support drafts.",
-      "description": "Version-aware documentation evidence agent.",
+      "phase": "3-valued OS/SKU/RAM gate & crash-safe workbench",
+      "summary": "Checks MISSING / FAILED / MET hardware preconditions pre-prompt so obsolete docs cannot leak into replies.",
+      "description": "Version-aware doc gate.",
       "details": [],
       "stack": [
         "Python",
-        "Version-scoped RAG"
+        "Version RAG"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/cs496-support-evidence-gate.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-cs496-evidence-agent.html"
         },
         {
@@ -434,13 +433,13 @@
     },
     {
       "id": "debate-engine",
-      "category": "MULTI-AGENT / STRUCTURED EVALUATION",
+      "category": "PART V · CRITIQUE",
       "title": "DebateEngine",
-      "role": "Open-source author · Python package & GitHub Action",
+      "role": "Author · PyPI & GitHub Action",
       "period": "2026",
-      "phase": "PyPI v0.2.0 · Typed multi-agent critique, CIS telemetry & SARIF CI",
-      "summary": "Runs multi-agent critique over typed claims. The Conformity Impact Score summarizes the uptake of serious critiques among meaningful revisions, and the SARIF exporter turns selected findings into code-review annotations.",
-      "description": "Typed multi-agent critique and consensus engine.",
+      "phase": "PyPI v0.2.0 · Typed critique, CIS & SARIF CI",
+      "summary": "Runs Pydantic v2 cross-critique with Devil’s Advocate rotation, CIS uptake scoring, and SARIF PR alerts.",
+      "description": "Typed multi-agent critique.",
       "details": [],
       "stack": [
         "Python",
@@ -449,15 +448,15 @@
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/debate-engine.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-debate-engine.html"
         },
         {
-          "label": "Live demo",
+          "label": "Demo",
           "href": "https://1235357.github.io/debate-engine/"
         },
         {
@@ -468,13 +467,13 @@
     },
     {
       "id": "reviewreceipt-deepspace",
-      "category": "HUMAN–AI / BLIND REVIEW",
+      "category": "PART V · BLIND EVAL",
       "title": "ReviewReceipt (DeepSpace)",
-      "role": "Builder · blind evaluation & review handoff",
+      "role": "Builder · Blind review app",
       "period": "2026",
-      "phase": "React + Hono app · masked comparison and exported votes",
-      "summary": "Seals candidate identities server-side, enforces complementary presentation orders (order1 !== order2) across paired raters to cancel column bias, locks written rationales irreversibly, and exports auditable unmasked receipts.",
-      "description": "Blinded comparison and receipt exporter.",
+      "phase": "React + Hono · Order-masked ballots & receipts",
+      "summary": "Masks identities server-side, flips display order (order1 !== order2) across raters, and exports locked receipts.",
+      "description": "Blinded comparison app.",
       "details": [],
       "stack": [
         "TypeScript",
@@ -483,15 +482,15 @@
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/debate-engine.html#reviewreceipt-blind"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-reviewreceipt-blind.html"
         },
         {
-          "label": "Web app",
+          "label": "App",
           "href": "https://scopecheck-zye.app.space/"
         },
         {
@@ -502,46 +501,46 @@
     },
     {
       "id": "llava-gi",
-      "category": "MULTIMODAL / FINE-TUNING",
+      "category": "PART VI · VQA",
       "title": "Fine-Tuning LLaVA-GI",
-      "role": "Collaborative research · WKU Student Partnering with Faculty",
+      "role": "Collaborator · WKU Research",
       "period": "2024–2025",
-      "phase": "Collaborative WKU research · Kvasir-VQA LoRA (non-clinical scope)",
-      "summary": "Collaboratively adapted LLaVA-13B (CLIP ViT-L/14-336 + Vicuna-13B) to Kvasir-VQA with PyTorch PEFT LoRA (r=128, α=256) on small-scale GPUs, pairing ROUGE-1 Recall with length-penalized CIDEr under strict non-clinical bounds.",
-      "description": "Collaborative LLaVA-13B LoRA study.",
+      "phase": "Kvasir-VQA LoRA (non-clinical)",
+      "summary": "LoRA fine-tuning of LLaVA-13B (r=128, α=256) on Kvasir-VQA with split audits and ROUGE-1/CIDEr metrics.",
+      "description": "LLaVA-13B LoRA study.",
       "details": [],
       "stack": [
         "PyTorch",
-        "LoRA / PEFT"
+        "LoRA"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/llava-gi.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-llava-gi.html"
         },
         {
-          "label": "Training code",
+          "label": "Code",
           "href": "https://github.com/Lareina2441/LLaVA-GI"
         },
         {
-          "label": "Checkpoint",
+          "label": "Weights",
           "href": "https://huggingface.co/Lareina2441/LLaVA-GI"
         }
       ]
     },
     {
       "id": "universal-email-mcp",
-      "category": "MCP INFRASTRUCTURE / OPEN SOURCE",
+      "category": "PART III · MCP",
       "title": "Universal Email MCP",
-      "role": "Ecosystem integration & audit · Spartina Technology (authored by Yingda Yu)",
+      "role": "Audit · Spartina (by Yingda Yu)",
       "period": "2026",
-      "phase": "Open-source email tools · Local stdio and hosted HTTP",
-      "summary": "Email MCP server authored by Yingda Yu. My integration and audit work traces draft approval, scoped OAuth, and the evidence for separating preview and production settings.",
-      "description": "Provider-agnostic email MCP server.",
+      "phase": "9+27 email tools · Stdio & HTTP",
+      "summary": "Audited SHA-256 draft locks, scoped OAuth, and preview/prod separation across dual-transport email tools.",
+      "description": "Provider-agnostic email MCP.",
       "details": [],
       "stack": [
         "JavaScript",
@@ -553,33 +552,32 @@
           "href": "https://github.com/Spartina-Technology/universal-email-mcp"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-universal-email-mcp.html"
         }
       ]
     },
     {
       "id": "newspulse-cs310-demo",
-      "category": "SYSTEMS / SERVERLESS DEMO",
+      "category": "PART VI · BACKTEST",
       "title": "NewsPulse CS 310 Pipeline Demo",
-      "role": "Course architecture frontend · Northwestern CS 310",
+      "role": "Backtest & CLI · Northwestern CS 310",
       "period": "Fall 2026",
-      "phase": "Northwestern CS 310 · Three serverless operations and a walk-forward backtest",
-      "summary": "The course pipeline separates sentiment, correlation, and signal analysis. It fits lag and normalization using earlier observations, scores forecasts against a later trading date, and compares against an always-up baseline.",
-      "description": "CS 310 serverless architecture demo.",
+      "phase": "3 Lambda ops · Walk-forward backtest",
+      "summary": "Splits sentiment, correlation, and signal on Lambda; fits strictly on prior dates against an always-up baseline.",
+      "description": "CS 310 serverless demo.",
       "details": [],
       "stack": [
-        "HTML",
-        "JavaScript",
-        "AWS API"
+        "JS",
+        "AWS Lambda"
       ],
       "links": [
         {
-          "label": "Project brief",
+          "label": "Brief",
           "href": "projects/newspulse-cs310.html"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-newspulse-cs310.html"
         },
         {
@@ -590,13 +588,13 @@
     },
     {
       "id": "research-english-academic-paper-writing-guide",
-      "category": "AGENT SKILLS / ACADEMIC WRITING",
+      "category": "PART VI · CRAFT",
       "title": "Research & English Academic Paper Writing Guide",
-      "role": "Author & maintainer · Open-source Agent Skill",
+      "role": "Author · Open-source Skill",
       "period": "2026",
-      "phase": "Course-based writing guide with optional Python tools",
-      "summary": "Writing playbooks and optional standard-library tools for checking title wording and measuring sentence length.",
-      "description": "Writing playbooks paired with small, reproducible text checks.",
+      "phase": "Writing playbooks & Python checkers",
+      "summary": "Paper-writing playbooks paired with zero-dependency Python title and sentence-length audits.",
+      "description": "Playbooks & Python checks.",
       "details": [],
       "stack": [
         "Python",
@@ -612,7 +610,7 @@
           "href": "https://github.com/1235357/research-english-academic-paper-writing-guide/releases/latest"
         },
         {
-          "label": "Engineering blog",
+          "label": "Notes",
           "href": "blog-academic-writing-skill.html"
         }
       ]
@@ -620,16 +618,16 @@
   ],
   "skills": [
     {
-      "title": "Models & retrieval",
-      "text": "PyTorch · Hugging Face Transformers · LoRA/PEFT · LLaVA · source-linked RAG · Lexical BM25 + dense retrieval"
+      "title": "Models & RAG",
+      "text": "PyTorch · LoRA/PEFT · LLaVA · Hybrid BM25 + dense RAG"
     },
     {
-      "title": "Interfaces & software",
-      "text": "Python · React/TypeScript · MV3 Extensions · MCP servers · Linux/OpenSSH · API contracts"
+      "title": "Systems",
+      "text": "Python · React/TS · MV3 Extensions · MCP · OpenSSH"
     },
     {
-      "title": "Evaluation & data",
-      "text": "Citation and abstention checks · VQA evaluation · video-to-plan benchmarks · rolling-backtest design"
+      "title": "Verification",
+      "text": "Citation gates · VQA metrics · Video grounding · Backtests"
     }
   ]
 }

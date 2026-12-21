@@ -1,30 +1,28 @@
-# Portfolio development handoff
+# Portfolio & 6-Part GitBook Development Handoff
 
-A hiring manager should be able to choose a concrete problem and reach the evidence in one click from its card.
+Every portfolio project lives inside one of the six Parts of the **Embedded Engineering Learning Notes GitBook** (`blog.html`) so visitors can jump seamlessly between project briefs, engineering notes, and live browser labs.
 
-| Selected work | Reader question | Review check |
+| Selected work | GitBook Part | Reader check |
 | --- | --- | --- |
-| Agent Continue | Why did the browser task stop? | Identify the last confirmed step before describing recovery. |
-| Financial RAG | Where did this number come from? | Trace the citation to the PDF. Scope results to the example. |
-| Grass | Which records may the assistant use? | Explain how conversation permissions restrict retrieval. |
-| OSEF | Which interval supports the prediction? | Keep original figures and the preprint version together. |
+| Agent Continue v5.9.1 | Part III · Tunnels & MCP Bridges | Isolate the exact failing layer (L1–L6) via `/ext/self-test`. |
+| NVIDIA Financial RAG | Part I · Document RAG | Trace citations back to exact PDF pages and UTF-16 spans. |
+| WeFlow-Harness | Part II · Context & Harnesses | Verify pre-fusion SQL role filters and two-way scope ledgers. |
+| OSEF (arXiv v3) | Part VI · Multimodal & Craft | Check compatible-mass pooling and endpoint scoring on original figures. |
 
 ## Update the site
 
-1. Edit [portfolio.json](../portfolio.json) for the introduction and selected work. Follow [portfolio.py](../portfolio.py) and [build.py](../build.py) to generated HTML. Check the order in [test_build.py](../test_build.py).
-2. Start an engineering note with a reproducible symptom, show input and observed output, explain the fix and its limits. Check [project paths](../project_paths.py) and [the map](../atlas.py) together. Keep course exercises, reading lists and handbook navigation in their own repositories.
-3. Preserve résumé and Featured URLs including fragments. Review [case studies](../resume_case_studies.py) before renaming pages. Credit team and individual contributions separately. Exclude customer records, internal hosts, credentials and private logs.
-4. Keep Qingzhi as the single theme in [style.css](../style.css). Check keyboard focus, wrapping, card order and navigation at 390 and 1280 CSS pixels.
+1. **Homepage & briefs**: Edit [portfolio.json](../portfolio.json), [project_pages.py](../project_pages.py), or [resume_case_studies.py](../resume_case_studies.py). Keep copy concise (`Problem → Mechanism → Verified Outcome`) with one honest Scope & attribution line per brief.
+2. **6-Part Learning Notes GitBook**: Register new notes in [project_paths.py](../project_paths.py) (`GITBOOK_PARTS` and `PROJECT_PATHS`) so the embedded GitBook hub (`blog.html`), sidebar tree ([rag_reading.py](../rag_reading.py)), and Project Map ([atlas.py](../atlas.py)) stay synchronized automatically.
+3. **URL & privacy invariants**: Preserve all résumé deep-link URLs and anchors (`projects/*.html`, `#cs496-precondition-gate`, `#reviewreceipt-blind`). Keep sibling teaching repos separate and exclude internal IPs, hostnames, credentials, and private client data.
+4. **Theme invariant**: Preserve Qingzhi ("晴纸") Sunlit Paper (`#fafaf8` / `#ffffff` / `#002fa7`) in [style.css](../style.css) and verify layouts at 390px and 1280px.
 
-## Verify and release
+## Build & verify
 
-Run from the repository root with dependencies installed.
-
-~~~sh
-npm test --prefix browser-rag
-python -m unittest discover -p "test_*.py" -q
+```powershell
 python build.py
-python -m http.server 8000 --bind 127.0.0.1 --directory dist
-~~~
+python -B -X utf8 -m unittest test_layout test_methodology test_agent_continue_showcase test_project_pages test_rag_reading test_build -q
+npm test --prefix browser-rag
+python -m http.server 8765 --bind 127.0.0.1 --directory dist
+```
 
-Local review can omit public model assets. Follow [the Pages workflow](../.github/workflows/pages.yml) for asset preparation, public build and release manifest. Match the deployed commit to the intended main revision. Check the [homepage](https://1235357.github.io/), a case study, [notes](https://1235357.github.io/blog.html) and [map](https://1235357.github.io/atlas.html). For a regression, use git revert on the responsible commit and verify the replacement deployment. Preserve concurrent changes.
+Local builds can omit public model weights; GitHub Actions ([pages.yml](../.github/workflows/pages.yml)) runs `materialize-browser-assets.py`, `build.py --public`, and `scripts/release-manifest.py` before deployment.

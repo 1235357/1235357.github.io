@@ -1,46 +1,164 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="agent-continue-system-architecture" name="Agent Continue v5.9.1 Architecture">
-    <mxGraphModel dx="1160" dy="760" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="760" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="760" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="760" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="Agent Continue v5.9.1: Browser, Transport and Windows Policy" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="Track the entry point, then read the Windows policy decision for that tool request." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry"/></mxCell>
-        <mxCell id="laneA" value="" style="rounded=1;arcSize=8;container=1;fillColor=#ffffff;strokeColor=#d4d4d0;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=11;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="29" y="78" width="647.7" height="130" as="geometry"/></mxCell>
-        <mxCell id="laneA_lbl" value="Browser MV3" style="horizontal=0;rounded=1;arcSize=6;fillColor=#4a6400;strokeColor=#4a6400;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="29" y="78" width="25.8" height="130" as="geometry"/></mxCell>
-        <mxCell id="laneB" value="" style="rounded=1;arcSize=8;container=1;fillColor=#ffffff;strokeColor=#d4d4d0;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=11;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="29" y="232" width="647.7" height="286" as="geometry"/></mxCell>
-        <mxCell id="laneB_lbl" value="Windows Host" style="horizontal=0;rounded=1;arcSize=6;fillColor=#002fa7;strokeColor=#002fa7;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="29" y="232" width="25.8" height="286" as="geometry"/></mxCell>
-        <mxCell id="laneC" value="" style="rounded=1;arcSize=8;container=1;fillColor=#ffffff;strokeColor=#d4d4d0;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=11;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="29" y="540" width="647.7" height="162" as="geometry"/></mxCell>
-        <mxCell id="laneC_lbl" value="Cloud &amp; SSH" style="horizontal=0;rounded=1;arcSize=6;fillColor=#7a5f00;strokeColor=#7a5f00;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="29" y="540" width="25.8" height="162" as="geometry"/></mxCell>
-        <mxCell id="zone_security" value="[4] Shared Windows Tool Policy for HTTP and Managed Stdio" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f0f0ee;swimlaneFillColor=#f0f0ee;strokeColor=#0a0a0a;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="697.6" y="78" width="433.4" height="624" as="geometry"/></mxCell>
-        <mxCell id="ac_tabs" value="&lt;b&gt;AI Web Tabs&lt;/b&gt;&lt;br&gt;&lt;i&gt;ChatGPT · Your Dot&lt;/i&gt;&lt;br&gt;Gemini · Claude" style="shape=cloud;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="67.7" y="92" width="175.6" height="102" as="geometry"/></mxCell>
-        <mxCell id="ac_1" value="&lt;b&gt;[1] MV3 Scheduler &amp;amp; Gemini Guard&lt;/b&gt;&lt;br&gt;&lt;i&gt;background.js · content.js · adapter.js&lt;/i&gt;&lt;br&gt;paired Deny+Allow gem-banner guard" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="326" y="92" width="324.3" height="102" as="geometry"/></mxCell>
-        <mxCell id="ac_2" value="&lt;b&gt;[2] Local Reachability and Pairing&lt;/b&gt;&lt;br&gt;&lt;i&gt;/readyz and /ext/status&lt;/i&gt;&lt;br&gt;Separate checks for L2 and L4" style="shape=process;size=12;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="74.7" y="252" width="358.2" height="98" as="geometry"/></mxCell>
-        <mxCell id="ac_5" value="&lt;b&gt;[5] 26-Tool Windows MCP Host&lt;/b&gt;&lt;br&gt;&lt;i&gt;18 Core Shell · File · PTY · SSH Tools&lt;/i&gt;&lt;br&gt;+ 8 Toggleable Computer Use UIA Tools" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="74.7" y="392" width="279.2" height="108" as="geometry"/></mxCell>
-        <mxCell id="ac_dpapi" value="&lt;b&gt;DPAPI &amp;amp; Audit&lt;/b&gt;&lt;br&gt;&lt;i&gt;ProtectedData&lt;/i&gt;&lt;br&gt;audit.jsonl" style="shape=cylinder3;size=14;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="392.9" y="384" width="143.9" height="122" as="geometry"/></mxCell>
-        <mxCell id="ac_3" value="&lt;b&gt;[3] Public HTTP Relay&lt;/b&gt;&lt;br&gt;&lt;i&gt;Configured Cloudflare Worker&lt;/i&gt;&lt;br&gt;Forwards to Windows HTTP" style="shape=cloud;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="67.7" y="560" width="277.1" height="122" as="geometry"/></mxCell>
-        <mxCell id="ac_6" value="&lt;b&gt;[6] Configured SSH Tool Route&lt;/b&gt;&lt;br&gt;&lt;i&gt;Optional research host&lt;/i&gt;" style="shape=trapezoid;direction=east;size=12;fillColor=#eef2ff;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="422.7" y="566" width="229.3" height="110" as="geometry"/></mxCell>
-        <mxCell id="p_start" value="&lt;b&gt;Incoming Tool Request&lt;/b&gt;" style="ellipse;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="793.2" y="122" width="227.7" height="48" as="geometry"/></mxCell>
-        <mxCell id="p_d1" value="&lt;b&gt;Kill Switch Gate&lt;/b&gt;&lt;br&gt;&lt;i&gt;paused == true?&lt;/i&gt;" style="rhombus;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="729.8" y="196" width="230.4" height="96" as="geometry"/></mxCell>
-        <mxCell id="p_d2" value="&lt;b&gt;Computer Use Setting&lt;/b&gt;&lt;br&gt;&lt;i&gt;Is the capability enabled?&lt;/i&gt;" style="rhombus;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="729.8" y="328" width="230.4" height="96" as="geometry"/></mxCell>
-        <mxCell id="p_d3" value="&lt;b&gt;Applicable Tool Policy&lt;/b&gt;&lt;br&gt;&lt;i&gt;Check workspace path rules&lt;/i&gt;" style="rhombus;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="729.8" y="460" width="230.4" height="86" as="geometry"/></mxCell>
-        <mxCell id="p_ok" value="&lt;b&gt;Execute and Audit&lt;/b&gt;&lt;br&gt;&lt;i&gt;Record the call outcome&lt;/i&gt;" style="shape=cylinder3;size=14;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="722.5" y="590" width="172.6" height="100" as="geometry"/></mxCell>
-        <mxCell id="p_block" value="&lt;b&gt;Decline and Audit&lt;/b&gt;&lt;br&gt;&lt;i&gt;Record the policy decision&lt;/i&gt;" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=11;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="935.2" y="592" width="174.2" height="96" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="Follow the request to Windows. Red dashed arrows branch to a policy denial." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="35.4" y="718" width="1089.1" height="24" as="geometry"/></mxCell>
-        <mxCell id="ae_tab" source="ac_tabs" target="ac_1" value="DOM" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e1" source="ac_1" target="ac_2" value="[01] /ext/* 39140..39150" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.6;startArrow=none;endArrow=classic;fontSize=11;exitX=0.25;exitY=1;entryX=0.9026;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" source="ac_2" target="ac_5" value="local setup" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.6;startArrow=none;endArrow=classic;fontSize=11;exitX=0.42;exitY=1;entryX=0.58;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="0" as="offset"/><Array as="points"><mxPoint x="223.9" y="370"/><mxPoint x="237.6" y="370"/></Array></mxGeometry></mxCell>
-        <mxCell id="e_dpapi" source="ac_5" target="ac_dpapi" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" source="ac_5" target="ac_6" value="optional SSH" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.6;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="0" as="offset"/><Array as="points"><mxPoint x="214.3" y="526"/><mxPoint x="378.6" y="526"/><mxPoint x="378.6" y="621"/></Array></mxGeometry></mxCell>
-        <mxCell id="e_rel" source="ac_3" target="ac_5" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.14;exitY=0;entryX=0.115;entryY=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" source="ac_2" target="p_d1" value="test request" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=2.4;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620.3" y="301"/><mxPoint x="620.3" y="244"/></Array></mxGeometry></mxCell>
-        <mxCell id="pe1" source="p_start" target="p_d1" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="907.1" y="182"/><mxPoint x="845" y="182"/></Array></mxGeometry></mxCell>
-        <mxCell id="pe2" source="p_d1" target="p_d2" value="unpaused" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="pe3" source="p_d2" target="p_d3" value="permitted" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="pe4" source="p_d3" target="p_ok" value="pass" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="845" y="566"/><mxPoint x="808.8" y="566"/></Array></mxGeometry></mxCell>
-        <mxCell id="pe_b1" source="p_d1" target="p_block" value="paused" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0.72;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-90" as="offset"/><Array as="points"><mxPoint x="1095.6" y="244"/><mxPoint x="1095.6" y="562"/><mxPoint x="1063.3" y="562"/></Array></mxGeometry></mxCell>
-        <mxCell id="pe_b2" source="p_d2" target="p_block" value="CU off" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-40" as="offset"/><Array as="points"><mxPoint x="1056.9" y="376"/><mxPoint x="1056.9" y="574"/><mxPoint x="1022.2" y="574"/></Array></mxGeometry></mxCell>
-        <mxCell id="pe_b3" source="p_d3" target="p_block" value="unsafe" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0.28;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-8" as="offset"/><Array as="points"><mxPoint x="1002.1" y="503"/><mxPoint x="1002.1" y="582"/><mxPoint x="981.2" y="582"/></Array></mxGeometry></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Agent Continue v5.9.1: Browser, Transport and Windows Policy" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="Track the entry point, then read the Windows policy decision for that tool request." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="laneA" value="" style="rounded=0;container=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="29" y="78" width="647.7" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="laneA_lbl" value="Browser MV3" style="horizontal=0;rounded=0;fillColor=#4a6400;strokeColor=#4a6400;fontColor=#ffffff;fontSize=12;fontStyle=0;fontFamily=Arial;shadow=0;" vertex="1" parent="laneA">
+          <mxGeometry x="0" y="0" width="25.8" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="laneB" value="" style="rounded=0;container=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="29" y="232" width="647.7" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="laneB_lbl" value="Windows Host" style="horizontal=0;rounded=0;fillColor=#002fa7;strokeColor=#002fa7;fontColor=#ffffff;fontSize=12;fontStyle=0;fontFamily=Arial;shadow=0;" vertex="1" parent="laneB">
+          <mxGeometry x="0" y="0" width="25.8" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="laneC" value="" style="rounded=0;container=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="29" y="540" width="647.7" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="laneC_lbl" value="Cloud &amp; SSH" style="horizontal=0;rounded=0;fillColor=#7a5f00;strokeColor=#7a5f00;fontColor=#ffffff;fontSize=12;fontStyle=0;fontFamily=Arial;shadow=0;" vertex="1" parent="laneC">
+          <mxGeometry x="0" y="0" width="25.8" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_security" value="[4] Shared Windows Tool Policy for HTTP and Managed Stdio" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f0f0ee;swimlaneFillColor=#f0f0ee;strokeColor=#0a0a0a;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="697.6" y="78" width="433.4" height="624" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_tabs" value="AI Web Tabs&lt;br&gt;&lt;i&gt;ChatGPT · Your Dot&lt;/i&gt;&lt;br&gt;Gemini · Claude" style="shape=cloud;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneA">
+          <mxGeometry x="52" y="14" width="162" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_1" value="[1] MV3 Scheduler &amp;amp; Gemini Guard&lt;br&gt;&lt;i&gt;background.js · content.js · adapter.js&lt;/i&gt;&lt;br&gt;paired Deny+Allow gem-banner guard" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneA">
+          <mxGeometry x="297" y="14" width="324.3" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_2" value="[2] Local Reachability and Pairing&lt;br&gt;&lt;i&gt;/readyz and /ext/status&lt;/i&gt;&lt;br&gt;Separate checks for L2 and L4" style="shape=process;size=12;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneB">
+          <mxGeometry x="45.7" y="20" width="358.2" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_5" value="[5] 26-Tool Windows MCP Host&lt;br&gt;&lt;i&gt;18 Core Shell · File · Terminal · SSH Tools&lt;/i&gt;&lt;br&gt;+ 8 Toggleable Computer Use UIA Tools" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneB">
+          <mxGeometry x="45.7" y="160" width="279.2" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_dpapi" value="DPAPI &amp;amp; Audit&lt;br&gt;&lt;i&gt;ProtectedData&lt;/i&gt;&lt;br&gt;audit.jsonl" style="shape=cylinder3;size=14;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneB">
+          <mxGeometry x="363.9" y="152" width="143.9" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_3" value="[3] Public HTTP Relay&lt;br&gt;&lt;i&gt;Configured Cloudflare Worker&lt;/i&gt;&lt;br&gt;Forwards to Windows HTTP" style="shape=cloud;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneC">
+          <mxGeometry x="57" y="20" width="252" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ac_6" value="[6] Configured SSH Tool Route&lt;br&gt;&lt;i&gt;Optional research host&lt;/i&gt;" style="shape=trapezoid;direction=east;size=12;fillColor=#eef2ff;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneC">
+          <mxGeometry x="393.7" y="26" width="229.3" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p_start" value="Incoming Tool Request" style="ellipse;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
+          <mxGeometry x="33.6" y="44" width="227.7" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p_d1" value="Kill Switch Gate&lt;br&gt;&lt;i&gt;paused == true?&lt;/i&gt;" style="rhombus;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
+          <mxGeometry x="32.2" y="118" width="230.4" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p_d2" value="Computer Use Setting&lt;br&gt;&lt;i&gt;Is the capability enabled?&lt;/i&gt;" style="rhombus;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
+          <mxGeometry x="32.2" y="250" width="230.4" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p_d3" value="Applicable Tool Policy&lt;br&gt;&lt;i&gt;Check workspace path rules&lt;/i&gt;" style="rhombus;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
+          <mxGeometry x="32.2" y="382" width="230.4" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ok" value="Execute and Audit&lt;br&gt;&lt;i&gt;Record the call outcome&lt;/i&gt;" style="shape=cylinder3;size=14;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
+          <mxGeometry x="24.9" y="512" width="172.6" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p_block" value="Decline and Audit&lt;br&gt;&lt;i&gt;Record the policy decision&lt;/i&gt;" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
+          <mxGeometry x="237.6" y="514" width="174.2" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Follow the request to Windows. Red dashed arrows branch to a policy denial." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="35.4" y="718" width="1089.1" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_tab" source="ac_tabs" target="ac_1" value="DOM" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" source="ac_1" target="ac_2" value="[01] /ext/* 39140..39150" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.6;startArrow=none;endArrow=classic;fontSize=12;exitX=0.25;exitY=1;entryX=0.9026;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" source="ac_2" target="ac_5" value="local setup" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.6;startArrow=none;endArrow=classic;fontSize=12;exitX=0.42;exitY=1;entryX=0.58;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="223.9" y="370" />
+              <mxPoint x="237.6" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dpapi" source="ac_5" target="ac_dpapi" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" source="ac_5" target="ac_6" value="optional SSH" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.6;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="0" as="offset" />
+            <Array as="points">
+              <mxPoint x="214.3" y="526" />
+              <mxPoint x="378.6" y="526" />
+              <mxPoint x="378.6" y="621" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rel" source="ac_3" target="ac_5" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=0.35;exitY=0;entryX=0.355;entryY=1;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" source="ac_2" target="p_d1" value="test request" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=2.4;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620.3" y="301" />
+              <mxPoint x="620.3" y="244" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe1" source="p_start" target="p_d1" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe2" source="p_d1" target="p_d2" value="unpaused" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe3" source="p_d2" target="p_d3" value="permitted" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=1.8;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pe4" source="p_d3" target="p_ok" value="pass" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="845" y="566" />
+              <mxPoint x="808.8" y="566" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe_b1" source="p_d1" target="p_block" value="paused" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0.72;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-90" as="offset" />
+            <Array as="points">
+              <mxPoint x="1095.6" y="244" />
+              <mxPoint x="1095.6" y="562" />
+              <mxPoint x="1063.3" y="562" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe_b2" source="p_d2" target="p_block" value="CU off" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-40" as="offset" />
+            <Array as="points">
+              <mxPoint x="1056.9" y="376" />
+              <mxPoint x="1056.9" y="574" />
+              <mxPoint x="1022.2" y="574" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pe_b3" source="p_d3" target="p_block" value="unsafe" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0.28;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-8" as="offset" />
+            <Array as="points">
+              <mxPoint x="1002.1" y="503" />
+              <mxPoint x="1002.1" y="582" />
+              <mxPoint x="981.2" y="582" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

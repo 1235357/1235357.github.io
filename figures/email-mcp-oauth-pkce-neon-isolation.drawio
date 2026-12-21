@@ -1,25 +1,62 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="email-mcp-oauth-pkce-neon-isolation" name="Universal Email MCP: OAuth 2.1 PKCE S256 &amp; Isolated Cloud Deployment">
-    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="Universal Email MCP | OAuth exchange and deployment" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="28" y="16" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="The token checks the client and resource. The deployment target determines the data store." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="48" width="1104" height="22" as="geometry"/></mxCell>
-        <mxCell id="zone_top" value="OAUTH | CLIENT, RESOURCE, AND TOOL SCOPES" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="84" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="zone_bot" value="DEPLOYMENT | PREVIEW AND PRODUCTION SETTINGS" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="356" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="Local fixtures exercise the authorization routes. Deployment tests inspect the workflow configuration." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="594" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;Authorize&lt;/b&gt;&lt;br&gt;Register callback URL&lt;br&gt;Send S256 challenge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;Exchange one code&lt;/b&gt;&lt;br&gt;Check verifier, callback,&lt;br&gt;client and resource" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;Issue scoped token&lt;/b&gt;&lt;br&gt;Read scopes by default&lt;br&gt;Store token hashes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c4" value="&lt;b&gt;Preview target&lt;/b&gt;&lt;br&gt;Preview database URL&lt;br&gt;Send disabled" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c5" value="&lt;b&gt;Production target&lt;/b&gt;&lt;br&gt;Production database URL&lt;br&gt;Manual opt-in" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c6" value="&lt;b&gt;Check configuration&lt;/b&gt;&lt;br&gt;Local workflow tests&lt;br&gt;Preview runtime checks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="e1" source="c1" target="c2" value="code" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" source="c2" target="c3" value="checks pass" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" source="c3" target="c4" value="separate concern" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="964" y="326"/><mxPoint x="196" y="326"/></Array></mxGeometry></mxCell>
-        <mxCell id="e4" source="c4" target="c5" value="compare" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" source="c5" target="c6" value="verify" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="Universal Email MCP | OAuth exchange and deployment" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="The token checks the client and resource. The deployment target determines the data store." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="48" width="1104" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_top" value="OAuth · Client, resource, and tool scopes" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=left;spacingLeft=14;fontFamily=Arial;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="84" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_bot" value="Deployment · Preview and production settings" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=right;fontFamily=Arial;shadow=0;spacingRight=14;" vertex="1" parent="1">
+          <mxGeometry x="28" y="356" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Local fixtures exercise the authorization routes. Deployment tests inspect the workflow configuration." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="594" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;font data-size=&quot;15&quot; color=&quot;#4f46e5&quot;&gt;Authorize&lt;/font&gt;&lt;br&gt;Register callback URL&lt;br&gt;Send S256 challenge" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;font data-size=&quot;15&quot; color=&quot;#002fa7&quot;&gt;Exchange one code&lt;/font&gt;&lt;br&gt;Check verifier, callback,&lt;br&gt;client and resource" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;font data-size=&quot;15&quot; color=&quot;#ff6b35&quot;&gt;Issue scoped token&lt;/font&gt;&lt;br&gt;Read scopes by default&lt;br&gt;Store token hashes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;font data-size=&quot;15&quot; color=&quot;#4a6400&quot;&gt;Preview target&lt;/font&gt;&lt;br&gt;Preview database URL&lt;br&gt;Send disabled" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;font data-size=&quot;15&quot; color=&quot;#7a5f00&quot;&gt;Production target&lt;/font&gt;&lt;br&gt;Production database URL&lt;br&gt;Manual opt-in" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;font data-size=&quot;15&quot; color=&quot;#b91c1c&quot;&gt;Check configuration&lt;/font&gt;&lt;br&gt;Local workflow tests&lt;br&gt;Preview runtime checks" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" source="c1" target="c2" value="code" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" source="c2" target="c3" value="checks pass" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" source="c3" target="c4" value="separate concern" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="964" y="326" />
+              <mxPoint x="196" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" source="c4" target="c5" value="compare" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" source="c5" target="c6" value="verify" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

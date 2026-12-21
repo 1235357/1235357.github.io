@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 
-from project_paths import PROJECT_PATHS
+from project_paths import PART_BY_PROJECT_ID, PROJECT_PATHS
 from resume_case_studies import RESUME_CASE_STUDIES
 
 
@@ -45,63 +45,43 @@ PROJECT_BRIEFS = (
         'short_name': 'Financial RAG',
         'theme': 'lemon-green',
         'accent_bar': '#002fa7',
-        'eyebrow': 'RETRIEVAL · BROWSER LAB · 10-CHAPTER FIELD GUIDE',
+        'eyebrow': 'PART I · DOCUMENT RAG & LAB',
         'title': 'NVIDIA Financial RAG',
-        'subtitle': (
-            'Follow a financial question from the source table to retrieved passages, then check whether those passages support the draft. '
-            'The PDF lab runs locally in your browser. The Python API is packaged separately.'
-        ),
-        'role': 'AI-assisted engineering project · Zhentong Ye',
-        'period': 'September 2026 – Present',
+        'subtitle': 'Local PDF evidence lab and FastAPI contract separating offline UTF-16 span indexing from online retrieval and refusal gates.',
+        'role': 'Builder · Zhentong Ye',
+        'period': 'Sept 2026 – Present',
         'metrics': (
-            ('64 Docs · 48 Eval', 'Interactive 8-cell Jupyter notebook + local PDF/WebGPU lab', '#002fa7'),
-            ('10 Chapters', 'Decision-by-decision field guide with luminous Qingzhi Draw.io figures', '#ff6b35'),
-            ('Contract Tests', 'Browser retrieval, source integrity, and release checks', '#4a6400'),
-            ('UTF-16 Spans', 'Exact character-offset provenance preserved through chunking', '#c59b00'),
+            ('64 Docs · 48 Eval', '8-cell notebook + WebGPU PDF lab', '#002fa7'),
+            ('10 Notes', 'Part I GitBook + Draw.io SVGs', '#ff6b35'),
+            ('SHA-256 Pins', 'Verified ONNX weights & contract tests', '#4a6400'),
+            ('UTF-16 Spans', 'Exact page & offset provenance', '#c59b00'),
         ),
         'actions': (
-            ('Start with the worked example', '../browser-rag/index.html#source-exercise-title', True),
-            ('Try your own PDF', '../browser-rag/inspector.html', False),
-            ('Open the interactive notebook', '../browser-rag/notebook.html', False),
-            ('Read the five-step guide', '../browser-rag/index.html#reading-path', False),
-            ('Inspect an archived model run',
+            ('Worked example', '../browser-rag/index.html#source-exercise-title', True),
+            ('PDF Lab', '../browser-rag/inspector.html', False),
+            ('RAG Notebook', '../browser-rag/notebook.html', False),
+            ('Archived run',
              '../07-operational-receipts.html#a-public-model-run-with-its-evidence-preserved', False),
-            ('Python API source', 'https://github.com/1235357/nvidia-financial-rag', False),
+            ('Python API', 'https://github.com/1235357/nvidia-financial-rag', False),
         ),
         'figure': {
             'stem': '01-rag-anyscale-architecture',
-            'heading': 'Two lifecycles: offline index preparation vs. per-query evidence verification',
-            'caption': (
-                'Read the diagram first: Panel A prepares source-bound PDF spans once offline; Panel B enforces '
-                'per-question retrieval, prompt-budget accounting, and an explicit refusal/abstention gate before releasing any answer.'
-            ),
+            'heading': 'Offline span indexing vs. online verification',
+            'caption': 'Panel A builds source-bound PDF spans offline; Panel B enforces retrieval, token budgets, and explicit refusal gates per query.',
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'Offline & Local PDF Loader', 'browser-rag/pdf-source.mjs',
-             'Selected PDF <= 32 MiB -> SHA-256 identity + physicalPageNumber & pageLabel records',
-             'Refuses malformed streams and keeps all document bytes local without upload'),
-            ('2', 'UTF-16 Source Chunking', 'browser-rag/chunking.mjs',
-             '<= 512 UTF-16 code-unit windows preserving exact startUtf16 / endUtf16 spans',
-             'Separates synthetic presentation spacing from source character offsets'),
-            ('3', 'Okapi BM25 Lexical Index', 'browser-rag/bm25-retrieval.mjs',
-             'rankBm25Candidates() (k1=1.5, b=0.75, RRF k=60) + per-term TF/IDF breakdown',
-             'Provides inspectable lexical recall on every browser without WebGPU fallback'),
-            ('4', 'WebGPU Dense Encoder', 'browser-rag/embedding-source.mjs · .worker.mjs',
-             '113.6 MB pinned MiniLM L2-normalized 384-d passage matrix in CacheStorage',
-             'Rejects silent CPU downgrades and pins runtime byte counts before inference'),
-            ('5', 'Provenance Context Contract', 'browser-rag/context-contract.mjs',
-             'assembleProvenanceContext() verifies chunk, queryResult & receipt alignment',
-             'Stops stale queries or mismatched document artifacts before prompt assembly'),
-            ('6', 'Abstention & Qwen Draft Gate', 'generation-view.mjs · release-manifest.py',
-             'Bounded 1,745-token prompt, citation verifier, and UNVERIFIED draft banner',
-             'Separates valid JSON citation formatting from adjudicated financial truth'),
+            ('1', 'PDF Loader', 'browser-rag/pdf-source.mjs', 'SHA-256 ID + physical page records', 'Local-only; rejects bad streams'),
+            ('2', 'UTF-16 Chunker', 'browser-rag/chunking.mjs', '<=512 UTF-16 windows with offsets', 'Protects offsets from whitespace'),
+            ('3', 'BM25 Index', 'browser-rag/bm25-retrieval.mjs', 'Okapi BM25 (k1=1.5, b=0.75, RRF)', 'Lexical recall without WebGPU'),
+            ('4', 'WebGPU Encoder', 'browser-rag/embedding-source.mjs', '113.6 MB pinned MiniLM 384-d vectors', 'Blocks silent CPU fallback'),
+            ('5', 'Provenance Envelope', 'browser-rag/context-contract.mjs', 'Validates source/chunk/query IDs', 'Drops stale async replies'),
+            ('6', 'Abstention Gate', 'generation-view.mjs', '1,745-token cap + UNVERIFIED flag', 'Separates format from truth'),
         ),
         'contract_snippet': (
-            'Provenance consistency & lexical RRF boundary',
-            'JavaScript · browser-rag/context-contract.mjs & bm25-retrieval.mjs',
-            '''// Shared context envelope requires exact-key provenance match before assembly
-const INPUT_KEYS = [
+            'Provenance consistency boundary',
+            'JS · browser-rag/context-contract.mjs',
+            '''const INPUT_KEYS = [
   'source', 'chunkArtifact', 'embeddingArtifact', 'question',
   'queryResult', 'topK', 'queryDownloadTotal', 'queryMetadata',
 ];
@@ -117,114 +97,87 @@ export function assembleProvenanceContext(input) {
         ),
         'decisions': (
             (
-                '01 · Separate Offline Preparation from Query Verification',
-                'Mixing document ingestion with online query execution hides parsing defects behind model fluency. '
-                'Splitting the two lifecycles ensures every chunk retains exact page numbers and UTF-16 character spans before an embedding model ever runs.',
-                'Verified in Chapters 01 & 04 plus live PDF.js chunk inspection in browser-rag/inspector.html.',
+                '01 · Split Offline & Online Lifecycles',
+                'Build immutable UTF-16 span artifacts once offline so parsing defects cannot hide behind fluent generation.',
+                'Verified in Ch 01, Ch 04, and the live PDF inspector.',
             ),
             (
-                '02 · Ranking Order Is Not Confidence',
-                'Cosine similarity always returns a top-k list even when the requested fiscal year or line item is absent. '
-                'Combining Lexical BM25 inspection with calibrated abstention rules separates relevant passages from high-scoring near-misses.',
-                'Demonstrated interactively via the Lexical BM25 term-breakdown panel and Chapter 03 threshold diagram.',
+                '02 · Ranking Order ≠ Confidence',
+                'Pair BM25 term breakdown with explicit abstention gates so top-k cosine cannot mask missing fiscal years.',
+                'Tested across Ch 03 and the 48-query notebook eval.',
             ),
             (
-                '03 · Explicit Failure Contracts & Pinned Same-Origin Assets',
-                'Every public model and ONNX runtime file is verified by exact byte length and SHA-256 hash before release; '
-                'semantic refusals remain distinct from dependency or transport failures.',
-                'Checked by the release manifest and the repository’s browser and Python contract suites.',
+                '03 · Pinned Weights & Typed Refusals',
+                'Verify exact ONNX byte/SHA-256 manifests and separate semantic REFUSE from transport failures.',
+                'Enforced by release-manifest and contract test suites.',
             ),
         ),
         'extra_sections': (
             {
                 'id': 'chapter-reading-map',
-                'eyebrow': 'READING PATH',
-                'title': 'Direct links to the 10-chapter field guide',
+                'eyebrow': 'PART I · GITBOOK CHAPTERS',
+                'title': 'Recommended reading order (10 Document RAG notes)',
                 'items': (
-                    ('01 · Two Lifecycles', '../01-two-lifecycles.html', 'What is prepared once vs. verified per question.'),
-                    ('04 · Preserve Evidence Before Embedding', '../04-preserve-evidence-before-embedding.html', 'Surviving PDF text, page bounds, and table columns.'),
-                    ('03 · Ranking Is Not Confidence', '../03-ranking-is-not-confidence.html', 'Why top-k similarity still misses exact fiscal facts.'),
-                    ('05 · Generation Is Not Verification', '../05-generation-is-not-verification.html', 'What reaches the prompt and what a citation proves.'),
-                    ('06 · Evaluation Labels Before Scores', '../06-evaluation-labels-before-scores.html', 'Human adjudication before aggregate metrics.'),
-                    ('09 · Structured Data & SQL', '../09-structured-data-rag.html', 'Route exact arithmetic and fiscal table queries safely.'),
-                    ('10 · Production Scalability', '../10-production-scalability.html', 'Ray CPU/GPU pipelines, KV prefix affinity, and caches.'),
-                    ('02 · Contracts Before Services', '../02-contracts-before-services.html', 'Request-scoped ownership and failure semantics.'),
-                    ('07 · Operational Receipts', '../07-operational-receipts.html', 'Browser execution ownership and verification receipts.'),
-                    ('08 · Source-Bound Startup', '../08-source-bound-startup.html', 'Load pinned snapshots and guard service startup.'),
+                    ('01 · Two Lifecycles', '../01-two-lifecycles.html', 'Offline indexing vs. online verification.'),
+                    ('04 · UTF-16 Ingestion', '../04-preserve-evidence-before-embedding.html', 'Offsets, pages, and atomic tables.'),
+                    ('03 · Hybrid Ranking', '../03-ranking-is-not-confidence.html', 'BM25 + dense RRF and year decoys.'),
+                    ('05 · Citations', '../05-generation-is-not-verification.html', 'Edges-first context and claim audits.'),
+                    ('06 · Evaluation', '../06-evaluation-labels-before-scores.html', 'RAG Triad rubrics and Ray judges.'),
+                    ('09 · Structured SQL', '../09-structured-data-rag.html', 'Table math and SQL tool loops.'),
+                    ('10 · Scalability', '../10-production-scalability.html', 'Ray ingestion and KV prefix caches.'),
+                    ('02 · Service Contracts', '../02-contracts-before-services.html', 'Request IDs and REFUSE semantics.'),
+                    ('07 · Browser Ops', '../07-operational-receipts.html', 'Worker cancellation and receipts.'),
+                    ('08 · Source Startup', '../08-source-bound-startup.html', 'Digest checks before serving.'),
                 ),
             },
         ),
-        'boundary': (
-            'Honest scope boundary: The public browser lab runs strictly on the reader device with pinned same-origin weights. '
-            'Native answer drafts and source-cell candidates remain unadjudicated; no held-out financial accuracy leaderboard claim is made here.'
-        ),
+        'boundary': 'Scope & attribution: Built by Zhentong Ye; runs locally with pinned weights and keeps generated drafts unadjudicated.',
     },
     {
         'slug': 'agent-continue',
         'short_name': 'Agent Continue',
         'theme': 'ikb',
         'accent_bar': '#002fa7',
-        'eyebrow': 'AGENTIC RUNTIME · MV3 EXTENSION · WINDOWS–LINUX MCP BRIDGE',
+        'eyebrow': 'PART III · MV3 & WINDOWS–LINUX MCP BRIDGE',
         'title': 'Agent Continue v5.9.1',
-        'subtitle': (
-            'Cross-browser Manifest V3 multi-turn scheduler for ChatGPT, Your Dot, Gemini, and Claude, paired with a 6-layer (L1–L6) '
-            'verified 26-tool (18 core + 8 toggleable Computer Use) Windows and OpenSSH MCP bridge keeping Linux GPU workstations off the public internet.'
-        ),
+        'subtitle': 'Cross-browser MV3 scheduler and 6-layer 26-tool Windows/OpenSSH MCP bridge keeping private Linux GPUs off the internet.',
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('26 Tools (18+8)', '18 core PowerShell/file/PTY/SSH + 8 toggleable Computer Use UIA tools', '#002fa7'),
-            ('L1–L6 Matrix', 'Readiness, pairing, execution, and revocation checks', '#047857'),
-            ('Workers Default', 'Persistent Cloudflare Workers OAuth 2.1 + OpenAI Tunnel + TUN Fake-IP check', '#ff6b35'),
-            ('Gemini Guard', 'Paired visible Deny+Allow sibling validation across gem-banner consent cards', '#ffd500'),
+            ('26 Tools (18+8)', '18 core shell/PTY/SSH + 8 UIA', '#002fa7'),
+            ('L1–L6 Probe', 'Readiness, pairing, exec, revocation', '#047857'),
+            ('Workers Default', 'Cloudflare OAuth 2.1 + Tunnel stdio', '#ff6b35'),
+            ('Gemini Guard', 'Paired Deny+Allow DOM check', '#ffd500'),
         ),
         'actions': (
-            ('Read 5-Stage Engineering Blog', '../agent-continue-blog.html', True),
-            ('Trace a failed upgrade', '../blog-ac-04-rollback-evidence.html', False),
-            ('Open 6-Layer Interactive Explorer', '../agent-continue.html', False),
-            ('Download v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
-            ('Privacy & Security Model', '../agent-continue/privacy.html', False),
+            ('Learning Notes GitBook · Part III', '../agent-continue-blog.html', True),
+            ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
+            ('6-Layer Explorer', '../agent-continue.html', False),
+            ('v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('Privacy', '../agent-continue/privacy.html', False),
         ),
         'figure': {
             'stem': 'agent-continue-system-architecture',
-            'heading': '6-layer execution boundary: browser MV3 to private GPU workstations',
-            'caption': (
-                'Read the diagram first: Windows acts as the sole public-egress host via OpenAI Tunnel stdio or OAuth 2.1 HTTPS relay, '
-                'while Windows OpenSSH Agent Forwarding reaches private Linux compute nodes without exposing SSH keys or internal ports.'
-            ),
+            'heading': '6-layer boundary: MV3 to private GPU hosts',
+            'caption': 'Windows handles public egress via Tunnel or OAuth 2.1 relay; OpenSSH Agent Forwarding reaches private Linux GPUs without exposing keys.',
             'requires_file': True,
         },
         'secondary_figure': {
             'stem': 'agent-continue-transport-recovery',
-            'heading': 'Dual transport parity, Workers default & L1–L6 reboot-resilient recovery',
-            'caption': (
-                'The local HTTP handler and managed stdio entry point evaluate shared tool-policy rules. '
-                'The HTTP self-test checks loopback behavior and reports the results by layer.'
-            ),
+            'heading': 'Shared policy gate & L1–L6 recovery',
+            'caption': 'HTTP relay and stdio share one fail-closed policy gate, verified per layer by /ext/self-test.',
         },
         'subsystems': (
-            ('1', 'MV3 Scheduler & Gemini Guard', 'background.js · editor-commit.js · content.js · adapter.js',
-             'Paired Deny+Allow gem-banner guard, receiptBoundaryToken & highRiskActionOptionPattern',
-             'Stops silent outer-bar auto-clicks, duplicate prompt commits & unapproved merges'),
-            ('2', 'L2/L4 Targeted Reboot Probe', 'bridge-origin.mjs · connect.js (39140..39150)',
-             'Separates /readyz 200 vs /ext/status 401/403 (re-pair) & L3 tunnel heals cleanly',
-             'Eliminates blind full-reinstall fallbacks after Windows logon or port collisions'),
-            ('3', 'Workers Relay & TUN Diagnostics', 'worker-relay-client.mjs · public-endpoint.mjs',
-             'Default cloudflare-worker OAuth 2.1 relay, 198.18.0.0/15 Fake-IP & Error 1033 probes',
-             'Prevents ephemeral URL loss across reboots and diagnoses Clash/VPN TUN blocks cleanly'),
-            ('4', 'HTTP self-test', 'bridge/streamable-http-server.mjs · /ext/self-test',
-             'Checks live echo and status, rejected requests, session handling, and pause behavior',
-             'Records outcomes from the Windows bridge, including the result of each probe'),
-            ('5', '26-Tool Host (18+8) & DPAPI', 'windows-full-mcp.mjs · one-click-engine.mjs',
-             '18 core shell/file/PTY/SSH + 8 toggleable Computer Use UIA tools; DPAPI ProtectedData',
-             'Separates toggleable UI tools from headless core workflows while protecting secrets'),
-            ('6', 'Revocation and pause', 'bridge/streamable-http-server.mjs · L6_revocation',
-             'Checks how the bridge treats revoked credentials and paused operations',
-             'Separates an intentional policy denial from a transport or session outage'),
+            ('1', 'MV3 Scheduler', 'background.js · content.js', 'Paired Deny+Allow & receipt token', 'Stops stray clicks & dup commits'),
+            ('2', 'Reboot Probe', 'bridge-origin.mjs (39140..39150)', 'Splits /readyz 200 vs 401/403', 'Avoids blind post-boot reinstalls'),
+            ('3', 'Workers Relay', 'worker-relay-client.mjs', 'OAuth 2.1 + 198.18.0.0/15 check', 'Prevents URL churn & TUN blocks'),
+            ('4', 'Self-Test', 'streamable-http-server.mjs', 'Probes 401, echo, 404, 423 locks', 'Pinpoints failing layer in <5s'),
+            ('5', '26-Tool Host', 'windows-full-mcp.mjs · DPAPI', '18 core + 8 toggleable UIA tools', 'Isolates UI ops from headless core'),
+            ('6', 'Revocation Gate', 'streamable-http-server.mjs · L6', 'Credential revocation & pause lock', 'Splits policy block from outage'),
         ),
         'contract_snippet': (
-            'Fail-closed shared security gate across HTTP relay and OpenAI Tunnel stdio',
-            'JavaScript · agent-continue/bridge/mcp-security.mjs',
+            'Fail-closed shared security gate',
+            'JS · bridge/mcp-security.mjs',
             '''export const COMPUTER_USE_TOOLS = new Set([
   'desktop_screenshot', 'desktop_list_windows', 'desktop_focus_window',
   'desktop_ui_tree', 'desktop_mouse', 'desktop_keyboard', 'desktop_clipboard', 'desktop_browser_open',
@@ -235,97 +188,72 @@ function syncPolicyFromDisk() {
     paused = parsed.paused === true;
     computerUseEnabled = parsed.computerUseEnabled !== false;
   } catch {
-    paused = true;              // Corrupt or unreadable policy fails closed
+    paused = true;              // Corrupt policy fails closed
     computerUseEnabled = false;
   }
 }''',
         ),
         'decisions': (
             (
-                '01 · Separate readiness, pairing, and revocation',
-                'A single online badge hides whether failures sit in L1 browser permissions, L2 Windows Task Scheduler, L3 tunnel/relay, or L4 pairing/OAuth. '
-                'The Windows HTTP self-test runs diagnostic probes for authorization, session handling, tool execution, and paused operations.',
-                'The v5.9.1 source and local test fixtures document the specific responses. The chapter traces what the probes can establish.',
+                '01 · Separate L1–L6 Failure Layers',
+                'Replace single online badges with L1–L6 probes and POST /ext/self-test separating logon, relay, pairing, and pause states.',
+                'Pinpoints auth vs. transport failures without reinstalls.',
             ),
             (
-                '02 · Persistent Workers Default, Targeted Reboot Recovery & 18+8 Tool Split',
-                'Switching remote relay default from ephemeral Quick Tunnels to persistent cloudflare-worker URLs, replacing blind reinstall fallback with targeted /readyz vs 401 probes, '
-                'and auditing the exact 18 core + 8 toggleable Computer Use tools eliminates silent disconnects and tool-count confusion.',
-                'Verified across Connect Hub diagnostic ladders, TUN Fake-IP (198.18.0.0/15) checks, and OpenSSH Agent Forwarding.',
+                '02 · Persistent Workers & 18+8 Split',
+                'Default to persistent Workers OAuth 2.1 over Quick Tunnels and isolate 8 interactive UIA tools behind a kill switch.',
+                'Stable reconnects plus 18 headless OpenSSH/core tools.',
             ),
             (
-                '03 · Paired-Button Gemini Consent Guard & Honest Channel Prompts',
-                'Gemini remy-confirmation-card and gem-banner UIs risk outer toolbar collisions unless checked with visible paired Deny+Allow controls. '
-                'Separating OpenAI Tunnel from Gemini/Claude OAuth onboarding removes false "Needs OpenAI Key" warnings and aligns EN/ZH guidance.',
-                'Backed by deterministic DOM consent tests alongside highRiskActionOptionPattern deny precedence.',
+                '03 · Paired-Button Consent Guard',
+                'Require visible paired Deny+Allow siblings and deny-first rules so outer toolbars cannot trigger silent approvals.',
+                'Verified by deterministic DOM consent tests.',
             ),
         ),
         'extra_sections': (),
-        'boundary': (
-            'Operational boundary: All 8 toggleable Computer Use UIA/screen tools require an unlocked interactive Windows session; '
-            'the 18 core PowerShell, file, PTY, and OpenSSH tools continue headlessly. Extension storage never persists API keys or Operator PINs.'
-        ),
+        'boundary': 'Scope & attribution: Created by Zhentong Ye (Spartina Technology); 8 UIA tools require an unlocked Windows desktop and keys never persist in Chrome.',
     },
     {
         'slug': 'weflow-harness',
         'short_name': 'WeFlow-Harness',
         'theme': 'safety-orange',
         'accent_bar': '#ff6b35',
-        'eyebrow': 'MULTI-AGENT HARNESS · ROLE-SCOPED RETRIEVAL · APACHE-2.0',
+        'eyebrow': 'PART II · MULTI-AGENT HARNESS & RBAC RAG',
         'title': 'WeFlow-Harness',
-        'subtitle': (
-            'Decoupled 3-tier multi-agent runtime and verification harness separating desktop adapters, symmetric two-way scope ledgers, '
-            'role-scoped retrieval, and a 34-tool JSON-RPC 2.0 MCP server with AST merge gates.'
-        ),
-        'role': 'Contributor & open-source showcase/verification builder · Apache-2.0 (foundation by Yingda Yu & contributors)',
+        'subtitle': '3-tier runtime separating zero-import desktop adapters, two-way scope ledgers, RBAC SQLite RAG, and 34-tool MCP pruning.',
+        'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP Tools', 'JSON-RPC tool registry and a separate candidate filter', '#ff6b35'),
-            ('4-Tier RBAC', 'Role-scoped lexical reference and filtering before hybrid rank fusion', '#002fa7'),
-            ('5-Stage Lab', 'Browser exercises for comparing scope, search, and tool selection', '#047857'),
-            ('6-Chapter Guide', 'Published showcase docs & collision-free Draw.io architecture SVGs', '#ffd500'),
+            ('34 MCP Tools', 'Role-pruned JSON-RPC registry', '#ff6b35'),
+            ('4-Tier RBAC', 'Pre-fusion SQL domain filtering', '#002fa7'),
+            ('5-Stage Lab', 'Browser parity across safety gates', '#047857'),
+            ('10 Notes', 'Part II GitBook + Draw.io SVGs', '#ffd500'),
         ),
         'actions': (
-            ('Launch Live 5-Stage Browser Lab', 'https://1235357.github.io/weflow-harness/', True),
-            ('Read Engineering Deep-Dive Blog', '../blog-weflow-harness.html', False),
-            ('Follow a project question through Forge and Grass', '../blog-weflow-07-context-in-a-real-workflow.html', False),
-            ('Replay a staged draft', '../blog-weflow-06-durable-draft.html', False),
-            ('Read 6-Chapter Field Guide', 'https://1235357.github.io/weflow-harness/guide/index.html', False),
-            ('View GitHub Repository', 'https://github.com/1235357/weflow-harness', False),
-            ('Systems Case Study', 'heterogeneous-systems.html', False),
+            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/', True),
+            ('Learning Notes GitBook · Part II', '../blog-weflow-harness.html', False),
+            ('Room recall note', '../blog-weflow-07-context-in-a-real-workflow.html', False),
+            ('Durable draft note', '../blog-weflow-06-durable-draft.html', False),
+            ('GitHub', 'https://github.com/1235357/weflow-harness', False),
+            ('Systems Brief', 'heterogeneous-systems.html', False),
         ),
         'figure': {
             'stem': 'weflow-harness-architecture',
-            'heading': '3-tier runtime: Edge adapters, scope matrix, and role-scoped retrieval',
-            'caption': (
-                'Read the diagram first: zero-import edge adapters pass the symmetric two-way scope matrix and lossless context ledger '
-                'into SQLite text and vector retrieval, hybrid rank fusion, tool filtering, and the five-stage browser lab.'
-            ),
+            'heading': '3-tier runtime: edges, scope ledger & RBAC retrieval',
+            'caption': 'Zero-import adapters pass two-way scope checks and lossless ledgers into RBAC SQLite RAG, tool pruning, and the 5-stage lab.',
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'Zero-Import Edge Adapters', 'weflow/edge_heartbeat.py · weflow/wechat/',
-             'Typed envelopes + PEP 562 lazy import keeping cold startup < 85 sys.modules',
-             'Isolates desktop client updates and UI quirks from orchestrator state'),
-            ('2', 'Two-Way Scope Matrix & Ledger', 'weflow/power_context/ · LosslessContextLedger',
-             'Symmetric inbound + outbound allowlist enforcing enterprise/private isolation',
-             'Blocks private chat context from leaking into enterprise queries and vice versa'),
-            ('3', 'Role scopes in retrieval', 'weflow/rag/rbac_hybrid_rag.py and weflow/rag/engine.py',
-             'The lexical reference filters by domain in SQL. The hybrid store filters candidates before rank fusion.',
-             'Lets the reader inspect where each route applies the role filter'),
-            ('4', 'Hybrid RRF & Provenance Lock', 'weflow/rag/engine.py (PROVENANCE_RANK)',
-             'BM25 + dense RRF (k=60), monotonic overwrite lock, 0-token abstention gate',
-             'Stops lower-rank AI drafts from overwriting verified human user_fact entries'),
-            ('5', 'Candidate tools and merge checks', 'weflow/orchestration/context_cache.py · weflow/git_pool/',
-             'Restricts candidate names for a read-only context, and checks static call sites during integration',
-             'Makes candidate visibility and code compatibility separately testable'),
-            ('6', '5-Stage Parity Browser Lab', 'weflow_site/ (Scope -> RBAC -> Ledger -> Pruner -> Growth)',
-             'Zero-dependency ES modules reproducing Python gate vectors in browser',
-             'Enables static interactive auditing across all fail-closed boundaries'),
+            ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Typed envelopes + PEP 562 lazy load', 'Isolates OS UI drift (<85 modules)'),
+            ('2', 'Scope Ledger', 'weflow/power_context/', 'Symmetric inbound/outbound allowlist', 'Stops private/enterprise leakage'),
+            ('3', 'RBAC SQLite RAG', 'weflow/rag/rbac_hybrid_rag.py', 'SQL domain filter pre-LIMIT & RRF', 'Blocks unauthorized rank leakage'),
+            ('4', 'Provenance Lock', 'weflow/rag/engine.py', 'BM25 + dense RRF + monotonic rank', 'Stops AI overwriting user_fact'),
+            ('5', 'Pruner & AST Gate', 'context_cache.py · git_pool/', 'Role tool filter + static AST scan', 'Cuts tool errors & bad merges'),
+            ('6', '5-Stage Lab', 'weflow_site/', 'Zero-dep ES parity modules', 'In-browser audit of every gate'),
         ),
         'contract_snippet': (
-            'Role-to-domain mapping and provenance rank for fact updates',
-            'Python · weflow/rag/engine.py & weflow/mcp_server.py',
+            'Role allowlist & monotonic provenance lock',
+            'Python · weflow/rag/engine.py',
             '''PROVENANCE_RANK: dict[str, int] = {
     "ai_candidate": 1,
     "verified_system": 2,
@@ -340,234 +268,169 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'decisions': (
             (
-                '01 · Scope candidates before rank fusion',
-                'The SQLite lexical reference applies the role filter before limiting the ordered results. '
-                'The hybrid store scores vectors only for eligible rows and filters up to 40 matches from a shared text index before combining the rankings. '
-                'That shared limit can leave eligible text matches out of the hybrid results.',
-                'The two public retrieval implementations show the filter order. The Stage 2 browser exercise illustrates scoped results.',
+                '01 · Filter Roles Pre-Fusion',
+                'Apply SQL domain predicates before LIMIT and filter hybrid candidates pre-RRF so restricted rows never leak.',
+                'Verified across SQLite reference and Lab Stage 2.',
             ),
             (
-                '02 · Symmetric Two-Way Scope Matrix & Zero-Import Edge Decoupling',
-                'Desktop automation adapters are fragile across OS updates; coupling them to agent reasoning creates runaway messaging risks. '
-                'Enforcing inbound AND outbound allowlists with zero core imports keeps messaging fail-closed by default.',
-                'Tested across dual-OS GitHub Actions CI (ubuntu-latest + windows-latest) and browser lab Stage 1.',
+                '02 · Two-Way Scope & Zero-Import Edges',
+                'Decouple fragile desktop hooks via lazy envelopes and require symmetric inbound/outbound allowlists.',
+                'Verified on Linux & Windows CI and Lab Stage 1.',
             ),
             (
-                '03 · RoleToolPruner & AST Cross-File Merge Gates',
-                'Giving every worker full write access inflates tool-selection error rates and breaks concurrent edits. '
-                'Pruning the 34-tool catalog by role and validating cross-file imports via AST before merge prevents silent regressions.',
-                'Implemented and verified in Python harness tests and mirrored in browser lab Stage 4.',
+                '03 · RoleToolPruner & AST Merge Gates',
+                'Narrow the 34-tool catalog by role and scan cross-file call sites via AST before merging concurrent worktrees.',
+                'Verified by Python harness tests and Lab Stage 4.',
             ),
         ),
         'extra_sections': (),
-        'boundary': (
-            'Attribution & scope boundary: Architectural foundation authored by Yingda Yu & Spartina Technology contributors; '
-            'Zhentong Ye contributed verification-harness engineering, collision-free architecture compilation, dual-OS CI, and the live 5-stage showcase under Apache-2.0.'
-        ),
+        'boundary': 'Scope & attribution: Foundation by Yingda Yu & Spartina contributors; Zhentong Ye built the verification harness, dual-OS CI, SVGs, and 5-stage lab (Apache-2.0).',
     },
     {
         'slug': 'osef-video-evidence',
         'short_name': 'OSEF (arXiv:2607.29401v3)',
         'theme': 'lemon',
         'accent_bar': '#ca8a04',
-        'eyebrow': 'FIRST-AUTHOR RESEARCH · ARXIV:2607.29401V3 · VIDEO EVIDENCE GROUNDING',
+        'eyebrow': 'PART VI · FIRST-AUTHOR ARXIV:2607.29401V3',
         'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Scene Procedure Planning',
-        'subtitle': (
-            'Given a redacted start–goal query, a requested action count, and shuffled candidate videos, OSEF predicts an ordered action sequence '
-            'linked to its supporting video and time interval—pooling compatible overlapping intervals at decode time without retraining.'
-        ),
+        'subtitle': 'Predicts an ordered action plan and its supporting video interval by pooling overlapping spans at decode time without retraining.',
         'social_preview': {
             'title': 'OSEF v3: Video Evidence for Procedure Planning',
             'description': 'A first-author research preprint on predicting an action sequence and locating its supporting video interval.',
             'image': 'osef-social-preview.png',
             'image_alt': 'OSEF v3 by Zhentong Ye with a diagram marking a supporting interval in a candidate video.',
         },
-        'role': 'First author · Zhentong Ye et al. (arXiv:2607.29401v3)',
-        'period': 'September 2025 – Present · arXiv v3 (November 28, 2026)',
+        'role': 'First author · Zhentong Ye et al.',
+        'period': 'Sept 2025 – Present · arXiv v3',
         'metrics': (
-            ('+2.40–6.79 pp', 'Joint-success gain at IoU 0.5 in four matched development comparisons without retraining', '#002fa7'),
-            ('11 sources', '25,750 eligible videos at the three-action setting', '#4a6400'),
-            ('71.87% vs 8.01%', 'NIV T=3 query-only plan accuracy vs joint success (grounding gap)', '#ff6b35'),
-            ('7 original figures', 'Four from the main paper and three from the supplement', '#c59b00'),
+            ('+2.40–6.79 pp', 'Joint-success gain (IoU 0.5) on 4 dev cohorts', '#002fa7'),
+            ('11 Sources', '25,750 eligible CVSPP videos (T=3)', '#4a6400'),
+            ('71.87% vs 8.01%', 'NIV T=3 plan acc vs. joint success', '#ff6b35'),
+            ('7 Figures', '4 main + 3 supplement figures', '#c59b00'),
         ),
         'actions': (
-            ("Read Author's Guided Paper Walkthrough", '../blog-osef-video-evidence.html', True),
-            ('Read the benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
-            ('Read the scoring-rule study', '../blog-osef-03-reference-sensitivity.html', False),
-            ('Read arXiv Preprint (v3)', 'https://arxiv.org/abs/2607.29401v3', False),
-            ('July 2026 Archive (v1)', 'https://arxiv.org/abs/2607.29401v1', False),
+            ('Learning Notes GitBook · Part VI', '../blog-osef-video-evidence.html', True),
+            ('Benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
+            ('Scoring study', '../blog-osef-03-reference-sensitivity.html', False),
+            ('arXiv v3', 'https://arxiv.org/abs/2607.29401v3', False),
+            ('arXiv v1', 'https://arxiv.org/abs/2607.29401v1', False),
         ),
         'figure': {
             'png': 'osef-paper-fig3-architecture-cm.png',
-            'eyebrow': 'ORIGINAL PAPER FIGURE 3 · ARCHITECTURE & COMPATIBLE-MASS DECODING',
-            'heading': 'Token-global E2P adapter & Compatible-Mass decoding (arXiv v3)',
-            'caption': (
-                'The illustrated four-video setting uses 64 clip tokens and 544 interval conditions. '
-                'Panel (b) shows two overlapping intervals supporting the same complete plan (0.30 + 0.29 > 0.31). Figure from OSEF v3 by Zhentong Ye and co-authors (CC BY 4.0).'
-            ),
+            'eyebrow': 'PAPER FIGURE 3 · ARCHITECTURE & COMPATIBLE-MASS',
+            'heading': 'Token-global E2P adapter & Compatible-Mass decoding',
+            'caption': 'Four-video setting (64 clip tokens, 544 spans). Panel (b) pools overlapping spans backing one plan (0.30 + 0.29 > 0.31). OSEF v3 (CC BY 4.0).',
             'requires_file': True,
             'archived': False,
         },
         'secondary_figure': {
             'png': 'osef-paper-fig2-benchmark-audit.png',
-            'eyebrow': 'ORIGINAL PAPER FIGURE 2 · BENCHMARK AUDIT',
-            'heading': 'Benchmark inventory by source and label type',
-            'caption': (
-                'Counts recordings and three-action windows by label source. The paper withholds GUIDE from ranking after finding that '
-                '933 of 1,291 validation query–plan pairs occur in training. Figure from OSEF v3 by Zhentong Ye and co-authors (CC BY 4.0).'
-            ),
+            'eyebrow': 'PAPER FIGURE 2 · BENCHMARK AUDIT',
+            'heading': 'CVSPP inventory by source and label type',
+            'caption': 'Counts 3-action windows per source; GUIDE is withheld after flagging 933/1,291 train–val pairs. OSEF v3 (CC BY 4.0).',
         },
-        'decisions_heading': 'Method, evaluation, and reference sensitivity',
+        'decisions_heading': 'Method, evaluation & scoring sensitivity',
         'subsystems': (
-            ('1', 'Start & Goal State Query', 'Starting + goal descriptions + candidate video set',
-             'Conditions retrieval and planning jointly across a multi-video candidate pool',
-             'Grounds action sequence predictions in candidate visual timelines rather than pure language priors'),
-            ('2', 'Candidate Video Interval Lattice', 'Multi-video temporal interval candidates',
-             'Retains multiple candidate intervals per video alongside overlap IoU compatibility',
-             'Keeps runner-up intervals alive when same-video spans support identical action plans'),
-            ('3', 'Evidence-to-Plan Adapter', 'Per-interval action-sequence conditioning',
-             'Conditions complete ordered action-sequence predictions individually on each interval',
-             'Distinguishes conflicting action sequences supported by different spans in the same video'),
-            ('4', 'Compatible-Mass Decoding', 'arXiv v3 overlap probability pooling',
-             'Pools mass across overlapping same-video spans predicting the same plan (+2.40 to +6.79 pp without retraining on matched dev comparisons across NIV, CrossTask & COIN)',
-             'Lets several eligible intervals contribute before the model chooses one'),
-            ('5', 'Benchmark Inventory and Evaluation', 'Table 3 separates historical video–plan scores from joint success',
-             'Historical analysis covers 14 settings across nine planner families. Eight converted settings are diagnostic.',
-             'The four matched joint comparisons use native NIV, CrossTask, and COIN development cohorts.'),
-            ('6', 'Fixed-Prediction NIV Diagnostic', '16-bin intervals vs. original endpoints (predictions fixed)',
-             'The joint-success gain shifts from +2.40 to −3.10 percentage points when only the scoring reference changes',
-             'Surfaces temporal endpoint alignment sensitivity under strict single-reference joint evaluation'),
+            ('1', 'Start–Goal Query', 'Redacted start/goal + video pool', 'Joint retrieval & planning input', 'Grounds plans in video over priors'),
+            ('2', 'Interval Lattice', 'Multi-video temporal spans', 'Tracks overlapping spans + IoU', 'Retains runner-up supporting clips'),
+            ('3', 'E2P Adapter', 'Per-interval plan conditioning', 'Predicts ordered steps per span', 'Splits conflicting spans in 1 video'),
+            ('4', 'Compatible-Mass', 'Training-free overlap pooling', 'Sums mass over overlapping spans', '+2.40–6.79 pp on NIV/CrossTask/COIN'),
+            ('5', 'CVSPP Audit', '11 sources (25,750 T=3 videos)', 'Splits 4 native vs. 8 diagnostic', 'Withholds leaky GUIDE split'),
+            ('6', 'Endpoint Check', '16-bin vs. raw NIV endpoints', 'Fixed predictions: +2.40 -> −3.10', 'Surfaces scoring-rule sensitivity'),
         ),
         'contract_snippet': (
-            'Compatible-mass interval pooling & single-reference joint evaluation criterion',
+            'Compatible-mass pooling & joint success',
             'Formulation · OSEF (arXiv:2607.29401v3)',
-            '''# Compatible-mass decoding pools mass across sufficiently overlapping same-video spans:
-compatible(h', h) = same_video(h', h) and IoU(interval[h'], interval[h]) >= tau_overlap
+            '''compatible(h', h) = same_video(h', h) and IoU(interval[h'], interval[h]) >= tau_overlap
 P_compat(plan | q) = sum_{h' in compat(plan)} P_adapter(plan, interval[h'] | q)
-# Strict single-reference joint success (one reference item must match all 3 predicates):
 joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(pred_span, ref_span) >= tau)
-# 3-action NIV diagnostic (fixed predictions): +2.40 pp on 16-bin vs. -3.10 pp on original endpoints''',
+# Fixed NIV T=3 diagnostic: +2.40 pp (16-bin) vs. -3.10 pp (unsnapped endpoints)''',
         ),
         'decisions': (
             (
-                'Condition the action plan on each interval',
-                'The evidence-to-plan adapter conditions action-sequence prediction on each candidate video interval.',
-                'Two intervals from the same video can support different action sequences.',
+                '01 · Condition Plans per Interval',
+                'Condition the Evidence-to-Plan adapter on each candidate span rather than pooling the full video.',
+                'Separates distinct action orders inside one video.',
             ),
             (
-                'Pool evidence for the same complete plan',
-                'Compatible-mass decoding pools probability mass from sufficiently overlapping intervals in the same video '
-                'when they support the same complete action sequence.',
-                'Across four matched development-data comparisons on NIV, CrossTask, and COIN, mean joint success '
-                'improved by 2.40–6.79 percentage points without retraining.',
+                '02 · Decode-Time Compatible Mass',
+                'Sum probabilities across overlapping same-video spans predicting the identical complete action sequence.',
+                '+2.40 to +6.79 pp joint success without retraining.',
             ),
             (
-                'Evaluate against a single reference',
-                'Joint success requires that the predicted video and complete action sequence match the same reference '
-                'and that the predicted interval meets the overlap threshold for that reference.',
-                'In the three-action NIV diagnostic, changing the temporal reference from 16-bin intervals to '
-                'the original annotation endpoints turned a +2.40-point gain into a −3.10-point change. '
-                'The predictions and reference examples stayed fixed.',
+                '03 · Single-Reference & Endpoint Audit',
+                'Require one reference to match video, plan, and IoU, and test raw vs. 16-bin endpoints on fixed outputs.',
+                'Surfaced 71.87% -> 8.01% gap and +2.40 -> −3.10 shift.',
             ),
         ),
         'extra_sections': (),
-        'boundary': (
-            'Scientific honesty boundary: Zhentong Ye is the first author of arXiv:2607.29401v3. External real-video diagnostics '
-            '(5 matched visual banks on 103 original NIV videos, DaRA natural opposite-order warehouse pairs, and EventKitchen CLIP ViT-L/14 retrieval) '
-            'are retained explicitly as development diagnostics separate from the 11-source main tables—including negative and mixed outcomes and temporal-reference sensitivity.'
-        ),
+        'boundary': 'Scope & attribution: First-author arXiv:2607.29401v3 by Zhentong Ye et al.; NIV/DaRA/EventKitchen diagnostics stay separate from main tables.',
     },
     {
         'slug': 'zebra-techdocs',
         'short_name': 'Forge × Zebra & CS 496',
         'theme': 'ikb',
         'accent_bar': '#002fa7',
-        'eyebrow': 'PRACTICUM DELIVERY · VERSION-AWARE DOCUMENTATION VERIFICATION',
+        'eyebrow': 'PART V · DOCS PRACTICUM & PRECONDITION GATE',
         'title': 'Northwestern Forge × Zebra & CS 496 Evidence Agent',
-        'subtitle': (
-            'The practicum team reviewed 54 public forum cases and verified nine findings in a separate audit of live Zebra TechDocs. '
-            'The public portal presents both. My individual CS 496 hardware-precondition agent is described separately below.'
-        ),
-        'role': 'Team contributor (Northwestern The Forge Practicum) & prototype author (CS 496)',
-        'period': 'Fall 2026 (Delivered December 2026)',
+        'subtitle': 'Practicum separating 54 forum friction cases from 9 live TechDocs findings, paired with my CS 496 hardware-precondition agent.',
+        'role': 'Practicum contributor (Forge) & author (CS 496)',
+        'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
-            ('54 Forum Cases', 'Retrospective reviews of public developer questions', '#002fa7'),
-            ('9 Live Findings', 'Human-verified source-linked discrepancies on techdocs.zebra.com', '#047857'),
-            ('4-Tab Portal', 'Plain-English public Vercel portal + 4-page executive PDF report', '#ff6b35'),
-            ('Typed Gate', 'CS 496 enforces OS/hardware preconditions before any LLM call', '#ffd500'),
+            ('54 Forum Cases', 'Retrospective developer patterns', '#002fa7'),
+            ('9 Live Findings', 'Verified techdocs.zebra.com links', '#047857'),
+            ('4-Tab Portal', 'Vercel showcase + 4-page PDF', '#ff6b35'),
+            ('Typed Gate', 'CS 496 OS/SKU/RAM pre-check', '#ffd500'),
         ),
         'actions': (
-            ('Open Live Practicum Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
-            ('Read Practicum Deep-Dive Blog', '../blog-zebra-techdocs.html', False),
-            ('Compare the same field across two documentation editions', '../blog-zebra-02-versioned-triage.html', False),
-            ('Interactive Workflow Diagram', '../figures/forge-docs-workflow.html', False),
-            ('Zebra Public Archive GitHub', 'https://github.com/1235357/zebra-public-site-archive', False),
-            ('CS 496 Evidence Agent GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
+            ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
+            ('Learning Notes GitBook · Part V', '../blog-zebra-techdocs.html', False),
+            ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
+            ('Workflow', '../figures/forge-docs-workflow.html', False),
+            ('Zebra GitHub', 'https://github.com/1235357/zebra-public-site-archive', False),
+            ('CS 496 GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
         ),
         'figure': {
             'stem': 'forge-docs-workflow',
-            'heading': 'Documentation verification pipeline: source capture to human-adjudicated findings',
-            'caption': (
-                'Read the diagram first: versioned TechDocs capture feeds 54 retrospective forum cases alongside 9 separate live-audit findings, '
-                'CS 496 hardware/version preconditions, and an immutable workbench bundle — keeping cross-model leaderboard claims excluded.'
-            ),
+            'heading': 'Source capture to adjudicated findings',
+            'caption': 'Separates 54 forum patterns from 9 live TechDocs findings, CS 496 hardware gates, and immutable inspection bundles.',
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'Live TechDocs Source Capture', 'zebra-public-site-archive (techdocs.zebra.com)',
-             'Links to public vendor pages and source excerpts for human review',
-             'Separates the recorded finding from later changes to the vendor page'),
-            ('2', '54 Retrospective Forum Cases', 'Browser verification harness · guidance-planner.js',
-             'Retrospective review of 54 public forum developer questions alongside 9 separate live TechDocs audit findings',
-             'Identifies recurring device-version discrepancies without conflating forum review with synthetic leaderboards'),
-            ('3', 'CS 496 Precondition Resolver', 'cs496-evidence-agent/version_role_review.py',
-             'Inspects target OS, model family & role constraints prior to passage ranking',
-             'Blocks cross-version hallucination before any configured LLM endpoint runs'),
-            ('4', 'Exclusive Workbench Bundle', 'cs496-evidence-agent/case_workbench.py',
-             'Writes immutable COMPLETE.json receipt with network_called=False on inspect',
-             'Separates local case review from unapproved publication or silent model calls'),
-            ('5', 'Exhibition Handoff Artifacts', 'DELIVERY.md · forge-2026-exhibition release',
-             'Pins 4-page executive PDF (e9eb3a0c...), 56s screen capture & Draw.io SVG',
-             'Separates frozen exhibition handoff artifacts from ongoing lab iterations'),
-            ('6', '4-Tab Plain-English Portal', 'zebra-techdocs-practicum.vercel.app',
-             'Presents 9 human-verified live findings linked straight to official Zebra pages',
-             'Withholds fabricated leaderboard numbers when model evaluation remains open'),
+            ('1', 'TechDocs Capture', 'zebra-public-site-archive', 'Pins vendor URLs & verbatim text', 'Anchors findings against doc drift'),
+            ('2', '54-Case Harness', 'guidance-planner.js', 'Reviews 54 forum cases + 9 live', 'Avoids synthetic leaderboard hype'),
+            ('3', 'CS 496 Gate', 'version_role_review.py', 'Checks OS, SKU & role pre-rank', 'Stops cross-version hallucination'),
+            ('4', 'Case Bundle', 'case_workbench.py', 'COMPLETE.json (network=False)', 'Prevents partial or silent calls'),
+            ('5', 'Handoff Bundle', 'forge-2026-exhibition', '4-page PDF, capture & workflow SVG', 'Freezes delivered artifacts'),
+            ('6', 'Public Portal', 'zebra-techdocs-practicum.vercel.app', 'Links 9 findings to official docs', 'Withholds unverified model scores'),
         ),
         'contract_snippet': (
-            'Fail-closed local workbench inspection receipt before review handoff',
+            'Fail-closed local inspection receipt',
             'Python · cs496-evidence-agent/case_workbench.py',
             '''def write_bundle(directory, files, *, stage, status, input_identity):
-    # Written last into exclusive directory; partial bundles emit no COMPLETE.json
     receipt = {
         "schema": "private-case-workbench/v1",
-        "stage": stage,                       # "inspect" | "review"
-        "status": status,
-        "input": input_identity,
-        "network_called": False,
-        "model_inference_performed": False,
-        "answer_approved": False,
-        "publication_approved": False,
+        "stage": stage, "status": status, "input": input_identity,
+        "network_called": False, "model_inference_performed": False,
+        "answer_approved": False, "publication_approved": False,
     }
     directory.mkdir(exist_ok=False)''',
         ),
         'decisions': (
             (
-                '01 · Browser-Native Verification Against Live Technical Docs',
-                'Static doc snapshots drift rapidly across enterprise device OS releases. '
-                'We reviewed 54 retrospective public forum cases to derive checks for technical writers. In a separate live audit of current TechDocs pages, we verified nine source-linked findings.',
-                'Delivered December 2026 as a 4-tab plain-English Vercel portal and 4-page executive PDF.',
+                '01 · Separate Forum vs. Live Audits',
+                'Derive writer checks from 54 forum cases and verify 9 findings independently against live TechDocs.',
+                'Delivered Dec 2026 via Vercel portal and executive PDF.',
             ),
             (
-                '02 · Separate Human-Verified Findings from Unadjudicated Model Scores',
-                'Publishing synthetic leaderboard percentages invites false confidence in safety-critical enterprise setup flows. '
-                'Every finding links directly to exact public documentation pages while explicitly withholding cross-model score claims.',
-                'Audited in zebra-public-site-archive and interactive workflow explorer.',
+                '02 · Source Links Over Scores',
+                'Anchor every discrepancy to official Zebra URLs and withhold unadjudicated cross-model rankings.',
+                'Auditable archive with zero fabricated percentages.',
             ),
             (
-                '03 · Enforce Typed Preconditions Before Calling Any LLM (CS 496)',
-                'Hardware and SDK docs fail silently when answers mix incompatible Android/OS/model versions. '
-                'The CS 496 documentation agent resolves version and device preconditions deterministically before assembling retrieval context.',
-                'Implemented in Python inside 1235357/cs496-evidence-agent.',
+                '03 · Pre-Prompt Hardware Gate',
+                'Resolve OS, SKU, and RAM prerequisites deterministically in CS 496 before chunks enter prompts.',
+                'Open-source Python prototype in cs496-evidence-agent.',
             ),
         ),
         'extra_sections': (
@@ -579,82 +442,60 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                     (
                         'Typed Hardware & Version Preconditions',
                         'https://github.com/1235357/cs496-evidence-agent',
-                        'Rejects mismatched device/SDK version citations before LLM synthesis rather than relying on prompt instructions alone.',
+                        'Blocks mismatched device/SDK passages before LLM synthesis.',
                     ),
                 ),
             },
         ),
-        'boundary': (
-            'Honest boundary: Team practicum delivery at Northwestern The Forge (Fall 2026). All cited findings use public Zebra Technologies documentation; '
-            'no private corporate telemetry or comparative commercial model leaderboard claim is published.'
-        ),
+        'boundary': 'Scope & attribution: Team Forge practicum using public Zebra docs; CS 496 agent is Zhentong Ye’s separate individual prototype.',
     },
     {
         'slug': 'heterogeneous-systems',
         'short_name': 'Heterogeneous Systems',
         'theme': 'safety-orange',
         'accent_bar': '#047857',
-        'eyebrow': 'SYSTEMS ENGINEERING CASE STUDY · LOCAL MOE INFERENCE & MULTI-AGENT OPS',
+        'eyebrow': 'PART IV · LOCAL MOE SERVING & OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
-        'subtitle': (
-            'A 125B-A6B MoE model configured for a 262,144-token context on a single 24 GB GPU with 250 GiB of DDR5 host memory. '
-            'The one-slot local runtime is configured as a standby tier in a three-tier routing design. The platform also uses script-based evidence gates and on-demand media generation.'
-        ),
-        'role': 'Technical Co-Lead & Infrastructure Contributor · Spartina Technology (co-developed with Founder & Architect Yingda Yu)',
+        'subtitle': 'Single-GPU (24 GB VRAM + 250 GiB DDR5) 125B-A6B MoE standby at 262K context with 3-tier routing and 0-token merge gates.',
+        'role': 'Technical Co-Lead · Spartina Technology (with Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
-            ('262,144 Tokens', 'Configured context limit of the local standby tier', '#047857'),
-            ('125B-A6B MoE', 'Hot expert VRAM slots + pinned DDR5 RAM experts + INT8 KV cache', '#002fa7'),
-            ('On-Demand', 'Media worker starts for jobs and is designed to release allocations afterward', '#ff6b35'),
-            ('0-Token Gates', '5-layer SOP accepts only exit-code 0 scripts & AST merge checks', '#ffd500'),
+            ('262,144 Tokens', 'Standby context window limit', '#047857'),
+            ('125B-A6B MoE', '24 GB VRAM + 250 GiB DDR5 + INT8 KV', '#002fa7'),
+            ('On-Demand', 'Burst media frees VRAM on exit', '#ff6b35'),
+            ('0-Token Gates', 'Exit-0 build, test, AST & secrets', '#ffd500'),
         ),
         'actions': (
-            ('Explore WeFlow-Harness Brief', 'weflow-harness.html', True),
-            ('Read the Qwen cutover note', '../qwen-serving-cutover.html', False),
-            ('Work the single-slot timing exercise', '../blog-strata-04-request-admission.html', False),
-            ('Follow a retrieved passage to the model', '../blog-strata-05-context-to-generation.html', False),
-            ('Read the dated model-service receipt', '../blog-strata-06-serving-identity.html', False),
-            ('Explore Agent Continue Brief', 'agent-continue.html', False),
-            ('Spartina Technology on GitHub', 'https://github.com/Spartina-Technology', False),
+            ('WeFlow Brief', 'weflow-harness.html', True),
+            ('Qwen cutover', '../qwen-serving-cutover.html', False),
+            ('Admission lab', '../blog-strata-04-request-admission.html', False),
+            ('Serving identity', '../blog-strata-06-serving-identity.html', False),
+            ('Agent Continue', 'agent-continue.html', False),
+            ('Spartina GitHub', 'https://github.com/Spartina-Technology', False),
         ),
         'figure': {
             'stem': 'heterogeneous-inference-control-plane',
-            'heading': 'Heterogeneous MoE memory tiering, 3-tier failover & 5-layer objective gates',
-            'caption': (
-                'Read the diagram first: the OpenAI-compatible routing bus fans out downward into Tier 2 125B-A6B MoE (single 24 GB GPU with 250 GiB DDR5, '
-                '262,144-token configured limit), Tier 3 local continuity, and on-demand media worker pools before script gates check candidate worktrees.'
-            ),
+            'heading': 'MoE memory tiering, 3-tier failover & script gates',
+            'caption': 'OpenAI routing bus fans into Tier 2 125B-A6B MoE, Tier 3 continuity, and burst media workers behind 0-token merge gates.',
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'OpenAI-Compatible Routing Bus', 'Unified /v1/chat/completions failover gateway',
-             'Routes agent requests across three isolated tiers with health checks',
-             'Simplifies endpoint switching during cluster maintenance windows'),
-            ('2', '24 GB GPU + 250 GiB DDR5 MoE Pool', 'Tier 2 125B-A6B sparse MoE standby engine',
-             'GPU hot expert cache + DDR5 pinned weights + INT8 KV cache (262,144-token configured limit)',
-             'Allows single-workstation MoE loading under strict GPU VRAM budgets'),
-            ('3', 'Local Continuity Pool (Tier 3)', 'Quantized compact standby lane',
-             'Handles health probes and bounded tool turns while Tier 1 or Tier 2 reloads',
-             'Maintains orchestrator responsiveness across upstream restarts'),
-            ('4', '5-Layer Isolated Worktree SOP', 'Architect -> Worker -> Gate -> Reviewer -> Owner',
-             'Assigns disjoint files inside isolated worktrees under explicit acceptance specs',
-             'Prevents multi-agent merge corruption and speculative unverified claims'),
-            ('5', '0-Token Objective Gate Queue', 'Deterministic compiler, test, AST & secret scanners',
-             'Accepts candidate worktrees strictly on exit-code 0 in tested checks before human review',
-             'Rejects broken builds and missing evidence without spending LLM tokens on validation'),
-            ('6', 'On-Demand Burst Media Worker', 'Diffusion & vision subprocess worker',
-             'Starts when media jobs arrive and is designed to release allocations upon exit',
-             'Avoids keeping heavy vision pipelines resident during text-only intervals'),
+            ('1', 'Routing Bus', '/v1/chat/completions gateway', 'Health-probed 3-tier failover', 'Hides cluster switches from clients'),
+            ('2', '24 GB MoE Tier', 'Tier 2 125B-A6B standby', 'VRAM hot cache + DDR5 + INT8 KV', 'Fits sparse MoE on 1x24 GB GPU'),
+            ('3', 'Continuity Tier', 'Tier 3 compact standby', 'Handles probes & short tool turns', 'Prevents stalls during reloads'),
+            ('4', 'Worktree SOP', '5-layer isolated workflow', 'Disjoint files in git worktrees', 'Stops multi-agent merge clashes'),
+            ('5', '0-Token Gates', 'Build, test, AST, secret scans', 'Requires exit-code 0 pre-review', 'Blocks broken diffs at zero token cost'),
+            ('6', 'Burst Media', 'Diffusion/vision subprocess', 'Starts on demand; frees on exit', 'Avoids idle GPU waste'),
         ),
         'contract_snippet': (
-            'Sanitized 3-tier failover policy and deterministic 0-token acceptance gate',
-            'JSON Contract · Heterogeneous Control Plane',
+            '3-tier failover & 0-token gate contract',
+            'JSON · Heterogeneous Control Plane',
             '''{
   "routing_bus": "openai-compatible-v1",
   "configured_context_limit": 262144,
   "tiers": [
     {"id": "tier1-primary",  "role": "high-throughput cluster endpoint"},
-    {"id": "tier2-standby",  "role": "125B-A6B MoE (24 GB VRAM cache + 250 GiB DDR5 pinned + INT8 KV)"},
+    {"id": "tier2-standby",  "role": "125B-A6B MoE (24 GB VRAM + 250 GiB DDR5 + INT8 KV)"},
     {"id": "tier3-fallback", "role": "local quantized continuity pool"}
   ],
   "gate_contract": {"require_exit_code": 0, "checks": ["build", "tests", "ast", "secret_scan"]},
@@ -663,89 +504,65 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'decisions': (
             (
-                '01 · Heterogeneous MoE Offloading on a Single 24 GB GPU',
-                'The local runtime caches frequently used experts on the GPU, pins the complementary expert weights in DDR5 RAM, and uses an INT8 KV cache. '
-                'The 262,144-token window is the configured limit for this build.',
-                'The engine reported Flash Next while the catalog still listed a Qwen4 compatibility name. Earlier short probes recorded decode throughput. Full-window performance and failover interruption require separate tests.',
+                '01 · Heterogeneous MoE Offload',
+                'Cache hot experts in 24 GB VRAM, pin cold weights in 250 GiB DDR5, and quantize KV to INT8.',
+                '262K standby limit; alias audit in Part IV Ch 06.',
             ),
             (
-                '02 · 0-Token Objective Script Gates Instead of Self-Reported Model Success',
-                'LLM workers routinely declare tasks finished while builds fail, tests break, or secrets leak. '
-                'The 5-layer SOP gates every worktree branch on deterministic exit-code 0 compile, unit-test, AST signature, and secret scans before an independent reviewer inspects the diff.',
-                'Scripted checks reject missing evidence in the tested cases and feed observed failures into operating rules.',
+                '02 · 0-Token Script Gates',
+                'Gate every agent worktree on exit-code 0 build, test, AST, and secret scans instead of LLM self-reports.',
+                'Rejects broken diffs deterministically pre-review.',
             ),
             (
-                '03 · On-Demand Media Jobs Alongside LLM Serving',
-                'Keeping diffusion and vision pipelines resident wastes multi-GPU memory during text-heavy hours. '
-                'The design starts the media worker for diffusion or vision jobs and releases its allocations on worker exit. Idle footprint depends on the observed runtime and other workloads.',
-                'Co-developed with Founder & Architect Yingda Yu across the Spartina production control plane.',
+                '03 · On-Demand Burst Media',
+                'Spawn diffusion and vision workers only on job arrival and release allocations upon exit.',
+                'Co-developed with Yingda Yu on Spartina infra.',
             ),
         ),
         'extra_sections': (),
-        'boundary': (
-            'Attribution & privacy boundary: Co-developed at Spartina Technology with Founder & Architect Yingda Yu (who authored core platform services and product workflows). '
-            'This public brief documents sanitized systems architecture only — zero internal hosts, network topology, credentials, or client data are disclosed.'
-        ),
+        'boundary': 'Scope & attribution: Co-developed at Spartina Technology with Founder Yingda Yu; sanitized architecture only with zero internal hosts or secrets.',
     },
     {
         'slug': 'debate-engine',
         'short_name': 'DebateEngine & ReviewReceipt',
         'theme': 'lemon-green',
         'accent_bar': '#4f46e5',
-        'eyebrow': 'EVALUATION SYSTEMS · STRUCTURED CRITIQUE & BLIND HUMAN REVIEW',
+        'eyebrow': 'PART V · CRITIQUE & BLIND EVALUATION',
         'title': 'DebateEngine v0.2.0 & ReviewReceipt',
-        'subtitle': (
-            'Two open-source evaluation tools addressing AI review bias: DebateEngine enforces Pydantic v2 typed cross-critique with mandatory '
-            'Devil’s Advocate rotation and SARIF CI export; ReviewReceipt masks candidate identity and order for reproducible blind human ballots.'
-        ),
-        'role': 'Author & builder · Open-source Python package, GitHub Action & React/Hono web app',
+        'subtitle': 'Pydantic v2 adversarial critique with SARIF CI export, paired with order-masked blind human ballots.',
+        'role': 'Co-author (DebateEngine, with JerryshuaiwuDong) & builder (ReviewReceipt)',
         'period': '2026',
         'metrics': (
-            ('PyPI v0.2.0', 'Installable Python package + drop-in GitHub Action with SARIF', '#047857'),
-            ('Pydantic v2', 'Strict typed claim/risk schemas reject unstructured prose drift', '#002fa7'),
-            ('Minority Kept', 'Dissenting critiques survive synthesis alongside consensus verdicts', '#ff6b35'),
-            ('Blind /blind', 'Complementary candidate order and a two-ballot reveal gate', '#ffd500'),
+            ('PyPI v0.2.0', 'Package + SARIF GitHub Action', '#047857'),
+            ('Pydantic v2', 'Typed claim/risk schemas', '#002fa7'),
+            ('Minority Kept', 'Dissent survives synthesis', '#ff6b35'),
+            ('Blind /blind', 'order1 != order2 + 2-ballot lock', '#ffd500'),
         ),
         'actions': (
-            ('Open DebateEngine Live Demo', 'https://1235357.github.io/debate-engine/', True),
-            ('Read DebateEngine Blog', '../blog-debate-engine.html', False),
-            ('Read ReviewReceipt Blind-Review Blog', '../blog-reviewreceipt-blind.html', False),
-            ('DebateEngine on GitHub', 'https://github.com/1235357/debate-engine', False),
-            ('Open ReviewReceipt Web App', 'https://scopecheck-zye.app.space/', False),
-            ('ReviewReceipt on GitHub', 'https://github.com/1235357/reviewreceipt-deepspace', False),
+            ('Live Demo', 'https://1235357.github.io/debate-engine/', True),
+            ('Learning Notes GitBook · Part V', '../blog-debate-engine.html', False),
+            ('ReviewReceipt Note', '../blog-reviewreceipt-blind.html', False),
+            ('DebateEngine GitHub', 'https://github.com/1235357/debate-engine', False),
+            ('ReviewReceipt App', 'https://scopecheck-zye.app.space/', False),
+            ('ReviewReceipt GitHub', 'https://github.com/1235357/reviewreceipt-deepspace', False),
         ),
         'figure': {
             'stem': 'debate-engine-architecture',
-            'heading': 'Adversarial structured critique paired with order-masked blind evaluation',
-            'caption': (
-                'The left lane follows structured critiques into synthesis and SARIF export. '
-                'The right lane follows a separate ReviewReceipt ballot through review and reveal.'
-            ),
+            'heading': 'Typed critique & order-masked blind review',
+            'caption': 'Left: Pydantic critique rounds into CIS and SARIF export. Right: order-masked voting and ballot reveal.',
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'Pydantic v2 Task & Claim Schema', 'debate_engine/schemas/ (config · critique · consensus)',
-             'Enforces TaskType, target_area, evidence, and severity enums on every round',
-             'Rejects unstructured prose critiques before synthesis or SARIF formatting runs'),
-            ('2', 'Multi-Round Debate', 'debate_engine/orchestration/debate.py (DebateOrchestrator)',
-             'Collects proposals, peer critiques, and revisions for a judge to synthesize',
-             'Uses structured critique fields across rounds'),
-            ('3', 'Critic Labels and Disagreement', 'orchestration/base.py (anonymize_critiques)',
-             'Replaces critic labels before peer review and retains the adversarial role flag',
-             'The judge can record disagreements and minority opinions'),
-            ('4', 'Evaluation and SARIF Export', 'debate_engine/output/sarif.py · eval/metrics.py',
-             'Measures serious critique uptake among meaningful revisions with CIS',
-             'Exports selected summary critiques as code-scanning records'),
-            ('5', 'Order-Masked /blind Room', 'reviewreceipt-deepspace/src/actions/blind.ts',
-             'Assigns complementary order1 != order2 display masks per registered reviewer',
-             'Shows the candidates in opposite positions for the two reviewers'),
-            ('6', 'Locked Ballot & Canonical Receipt', 'src/actions/blind.ts (submitBlindVote · syncBlindReceipt)',
-             'Records an A/B/tie choice and rationale before the reveal',
-             'Exports the ballots and their original-to-displayed candidate mapping'),
+            ('1', 'Claim Schema', 'debate_engine/schemas/', 'Typed area, evidence, severity', 'Blocks unstructured prose drift'),
+            ('2', 'Debate Loop', 'orchestration/debate.py', 'Propose -> critique -> revise', 'Tracks exact claim changes'),
+            ('3', 'Anonymizer', 'orchestration/base.py', 'Strips critic IDs; keeps dissent', 'Preserves minority warnings'),
+            ('4', 'CIS & SARIF', 'output/sarif.py · metrics.py', 'CIS uptake + SARIF alerts', 'Surfaces risks in PR CI'),
+            ('5', '/blind Room', 'src/actions/blind.ts', 'Complementary order1 != order2', 'Cancels left/right bias'),
+            ('6', 'Ballot Receipt', 'submitBlindVote · syncReceipt', 'Locks A/B/tie until 2 ballots', 'Exports tamper-evident mapping'),
         ),
         'contract_snippet': (
-            'Position-masked /blind room permutation and locked ballot reveal contract',
-            'TypeScript · reviewreceipt-deepspace/src/actions/blind.ts',
+            'Order-masked /blind room & reveal contract',
+            'TS · reviewreceipt-deepspace/src/actions/blind.ts',
             '''type Room = {
   ownerId: string; reviewer1: string; reviewer2: string;
   identity1: string; identity2: string;
@@ -756,47 +573,41 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
         ),
         'decisions': (
             (
-                '01 · Keep a concrete disagreement visible',
-                'The judge can keep a minority opinion with the conclusion. For a concern such as a duplicate export, '
-                'the recorded critique gives a reviewer a specific behavior to test.',
-                'The DebateEngine lesson traces a reproducible example through the v0.2.0 scoring and export functions.',
+                '01 · Preserve Minority Dissent',
+                'Retain concrete anonymized objections alongside the judge verdict so consensus cannot erase edge-case risks.',
+                'Reproducible scoring walkthrough in Part V.',
             ),
             (
-                '02 · Schema-First Critique Directly Inside Pull-Request CI',
-                'Free-form markdown review comments cannot gate merges deterministically. '
-                'Exporting structured findings as standard SARIF lets engineering teams surface high-severity risks inside native GitHub Code Scanning.',
-                'Demonstrated in the live DebateEngine interactive walkthrough and GitHub Action.',
+                '02 · Schema-First SARIF in CI',
+                'Export validated high-severity findings as standard SARIF alerts inside GitHub Code Scanning.',
+                'Published as PyPI v0.2.0 and GitHub Action.',
             ),
             (
-                '03 · Counterbalancing candidate order in human review',
-                'Candidate labels and position can influence a reviewer’s choice. '
-                'ReviewReceipt masks identity during review, uses opposite order for the two reviewers, and exports the completed ballots.',
-                'Deployed publicly at scopecheck-zye.app.space with React + Hono.',
+                '03 · Counterbalance Blind Order',
+                'Mask identities server-side, flip display order across raters, and reveal only after two locked ballots.',
+                'Live React + Hono app at scopecheck-zye.app.space.',
             ),
         ),
         'extra_sections': (
             {
                 'id': 'reviewreceipt-blind',
-                'eyebrow': 'BLIND HUMAN EVALUATION',
+                'eyebrow': 'BLIND EVALUATION',
                 'title': 'ReviewReceipt (DeepSpace) · /blind Workspace',
                 'items': (
                     (
-                        'Try ReviewReceipt Web App',
+                        'ReviewReceipt Web App',
                         'https://scopecheck-zye.app.space/',
-                        'Side-by-side candidate comparison with complementary order and an export of recorded ballots.',
+                        'Order-masked side-by-side voting with ballot export.',
                     ),
                     (
-                        'ReviewReceipt Source Code',
+                        'ReviewReceipt Source',
                         'https://github.com/1235357/reviewreceipt-deepspace',
-                        'TypeScript, React, and Hono implementation of blinded evaluation and ballot receipts.',
+                        'TypeScript, React, and Hono implementation.',
                     ),
                 ),
             },
         ),
-        'boundary': (
-            'Evaluation boundary: Automated multi-agent critique highlights candidate failure modes and missing evidence, '
-            'but does not replace domain-expert sign-off or held-out ground-truth benchmarks.'
-        ),
+        'boundary': 'Scope & attribution: DebateEngine co-authored with JerryshuaiwuDong; ReviewReceipt built individually by Zhentong Ye. Automated critiques surface risks for human sign-off.',
     },
 )
 
@@ -866,7 +677,7 @@ def _render_subsystems_block(brief):
         table_html = (
             '<div class="subsystem-table-wrap" role="region" aria-label="System functional decomposition">'
             '<table class="subsystem-table">'
-            '<thead><tr><th>Node</th><th>Subsystem Component</th><th>Module / Boundary</th><th>I/O Contract</th><th>Failure Mode Prevented</th></tr></thead>'
+            '<thead><tr><th>Node</th><th>Component</th><th>Module / Boundary</th><th>I/O Contract</th><th>Failure Prevented</th></tr></thead>'
             f'<tbody>{body_rows}</tbody></table></div>'
         )
     snippet_html = ''
@@ -880,8 +691,8 @@ def _render_subsystems_block(brief):
         )
     return (
         '<section class="portfolio-section project-decomposition-section" aria-labelledby="subsystems-title">'
-        '<div class="section-heading"><p class="eyebrow">SYSTEM FUNCTIONAL DECOMPOSITION</p>'
-        '<h2 id="subsystems-title">Subsystem modules, boundaries &amp; wire contracts</h2></div>'
+        '<div class="section-heading"><p class="eyebrow">SYSTEM DECOMPOSITION</p>'
+        '<h2 id="subsystems-title">Modules, boundaries &amp; wire contracts</h2></div>'
         f'{table_html}{snippet_html}</section>'
     )
 
@@ -897,19 +708,22 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         'projects/financial-rag.html': 'browser-rag/index.html',
         'projects/browser-rag-evidence-inspector.html': 'browser-rag/index.html',
         'projects/agent-continue.html': 'agent-continue.html',
+        'projects/qwen-tool-call-controller.html': 'projects/heterogeneous-systems.html',
     }
     hub_href = standalone_hubs.get(case_href, case_href)
     reading_path = next((project for project in PROJECT_PATHS if project['hub_href'] == hub_href), None)
     reading_href = '../blog.html' if (output_dir / 'blog.html').is_file() else ''
-    reading_label = 'Browse the engineering articles'
+    reading_label = 'Open 6-Part Engineering Learning Notes GitBook →'
     if reading_path:
+        part = PART_BY_PROJECT_ID.get(reading_path['id'])
+        part_prefix = f'{part["numeral"]} · ' if part else ''
         for _, _, chapter_href, _ in reading_path['chapters']:
             if (output_dir / chapter_href).is_file():
                 reading_href = '../' + chapter_href
-                reading_label = f'Read the {reading_path["short"]} articles'
+                reading_label = f'Open Learning Notes GitBook ({part_prefix}{reading_path["short"]}) →'
                 break
 
-    # Keep action links strictly valid in partial synthetic builds (e.g., FreshBuildTest without browser-rag or blog)
+    # Keep action links strictly valid in partial synthetic builds.
     actions_html = []
     has_reading_entry = False
     for act_label, href, is_primary in brief['actions']:
@@ -928,7 +742,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         if href.startswith('../figures/') and not (output_dir / href.removeprefix('../').split('?', 1)[0]).is_file():
             continue
         cls = ' class="primary-link"' if is_primary else ''
-        entry = ' data-case-reading-entry' if href == reading_href else ''
+        entry = ' data-case-reading-entry' if (href == reading_href and not has_reading_entry) else ''
         has_reading_entry = has_reading_entry or bool(entry)
         suffix = ' <span>→</span>' if is_primary else ' →'
         actions_html.append(f'<a{cls}{entry} href="{escape(href, quote=True)}">{escape(act_label)}{suffix}</a>')
@@ -1002,7 +816,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         sections.append(('project-figure', 'Archived figure'))
     if archived_subsystems:
         sections.append(('subsystems-title', 'System components'))
-    sections.append(('project-scope', 'Scope and evidence'))
+    sections.append(('project-scope', 'Scope & attribution'))
     section_links = ''.join(
         f'<a href="#{escape(anchor, quote=True)}">{escape(label)}</a>' for anchor, label in sections
     )
@@ -1066,8 +880,8 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 {secondary_fig}
 {subsystems_html}
 <section class="portfolio-section" aria-labelledby="decisions-title">
-<div class="section-heading"><p class="eyebrow">ENGINEERING DECISIONS &amp; EVIDENCE</p>
-<h2 id="decisions-title">{escape(brief.get('decisions_heading', 'Key design choices and failure modes prevented'))}</h2></div>
+<div class="section-heading"><p class="eyebrow">DESIGN DECISIONS</p>
+<h2 id="decisions-title">{escape(brief.get('decisions_heading', 'Problem, mechanism & verified outcome'))}</h2></div>
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
 </section>
 {extra_html}
@@ -1076,12 +890,12 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 </section>
 <section class="portfolio-section project-brief-nav" aria-label="Explore other project briefs">
 <div class="section-heading"><h2>Explore other projects</h2></div>
-<p><a href="../index.html#projects">Project overview</a> · <a href="../atlas.html">Project map</a></p>
+<p><a href="../index.html#projects">Project overview</a> · <a href="../blog.html">6-Part Learning Notes GitBook</a> · <a href="../atlas.html">Project map</a></p>
 <details><summary>All project briefs</summary><div class="project-links">{sibling_links}</div></details>
 </section>
 </div>
 </main>
-<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Learning in public. Building with evidence.</span></footer>
+<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://www.linkedin.com/in/tony-zhentong-ye/">LinkedIn</a>{license_link}<span>Embedded 6-Part Engineering Learning Notes.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''
 
 

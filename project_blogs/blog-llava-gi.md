@@ -20,90 +20,85 @@ tags:
 
 # LLaVA-GI: What counts as a held-out question?
 
-A model receives an endoscopy image and the question “Is there a green/black box artifact?” The expected dataset answer is short. To learn from the response, you first have to know which image and question produced it, then decide what the split tests. The public LLaVA-GI collaborator repository contains the training configuration, example outputs, and saved question and answer files. This is collaborative student–faculty work at Wenzhou-Kean University. The scope here is dataset question answering. [Public project source](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a)
+One endoscopy image often spawns a dozen short VQA questions (*"Is there a green/black box artifact?"*). Joining outputs on image ID alone attaches answers to the wrong prompt; deduplicating only exact `(image, Q, A)` triples lets the same frame leak across train and validation.
+
+Before trusting any score, verify three things: composite-key alignment, image-ID split disjointness, and metrics that penalize verbose hedging.
 
 <a id="1-original-project-pipeline-authentic-sample-evaluation"></a>
-
-## Follow an example from the public project
-
-Start at the question and reference answer in Figure 1. Each prepared record pairs an image ID with a question and an answer. A single image can have multiple questions about it. That detail affects both the output join and the separation between training and validation.
-
-<figure class="kunling-figure" id="llava-gi-authentic-figure">
-<div class="diagram-scroll-frame"><img src="figures/llava-gi-authentic-pipeline-eval.png" alt="The original project visual includes a question and answer record, a training-loss plot, and displayed examples from the question-answering workflow." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1.</strong> Original project material. Individual examples show the format of the task and answer. The split and matching audit below describes the saved files directly.</figcaption>
-</figure>
-
 <a id="2-system-functional-decomposition"></a>
-
-## Compare what changed in training
-
-The project documents an adaptation of LLaVA v1.5 13B using low-rank adapters. Its example configuration enables LoRA with rank 128 and alpha 256, and specifies a two-layer multimodal projector and a separate projector learning rate. The configuration names the upstream LLaVA checkpoint. The collaborator repository links the merged adaptation weights. The configuration helps a reader understand the adaptation choices. It does not report a complete benchmark or deployment evaluation. [Training configuration](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/README.md#3-model-training)
-
-<figure class="kunling-figure" id="llava-gi-lora-pipeline-figure">
-<div class="diagram-scroll-frame"><img src="figures/llava-gi-lora-pipeline.svg" alt="Diagram shows source image and question records, base checkpoint and LoRA configuration, followed by matching and auditing saved outputs." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2.</strong> The model can be adapted using the documented configuration. Whether the evaluation tests unfamiliar images requires a separate check of the saved split files. <a href="figures/llava-gi-lora-pipeline.svg">Open full-size SVG</a> · <a href="figures/llava-gi-lora-pipeline.drawio">Editable Draw.io source</a></figcaption>
-</figure>
-
-| What we can check | What the project provides |
-| --- | --- |
-| Training inputs | Image IDs and question–answer turns |
-| Adaptation settings | Base checkpoint and documented LoRA parameters |
-| Saved output alignment | Model response, image ID, and prompt used by the join |
-| Evaluation scope | Train and validation image-ID sets, to audit before aggregating scores |
-
 <a id="3-worked-data-trace-from-endoscopy-pixels-to-visual-tokens"></a>
 
-## Join on the image and the question
+## Visual walkthrough: LoRA adaptation and audit
 
-The repository's example match uses an image ID and the question text together. An image-only join could attach an answer about one question to a different question about the same image. The public validation snapshot contains **322 question rows and 19 distinct image IDs**. Matching the saved predictions to the reference rows by image ID and exact prompt links **322 of 322 rows**, with one answer per key in this snapshot. [Validation records](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/data/validation/dataset.json) · [Saved predictions](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/data/validation/answer1.jsonl)
+LLaVA-GI adapts LLaVA v1.5 13B with LoRA (`r = 128`, `alpha = 256`) and a two-layer multimodal projector.
 
-<figure class="kunling-figure" id="llava-gi-lora-vqa-flow-figure">
-<div class="diagram-scroll-frame"><img src="figures/llava-gi-lora-vqa-flow.svg" alt="The audit first matches 322 outputs by image and question. It then compares image IDs across training and validation and finds one shared image ID for 16 validation rows." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 3.</strong> The row join answers whether a prediction is attached to the right question. The image-ID intersection answers whether the public split separates source images. <a href="figures/llava-gi-lora-vqa-flow.svg">Open full-size SVG</a> · <a href="figures/llava-gi-lora-vqa-flow.drawio">Editable Draw.io source</a></figcaption>
+<figure class="kunling-figure" id="llava-gi-authentic-figure">
+<div class="diagram-scroll-frame"><img src="figures/llava-gi-authentic-pipeline-eval.png" alt="LLaVA-GI Kvasir-VQA example record, training loss curve, and sample predictions." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1.</strong> Authentic project artifact showing Kvasir-VQA format and training loss; split disjointness is audited directly on the saved JSON files below.</figcaption>
 </figure>
 
-<a id="4-why-rouge-1-recall-alone-lies-and-how-paired-cider-catches-it"></a>
+<figure class="kunling-figure" id="llava-gi-lora-pipeline-figure">
+<div class="diagram-scroll-frame"><img src="figures/llava-gi-lora-pipeline.svg" alt="LLaVA-13B LoRA adaptation pipeline followed by output alignment and split auditing." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 2.</strong> Training adapts LLaVA-13B via LoRA; testing unseen images requires auditing split IDs separately. <a href="figures/llava-gi-lora-pipeline.svg">SVG</a> · <a href="figures/llava-gi-lora-pipeline.drawio">Draw.io</a></figcaption>
+</figure>
 
-## Check what the split actually holds out
+<figure class="kunling-figure" id="llava-gi-lora-vqa-flow-figure">
+<div class="diagram-scroll-frame"><img src="figures/llava-gi-lora-vqa-flow.svg" alt="Audit flow matching 322 outputs on composite keys and finding 1 shared image covering 16 validation rows." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 3.</strong> Composite <code>(image_id, prompt)</code> keys match <code>322/322</code> outputs; train–val image intersection exposes 1 shared image (16 rows). <a href="figures/llava-gi-lora-vqa-flow.svg">SVG</a> · <a href="figures/llava-gi-lora-vqa-flow.drawio">Draw.io</a></figcaption>
+</figure>
 
-Compare the sets of image IDs from the saved training and validation files. This public snapshot has **one shared image ID**, which accounts for **16 validation question rows**. No exact image–question–answer tuple is present in both files. These observations are consistent: the same picture can appear with different questions. When the intended test is unfamiliar images, assign entire image IDs to a single split and report the disjointness check before interpreting scores. This audit describes the published data files at the pinned commit. [Training records](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/data/train/dataset.json) · [Validation records](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/data/validation/dataset.json)
+## Split audit and ROUGE-1 vs. CIDEr
 
+In the pinned snapshot (`322` validation questions across `19` images), composite keys align `322/322` rows, yet `1` image ID leaks across splits:
 
-Save the two split files as `train.json` and `validation.json`, and save the published predictions as `answers.jsonl`. The exported question rows put the human question first in `conversations`.
+| Audit check | Observed count | Takeaway |
+| --- | --- | --- |
+| Composite join `(id, prompt)` | `322 / 322` (`19` images) | Every prediction binds to its exact question. |
+| Exact `(image, Q, A)` dedup | `0` duplicates | Misses shared frames asked new questions. |
+| Image-ID intersection | `1` shared ID (`16` rows) | Assign whole image IDs to one split. |
 
 ~~~python
 import json
 from pathlib import Path
-
-train = json.loads(Path("train.json").read_text(encoding="utf-8"))
-validation = json.loads(Path("validation.json").read_text(encoding="utf-8"))
-predictions = [
-    json.loads(line)
-    for line in Path("answers.jsonl").read_text(encoding="utf-8").splitlines()
-    if line.strip()
-]
-
-prediction_keys = {(row["question_id"], row["prompt"]) for row in predictions}
-validation_keys = {
-    (row["id"], row["conversations"][0]["value"])
-    for row in validation
-}
-shared_ids = {row["id"] for row in train} & {row["id"] for row in validation}
-
-print(len(validation_keys & prediction_keys))       # 322 matching keys
-print(len(shared_ids))                              # 1 shared image ID
-print(sum(row["id"] in shared_ids for row in validation))  # 16 rows
+tr, va = [json.loads(Path(f).read_text(encoding="utf-8")) for f in ("train.json", "validation.json")]
+pr = [json.loads(x) for x in Path("answers.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+pk = {(r["question_id"], r["prompt"]) for r in pr}
+vk = {(r["id"], r["conversations"][0]["value"]) for r in va}
+shared = {r["id"] for r in tr} & {r["id"] for r in va}
+print(len(vk & pk), len(shared), sum(r["id"] in shared for r in va))  # 322 1 16
 ~~~
 
-Word overlap answers a third question. In a teaching example with the one-word reference `yes`, both `yes` and `yes or no` have full unigram recall. Exact match or reviewing the answer category exposes the ambiguity. An overlap score measures text agreement with dataset references and carries no clinical validation.
+<a id="4-why-rouge-1-recall-alone-lies-and-how-paired-cider-catches-it"></a>
+
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-badge">ROUGE-1 UNIGRAM RECALL</p>
+<p class="compare-title"><code>"yes or no"</code> ties <code>"yes"</code> (1.0)</p>
+<p>Unigram recall gives full credit to hedged non-answers that merely contain the reference token.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-badge">EXACT MATCH &amp; CIDEr</p>
+<p class="compare-title">Penalizes hedging, weights specifics</p>
+<p>Exact match rejects extra filler; TF-IDF CIDEr rewards rare domain terms over generic words.</p>
+</div>
+</div>
+
+## Applied in LLaVA-GI
+
+Inspect the pinned [LLaVA-GI repository](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a) ([training config](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/README.md#3-model-training), plus train/validation JSON and `answer1.jsonl` in the repo), the [LLaVA-GI brief](projects/llava-gi.html), and [Chapter 2 inference trace](blog-llava-gi-02-question-through-inference.html).
+
+*Scope & attribution:* Collaborative student–faculty dataset-QA research at Wenzhou-Kean University; text-overlap metrics measure dataset agreement only and carry zero clinical validation.
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Check your understanding on another split
+## Quick unseen self-check
 
-> Two question rows refer to frame A. One is used for training and the other for validation. The questions and answers differ. What will an exact row-duplicate check report, and what should you inspect next?
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Catch split leakage beyond exact duplicates</p>
+<p>Frame <code>A</code> appears in train and validation with different questions and answers. What does exact row deduplication report, and what should you check next?</p>
+</div>
 
 <details>
 <summary>Check yourself</summary>
-<p>The duplicate check can report no matching row. Compare image IDs across splits and consider grouping frames from the same recording when the evaluation is meant to test unfamiliar recordings. You can still have a complete prediction-to-question join in either situation.</p>
+<p>Exact row deduplication reports zero duplicates because the Q&amp;A strings differ. Intersect image IDs across splits next—and group frames by recording or patient whenever testing generalization to unseen procedures.</p>
 </details>

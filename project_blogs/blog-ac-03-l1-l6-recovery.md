@@ -18,51 +18,51 @@ tags:
 
 <a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a>
 
-# Agent Continue Ch. 03 — The bridge is up. Where did the request stop?
+# Agent Continue Ch. 03 — The Bridge Is Up. Where Did the Request Stop?
 
-After signing in to Windows again, the extension cannot complete a request. The local bridge answers `/readyz` with HTTP 200. The extension's status request returns HTTP 403 with `invalid_extension_token`. The two signals can coexist. The first shows that the process answered a local readiness request. The second identifies a browser pairing problem. Use the normal pairing flow to recover the connection, then check tool execution separately. This trace follows Agent Continue v5.9.1. [Local readiness handler](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L3631-L3647) · [Extension status handler](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L3286-L3292)
+After Windows sign-in, `/readyz` returns HTTP `200`, yet `/ext/status` returns HTTP `403 invalid_extension_token`. Reinstalling wastes time—the daemon is alive, and only browser pairing failed.
+
+Additive health layers (**L1–L6**) map every failure signal to the smallest exact fix without resetting healthy lower layers.
 
 <a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a>
 
-## Find what each layer can establish
+## Six Additive Probes, Minimal Fixes
 
-The connection screen observes browser permissions and local reachability. The bridge reports five kinds of state, from the device to revocation. Start with the layer that accounts for the particular failure you observed. [Connection checks](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/connect.js#L1819-L1868) · [Bridge diagnostic fields](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L665-L725)
+Walk L1 through L6 in order and stop at the first failure:
 
 <figure class="kunling-figure" id="ac-l1-l6-recovery-figure">
 <div class="diagram-scroll-frame"><img src="figures/ac-l1-l6-reboot-ladder.svg" alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1. Six checks, three different next steps.</strong> For the pairing example, read local readiness at L2 and identity at L4. For an authenticated request, look at the tool and pause states before interpreting the result. <a href="figures/ac-l1-l6-reboot-ladder.svg">Open full-size SVG</a> · <a href="figures/ac-l1-l6-reboot-ladder.drawio">Editable Draw.io source</a></figcaption>
+<figcaption><strong>Visual walkthrough — Six layers, targeted recovery.</strong> L2 HTTP 200 + L4 HTTP 403 routes straight to browser re-pairing (not reinstall), while L6 HTTP 423 preserves an intentional pause. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="figures/ac-l1-l6-reboot-ladder.drawio">Draw.io →</a></figcaption>
 </figure>
-
-| Layer | What to inspect | What the signal can establish |
-| :--- | :--- | :--- |
-| L1 · Browser | Extension state and its optional loopback access | The browser can attempt its local connection. |
-| L2 · Device | The Windows bridge and its `/readyz` reply | The local process answers and reports readiness. |
-| L3 · Transport | The channel actually selected by the client | Whether the bridge reports that channel ready. |
-| L4 · Identity | The extension status reply or the selected channel's authorization state | Whether the request reaches the bridge with an accepted identity. |
-| L5 · Tools | A harmless `echo` and `windows_status` round trip | The self-test received the tool results along its loopback path. |
-| L6 · Revocation | The operator pause state and revocation checks | Whether pause or revoked access stops the call. |
 
 <a id="2-why-immutable-versioned-releases-5s-extself-test-close-the-upgrade-race"></a>
 
-## Run the check that answers the next question
+## L1–L6 Signal & Recovery Table
 
-After the extension is paired, the built-in self-test tries a real loopback exchange. It checks a harmless echo and the Windows status result. It also checks selected behaviors for authorization, sessions and pause. Public discovery is a separate check and can be skipped when a public endpoint is inactive. [Probe implementation](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1090-L1112) · [Diagnostic result](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1377-L1396)
+| Layer | Probe | Failure Signal | Targeted Fix |
+| --- | --- | --- | --- |
+| **L1 · Browser** | Extension permissions | Loopback blocked | Grant localhost access |
+| **L2 · Device** | `GET /readyz` | Connection refused | Check logon task & release pointer |
+| **L3 · Transport** | Relay / stdio channel | Channel down | Inspect active client channel |
+| **L4 · Identity** | `GET /ext/status` | `403 invalid_extension_token` | Re-pair browser (keep daemon) |
+| **L5 · Tools** | `POST /ext/self-test` | `echo`/`windows_status` fails | Inspect probe detail & policy |
+| **L6 · Revocation** | Kill Switch | HTTP `423` paused | **Preserve pause** until resumed |
 
-The implementation sets deadlines on individual requests and reports the elapsed time for the sequence. A local test expects a successful run under five seconds. That result gives the team a test target. Observed times depend on the individual probes, the active endpoint and the host. [Probe deadlines](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1134-L1206) · [Timing assertion for the local fixture](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/bridge.test.mjs#L2549-L2564)
+Immutable versioned release directories prevent L2 startup races, while per-request deadlines keep `POST /ext/self-test` bounded (under 5s in local fixtures).
 
-If a process fails to start just after an upgrade, inspect the installed version and the active release pointer. The installer stages versioned program files so a launch can read a complete release without observing individual files being overwritten. A healthy startup and an authorized tool call still need their own checks. [Release manager](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs)
+## Applied in My Project: Agent Continue v5.9.1
+
+In [Agent Continue v5.9.1](projects/agent-continue.html) ([Showcase](agent-continue.html)), [`connect.js`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/connect.js#L1819-L1868) and [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L665-L725) expose L1–L6 probes, [`bridge.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/bridge.test.mjs#L2549-L2564) checks the 5s local budget, and [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs) stages immutable builds; see [Ch 02](blog-ac-02-security-relay.html) and [Troubleshooting](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/docs/TROUBLESHOOTING.md).
+
+**Scope & Attribution:** Spartina Technology release `v5.9.1`; the 5s budget reflects local loopback fixtures rather than live remote relay latencies.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Diagnose a different combination of signals
+## Quick Unseen Self-Check
 
-The laptop has restarted and the user has signed in. Local readiness returns 200 and the extension status request succeeds. The tool call stops with HTTP 423, and the diagnostic view reports an operator pause at L6. Which action fits this evidence?
+**Scenario:** After reboot, `/readyz` returns 200 and `/ext/status` succeeds, yet tool calls hit HTTP 423 with L6 paused. Should you restart or re-pair?
 
 <details>
 <summary>Check yourself</summary>
-
-The local process is responding and the extension is paired. HTTP 423 and the L6 pause state point to the operator's stop action. Retain the pause. Once the operator chooses to resume, use the self-test to check tool execution independently.
-
+<p>Neither—L2 and L4 are healthy. Preserve the deliberate L6 Kill Switch pause until the operator resumes, then run <code>POST /ext/self-test</code> to verify L5.</p>
 </details>
-
-[Return to the Windows policy decision](blog-ac-02-security-relay.html) · [Versioned troubleshooting guide](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/docs/TROUBLESHOOTING.md)

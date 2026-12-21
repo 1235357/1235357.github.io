@@ -14,55 +14,53 @@ tags:
   - Rollback
 ---
 
-# Agent Continue Ch. 04 — What survives a failed upgrade?
+# Agent Continue Ch. 04 — What Survives a Failed Upgrade?
 
-The Windows Bridge has a working release and a previous release it can restore. An installer stages a candidate and selects it for a startup check. The check fails. The installer can recover the bridge by selecting the working release again, but if it keeps the wrong previous-release pointer, the next rollback can select a version the operator did not intend. The release manager records both pointers before testing a candidate and restores both on the failure path. [Activation and recovery code at Agent Continue v5.9.1](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L596-L699)
+An updater swaps the active symlink from `V3` to candidate `V2`, runs a startup check, and `V2` crashes. If rollback restores only `current → V3` and forgets `previous`, then `previous` now points to `V3` as well—silently destroying your escape hatch back to `V1`.
 
-## Trace which release each file selects
+Crash-safe upgrades require two principles: **(1) immutable versioned directories** guarded by **dual atomic pointers** (`current` and `previous`) that both revert on failure, and **(2) process-identity readback** separating "files staged on disk" from "new binary actually serving."
 
-A release directory holds a fixed copy of the program files. The launcher uses `current-release.json` to choose the directory for a new launch. The release manager uses `previous-release.json` as the candidate for an explicit rollback and verifies the selected directory before switching to it. The two files answer different questions. Read them together when diagnosing an upgrade. [Launcher resolution](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L756-L808) · [Explicit rollback and verification](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L701-L750)
+## Dual-Pointer Atomic State Machine
 
-The published test installs three numbered fixtures into a temporary directory. In its second failed upgrade, the active release starts at V3 and the previous one at V1. The candidate is V2. Trace both pointers through the startup check. [Test arrange, act, and assertions](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L211-L317)
+Keep every release immutable in its own directory and track two distinct JSON pointers:
 
-| Point in the test | Current | Previous |
-| :--- | :--- | :--- |
-| V3 has already passed activation | V3 | V1 |
-| The installer selects V2 and begins the check | V2 | V3 |
-| The check fails and the installer restores both pointers | V3 | V1 |
+- `current-release.json`: which verified directory the launcher executes next.
+- `previous-release.json`: which verified fallback an explicit rollback restores.
 
-Each pointer replacement is atomic. The installer performs two replacements, with a check and recovery path around them. Restoring only the current pointer would leave V3 as both current and previous, so an operator would lose the pointer to V1. The test reads back the files themselves and checks that a later explicit rollback still selects V1. [Pointer writes and failure path](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L613-L688)
+Before activating a candidate, snapshot *both* pointers. On startup check failure, restore *both* atomically so rollback history stays untouched.
 
-## Replay the failed upgrade
+## Worked Upgrade Trace (`V3` active, `V1` previous, `V2` failing candidate)
 
-With Git and Node.js 22.13.0 or newer installed, run these commands from a directory where you want a new source checkout. The test stages fixture files in temporary directories and simulates startup check failures. It runs locally without modifying the bridge you use. [Published v5.9.1 release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1) · [Fixture setup](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L211-L246)
+| Phase | `current-release.json` | `previous-release.json` | Safe Rollback Target? |
+| --- | :---: | :---: | --- |
+| Before upgrade | `V3` | `V1` | `V1` intact |
+| Candidate `V2` staged & activated | `V2` | `V3` | Startup check running |
+| Naive single-pointer revert | `V3` | **`V3` (corrupted!)** | `V1` lost |
+| Dual-pointer revert on failure | **`V3`** | **`V1`** | **`V1` preserved** |
 
-```text
-git clone --branch v5.9.1 --depth 1 https://github.com/Spartina-Technology/agent-continue.git
-cd agent-continue
+**Staging vs. Running Identity:** Reusing an already-running healthy daemon during install does *not* prove the new release booted. Verify the running process's authenticated release ID matches the staged release ID:
+
+| Signal | What It Proves |
+| --- | --- |
+| Installer logs staged release ID | Immutable files exist on disk |
+| Existing daemon responds healthy | An older process is alive—check its release ID |
+| Authenticated loopback returns staged ID | New binary is actually serving locally |
+
+## Applied in My Project: Agent Continue v5.9.1
+
+In [Agent Continue v5.9.1](projects/agent-continue.html) ([Showcase](agent-continue.html) · [v5.9.1 Release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1)), [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L596-L808) snapshots and restores both pointers, and [`immutable-upgrade.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L211-L317) verifies rollback and manifest rejection locally (Node.js 22.13+):
+
+```bash
 node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/immutable-upgrade.test.mjs
 ```
 
-Look for one passing test. The assertions also check that a failed first install leaves the current pointer absent, and that explicit rollback refuses a previous release whose files fail verification. The test covers the release manager's response to controlled failures. A real upgrade also needs a startup observation from the selected release. [Test assertions](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L217-L316)
+A later [Windows installer snapshot](https://github.com/Spartina-Technology/agent-continue/blob/24947e58d184251ec5b4889327b19db2fb25367a/bridge/README.md#L39-L54) added separate release-identity readback checks verified across PowerShell 5.1 and 7 ([CI run](https://github.com/Spartina-Technology/agent-continue/actions/runs/48757975447)). **Scope & Attribution:** Spartina Technology release `v5.9.1`; temporary-directory fixtures validate local pointer swaps and manifest guards, while hosted client continuity requires a live end-to-end check.
 
-## Check which release is running
+## Quick Unseen Self-Check
 
-An installer can finish preparing an update while a working daemon continues to serve requests. That was the next question for the Windows installer. In the December 11 public source snapshot, the installer reports preparation and process identity separately. [Versioned installer notes](https://github.com/Spartina-Technology/agent-continue/blob/24947e58d184251ec5b4889327b19db2fb25367a/bridge/README.md#L39-L54)
-
-| Observation | Supported conclusion |
-| :--- | :--- |
-| The installer reports the prepared release ID. | The release is staged and has an identity to compare with a process readback. |
-| The installer reuses an existing authenticated daemon. | An existing daemon is available. Check its release identity before counting it as an upgrade. |
-| A newly launched daemon reports the prepared ID through authenticated loopback. | The local process that answered matches the prepared release. |
-
-Run the rollback exercise above at v5.9.1. The later source snapshot has its own Windows fixtures for release readback and tunnel evidence. Those four checks passed in Windows PowerShell 5.1 and PowerShell 7. To verify operation from a hosted client or after a cold restart, collect a result from that particular path. [Windows release-identity workflow](https://github.com/Spartina-Technology/agent-continue/actions/runs/48757975447)
-
-## Apply the checks to an interrupted install
-
-A machine loses power after the current pointer changes to a candidate but before anyone records the startup check's result. When it restarts, the pointer still names the candidate. What can the operator conclude, and what evidence would settle whether the upgrade succeeded?
+**Scenario:** Power fails immediately after `current-release.json` flips to candidate `V2`, before the startup check finishes or reverts. After reboot, the pointer still names `V2`. What can you conclude, and how do you settle upgrade state?
 
 <details>
 <summary>Check yourself</summary>
-
-<p>The pointer identifies the candidate selected for launch. Check the candidate's files against its manifest, then obtain a startup result and verify the identity of the process that produced it. The temporary-directory test above waits for the failure callback and its recovery path to finish. A power loss can interrupt that path before either outcome is recorded. A new startup check establishes what works now. To establish the outcome before the interruption, look for a startup record from that original attempt. For a live process, continue with the <a href="blog-ac-03-l1-l6-recovery.html">bridge diagnosis walkthrough</a>.</p>
-
+<p>The pointer tells you only which candidate was selected before power loss—not that it passed verification. Validate <code>V2</code>'s files against its manifest, boot or probe the process to confirm authenticated release-ID readback, and inspect L1–L6 health via <a href="blog-ac-03-l1-l6-recovery.html">Ch 03</a>.</p>
 </details>

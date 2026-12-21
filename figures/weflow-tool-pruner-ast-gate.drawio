@@ -1,24 +1,54 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="weflow-tool-pruner-ast-gate" name="WeFlow-Harness: 34-&gt;11 RoleToolPruner, AST Merge &amp; 0-Token SOP Gates">
-    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="WeFlow-Harness | Tool selection and worktree integration" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1"><mxGeometry x="28" y="16" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="Two public fixtures: filter a candidate list and check a changed Python call." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="48" width="1104" height="22" as="geometry"/></mxCell>
-        <mxCell id="zone_top" value="A  |  SELECT TOOL NAMES FOR A READ-ONLY REQUEST" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="84" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="zone_bot" value="B  |  CHECK A REBASED CHANGE BEFORE MERGING" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="28" y="356" width="1104" height="212" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="Each row shows a separate test. Tool selection and Git integration use different inputs." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1"><mxGeometry x="28" y="594" width="1104" height="30" as="geometry"/></mxCell>
-        <mxCell id="c1" value="&lt;b&gt;&lt;font data-size=&apos;15&apos;&gt;Four Candidate Names&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Two reads and two actions&lt;br&gt;The query asks for inventory" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;b&gt;&lt;font data-size=&apos;15&apos;&gt;Apply Read-Only Registry&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Filter before the size check&lt;br&gt;Missing registry → empty list" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;b&gt;&lt;font data-size=&apos;15&apos;&gt;Return Two Names&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Time and organization brief&lt;br&gt;Original order retained" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="134" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c4" value="&lt;b&gt;&lt;font data-size=&apos;15&apos;&gt;Rebase Candidate Branch&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Function now requires tax&lt;br&gt;New caller passes two arguments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="48" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c5" value="&lt;b&gt;&lt;font data-size=&apos;15&apos;&gt;Compare Call With Definition&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Parse Python syntax trees&lt;br&gt;Expected three arguments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="432" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="c6" value="&lt;b&gt;&lt;font data-size=&apos;15&apos;&gt;Reject Integration&lt;/font&gt;&lt;/b&gt;&lt;br&gt;AST_SEMANTIC_REJECTED&lt;br&gt;Target branch stays unchanged" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1"><mxGeometry x="816" y="406" width="296" height="142" as="geometry"/></mxCell>
-        <mxCell id="e1" source="c1" target="c2" value="filter" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" source="c2" target="c3" value="return" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" source="c4" target="c5" value="parse" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" source="c5" target="c6" value="reject" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="WeFlow-Harness | Tool selection and worktree integration" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="Two public fixtures: filter a candidate list and check a changed Python call." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="48" width="1104" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_top" value="A · Select tool names for a read-only request" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=left;spacingLeft=14;fontFamily=Arial;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="84" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_bot" value="B · Check a rebased change before merging" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=left;spacingLeft=14;fontFamily=Arial;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="356" width="1104" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Each row shows a separate test. Tool selection and Git integration use different inputs." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="594" width="1104" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;font color=&quot;#002fa7&quot; data-size='15'&gt;Four Candidate Names&lt;/font&gt;&lt;br&gt;Two reads and two actions&lt;br&gt;The query asks for inventory" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;font color=&quot;#4f46e5&quot; data-size='15'&gt;Apply Read-Only Registry&lt;/font&gt;&lt;br&gt;Filter before the size check&lt;br&gt;Missing registry → empty list" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;font color=&quot;#4a6400&quot; data-size='15'&gt;Return Two Names&lt;/font&gt;&lt;br&gt;Time and organization brief&lt;br&gt;Original order retained" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;font color=&quot;#7a5f00&quot; data-size='15'&gt;Rebase Candidate Branch&lt;/font&gt;&lt;br&gt;Function now requires tax&lt;br&gt;New caller passes two arguments" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;font color=&quot;#ff6b35&quot; data-size='15'&gt;Compare Call With Definition&lt;/font&gt;&lt;br&gt;Parse Python syntax trees&lt;br&gt;Expected three arguments" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;font color=&quot;#b91c1c&quot; data-size='15'&gt;Reject Integration&lt;/font&gt;&lt;br&gt;ast_semantic_rejected&lt;br&gt;Target branch stays unchanged" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" source="c1" target="c2" value="filter" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" source="c2" target="c3" value="return" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" source="c4" target="c5" value="parse" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" source="c5" target="c6" value="reject" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

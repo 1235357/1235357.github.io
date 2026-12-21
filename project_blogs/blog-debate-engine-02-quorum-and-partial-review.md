@@ -15,29 +15,40 @@ tags:
 
 # When can a review continue after a critic fails?
 
-A team asks three automated reviewers to check a shift-scheduling change. One points out a confusing date label. A second asks whether a change to Tuesday might affect Wednesday's roster. The third times out. Should the system send the two responses to a judge, return the comments without a verdict, or discard the review?
+Three critics inspect a shift-scheduling patch: one flags a date label, one questions Tuesday's effect on Wednesday's roster, and one times out. Dropping everything wastes findings; synthesizing blindly fakes coverage. A **quorum** gate separates *enough responses to synthesize* from *approval*.
 
-DebateEngine's single-round `QuickCritiqueEngine` separates the decision to proceed from the outcome of synthesis. It runs the critic calls together and collects their outcomes individually. Its **quorum** is the minimum number of qualifying calls needed before trying the judge. That threshold says nothing about which recommendation the judge should choose. [Critic collection and quorum check](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L255-L345)
+## Quorum gating versus partial returns
 
-## Walk the same review through three outcomes
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-title">Naive: drop all or fake consensus</p>
+<p>Aborting discards valid critiques; synthesizing below quorum hides missing coverage.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-title">Verified: quorum gate + partial state</p>
+<p>Calls the judge only at quorum; otherwise returns <code>QUORUM_FAILED</code> or <code>JUDGE_FAILED</code> with surviving critiques.</p>
+</div>
+</div>
 
-Assume the cost budget has room and any successful critic returns a typed critique. These invented cases trace the actual branches in the quick-critique code.
+| 3-critic panel outcome | Engine branch | Returned payload |
+|---|---|---|
+| 2 critiques, 1 timeout + valid judge | Quorum met → synthesize | `COMPLETED` + synthesis & both critiques |
+| 1 critique, 2 timeouts | Quorum missed → skip judge | `QUORUM_FAILED` + partial (1 critique) |
+| 2 critiques, 1 timeout + judge error | Quorum met → judge fails | `JUDGE_FAILED` + partial (2 critiques) |
 
-| Critic responses | What happens next | What the team receives |
-| --- | --- | --- |
-| Two critiques, one timeout | The engine calls the judge. The judge returns a valid synthesis. | The synthesis and both available critiques. Wednesday still needs a test if the evidence is inconclusive. |
-| One critique, two timeouts | The engine skips the judge because quorum was missed. | `QUORUM_FAILED` and the available critique as a partial result. |
-| Two critiques, one timeout | The engine calls the judge. The judge does not return a valid synthesis. | `JUDGE_FAILED` and both available critiques as a partial result. |
+Two implementation edge cases: quorum counts `PARSE_FAILED` alongside `SUCCESS` (raw count can exceed valid critiques), and zero usable critiques raises a schema error because `partial_return=True` requires a nonempty list.
 
-The counter also includes `PARSE_FAILED` alongside `SUCCESS`. A provider can respond with text that fails the critique schema, so the count alone cannot tell you how many valid critiques reached the judge. There is a separate edge case at zero usable critiques. The partial builder requests `partial_return=True`, while the result schema requires a nonempty critique list for that flag. A caller should handle the resulting validation failure when the builder receives an empty list. [Quorum implementation](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213) · [Judge failure branch](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L347-L383) · [Partial builder](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L435-L502) · [Result validation](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67)
+## Applied in DebateEngine QuickCritiqueEngine
 
-## Try one apparently successful review
+DebateEngine's single-round `QuickCritiqueEngine` collects critic calls concurrently and isolates quorum checks from synthesis quality. Callers should verify valid critique counts and handle empty-list validation errors.
 
-A review returns `COMPLETED`. The only critic who normally checks calendar boundaries timed out. The other two submitted valid critiques and the judge recommends approval. The proposed code changes when the next day starts for overnight shifts. What evidence would you seek before using that recommendation?
+*Scope & attribution:* Traces v0.2.0 quick-critique branches on invented shift-scheduling inputs without live provider calls. [Collection](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L255-L345) · [Quorum](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213) · [Judge fail](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L347-L383) · [Partial builder](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L435-L502) · [Schema](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67) · [SARIF export](blog-debate-engine.html)
+
+## Quick self-check
+
+A review returns `COMPLETED` with an approval on an overnight-shift patch, yet the only calendar-boundary critic timed out. What evidence must you obtain before merging?
 
 <details>
-<summary>Check your reasoning</summary>
-<p>Read the available comments and identify whether either critic supplied evidence about overnight boundaries. Check the behavior with a shift crossing midnight in the affected time zone, or obtain a focused review that covers that case. The completed run establishes that the available critiques were synthesized. It cannot fill the missing reviewer’s gap.</p>
+<summary>Check yourself</summary>
+<p>Verify whether surviving critiques tested midnight boundaries; if not, run a shift-across-midnight test in the target time zone. <code>COMPLETED</code> confirms quorum synthesis, not coverage of the missing critic's specialty.</p>
 </details>
-
-[See what the review exports after synthesis](blog-debate-engine.html)

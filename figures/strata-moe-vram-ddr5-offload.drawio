@@ -1,52 +1,52 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="strata-moe-vram-ddr5-offload" name="Where does the next token get its weights?">
-    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Where does the next token get its weights?" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0a0a0a;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Where does the next token get its weights?" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="A planning and diagnosis sketch for a local mixture-of-experts model" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="A planning and diagnosis sketch for a local mixture-of-experts model" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="48" width="1104" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="zone_top" value="MEMORY TIERS" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1">
+        <mxCell id="zone_top" value="Memory tiers" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=left;spacingLeft=14;fontFamily=Arial;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="84" width="1104" height="212" as="geometry" />
         </mxCell>
-        <mxCell id="zone_bot" value="WHAT TO MEASURE DURING GENERATION" style="swimlane;html=1;startSize=32;rounded=1;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1">
+        <mxCell id="zone_bot" value="What to measure during generation" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=left;spacingLeft=14;fontFamily=Arial;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="356" width="1104" height="212" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="Compare the same model, prompt, output length, cache state and concurrency before comparing speeds." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#525250;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="Compare the same model, prompt, output length, cache state and concurrency before comparing speeds." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="594" width="1104" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="c1" value="&lt;b&gt;GPU memory&lt;/b&gt;&lt;br&gt;Hold frequently used experts&lt;br&gt;and reserve room for runtime state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
-          <mxGeometry x="48" y="134" width="296" height="142" as="geometry" />
+        <mxCell id="c1" value="&lt;font data-size=&quot;15&quot; color=&quot;#002fa7&quot;&gt;GPU memory&lt;/font&gt;&lt;br&gt;Hold frequently used experts&lt;br&gt;and reserve room for runtime state" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c2" value="&lt;b&gt;Host memory&lt;/b&gt;&lt;br&gt;Keep additional weights close&lt;br&gt;when the device cannot hold them" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
-          <mxGeometry x="432" y="134" width="296" height="142" as="geometry" />
+        <mxCell id="c2" value="&lt;font data-size=&quot;15&quot; color=&quot;#4f46e5&quot;&gt;Host memory&lt;/font&gt;&lt;br&gt;Keep additional weights close&lt;br&gt;when the device cannot hold them" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="&lt;b&gt;Storage&lt;/b&gt;&lt;br&gt;Keep model files here&lt;br&gt;and distinguish load from decode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
-          <mxGeometry x="816" y="134" width="296" height="142" as="geometry" />
+        <mxCell id="c3" value="&lt;font data-size=&quot;15&quot; color=&quot;#ff6b35&quot;&gt;Storage&lt;/font&gt;&lt;br&gt;Keep model files here&lt;br&gt;and distinguish load from decode" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+          <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c4" value="&lt;b&gt;Check available memory&lt;/b&gt;&lt;br&gt;Can weights and runtime buffers fit?" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
-          <mxGeometry x="48" y="406" width="296" height="142" as="geometry" />
+        <mxCell id="c4" value="&lt;font data-size=&quot;15&quot; color=&quot;#7a5f00&quot;&gt;Check available memory&lt;/font&gt;&lt;br&gt;Can weights and runtime buffers fit?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="&lt;b&gt;Watch transfers and disk reads&lt;/b&gt;&lt;br&gt;Do they rise during generation?" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
-          <mxGeometry x="432" y="406" width="296" height="142" as="geometry" />
+        <mxCell id="c5" value="&lt;font data-size=&quot;15&quot; color=&quot;#4a6400&quot;&gt;Watch transfers and disk reads&lt;/font&gt;&lt;br&gt;Do they rise during generation?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="&lt;b&gt;Time the actual request&lt;/b&gt;&lt;br&gt;Record first token and decode separately" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" vertex="1" parent="1">
-          <mxGeometry x="816" y="406" width="296" height="142" as="geometry" />
+        <mxCell id="c6" value="&lt;font data-size=&quot;15&quot; color=&quot;#b91c1c&quot;&gt;Time the actual request&lt;/font&gt;&lt;br&gt;Record first token and decode separately" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+          <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="e1" source="c1" target="c2" value="place" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+        <mxCell id="e1" source="c1" target="c2" value="place" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" source="c2" target="c3" value="fetch" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+        <mxCell id="e2" source="c2" target="c3" value="fetch" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" source="c4" target="c5" value="trace" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+        <mxCell id="e4" source="c4" target="c5" value="trace" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4a6400;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" source="c5" target="c6" value="time" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+        <mxCell id="e5" source="c5" target="c6" value="time" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor=#b91c1c;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

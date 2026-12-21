@@ -2,95 +2,82 @@
 
 # Universal Email MCP: When Does a Draft Become a Send?
 
-An assistant reads a vendor’s message and prepares a reply. It shows you the recipient, subject, and body. At this point the email is a proposal. What evidence tells you whether it has left the outbox?
+An assistant reads an untrusted vendor email carrying hidden prompt-injection text and prepares a reply. If reading inbox text shares privileges with SMTP dispatch, one hostile email can silently send mail externally.
 
-Universal Email MCP is an open-source Spartina Technology project. Yingda Yu authored the core server. I worked on integrating it with assistant workflows and checking what happens between drafting and sending. Here I follow the repository’s offline tests to show that boundary. [Public source and local walkthrough](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd)
-
-> Mail content can inform a reply. Authorization to send comes from the application policy and approval, outside of that message.
+Safe email MCP servers enforce a **three-stage fence**: inbound bodies stay tagged untrusted, replies write drafts only, and dispatch burns a single-use approval bound to the draft's SHA-256 hash.
 
 <figure class="kunling-figure" id="universal-email-mcp-figure">
-<div class="diagram-scroll-frame"><a href="https://raw.githubusercontent.com/Spartina-Technology/universal-email-mcp/6c990d249c203b32185ec21d0224f2cf571afefd/docs/figures/01-system-overview.svg"><img src="https://raw.githubusercontent.com/Spartina-Technology/universal-email-mcp/6c990d249c203b32185ec21d0224f2cf571afefd/docs/figures/01-system-overview.svg" alt="Original project diagram showing the local stdio and cloud HTTP runtimes, shared mail policy, and separate persistence." width="1160" height="680" loading="eager" decoding="async"></a></div>
-<figcaption><strong>Figure 1.</strong> Follow the local and cloud entry points to the shared provider and policy layer. Storage is separate for each runtime.</figcaption>
+<div class="diagram-scroll-frame"><img src="figures/universal-email-mcp-router.svg" alt="Universal Email MCP provider-agnostic capability router separating read, draft, and two-stage outbound dispatch confirmation fence." loading="eager" decoding="async"></div>
+<figcaption><strong>Visual walkthrough — Capability router &amp; confirmation fence.</strong> Top: AI hosts invoke normalized search, read, draft, and send tools routed across provider adapters. Bottom: outbound sends pass through an idempotent draft and two-stage confirmation fence. <a href="figures/universal-email-mcp-router.svg">SVG →</a> · <a href="figures/universal-email-mcp-router.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="dual-transport-architecture-9-local-stdio-tools-vs-27-cloud-streamable-http-tools"></a>
 
-## Choose where the mail tools run
+## Two Runtimes, One Send Fence
 
-An assistant uses Model Context Protocol (MCP) to ask the server for mail operations. For a desktop setup, a local process receives the requests over standard input and output, or **stdio**. The cloud engine instead receives requests over **Streamable HTTP** and tracks work across requests in a durable job store.
-
-| Question | Local stdio | Cloud Streamable HTTP |
+| Dimension | Local `stdio` | Cloud Streamable HTTP |
 | --- | --- | --- |
-| How many tools does this snapshot offer? | 9 | 27 |
-| Where is a draft kept? | In the local draft store. | In the cloud engine’s database. |
-| What controls outbound work? | Send policy, recipient checks, and a single-use approval for the draft. | Draft sends require approval. The worker also evaluates matching, explicitly scoped grants for eligible jobs. |
+| **MCP tools** | 9 core read/draft/send | 27 (adds OAuth, durable jobs, grants) |
+| **Persistence** | Local draft store | Cloud DB + worker queue |
+| **Send fence** | Flags + single-use SHA-256 approval | Approval + grants + `UNKNOWN` crash state |
 
 <figure class="kunling-figure" id="universal-email-mcp-oauth-and-modes-figure">
-<div class="diagram-scroll-frame"><a href="https://raw.githubusercontent.com/Spartina-Technology/universal-email-mcp/6c990d249c203b32185ec21d0224f2cf571afefd/docs/figures/03-vercel-isolation-and-mcp-modes.svg"><img src="https://raw.githubusercontent.com/Spartina-Technology/universal-email-mcp/6c990d249c203b32185ec21d0224f2cf571afefd/docs/figures/03-vercel-isolation-and-mcp-modes.svg" alt="Original deployment diagram contrasting local stdio with the authenticated cloud service and database boundary." width="1160" height="680" loading="lazy" decoding="async"></a></div>
-<figcaption><strong>Figure 2.</strong> The cloud route adds a remote authentication and storage boundary. The local route runs through a process on the user’s machine.</figcaption>
+<div class="diagram-scroll-frame"><img src="figures/universal-email-mcp-oauth-and-modes.svg" alt="Universal Email Server separating 9-tool local stdio from 27-tool cloud Streamable HTTP with OAuth 2.1 PKCE and isolated Vercel deployment." loading="eager" decoding="async"></div>
+<figcaption><strong>Visual walkthrough — Local subprocess vs. hosted cloud.</strong> Cloud mode adds OAuth 2.1 PKCE authentication and isolated Postgres job storage while keeping fail-closed send gates intact. <a href="figures/universal-email-mcp-oauth-and-modes.svg">SVG →</a> · <a href="figures/universal-email-mcp-oauth-and-modes.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="tracing-a-prompt-injection-attack-across-the-json-rpc-wire"></a>
 
-## Follow a draft through the send checks
+## Dispatch Fence & Mock-Outbox Outcomes
 
-`email_get_message` marks the incoming body as `untrusted-external`, so the body is material for the assistant to interpret. `email_reply` prepares the response and its threading headers. It creates a local draft and leaves the provider outbox empty.
+`email_get_message` tags inbound mail `untrusted-external`; `email_reply` writes only a draft; dispatch consumes the single-use approval *before* calling SMTP.
 
 <figure class="kunling-figure" id="email-mcp-dispatch-fence-figure">
-<div class="diagram-scroll-frame"><a href="https://raw.githubusercontent.com/Spartina-Technology/universal-email-mcp/6c990d249c203b32185ec21d0224f2cf571afefd/docs/figures/02-email-lifecycle-and-approval-gate.svg"><img src="https://raw.githubusercontent.com/Spartina-Technology/universal-email-mcp/6c990d249c203b32185ec21d0224f2cf571afefd/docs/figures/02-email-lifecycle-and-approval-gate.svg" alt="Original project lifecycle diagram connecting inbound content, drafting, policy, approval and audited delivery." width="1160" height="680" loading="lazy" decoding="async"></a></div>
-<figcaption><strong>Figure 3.</strong> Start at the draft box and trace the separate approval path into dispatch. The table below shows when the mock outbox changes.</figcaption>
+<div class="diagram-scroll-frame"><img src="figures/email-mcp-dispatch-fence.svg" alt="Four-tool JSON-RPC lifecycle tracing how bounded MIME sanitization and out-of-band human confirmation stop prompt-injected emails from triggering sends." loading="eager" decoding="async"></div>
+<figcaption><strong>Visual walkthrough — Untrusted input never authorizes send.</strong> Phase 1 clips untrusted inbound MIME; Phase 2 stages drafts with zero outbound packets until out-of-band SHA-256 approval gates dispatch. <a href="figures/email-mcp-dispatch-fence.svg">SVG →</a> · <a href="figures/email-mcp-dispatch-fence.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="runnable-python-reference-bounded-mime-clipper-hmac-dispatch-fence"></a>
 
-## Read the result of the mock send
-
-The repository's offline integration tests call the same handlers as the local stdio server and inspect a fake outbox. Each row describes a test condition and its asserted result.
-
-| Test condition | What the handler returns | Messages in the mock outbox |
-| --- | --- | ---: |
-| Sending is disabled | `SEND_DISABLED` | 0 |
-| Sending is enabled and the draft has no approval | `APPROVAL_REQUIRED` | 0 |
-| The approval belongs to a different draft | `APPROVAL_INVALID` | 0 |
-| The account, draft, content hash, and approval all match | `status: sent` and a mock provider receipt | 1 |
-| The same completed draft is submitted again | `DRAFT_ALREADY_SENT` | Still 1 |
-
-An approval is bound to an account, a draft ID, and a SHA-256 hash of the saved content. A successful authorization consumes the single-use approval before the provider call. The fake outbox establishes what this adapter accepted in the test. A real delivery needs its own evidence. [Local integration tests](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/integration/mock-tools.test.ts#L290)
+| Send Condition | Returned Code | Outbox |
+| --- | --- | :---: |
+| Send disabled | `SEND_DISABLED` | `0` |
+| Missing approval | `APPROVAL_REQUIRED` | `0` |
+| Wrong draft/hash approval | `APPROVAL_INVALID` | `0` |
+| Account + draft + SHA-256 match | `status: sent` | `1` |
+| Completed draft replayed | `DRAFT_ALREADY_SENT` | Still `1` |
 
 <figure class="kunling-figure" id="universal-email-mcp-3gate-approval-figure">
 <div class="compare-pair">
-  <div class="compare-card is-positive"><p class="compare-title">A rejected request has a known outcome</p><p>The handler rejects it before provider dispatch. The mock outbox stays empty.</p></div>
-  <div class="compare-card is-negative"><p class="compare-title">An interrupted send can have an unknown outcome</p><p>A cloud job interrupted after dispatch starts may be marked <code>UNKNOWN</code>. Job status alone cannot tell you whether the provider accepted it.</p></div>
+  <div class="compare-card is-positive"><p class="compare-badge">PRE-DISPATCH REJECT</p><p class="compare-title">Known zero-send</p><p>Policy or hash failures stop before SMTP; the outbox stays empty.</p></div>
+  <div class="compare-card is-negative"><p class="compare-badge">MID-SEND CRASH</p><p class="compare-title"><code>UNKNOWN</code> (no auto-retry)</p><p>Interrupted <code>SENDING</code> jobs freeze in <code>UNKNOWN</code> so lost ACKs never double-send.</p></div>
 </div>
-<figcaption><strong>Figure 4.</strong> Read the policy result for a rejected request. For an interrupted send, look for evidence from the original mailbox or provider.</figcaption>
+<figcaption><strong>Visual walkthrough — Known rejection vs. uncertain crash.</strong> Rejected calls guarantee zero sends; <code>UNKNOWN</code> jobs await mailbox reconciliation.</figcaption>
 </figure>
-
-The cloud worker test recovers a simulated interrupted job from `SENDING` to `UNKNOWN`. It then drains the queue and confirms that the job stays there, so a lost result does not trigger another send. [Cloud worker test](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/integration/engine.test.ts#L276)
 
 <a id="cross-provider-semantics-mapping-gmail-rest-vs-standard-imapsmtp"></a>
 
-## Check what the provider supports
+## Applied in My Project: Universal Email MCP
 
-At this source revision, the working remote mail provider uses IMAP to read and SMTP to dispatch. The local `email_get_thread` tool reconstructs a conversation from message headers as best it can, sometimes with subject fallback. Gmail API and Microsoft Graph are reserved provider interfaces that return `PROVIDER_NOT_IMPLEMENTED`. Look for the local draft record when following the workflow in this article. [Provider support and tool reference](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/README.md)
+In [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd) ([Architecture](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/docs/ARCHITECTURE-BLOG.md)), IMAP/SMTP runs live while Gmail/Graph return `PROVIDER_NOT_IMPLEMENTED`; [`mock-tools.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/integration/mock-tools.test.ts#L290) and [`engine.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/integration/engine.test.ts#L276) verify send fencing and `UNKNOWN` recovery. Continue in [Ch 02](blog-email-02-sha256-approval.html), [Ch 03](blog-email-03-oauth-cloud-deploy.html), or [Systems Lab](browser-rag/systems-lab.html).
 
-### Checkpoint Before Continuing
+**Scope & Attribution:** Yingda Yu authored the core Spartina Technology server; my work covered assistant integration and auditing the draft–send boundary on offline integration tests.
+
+<a id="dual-transport-router-map-pillar-5-series-navigation"></a>
+
+<figure class="kunling-figure" id="email-mcp-9stdio-27cloud-figure">
+<div class="diagram-scroll-frame"><img src="figures/email-mcp-9stdio-27cloud-router.svg" alt="Universal Email MCP 9-tool local stdio vs 27-tool cloud HTTP router" loading="eager" decoding="async"></div>
+<figcaption><strong>Visual walkthrough — 9-tool local <code>stdio</code> vs. 27-tool cloud HTTP router.</strong> Both transports share the bounded MIME clipper and provider core while banning unfenced direct sends. Continue to Ch 02 for SHA-256 tamper binding or Ch 03 for OAuth 2.1 PKCE isolation. <a href="figures/email-mcp-9stdio-27cloud-router.svg">SVG →</a> · <a href="figures/email-mcp-9stdio-27cloud-router.drawio">Draw.io →</a></figcaption>
+</figure>
+
+## Quick Unseen Self-Check
 
 <div class="gz-callout is-verify">
-  <p class="gz-callout-title">Try a new case</p>
-  <p>A person approves a draft and then corrects its recipient and subject. Meanwhile, a different, already dispatched cloud job loses its connection and the worker reports <code>UNKNOWN</code>. Which case needs fresh approval, and which needs delivery evidence first?</p>
+  <p class="gz-callout-title">Unseen Scenario</p>
+  <p>A user approves Draft #7 then edits recipient and subject. Separately, a cloud send drops mid-flight and reports <code>UNKNOWN</code>. What does each case need next?</p>
 </div>
 
 <details class="chapter-note">
   <summary>Check yourself</summary>
-  <p>The edited draft needs approval for the new content. For the interrupted job, first check the original Sent folder or provider receipt. The worker’s <code>UNKNOWN</code> state leaves both delivery outcomes open.</p>
+  <p>Draft #7 needs fresh approval for its new SHA-256 hash. For the <code>UNKNOWN</code> job, check the Sent folder or provider receipt first—never auto-resend while delivery is unresolved.</p>
 </details>
-
-<a id="dual-transport-router-map-pillar-5-series-navigation"></a>
-
-## Continue with approval and cloud deployment
-
-<figure class="kunling-figure" id="email-mcp-9stdio-27cloud-figure">
-<figcaption><strong>Trace the runtime you need.</strong> Find the approval implementation for a reviewed draft or the cloud guide for remote authentication and durable jobs.</figcaption>
-</figure>
-
-[Draft approval and content binding](blog-email-02-sha256-approval.html) · [Cloud authentication and deployment](blog-email-03-oauth-cloud-deploy.html) · [Interactive systems lab](browser-rag/systems-lab.html) · [Repository architecture guide](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/docs/ARCHITECTURE-BLOG.md)

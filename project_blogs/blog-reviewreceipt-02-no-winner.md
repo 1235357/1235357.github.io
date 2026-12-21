@@ -15,27 +15,40 @@ tags:
 
 # ReviewReceipt: How can both reviewers agree without choosing a winner?
 
-Two reviewers are checking drafts of a device guide. Both select “Tie / cannot judge” because the question omits the device version. The raw ReviewReceipt result contains `agreement: true`. If a downstream report treats that field as permission to adopt a draft, it has no candidate to name. The readable receipt calls the same result **inconclusive**. [Server result fields](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41) · [Readable outcome and follow-up](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25)
+Both reviewers pick “Tie / cannot judge” because a ticket omits the device version—yet raw JSON reports `agreement: true`. Treating boolean equality as ship permission fails with no winning candidate; shared abstention is **Inconclusive**.
 
-## Read the two fields separately
+## Separate boolean equality from candidate selection
 
-The server maps a reviewer’s choice to an underlying candidate number. It uses `null` if the reviewer picked “Tie / cannot judge.” The exported `agreement` field compares those two mapped values for equality. The readable receipt checks first that the review is revealed and has results from two distinct reviewers. It then distinguishes a shared non-selection from a shared preference. [Outcome rules and test cases](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.test.ts#L4-L9)
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-title">Naive: ship on <code>agreement: true</code></p>
+<p><code>null === null</code> evaluates to <code>true</code>, turning missing-context ties into false wins.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-title">Verified: require distinct reviewers + non-null ID</p>
+<p>Splits shared preference (<code>Aligned</code>) from shared abstention (<code>Inconclusive</code>).</p>
+</div>
+</div>
 
-| Mapped choices in a revealed review | Raw `agreement` | Readable outcome | What the owner can do |
-| --- | --- | --- | --- |
-| `2`, `2` | `true` | Aligned | Inspect the two reasons and verify the claims in candidate 2. |
-| `null`, `null` | `true` | Inconclusive | Read the reasons to see what facts or criteria are missing. |
-| `2`, `null` | `false` | Disagreement | Examine what the reviewer who selected candidate 2 treated as sufficient. |
+The server unmasks ties to `null` and tests value equality for raw `agreement`:
 
-Apply the middle row to the device guide. Both reasons mention the missing version. Keep the original question, criteria and reasons together in the receipt. Check the actual device version, then use it in a new comparison with a version-specific criterion. The first review documents the ambiguity it encountered. [Receipt formatter](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L17-L26)
+| Mapped choices | Raw `agreement` | Outcome | Owner action |
+|---|:-:|---|---|
+| `2`, `2` | `true` | **Aligned** | Verify Candidate 2 claims and rationales |
+| `null`, `null` | `true` | **Inconclusive** | Supply missing version/criteria from reasons |
+| `2`, `null` | `false` | **Disagreement** | Audit why Reviewer 1 accepted Candidate 2 |
 
-## Try a damaged result file
+## Applied in ReviewReceipt exports
 
-A downstream importer receives a revealed result with two rows. Both list candidate 2, both have the same reviewer identifier, and the file says `agreement: true`. What should the importer report before anyone uses this result to choose a draft?
+`decision-receipt.ts` enforces revealed state, two distinct reviewers, and a non-null candidate before emitting **Aligned**, preserving the original question and abstention reasons for a version-scoped re-run.
+
+*Scope & attribution:* Covered by local receipt-formatter unit tests in ReviewReceipt. [Server](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41) · [Rules](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25) · [Tests](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.test.ts#L4-L9) · [Blind unmasking](blog-reviewreceipt-blind.html)
+
+## Quick self-check
+
+A revealed export has two Candidate 2 rows and `agreement: true`, but both rows carry the same reviewer ID. What should the importer report?
 
 <details class="chapter-note">
-<summary>Check your reasoning</summary>
-<p>The outcome rule returns no outcome for two rows from the same reviewer. Investigate whether the importer duplicated a row and trace the result back to the room. Two matching values can only support an aligned preference once the records establish two distinct reviewers.</p>
+<summary>Check yourself</summary>
+<p>Return no valid outcome and flag a duplicate-row defect; aligned preference requires two distinct reviewer records from the room.</p>
 </details>
-
-[Read how the underlying candidate is identified](blog-reviewreceipt-blind.html)

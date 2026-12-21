@@ -1,61 +1,61 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="llava-gi-lora-vqa-flow" name="Join answers and audit the image split">
-    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Join answers and audit the image split" style="text;html=1;fontFamily=Manrope,'Segoe UI',system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Join answers and audit the image split" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Check alignment and held-out images separately in the published LLaVA-GI snapshot" style="text;html=1;fontFamily=Manrope,'Segoe UI',system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="Check alignment and held-out images separately in the published LLaVA-GI snapshot" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry" />
         </mxCell>
-        <mxCell id="zone_vqa" value="Match the predicted answer to its question" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1">
+        <mxCell id="zone_vqa" value="Match the predicted answer to its question" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="37.5" y="86.9" width="1084.9" height="258.6" as="geometry" />
         </mxCell>
-        <mxCell id="zone_met" value="Audit the training and validation split by image ID" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1">
+        <mxCell id="zone_met" value="Audit the training and validation split by image ID" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="37.5" y="371" width="1084.9" height="233.2" as="geometry" />
         </mxCell>
-        <mxCell id="sb_lv1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="52.9" y="127.2" width="20.5" height="25.4" as="geometry" />
+        <mxCell id="sb_lv1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_vqa">
+          <mxGeometry x="15.4" y="40.3" width="20.5" height="25.4" as="geometry" />
         </mxCell>
-        <mxCell id="lv_img" value="&lt;b&gt;Reference questions&lt;/b&gt;&lt;br&gt;322 validation rows" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=3;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#0a0a0a;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="59.6" y="159" width="157.1" height="118.7" as="geometry" />
+        <mxCell id="lv_img" value="Reference questions&lt;br&gt;322 validation rows" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=3;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#0a0a0a;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_vqa">
+          <mxGeometry x="22.1" y="72.1" width="157.1" height="118.7" as="geometry" />
         </mxCell>
-        <mxCell id="lv_clip" value="&lt;b&gt;Saved model outputs&lt;/b&gt;&lt;br&gt;322 answer rows" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="282.7" y="159" width="198.8" height="118.7" as="geometry" />
+        <mxCell id="lv_clip" value="Saved model outputs&lt;br&gt;322 answer rows" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_vqa">
+          <mxGeometry x="245.2" y="72.1" width="198.8" height="118.7" as="geometry" />
         </mxCell>
-        <mxCell id="sb_lv2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="540.8" y="127.2" width="20.5" height="25.4" as="geometry" />
+        <mxCell id="sb_lv2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_vqa">
+          <mxGeometry x="503.3" y="40.3" width="20.5" height="25.4" as="geometry" />
         </mxCell>
-        <mxCell id="lv_lora" value="&lt;b&gt;Match by image and prompt&lt;/b&gt;&lt;br&gt;Both fields form the key" style="shape=trapezoid;direction=east;size=14;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="551.1" y="159" width="218.1" height="118.7" as="geometry" />
+        <mxCell id="lv_lora" value="Match by image and prompt&lt;br&gt;Both fields form the key" style="shape=trapezoid;direction=east;size=14;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_vqa">
+          <mxGeometry x="513.6" y="72.1" width="218.1" height="118.7" as="geometry" />
         </mxCell>
-        <mxCell id="lv_vic" value="&lt;b&gt;Every validation row matches&lt;/b&gt;&lt;br&gt;322 of 322 responses linked" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=gpu;badge=13B;specChip=trainable &lt; 1.5%;" vertex="1" parent="1">
-          <mxGeometry x="837.8" y="156.9" width="255.5" height="123" as="geometry" />
+        <mxCell id="lv_vic" value="&lt;font color=&quot;#4a6400&quot;&gt;Every validation row matches&lt;/font&gt;&lt;br&gt;322 of 322 responses linked" style="rounded=0;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=gpu;badge=13B;specChip=trainable &lt; 1.5%;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_vqa">
+          <mxGeometry x="800.3" y="70" width="255.5" height="123" as="geometry" />
         </mxCell>
-        <mxCell id="lv_zs" value="&lt;b&gt;Compare image-ID sets&lt;/b&gt;&lt;br&gt;Training versus validation" style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;badge=ZERO-SHOT;" vertex="1" parent="1">
-          <mxGeometry x="65" y="432.5" width="286.2" height="131.4" as="geometry" />
+        <mxCell id="lv_zs" value="&lt;font data-size=&quot;15&quot; color=&quot;#b91c1c&quot;&gt;Compare image-ID sets&lt;/font&gt;&lt;br&gt;Training versus validation" style="rounded=0;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;badge=ZERO-SHOT;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_met">
+          <mxGeometry x="27.5" y="61.5" width="286.2" height="131.4" as="geometry" />
         </mxCell>
-        <mxCell id="lv_ft" value="&lt;b&gt;Find one shared image ID&lt;/b&gt;&lt;br&gt;It accounts for 16 validation rows" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=left;badge=LORA-GI;" vertex="1" parent="1">
-          <mxGeometry x="423.2" y="432.5" width="286.2" height="131.4" as="geometry" />
+        <mxCell id="lv_ft" value="&lt;font data-size=&quot;15&quot; color=&quot;#4a6400&quot;&gt;Find one shared image ID&lt;/font&gt;&lt;br&gt;It accounts for 16 validation rows" style="rounded=0;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=left;badge=LORA-GI;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_met">
+          <mxGeometry x="385.7" y="61.5" width="286.2" height="131.4" as="geometry" />
         </mxCell>
-        <mxCell id="lv_aud" value="&lt;b&gt;Report the split boundary&lt;/b&gt;&lt;br&gt;Keep alignment and overlap separate" style="shape=note;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.4;fontSize=11;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="781.5" y="432.5" width="311.8" height="131.4" as="geometry" />
+        <mxCell id="lv_aud" value="Report the split boundary&lt;br&gt;Keep alignment and overlap separate" style="shape=note;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_met">
+          <mxGeometry x="744" y="61.5" width="311.8" height="131.4" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="Counts are for the repository snapshot. A complete answer join does not establish image-level holdout." style="text;html=1;fontFamily=Manrope,'Segoe UI',system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="Counts are for the repository snapshot. A complete answer join does not establish image-level holdout." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry" />
         </mxCell>
-        <mxCell id="elv1" source="lv_img" target="lv_clip" value="inputs" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+        <mxCell id="elv1" source="lv_img" target="lv_clip" value="inputs" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="elv2" source="lv_clip" target="lv_lora" value="keys" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+        <mxCell id="elv2" source="lv_clip" target="lv_lora" value="keys" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="elv3" source="lv_lora" target="lv_vic" value="join" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+        <mxCell id="elv3" source="lv_lora" target="lv_vic" value="join" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="elv4" source="lv_vic" target="lv_ft" value="audit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1">
+        <mxCell id="elv4" source="lv_vic" target="lv_ft" value="audit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="965.5" y="358.3" />
@@ -63,10 +63,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="elv5" source="lv_zs" target="lv_ft" value="intersect" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+        <mxCell id="elv5" source="lv_zs" target="lv_ft" value="intersect" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="elv6" source="lv_ft" target="lv_aud" value="report" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1">
+        <mxCell id="elv6" source="lv_ft" target="lv_aud" value="report" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

@@ -17,54 +17,64 @@ tags:
 
 # OSEF: Which videos belong in the ranking?
 
-In Figure 2, our three-action inventory contains **25,750 eligible videos**. Sources with native procedure labels account for **9,986**. Before using either count to describe a ranking experiment, find which videos and cases that experiment actually used.
+An inventory of **25,750 eligible videos** sounds decisive until you inspect its labels. Only **9,986 videos** carry native procedure annotations; the rest come from caption conversions or overlapping splits where models score well without grounding actions in video.
 
-In cross-video scene procedure planning (CVSPP), one case asks for the recording, the time window, and an ordered set of actions that connects a described start state to a goal state. A source can supply enough material to construct many such cases while still making it difficult to tell whether a model learned to choose among plausible plans. This chapter follows that decision from the inventory to the audit. [Task and prediction examples](blog-osef-video-evidence.html) · [Paper section on benchmark construction](https://arxiv.org/html/2607.29401v3#S3)
+Audit three quantities before ranking any planner: native label coverage, exact query–plan split overlap, and whether a blind training-majority plan matches the learned model.
 
 ## Read the two scales in Figure 2
 
+One recording generates multiple three-action windows, so video counts and window counts measure different populations.
+
 <figure class="kunling-figure" id="osef-benchmark-audit-fig2">
-<div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img src="figures/osef-paper-fig2-benchmark-audit.png" alt="Original OSEF Figure 2. Panel (a) shows the native query screening step. Panel (b) counts 25,750 eligible videos across four audit groups and shows a separate scale for three-action windows." width="2400" height="1350" loading="eager" decoding="async"></a></div>
-<figcaption><strong>Paper Figure 2.</strong> In panel (a), the wording check covers queries from sources with native procedure labels. In panel (b), the left bars count videos, and the right bars count constructed three-action windows. Figure reproduced from OSEF v3 by Zhentong Ye and co-authors. <a href="https://arxiv.org/html/2607.29401v3#S3.F2">Figure 2 in the paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+<div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img src="figures/osef-paper-fig2-benchmark-audit.png" alt="OSEF Figure 2: Native query screening and census of 25,750 videos and 192,493 windows." width="2400" height="1350" loading="eager" decoding="async"></a></div>
+<figcaption><strong>Paper Figure 2.</strong> Panel (a) screens native queries; panel (b) splits 25,750 videos (left) and 192,493 three-action windows (right) into four audit groups. OSEF v3 (<a href="https://arxiv.org/html/2607.29401v3#S3.F2">paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-Start with three sources that supply original action labels: NIV, COIN and CrossTask. Their left bars add to **147 + 7,341 + 2,498 = 9,986 videos**, or **38.8%** of the inventory. Add the right bars for those same sources and get **1,024 + 19,269 + 14,886 = 35,179 windows**, or **18.3%** of all **192,493** three-action windows. One video can produce multiple windows. The proportions answer different questions. [Original source counts and label types in Table 2](https://arxiv.org/pdf/2607.29401v3#page=4)
+Across eleven sources ([Table 2](https://arxiv.org/pdf/2607.29401v3#page=4)), NIV (`147`), COIN (`7,341`), and CrossTask (`2,498`) supply **9,986 native videos (38.8%)** and **35,179 windows (18.3%)**:
 
-You can check the left side of the figure by adding the four published totals. All counts include training and validation records from the historical inventory.
-
-| Group in Figure 2(b) | Eligible videos | How the paper uses the group |
+| Group in Figure 2(b) | Videos | Role in evaluation |
 | --- | ---: | --- |
-| Native labels | 9,986 | NIV, COIN and CrossTask supply procedure labels for the native comparisons. Each comparison states its cohort and candidate policy. |
-| Usable converted | 965 | HiREST and Ego4D GoalStep support plan diagnostics. The paper excludes converted rows from method ranking. |
-| Label-degenerate converted | 12,518 | Retained to show where label construction can make a repetitive plan competitive. |
-| GUIDE overlap warning | 2,281 | Counted in the inventory and withheld from ranking. |
-| **Total** | **25,750** | Eligible videos across the eleven sources at the three-action setting. |
+| **Native labels** (NIV, COIN, CrossTask) | 9,986 | Primary ranking under explicit validation cohorts. |
+| **Usable converted** (HiREST, GoalStep) | 965 | Plan diagnostics only; excluded from ranking. |
+| **Label-degenerate converted** | 12,518 | Exposes collapsed labels where majority plans tie models. |
+| **GUIDE overlap warning** | 2,281 | Counted in inventory, withheld from ranking. |
+| **Total inventory (3-action)** | **25,750** | Full pool—not the validation denominator. |
 
-The inventory establishes how much material was constructed. Use the analyzed cohort in the experiment section when quoting a score. For example, COIN contributes 19,269 three-action windows to the inventory. The mixed-candidate joint evaluation uses a particular 4,685-window COIN validation cohort. The appendix records 4,700 validation windows for the earlier historical construction. [Appendix A.2, candidate pools and evaluation populations](https://arxiv.org/pdf/2607.29401v3#page=33)
+Always quote the evaluated cohort, not inventory size: COIN holds `19,269` inventory windows, whereas mixed validation evaluates `4,685` (`4,700` historical; [Appendix A.2](https://arxiv.org/pdf/2607.29401v3#page=33)).
 
-## Check what the 72.3% measures
+## Separate split overlap from label degeneracy
 
-The GUIDE audit asks whether the same **query text and ordered reference plan**, taken together, occurred in the training data for each validation case. The paper reports **933 matches among 1,291 validation cases**. Divide 933 by 1,291 and round to one decimal place to get **72.3%**. The remaining 358 cases have no match under that exact-pair check. That count leaves paraphrases and footage duplication unresolved. [GUIDE overlap audit and exact numerator in the supplement](https://arxiv.org/pdf/2607.29401v3#page=37)
+<div class="math-formula"><code>GUIDE exact query–plan overlap = 933 / 1,291 = 72.3%  →  722 plan hits, 0 joint hits</code></div>
 
-The overlap makes it possible for a predictor to see a familiar query–plan combination while evaluating a different candidate recording. It does not establish that a particular model memorized a plan. To investigate what visual evidence the model used, examine the prediction side. In the paper's saved historical GUIDE run, the model has **722 complete-plan hits** among those 1,291 cases and **zero joint hits**. Joint evaluation requires the selected video, enough overlap with the reference interval, and the full ordered plan to match one annotated reference. These results describe the recorded cases and leave the cause of the mismatch unresolved. [Task scoring in Section 4](https://arxiv.org/pdf/2607.29401v3#page=3) · [Fixed-output counts in Appendix Table A.1](https://arxiv.org/pdf/2607.29401v3#page=37)
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-badge">SPLIT OVERLAP · GUIDE (1,291 VAL)</p>
+<p class="compare-title">High plan score, zero grounding</p>
+<p>Exact <code>(query, plan)</code> pairs repeat training in 933/1,291 cases. Historical predictions hit 722 plans yet 0 joint videos (<a href="https://arxiv.org/pdf/2607.29401v3#page=37">Table A.1</a>).</p>
+</div>
+<div class="compare-card is-negative">
+<p class="compare-badge">LABEL DEGENERACY · EGOLEARN (5,674)</p>
+<p class="compare-title">Majority plan beats learned planner</p>
+<p>Fixing saved video intervals and substituting the single training-majority plan lifts joint hits from 17 to 18.</p>
+</div>
+</div>
 
-The paper also checks whether specified target phrases survive in native query text. The exact phrase check found **0/2,028** CrossTask and **0/4,685** COIN three-action mixed-validation queries with those phrases. The appendix still reports recurring query text across those splits. A lexical audit and a query-family audit therefore need separate tests. [Native-query and split checks in Appendix A.2](https://arxiv.org/pdf/2607.29401v3#page=34)
+Lexical checks remain separate too: target-phrase leakage is `0/2,028` (CrossTask) and `0/4,685` (COIN), yet recurring query families still cross splits ([Appendix A.2](https://arxiv.org/pdf/2607.29401v3#page=34)). Keep recording-ID reuse, exact `(query, plan)` overlap, and fixed-evidence majority substitution separate with explicit denominators.
 
-## Change only the plan to test the labels
+## Applied in OSEF
 
-Take the stored video and interval predictions from a converted source and leave them fixed. Replace each predicted plan with the most frequent training plan for that source. This asks how much the original planner added on that saved evidence.
+This audit isolates the native ranking cohorts in [Chapter 1](blog-osef-video-evidence.html) and the [OSEF brief](projects/osef-video-evidence.html) before the temporal checks in [Chapter 3](blog-osef-03-reference-sensitivity.html). See [§3](https://arxiv.org/html/2607.29401v3#S3) and [preprint](https://arxiv.org/abs/2607.29401v3).
 
-In the 5,674 historical EgoLearn cases, the stored outputs yield **17 joint hits**. Replacing only their plans yields **18 joint hits**. The fixed-evidence comparison establishes what happens on this cohort when the plan changes. Both counts are small, and the training-majority plan is competitive on this diagnostic. Before using such a source to rank models on their ability to distinguish different procedures, audit the label distribution and cases whose action labels vary. [Fixed-location comparison in Appendix Table A.1](https://arxiv.org/pdf/2607.29401v3#page=37)
+*Scope & attribution:* Counts reflect OSEF v3 by Zhentong Ye and co-authors; exact-pair overlap does not detect paraphrases or near-duplicate footage.
 
-When repeating the audit, keep three checks separate. Match recording IDs across splits to detect reuse. Match each fully specified query with its ordered plan to measure exact overlap. Finally, reuse the saved video and interval predictions while substituting the majority plan. Record the denominator and the candidate policy alongside each result so another reader can tell which part of the pipeline the check tested.
+## Quick unseen self-check
 
-## Try the audit on a different dataset
+<div class="gz-callout is-verify">
+<p class="gz-callout-title">Audit a converted dataset</p>
+<p>A source yields <strong>240 validation windows from 60 videos</strong> (0 shared video IDs), <strong>90 repeated exact query–plan pairs</strong>, and <strong>7 shared feature-row hashes</strong>. On fixed locations, the model gets <strong>9 joint hits</strong> vs. <strong>11</strong> for the training-majority plan. What should you record, and can it rank new procedures?</p>
+</div>
 
-In this fictional audit, a new source yields **240 validation windows from 60 recordings**. None of the validation video IDs occurs in training. Ninety validation windows repeat exact training query–plan pairs, and seven individual feature-row hashes occur on both sides. Keeping the stored locations fixed, the model gives nine joint hits and the training-majority plan gives eleven. What should the audit record, and can these results decide a ranking on new procedures?
-
-<details class="chapter-note">
-<summary>Check your reasoning</summary>
-<p>Record <strong>90/240 = 37.5%</strong> exact query–plan overlap, zero repeated video IDs under the stated comparison, and seven shared feature-row hashes. Each rate needs its own unit. Map shared feature rows back to the candidate recordings before reporting how many cases they affect. Eleven versus nine shows that the simple plan is competitive on these saved locations and this cohort. Retain the source for diagnosis. Before ranking methods on new procedures, define an evaluation cohort separated by recording and query family, check for near duplicates, and report whether its labels distinguish the procedures being compared.</p>
+<details>
+<summary>Check yourself</summary>
+<p>Report <code>90/240 = 37.5%</code> exact overlap, 0 shared video IDs, and 7 shared feature hashes mapped back to recordings—each with its own denominator. Because the majority plan wins (11 vs. 9), keep it diagnostic only until splits separate recordings and query families with discriminative labels.</p>
 </details>
-
-[Return to the main OSEF walkthrough](blog-osef-video-evidence.html) · [Continue to the reference-sensitivity study](blog-osef-03-reference-sensitivity.html) · [Read the public preprint](https://arxiv.org/abs/2607.29401v3)

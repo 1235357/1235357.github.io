@@ -25,11 +25,25 @@ from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
 from rag_reading import render_cross_project_links, render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
 from atlas import render_atlas_page, render_atlas_stage, render_project_picker
-from project_paths import PROJECT_PATHS, RETRIEVAL_APPLICATIONS
+from project_paths import GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS, RETRIEVAL_APPLICATIONS
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
 PUBLIC_SITE_MAX_BYTES = 1_000_000_000
+
+
+def wrap_reading_tables(html, *, aria_label='Scrollable data table'):
+    """Wrap only plain markdown <table>...</table> blocks so classed tables stay tag-balanced."""
+    return re.sub(
+        r'<table>(.*?)</table>',
+        lambda m: (
+            f'<div class="reading-table" role="region" aria-label="{aria_label}" tabindex="0">'
+            f'<p class="table-hint">Table · scroll horizontally if needed</p>'
+            f'<table>{m.group(1)}</table></div>'
+        ),
+        html,
+        flags=re.DOTALL,
+    )
 
 
 def render_page(title, content, *, section='SERIES', outline='', public_release=False, has_portfolio=False,
@@ -89,9 +103,9 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         '© 2026 Zhentong Ye · '
         '<a href="https://github.com/1235357/1235357.github.io">Source</a> · '
         f'<a href="{path_prefix}SITE-LICENSE.txt">Site license</a> · '
-        'Native drafts and source-cell candidates remain unadjudicated.'
+        'Embedded 6-Part Engineering Learning Notes.'
         if public_release else
-        'Implementation evidence ≠ financial accuracy ≠ personal mastery.'
+        'Local preview · Embedded 6-Part Engineering Learning Notes.'
     )
     resolved_script = ''
     if demo_script_href:
@@ -104,9 +118,9 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 <meta name="theme-color" content="#fafaf8">
 {canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}" data-reading-section="{escape(section, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
-<header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
+<header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ LEARNING NOTES</span></span></a>
 {reading_navigation}</header>
-<main id="main-content" tabindex="-1"><aside class="reading-sidebar"><div class="docs-aside-head"><p>Reading paths</p>
+<main id="main-content" tabindex="-1"><aside class="reading-sidebar"><div class="docs-aside-head"><p>6-Part Learning GitBook</p>
 {series_link if not docs_tree_html or section == 'AGENT CONTINUE' else ''}</div>{docs_tree_html}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
@@ -368,13 +382,11 @@ def render_site(root, output, *, public_release=False):
             related = render_cross_project_links(source.stem, published_articles)
             html = html.replace('</h1>', '</h1>' + opening, 1) + related + ending
             # Tables keep all cells and can be reached and scrolled by keyboard.
-            html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
-            html = html.replace('</table>', '</table></div>')
+            html = wrap_reading_tables(html, aria_label='Scrollable data table')
         elif has_portfolio and source.stem == 'qwen-serving-cutover':
             opening, ending = project_blog_aids(source.stem, available_blog_pages=available_blog_pages)
             html = html.replace('</h1>', '</h1>' + opening, 1) + ending
-            html = html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
-            html = html.replace('</table>', '</table></div>')
+            html = wrap_reading_tables(html, aria_label='Scrollable data table')
         name = source.stem + '.html'
         article_docs_tree = (
             render_docs_tree(
@@ -404,22 +416,21 @@ def render_site(root, output, *, public_release=False):
         links_by_stem[source.stem] = item_html
     featured = ''
     if (output / '07-operational-receipts.html').is_file():
-        featured = '''<section class="featured-project" aria-label="Financial RAG project">
-<p class="project-kicker">PROJECT / FINANCIAL RAG</p>
+        lab_blurb = (
+            'Load a local PDF to trace chunks, vectors, source spans, optional Qwen drafts, and table-cell lookups.'
+            if public_release else
+            'Load a local PDF to trace chunks, tokens, vectors, and exact UTF-16 source spans.'
+        )
+        featured = f'''<section class="featured-project" aria-label="Financial RAG project">
+<p class="project-kicker">PART I · FINANCIAL RAG</p>
 <h2>Ask a document. Inspect the evidence.</h2>
-<p>Follow an NVIDIA document workflow from source pages to retrieval, model execution and an answer gate. Explore the browser lab and the engineering decisions behind a separately packaged Python API.</p>
+<p>Trace a financial query from PDF spans through retrieval to an explicit refusal gate, alongside a standalone Python API contract.</p>
 <div class="project-variants">
-<div><h3>Browser lab</h3><p>Choose your own local PDF. Inspect chunks, tokens, vectors and exact source spans. Native answer generation is enabled in the private local acceptance entry.</p><a href="browser-rag/inspector.html">Open the lab →</a></div>
-<div><h3>Service contract</h3><p>Authenticated Python queries preserve request IDs and distinguish semantic refusals from dependency failures. Review the status contract and its installed-package checks.</p><a href="07-operational-receipts.html#an-enterprise-caller-needs-failure-semantics">Read the API decisions →</a></div>
+<div><h3>Browser lab</h3><p>{lab_blurb}</p><a href="browser-rag/inspector.html">Open the lab →</a></div>
+<div><h3>Service contract</h3><p>Authenticated Python queries bind request IDs and separate semantic refusals from transport errors.</p><a href="07-operational-receipts.html#an-enterprise-caller-needs-failure-semantics">Read the API decisions →</a></div>
 </div>
 <a href="07-operational-receipts.html">Read the execution-contract chapter →</a>
-<p class="project-boundary">Local implementation and acceptance evidence. Financial accuracy, scale measurements and public release remain separate gates.</p>
 </section>'''
-        if public_release:
-            featured = featured.replace('Native answer generation is enabled in the private local acceptance entry.',
-                'Native generation and explicit Net income source-cell lookup are available through reader actions.')
-            featured = featured.replace('Local implementation and acceptance evidence. Financial accuracy, scale measurements and public release remain separate gates.',
-                'Reader-device browser lab and exposed development evidence. Native drafts and source-cell candidates remain unadjudicated; no held-out accuracy or broad-device performance claim.')
     reading_path = ''
     if all((output / name).is_file() for name in (
         '01-two-lifecycles.html', '04-preserve-evidence-before-embedding.html',
@@ -428,56 +439,47 @@ def render_site(root, output, *, public_release=False):
         'browser-rag/inspector.html',
     )):
         reading_path = (
-        '<p>New to retrieval-augmented generation (RAG)? Follow this reading path: '
+        '<p>New to RAG? Follow Part I: '
         '<a href="01-two-lifecycles.html">two lifecycles</a> → '
-        '<a href="04-preserve-evidence-before-embedding.html">preserve source evidence</a> → '
-        '<a href="03-ranking-is-not-confidence.html">rank passages</a> → '
-        '<a href="05-generation-is-not-verification.html">generate a draft</a> → '
-        '<a href="06-evaluation-labels-before-scores.html">evaluate the result</a>.</p>'
-        '<p>To try the workflow, <a href="browser-rag/inspector.html">open the browser lab</a>. '
-        'To integrate an existing Python application, start with '
-        '<a href="08-source-bound-startup.html">service startup</a>. '
-        'The chapters below are also available by question.</p>')
-    blog_teaser = (
-        '<section class="guide-teaser blog-crosslink" aria-label="Agent Continue engineering blog">'
-        '<p class="reading-kicker">SYSTEM DEEP-DIVE · AGENT CONTINUE V5.9.1</p>'
-        '<h2>Windows–Linux MCP Bridge &amp; 6-Layer Diagnostics</h2>'
-        '<p>Follow the 5-stage engineering walkthrough: L1–L6 health probes, bounded <code>POST /ext/self-test</code>, '
-        'default Cloudflare Workers OAuth relay, gem-banner consent guards, DPAPI secrets, and <code>mcp-security.mjs</code> parity across all 26 (18+8) tools.</p>'
-        '<a class="reading-button" href="agent-continue-blog.html">Read the Agent Continue blog</a></section>'
-        if has_agent_continue_blog else ''
-    )
+        '<a href="04-preserve-evidence-before-embedding.html">source spans</a> → '
+        '<a href="03-ranking-is-not-confidence.html">ranking</a> → '
+        '<a href="05-generation-is-not-verification.html">generation</a> → '
+        '<a href="06-evaluation-labels-before-scores.html">evaluation</a>, then try the '
+        '<a href="browser-rag/inspector.html">browser lab</a> or '
+        '<a href="08-source-bound-startup.html">service startup</a>.</p>')
     systems_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Architecture briefs">'
-        '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
-        '<h2>WeFlow-Harness, Heterogeneous MoE Serving &amp; Verification Systems</h2>'
-        '<p>Inspect concise architecture briefs with code-generated Draw.io diagrams for '
+        '<p class="reading-kicker">PROJECT BRIEFS · ONE-CLICK SPECS</p>'
+        '<h2>Architecture briefs across all 6 Parts</h2>'
+        '<p>Inspect subsystem contracts and Draw.io/SVG diagrams for '
+        '<a href="projects/financial-rag.html">Financial RAG</a>, '
         '<a href="projects/weflow-harness.html">WeFlow-Harness</a>, '
-        '<a href="projects/heterogeneous-systems.html">Heterogeneous Local Inference &amp; Multi-Agent Control Plane</a>, '
-        '<a href="projects/osef-video-evidence.html">OSEF (arXiv:2607.29401v3)</a>, and '
-        '<a href="projects/zebra-techdocs.html">Northwestern Forge × Zebra</a>.</p>'
+        '<a href="projects/agent-continue.html">Agent Continue</a>, '
+        '<a href="projects/heterogeneous-systems.html">Heterogeneous Strata Serving</a>, '
+        '<a href="projects/zebra-techdocs.html">Forge × Zebra</a>, '
+        '<a href="projects/debate-engine.html">DebateEngine</a>, and '
+        '<a href="projects/osef-video-evidence.html">OSEF v3</a>.</p>'
         '<a class="reading-button" href="projects/heterogeneous-systems.html">Read the systems case study</a></section>'
         if has_portfolio else ''
     )
     notebook_card = (
         '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
-        '<p>Step live through a 64-document multi-domain reference corpus: table-safe chunking, 64-d vs 384-d vector embeddings, Dense vs BM25 vs Hybrid RRF rank shifts, anti-lost-in-the-middle prompt ordering, SQL table lookups, claim checks, and 48-case batch eval sizing.</p>'
+        '<p>Run 64 documents through table-safe chunking, 64-d vs 384-d vectors, Hybrid RRF, SQL tables, claim checks, and 48-query eval.</p>'
         '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
         if has_rag_notebook else ''
     )
     has_triad_figure = (output / 'figures' / '00-rag-vs-finetuning-longcontext.svg').is_file()
     labs_track = (
         '<section class="journal-track" id="track-labs" aria-labelledby="track-labs-title">'
-        '<p class="reading-kicker">TRACK 02 · INTERACTIVE LABS</p>'
-        '<h2 id="track-labs-title">Inspect computations directly in the browser</h2>'
-        + '<p>Open a workspace to test the behavior described in a project article.</p>'
+        '<p class="reading-kicker">LIVE BROWSER LABS</p>'
+        '<h2 id="track-labs-title">Test the mechanisms live in your browser</h2>'
         + (
             '<ul><li><a href="browser-rag/systems-lab.html">Systems lab</a> '
-            'for role filters, serving capacity, and interval pooling.</li>'
-            '<li><a href="browser-rag/notebook.html">Document RAG notebook</a> '
-            'for ranking, source spans, and structured calculations.</li>'
+            '— RBAC search, MoE VRAM math, SHA-256 draft locks, and OSEF pooling.</li>'
+            '<li><a href="browser-rag/notebook.html">8-Cell RAG notebook</a> '
+            '— chunking, Hybrid RRF, SQL tables, and 48-query evaluation.</li>'
             '<li><a href="browser-rag/notebook.html?collection=project_sources#cell-retrieval">'
-            'Search public project notes</a> for engineering examples linked to their original sources.</li></ul>'
+            'Project-notes retrieval sandbox</a> — search notes linked straight to code and sources.</li></ul>'
             if has_systems_lab and has_rag_notebook else notebook_card
         )
         + (
@@ -488,10 +490,89 @@ def render_site(root, output, *, public_release=False):
     ) if (featured or notebook_card or has_rag_guide) else ''
 
     all_atlas_pages = {f'{stem}.html' for stem in links_by_stem} | available_blog_pages
+    projects_by_id = {project['id']: project for project in PROJECT_PATHS}
+    has_inspector = (output / 'browser-rag' / 'inspector.html').is_file()
+
+    def _valid_part_href(href):
+        if href.startswith(('http://', 'https://')):
+            return True
+        target = href.split('#', 1)[0]
+        if target.startswith('projects/'):
+            return has_portfolio
+        if target == 'browser-rag/notebook.html':
+            return has_rag_notebook
+        if target == 'browser-rag/inspector.html':
+            return has_inspector
+        if target == 'browser-rag/systems-lab.html':
+            return has_systems_lab
+        if target.startswith('figures/'):
+            return (output / target).is_file()
+        return target in all_atlas_pages
+
+    gitbook_cards = []
+    if has_portfolio:
+        for part in GITBOOK_PARTS:
+            part_chapters = [
+                (project['short'], slug, label, href, summary)
+                for pid in part['project_ids']
+                if pid in projects_by_id
+                for project in (projects_by_id[pid],)
+                for slug, label, href, summary in project['chapters']
+                if href in all_atlas_pages
+            ]
+            if not part_chapters:
+                continue
+            proj_links = [
+                f'<a href="{escape(href, quote=True)}">{escape(name)}</a>'
+                for name, href in part['projects'] if _valid_part_href(href)
+            ]
+            lab_links = [
+                f'<a href="{escape(href, quote=True)}">{escape(name)}</a>'
+                for name, href in part['labs'] if _valid_part_href(href)
+            ]
+            note_count = len(part_chapters)
+            lab_tag = f' + {len(lab_links)} lab{"s" if len(lab_links) != 1 else ""}' if lab_links else ''
+            start_href = part_chapters[0][3]
+            start_label = part_chapters[0][2]
+            chapter_items = ''.join(
+                f'<li><a href="{escape(href, quote=True)}">{escape(label)} →</a>'
+                f'<span>{escape(summary)}</span></li>'
+                for _, _, label, href, summary in part_chapters
+            )
+            embedded_line = (
+                f'<p class="blog-post-summary"><strong>Embedded projects:</strong> {" · ".join(proj_links)}'
+                + (f' · <strong>Labs:</strong> {" · ".join(lab_links)}' if lab_links else '')
+                + '</p>'
+            ) if (proj_links or lab_links) else ''
+            gitbook_cards.append(
+                f'<section class="journal-pillar" id="{escape(part["id"], quote=True)}" '
+                f'style="border-top-color:{escape(part["color"], quote=True)}">'
+                f'<p class="reading-kicker">{escape(part["numeral"].upper())} · {note_count} NOTES{escape(lab_tag.upper())}</p>'
+                f'<h3><a href="{escape(start_href, quote=True)}">{escape(part["title"])}</a></h3>'
+                f'<p class="blog-post-summary">{escape(part["summary"])}</p>'
+                f'{embedded_line}'
+                f'<details class="docs-path-more"><summary>All {note_count} notes in {escape(part["numeral"])} (start: {escape(start_label)})</summary>'
+                f'<ul class="atlas-card-list">{chapter_items}</ul></details>'
+                '</section>'
+            )
+    gitbook_parts_section = (
+        '<section class="journal-track" id="gitbook-parts" aria-labelledby="gitbook-parts-title">'
+        '<p class="reading-kicker">DEFAULT EDITION · 6 PARTS · ALL PROJECTS EMBEDDED</p>'
+        '<h2 id="gitbook-parts-title">6-Part Engineering Learning Notes GitBook</h2>'
+        '<p>Every technical blog, research walkthrough, and project brief lives inside its corresponding Learning Part below.</p>'
+        f'<div class="journal-pillar-grid">{"".join(gitbook_cards)}</div>'
+        '</section>'
+    ) if gitbook_cards else ''
+
     catalog_by_project = [
         [
-            (href, project['catalog_category'], project['short'], label, summary, project['color'],
-             ' '.join((project['label'], label, summary, slug, *article_tags.get(slug, ()))),
+            (href, project['catalog_category'],
+             (f'{PART_BY_PROJECT_ID[project["id"]]["numeral"]} · {project["short"]}'
+              if project['id'] in PART_BY_PROJECT_ID else project['short']),
+             label, summary, project['color'],
+             ' '.join((project['label'], label, summary, slug,
+                       PART_BY_PROJECT_ID[project['id']]['title'] if project['id'] in PART_BY_PROJECT_ID else '',
+                       *article_tags.get(slug, ()))),
              project['id'], article_dates.get(slug), slug in RETRIEVAL_APPLICATIONS
              or project['catalog_category'] == 'rag-series')
             for slug, label, href, summary in project['chapters']
@@ -529,7 +610,7 @@ def render_site(root, output, *, public_release=False):
             f'<p class="blog-post-kicker">{escape(kicker)}</p>'
             f'<h3><a href="{escape(href, quote=True)}">{escape(headline)}</a></h3>'
             f'<p class="blog-post-summary">{escape(summary)}</p>'
-            f'<div class="blog-post-meta"><a href="{escape(href, quote=True)}">Read article →</a>'
+            f'<div class="blog-post-meta"><a href="{escape(href, quote=True)}">Read note →</a>'
             + (f'<time datetime="{created.isoformat()}">Written {created:%b} {created.day}, {created.year}</time>'
                if created else '')
             + '</div></article>'
@@ -537,35 +618,35 @@ def render_site(root, output, *, public_release=False):
         )
         blog_catalog_section = (
             '<section class="journal-track" id="blog-directory" aria-labelledby="blog-directory-title">'
-            '<h2 id="blog-directory-title">Find an article</h2>'
-            '<search class="blog-controls" aria-label="Filter and search engineering blogs">'
+            '<h2 id="blog-directory-title">Search all learning notes</h2>'
+            '<search class="blog-controls" aria-label="Filter and search engineering learning notes">'
             '<div class="blog-search-wrap">'
-            f'<label for="blog-search-input">Search ({len(catalog_entries)} posts)</label>'
+            f'<label for="blog-search-input">Search ({len(catalog_entries)} notes)</label>'
             '<input id="blog-search-input" class="blog-search-input" type="search" '
-            'placeholder="For example: scoped recall, token accounting, or OSEF">'
+            'placeholder="Try: scoped recall, token accounting, OSEF, or VRAM">'
             '</div>'
             f'<div class="blog-filter-pills" role="group" aria-label="Filter by topic">{pills_html}</div>'
-            f'<p id="blog-filter-status" class="blog-filter-status" role="status" aria-live="polite">Showing {len(catalog_entries)} of {len(catalog_entries)} engineering blogs.</p>'
+            f'<p id="blog-filter-status" class="blog-filter-status" role="status" aria-live="polite">Showing {len(catalog_entries)} of {len(catalog_entries)} learning notes.</p>'
             '</search>'
             f'<div class="blog-catalog-grid">{cards_html}</div>'
-            '<p id="blog-empty-state" class="blog-empty" hidden>No matching engineering blogs found. Clear the filter or choose “All” above.</p>'
+            '<p id="blog-empty-state" class="blog-empty" hidden>No matching notes found. Clear the filter or choose “All” above.</p>'
             '</section>'
         )
 
     if blog_catalog_section:
         curriculum_track = (
             '<section class="journal-track" id="track-curriculum" aria-labelledby="track-curriculum-title">'
-            '<h2 id="track-curriculum-title">Document RAG field guide</h2>'
-            '<p>Start with one question from a fictional financial report, then follow the answer through retrieval and evidence checks.</p>'
-            '<a href="browser-rag/index.html#reading-path">Open the five-step reading path</a>'
+            '<h2 id="track-curriculum-title">Part I · Document RAG Field Guide</h2>'
+            '<p>Work one financial question end to end across span indexing, retrieval, citations, and evaluation.</p>'
+            '<a href="browser-rag/index.html#reading-path">Open the five-step reading path →</a>'
             + ('<p id="rag-vs-finetuning-longcontext-figure"><a href="browser-rag/index.html#rag-vs-finetuning-longcontext-figure">'
-               'Compare retrieval, fine-tuning and longer prompts</a></p>' if has_triad_figure and has_rag_guide else '')
+               'Compare RAG, fine-tuning, and long-context prompting →</a></p>' if has_triad_figure and has_rag_guide else '')
             + '</section>'
         ) if has_rag_guide else ''
         systems_track = (
             '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
-            '<p class="reading-kicker">ARCHITECTURE BRIEFS · ONE-CLICK PROJECT SPECS</p>'
-            '<h2 id="track-systems-title">Inspect concise 1-page project specifications</h2>'
+            '<p class="reading-kicker">PROJECT BRIEFS</p>'
+            '<h2 id="track-systems-title">One-page project specifications</h2>'
             + systems_teaser
             + '</section>'
         ) if systems_teaser else ''
@@ -587,25 +668,27 @@ def render_site(root, output, *, public_release=False):
 
     project_picker = render_project_picker(all_atlas_pages, latest_dates) if has_portfolio else ''
     evidence_shortcuts, evidence_track = render_evidence_routes(
-        all_atlas_pages, heading='Solve the same problem across projects', include_shortcuts=True,
+        all_atlas_pages, heading='Compare the same engineering problem across projects', include_shortcuts=True,
     ) if has_portfolio else ('', '')
     project_track = (
         '<section class="journal-track" id="track-projects" aria-labelledby="track-projects-title">'
-        '<h2 id="track-projects-title">Read by project</h2>'
-        '<p>Open the first article or read what changed most recently.</p>'
+        '<h2 id="track-projects-title">Jump straight to any project (13)</h2>'
+        '<p>Start at chapter one or open the latest engineering note.</p>'
         f'{project_picker}</section>'
     ) if project_picker else ''
     intro = (
-        '<h1>Engineering notes</h1>'
-        '<p class="journal-lead">Follow the problems that shaped these projects, from which sources an assistant can read to how a local model’s answer is verified.</p>'
+        '<p class="reading-kicker">EMBEDDED LEARNING NOTES GITBOOK · DEFAULT EDITION</p>'
+        '<h1>Engineering Learning Notes</h1>'
+        '<p class="journal-lead">Tony’s structured self-study GitBook embedded directly inside this site: 6 core engineering parts housing all 51 notes, 12+ applied projects, and live browser labs.</p>'
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
-        + ('<a href="#track-projects">Read by project</a>' if project_track else '')
-        + ('<a href="#blog-directory">Search articles</a>' if blog_catalog_section else '')
-        + ('<a href="#track-atlas">Explore the project map</a>' if atlas_hub_section else '')
-        + ('<a href="#track-labs">Try a browser lab</a>' if labs_track else '')
+        + ('<a href="#gitbook-parts">6-Part GitBook</a>' if gitbook_parts_section else '')
+        + ('<a href="#track-projects">By project</a>' if project_track else '')
+        + ('<a href="#blog-directory">Search all notes</a>' if blog_catalog_section else '')
+        + ('<a href="#track-atlas">Project map</a>' if atlas_hub_section else '')
+        + ('<a href="#track-labs">Browser labs</a>' if labs_track else '')
         + '</nav>'
-        + evidence_shortcuts + evidence_track + project_track + atlas_hub_section + blog_catalog_section
-        + curriculum_track + labs_track + systems_track
+        + evidence_shortcuts + gitbook_parts_section + project_track + blog_catalog_section
+        + evidence_track + atlas_hub_section + curriculum_track + labs_track + systems_track
     )
     if has_portfolio:
         profile = json.loads(guard_path(profile_path, root).read_text(encoding='utf-8'))
@@ -662,8 +745,7 @@ def render_site(root, output, *, public_release=False):
             blog_html = blog_md.convert(blog_raw)
             opening, ending = project_blog_aids('agent-continue-blog', available_blog_pages=available_blog_pages)
             blog_html = blog_html.replace('</h1>', '</h1>' + opening, 1) + ending
-            blog_html = blog_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable comparison table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
-            blog_html = blog_html.replace('</table>', '</table></div>')
+            blog_html = wrap_reading_tables(blog_html, aria_label='Scrollable comparison table')
             (output / 'agent-continue-blog.html').write_text(
                 render_page(
                     blog_title, blog_html, section='AGENT CONTINUE', outline=blog_md.toc,
@@ -685,8 +767,7 @@ def render_site(root, output, *, public_release=False):
             opening, ending = project_blog_aids(pb_source.stem, available_blog_pages=available_blog_pages)
             related = render_cross_project_links(pb_source.stem, published_articles)
             pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + related + ending
-            pb_html = pb_html.replace('<table>', '<div class="reading-table" role="region" aria-label="Scrollable data table" tabindex="0"><p class="table-hint">Table · scroll horizontally if needed</p><table>')
-            pb_html = pb_html.replace('</table>', '</table></div>')
+            pb_html = wrap_reading_tables(pb_html, aria_label='Scrollable data table')
             (output / f'{pb_source.stem}.html').write_text(
                 render_page(
                     pb_title, pb_html, section='DEEP DIVE', outline=pb_md.toc,
@@ -705,18 +786,18 @@ def render_site(root, output, *, public_release=False):
             )
             if has_rag_guide else ''
         )
-        blog_hub_html = render_page('Engineering blog', intro,
+        blog_hub_html = render_page('Engineering Learning Notes — 6-Part GitBook', intro,
             public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             active_nav='notes',
-            breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
+            breadcrumb_items=[('Home', 'index.html'), ('Learning Notes', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else '')
         (output / 'blog.html').write_text(blog_hub_html, encoding='utf-8')
-        journal_hub_html = render_page('Engineering blog', intro,
+        journal_hub_html = render_page('Engineering Learning Notes — 6-Part GitBook', intro,
             public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             active_nav='notes',
-            breadcrumb_items=[('Home', 'index.html'), ('Blog', None)],
+            breadcrumb_items=[('Home', 'index.html'), ('Learning Notes', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else 'blog.html')
         (output / 'journal.html').write_text(journal_hub_html, encoding='utf-8')
         write_project_pages(

@@ -33,7 +33,7 @@ PAPER_BG = "#fafaf8"
 PANEL_IVORY = "#ffffff"
 SOFT_SAND = "#f0f0ee"
 INK = "#0a0a0a"
-MUTED = "#525250"
+MUTED = "#0a0a0a"
 
 # Luminous :3001 "晴纸" (swiss-ikb) 4-Accent Swiss Semantic Palette
 PERIWINKLE = "#eef2ff"
@@ -69,9 +69,9 @@ TERRACOTTA = "#ff6b35"
 TERRACOTTA_BG = "#fee8de"
 RED = "#b91c1c"
 RED_BG = "#fef2f2"
-BORDER_WARM = "#d4d4d0"
+BORDER_WARM = "#002fa7"
 
-FONT_STACK = "Manrope,'Segoe UI',system-ui,sans-serif"
+FONT_STACK = "Arial"
 SVG_NS = {"svg": "http://www.w3.org/2000/svg"}
 
 
@@ -201,7 +201,7 @@ def build_drawio_xml(doc: DiagramDoc) -> str:
         '<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">',
         f'  <diagram id="{escape(doc.diagram_id)}" name="{escape(doc.title)}">',
         f'    <mxGraphModel dx="{doc.width}" dy="{doc.height}" grid="1" gridSize="10" page="1" pageScale="1" '
-        f'pageWidth="{doc.width}" pageHeight="{doc.height}" background="{PAPER_BG}" canvasBorder="0">',
+        f'pageWidth="{doc.width}" pageHeight="{doc.height}" shadow="0" background="{PAPER_BG}" canvasBorder="0">',
         "      <root>",
         '        <mxCell id="0"/>',
         '        <mxCell id="1" parent="0"/>',
@@ -212,8 +212,11 @@ def build_drawio_xml(doc: DiagramDoc) -> str:
         lines.append(_edge_el(e))
     lines.extend(["      </root>", "    </mxGraphModel>", "  </diagram>", "</mxfile>"])
     xml_text = "\n".join(lines) + "\n"
-    ET.fromstring(xml_text)
-    return xml_text
+    import upgrade_portfolio_drawio as upgrader
+
+    upgraded = upgrader.upgrade_drawio_xml(xml_text, doc.stem)
+    ET.fromstring(upgraded)
+    return upgraded
 
 
 def _hdr(title: str, subtitle: str, width: int = 1440) -> tuple[VertexSpec, VertexSpec]:
@@ -222,7 +225,7 @@ def _hdr(title: str, subtitle: str, width: int = 1440) -> tuple[VertexSpec, Vert
         VertexSpec(
             "hdr_title",
             title,
-            f"text;html=1;fontFamily={FONT_STACK};fontColor={INK};fontSize=20;fontStyle=1;align=left;",
+            f"text;html=1;fontFamily={FONT_STACK};fontColor={INK};fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;",
             44,
             14,
             w,
@@ -231,7 +234,7 @@ def _hdr(title: str, subtitle: str, width: int = 1440) -> tuple[VertexSpec, Vert
         VertexSpec(
             "hdr_sub",
             subtitle,
-            f"text;html=1;fontFamily={FONT_STACK};fontColor={MUTED};fontSize=12;align=left;",
+            f"text;html=1;fontFamily={FONT_STACK};fontColor={INK};fontSize=12;fontStyle=0;align=left;shadow=0;rounded=0;",
             44,
             44,
             w,
@@ -244,7 +247,7 @@ def _legend(cid: str, html_text: str, y: float, width: int = 1440) -> VertexSpec
     return VertexSpec(
         cid,
         html_text,
-        f"text;html=1;fontFamily={FONT_STACK};fontColor={MUTED};fontSize=11;align=left;",
+        f"text;html=1;fontFamily={FONT_STACK};fontColor={INK};fontSize=12;fontStyle=0;align=left;shadow=0;rounded=0;",
         44,
         y,
         width - 88,
@@ -262,9 +265,9 @@ def _s_swimlane(
 ) -> str:
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
     return (
-        f"shape=swimlane;startSize={start_size};rounded=1;container=1;{dash}"
+        f"shape=swimlane;startSize={start_size};rounded=0;container=1;{dash}"
         f"fillColor={hdr_fill};swimlaneFillColor={body_fill};strokeColor={stroke};strokeWidth=1.6;"
-        f"verticalAlign=middle;align=left;fontSize={fsize};fontStyle=1;fontColor={INK};shadow=0;"
+        f"verticalAlign=middle;align=left;fontFamily=Arial;fontSize={max(12, fsize)};fontStyle=0;fontColor={INK};shadow=0;"
     )
 
 
@@ -277,9 +280,9 @@ def _s_pool(
 ) -> str:
     zpill = f"zonePill={zone_pill};zonePillFill={zone_pill_fill};zonePillColor={stroke};" if zone_pill else ""
     return (
-        f"rounded=1;arcSize=8;container=1;dashed=1;dashPattern=8 4;fillColor={fill};"
+        f"rounded=0;container=1;dashed=1;dashPattern=8 4;fillColor={fill};"
         f"strokeColor={stroke};strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;"
-        f"spacingTop=8;fontSize={fsize};fontStyle=1;fontColor={INK};shadow=0;{zpill}"
+        f"spacingTop=8;fontFamily=Arial;fontSize={max(12, fsize)};fontStyle=0;fontColor={INK};shadow=0;{zpill}"
     )
 
 
@@ -297,7 +300,7 @@ def _s_box(
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
     is_alert = stroke == RED or fill == RED_BG
     card_fill = RED_BG if is_alert else ("#ffffff" if fill in (PANEL_IVORY, BLUE_BG, GREEN_BG, INDIGO_BG, AMBER_BG, "#ffffff") else fill)
-    card_border = "#fca5a5" if is_alert else "#cbd5e1"
+    card_border = RED if is_alert else stroke
     v5 = f"cardAccent={stroke};cardAccentPos={accent_pos};"
     if icon:
         v5 += f"icon={icon};"
@@ -306,16 +309,16 @@ def _s_box(
     if spec_chip:
         v5 += f"specChip={spec_chip};"
     return (
-        f"rounded=1;arcSize=10;fillColor={card_fill};strokeColor={card_border};strokeWidth=1.3;{dash}"
-        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;{v5}"
+        f"rounded=0;fillColor={card_fill};strokeColor={card_border};strokeWidth=1.3;{dash}"
+        f"fontFamily=Arial;fontSize={max(12, fsize)};fontStyle=0;fontColor={INK};align=center;verticalAlign=middle;shadow=0;{v5}"
     )
 
 
 def _s_shape(extra: str, fill: str, stroke: str, fsize: int = 12, dashed: bool = False) -> str:
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
     return (
-        f"{extra};fillColor={fill};strokeColor={stroke};strokeWidth=1.7;{dash}"
-        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;shadow=0;"
+        f"{extra};rounded=0;fillColor={fill};strokeColor={stroke};strokeWidth=1.7;{dash}"
+        f"fontFamily=Arial;fontSize={max(12, fsize)};fontStyle=0;fontColor={INK};align=center;verticalAlign=middle;shadow=0;"
     )
 
 
@@ -373,10 +376,10 @@ def _s_docs(
     )
 
 
-def _s_note(fill: str = NOTE_BG, stroke: str = NOTE_STROKE, fsize: int = 11) -> str:
+def _s_note(fill: str = NOTE_BG, stroke: str = NOTE_STROKE, fsize: int = 12) -> str:
     return (
-        f"shape=note;fillColor={fill};strokeColor={stroke};strokeWidth=1.4;"
-        f"fontSize={fsize};fontColor={INK};align=left;verticalAlign=middle;shadow=0;"
+        f"shape=note;rounded=0;fillColor={fill};strokeColor={stroke};strokeWidth=1.4;"
+        f"fontFamily=Arial;fontSize={max(12, fsize)};fontStyle=0;fontColor={INK};align=left;verticalAlign=middle;shadow=0;"
     )
 
 
@@ -384,8 +387,8 @@ def _step_badge(cid: str, n: int | str, x: float, y: float, fill: str = "#f59e0b
     return VertexSpec(
         cid,
         str(n),
-        f"stepBadge=1;fillColor={fill};strokeColor=#1e293b;strokeWidth=1.6;"
-        f"fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;",
+        f"stepBadge=1;rounded=0;fillColor={fill};strokeColor={INK};strokeWidth=1.6;"
+        f"fontFamily=Arial;fontColor={INK};fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;",
         x,
         y,
         24,
@@ -393,11 +396,11 @@ def _step_badge(cid: str, n: int | str, x: float, y: float, fill: str = "#f59e0b
     )
 
 
-def _brace(cid: str, x: float, y: float, w: float, h: float, direction: str = "left", stroke: str = MUTED) -> VertexSpec:
+def _brace(cid: str, x: float, y: float, w: float, h: float, direction: str = "left", stroke: str = INK) -> VertexSpec:
     return VertexSpec(
         cid,
         "",
-        f"shape=curlyBracket;direction={direction};fillColor=none;strokeColor={stroke};strokeWidth=2.2;shadow=0;",
+        f"shape=curlyBracket;rounded=0;direction={direction};fillColor=none;strokeColor={stroke};strokeWidth=2.2;fontFamily=Arial;fontSize=12;fontStyle=0;shadow=0;",
         x,
         y,
         w,
@@ -415,20 +418,21 @@ def _s_edge(
     dashed: bool = False,
     start_arrow: str = "none",
     end_arrow: str = "classic",
-    fsize: int = 11,
+    fsize: int = 12,
     plain: bool = False,
 ) -> str:
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
     pl = "plainEdgeLabel=1;labelBackgroundColor=none;" if plain else ""
     return (
-        f"edgeStyle=orthogonalEdgeStyle;strokeColor={stroke};strokeWidth={width:g};"
-        f"startArrow={start_arrow};endArrow={end_arrow};{dash}fontSize={fsize};"
+        f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor={stroke};strokeWidth={width:g};"
+        f"startArrow={start_arrow};endArrow={end_arrow};{dash}fontFamily=Arial;fontSize={max(12, fsize)};"
+        f"fontStyle=0;fontColor={INK};shadow=0;"
         f"exitX={ex:g};exitY={ey:g};entryX={nx:g};entryY={ny:g};{pl}"
     )
 
 
 def _badge(n: int, color: str = GREEN) -> str:
-    return f'<font color="{color}"><b>[{n:02d}]</b></font>'
+    return f'<font color="{color}">[{n:02d}]</font>'
 
 
 def _v5_card(
@@ -449,11 +453,11 @@ def _v5_card(
     alert: bool = False,
     fsize: int = 13,
 ) -> VertexSpec:
-    sub_html = "<br>".join(f'<font color="#475569">{escape(line)}</font>' for line in subtitle.split("\n"))
-    val = f"<b>{escape(title)}</b><br>{sub_html}" if subtitle else f"<b>{escape(title)}</b>"
-    fill = RED_BG if alert else "#ffffff"
-    border = "#fca5a5" if alert else "#cbd5e1"
     eff_accent = RED if alert else accent
+    sub_html = "<br>".join(f'<font color="{INK}">{escape(line)}</font>' for line in subtitle.split("\n"))
+    val = f'<font color="{eff_accent}">{escape(title)}</font><br>{sub_html}' if subtitle else f'<font color="{eff_accent}">{escape(title)}</font>'
+    fill = RED_BG if alert else "#ffffff"
+    border = RED if alert else eff_accent
     dash = "dashed=1;dashPattern=8 4;" if dashed else ""
     extra = f"cardAccent={eff_accent};cardAccentPos={accent_pos};"
     if icon:
@@ -465,8 +469,8 @@ def _v5_card(
     return VertexSpec(
         cid,
         val,
-        f"rounded=1;arcSize=10;fillColor={fill};strokeColor={border};strokeWidth=1.3;{dash}"
-        f"fontSize={fsize};fontColor={INK};align=center;verticalAlign=middle;{extra}",
+        f"rounded=0;fillColor={fill};strokeColor={border};strokeWidth=1.3;{dash}"
+        f"fontFamily=Arial;fontSize={max(12, fsize)};fontStyle=0;fontColor={INK};align=center;verticalAlign=middle;shadow=0;{extra}",
         x,
         y,
         w,
@@ -1963,11 +1967,11 @@ def _sunlit_6step_doc(
     zt_lbl, zt_fill, zt_stroke = zone_top
     zb_lbl, zb_fill, zb_stroke = zone_bot
     verts: list[VertexSpec] = [
-        VertexSpec("hdr_title", title, f"text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor={INK};", 28, 16, 1104, 30),
-        VertexSpec("hdr_sub", subtitle, f"text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor={MUTED};", 28, 48, 1104, 22),
-        VertexSpec("zone_top", zt_lbl, f"swimlane;html=1;startSize=32;rounded=1;fillColor={zt_fill};strokeColor={zt_stroke};strokeWidth=1.5;fontColor={INK};fontSize=14;fontStyle=1;align=left;spacingLeft=14;", 28, 84, 1104, 212),
-        VertexSpec("zone_bot", zb_lbl, f"swimlane;html=1;startSize=32;rounded=1;fillColor={zb_fill};strokeColor={zb_stroke};strokeWidth=1.5;fontColor={INK};fontSize=14;fontStyle=1;align=left;spacingLeft=14;", 28, 356, 1104, 212),
-        VertexSpec("ftr_legend", legend, f"text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor={MUTED};", 28, 594, 1104, 30),
+        VertexSpec("hdr_title", title, f"text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor={INK};shadow=0;rounded=0;", 28, 16, 1104, 30),
+        VertexSpec("hdr_sub", subtitle, f"text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;rounded=0;", 28, 48, 1104, 22),
+        VertexSpec("zone_top", zt_lbl, f"swimlane;html=1;startSize=32;rounded=0;container=1;fillColor={zt_fill};strokeColor={zt_stroke};strokeWidth=1.5;fontFamily=Arial;fontColor={INK};fontSize=14;fontStyle=0;align=left;spacingLeft=14;shadow=0;", 28, 84, 1104, 212),
+        VertexSpec("zone_bot", zb_lbl, f"swimlane;html=1;startSize=32;rounded=0;container=1;fillColor={zb_fill};strokeColor={zb_stroke};strokeWidth=1.5;fontFamily=Arial;fontColor={INK};fontSize=14;fontStyle=0;align=right;spacingRight=14;shadow=0;", 28, 356, 1104, 212),
+        VertexSpec("ftr_legend", legend, f"text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;rounded=0;", 28, 594, 1104, 30),
     ]
     xs = (48, 432, 816)
     ys = (134, 406)
@@ -1976,12 +1980,12 @@ def _sunlit_6step_doc(
         row = idx // 3
         col = idx % 3
         x, y = xs[col], ys[row]
-        html_body = f"<b><font data-size='15'>{escape(ctitle)}</font></b><br>{escape(l1)}<br>{escape(l2)}"
+        html_body = f"<font data-size='15' color='{acc}'>{escape(ctitle)}</font><br>{escape(l1)}<br>{escape(l2)}"
         verts.append(
             VertexSpec(
                 cids[idx],
                 html_body,
-                f"rounded=1;whiteSpace=wrap;html=1;fillColor={cfill};strokeColor={acc};strokeWidth=1.6;cardAccent={acc};cardAccentPos=top;badge={bnum};fontColor={INK};fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;",
+                f"rounded=0;whiteSpace=wrap;html=1;fillColor={cfill};strokeColor={acc};strokeWidth=1.6;cardAccent={acc};cardAccentPos=top;badge={bnum};fontFamily=Arial;fontColor={INK};fontSize=13;fontStyle=0;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;shadow=0;",
                 x,
                 y,
                 296,
@@ -1990,11 +1994,11 @@ def _sunlit_6step_doc(
         )
     e1, e2, e3, e4, e5 = edge_labels
     edges = (
-        EdgeSpec("e1", "c1", "c2", e1, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={BLUE};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
-        EdgeSpec("e2", "c2", "c3", e2, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={INDIGO};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
-        EdgeSpec("e3", "c3", "c4", e3, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={TERRACOTTA};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;", points=((964, 326), (196, 326))),
-        EdgeSpec("e4", "c4", "c5", e4, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor={GREEN};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
-        EdgeSpec("e5", "c5", "c6", e5, f"edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;dashPattern=7 4;strokeColor={RED};strokeWidth=2.2;fontSize=13;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e1", "c1", "c2", e1, f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endArrow=block;strokeColor={BLUE};strokeWidth=2.2;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e2", "c2", "c3", e2, f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endArrow=block;strokeColor={INDIGO};strokeWidth=2.2;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e3", "c3", "c4", e3, f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endArrow=block;strokeColor={TERRACOTTA};strokeWidth=2.2;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;", points=((964, 326), (196, 326))),
+        EdgeSpec("e4", "c4", "c5", e4, f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endArrow=block;strokeColor={GREEN};strokeWidth=2.2;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
+        EdgeSpec("e5", "c5", "c6", e5, f"edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endArrow=block;dashed=1;dashPattern=7 4;strokeColor={RED};strokeWidth=2.2;fontFamily=Arial;fontSize=13;fontStyle=0;fontColor={INK};shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"),
     )
     return DiagramDoc(stem=stem, diagram_id=stem, title=title, width=1160, height=640, vertices=tuple(verts), edges=edges)
 

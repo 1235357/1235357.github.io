@@ -1,29 +1,69 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="newspulse-walkforward-window" name="NewsPulse Walk-Forward Window Trace">
-    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0">
+    <mxGraphModel dx="1160" dy="660" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="660" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="hdr_title" value="NewsPulse | Fit, decide, then score" style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#0a0a0a;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry"/></mxCell>
-        <mxCell id="hdr_sub" value="Each decision uses an earlier fit, a recent sentiment feature, and an outcome on a later trading date." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=12;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="zone_wf" value="One decision with lag 1 | Hypothetical example" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="86.9" width="1084.9" height="260.8" as="geometry"/></mxCell>
-        <mxCell id="zone_leak" value="Where to check the date and response boundaries" style="shape=swimlane;startSize=28;rounded=1;container=1;fillColor=#fef2f2;swimlaneFillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=1;fontColor=#0a0a0a;shadow=0;" vertex="1" parent="1"><mxGeometry x="37.5" y="373.1" width="1084.9" height="231.1" as="geometry"/></mxCell>
-        <mxCell id="sb_nw1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="52.9" y="127.2" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="nw_hist" value="&lt;b&gt;Earlier observations&lt;/b&gt;&lt;br&gt;&lt;i&gt;30 calendar day window&lt;/i&gt;&lt;br&gt;Use dates before Monday" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="60.6" y="159" width="189.2" height="120.8" as="geometry"/></mxCell>
-        <mxCell id="sb_nw2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="308.8" y="127.2" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="nw_fit" value="&lt;b&gt;Fit on prior data&lt;/b&gt;&lt;br&gt;Prior sentiment baseline&lt;br&gt;Choose lag 1-3" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="318.9" y="159" width="210.1" height="120.8" as="geometry"/></mxCell>
-        <mxCell id="sb_nw3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#1e293b;strokeWidth=1.6;fontColor=#0f172a;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="590.2" y="127.2" width="20.5" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="nw_sig" value="&lt;b&gt;Decision on Monday&lt;/b&gt;&lt;br&gt;Recent news can include&lt;br&gt;the Monday UTC bucket" style="shape=trapezoid;direction=east;size=13;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=11;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="600.5" y="159" width="213.3" height="120.8" as="geometry"/></mxCell>
-        <mxCell id="nw_bm" value="&lt;b&gt;Score later&lt;/b&gt;&lt;br&gt;Tuesday return for lag 1&lt;br&gt;Same cases for always-up" style="rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=chart;badge=EVAL;specChip=always_up_baseline;" vertex="1" parent="1"><mxGeometry x="880.2" y="156.9" width="213.3" height="125.1" as="geometry"/></mxCell>
-        <mxCell id="nw_l1" value="&lt;b&gt;A calendar date is a bucket&lt;/b&gt;&lt;br&gt;Monday sentiment can include late news.&lt;br&gt;The predicted return comes later." style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;badge=BLOCKED;" vertex="1" parent="1"><mxGeometry x="65" y="436.7" width="293.1" height="125.1" as="geometry"/></mxCell>
-        <mxCell id="nw_l2" value="&lt;b&gt;Keep the fit inside its window&lt;/b&gt;&lt;br&gt;A full-year average includes future news.&lt;br&gt;Use eligible earlier sentiment." style="rounded=1;arcSize=10;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;badge=BLOCKED;" vertex="1" parent="1"><mxGeometry x="423.2" y="436.7" width="293.1" height="125.1" as="geometry"/></mxCell>
-        <mxCell id="nw_l3" value="&lt;b&gt;Check each response&lt;/b&gt;&lt;br&gt;&lt;i&gt;Invalid Analyze or&lt;/i&gt;&lt;br&gt;&lt;i&gt;Correlation response&lt;/i&gt;&lt;br&gt;&lt;i&gt;stops the next call.&lt;/i&gt;" style="shape=note;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.4;fontSize=11;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;" vertex="1" parent="1"><mxGeometry x="788.3" y="436.7" width="305" height="125.1" as="geometry"/></mxCell>
-        <mxCell id="ftr_legend" value="Lookback is measured in calendar days. Lag is counted in later trading dates." style="text;html=1;fontFamily=Manrope,&#x27;Segoe UI&#x27;,system-ui,sans-serif;fontColor=#525250;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry"/></mxCell>
-        <mxCell id="enw1" source="nw_hist" target="nw_fit" value="Earlier data" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="enw2" source="nw_fit" target="nw_sig" value="Fit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="enw3" source="nw_sig" target="nw_bm" value="Later return" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="enw4" source="nw_l1" target="nw_l2" value="Date check" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="enw5" source="nw_l2" target="nw_l3" value="Fit check" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="NewsPulse | Fit, decide, then score" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="Each decision uses an earlier fit, a recent sentiment feature, and an outcome on a later trading date." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_wf" value="One decision with lag 1 | Hypothetical example" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="86.9" width="1084.9" height="260.8" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_leak" value="Where to check the date and response boundaries" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#fef2f2;swimlaneFillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="373.1" width="1084.9" height="231.1" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_nw1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="15.4" y="40.3" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_hist" value="Earlier observations&lt;br&gt;&lt;i&gt;30 calendar day window&lt;/i&gt;&lt;br&gt;Use dates before Monday" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="23.1" y="72.1" width="189.2" height="120.8" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_nw2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="271.3" y="40.3" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_fit" value="Fit on prior data&lt;br&gt;Prior sentiment baseline&lt;br&gt;Choose lag 1-3" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="281.4" y="72.1" width="210.1" height="120.8" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_nw3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="552.7" y="40.3" width="20.5" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_sig" value="Decision on Monday&lt;br&gt;Recent news can include&lt;br&gt;the Monday UTC bucket" style="shape=trapezoid;direction=east;size=13;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="563" y="72.1" width="213.3" height="120.8" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_bm" value="&lt;font color=&quot;#4a6400&quot;&gt;Score later&lt;/font&gt;&lt;br&gt;Tuesday return for lag 1&lt;br&gt;Same cases for always-up" style="rounded=0;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.3;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=chart;badge=EVAL;specChip=always_up_baseline;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_wf">
+          <mxGeometry x="842.7" y="70" width="213.3" height="125.1" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_l1" value="&lt;font data-size=&quot;15&quot; color=&quot;#b91c1c&quot;&gt;A calendar date is a bucket&lt;/font&gt;&lt;br&gt;Monday sentiment can include late news.&lt;br&gt;The predicted return comes later." style="rounded=0;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;badge=BLOCKED;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_leak">
+          <mxGeometry x="27.5" y="63.6" width="293.1" height="125.1" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_l2" value="&lt;font data-size=&quot;15&quot; color=&quot;#b91c1c&quot;&gt;Keep the fit inside its window&lt;/font&gt;&lt;br&gt;A full-year average includes future news.&lt;br&gt;Use eligible earlier sentiment." style="rounded=0;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;badge=BLOCKED;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_leak">
+          <mxGeometry x="385.7" y="63.6" width="293.1" height="125.1" as="geometry" />
+        </mxCell>
+        <mxCell id="nw_l3" value="Check each response&lt;br&gt;&lt;i&gt;Invalid Analyze or&lt;/i&gt;&lt;br&gt;&lt;i&gt;Correlation response&lt;/i&gt;&lt;br&gt;&lt;i&gt;stops the next call.&lt;/i&gt;" style="shape=note;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_leak">
+          <mxGeometry x="750.8" y="63.6" width="305" height="125.1" as="geometry" />
+        </mxCell>
+        <mxCell id="ftr_legend" value="Lookback is measured in calendar days. Lag is counted in later trading dates." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="37.5" y="621.2" width="1084.9" height="25.4" as="geometry" />
+        </mxCell>
+        <mxCell id="enw1" source="nw_hist" target="nw_fit" value="Earlier data" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="enw2" source="nw_fit" target="nw_sig" value="Fit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="enw3" source="nw_sig" target="nw_bm" value="Later return" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="enw4" source="nw_l1" target="nw_l2" value="Date check" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="enw5" source="nw_l2" target="nw_l3" value="Fit check" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#7a5f00;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
