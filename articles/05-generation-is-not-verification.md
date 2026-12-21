@@ -115,7 +115,7 @@ Different layers catch completely different failure classes. Confusing a syntax 
 
 In the [Browser Inspector](browser-rag/inspector.html), native Qwen runs (`d75`) enforce greedy decoding, EOS checks, and strict JSON/citation binding while labeling accepted output **UNVERIFIED financial draft**. In [Notebook In [7]](browser-rag/notebook.html#cell-generation), forcing a `FY2024` filter on a `FY2025` question triggers `PARTIAL` (`Period OK: FAIL`, `Numeric OK: PASS`), while [Preset 8](browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation) triggers `REFUSE` with `0` citations ([engine test](https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330)), complementing [NVIDIA Financial RAG](projects/financial-rag.html).
 
-*Scope & Attribution:* Generation and contradiction patterns follow [Anyscale Generation Strategies](https://docs.anyscale.com/rag/quality-improvement/generation-strategies) and Liu et al. (TACL 2024); `d75` records an archived WebGPU execution, while Notebook `In [7]` runs deterministic extractive checks without LLM weights.
+Cell [7] checks text extracted from the document without loading a language model. For a recorded WebGPU run, see `d75`. The examples draw on [Anyscale Generation Strategies](https://docs.anyscale.com/rag/quality-improvement/generation-strategies) and Liu et al. (TACL 2024).
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

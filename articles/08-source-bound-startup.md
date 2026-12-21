@@ -125,7 +125,7 @@ An immutable snapshot guarantees that multi-hop caller queries (e.g., sub-query 
 
 [NVIDIA Financial RAG](projects/financial-rag.html) enforces two-pass hash and declaration closure in [serving.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py) and [corpus.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py) ([test_serving.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py), [acceptance #38428973799](https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799)); [Notebook In [1]](browser-rag/notebook.html#cell-corpus) previews pinned sources locally.
 
-*Scope & Attribution:* Traces are pinned to commit `b94c92f` (acceptance `9687491`); Figures 3–4 sketch caller-side multi-hop and dense-canary extensions beyond the lexical endpoint.
+The trace follows commit `b94c92f` and acceptance run `9687491`. The endpoint searches by keyword. Figures 3 and 4 show how a caller could combine searches or try vector retrieval on a small sample.
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

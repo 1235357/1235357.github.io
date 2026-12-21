@@ -87,7 +87,7 @@ Offsets point back to exact source strings; review still confirms that `$5,310` 
 
 In the [PDF Inspector](browser-rag/inspector.html), run **Try sample financial PDF** → **Build source-linked chunks** and open `#2 · p1 · [448, 960)` to inspect item 8 `[63, 73)` live. In [Notebook In [2]](browser-rag/notebook.html#cell-chunking), compare **Fixed**, **Sentence**, and **Section / Table-Aware** chunking with **Contextual Headers** alongside [NVIDIA Financial RAG](projects/financial-rag.html).
 
-*Scope & Attribution:* Patterns follow [Anyscale Ingestion Strategies](https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies); the Inspector runs 512/64 UTF-16 windows on selectable-text PDFs (synthetic Horizon Photonics), while OCR and dual stores show production extensions.
+In the Inspector, open a PDF with selectable text. Each chunk spans 512 UTF-16 units and shares 64 with its neighbor. The OCR and two-store designs show how to extend this experiment. See [Anyscale Ingestion Strategies](https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies).
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

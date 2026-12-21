@@ -125,7 +125,7 @@ In the [Jupyter RAG Notebook](browser-rag/notebook.html?preset=preset-period-dri
 <figcaption>Select a PDF, build chunks, run BM25 or explicit 384-d WebGPU embeddings, and inspect component products against the raw source text. <a href="browser-rag/inspector.html">Open full-size →</a> · <a href="07-operational-receipts.html">Execution contracts →</a>.</figcaption>
 </figure>
 
-*Scope & Attribution:* Retrieval taxonomy follows [Anyscale Retrieval Strategies](https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies); Notebook numbers come from the synthetic Horizon Photonics corpus and deterministic 64-d/heuristic scorers, while live 384-d WebGPU runs start only on explicit click.
+The notebook uses a fictional company, Horizon Photonics, and a fixed scoring rule with 64-dimensional vectors. Click the WebGPU option to run the 384-dimensional model. For the search methods, see [Anyscale Retrieval Strategies](https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies).
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

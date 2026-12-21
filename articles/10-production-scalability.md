@@ -97,7 +97,7 @@ Prefix caching speeds up **input prefill**; **n-gram speculative decoding** spee
 
 In our real single-node [Heterogeneous Systems](projects/heterogeneous-systems.html) serving trace ([Strata request admission](blog-strata-04-request-admission.html), Nov 8, 2026), a `236,798`-token prefill completed `OK` on a partially offloaded slot while `/v1/models` still replied in `~35 ms` — yet concurrent short chat requests timed out behind queue contention. Pair that live serving lesson with [Strata KV memory math](blog-strata-02-kv-mtp-262k.html), [NVIDIA Financial RAG](projects/financial-rag.html), and the interactive scaling panel in [Notebook Cell [8]](browser-rag/notebook.html#cell-eval) / [Cell [5]](browser-rag/notebook.html#cell-context).
 
-*Scope & Attribution:* Pipeline, caching, and speculative concepts follow Ray Data, vLLM, and llama.cpp primary design docs; Notebook Cell [8] reports analytical formula outputs (`486 ms` vs. `246 ms`), while the Strata observation records one archived single-slot contention run rather than a matched idle/busy benchmark.
+Cell [8] calculates `486 ms` and `246 ms` from a formula. The Strata log captured one request competing for a single slot. To measure the effect of contention, repeat the same request with the slot idle and busy. The designs draw on Ray Data, vLLM and llama.cpp.
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>
