@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 18 of 51 articles reviewed
+
+[Strata 3](../articles/qwen-serving-cutover.md) traces one request to a worker load event. The offline examples use invented records and a three-value sum. Keep the CS 461 scores separate from the server observations. Continue with request admission.
+
 ## December 21 - 17 of 51 articles reviewed
 
 [Strata 2](../project_blogs/blog-strata-02-kv-mtp-262k.md) compares a raw cache calculation with a separate two-tier simulation. Check the Latest links after date edits. Equal dates favor the later chapter in reading order. Continue with the serving cutover.

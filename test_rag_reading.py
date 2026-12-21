@@ -203,17 +203,21 @@ class RAGReadingTest(unittest.TestCase):
         self.assertEqual(picker, expected)
         latest = {attrs['data-latest-project']: attrs['href'] for tag, attrs in library
                   if tag == 'a' and 'data-latest-project' in attrs}
-        self.assertEqual(latest['weflow'], 'blog-weflow-10-window-identity.html')
-        self.assertEqual(latest['osef'], 'blog-osef-03-reference-sensitivity.html')
-        self.assertEqual(latest['strata'], 'blog-strata-02-kv-mtp-262k.html')
-        self.assertEqual(latest['llava-gi'], 'blog-llava-gi-02-question-through-inference.html')
-        self.assertEqual(latest['debate'], 'blog-debate-engine-02-quorum-and-partial-review.html')
-        self.assertEqual(latest['reviewreceipt'], 'blog-reviewreceipt-02-no-winner.html')
-        self.assertEqual(latest['newspulse'], 'blog-newspulse-02-keep-the-run-together.html')
-        self.assertEqual(latest['writing'], 'blog-academic-writing-02-sentence-count.html')
-        self.assertEqual(latest['agent-continue'], 'blog-ac-04-rollback-evidence.html')
-        self.assertEqual(latest['zebra'], 'blog-zebra-03-rank-the-right-faq.html')
-        self.assertEqual(latest['cs496'], 'blog-cs496-02-audit-the-receipt.html')
+        # Derive the expected link independently from source dates. Later
+        # chapters win ties. The first chapter already has a direct link.
+        sources = {p.stem: p for folder in ('articles', 'project_blogs')
+                   for p in (ROOT / folder).glob('*.md')}
+        for project in PROJECT_PATHS:
+            dated = []
+            for order, (slug, _, href, *rest) in enumerate(project['chapters']):
+                if slug in sources and (self.output / href).is_file():
+                    _, created, updated, _ = build.read_article_source(sources[slug])
+                    if updated or created:
+                        dated.append((updated or created, order, href))
+            if dated:
+                _, position, href = max(dated)
+                self.assertEqual(latest.get(project['id']), href if position else None,
+                                 project['id'])
         index = (self.output / 'blog.html').read_text(encoding='utf-8')
         zebra_card = next(card for card in index.split('</article>') if 'data-blog-project="zebra"' in card)
         self.assertIn('datetime="2026-12-02"', zebra_card)

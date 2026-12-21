@@ -4,21 +4,22 @@ tags: [inference, kv-cache, moe-serving, tool-calling, validation]
 category: technical-blog
 status: engineering-tutorial
 created: 2026-12-09
+updated: 2026-12-21
 ---
 
 <span id="qwen25-3b-tool-call-controllers-and-single-gpu-moe-serving-cutovers"></span>
 
 # Why a small request waits behind a big prompt
 
-You send a ten-word question to a local language model server that just passed its health check at `55` tokens per second, and the screen sits frozen for half a minute. Meanwhile, in a table-analysis task, a frozen 3-billion-parameter model writes out the right arithmetic steps in English and still prints the wrong final number.
+Suppose you switch the model behind `local-default`. Your first request comes back at 55 tokens per second. Then a teammate submits a long document and your next question takes half a minute to show its first word. Did the switch work?
 
-Both failures come from conflating two layers. On the serving host, an idle speed check measures token output on an empty queue and hides **single-slot prompt queueing** behind a giant input. In the small model, prose reasoning mixes **step planning** with **floating-point execution**—asking a neural network to copy and sum hundreds of decimals in text.
+I’d start with the request ID. Find the routing entry for that ID, follow it to the worker that handled the request, and check which weights that worker had loaded at the time. The name you typed can stay the same through a server change.
+
+Once you know which worker answered, look at when it started. A fast answer can spend most of its life waiting in a queue.
 
 ## Separate prompt queues from tool execution {#1-visual-walkthrough-tiered-serving-typed-control}
 
-In a mixed local deployment, requests arrive on one OpenAI-compatible `/v1/chat/completions` bus and split across tiers by job shape. Heavy chat traffic targets a Mixture-of-Experts (MoE) model—an architecture where only a subset of specialized sub-networks activates per token—split across 24 GB of graphics memory (VRAM) and 250 GiB of host RAM (DDR5). Structured tool routines stay on a local 3B controller, and deterministic merge gates validate output without spending model tokens.
-
-Walk left to right through Figure 1: incoming traffic enters the shared router, chooses between the tiered MoE lane and the local JSON controller, and clears zero-token checks before a response leaves.
+Figure 1 shows two kinds of work that can start with the same chat interface. Follow the document request to the large model first. Later we’ll follow a separate classroom example where a small model asks Python to calculate a number.
 
 <figure class="kunling-figure" id="heterogeneous-control-plane-figure">
 <div class="diagram-scroll-frame"><img src="figures/heterogeneous-inference-control-plane.svg" alt="Heterogeneous inference control plane routing OpenAI-compatible requests across Tier 2 125B-A6B MoE on 24 GB GPU plus 250 GiB DDR5, Tier 3 local continuity and constrained JSON controller, and on-demand media pools gated by 0-token checks" loading="eager" decoding="async"></div>
@@ -29,21 +30,23 @@ Every request pays three separate delays: waiting for an open execution slot, re
 
 <div class="math-formula"><code>end-to-end latency = queue wait + prefill time + decode time</code></div>
 
-A single `160k`-token prefill occupies the sole execution slot and stalls a `10`-token prompt behind it even while decode throughput looks unchanged once generation starts. In Figure 2, Lane A separates that prefill contention from weight-identity checks and 8-bit key-value (INT8 KV) attention caching; Lane B keeps table arrays inside Python behind `@ref_k` handles so the 3B model never copies raw floats through text.
+Imagine a server that runs one request at a time. A 160,000-token document takes the slot at second 0 and releases it at second 31.5. A short question arrives at second 1.5. It waits 30 seconds before the server even reads it. At 55 tokens per second, writing a 55-token reply would take about one more second. Doubling output speed would save roughly half a second.
+
+These are example timings. To test the explanation, send the same short question first to an idle worker and then behind the document. Compare the wait before processing starts. Figure 2 shows where to look on the serving side (lane A).
 
 <figure class="kunling-figure" id="qwen-kv-speculative-serving-figure">
 <div class="diagram-scroll-frame"><img src="figures/qwen-kv-speculative-serving.svg" alt="Execution trace showing single-slot 160k prefill contention versus tiered VRAM+DDR5 INT8 KV serving in Lane A, and the frozen Qwen2.5-3B constrained JSON tool-call controller with typed reference store in Lane B" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 2 — Serving contention and typed tool control.</strong> Lane A checks prefill blocking and loaded model weights; Lane B validates JSON tool proposals against host-owned array handles. <a href="figures/qwen-kv-speculative-serving.svg">SVG →</a> · <a href="figures/qwen-kv-speculative-serving.drawio">Draw.io →</a></figcaption>
 </figure>
 
-To keep short interactive turns out of long background queues, a dual-node layout pins warm prompt prefixes on the primary lane and routes overflow to a standby server only after verifying context fit and circuit-breaker state (Figure 3).
+Would moving the short question help? The standby worker needs room for the request and may have to read the whole conversation again. Follow Figure 3 from the primary worker to the standby and compare that extra reading time with the queue wait you could avoid.
 
 <figure class="kunling-figure" id="qwen-dual-node-failover-trace-figure">
 <div class="diagram-scroll-frame"><img src="figures/qwen-dual-node-failover-trace.svg" alt="Dual-node 262K failover and KV prefix pinning architecture routing interactive turns to the primary master with an alternate route if the first choice cannot serve the request" loading="eager" decoding="async"></div>
 <figcaption><strong>Figure 3 — Dual-node failover and prefix pinning.</strong> Interactive turns stay isolated from single-slot background prefills through an explicit standby route. <a href="figures/qwen-dual-node-failover-trace.svg">SVG →</a> · <a href="figures/qwen-dual-node-failover-trace.drawio">Draw.io →</a></figcaption>
 </figure>
 
-Figure 4 adds the concrete hardware topology: Node-A serves primary interactive traffic while Node-B holds an RTX A5000 hot-standby instance plus a dedicated vision sidecar, checking prompt fit at every hop and logging each skipped or failed tier instead of falling through silently.
+In Figure 4, Node B has an RTX A5000 and a separate service for images. If a request stays on Node A, look for the reason the router skipped B. A skipped worker and a worker that tried and failed call for different fixes.
 
 <figure class="kunling-figure" id="strata-dual-node-hot-standby-figure">
 <div class="diagram-scroll-frame"><img src="figures/strata-dual-node-hot-standby.svg" alt="Dual-node hot-standby local LLM serving architecture routing OpenAI-compatible agent requests across Node-A Primary and Node-B A5000 Strata Standby with a vision sidecar and alternate serving tiers" loading="eager" decoding="async"></div>
@@ -89,30 +92,51 @@ When the model tried nesting a column lookup inside `sum`, a short schema error 
 
 ### Minimal Cutover & Controller Contract {#minimal-cutover-controller-contract}
 
-You can test both boundaries locally in Python without a GPU server—checking artifact identity before accepting a cutover and resolving `@ref_k` handles inside the host process:
+Try this offline. The two rows below stand in for a router log and a worker’s load record. The fields are invented for the exercise. A real deployment needs a record tied to the correct worker and load event. The chat response’s `system_fingerprint` alone won’t tell you the checkpoint filename.
+
+```python
+route = {"request": "r7", "worker": "B", "load": 12}
+loads = {("B", 11): ("old", "Q5"), ("B", 12): ("new", "Q5")}
+
+def matches_release(row):
+    key = row["worker"], row["load"]
+    return loads.get(key) == ("new", "Q5")
+
+print(matches_release(route))
+print(matches_release(dict(route, load=11)))
+print(matches_release(dict(route, worker="A")))
+```
+
+You get `True`, `False`, `False`. For load 11 we know the worker had old weights. For A we have no matching record. Keep those explanations separate when investigating a failed check.
+
+Now try the classroom example on three prices. The model supplies a JSON instruction. Python keeps the values and returns a reference to the sum.
 
 ```python
 import json
 
-def verify_cutover(resp: dict, artifact: str, quant: str) -> bool:
-    return (quant in artifact) and (resp.get("system_fingerprint") == artifact)
+refs = {"@ref_1": [2, 3, 4]}
 
-class Controller:
-    def __init__(self, tools: dict) -> None:
-        self.tools, self.refs = tools, {}
+def step(raw):
+    call = json.loads(raw)
+    if call.get("action") == "refuse":
+        return "refused"
+    key = call.get("ref")
+    if not isinstance(key, str) or key not in refs:
+        return "retry"
+    if call.get("action") == "final":
+        return refs[key]
+    if call.get("tool") != "sum" or not isinstance(refs[key], list):
+        return "retry"
+    handle = f"@ref_{len(refs) + 1}"
+    refs[handle] = sum(refs[key])
+    return handle
 
-    def step(self, raw: str) -> dict:
-        msg = json.loads(raw)
-        if msg["action"] == "refuse": return {"status": "refused"}
-        if msg["action"] == "final": return {"status": "done", "result": self.refs.get(msg.get("ref", ""))}
-        fn = self.tools.get(msg.get("tool", ""))
-        if not fn: return {"status": "retry", "error": f"unknown_tool; available={sorted(self.tools)}"}
-        args = {k: self.refs[v[1:]] if isinstance(v, str) and v.startswith("@") else v
-                for k, v in (msg.get("args") or {}).items()}
-        h = f"ref_{len(self.refs) + 1}"
-        self.refs[h] = fn(**args)
-        return {"status": "ok", "handle": f"@{h}"}
+print(step('{"tool":"sum","ref":"@ref_1"}'))
+print(step('{"action":"final","ref":"@ref_2"}'))
+print(step('{"tool":"sum","ref":"@ref_9"}'))
 ```
+
+You should see `@ref_2`, then `9`, then `retry`. Change the last reference to a nested object. The controller asks for a retry again because it expects the name of a stored result. This small exercise covers the handoff to Python. The 200-row task also needs slicing, squaring and division.
 
 ## How we checked local cutovers and the 3B controller {#3-applied-in-my-project}
 
