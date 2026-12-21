@@ -2,6 +2,16 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## From a product interview to a project page
+
+A product team needs to decide what the user should see when information arrives late or incomplete. Give the reader that decision before naming the code.
+
+* [PDF viewer](https://1235357.github.io/projects/browser-rag-evidence-inspector.html) - Start a search in A, open B, then let A finish. B should keep its own highlights. Ask which IDs the viewer checks. An empty B alone cannot distinguish correct filtering from a broken search. Run a matching query in B too.
+* [Support assistant](https://1235357.github.io/projects/cs496-support-evidence-gate.html) - Compare an unknown version with a known incompatible version. Ask a follow-up in the first case and withhold the fix in the second.
+* [Tool selection](https://1235357.github.io/projects/qwen-tool-call-controller.html) - Keep the original seven tests separate from the ten new tasks. Ask what a valid JSON call can still get wrong.
+
+When a job description suggests a useful test, write it as an exercise until someone runs it. Keep applicant details in the recruiting tracker. Check each rendered page by slug after editing shared copy. Two course descriptions can start with the same words and describe entirely different projects.
+
 ## December 21 - What can a reviewer check in a minute?
 
 An applied AI posting asked for a project, the problem behind it and a lesson from building it. In [Agent Continue](../agent-continue-blog.md), compare a paused bridge (HTTP 423) with an unconfigured endpoint (publicDiscovery.skipped). Ask the reader which connection remains untested. Link each result to the probe that produced it. Include a speed claim only with the timing method, environment and measurements.

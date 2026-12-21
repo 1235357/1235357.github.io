@@ -109,6 +109,12 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
             with self.subTest(resume_page=slug):
                 html = (dist / 'projects' / f'{slug}.html').read_text(encoding='utf-8')
                 self.assertIn('id="brief-title"', html)
+                if slug == 'browser-rag-evidence-inspector':
+                    self.assertIn('CS 381', html)
+                    self.assertNotIn('CS 461', html)
+                if slug == 'qwen-tool-call-controller':
+                    self.assertIn('CS 461', html)
+                    self.assertNotIn('CS 381', html)
                 self.assertIn(evidence_text, html)
                 self.assertIn('aria-label="Scope and attribution"', html)
                 self.assertNotIn('Scope &amp; attribution:', html)

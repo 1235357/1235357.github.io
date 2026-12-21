@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build tools for debugging AI agents. My work ranges from tracing a stalled command across two computers to finding the page in an annual report that supports an answer.",
+  "intro": "I build tools for debugging AI agents. When a command stalls, I trace how far it got. When an answer looks wrong, I follow its citation back to the page.",
   "availability": "Seeking a Summer 2027 internship in applied AI, software or forward deployed engineering",
   "selected_projects": [
     "agent-continue",
@@ -197,7 +197,7 @@
       "period": "2026–present",
       "phase": "MV3 extension · Windows bridge · OpenSSH",
       "summary": "The browser says “connected.” Why didn’t Linux run the command?",
-      "description": "The browser talks to a Windows bridge. The bridge opens a separate connection to Linux over SSH. Only the first link needs to work for the browser to show a green light.",
+      "description": "The browser shows a green light, but the command never reaches Linux. Which connection did the browser actually check?",
       "details": [
         "I built a self-test that checks the bridge, device pairing and command access separately. If the bridge answers but the command check times out, I look at the SSH connection next.",
         "Both relay routes check permissions before forwarding a command over SSH. Revoking access should stop the next command."

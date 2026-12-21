@@ -181,7 +181,7 @@ RESUME_CASE_STUDIES = (
                 'Verified in native Windows Chromium.',
             ),
         ),
-        'boundary': 'In this individual Northwestern CS 381 project, I split UI status projection, record-pane lifetime, and query bindings into three explicit modules and wrote the eight lifecycle and ownership regression tests plus the Windows Chromium smoke check. Checking document and query epoch IDs at the view boundary adds small state-tracking overhead in exchange for stopping stale worker replies from overwriting a newly opened PDF.',
+        'boundary': 'You search one PDF and open another before the results arrive. Which document gets the highlights? In my Northwestern CS 381 project, I gave each document and query an ID so the viewer can discard late results. I separated the status display, record pane and search controls, wrote eight regression tests and ran a smoke check in Chromium on Windows.',
     },
     {
         'slug': 'qwen-tool-call-controller',
@@ -201,22 +201,22 @@ RESUME_CASE_STUDIES = (
         ),
         'decisions': (
             (
-                'Controller owns state',
-                'Restricted Qwen to JSON proposals while Python validates args and stores outputs by ref.',
+                'Who runs the tool?',
+                'Qwen proposes a call in JSON. Python checks its arguments and saves a reference to the result.',
                 'Fixed suite rose from 0 / 7 to 7 / 7.',
             ),
             (
-                'Actionable error stops',
-                'Returned typed validation errors and explicit unsupported-tool stops.',
-                'Passed expected refusal cleanly.',
+                'What if the tool is unavailable?',
+                'Python rejects unsupported tools and reports which check failed.',
+                'The original tests counted a correct refusal as a pass.',
             ),
             (
-                'Semantic error probe',
-                'Tested 10 extra tasks to catch valid JSON calls picking the wrong tool.',
-                '7 / 10 passed; 3 isolated planner limits.',
+                'What can slip through?',
+                'I added ten tasks to see whether Qwen chose the right tool.',
+                'Seven passed. I examined the other three for planning errors.',
             ),
         ),
-        'boundary': 'In this individual Northwestern CS 461 study, I kept Qwen2.5-3B-Instruct frozen and moved tool validation, argument checking, and output reference storage into a deterministic Python controller. That shift raised the fixed test suite from 0 / 7 to 7 / 7 (including expected refusals), while a 10-task extension set (7 / 10) isolated the remaining tradeoff: schema validation catches malformed arguments, not semantically wrong tool choices.',
+        'boundary': 'With the Python controller, the system passed all seven original tests. Then I tried ten more tasks. It passed seven. A call can have perfectly valid arguments and still ask the wrong tool to do the job. For this solo CS 461 project at Northwestern, I kept Qwen2.5-3B-Instruct frozen and changed how Python handled its requests.',
     },
     {
         'slug': 'cs496-support-evidence-gate',
@@ -239,22 +239,22 @@ RESUME_CASE_STUDIES = (
         ),
         'decisions': (
             (
-                'Filter version pre-prompt',
-                'Checked product and release tags before retrieval chunks enter the prompt.',
-                'Blocked cross-version instructions deterministically.',
+                'Does the fix apply to this release?',
+                'The assistant compares the product and release on each support page with the device in the question.',
+                'Only matching instructions reach the model.',
             ),
             (
-                'Split missing vs. failed',
+                'When should the assistant ask a question?',
                 'Ask for clarification on missing facts. If a known prerequisite fails, halt before generation.',
-                'Unified gate for hardware and numeric limits.',
+                'The same rule applies to hardware requirements and numeric limits.',
             ),
             (
-                'Source-linked receipts',
-                'Emitted local inspection bundles binding every draft claim to its verified passage.',
-                'Zero silent network or model calls on inspect.',
+                'Where did that instruction come from?',
+                'Open the saved record to compare each claim with the passage behind it.',
+                'You can check the draft offline without running the model again.',
             ),
         ),
-        'boundary': 'I built this Python prototype independently for Northwestern CS 496—separate from the team Forge × Zebra practicum. Splitting missing facts (ask a follow-up question) from failed prerequisites (halt before generation) trades fewer immediate replies for stopping version-mismatched troubleshooting steps, and every inspection writes an immutable local receipt with zero silent network calls.',
+        'boundary': 'A customer asks how to fix a device but leaves out the software version. My assistant asks which version they use. If they give a version that rules out the fix, it stops before drafting instructions. I built this Python prototype for CS 496 independently of the Forge × Zebra team project.',
     },
     {
         'slug': 'llava-gi',
@@ -291,6 +291,6 @@ RESUME_CASE_STUDIES = (
                 'Open GitHub repo and Hugging Face checkpoint.',
             ),
         ),
-        'boundary': 'I collaborated on this non-clinical research study at Wenzhou-Kean University, helping prepare Kvasir-VQA image–question pairs, audit train/validation splits for duplicate clinical frames, and run reproducible PEFT LoRA evaluation with ROUGE-1 and CIDEr scripts on memory-bounded GPUs. Because surface text overlap does not equal clinical validity, this remains a research benchmark only; teammate Lareina2441 hosts the public code and checkpoint.',
+        'boundary': 'Two questions about the same image can end up on opposite sides of a train-validation split. At Wenzhou-Kean University, I helped prepare Kvasir-VQA image and question pairs and checked the splits for repeated frames. I also helped run LoRA evaluations on GPUs with limited memory. ROUGE-1 and CIDEr measure agreement with reference text. Clinical accuracy would need a separate assessment. My teammate Lareina2441 hosts the code and checkpoint.',
     },
 )
