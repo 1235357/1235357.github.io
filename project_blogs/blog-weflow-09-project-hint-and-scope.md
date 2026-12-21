@@ -16,9 +16,15 @@ tags:
 
 # A Project Hint Cannot Grant Access to Another Room
 
-“Can we ship on Tuesday?” Imagine testing a search tool with a sample Packaging chat. You type `release window`. Its handoff says Thursday. The first result comes from Training, a room you can’t access. How did it get into the results?
+“Can we ship on Tuesday?” You search for `release window` and get two messages. Which one would you quote?
 
-The search tool gives Packaging twice the usual points. But it still lets every room compete. Try scoring these two matches.
+> **Training** — Release window. Tuesday is reserved for onboarding.
+
+> **Packaging** — The release window moved to Thursday. Approval is pending.
+
+You’re answering in Packaging, and the reader only has access to that room. In this example, the search made two mistakes easy to miss. It showed a message from a restricted room, and the word *Thursday* is much easier to spot than *pending*.
+
+I used these short messages in a search exercise so I could change one thing at a time. First, what happens if I give the reader’s project extra points?
 
 ## Soft Preference Boost vs. Hard Scope Filter
 
@@ -34,7 +40,7 @@ What if you quadruple the bonus? Packaging wins, but Training still appears belo
 
 ## Why did the other Packaging message disappear?
 
-Here are the three sample passages with the original 2× bonus. P2 belongs to Packaging. Why doesn’t it appear in either result?
+The third message, P2, says “The rollback owner will review the migration.” It belongs to Packaging, yet neither search returns it. Look at the words in the query again. Neither *release* nor *window* appears in P2. A reader can have permission to see a message even when a keyword search misses it.
 
 | Passage | Matches | Packaging Boost (`2×`) | Hard Packaging Scope |
 | --- | --- | --- | --- |
@@ -48,11 +54,7 @@ Yingda Yu and the Spartina contributors built WeFlow and PowerContext. Their cha
 
 I built the test harness and the three sample passages. In [Systems Lab](browser-rag/systems-lab.html#sl-context-scope), leave **Project preference** and **Allowed room** on Packaging. Change **Ranking bonus** to 4× and click **Compare searches**. Packaging now leads 8 to 6. Look at the second row. Anyone who can see that list can still read the Training message.
 
-Now search for `rollback`. Why does P2 appear in both lists this time? The room was right all along. The first query had no words in common with P2.
-
-Once the assistant finds the right handoff, [how does it pick the right chat window](blog-weflow-10-window-identity.html)? You can also trace [a handoff between rooms](blog-weflow-07-context-in-a-real-workflow.html) or try [the same problem with Zebra documentation](blog-zebra-03-rank-the-right-faq.html).
-
-- Overview and tests: [WeFlow-Harness brief](projects/weflow-harness.html), PowerContext scope tests in [`test_v600_power_context.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73), and SQL domain filters in [`rbac_hybrid_rag.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L111-L140).
+Now search for `rollback`. P2 should appear in both lists. Leave the allowed room alone and switch the project preference to Training. Search for `release window` again. The ranking changes, but the room filter still returns P1 alone.
 
 ## What if the keyword only exists in another room? {#quick-unseen-self-check}
 
@@ -60,7 +62,7 @@ Keep the active room set to Packaging and search `onboarding`, which appears onl
 
 <details>
 <summary>Check yourself</summary>
-<p>Soft preference returns <code>T1</code>; hard room scoping returns zero hits. The assistant must report that no Packaging record supports the question instead of borrowing Training's schedule.</p>
+<p>The ranking still shows T1. The room filter returns nothing. A useful reply would be “I couldn’t find an onboarding date in Packaging.”</p>
 </details>
 
 ## Would you ship a change that puts Thursday first?
@@ -76,3 +78,15 @@ Here is a small regression test you can repeat with the three sample passages. R
 | `rollback` | P2 | P2 |
 
 The last row catches a tempting shortcut. Returning an empty list for every query hides T1, but it also hides the rollback note that the reader needs. Check both what disappeared and what stayed.
+
+## So can we ship?
+
+Here’s the answer I’d send in Packaging.
+
+> The release window moved to Thursday. We’re still waiting for approval. Who can confirm the go-ahead?
+
+Try deleting “Approval is pending” from P1 on paper. The scores stay exactly the same. Now the message says nothing about approval, so I’d change the second sentence to “I don’t know whether it’s approved.” That one edit gives you a separate test for how the assistant reads the passage it retrieved.
+
+Once the assistant finds the right handoff, [how does it pick the right chat window](blog-weflow-10-window-identity.html)? You can also trace [a handoff between rooms](blog-weflow-07-context-in-a-real-workflow.html) or try [the same problem with Zebra documentation](blog-zebra-03-rank-the-right-faq.html).
+
+- Overview and tests: [WeFlow-Harness brief](projects/weflow-harness.html), PowerContext scope tests in [`test_v600_power_context.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73), and SQL domain filters in [`rbac_hybrid_rag.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L111-L140).

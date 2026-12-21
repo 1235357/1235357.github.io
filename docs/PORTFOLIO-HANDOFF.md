@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 14 of 51 articles reviewed
+
+[WeFlow chapter 9](../project_blogs/blog-weflow-09-project-hint-and-scope.md) follows a release question through ranking, permissions and the final reply. Keep the two messages aligned with systems-lab.mjs. Removing the pending sentence is a paper exercise. Chapter 10 follows the reply to its destination.
+
 ## December 21 - 13 of 51 articles reviewed
 
 [WeFlow chapter 8](../project_blogs/blog-weflow-08-qualify-one-record.md) separates a missing score from a real zero. Run the Python example twice, changing the third score to zero. The retry list should empty. Next, check how chapter 9 explains project hints and access.
