@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 10 of 51 articles reviewed
+
+[WeFlow chapter 5](../project_blogs/blog-weflow-05-evidence-and-completion.md) distinguishes a repeated row from two posts. The standalone Python exercise checks missing, wrong-room, duplicate and repeated events. Changing the operation key alone also leaves delivery unresolved. Continue with chapter 6.
+
 ## December 21 - 9 of 51 articles reviewed
 
 [WeFlow chapter 4](../project_blogs/blog-weflow-04-production-ops.md) now includes a standalone Promise experiment. Run the snippet in a fresh console. The notes must appear before the catalog finishes. The example simulates timing. Next, follow an uncertain delivery in chapter 5.
