@@ -227,3 +227,16 @@ The Financial RAG project asked about revenue in 2024. Its first link asked abou
 For the next edit, follow the first link with the question still in mind. Keep the metric, date and units fixed until the reader can answer. Then vary one detail. In this fictional table, changing only the year changes the answer from $240 million to $180 million. Both answers cite the same page.
 
 The same distinction comes up in recruiting software. A job board can show a submission notice when it opens an external form. To practice event tracking, model two visits to one listing and one acknowledgement from the employer. Count one application. Keep the original acknowledgement date. Use synthetic events in public examples.
+
+### 21 Dec 2026 | What would a customer learn from a faster answer?
+
+[Brown Technologies, AI Applications Intern](https://app.joinhandshake.com/jobs/12270221) combines customer walkthroughs with experiments on accuracy, latency and cost. Try this rehearsal with the [two-year table](https://1235357.github.io/browser-rag/index.html#source-exercise-title).
+
+A customer asks whether removing the header will make the report assistant faster. Before timing it, ask which answer they would trust if both years shared a citation.
+
+1. Keep the model, prompt and row fixed. Run both year questions with the dates and unit present. Repeat with just the dates removed.
+2. For each run, record the input, answer, elapsed milliseconds and token count. Record price only if the runtime supplies a rate. Separate a cold start from repeated calls.
+3. Check amount, unit and year together. With the dates missing, ask the assistant to flag the missing dates. A lucky guess deserves its own label.
+4. Show the customer the two inputs side by side. Can they tell which change caused the assistant to lose the year?
+
+Publish measurements only after running the comparison. The interactive table supplies the example data.
