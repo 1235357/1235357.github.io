@@ -258,3 +258,15 @@ The [SyntheticFi growth engineering posting](https://www.linkedin.com/jobs/view/
 Start with a hypothetical buyer and an expired address. Ask which part of the record changes when the reviewer finds a current address. Contact quality changes. Product fit stays fixed. Walk through the source, export and draft approval in that order.
 
 The previous page listed the scorecard three times. Keep one comparison and spend the remaining space showing what the reviewer can decide. Credit the founder for the demonstration. The five providers describe the size of the comparison. A conversion rate would need separate sales records.
+
+### Editing the case studies after a recruiting conversation
+
+Read the first question aloud. Cover the rest of the page and predict what the next paragraph should explain. If the answer is a list of tools, look for the decision those tools helped someone make.
+
+- Agent Continue. Put two Allow buttons on the same imaginary screen. Explain how the extension distinguishes the permission prompt from the toolbar. Keep the test case separate from a report of a real incident.
+- WeFlow. Pick one message and change who can read it. Show when it leaves the search results. Name the original authors and identify the tests and lab I contributed.
+- OSEF. Explain the 71.87% and 8.01% scores as two different success criteria. Then hold the predictions fixed and compare the two ways of marking time. A reader should be able to explain why the ranking changes.
+- Local inference. Ask what happens when the model needs data sitting in system memory. Keep configuration numbers separate from measured response times.
+- ReviewReceipt. Swap two answers. Ask whether the reviewer still chooses the same one. State who built each tool.
+
+For future job leads, save a public job link and the engineering question it raises here. Publish a project change when there is a concrete test, design decision or result to explain. Keep personal correspondence and unfinished interview exercises out of the public site.

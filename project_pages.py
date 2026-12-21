@@ -205,13 +205,13 @@ function syncPolicyFromDisk() {
                 'A file operation can run over SSH even when the desktop is unavailable for mouse clicks.',
             ),
             (
-                '03 · Paired-Button Consent Guard',
-                'Require visible paired Deny+Allow siblings and deny-first rules so outer toolbars cannot trigger silent approvals.',
-                'Verified by deterministic DOM consent tests.',
+                '03 · Is this the right Allow button?',
+                'Imagine a toolbar and a permission prompt both show Allow. A search for the word alone could pick the toolbar.',
+                'The extension checks for reasons to refuse first. It looks for a visible Deny button beside Allow in the same prompt. The toolbar button alone fails that check. I used automated tests to check how the extension picks a button.',
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I created and maintain Agent Continue at Spartina Technology, including the cross-browser MV3 extension, the Windows-to-Linux OpenSSH bridge, and the L1–L6 self-test probes. The 18 core shell, file, and SSH tools run headlessly, while the eight Windows UI automation tools require an unlocked desktop and stay behind a kill switch; API keys and Operator PINs never enter extension storage.',
+        'boundary': 'I built the browser extension, the Windows bridge that calls Linux over OpenSSH, and the six connection checks. When a command stalls, I look for the last check that passed and the first one that failed. A skipped check leaves that part of the route untested.',
     },
     {
         'slug': 'weflow-harness',
@@ -284,7 +284,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Yingda Yu and the Spartina contributors built the original WeFlow codebase. On top of that Apache-2.0 base, I built the verification harness, pre-fusion role-filtering tests, dual-OS Linux and Windows CI gates, architecture diagrams, and the five-stage browser lab so readers can inspect each safety check without installing desktop hooks.',
+        'boundary': 'Yingda Yu and the Spartina contributors built WeFlow under Apache-2.0. I built the browser lab and automated tests for Windows and Linux. The tests check that a message the reader cannot access drops out before the search engine combines its rankings. In the lab, you can follow one message through all five steps.',
     },
     {
         'slug': 'osef-video-evidence',
@@ -348,23 +348,23 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'decisions': (
             (
-                '01 · Condition Plans per Interval',
-                'Condition the Evidence-to-Plan adapter on each candidate span rather than pooling the full video.',
-                'Separates distinct action orders inside one video.',
+                '01 · Which steps belong to this clip?',
+                'A long video can show several tasks. If we summarize the whole video once, two clips get the same context.',
+                'We give the model each candidate clip separately so it can predict a different sequence of steps for each one.',
             ),
             (
-                '02 · Decode-Time Compatible Mass',
-                'Sum probabilities across overlapping same-video spans predicting the identical complete action sequence.',
-                '+2.40 to +6.79 pp joint success without retraining.',
+                '02 · When should two clips count together?',
+                'Two overlapping clips from the same video may show the same steps. We add their probabilities only when the full sequence matches, including the order.',
+                'Across three datasets, this change raised joint success by 2.40 to 6.79 percentage points without retraining the model.',
             ),
             (
-                '03 · Single-Reference & Endpoint Audit',
-                'Require one reference to match video, plan, and IoU, and test raw vs. 16-bin endpoints on fixed outputs.',
-                'Surfaced 71.87% -> 8.01% gap and +2.40 -> −3.10 shift.',
+                '03 · How often did we find the right moment too?',
+                'On three-step NIV examples, 71.87% of predictions got the steps right. Only 8.01% also picked the right video and enough of the right interval for the same reference.',
+                'We scored the same predictions twice. With reference times rounded to a 16-bin grid, our method led by 2.40 percentage points. With the original times, it trailed by 3.10.',
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I am the first author of arXiv:2607.29401v3, leading the CVSPP benchmark audit, the interval-conditioned E2P adapter experiments, and compatible-mass decoding. Because scoring rules can flip rankings on fixed predictions, we keep the NIV endpoint sensitivity check and the DaRA and EventKitchen diagnostics separate from the main dev-cohort results.',
+        'boundary': 'As first author of arXiv:2607.29401v3, I led the benchmark review and experiments on how to combine evidence from video clips. I also checked how the scoring rules affected the comparison by holding the predictions fixed and changing only the reference times.',
     },
     {
         'slug': 'zebra-techdocs',
@@ -520,7 +520,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I co-developed this local serving and multi-agent control plane with Yingda Yu, founder of Spartina Technology, focusing on the 24 GB VRAM / 250 GiB DDR5 memory-tiering math, hot-standby failover routing, and zero-token build, test, and AST gates. Offloading cold MoE experts to system RAM trades peak throughput for fitting a 262K-context standby model on a single workstation GPU; private deployment details are omitted here.',
+        'boundary': 'Yingda Yu and I built the local model service. I worked out which parts of the model could fit in 24 GB of GPU memory and which could stay in 250 GiB of system memory. Keeping rarely used parts in system memory makes room on the GPU. When a request needs them, moving the data costs time. I also worked on routing requests to a standby model.',
     },
     {
         'slug': 'debate-engine',
@@ -607,7 +607,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                 ),
             },
         ),
-        'boundary': 'JerryshuaiwuDong and I co-authored DebateEngine (typed critique rounds, CIS uptake tracking, and SARIF CI export). I built ReviewReceipt independently in TypeScript, React, and Hono to test whether masking identities and flipping answer order changes human judgments. Neither tool replaces a human reviewer: structured critiques surface risks and dissent, and a person makes the final call.',
+        'boundary': 'JerryshuaiwuDong and I built DebateEngine to track which reviewer suggestions made it into a revision. I built ReviewReceipt to ask a different question. If you hide the authors and swap the order of two answers, does the reviewer still pick the same one?',
     },
 )
 
