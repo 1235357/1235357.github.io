@@ -114,7 +114,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p>Kill-switch gated screenshots, UI tree, input, clipboard, and browser open on an unlocked desktop.</p>
 </article>
 </div>
-<p class="course-bridge showcase-boundary"><strong>Scope &amp; attribution:</strong> Created by Zhentong Ye (Spartina Technology). The 8 toggleable UIA tools require an unlocked Windows desktop; the 18 core tools run headlessly and never persist API keys in extension storage.</p>
+<p class="course-bridge showcase-boundary">I created Agent Continue at Spartina Technology. The 18 core tools run without a visible desktop. Unlock Windows to use the eight optional tools that interact with windows and controls. The extension never saves API keys.</p>
 </section>'''
     return _page_shell(
         'Agent Continue — Architecture & Setup',

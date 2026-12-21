@@ -1,6 +1,31 @@
-# Portfolio & 6-Part GitBook Development Handoff
+# Editing the portfolio and engineering notes
 
-Every portfolio project lives inside one of the six Parts of the **Embedded Engineering Learning Notes GitBook** (`blog.html`) so visitors can jump seamlessly between project briefs, engineering notes, and live browser labs.
+A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
+
+## Lessons from the December 21 edit
+
+The previous handoff asked for a stock attribution line. Fifteen projects ended up with the same preamble. State the contribution directly. Credit the original WeFlow developers before naming the test harness I built. Keep the team Zebra practicum distinct from my individual CS 496 prototype.
+
+| What got in the way | What to do next time |
+| --- | --- |
+| Ten headings said “Applied in my project”. | Name the failure. [Right number, wrong year](https://1235357.github.io/05-generation-is-not-verification.html#applied-in-my-project) asks the reader to search FY2024 for a FY2025 answer. Preserve the old fragment. |
+| Readers needed to understand window handles before seeing the risk. | Open with [two chats named Support](https://1235357.github.io/blog-weflow-10-window-identity.html). Ask where the next reply will go. Keep this illustrative scenario distinct from an observed incident. |
+| A large check count looked like an accuracy score. | [Describe the checks](https://1235357.github.io/06-evaluation-labels-before-scores.html#applied-in-my-project) against four filings and 35 queries. Put the unsupported annual layouts next to that result. |
+| Repetition made the chapters sound mechanical. | Vary the headings. Keep controls like “Check yourself” consistent so readers can find the answer. |
+
+## When a job posting suggests an engineering problem
+
+1. Save the public posting, date, task and open question in the private learning repository. Keep applications, correspondence and customer records out of the public site.
+2. Build an exercise in the teaching handbook. Change “May could work” to “May was approved”. Which sentence supports a decision in meeting minutes? Label the input as simulated.
+3. Run the exercise. Keep the input, expected output, actual output and a regression case. Record who implemented each change.
+4. Publish only the work the author can demonstrate. Link the example to the implementation. If a new result changes a conclusion, edit the affected paragraph and say which condition changed.
+5. Read the deployed page from a résumé link on narrow and wide screens. Try the example without private tools. Follow its source. Document any gap for the next editor.
+
+The Markdown renderer and reference parser both need `attr_list` for explicit IDs. Compare generated IDs with the previous build too. Both parsers can agree on a broken link. Check the rendered text for labels injected by templates.
+
+Style references include [Google’s writing guide](https://developers.google.com/style/tone) and [Anyscale’s RAG guide](https://docs.anyscale.com/rag).
+
+## Selected paths
 
 | Selected work | GitBook Part | Reader check |
 | --- | --- | --- |
@@ -11,7 +36,7 @@ Every portfolio project lives inside one of the six Parts of the **Embedded Engi
 
 ## Update the site
 
-1. **Homepage & briefs**: Edit [portfolio.json](../portfolio.json), [project_pages.py](../project_pages.py), or [resume_case_studies.py](../resume_case_studies.py). Keep copy concise (`Problem → Mechanism → Verified Outcome`) with one honest Scope & attribution line per brief.
+1. **Homepage & briefs**: Edit [portfolio.json](../portfolio.json), [project_pages.py](../project_pages.py), or [resume_case_studies.py](../resume_case_studies.py). Preserve the project-scope anchor and specific contributor credits.
 2. **6-Part Learning Notes GitBook**: Register new notes in [project_paths.py](../project_paths.py) (`GITBOOK_PARTS` and `PROJECT_PATHS`) so the embedded GitBook hub (`blog.html`), sidebar tree ([rag_reading.py](../rag_reading.py)), and Project Map ([atlas.py](../atlas.py)) stay synchronized automatically.
 3. **URL & privacy invariants**: Preserve all résumé deep-link URLs and anchors (`projects/*.html`, `#cs496-precondition-gate`, `#reviewreceipt-blind`). Keep sibling teaching repos separate and exclude internal IPs, hostnames, credentials, and private client data.
 4. **Theme invariant**: Preserve Qingzhi ("晴纸") Sunlit Paper (`#fafaf8` / `#ffffff` / `#002fa7`) in [style.css](../style.css) and verify layouts at 390px and 1280px.

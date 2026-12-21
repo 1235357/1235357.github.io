@@ -1,6 +1,6 @@
-# Zhentong (Tony) Ye — Portfolio & 6-Part Engineering Learning Notes GitBook
+# Zhentong (Tony) Ye — Projects and engineering notes
 
-Personal GitHub Pages portfolio for Zhentong (Tony) Ye (Northwestern University MSCS), combining selected AI systems, first-author multimodal research, live browser labs, and an embedded **6-Part Engineering Learning Notes GitBook (Default Edition)** built on the single Qingzhi ("晴纸") Sunlit Paper light theme.
+Explore my applied AI projects, read the engineering notes or run a browser experiment. Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
 
 - **Portfolio:** [1235357.github.io](https://1235357.github.io/)
 - **Embedded 6-Part GitBook:** [Engineering Learning Notes](https://1235357.github.io/blog.html)

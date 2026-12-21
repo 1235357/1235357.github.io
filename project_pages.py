@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 
-from project_paths import PART_BY_PROJECT_ID, PROJECT_PATHS
+from project_paths import PROJECT_PATHS
 from resume_case_studies import RESUME_CASE_STUDIES
 
 
@@ -52,7 +52,7 @@ PROJECT_BRIEFS = (
         'period': 'Sept 2026 – Present',
         'metrics': (
             ('64 Docs · 48 Eval', '8-cell notebook + WebGPU PDF lab', '#002fa7'),
-            ('10 Notes', 'Part I GitBook + Draw.io SVGs', '#ff6b35'),
+            ('10 Notes', 'Part I with diagrams', '#ff6b35'),
             ('SHA-256 Pins', 'Verified ONNX weights & contract tests', '#4a6400'),
             ('UTF-16 Spans', 'Exact page & offset provenance', '#c59b00'),
         ),
@@ -115,7 +115,7 @@ export function assembleProvenanceContext(input) {
         'extra_sections': (
             {
                 'id': 'chapter-reading-map',
-                'eyebrow': 'PART I · GITBOOK CHAPTERS',
+                'eyebrow': 'PART I · READING GUIDE',
                 'title': 'Recommended reading order (10 Document RAG notes)',
                 'items': (
                     ('01 · Two Lifecycles', '../01-two-lifecycles.html', 'Offline indexing vs. online verification.'),
@@ -131,7 +131,7 @@ export function assembleProvenanceContext(input) {
                 ),
             },
         ),
-        'boundary': 'Scope & attribution: Built by Zhentong Ye; runs locally with pinned weights and keeps generated drafts unadjudicated.',
+        'boundary': 'I built the local demo with a fixed set of model weights. Check each draft against the original filing before using its figures.',
     },
     {
         'slug': 'agent-continue',
@@ -150,7 +150,7 @@ export function assembleProvenanceContext(input) {
             ('Gemini Guard', 'Paired Deny+Allow DOM check', '#ffd500'),
         ),
         'actions': (
-            ('Learning Notes GitBook · Part III', '../agent-continue-blog.html', True),
+            ('Read part III', '../agent-continue-blog.html', True),
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('6-Layer Explorer', '../agent-continue.html', False),
             ('v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
@@ -211,7 +211,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Scope & attribution: Created by Zhentong Ye (Spartina Technology); 8 UIA tools require an unlocked Windows desktop and keys never persist in Chrome.',
+        'boundary': 'I created Agent Continue at Spartina Technology. Its eight Windows automation tools need an unlocked desktop. Chrome never saves the keys.',
     },
     {
         'slug': 'weflow-harness',
@@ -227,11 +227,11 @@ function syncPolicyFromDisk() {
             ('34 MCP Tools', 'Role-pruned JSON-RPC registry', '#ff6b35'),
             ('4-Tier RBAC', 'Pre-fusion SQL domain filtering', '#002fa7'),
             ('5-Stage Lab', 'Browser parity across safety gates', '#047857'),
-            ('10 Notes', 'Part II GitBook + Draw.io SVGs', '#ffd500'),
+            ('10 Notes', 'Part II with diagrams', '#ffd500'),
         ),
         'actions': (
             ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/', True),
-            ('Learning Notes GitBook · Part II', '../blog-weflow-harness.html', False),
+            ('Read part II', '../blog-weflow-harness.html', False),
             ('Room recall note', '../blog-weflow-07-context-in-a-real-workflow.html', False),
             ('Durable draft note', '../blog-weflow-06-durable-draft.html', False),
             ('GitHub', 'https://github.com/1235357/weflow-harness', False),
@@ -284,7 +284,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Scope & attribution: Foundation by Yingda Yu & Spartina contributors; Zhentong Ye built the verification harness, dual-OS CI, SVGs, and 5-stage lab (Apache-2.0).',
+        'boundary': 'Yingda Yu and the Spartina contributors built the foundation. I built the verification harness, set up continuous integration on two operating systems and created the diagrams and five-stage lab (Apache-2.0).',
     },
     {
         'slug': 'osef-video-evidence',
@@ -309,7 +309,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ('7 Figures', '4 main + 3 supplement figures', '#c59b00'),
         ),
         'actions': (
-            ('Learning Notes GitBook · Part VI', '../blog-osef-video-evidence.html', True),
+            ('Read part VI', '../blog-osef-video-evidence.html', True),
             ('Benchmark audit', '../blog-osef-02-benchmark-audit.html', False),
             ('Scoring study', '../blog-osef-03-reference-sensitivity.html', False),
             ('arXiv v3', 'https://arxiv.org/abs/2607.29401v3', False),
@@ -364,7 +364,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Scope & attribution: First-author arXiv:2607.29401v3 by Zhentong Ye et al.; NIV/DaRA/EventKitchen diagnostics stay separate from main tables.',
+        'boundary': 'I’m the first author of arXiv:2607.29401v3. We report the NIV, DaRA and EventKitchen diagnostics separately from the main results.',
     },
     {
         'slug': 'zebra-techdocs',
@@ -384,7 +384,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
-            ('Learning Notes GitBook · Part V', '../blog-zebra-techdocs.html', False),
+            ('Read part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),
             ('Zebra GitHub', 'https://github.com/1235357/zebra-public-site-archive', False),
@@ -447,7 +447,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 ),
             },
         ),
-        'boundary': 'Scope & attribution: Team Forge practicum using public Zebra docs; CS 496 agent is Zhentong Ye’s separate individual prototype.',
+        'boundary': 'Our Forge practicum team reviewed public Zebra documentation. I built the CS 496 prototype separately to check whether a proposed answer fits the device version.',
     },
     {
         'slug': 'heterogeneous-systems',
@@ -520,7 +520,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Scope & attribution: Co-developed at Spartina Technology with Founder Yingda Yu; sanitized architecture only with zero internal hosts or secrets.',
+        'boundary': 'I developed this system with Yingda Yu, founder of Spartina Technology. The diagram shows how the components connect and omits private deployment details.',
     },
     {
         'slug': 'debate-engine',
@@ -540,7 +540,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Live Demo', 'https://1235357.github.io/debate-engine/', True),
-            ('Learning Notes GitBook · Part V', '../blog-debate-engine.html', False),
+            ('Read part V', '../blog-debate-engine.html', False),
             ('ReviewReceipt Note', '../blog-reviewreceipt-blind.html', False),
             ('DebateEngine GitHub', 'https://github.com/1235357/debate-engine', False),
             ('ReviewReceipt App', 'https://scopecheck-zye.app.space/', False),
@@ -607,7 +607,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                 ),
             },
         ),
-        'boundary': 'Scope & attribution: DebateEngine co-authored with JerryshuaiwuDong; ReviewReceipt built individually by Zhentong Ye. Automated critiques surface risks for human sign-off.',
+        'boundary': 'JerryshuaiwuDong and I built DebateEngine together. I built ReviewReceipt independently. The models flag potential problems for a person to review.',
     },
 )
 
@@ -713,14 +713,12 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     hub_href = standalone_hubs.get(case_href, case_href)
     reading_path = next((project for project in PROJECT_PATHS if project['hub_href'] == hub_href), None)
     reading_href = '../blog.html' if (output_dir / 'blog.html').is_file() else ''
-    reading_label = 'Open 6-Part Engineering Learning Notes GitBook →'
+    reading_label = 'Browse engineering notes →'
     if reading_path:
-        part = PART_BY_PROJECT_ID.get(reading_path['id'])
-        part_prefix = f'{part["numeral"]} · ' if part else ''
         for _, _, chapter_href, _ in reading_path['chapters']:
             if (output_dir / chapter_href).is_file():
                 reading_href = '../' + chapter_href
-                reading_label = f'Open Learning Notes GitBook ({part_prefix}{reading_path["short"]}) →'
+                reading_label = f'Read the {reading_path["short"]} notes →'
                 break
 
     # Keep action links strictly valid in partial synthetic builds.
@@ -816,7 +814,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         sections.append(('project-figure', 'Archived figure'))
     if archived_subsystems:
         sections.append(('subsystems-title', 'System components'))
-    sections.append(('project-scope', 'Scope & attribution'))
+    sections.append(('project-scope', 'My role'))
     section_links = ''.join(
         f'<a href="#{escape(anchor, quote=True)}">{escape(label)}</a>' for anchor, label in sections
     )
@@ -881,7 +879,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 {subsystems_html}
 <section class="portfolio-section" aria-labelledby="decisions-title">
 <div class="section-heading"><p class="eyebrow">DESIGN DECISIONS</p>
-<h2 id="decisions-title">{escape(brief.get('decisions_heading', 'Problem, mechanism & verified outcome'))}</h2></div>
+<h2 id="decisions-title">{escape(brief.get('decisions_heading', 'How the design works'))}</h2></div>
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
 </section>
 {extra_html}
@@ -890,7 +888,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 </section>
 <section class="portfolio-section project-brief-nav" aria-label="Explore other project briefs">
 <div class="section-heading"><h2>Explore other projects</h2></div>
-<p><a href="../index.html#projects">Project overview</a> · <a href="../blog.html">6-Part Learning Notes GitBook</a> · <a href="../atlas.html">Project map</a></p>
+<p><a href="../index.html#projects">Project overview</a> · <a href="../blog.html">Engineering notes</a> · <a href="../atlas.html">Project map</a></p>
 <details><summary>All project briefs</summary><div class="project-links">{sibling_links}</div></details>
 </section>
 </div>

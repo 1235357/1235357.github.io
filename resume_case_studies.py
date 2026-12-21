@@ -38,7 +38,7 @@ RESUME_CASE_STUDIES = (
                 'Locked planned forecast evaluation rules.',
             ),
         ),
-        'boundary': 'Scope & attribution: Anonymous client; Zhentong Ye’s audit and design work.',
+        'boundary': 'I audited the workflow and designed the changes described here. The client remains anonymous.',
     },
     {
         'slug': 'wku-overseas-lead-qualification',
@@ -73,7 +73,7 @@ RESUME_CASE_STUDIES = (
                 'Covers scoring, multilingual copy, and RFQs.',
             ),
         ),
-        'boundary': 'Scope & attribution: Private client records; Zhentong Ye’s benchmark and prototype work.',
+        'boundary': 'I built the benchmark and prototype. The underlying client records are private.',
     },
     {
         'slug': 'artisk-agent-product',
@@ -108,7 +108,7 @@ RESUME_CASE_STUDIES = (
                 'Verified by 41 architecture and citation tests.',
             ),
         ),
-        'boundary': 'Scope & attribution: Unpaid collaborative internship with AI-assisted coding; company repo is private.',
+        'boundary': 'I worked with the team during an unpaid internship and used AI coding tools. The company keeps its source code private.',
     },
     {
         'slug': 'newspulse-cs310',
@@ -124,7 +124,7 @@ RESUME_CASE_STUDIES = (
             ('Always-Up', 'Directional benchmark baseline', ORANGE),
         ),
         'actions': (
-            ('Part VI GitBook Notes', '../blog-newspulse-cs310.html', True),
+            ('Read part VI', '../blog-newspulse-cs310.html', True),
             ('Demo source', 'https://github.com/1235357/newspulse-cs310-demo', False),
         ),
         'decisions': (
@@ -144,7 +144,7 @@ RESUME_CASE_STUDIES = (
                 'Reproducible independently of team AWS stacks.',
             ),
         ),
-        'boundary': 'Scope & attribution: Team CS 310 build; Zhentong Ye authored the Python backtest, CLI, and public demo.',
+        'boundary': 'For our CS 310 team project, I wrote the Python backtest, built the command-line interface and created the public demo.',
     },
     {
         'slug': 'browser-rag-evidence-inspector',
@@ -180,7 +180,7 @@ RESUME_CASE_STUDIES = (
                 'Verified in native Windows Chromium.',
             ),
         ),
-        'boundary': 'Scope & attribution: Individual CS 381 UI ownership refactor and regression suite.',
+        'boundary': 'For CS 381, I refactored how the interface tracks which operation owns a result and wrote regression tests for it.',
     },
     {
         'slug': 'qwen-tool-call-controller',
@@ -215,7 +215,7 @@ RESUME_CASE_STUDIES = (
                 '7 / 10 passed; 3 isolated planner limits.',
             ),
         ),
-        'boundary': 'Scope & attribution: Individual CS 461 study on frozen Qwen2.5-3B-Instruct.',
+        'boundary': 'I tested tool calls for CS 461 with the weights of Qwen2.5-3B-Instruct held fixed.',
     },
     {
         'slug': 'cs496-support-evidence-gate',
@@ -231,7 +231,7 @@ RESUME_CASE_STUDIES = (
             ('Receipts', 'Immutable local audit trail', ORANGE),
         ),
         'actions': (
-            ('Part V GitBook Notes', '../blog-cs496-evidence-agent.html', True),
+            ('Read part V', '../blog-cs496-evidence-agent.html', True),
             ('Audit receipt note', '../blog-cs496-02-audit-the-receipt.html', False),
             ('GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
             ('Forge × Zebra', 'zebra-techdocs.html', False),
@@ -253,7 +253,7 @@ RESUME_CASE_STUDIES = (
                 'Zero silent network or model calls on inspect.',
             ),
         ),
-        'boundary': 'Scope & attribution: Individual CS 496 prototype; separate from the team Forge × Zebra practicum.',
+        'boundary': 'I built this prototype independently for CS 496. The Forge × Zebra practicum was a separate team project.',
     },
     {
         'slug': 'llava-gi',
@@ -269,7 +269,7 @@ RESUME_CASE_STUDIES = (
             ('PEFT LoRA', 'r=128, α=256 on small GPUs', ORANGE),
         ),
         'actions': (
-            ('Part VI GitBook Notes', '../blog-llava-gi.html', True),
+            ('Read part VI', '../blog-llava-gi.html', True),
             ('Training code', 'https://github.com/Lareina2441/LLaVA-GI', False),
             ('Checkpoint', 'https://huggingface.co/Lareina2441/LLaVA-GI', False),
         ),
@@ -290,6 +290,6 @@ RESUME_CASE_STUDIES = (
                 'Open GitHub repo and Hugging Face checkpoint.',
             ),
         ),
-        'boundary': 'Scope & attribution: Collaborative non-clinical WKU research; public artifacts hosted by teammate Lareina2441.',
+        'boundary': 'We conducted this non-clinical study together at WKU. My teammate Lareina2441 hosts the public materials.',
     },
 )

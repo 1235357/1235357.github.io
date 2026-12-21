@@ -111,6 +111,8 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertIn('id="brief-title"', html)
                 self.assertIn(evidence_text, html)
                 self.assertIn('aria-label="Scope and attribution"', html)
+                self.assertNotIn('Scope &amp; attribution:', html)
+                self.assertIn('My role', html)
                 self.assertIn('class="gz-brand-mark"', html)
                 self.assertIsNone(PRIVACY_LEAK_RE.search(html))
 
