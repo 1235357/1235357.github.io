@@ -91,7 +91,7 @@ Inspect the pinned [LLaVA-GI repository](https://github.com/Lareina2441/LLaVA-GI
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Catch split leakage beyond exact duplicates</p>

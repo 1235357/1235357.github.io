@@ -42,13 +42,13 @@ changed = reopened.stage_draft("sample-project", "weekly-01", "offline-fixture",
 assert changed["idempotent_replay"] and changed["payload"]["body"] == "Original"
 ```
 
-## Applied in My Project: WeFlow-Harness
+## How WeFlow restores a draft {#applied-in-my-project-weflow-harness}
 
 In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), `SocialDistributionHub` in [`connectors.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L337) enforces composite keys, watermark checks, and `list_publications()` readback; see [Ch 05](blog-weflow-05-evidence-and-completion.html) for delivery reconciliation.
 
-**Scope & Attribution:** Core hub by Yingda Yu and contributors; my harness tests verify sequential local SQLite replay without calling live social APIs.
+Core hub by Yingda Yu and contributors; my harness tests verify sequential local SQLite replay without calling live social APIs.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** Project A's queue is full (`2 / 2`). Project B stages `weekly-01` on `offline-fixture`. Does it succeed, and can it reuse Project A's `pub_id`?
 

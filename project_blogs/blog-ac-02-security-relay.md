@@ -48,15 +48,15 @@ Transports move bytes; **execution policy must run at the final local handler**,
 | Active | **Off** | **Denied (`computer_use_disabled`)** via fresh disk read |
 | Active | **On** | Runs path/command checks + shared audit log |
 
-## Applied in My Project: Agent Continue v5.9.1
+## How Agent Continue checks a request {#applied-in-my-project-agent-continue-v591}
 
 In [Agent Continue v5.9.1](projects/agent-continue.html) ([Showcase](agent-continue.html)), [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1422-L1452) and [`windows-full-mcp.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/native/desktop-commander/windows-full-mcp.mjs#L2293-L2317) call [`mcp-security.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/mcp-security.mjs#L256-L268), [`content.js`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/content.js#L475-L530) guards Gemini cards, and the [relay](https://github.com/Spartina-Technology/agent-continue-relay/blob/be035dbf76c194f887c75ddccf5f662e4da93997/src/relay-core.mjs#L88-L101) forwards keepalives statelessly; see [Systems Lab](browser-rag/systems-lab.html) and [Ch 03](blog-ac-03-l1-l6-recovery.html).
 
-**Scope & Attribution:** Spartina Technology release `v5.9.1`; source links verify local handler enforcement, whereas hosted relay telemetry requires live deployment metrics.
+Spartina Technology release `v5.9.1`; source links verify local handler enforcement, whereas hosted relay telemetry requires live deployment metrics.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** A client caches desktop tools at 9 a.m. At noon the operator pauses the bridge and disables Computer Use. At 1 p.m. the client calls a desktop tool over stdio. What stops it before and after lifting the pause?
 

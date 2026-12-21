@@ -51,7 +51,7 @@ python -B -m unittest -v test_reviewer_handoff.HandoffTests.test_selected_recomp
 
 *Scope & attribution:* The USB/Bluetooth case is a teaching fixture; public unit tests verify deterministic passage recomputation and stale-scope rejection offline. [Case study](projects/cs496-support-evidence-gate.html) · [Bundle](https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/CASE_WORKBENCH.md) · [Renderer](https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/reviewer_handoff.py#L44-L59) · [Capture checks](https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/retrieval_review.py#L23-L68) · [Tests](https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/test_reviewer_handoff.py#L26-L43) · [Precondition gate](blog-cs496-evidence-agent.html)
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 A fresh capture keeps the same URL and anchor after a paragraph is shortened; its new `COMPLETE.json` passes, yet someone reuses the prior review. Which two checks must run first?
 

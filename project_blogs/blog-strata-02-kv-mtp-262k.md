@@ -54,7 +54,7 @@ For full-attention layers only (`16` layers, `8` KV heads, `128` width = `32,768
 
 MTP commits strictly by **prefix**: if draft tokens 1–2 pass and token 3 fails, only **2 tokens** commit even if token 4 looks right alone.
 
-## 3. Applied in My Project
+## How Strata budgets memory for longer prompts {#3-applied-in-my-project}
 
 In **Heterogeneous Strata Serving**, applying KV math only to attention layers (leaving recurrent DeltaNet state fixed) fits `262k` prompts alongside hot experts in 24 GiB VRAM. Explore knobs in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata), revisit [Ch. 01 · MoE Offload](blog-strata-01-moe-offload.html), or continue to [Ch. 03 · Cutover](qwen-serving-cutover.html).
 
@@ -62,7 +62,7 @@ In **Heterogeneous Strata Serving**, applying KV math only to attention layers (
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## 4. Quick Unseen Self-Check
+## Check yourself {#4-quick-unseen-self-check}
 
 Two turns share identical history except for a changing UTC timestamp on line 1, yet turn 2 has cold TTFT. Separately, 4-token MTP fails often at position 1. What do you check?
 

@@ -44,7 +44,7 @@ DebateEngine's single-round `QuickCritiqueEngine` collects critic calls concurre
 
 *Scope & attribution:* Traces v0.2.0 quick-critique branches on invented shift-scheduling inputs without live provider calls. [Collection](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L255-L345) · [Quorum](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213) · [Judge fail](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L347-L383) · [Partial builder](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L435-L502) · [Schema](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67) · [SARIF export](blog-debate-engine.html)
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 A review returns `COMPLETED` with an approval on an overnight-shift patch, yet the only calendar-boundary critic timed out. What evidence must you obtain before merging?
 

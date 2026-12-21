@@ -92,7 +92,7 @@ The public console separates fixed synthetic mode, live caller-supplied AWS endp
 
 <a id="6-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Spot hidden normalization leakage</p>

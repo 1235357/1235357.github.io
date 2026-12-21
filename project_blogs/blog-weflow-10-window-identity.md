@@ -41,7 +41,7 @@ Grass uses the old handle to decide where to look first. To decide whether to ac
 | Title decoy | `102` | Matches | `B` | Ignore |
 | Reopened target | `103` | Renamed | `A` | Rebind & route here |
 
-## Applied in My Project: Grass Desktop Adapter
+## How Grass finds the reopened chat {#applied-in-my-project-grass-desktop-adapter}
 
 In the December 11 fix, we stopped the old worker as soon as its window belonged to another chat. We tested what happens when Windows reuses a number and when the original chat never comes back.
 
@@ -49,7 +49,7 @@ Finding the right window is only half the job. [Chapter 9](blog-weflow-09-projec
 
 We tested this with simulated windows. Before using the same approach in another app, reopen a chat and check whether its `AutomationId` stays the same and differs from the other chat’s ID. If either check fails, the adapter needs another way to identify the conversation.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** Remove window `103` while keeping `bound_id = "A"`. `IsWindow(101)` is true and both `101` and `102` match the title. Which window should run?
 

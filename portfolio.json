@@ -376,7 +376,7 @@
       "role": "Contributor · Northwestern The Forge",
       "period": "Fall 2026",
       "phase": "Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings",
-      "summary": "Our team reviewed 54 developer forum cases and verified nine findings against Zebra’s documentation.",
+      "summary": "We reviewed 54 past questions from developers. In a separate check of Zebra TechDocs, we verified nine documentation issues.",
       "description": "Forge × Zebra practicum.",
       "details": [],
       "stack": [

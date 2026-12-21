@@ -72,7 +72,7 @@ Built as an individual Northwestern CS 496 prototype (separate from the team [Fo
 
 <a id="6-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen transfer check</p>

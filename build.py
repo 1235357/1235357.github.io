@@ -687,7 +687,6 @@ def render_site(root, output, *, public_release=False):
     ) if project_picker else ''
     xgr_home_strip = render_xgr_home_strip(all_atlas_pages) if (has_portfolio and gitbook_parts_section) else ''
     intro = (
-        '<p class="reading-kicker">EMBEDDED LEARNING NOTES GITBOOK · DEFAULT EDITION</p>'
         '<h1>Engineering notes</h1>'
         '<p class="journal-lead">How do you check a citation, recover a lost conversation or tell why a model ran out of memory?</p>'
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
@@ -774,7 +773,7 @@ def render_site(root, output, *, public_release=False):
             pb_title = next((line[2:] for line in pb_raw.splitlines() if line.startswith('# ')), pb_source.stem)
             page_titles[pb_source.stem] = pb_title
             pb_crumb = project_crumb_labels.get(pb_source.stem, pb_title)
-            pb_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
+            pb_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'attr_list', 'toc'],
                                       extension_configs={'toc': {'toc_depth': '2-3'}})
             pb_html = pb_md.convert(pb_raw)
             opening, ending = project_blog_aids(pb_source.stem, available_blog_pages=available_blog_pages)

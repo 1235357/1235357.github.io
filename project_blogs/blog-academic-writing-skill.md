@@ -66,7 +66,7 @@ Zero-dependency helpers live in the [writing guide repo](https://github.com/1235
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Catch claim drift during compression</p>

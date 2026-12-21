@@ -61,7 +61,7 @@ Inspect the [earlier filter](https://github.com/1235357/research-english-academi
 
 *Scope & attribution:* Replay of two pinned commits on an invented fixture; rhythm numbers guide inspection rather than dictating edits.
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Separate extraction from body prose</p>

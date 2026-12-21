@@ -65,7 +65,7 @@ Pre-register time base, projection rule, cutoff, and cohort before comparing dec
 
 *Scope & attribution:* Reproduced from OSEF v3 §6.5 and Appendix C.3 by Zhentong Ye and co-authors; choosing a grid after inspecting Figure S3 is exploratory until validated on unused cases.
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Separate rescoring from tuning</p>

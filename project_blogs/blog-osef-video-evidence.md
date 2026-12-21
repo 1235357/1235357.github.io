@@ -138,7 +138,7 @@ OSEF couples delayed-commitment fusion with CM decoding across NIV, CrossTask, a
 
 <a id="7-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Test pooling and rescoring</p>

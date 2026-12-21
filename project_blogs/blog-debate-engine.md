@@ -82,7 +82,7 @@ Co-authored with `JerryshuaiwuDong` as an open-source Pydantic v2 Python package
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen transfer check</p>

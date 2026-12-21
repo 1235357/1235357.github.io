@@ -45,7 +45,7 @@ In our Zebra workflow, support requests the target DataWedge build (giving 15.0 
 
 *Scope & attribution:* Applies the Forge × Zebra triage model to one archived thread; runtime behavior on a given build still requires release-specific confirmation. [Thread](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html) · [11.2 table](https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters) · [15.0 table](https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters) · [Workflow Input](https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/) · [Switch Data Capture](https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/) · [Zebra audit](blog-zebra-techdocs.html)
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 An integrator on confirmed DataWedge `15.0.68` cannot find **Auto-capture Mode** for Free-Form OCR, despite seeing it in the 15.0 table. Which source resolves this before changing the guide? [Release notes](https://techdocs.zebra.com/datawedge/15-0/guide/about/)
 

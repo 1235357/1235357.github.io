@@ -545,7 +545,7 @@ def render_cross_project_links(slug, available_pages):
 def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence',
                            include_shortcuts=False):
     questions = (
-        ('source-access', 'Which sources may the system use?', '#047857', (
+        ('source-access', 'Who can read this?', '#047857', (
             ('blog-weflow-09-project-hint-and-scope.html', '',
              'Grass · Project hint vs. room scope',
              'Compare keyword preference against strict room-scoped lookup.'),
@@ -556,7 +556,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'WeFlow-Harness · Pre-fusion role filter',
              'Switch caller roles and compare candidate counts before ranking.'),
         )),
-        ('source-applicability', 'Does this evidence apply to the question?', '#002fa7', (
+        ('source-applicability', 'Is this the right source?', '#002fa7', (
             ('03-ranking-is-not-confidence.html', '',
              'Financial RAG · Match the reporting period',
              'Compare lexical and dense ranks to spot wrong-year decoys.'),
@@ -567,7 +567,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'CS 496 Agent · Audit the support receipt',
              'Trace a claim back to its source span and device prerequisites.'),
         )),
-        ('request-tracing', 'Which step lost the evidence?', '#c2410c', (
+        ('request-tracing', 'Where did the answer go wrong?', '#c2410c', (
             ('blog-strata-05-context-to-generation.html', '',
              'Local LLM Systems · Trace across services',
              'Separate missing context, generation timeouts, and unsupported claims.'),
@@ -581,7 +581,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'Forge · Recover an empty screening batch',
              'Distinguish a scored zero from a missing model assessment.'),
         )),
-        ('result-checks', 'What does the result actually establish?', '#4f46e5', (
+        ('result-checks', 'What did the test measure?', '#4f46e5', (
             ('06-evaluation-labels-before-scores.html', '',
              'Financial RAG · Audit the eval label',
              'Catch a passing doc-relevance score that picked the wrong fiscal period.'),
@@ -961,8 +961,8 @@ def render_xgr_reading_chrome(slug, reader_manifest):
 
     guide = unit.get('guide') or {}
     customer_text = guide.get('customer') or unit.get('summary') or ''
-    pm_text = guide.get('pm') or 'Track acceptance criteria and failure-mode boundaries before tuning.'
-    engineer_text = guide.get('engineer') or 'Verify the exact runtime invariant and receipt boundary before trusting output.'
+    pm_text = guide.get('pm') or 'Pick a case that should pass and one that should fail. What would you expect to see?'
+    engineer_text = guide.get('engineer') or 'Which step would you check first if the result looked wrong?'
     concepts = unit.get('concepts') or []
     concept_dl_items = ''.join(
         f'<div class="xgr-unit-concept" data-xgr-unit-concept '

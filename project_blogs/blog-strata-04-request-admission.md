@@ -63,13 +63,13 @@ function firstToken({ arrival, slotFree, work, deadline }) {
 
 Treat timeouts as an explicit bucket, never averaged out. Refs: [llama.cpp slots](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) · [vLLM timing](https://docs.vllm.ai/en/stable/benchmarking/cli/).
 
-## 3. Applied in My Project
+## What happens when the queue fills up {#3-applied-in-my-project}
 
 This incident shaped admission probes and standby routing in **Heterogeneous Strata Serving** ([Ch. 03 · Cutover](qwen-serving-cutover.html) · [Systems Brief](projects/heterogeneous-systems.html) · [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata)).
 
 *Scope & attribution:* Joint serving work with Yingda Yu at Spartina Technology; Nov 8 and Dec 11 rows are screened internal operational logs, while the JS schedule uses synthetic timings.
 
-## 4. Quick Unseen Self-Check
+## Check yourself {#4-quick-unseen-self-check}
 
 A request has a `2.0 s` deadline. A router waits `0.9 s` on the primary, then fails over to a standby taking `1.4 s`. Does it meet the window, and what must the receipt record?
 

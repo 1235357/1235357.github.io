@@ -54,15 +54,15 @@ With **PKCE**, the client keeps a random `code_verifier`, sends `SHA256(code_ver
 | **Vercel Preview** | `EMAIL_PREVIEW_DB_URL` | Global send verified **off** in smoke test |
 | **Vercel Production** | `EMAIL_ENGINE_DB_URL` | Manual deploy + separate send opt-in (off) |
 
-## Applied in My Project: Universal Email MCP
+## Keeping preview and live mail separate {#applied-in-my-project-universal-email-mcp}
 
 In [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd), [`oauth-routes.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/auth/oauth-routes.ts) stores only hashed API tokens (`npm test -- test/unit/oauth.test.ts`), while [`vercel-deploy-email-engine.yml`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/.github/workflows/vercel-deploy-email-engine.yml) and [`deploy-workflow.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/deploy-workflow.test.ts) guard preview/prod DB separation and smoke checks.
 
-**Scope & Attribution:** Core server and OAuth authored by Yingda Yu (Spartina Technology); unit tests run against a temporary local DB, while hosted isolation requires verifying the live deployment's runtime database identity.
+Core server and OAuth authored by Yingda Yu (Spartina Technology); unit tests run against a temporary local DB, while hosted isolation requires verifying the live deployment's runtime database identity.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** A preview deployment passes every PKCE `S256` test and lists 27 tools, yet an ops typo points `EMAIL_PREVIEW_DB_URL` at the production Neon DB. What catches it?
 
