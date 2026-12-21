@@ -235,9 +235,9 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     # Center root node
     part_count = len(GITBOOK_PARTS)
     svg_nodes.append(
-        f'<g class="atlas-root-node" data-node-title="6-Part Engineering Learning Notes GitBook" '
+        f'<g class="atlas-root-node" data-node-title="Engineering notes" '
         f'data-node-pillar="{part_count} parts · {path_count} projects · {total_chapters} notes" '
-        f'data-node-desc="Select any project to open its GitBook chapters, or compare projects across shared engineering problems." '
+        f'data-node-desc="Select any project to open its articles, or compare projects across shared engineering problems." '
         'data-node-link-label="Open 6-Part Learning Notes →" '
         f'data-node-href="{escape(_resolve_href("blog.html", path_prefix), quote=True)}">'
         f'<rect x="{cx - 102}" y="{cy - 28}" width="204" height="56" rx="0" fill="#0a0a0a" stroke="#002fa7" stroke-width="2.5"/>'
@@ -277,7 +277,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 <div class="atlas-head">
   <div>
     <h2 id="atlas-stage-title">Project map</h2>
-    <p class="atlas-subtitle">Maps all {part_count} Learning Notes GitBook parts to {path_count} projects, {total_chapters} notes, and {len(labs_visible)} live labs.</p>
+    <p class="atlas-subtitle">Choose a project to see its articles. Select Compare projects to explore two approaches side by side.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
 </div>
@@ -302,7 +302,7 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
 </div>
 <div class="atlas-preview-bar" data-atlas-preview aria-live="polite">
   <div class="atlas-preview-copy">
-    <span class="atlas-preview-kicker" data-atlas-preview-kicker>{part_count} GitBook parts · {path_count} projects · {total_chapters} notes</span>
+    <span class="atlas-preview-kicker" data-atlas-preview-kicker>{part_count} topics · {path_count} projects · {total_chapters} notes</span>
     <strong class="atlas-preview-title" data-atlas-preview-title>Choose a project or lab</strong>
     <p class="atlas-preview-desc" data-atlas-preview-desc></p>
   </div>
@@ -328,7 +328,7 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
-<title>Project Map &amp; 6-Part GitBook Atlas — Zhentong Ye</title>
+<title>Project map — Zhentong Ye</title>
 <meta name="description" content="Interactive map connecting all 6 Learning Notes GitBook parts, 13 projects, 51 notes, and live browser labs.">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page atlas-page">

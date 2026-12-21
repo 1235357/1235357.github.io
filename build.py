@@ -107,9 +107,9 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
         '© 2026 Zhentong Ye · '
         '<a href="https://github.com/1235357/1235357.github.io">Source</a> · '
         f'<a href="{path_prefix}SITE-LICENSE.txt">Site license</a> · '
-        'Embedded 6-Part Engineering Learning Notes.'
+        'Engineering notes'
         if public_release else
-        'Local preview · Embedded 6-Part Engineering Learning Notes.'
+        'Local preview · Engineering notes'
     )
     resolved_script = ''
     if demo_script_href:
@@ -124,7 +124,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
 <body class="reading-page {escape(page_class, quote=True)}" data-reading-section="{escape(section, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ LEARNING NOTES</span></span></a>
 {reading_navigation}</header>
-<main id="main-content" tabindex="-1"><aside class="reading-sidebar"><div class="docs-aside-head"><p>6-Part Learning GitBook</p>
+<main id="main-content" tabindex="-1"><aside class="reading-sidebar"><div class="docs-aside-head"><p>Topics</p>
 {series_link if not docs_tree_html or section == 'AGENT CONTINUE' else ''}</div>{docs_tree_html}</aside>{breadcrumb_html}{article_layout}{desktop_outline_block}</main>
 <footer>{publication_label} · {footer_html}</footer>{script_tag}</body></html>'''
 
@@ -459,7 +459,7 @@ def render_site(root, output, *, public_release=False):
     systems_teaser = (
         '<section class="guide-teaser blog-crosslink" aria-label="Architecture briefs">'
         '<p class="reading-kicker">PROJECT BRIEFS · ONE-CLICK SPECS</p>'
-        '<h2>Architecture briefs across all 6 Parts</h2>'
+        '<h2>System diagrams</h2>'
         '<p>Inspect subsystem contracts and Draw.io/SVG diagrams for '
         '<a href="projects/financial-rag.html">Financial RAG</a>, '
         '<a href="projects/weflow-harness.html">WeFlow-Harness</a>, '
@@ -481,7 +481,7 @@ def render_site(root, output, *, public_release=False):
     labs_track = (
         '<section class="journal-track" id="track-labs" aria-labelledby="track-labs-title">'
         '<p class="reading-kicker">LIVE BROWSER LABS</p>'
-        '<h2 id="track-labs-title">Test the mechanisms live in your browser</h2>'
+        '<h2 id="track-labs-title">Browser experiments</h2>'
         + (
             '<ul><li><a href="browser-rag/systems-lab.html">Systems lab</a> '
             '— RBAC search, MoE VRAM math, SHA-256 draft locks, and OSEF pooling.</li>'
@@ -549,7 +549,7 @@ def render_site(root, output, *, public_release=False):
                 for _, _, label, href, summary in part_chapters
             )
             embedded_line = (
-                f'<p class="blog-post-summary"><strong>Embedded projects:</strong> {" · ".join(proj_links)}'
+                f'<p class="blog-post-summary"><strong>Projects:</strong> {" · ".join(proj_links)}'
                 + (f' · <strong>Labs:</strong> {" · ".join(lab_links)}' if lab_links else '')
                 + '</p>'
             ) if (proj_links or lab_links) else ''
@@ -560,15 +560,15 @@ def render_site(root, output, *, public_release=False):
                 f'<h3><a href="{escape(start_href, quote=True)}">{escape(part["title"])}</a></h3>'
                 f'<p class="blog-post-summary">{escape(part["summary"])}</p>'
                 f'{embedded_line}'
-                f'<details class="docs-path-more"><summary>All {note_count} notes in {escape(part["numeral"])} (start: {escape(start_label)})</summary>'
+                f'<details class="docs-path-more"><summary>Browse {note_count} articles</summary>'
                 f'<ul class="atlas-card-list">{chapter_items}</ul></details>'
                 '</section>'
             )
     gitbook_parts_section = (
         '<section class="journal-track" id="gitbook-parts" aria-labelledby="gitbook-parts-title">'
-        '<p class="reading-kicker">DEFAULT EDITION · 6 PARTS · ALL PROJECTS EMBEDDED</p>'
-        '<h2 id="gitbook-parts-title">6-Part Engineering Learning Notes GitBook</h2>'
-        '<p>Every technical blog, research walkthrough, and project brief lives inside its corresponding Learning Part below.</p>'
+        '<p class="reading-kicker">BROWSE BY TOPIC</p>'
+        '<h2 id="gitbook-parts-title">What are you working on?</h2>'
+        '<p>Choose a topic to open its first article.</p>'
         f'<div class="journal-pillar-grid">{"".join(gitbook_cards)}</div>'
         '</section>'
     ) if gitbook_cards else ''
@@ -655,7 +655,7 @@ def render_site(root, output, *, public_release=False):
         systems_track = (
             '<section class="journal-track" id="track-systems" aria-labelledby="track-systems-title">'
             '<p class="reading-kicker">PROJECT BRIEFS</p>'
-            '<h2 id="track-systems-title">One-page project specifications</h2>'
+            '<h2 id="track-systems-title">Project summaries</h2>'
             + systems_teaser
             + '</section>'
         ) if systems_teaser else ''
@@ -681,17 +681,17 @@ def render_site(root, output, *, public_release=False):
     ) if has_portfolio else ('', '')
     project_track = (
         '<section class="journal-track" id="track-projects" aria-labelledby="track-projects-title">'
-        '<h2 id="track-projects-title">Jump straight to any project (13)</h2>'
+        '<h2 id="track-projects-title">Projects</h2>'
         '<p>Start at chapter one or open the latest engineering note.</p>'
         f'{project_picker}</section>'
     ) if project_picker else ''
     xgr_home_strip = render_xgr_home_strip(all_atlas_pages) if (has_portfolio and gitbook_parts_section) else ''
     intro = (
         '<p class="reading-kicker">EMBEDDED LEARNING NOTES GITBOOK · DEFAULT EDITION</p>'
-        '<h1>Engineering Learning Notes</h1>'
-        '<p class="journal-lead">Tony’s structured self-study GitBook embedded directly inside this site: 6 core engineering parts housing all 51 notes, 12+ applied projects, and live browser labs.</p>'
+        '<h1>Engineering notes</h1>'
+        '<p class="journal-lead">How do you check a citation, recover a lost conversation or tell why a model ran out of memory?</p>'
         + '<nav class="journal-track-nav" aria-label="Explore the library">'
-        + ('<a href="#gitbook-parts">6-Part GitBook</a>' if gitbook_parts_section else '')
+        + ('<a href="#gitbook-parts">Topics</a>' if gitbook_parts_section else '')
         + ('<a href="#track-projects">By project</a>' if project_track else '')
         + ('<a href="#blog-directory">Search all notes</a>' if blog_catalog_section else '')
         + ('<a href="#track-atlas">Project map</a>' if atlas_hub_section else '')
@@ -808,14 +808,14 @@ def render_site(root, output, *, public_release=False):
             )
             if has_rag_guide else ''
         )
-        blog_hub_html = render_page('Engineering Learning Notes — 6-Part GitBook', intro,
+        blog_hub_html = render_page('Engineering notes', intro,
             public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             active_nav='notes',
             breadcrumb_items=[('Home', 'index.html'), ('Learning Notes', None)],
             docs_tree_html=blog_docs_tree, canonical_href='https://1235357.github.io/blog.html' if public_release else '')
         (output / 'blog.html').write_text(blog_hub_html, encoding='utf-8')
-        journal_hub_html = render_page('Engineering Learning Notes — 6-Part GitBook', intro,
+        journal_hub_html = render_page('Engineering notes', intro,
             public_release=public_release, has_portfolio=True,
             stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
             active_nav='notes',

@@ -16,13 +16,13 @@ tags:
 
 # Can an Assistant Recover the Same Chat After the Window Closes?
 
-An assistant binds to a pop-out chat window, the operator closes and reopens it, and Windows gives the reopened chat a new `HWND` while recycling the old handle to a different chat with the same title.
+You have two chats called “Support.” Close the first one and reopen it. Your assistant still remembers window 101, but Windows has given that number to the other chat. Where will the next reply go?
 
-In Win32, `IsWindow(hwnd)` proves only that *some* window currently owns that handle ([Microsoft docs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow)). Routing by cached handle or visible title silently sends replies into the wrong conversation.
+Windows calls that number a window handle (`HWND`). `IsWindow(hwnd)` proves only that *some* window currently owns that handle ([Microsoft docs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow)). Checking the title won’t help either. Both windows say “Support.”
 
 ## Handle Hint + Independent UIA Verification
 
-Treat cached handles as **hints**, never identity:
+Grass uses the old handle to decide where to look first. To decide whether to act, it also checks an identifier supplied by the chat app through Windows UI Automation (UIA).
 
 - **Bind**: Save both `HWND` and the pop-out's UI Automation `AutomationId` within its window class ([Microsoft docs](https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/use-the-automationid-property)).
 - **Verify**: Check class and `AutomationId` before reusing a worker.
@@ -43,9 +43,11 @@ Treat cached handles as **hints**, never identity:
 
 ## Applied in My Project: Grass Desktop Adapter
 
-Our December 11 Grass Windows adapter patch enforced this verify-then-rediscover flow with regression fixtures covering handle recycling, missing targets, and stale-worker retirement; pair window identity with [Ch 09 room scoping](blog-weflow-09-project-hint-and-scope.html) and [WeFlow-Harness](projects/weflow-harness.html).
+In the December 11 fix, we stopped the old worker as soon as its window belonged to another chat. We tested what happens when Windows reuses a number and when the original chat never comes back.
 
-**Scope & Attribution:** Adapter logic and fake-window tests from our Grass integration; `AutomationId` stability depends on the host desktop app, and live delivery still requires observing the real session.
+Finding the right window is only half the job. [Chapter 9](blog-weflow-09-project-hint-and-scope.html) explains which messages the assistant may read. Try changing permissions in [WeFlow-Harness](projects/weflow-harness.html).
+
+We tested this with simulated windows. Before using the same approach in another app, reopen a chat and check whether its `AutomationId` stays the same and differs from the other chat’s ID. If either check fails, the adapter needs another way to identify the conversation.
 
 ## Quick Unseen Self-Check
 

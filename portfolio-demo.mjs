@@ -1342,7 +1342,7 @@ function initXuexiguanWebReader(options = {}) {
     listen(navBtn, 'click', () => moveBlock(delta));
   }
 
-  // 3-Lens Companion Guide & Book-Wide Concept Index Drawer
+  // Reading guide & Book-Wide Concept Index Drawer
   const drawerButtons = [...bar.querySelectorAll('[data-xgr-drawer]')];
   const drawerTitleEl = drawer?.querySelector('[data-xgr-drawer-title]') || null;
   const drawerCloseBtn = drawer?.querySelector('[data-xgr-drawer-close]') || null;
@@ -1454,7 +1454,7 @@ function initXuexiguanWebReader(options = {}) {
     if (drawerTitleEl) {
       drawerTitleEl.textContent = tab === 'concepts'
         ? 'Book-Wide Concept Index (51 Notes)'
-        : '3-Lens Companion Guide';
+        : 'Reading guide';
     }
     for (const btn of drawerButtons) {
       const btnTab = btn.dataset?.xgrDrawer || btn.getAttribute?.('data-xgr-drawer');
