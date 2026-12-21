@@ -147,3 +147,9 @@ First match the reporting day, time zone and refresh cutoff. Compare rows by sto
 Then change one condition. A correction arrives at 10:05. Import last refreshed at 10:00 and DirectQuery reads at 10:10. Compare both at the same cutoff before changing the SQL. Repeat after refresh. Which difference disappears?
 
 Run the [synthetic SQLite exercise](reconcile.sql) in an empty database. The output shows both totals and each differing line at the stated times. Check that a swapped store fails even when totals match and a late correction reconciles after refresh. This is an interview exercise, separate from the original catalog audit.
+
+## From workflow discovery to a test a sales teammate can run
+
+[Planet's GTM automation internship](https://job-boards.greenhouse.io/planetlabs/jobs/8448331) asks for workflow mapping, user acceptance testing and measurement after launch. [WeFlow chapter 8](../project_blogs/blog-weflow-08-qualify-one-record.md) applies those questions to a fictional sales queue.
+
+Run `python docs/lead_retry.py`. Ask a reviewer to identify unfinished records, retry twice and compare the queue with the dashboard. A valid zero counts toward coverage. A missing score stays visible. A claim without a matching source goes to manual review. In a real trial, time the same task before and after the change and record how often reviewers correct a result. Report time saved only after measuring it.

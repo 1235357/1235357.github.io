@@ -36,7 +36,18 @@ Using three synthetic companies (`C01–C03`), compare what survives a truncatio
 | **C02** (restaurant gear only) | Truncated (lost) | `fit_score: 0.0` | Save genuine `0.0` → skip retry |
 | **C03** (short excerpt) | Truncated (lost) | Empty reply | Save error, `fit_score: null` → retry |
 
-You can check this contract on paper with any small JSON validator: confirm that a parser error leaves `C01` and `C02` untouched and writes `fit_score: null` (never `0.0`) for `C03`. Remember too that valid JSON proves only format compliance—not that the rationale actually matches the saved catalog page.
+## What should the sales team see?
+
+Imagine opening the sales dashboard on Monday. Three companies came in. One looks promising, one sells the wrong equipment, and one still needs a second look. A dashboard that says "1 lead" hides the unfinished work.
+
+Show two counts side by side. The team can review **1 candidate** now. The system has scored **2 of 3 companies**. Click the unfinished count and you should see just `C03`.
+
+Try this handoff with a teammate. Ask them to retry the missing score twice. If the first retry succeeds, what should the second click do?
+
+<details>
+<summary>Compare the two clicks</summary>
+<p>On the first click, save the result for C03. On the second, the retry queue should be empty. Check that C01 still appears only once and C02 still has its zero.</p>
+</details>
 
 ## Why a search can return no leads {#applied-in-my-project-weflow-harness}
 
