@@ -83,3 +83,9 @@ In [Grass 9](https://1235357.github.io/blog-weflow-09-project-hint-and-scope.htm
 Give each element a job. Let the paragraph pose the counterexample, the diagram show where filtering occurs, and the table explain why an allowed passage can still be absent. Skip captions that repeat the arithmetic. Link to [Grass 10](https://1235357.github.io/blog-weflow-10-window-identity.html) for the separate question of where a reply would go.
 
 For future recruiting updates, record the public engineering task, one changed input and the observable outcome here. Keep private correspondence and application details out of the site.
+
+## Interview practice: which timestamps changed?
+
+[Autonomy data engineering](https://www.linkedin.com/jobs/view/4501040265/) asks how to line up sensor recordings with vehicle signals. For a practice exercise, shift one stream by a second and check whether a braking event still lines up with the video. Keep this hypothetical exercise separate from the author's work.
+
+The [OSEF Figure S3 walkthrough](https://1235357.github.io/blog-osef-03-reference-sensitivity.html) provides a useful comparison. Each decoder kept its predictions. The scorer changed the reference boundaries. Ask the reader to identify what moved in each case and which comparison would reveal it. Always name the evaluation set before quoting an aggregate score.

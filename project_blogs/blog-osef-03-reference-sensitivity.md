@@ -17,22 +17,24 @@ tags:
 
 # OSEF: When the Scoring Rule Changes the Winner
 
-Two decoders predict the exact same three-step cooking clip from the exact same saved model outputs. You do not retrain a weight, swap a video, or relabel a single step—you only change whether the ground-truth start and end timestamps round onto a coarse timeline grid or stay exact. That single rounding rule flips which decoder finishes first.
+Where does a step in a video end? An annotator can mark the exact moment. A scoring program might move that boundary onto a grid. Would you choose the same decoder either way?
 
-Temporal grounding metrics depend quietly on how continuous timestamps are discretized. Lock the time base before reading results, or a rounding rule can reverse your conclusion.
+We tried both scoring rules on 333 three-action examples from the NIV development set across three seeds. We kept each decoder’s predictions fixed. Changing how we represented the annotated times reversed the ranking.
 
 ## Read Figure S3 across cutoffs and grids
 
 When my co-authors and I rescored identical 3-action NIV predictions at a `0.5` Intersection over Union (IoU — overlap divided by union) threshold, Compatible-Mass (CM) pooling led single-best Maximum A Posteriori (MAP) decoding by **+2.40 percentage points (pp)** on snapped 16-bin references, yet trailed by **−3.10 pp** on unsnapped continuous endpoints ([§6.5](https://arxiv.org/html/2607.29401v3#S6.SS5)).
 
-Walk through Supplementary Figure S3 along both axes: moving horizontally tightens or loosens the **evaluation IoU cutoff** on frozen saved outputs, while jumping vertically between curves switches the **reference projection** while leaving the decoder's internal compatibility threshold fixed at `0.5`.
+Start in the upper-left panel of Figure S3. Find 0.5 on the horizontal axis and compare the curves there. A point above zero means CM wins. Below zero, MAP wins. Moving left or right changes how much overlap the scorer requires. The decoder’s own threshold stays at 0.5.
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
 <div class="diagram-scroll-frame"><img src="figures/osef-paper-fig-s3-reference-sensitivity.png" alt="OSEF Figure S3: Paired CM minus MAP deltas across evaluation IoU cutoffs for three reference conventions." width="1700" height="1057" loading="eager" decoding="async"></div>
 <figcaption><strong>Supplementary Figure S3 — Rescoring frozen outputs across conventions.</strong> In 3-action NIV at <code>0.5</code> (upper-left), the original 16-bin grid sits at <code>+2.40 pp</code> while unsnapped endpoints drop to <code>−3.10 pp</code>. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-Across 3 seeds × 333 cases at `IoU = 0.5`, 16-bin scoring gives CM **29.33%** versus MAP **26.93%**; unsnapped endpoints flip that to **16.32%** versus **19.42%**. Look at the upper-right panel (4-action NIV) to see the other half of the lesson: all three reference conventions stay above zero there, showing that reference sensitivity is cohort-specific—and even a paired `0` delta can hide equal numbers of `+1` and `−1` case flips.
+With the 16-bin grid, CM scored **29.33%** and MAP scored **26.93%**. With exact endpoints, CM scored **16.32%** and MAP scored **19.42%**.
+
+Now try the upper-right panel. For four-action examples, all three curves stay above zero. CM keeps its lead. To find out which examples changed, compare the individual outcomes. One gain and one loss cancel in the average.
 
 ## Recompute the reversal by hand
 
