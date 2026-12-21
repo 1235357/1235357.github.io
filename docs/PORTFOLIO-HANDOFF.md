@@ -187,3 +187,14 @@ A support engineer finds the right setting in a manual for another device. Ask t
 - In [Agent Continue](https://1235357.github.io/projects/agent-continue.html), ask which check ran and what a skipped check leaves unknown. Keep that distinction next to the result.
 
 For the next job description, bring one recurring work task to this file with a public source. Write a small test with a changed input and an expected observation. Publish the observed result on the project page only after running it. Keep applicant records and employer correspondence private. Before merging, read the page from its resume link on a phone and try answering the question from the page alone.
+
+### Aemon internship, 21 Dec 2026
+
+[Aemon asks interns to design evaluations for agents that run experiments in real repositories](https://www.workatastartup.com/jobs/97531). Practice the decision between two runs. An agent reports fewer failures after a patch. Did it fix anything?
+
+| Check | Before | After |
+| --- | --- | --- |
+| Echo | Pass | Pass |
+| Paused bridge returns HTTP 423 | Fail | Skipped |
+
+This is a practice example. The failure count fell from one to zero because the second run omitted the only failing check. Ask for the same paused state on both revisions, rerun the missing check and compare its response. A timeout and HTTP 423 tell different stories. The latter shows that the server answered while paused. Ask the reader what to try next if the echo check also times out.
