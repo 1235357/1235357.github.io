@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 9 of 51 articles reviewed
+
+[WeFlow chapter 4](../project_blogs/blog-weflow-04-production-ops.md) now includes a standalone Promise experiment. Run the snippet in a fresh console. The notes must appear before the catalog finishes. The example simulates timing. Next, follow an uncertain delivery in chapter 5.
+
 ## December 21 - 8 of 51 articles reviewed
 
 [WeFlow chapter 3](../project_blogs/blog-weflow-03-mcp-pruner-ast.md) asks readers to predict which tools appear for a reviewer. Follow the cached request into Agent Continue chapter 2 to test whether readers can explain why a hidden tool still needs a permission check. Next up is WeFlow chapter 4.
