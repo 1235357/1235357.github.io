@@ -63,3 +63,13 @@ Read the first paragraph aloud with the architecture diagram hidden. If you have
 | Grass | Two windows say “Support.” Which one should get the reply? | Label the example. Put the expected conversation ID beside each candidate and credit upstream work where the harness is introduced. |
 
 For each edit, ask a reader to predict the outcome of one changed input. A reader who can name the framework but cannot predict what happens when the matching window disappears still needs a clearer explanation.
+
+## From an interview question to a project page
+
+A hiring manager asks what happens if a desktop assistant loses its target. A list of frameworks leaves them guessing. Show the original choice, change one input, and let them predict the outcome.
+
+In Grass, chat A used window 101. Windows later assigns 101 to B. The title still matches. Ask the reader to choose between 101 and a renamed window 103 with ID A. Now close 103. The assistant must stop before sending. The [diagram and exercise](https://1235357.github.io/blog-weflow-10-window-identity.html#chat-window-rediscovery) give the reader a way to check both answers.
+
+For the next edit, take one task from a job description and find an existing implementation that illustrates it. Keep the employer and application history private. If the project lacks the behavior, add a practice task to the handbook. Publish a personal result only after reproducing it.
+
+Review the rendered page with the project name hidden. Can a newcomer identify the failure, the decision and its consequence? Test the link and the expected outcome. Avoid tests that preserve an awkward sentence just because an earlier draft used it.

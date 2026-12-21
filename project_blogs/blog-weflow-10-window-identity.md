@@ -20,7 +20,7 @@ You have two chats called “Support.” Close the first one and reopen it. Your
 
 Windows calls that number a window handle (`HWND`). `IsWindow(hwnd)` proves only that *some* window currently owns that handle ([Microsoft docs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow)). Checking the title won’t help either. Both windows say “Support.”
 
-## Handle Hint + Independent UIA Verification
+## Which window should get the reply? {#handle-hint-independent-uia-verification}
 
 Grass uses the old handle to decide where to look first. To decide whether to act, it also checks an identifier supplied by the chat app through Windows UI Automation (UIA).
 
@@ -33,13 +33,15 @@ Grass uses the old handle to decide where to look first. To decide whether to ac
 <figcaption><strong>Visual walkthrough — Identity survives handle reuse.</strong> Binding expects <code>A</code>: recycled <code>101</code> and same-title <code>102</code> report <code>B</code> and are rejected; reopened <code>103</code> verifies as <code>A</code> and takes over. <a href="figures/grass-chat-window-rediscovery.svg">SVG →</a> · <a href="figures/grass-chat-window-rediscovery.drawio">Draw.io →</a></figcaption>
 </figure>
 
-## Three-Window Recovery Table (`bound_id = "A"`)
+## Why window 103 wins {#three-window-recovery-table-bound_id-a}
+
+Grass saved A when you opened the first chat. Look down the ID column. Window 101 has the number you remember, and 102 has the title you remember. Only 103 still identifies itself as A.
 
 | Window | Handle | Title | `AutomationId` | Adapter Decision |
 | --- | :---: | --- | :---: | --- |
-| Recycled slot | `101` | Matches | `B` | Evict cache & retire stale worker |
+| Recycled slot | `101` | Matches | `B` | Stop the worker for 101 |
 | Title decoy | `102` | Matches | `B` | Ignore |
-| Reopened target | `103` | Renamed | `A` | Rebind & route here |
+| Reopened target | `103` | Renamed | `A` | Check A again, then use 103 |
 
 ## How Grass finds the reopened chat {#applied-in-my-project-grass-desktop-adapter}
 

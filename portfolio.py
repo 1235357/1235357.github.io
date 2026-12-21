@@ -88,7 +88,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     methodology_html = ''
     methodology_bridge = ''
     if methodology:
-        methodology_bridge = '<p>Grounded in my <a href="#methodology">learning &amp; engineering approach</a>.</p>'
+        methodology_bridge = '<p><a href="#methodology">How I test a change in Grass</a></p>'
         layers = ''.join(f'''<article class="methodology-card"><p class="eyebrow">{text(item['label'])}</p>
 <h3>{text(item['title'])}</h3><p>{text(item['text'])}</p>
 <p class="methodology-practice">{text(item['practice'])}</p>
@@ -105,7 +105,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <details class="methodology-details"><summary>Explore my learning and engineering approach</summary>
 <div class="methodology-grid">{layers}</div>
 <h3 class="methodology-cycle-title">My working cycle</h3><ol class="methodology-cycle">{steps}</ol>
-<p class="methodology-boundary">{text(methodology['boundary'])}</p>{repository_link}</details></section>'''
+<p class="methodology-boundary">{text(methodology['boundary'])} <a href="blog-weflow-10-window-identity.html#chat-window-rediscovery">Follow the three windows in the diagram</a></p>{repository_link}</details></section>'''
     label = 'PERSONAL PORTFOLIO' if public_release else 'LOCAL REVIEW'
     license_link = ' · <a href="SITE-LICENSE.txt">Site license</a>' if public_release else ''
     portrait = profile['portrait']

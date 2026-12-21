@@ -56,13 +56,13 @@
   },
   "methodology": {
     "title": "How I learn, then build",
-    "intro": "Pair transfer tests with the Elephant–Goldfish Model (EGM): test unseen cases and write cold-readable specs.",
+    "intro": "Two chats have the same name. When one closes and reopens, how can an assistant tell which one should get your reply?",
     "layers": [
       {
         "label": "LEARNING / TRANSFER",
         "title": "Test on unseen cases",
         "text": "From Yu Jianguo (于建国): can I apply a concept in a situation I have not seen before?",
-        "practice": "Expose gaps with edge cases outside the source text.",
+        "practice": "Try renaming the right chat while leaving the wrong one titled “Support.”",
         "links": [
           {
             "label": "Essay · modevol.com",
@@ -72,9 +72,9 @@
       },
       {
         "label": "ENGINEERING / EGM",
-        "title": "Survive a cold read",
+        "title": "Write a test someone else can run",
         "text": "From Dave Rensin and Brian Suchy (Northwestern) on the Elephant–Goldfish Model: specs must stand alone without prior chat.",
-        "practice": "Freeze contracts and acceptance checks before coding.",
+        "practice": "Give a teammate the window list and the saved chat ID. Can they predict where the reply goes?",
         "links": [
           {
             "label": "Dave Rensin · article",
@@ -89,23 +89,23 @@
     ],
     "steps": [
       {
-        "title": "Define",
-        "text": "State capability, constraints, and proof."
+        "title": "Save the ID",
+        "text": "The assistant remembers chat A in window 101."
       },
       {
-        "title": "Spec",
-        "text": "Lock interfaces and failure modes."
+        "title": "Close the chat",
+        "text": "Windows gives 101 to chat B. Both chats are called “Support.”"
       },
       {
-        "title": "Cold-read",
-        "text": "Audit assumptions with fresh context."
+        "title": "Find it again",
+        "text": "Window 103 now reports A. Grass checks the ID again before it acts."
       },
       {
-        "title": "Verify",
-        "text": "Ship bounded diffs; test unseen cases."
+        "title": "Remove the match",
+        "text": "If no window reports A, the assistant stops. The reply stays unsent."
       }
     ],
-    "boundary": "Passing tests and conceptual mastery are separate things to verify."
+    "boundary": "Try one more case. What if window 103 closes just before the assistant replies?"
   },
   "education": [
     {

@@ -39,7 +39,7 @@ class MethodologyTest(unittest.TestCase):
 
     def test_attribution_and_separate_validation(self):
         for phrase in ['于建国', 'Dave Rensin', 'Brian Suchy', 'Elephant–Goldfish Model',
-                       'separate things to verify', 'situation I have not seen before']:
+                       'The reply stays unsent', 'blog-weflow-10-window-identity.html#chat-window-rediscovery', 'situation I have not seen before']:
             self.assertIn(phrase, self.html)
         urls = [a.get('href') for t, a in self.dom.elements if t == 'a']
         self.assertIn('https://www.modevol.com/p/xxg', urls)
