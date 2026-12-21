@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 13 of 51 articles reviewed
+
+[WeFlow chapter 8](../project_blogs/blog-weflow-08-qualify-one-record.md) separates a missing score from a real zero. Run the Python example twice, changing the third score to zero. The retry list should empty. Next, check how chapter 9 explains project hints and access.
+
 ## December 21 - 12 of 51 articles reviewed
 
 [WeFlow chapter 7](../project_blogs/blog-weflow-07-context-in-a-real-workflow.md) asks whether a changed deadline means approval. Keep the private note visible only to the reader of the fictional exercise. Change the decision, then change the room, and check that only the appropriate reply changes. Continue with chapter 8.

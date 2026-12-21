@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "grounded-lead-screening"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -16,25 +16,37 @@ tags:
 
 # What to Do When a Lead-Screening Batch Comes Back Empty
 
-You ask a language model to score ten prospective companies inside one big JSON array. Halfway through company seven, the model hits its output limit and cuts off mid-brace. Now JSON parsing fails for the whole response—discarding the six valid scores you already received and hiding which record actually broke.
+The sales team gave us ten companies to check. The results table was empty. Did every company fail the screening, or did the screening itself fail?
 
-Packing ten independent records into one prompt couples their failure radius and blurs two completely different states: a **genuine `0.0`** ("checked and confirmed not a fit") versus **`null`** ("no answer yet—retry"). Isolating one record per call and saving three explicit states fixes both problems.
+I investigated this problem in Forge. Here’s a simplified example you can reproduce. Ask a model to return ten company scores in a single JSON array. Suppose it runs out of space halfway through the seventh company. You can still see six complete scores in the text. A standard JSON parser rejects the whole array because the closing bracket never arrived.
 
-## Per-Record Isolation & Three-State Schema
+## What should we retry?
 
-- **One record per call**: Score each normalized company in its own call so a timeout or truncation on one record never erases accepted results for the others.
-- **Strict output contract**: Require `{ "fit_score": 0.0..1.0, "buyer_type": ..., "rationale": ... }`; reject empty strings or out-of-range numbers before saving.
-- **Three distinct states**: Store `> 0` (send to review), `0.0` (verified non-fit—do not retry), and `null` plus an error code (retryable) separately. Never turn a missing reply into `0.0`.
+We can ask for one company per request and save each reply as it arrives. That costs more requests and repeats the instructions. In return, a broken reply for company seven leaves the other nine results alone.
 
-## Worked Replay Across Three Records
+Each reply needs a numeric `fit_score` between 0 and 1, a buyer type and a reason. Check those fields before saving a score. If a reply is empty, record the error so you can find the company again. Giving it a zero would tell the sales team that someone checked the catalog and ruled it out.
 
-Using three synthetic companies (`C01–C03`), compare what survives a truncation in a shared batch versus isolated per-record calls:
+## Three companies, three different decisions
+
+Imagine we’re looking for buyers of industrial valves. These three fictional examples use the same screening rules. Which company needs another request?
 
 | Record | Shared Batch | Isolated Call | Persisted Action |
 | --- | --- | --- | --- |
 | **C01** (matching valves) | Truncated (lost) | `fit_score: 0.8` | Save + source link → human review |
 | **C02** (restaurant gear only) | Truncated (lost) | `fit_score: 0.0` | Save genuine `0.0` → skip retry |
 | **C03** (short excerpt) | Truncated (lost) | Empty reply | Save error, `fit_score: null` → retry |
+
+## The one-line bug that puts a company back in the queue
+
+Try this in Python 3. The scores have already passed the format checks. Python uses `None` for a missing JSON value.
+
+```python
+scores = {"C01": 0.8, "C02": 0.0, "C03": None}
+print([key for key, score in scores.items() if not score])
+print([key for key, score in scores.items() if score is None])
+```
+
+The first line of output includes both C02 and C03. Python treats zero and `None` as false in a condition. The second check asks exactly what we need to know: which score is missing? Only C03 remains. Replace `None` in the dictionary with `0.0` and run it again. The second list should be empty.
 
 ## What should the sales team see?
 
@@ -51,9 +63,9 @@ Try this handoff with a teammate. Ask them to retry the missing score twice. If 
 
 ## Why a search can return no leads {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built the WeFlow-Harness foundation; in our internal Forge lead-screening pipeline built alongside [WeFlow-Harness](projects/weflow-harness.html), I analyzed why whole-batch screening returned empty tables and documented moving to per-company concurrent calls so valid `0.8` and `0.0` assessments stayed intact while empty replies queued cleanly for retry.
+Yingda Yu and the Spartina contributors built [WeFlow-Harness](projects/weflow-harness.html). I investigated empty results in the related Forge screening workflow and documented the change to concurrent requests, one per company. To debug a similar failure, compare what the model returned with what the table could display.
 
-The `C01–C03` table above uses synthetic company records to model those state transitions rather than reporting live precision benchmarks. For how scored records hand off into chat rooms, see [Chapter 7](blog-weflow-07-context-in-a-real-workflow.html); for why output length budgets truncate structured generations, see [Strata Chapter 5](blog-strata-05-context-to-generation.html).
+[Strata Chapter 5](blog-strata-05-context-to-generation.html) explains why an answer can end mid-record. [WeFlow Chapter 7](blog-weflow-07-context-in-a-real-workflow.html) follows a result into a team conversation.
 
 ## Which record should you reopen? {#quick-unseen-self-check}
 
