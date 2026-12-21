@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "mcp-tool-pruning-and-ast-gates"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -18,28 +18,28 @@ tags:
 
 # WeFlow-Harness: Which Tools Can an Assistant See?
 
-Imagine handing an AI reviewer four tools—two that only read data, and two that schedule meetings or send chat messages—and setting the session to read-only. Now suppose the tool filter has a handy shortcut: "If the list already has 20 tools or fewer, return it right away." Because 4 is less than 20, the shortcut exits before the read-only filter ever runs, and a read-only reviewer quietly receives write tools.
+You ask an assistant to review a meeting plan. It can check the time, read a team brief, schedule a meeting and send a message. You set the session to read-only. Which tools should appear?
 
-A similar surprise happens when two coding agents edit separate files in parallel Git worktrees. Branch A adds a required third argument to `calc(a, b)` in one file; Branch B adds a brand-new call `calc(1, 2)` in another file. Git merges both branches with zero line conflicts, yet the code crashes as soon as it runs. Deterministic checks that cost zero language-model tokens catch both mistakes before prompts or merges proceed.
+You’d expect the first two. Here’s how all four could slip through. Imagine a function that shortens long tool lists. Its first line says, “If there are 20 tools or fewer, return the list.” With four tools, the function returns before it even looks at the reviewer’s permissions.
 
 <a id="1-roletoolpruner-34-11-prefix-cache-safe-tool-ordering"></a>
 
-## Safety Filters Before Optimization Shortcuts
+## Which check has to run first?
 
-Hiding write tools from a read-only role is a **safety rule**; shrinking a long tool list to save prompt tokens is only an optimization. Run the read-only allowlist intersection unconditionally first—keeping the original tool order intact so prompt prefix caches stay warm—and return an empty list `[]` (fail closed) whenever no verified read-only registry is supplied.
+First, look up the tools the reviewer can use. Walk through the original list in order, keeping only the names on that list of approved tools. If the list of approvals is missing, return an empty list. Now it’s safe to check whether the remaining list needs shortening.
 
-The diagram below walks through both zero-token checks: across the top, the read-only filter trims four candidate Model Context Protocol (**MCP**) tools down to two before the 20-tool size threshold is checked; across the bottom, Python Abstract Syntax Tree (**AST**) inspection flags the stale two-argument call before Git integrates the branch.
+Follow the top row of the diagram with your finger. Where would you put the shortcut? The bottom row shows a second example where an early success can hide a mistake.
 
 <figure class="kunling-figure" id="weflow-tool-pruner-ast-figure">
 <div class="diagram-scroll-frame"><img src="figures/weflow-tool-pruner-ast-gate.svg" alt="Two independent test cases. In the first, the read-only filter reduces a four-tool list to two entries before the size check. In the second, a Git integration checks a Python call against the updated function signature before merging." loading="eager" decoding="async"></div>
-<figcaption>Two zero-token gates: read-only filtering runs before the 20-tool shortcut to trim four tools down to two (top), and Python AST inspection catches a stale two-argument call after a parallel branch adds a third required parameter (bottom). <a href="figures/weflow-tool-pruner-ast-gate.svg">SVG →</a> · <a href="figures/weflow-tool-pruner-ast-gate.drawio">Draw.io →</a></figcaption>
+<figcaption>Above, four tools become two. Below, two changes merge cleanly but leave a Python call one argument short. <a href="figures/weflow-tool-pruner-ast-gate.svg">SVG →</a> · <a href="figures/weflow-tool-pruner-ast-gate.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="why-read_only_tools_only-must-run-before-any-tool-count-early-exit"></a>
 
-## Boundary Matrix & Cross-File AST Trace
+## Try the same four tools twice
 
-**1. Tool Pruner (simulated with `threshold = 20` and 4 candidates: `get_current_time`, `forge_org_brief`, `schedule_create`, `weflow_wechat_send`):**
+In this example the four names are `get_current_time`, `forge_org_brief`, `schedule_create` and `weflow_wechat_send`. Keep the size limit at 20. Change just one thing between runs: whether the reviewer has a list of approved tools.
 
 | Input Mode | Returned Tools | Rule |
 | --- | --- | --- |
@@ -48,25 +48,27 @@ The diagram below walks through both zero-token checks: across the top, the read
 
 <a id="2-worked-example-catching-a-cross-file-breakage-at-zero-token-cost"></a>
 
-**2. Cross-File AST Gate (simulated across two Git worktrees):**
+## A second example: two edits that break each other
+
+Imagine two developers working in separate Git worktrees. One changes a price calculation to require a tax rate. The other adds a call to the old function in a different file. Git can combine both edits because they touch different lines. What will Python do with the result?
 
 | Branch Event | Git Rebase | Python AST Gate |
 | --- | --- | --- |
 | Branch A: `calc(a, b)` → `calc(a, b, tax)` | Clean | Passes |
 | Branch B: adds `calc(1, 2)` in new file | Clean | **`AST_SEMANTIC_REJECTED`** (2 ≠ 3 args) |
 
-Static AST inspection catches direct top-level call mismatches without burning LLM tokens, though dynamic argument unpacking (`*args` / `**kwargs`) still requires runtime tests.
+Read the merged code as Python would. The definition requires three arguments. The call supplies two. WeFlow checks this by parsing the code into an abstract syntax tree (AST), a representation that lets it find the definition and count the arguments in a direct call. You can spot this mistake before running the function. What if the arguments come from a list whose length changes at runtime?
 
 ## How WeFlow chooses which tools to show {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow's tool pruner and concurrent Git coordinator (`6a967e3`, 34 MCP tools with 11 read-only). I built the local test fixtures and interactive pruner view so anyone can verify both gates offline without live chat services. Try toggling read-only modes in the [Systems Lab Pruner](browser-rag/systems-lab.html#sl-cell-pruner), or run both regression checks locally:
+Yingda Yu and the Spartina contributors built the tool filter and Git coordinator. At commit `6a967e3`, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the local test fixtures and the [interactive tool filter](browser-rag/systems-lab.html#sl-cell-pruner). Toggle read-only mode there to see which names disappear. To check both examples from the WeFlow repository, run these tests:
 
 ```bash
 python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
 ```
 
-These tests verify discovery-time pruning and static argument counts; protecting real writes still requires runtime authorization at the tool handler itself.
+Removing a tool from the menu changes what the assistant sees. A client might still remember the tool’s name. [Agent Continue](blog-ac-02-security-relay.html) follows a cached request to the point where the computer decides whether to run it.
 
 - Overview and implementation: [WeFlow-Harness brief](projects/weflow-harness.html), pre-exit pruning in [`context_cache.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139), and the AST merge gate in [`concurrent_coordinator.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L109).
 

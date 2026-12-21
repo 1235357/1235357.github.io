@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 8 of 51 articles reviewed
+
+[WeFlow chapter 3](../project_blogs/blog-weflow-03-mcp-pruner-ast.md) asks readers to predict which tools appear for a reviewer. Follow the cached request into Agent Continue chapter 2 to test whether readers can explain why a hidden tool still needs a permission check. Next up is WeFlow chapter 4.
+
 ## December 21 - First reading pass, 7 of 51 articles
 
 Keep the examples linked across chapters. In Agent Continue, follow the same click from permission to pairing to the running release. In WeFlow, ask where the public result disappeared before calculating its rank. In CS 496, check the version first and then compare the proposed fix with its source.
