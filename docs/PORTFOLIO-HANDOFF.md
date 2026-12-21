@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 19 of 51 articles reviewed
+
+[Strata 4](../project_blogs/blog-strata-04-request-admission.md) separates the two possible timeout causes in a simulated replay. The original logs lack matched worker start times. Keep all four cases when editing the example. Continue with chapter 5.
+
 ## December 21 - 18 of 51 articles reviewed
 
 [Strata 3](../articles/qwen-serving-cutover.md) traces one request to a worker load event. The offline examples use invented records and a three-value sum. Keep the CS 461 scores separate from the server observations. Continue with request admission.
