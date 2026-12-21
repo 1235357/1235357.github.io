@@ -47,7 +47,7 @@ PROJECT_BRIEFS = (
         'accent_bar': '#002fa7',
         'eyebrow': 'PART I · DOCUMENT RAG & LAB',
         'title': 'NVIDIA Financial RAG',
-        'subtitle': 'Search an annual report, open the matching PDF passage and see when the service declines to answer.',
+        'subtitle': 'You ask for revenue in fiscal 2024. The first result says “revenue” and gives a number for 2023. Would you use it?',
         'role': 'Builder · Zhentong Ye',
         'period': 'Sept 2026 – Present',
         'metrics': (
@@ -66,8 +66,8 @@ PROJECT_BRIEFS = (
         ),
         'figure': {
             'stem': '01-rag-anyscale-architecture',
-            'heading': 'Offline span indexing vs. online verification',
-            'caption': 'Panel A builds source-bound PDF spans offline; Panel B enforces retrieval, token budgets, and explicit refusal gates per query.',
+            'heading': 'How a search result leads back to a PDF page',
+            'caption': 'In panel A, I save each passage with its page number and position. In panel B, a search brings back candidate passages. Open the PDF and check the year beside the number.',
             'requires_file': True,
         },
         'subsystems': (
@@ -79,7 +79,7 @@ PROJECT_BRIEFS = (
             ('6', 'Abstention Gate', 'generation-view.mjs', '1,745-token cap + UNVERIFIED flag', 'Separates format from truth'),
         ),
         'contract_snippet': (
-            'Provenance consistency boundary',
+            'Do the search results belong to this PDF?',
             'JS · browser-rag/context-contract.mjs',
             '''const INPUT_KEYS = [
   'source', 'chunkArtifact', 'embeddingArtifact', 'question',
@@ -97,18 +97,18 @@ export function assembleProvenanceContext(input) {
         ),
         'decisions': (
             (
-                '01 · Split Offline & Online Lifecycles',
-                'Build immutable UTF-16 span artifacts once offline so parsing defects cannot hide behind fluent generation.',
+                '01 · Save the location before searching',
+                'I store the start and end of each passage as UTF-16 offsets. If the highlighted text looks wrong, I can check the extraction before I investigate the answer.',
                 'Verified in Ch 01, Ch 04, and the live PDF inspector.',
             ),
             (
-                '02 · Ranking Order ≠ Confidence',
-                'Pair BM25 term breakdown with explicit abstention gates so top-k cosine cannot mask missing fiscal years.',
+                '02 · Check the column heading',
+                'BM25 shows which words matched. A high similarity score can still lead to the wrong year. Now suppose the same table includes both years. Which column contains the figure you need?',
                 'Tested across Ch 03 and the 48-query notebook eval.',
             ),
             (
-                '03 · Pinned Weights & Typed Refusals',
-                'Verify exact ONNX byte/SHA-256 manifests and separate semantic REFUSE from transport failures.',
+                '03 · Why did the answer box stay empty?',
+                'I check the model files against their SHA-256 hashes. If a request fails, I check the connection. If the service returns REFUSE, I look for missing evidence in the passages.',
                 'Enforced by release-manifest and contract test suites.',
             ),
         ),
