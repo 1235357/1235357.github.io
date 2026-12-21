@@ -158,20 +158,20 @@ export function assembleProvenanceContext(input) {
         ),
         'figure': {
             'stem': 'agent-continue-system-architecture',
-            'heading': '6-layer boundary: MV3 to private GPU hosts',
-            'caption': 'Windows handles public egress via Tunnel or OAuth 2.1 relay; OpenSSH Agent Forwarding reaches private Linux GPUs without exposing keys.',
+            'heading': 'How a command travels from the browser to Linux',
+            'caption': 'Follow the arrows to the Windows bridge. It receives requests through a tunnel or relay and uses OpenSSH to reach the Linux host. Which part of that trip did the browser check?',
             'requires_file': True,
         },
         'secondary_figure': {
             'stem': 'agent-continue-transport-recovery',
-            'heading': 'Shared policy gate & L1–L6 recovery',
-            'caption': 'HTTP relay and stdio share one fail-closed policy gate, verified per layer by /ext/self-test.',
+            'heading': 'What happens when you pause commands?',
+            'caption': 'Both the HTTP relay and local tools check the same Windows policy. When the bridge is paused, the self-test expects an HTTP 423 response.',
         },
         'subsystems': (
             ('1', 'MV3 Scheduler', 'background.js · content.js', 'Paired Deny+Allow & receipt token', 'Stops stray clicks & dup commits'),
             ('2', 'Reboot Probe', 'bridge-origin.mjs (39140..39150)', 'Splits /readyz 200 vs 401/403', 'Avoids blind post-boot reinstalls'),
             ('3', 'Workers Relay', 'worker-relay-client.mjs', 'OAuth 2.1 + 198.18.0.0/15 check', 'Prevents URL churn & TUN blocks'),
-            ('4', 'Self-Test', 'streamable-http-server.mjs', 'Probes 401, echo, 404, 423 locks', 'Pinpoints failing layer in <5s'),
+            ('4', 'Self-Test', 'streamable-http-server.mjs', 'Probes 401, echo, 404, 423 locks', 'Distinguishes a pause from a lost connection'),
             ('5', '26-Tool Host', 'windows-full-mcp.mjs · DPAPI', '18 core + 8 toggleable UIA tools', 'Isolates UI ops from headless core'),
             ('6', 'Revocation Gate', 'streamable-http-server.mjs · L6', 'Credential revocation & pause lock', 'Splits policy block from outage'),
         ),
@@ -195,14 +195,14 @@ function syncPolicyFromDisk() {
         ),
         'decisions': (
             (
-                '01 · Separate L1–L6 Failure Layers',
-                'Replace single online badges with L1–L6 probes and POST /ext/self-test separating logon, relay, pairing, and pause states.',
-                'Pinpoints auth vs. transport failures without reinstalls.',
+                '01 · Which checks actually ran?',
+                'I split the connection test into six checks. Run POST /ext/self-test without a public endpoint and look for publicDiscovery.skipped.',
+                'A local check can pass while the remote connection remains untested.',
             ),
             (
-                '02 · Persistent Workers & 18+8 Split',
-                'Default to persistent Workers OAuth 2.1 over Quick Tunnels and isolate 8 interactive UIA tools behind a kill switch.',
-                'Stable reconnects plus 18 headless OpenSSH/core tools.',
+                '02 · What can run on a locked desktop?',
+                'I separated the eight tools that interact with Windows from the 18 that work without a desktop.',
+                'A file operation can run over SSH even when the desktop is unavailable for mouse clicks.',
             ),
             (
                 '03 · Paired-Button Consent Guard',
