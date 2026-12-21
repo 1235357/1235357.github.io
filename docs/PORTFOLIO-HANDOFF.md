@@ -177,3 +177,13 @@ Run the [synthetic SQLite exercise](reconcile.sql) in an empty database. The out
 [Planet's GTM automation internship](https://job-boards.greenhouse.io/planetlabs/jobs/8448331) asks for workflow mapping, user acceptance testing and measurement after launch. [WeFlow chapter 8](../project_blogs/blog-weflow-08-qualify-one-record.md) applies those questions to a fictional sales queue.
 
 Run `python docs/lead_retry.py`. Ask a reviewer to identify unfinished records, retry twice and compare the queue with the dashboard. A valid zero counts toward coverage. A missing score stays visible. A claim without a matching source goes to manual review. In a real trial, time the same task before and after the change and record how often reviewers correct a result. Report time saved only after measuring it.
+
+## Interview review: what would change your answer?
+
+A support engineer finds the right setting in a manual for another device. Ask the candidate to explain where they would catch that error. In the [Zebra case](https://1235357.github.io/projects/zebra-techdocs.html), keep the question fixed and change the device. Identify the passage that should drop out before drafting. Ask which source a teammate could use to challenge that decision.
+
+- Count the right unit. The 54 forum cases guided the review. The nine findings came from checking documentation separately. Never turn them into a failure rate. Credit the practicum team and the independent CS 496 prototype separately.
+- Change only the role in [Grass](https://1235357.github.io/projects/weflow-harness.html). Name a conversation that should disappear and one that should remain. A blank result alone also fits a broken search.
+- In [Agent Continue](https://1235357.github.io/projects/agent-continue.html), ask which check ran and what a skipped check leaves unknown. Keep that distinction next to the result.
+
+For the next job description, bring one recurring work task to this file with a public source. Write a small test with a changed input and an expected observation. Publish the observed result on the project page only after running it. Keep applicant records and employer correspondence private. Before merging, read the page from its resume link on a phone and try answering the question from the page alone.

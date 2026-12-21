@@ -240,7 +240,7 @@ function syncPolicyFromDisk() {
         'figure': {
             'stem': 'weflow-harness-architecture',
             'heading': '3-tier runtime: edges, scope ledger & RBAC retrieval',
-            'caption': 'Zero-import adapters pass two-way scope checks and lossless ledgers into RBAC SQLite RAG, tool pruning, and the 5-stage lab.',
+            'caption': 'Follow a question through the lab. Which conversations can the agent search? Which tools can it use? Change the role and compare the results.',
             'requires_file': True,
         },
         'subsystems': (
@@ -373,14 +373,14 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'accent_bar': '#002fa7',
         'eyebrow': 'PART V · DOCS PRACTICUM & PRECONDITION GATE',
         'title': 'Northwestern Forge × Zebra & CS 496 Evidence Agent',
-        'subtitle': 'Our team reviewed 54 developer forum cases. We checked the documentation directly and recorded nine findings.',
+        'subtitle': 'A developer finds the right instructions for the wrong device. How can we catch that before an assistant recommends them?',
         'role': 'Practicum contributor (Forge) & author (CS 496)',
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
-            ('54 Forum Cases', 'Retrospective developer patterns', '#002fa7'),
-            ('9 Live Findings', 'Verified techdocs.zebra.com links', '#047857'),
+            ('54 Forum Cases', 'Questions developers asked', '#002fa7'),
+            ('9 Findings', 'Verified techdocs.zebra.com links', '#047857'),
             ('4-Tab Portal', 'Vercel showcase + 4-page PDF', '#ff6b35'),
-            ('Typed Gate', 'CS 496 OS/SKU/RAM pre-check', '#ffd500'),
+            ('Device check', 'CS 496 OS/SKU/RAM pre-check', '#ffd500'),
         ),
         'actions': (
             ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
@@ -392,20 +392,20 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'figure': {
             'stem': 'forge-docs-workflow',
-            'heading': 'Source capture to adjudicated findings',
-            'caption': 'Separates 54 forum patterns from 9 live TechDocs findings, CS 496 hardware gates, and immutable inspection bundles.',
+            'heading': 'How we checked the documentation',
+            'caption': 'Our team used 54 forum cases to decide what to look for. We checked Zebra TechDocs separately and documented nine findings. The nine count issues in the documentation, so dividing nine by 54 would give a misleading error rate.',
             'requires_file': True,
         },
         'subsystems': (
             ('1', 'TechDocs Capture', 'zebra-public-site-archive', 'Pins vendor URLs & verbatim text', 'Anchors findings against doc drift'),
-            ('2', '54-Case Harness', 'guidance-planner.js', 'Reviews 54 forum cases + 9 live', 'Avoids synthetic leaderboard hype'),
-            ('3', 'CS 496 Gate', 'version_role_review.py', 'Checks OS, SKU & role pre-rank', 'Stops cross-version hallucination'),
+            ('2', '54-Case Harness', 'guidance-planner.js', 'Groups forum questions', 'Suggests what to check in the docs'),
+            ('3', 'CS 496 Gate', 'version_role_review.py', 'Checks OS, SKU & role pre-rank', 'Filters incompatible instructions'),
             ('4', 'Case Bundle', 'case_workbench.py', 'COMPLETE.json (network=False)', 'Prevents partial or silent calls'),
             ('5', 'Handoff Bundle', 'forge-2026-exhibition', '4-page PDF, capture & workflow SVG', 'Freezes delivered artifacts'),
-            ('6', 'Public Portal', 'zebra-techdocs-practicum.vercel.app', 'Links 9 findings to official docs', 'Withholds unverified model scores'),
+            ('6', 'Public Portal', 'zebra-techdocs-practicum.vercel.app', 'Links 9 findings to official docs', 'Lets readers check each passage'),
         ),
         'contract_snippet': (
-            'Fail-closed local inspection receipt',
+            'What did the local check actually do?',
             'Python · cs496-evidence-agent/case_workbench.py',
             '''def write_bundle(directory, files, *, stage, status, input_identity):
     receipt = {
@@ -418,18 +418,18 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'decisions': (
             (
-                '01 · Separate Forum vs. Live Audits',
-                'Derive writer checks from 54 forum cases and verify 9 findings independently against live TechDocs.',
+                '01 · Start with a support question',
+                'When a developer reports a missing setting, first identify the device and software version. Then look up the instructions for that combination.',
                 'Delivered Dec 2026 via Vercel portal and executive PDF.',
             ),
             (
-                '02 · Source Links Over Scores',
-                'Anchor every discrepancy to official Zebra URLs and withhold unadjudicated cross-model rankings.',
-                'Auditable archive with zero fabricated percentages.',
+                '02 · Show the passage',
+                'A reviewer needs to know exactly which instruction could lead a developer astray. Each finding links back to the relevant Zebra page.',
+                'The archive preserves the wording we reviewed.',
             ),
             (
-                '03 · Pre-Prompt Hardware Gate',
-                'Resolve OS, SKU, and RAM prerequisites deterministically in CS 496 before chunks enter prompts.',
+                '03 · Filter before drafting',
+                'In my CS 496 prototype, a passage for a different device can match every keyword. I check the model, operating system and memory requirements before the language model sees it.',
                 'Open-source Python prototype in cs496-evidence-agent.',
             ),
         ),
@@ -447,7 +447,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 ),
             },
         ),
-        'boundary': 'As part of the Northwestern Forge practicum team, I contributed to reviewing 54 developer forum cases, verifying nine documentation discrepancies directly against public Zebra TechDocs, and shipping the public handoff portal without unverified leaderboard scores. Separately, I built the CS 496 Evidence Agent on my own to enforce device, OS, and hardware preconditions before an LLM drafts an answer.',
+        'boundary': 'I helped the Northwestern Forge team review 54 forum cases, check nine findings against Zebra TechDocs and publish the portal. I built the CS 496 Evidence Agent independently to test whether software could catch a device mismatch before drafting an answer.',
     },
     {
         'slug': 'heterogeneous-systems',
