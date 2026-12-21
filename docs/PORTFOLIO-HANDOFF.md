@@ -125,3 +125,15 @@ The [shop exercise](https://1235357.github.io/projects/wku-ecommerce-agent.html#
 For each new recruiting insight, record the recurring task, a concrete failure and one changed condition that would alter the answer. Keep employer correspondence private. Put training exercises in the handbook. Update this site when a project illustrates the decision, with a direct link to the relevant section. Preserve the difference between a team result, a personal contribution and a hypothetical example.
 
 Next review: open the four featured projects from a phone. Can a visitor explain why the number changed in OSEF, or which message a search must exclude in WeFlow? If the answer requires opening a glossary first, revise the example before adding another label.
+
+## December 21 · Can two reports agree and still be wrong?
+
+A [modeling and visualization internship](https://www.linkedin.com/jobs/view/4428122696/) asks engineers to compare existing Snowflake reports with new Databricks reports and choose between Power BI Import and DirectQuery. Use that task to extend the shop exercise in the training handbook.
+
+Suppose the old report shows 2 mugs at store A and 3 at B. The new report shows 3 at A and 2 at B. Both dashboards say 5. Would you sign off on the migration?
+
+First match the reporting day, time zone and refresh cutoff. Compare rows by store, receipt and line, including missing rows on either side. A swap can leave the total intact while sending inventory to the wrong store. Show exactly which rows disagree before guessing why.
+
+Then change one condition. A correction arrives at 10:05. Import last refreshed at 10:00 and DirectQuery reads at 10:10. Compare both at the same cutoff before changing the SQL. Repeat after refresh. Which difference disappears?
+
+For a future lab, save the two synthetic inputs, SQL, row differences and refresh times. Check that a swapped store fails even when totals match and a late correction reconciles after refresh. This is an interview exercise, separate from the original catalog audit.
