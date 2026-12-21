@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - Testing agent memory after a change
+
+Product roles ask candidates to reproduce a failure and compare behavior after a fix. [The room access exercise](../project_blogs/blog-weflow-09-project-hint-and-scope.md) models that task. Preserve the allowed-only query as a control. A filter that returns nothing can otherwise look perfect. The table gives predictions for sample passages. Record actual observations separately when testing a new implementation.
+
 ## December 21 · Follow one failure from the homepage to the fix
 
 The old introduction sent people looking for a financial report or a video. The first project was a browser extension. Its main link said “Read Part III”. Both entry points made readers guess where to start.

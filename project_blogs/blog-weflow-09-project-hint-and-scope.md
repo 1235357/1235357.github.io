@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "project-preference-and-conversation-scope"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -60,3 +60,17 @@ Keep the active room set to Packaging and search `onboarding`, which appears onl
 <summary>Check yourself</summary>
 <p>Soft preference returns <code>T1</code>; hard room scoping returns zero hits. The assistant must report that no Packaging record supports the question instead of borrowing Training's schedule.</p>
 </details>
+
+## Would you ship a change that puts Thursday first?
+
+With the larger bonus, Thursday comes first. To decide whether the fix works, look beyond the first answer.
+
+Here is a small regression test you can repeat with the three sample passages. Record every returned ID before and after the change. Keep the reader in Packaging throughout.
+
+| Search | Preference alone at 2x | Expected with Packaging access only |
+| --- | --- | --- |
+| `release window` | T1, P1 | P1 |
+| `onboarding` | T1 | No matches |
+| `rollback` | P2 | P2 |
+
+The last row catches a tempting shortcut. Returning an empty list for every query hides T1, but it also hides the rollback note that the reader needs. Check both what disappeared and what stayed.

@@ -29,6 +29,10 @@ test('A high ranking outside a room cannot supply the room’s answer', () => {
   assert.deepEqual(outOfScope.preferred.map(row => row.id), ['T1']);
   assert.deepEqual(outOfScope.scoped, []);
 
+  const allowed = compareContextSearch('rollback', 'Packaging', 'Packaging');
+  assert.deepEqual(allowed.preferred.map(row => row.id), ['P2']);
+  assert.deepEqual(allowed.scoped.map(row => row.id), ['P2']);
+
   const anotherRoom = compareContextSearch('window', 'Packaging', 'Training');
   assert.deepEqual(anotherRoom.scoped.map(row => row.id), ['T1']);
   assert.deepEqual(compareContextSearch(' ', 'Training', 'Training'), { preferred: [], scoped: [] });
