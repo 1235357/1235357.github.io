@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "production-agent-ops"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -16,21 +16,21 @@ tags:
 
 # Replay a Draft After Restart
 
-You click **Stage draft** on a weekly update. The background worker saves the draft to disk, then crashes before your screen shows any confirmation. After restarting, you see nothing on screen and click **Stage draft** again—maybe after tweaking a sentence, or right when the review queue hits its limit.
+You save a weekly update. The app closes before you see a confirmation. You reopen it, fix a typo and save again. The reviewer still sees the typo. Where did your correction go?
 
-Without durable replay protection, clicking twice either creates duplicate review drafts or silently overwrites the first version. Binding a composite key `(project_id, campaign_id, platform)` to the first saved payload in SQLite—and checking queue limits explicitly before looking up replays—keeps restarts predictable.
+The first save reached the database. The second used the same campaign ID, so WeFlow treated it as a retry and returned the first draft. This is useful when you double-click Save. It’s surprising when you meant to revise the text.
 
-## Key Replay vs. Queue Backpressure
+## How does the app recognize a retry?
 
-- **One row per campaign slot**: The tuple `(project_id, campaign_id, platform)` maps to one database row and one publication identifier (`pub_id`).
-- **First write wins on replay**: Submitting the same key again—even with edited text—returns the original stored draft (`idempotent_replay=True`). Real revisions require a new `campaign_id`.
-- **Queue cap runs first**: Checking `max_pending_reviews` before the replay lookup means a full queue applies its brake even for an existing key; clients recover current state via readback (`list_publications()`).
+WeFlow looks up three things together: the project, the campaign and the platform. Together they identify one draft. Its text can differ from what you just typed. To stage a revision, use a new campaign ID.
 
-## Worked Replay (`max_pending_reviews = 2`)
+There’s one more wrinkle. WeFlow checks the project’s review queue **before** it looks for a saved draft. When the queue is full, another click can’t tell you whether the earlier save worked. Look up the existing drafts with `list_publications()` instead.
 
-Walk through this simulated five-step offline sequence (`sample-project`, `offline-fixture`) to see how replay and queue caps interact:
+## Predict what the reviewer sees
 
-| Call (`sample-project`, `offline-fixture`) | Pending | Outcome | Stored Body |
+The queue holds two drafts. The middle column counts pending reviews just before each click. Compare rows 3 and 5. Both ask for the first campaign. What changed between them?
+
+| Call (`sample-project`, `offline-fixture`) | Pending before call | Outcome | Stored Body |
 | --- | :---: | --- | --- |
 | 1. Stage `weekly-01` ("Original") | `0` | `REVIEW_REQUIRED` | `"Original"` |
 | 2. Reopen DB; replay `weekly-01` ("Original") | `1` | `idempotent_replay=True` | `"Original"` |
@@ -38,13 +38,43 @@ Walk through this simulated five-step offline sequence (`sample-project`, `offli
 | 4. Stage `weekly-02` ("Second") | `1` | `staged=True` (`2 / 2`) | `"Second"` |
 | 5. Replay `weekly-01` at capacity | `2` | **`NOOP_WATERMARK_BRAKE`** | Both intact |
 
-You can check the first-write-wins contract locally against any SQLite file without external APIs:
+## Close the database and try again
+
+Here’s a small Python 3 model of the queue. It uses a temporary SQLite file and treats every row as pending. Each call opens a new connection and closes it before the next call. That way, the second call can only recover the text from disk.
 
 ```python
-reopened = SocialDistributionHub(db_path, max_pending_reviews=2)
-changed = reopened.stage_draft("sample-project", "weekly-01", "offline-fixture", {"body": "Corrected"})
-assert changed["idempotent_replay"] and changed["payload"]["body"] == "Original"
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def save(path, project, campaign, body):
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('''CREATE TABLE IF NOT EXISTS drafts (
+            project TEXT, campaign TEXT, platform TEXT, body TEXT,
+            PRIMARY KEY (project, campaign, platform))''')
+        pending = db.execute(
+            "SELECT COUNT(*) FROM drafts WHERE project=?", (project,)
+        ).fetchone()[0]
+        if pending >= 2:
+            return "Queue full"
+        key = (project, campaign, "offline-fixture")
+        db.execute("INSERT OR IGNORE INTO drafts VALUES (?,?,?,?)",
+                   (*key, body))
+        return db.execute(
+            "SELECT body FROM drafts WHERE project=? AND campaign=? AND platform=?",
+            key
+        ).fetchone()[0]
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "drafts.db"
+    for campaign, text in [("01", "Original"), ("01", "Original"),
+                           ("01", "Corrected"), ("02", "Second"),
+                           ("01", "Corrected")]:
+        print(save(path, "A", campaign, text))
 ```
+
+You should see `Original` three times, then `Second` and `Queue full`. Change the third campaign from `01` to `03` and run the whole example again. Now the correction gets its own row. Which later draft loses its place?
 
 ## How WeFlow restores a draft {#applied-in-my-project-weflow-harness}
 

@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 11 of 51 articles reviewed
+
+[WeFlow chapter 6](../project_blogs/blog-weflow-06-durable-draft.md) includes a standalone SQLite model. Reopen the file between saves. Change only the third campaign ID to see the corrected draft take the second slot. The model covers sequential saves, with every row pending. Continue with chapter 7.
+
 ## December 21 - 10 of 51 articles reviewed
 
 [WeFlow chapter 5](../project_blogs/blog-weflow-05-evidence-and-completion.md) distinguishes a repeated row from two posts. The standalone Python exercise checks missing, wrong-room, duplicate and repeated events. Changing the operation key alone also leaves delivery unresolved. Continue with chapter 6.
