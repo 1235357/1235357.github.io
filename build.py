@@ -23,7 +23,11 @@ from visual_flows import render_flow, calculation_spec
 from visual_exports import write_exports
 from visual_lifecycle import render_lifecycle
 from visual_sequences import render_sequence
-from rag_reading import render_cross_project_links, render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS, chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide
+from rag_reading import (
+    render_cross_project_links, render_evidence_routes, CHAPTERS, PROJECT_BLOG_LINKS,
+    chapter_aids, guide_teaser, project_blog_aids, render_docs_tree, render_guide,
+    build_gitbook_reader_manifest, render_xgr_home_strip, render_xgr_reading_chrome,
+)
 from atlas import render_atlas_page, render_atlas_stage, render_project_picker
 from project_paths import GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS, RETRIEVAL_APPLICATIONS
 
@@ -310,6 +314,8 @@ def render_site(root, output, *, public_release=False):
     published_articles = available_blog_pages | {
         f'{source.stem}.html' for source in (root / 'articles').glob('*.md')
     }
+    reader_manifest = build_gitbook_reader_manifest(published_articles) if has_portfolio else None
+    page_titles = {}
     project_blog_content = {}
     if agent_blog:
         _, created, updated, article_tags[blog_source.stem] = agent_blog
@@ -349,6 +355,7 @@ def render_site(root, output, *, public_release=False):
         title = next((line[2:] for line in raw.splitlines() if line.startswith('# ')), None)
         if title is None:
             raise ValueError(f'Missing title heading in {source.name}')
+        page_titles[source.stem] = title
         renderer = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                      extension_configs={'toc': {'toc_depth': '2-3'}})
         def readable_figure(match):
@@ -380,13 +387,15 @@ def render_site(root, output, *, public_release=False):
         if has_rag_guide and source.stem in CHAPTERS:
             opening, ending = chapter_aids(source.stem, has_notebook=has_rag_notebook)
             related = render_cross_project_links(source.stem, published_articles)
-            html = html.replace('</h1>', '</h1>' + opening, 1) + related + ending
+            xgr_top, xgr_cta = render_xgr_reading_chrome(source.stem, reader_manifest) if has_portfolio else ('', '')
             # Tables keep all cells and can be reached and scrolled by keyboard.
             html = wrap_reading_tables(html, aria_label='Scrollable data table')
+            html = html.replace('</h1>', '</h1>' + opening + xgr_top, 1) + xgr_cta + related + ending
         elif has_portfolio and source.stem == 'qwen-serving-cutover':
             opening, ending = project_blog_aids(source.stem, available_blog_pages=available_blog_pages)
-            html = html.replace('</h1>', '</h1>' + opening, 1) + ending
+            xgr_top, xgr_cta = render_xgr_reading_chrome(source.stem, reader_manifest)
             html = wrap_reading_tables(html, aria_label='Scrollable data table')
+            html = html.replace('</h1>', '</h1>' + opening + xgr_top, 1) + xgr_cta + ending
         name = source.stem + '.html'
         article_docs_tree = (
             render_docs_tree(
@@ -676,6 +685,7 @@ def render_site(root, output, *, public_release=False):
         '<p>Start at chapter one or open the latest engineering note.</p>'
         f'{project_picker}</section>'
     ) if project_picker else ''
+    xgr_home_strip = render_xgr_home_strip(all_atlas_pages) if (has_portfolio and gitbook_parts_section) else ''
     intro = (
         '<p class="reading-kicker">EMBEDDED LEARNING NOTES GITBOOK · DEFAULT EDITION</p>'
         '<h1>Engineering Learning Notes</h1>'
@@ -687,7 +697,7 @@ def render_site(root, output, *, public_release=False):
         + ('<a href="#track-atlas">Project map</a>' if atlas_hub_section else '')
         + ('<a href="#track-labs">Browser labs</a>' if labs_track else '')
         + '</nav>'
-        + evidence_shortcuts + gitbook_parts_section + project_track + blog_catalog_section
+        + evidence_shortcuts + xgr_home_strip + gitbook_parts_section + project_track + blog_catalog_section
         + evidence_track + atlas_hub_section + curriculum_track + labs_track + systems_track
     )
     if has_portfolio:
@@ -740,12 +750,14 @@ def render_site(root, output, *, public_release=False):
         if has_agent_continue_blog:
             blog_raw, _, _, _ = agent_blog
             blog_title = next((line[2:] for line in blog_raw.splitlines() if line.startswith('# ')), 'Agent Continue Engineering Blog')
+            page_titles['agent-continue-blog'] = blog_title
             blog_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                         extension_configs={'toc': {'toc_depth': '2-3'}})
             blog_html = blog_md.convert(blog_raw)
             opening, ending = project_blog_aids('agent-continue-blog', available_blog_pages=available_blog_pages)
-            blog_html = blog_html.replace('</h1>', '</h1>' + opening, 1) + ending
+            xgr_top, xgr_cta = render_xgr_reading_chrome('agent-continue-blog', reader_manifest)
             blog_html = wrap_reading_tables(blog_html, aria_label='Scrollable comparison table')
+            blog_html = blog_html.replace('</h1>', '</h1>' + opening + xgr_top, 1) + xgr_cta + ending
             (output / 'agent-continue-blog.html').write_text(
                 render_page(
                     blog_title, blog_html, section='AGENT CONTINUE', outline=blog_md.toc,
@@ -760,14 +772,16 @@ def render_site(root, output, *, public_release=False):
         for pb_source in project_blog_sources:
             pb_raw = project_blog_content[pb_source.stem]
             pb_title = next((line[2:] for line in pb_raw.splitlines() if line.startswith('# ')), pb_source.stem)
+            page_titles[pb_source.stem] = pb_title
             pb_crumb = project_crumb_labels.get(pb_source.stem, pb_title)
             pb_md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
                                       extension_configs={'toc': {'toc_depth': '2-3'}})
             pb_html = pb_md.convert(pb_raw)
             opening, ending = project_blog_aids(pb_source.stem, available_blog_pages=available_blog_pages)
             related = render_cross_project_links(pb_source.stem, published_articles)
-            pb_html = pb_html.replace('</h1>', '</h1>' + opening, 1) + related + ending
+            xgr_top, xgr_cta = render_xgr_reading_chrome(pb_source.stem, reader_manifest)
             pb_html = wrap_reading_tables(pb_html, aria_label='Scrollable data table')
+            pb_html = pb_html.replace('</h1>', '</h1>' + opening + xgr_top, 1) + xgr_cta + related + ending
             (output / f'{pb_source.stem}.html').write_text(
                 render_page(
                     pb_title, pb_html, section='DEEP DIVE', outline=pb_md.toc,
@@ -778,6 +792,14 @@ def render_site(root, output, *, public_release=False):
                     breadcrumb_items=[('Home', 'index.html'), ('Blog', 'blog.html'), (pb_crumb, None)],
                     docs_tree_html=project_docs_tree(pb_source.stem),
                 ), encoding='utf-8')
+        if reader_manifest:
+            for unit in reader_manifest['units']:
+                if unit['id'] in page_titles:
+                    unit['pageTitle'] = page_titles[unit['id']]
+            (output / 'gitbook-reader.json').write_text(
+                json.dumps(reader_manifest, ensure_ascii=False, indent=2) + '\n',
+                encoding='utf-8',
+            )
         blog_docs_tree = (
             render_docs_tree(
                 current_key='blog', path_prefix='', has_notebook=has_rag_notebook,

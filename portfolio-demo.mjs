@@ -826,3 +826,1046 @@ if (canInspectManagedFrames) {
     }
   }
 }
+
+// Phase 3B: Embedded obsidian-xuexiguan-reader v1.0.0 Web Runtime (Sunlit Paper "晴纸")
+const XGR_STORAGE_KEY = 'xgr-web-portfolio-v1';
+const XGR_SESSION_KEY = 'xgr-web-practice-session-v1';
+const XGR_MIN_FONT = 15;
+const XGR_MAX_FONT = 23;
+const XGR_DEFAULT_FONT = 19;
+const XGR_MATERIAL_TYPES = ['d', 'e', 't', 'v', 'c'];
+const XGR_TYPE_LABELS = {
+  d: 'Principle',
+  e: 'Project Case',
+  t: 'Compare',
+  v: 'Verify',
+  c: 'Scope',
+};
+
+function classifySectionType(headingText, bodyText = '', element = null) {
+  const h = String(headingText || '').trim().toLowerCase();
+  const b = String(bodyText || '').trim().toLowerCase();
+  if (
+    /\b(self[- ]?check|verify|verification|audit|eval(?:uation)?|rubric|metric|canary|test|triage|receipt|check yourself|unseen|quorum|abstain|regression|held-out|backtest|blind)\b/i.test(h)
+    || Boolean(element?.querySelector?.('.gz-callout.is-verify'))
+  ) {
+    return 'v';
+  }
+  if (/\b(scope|attribution|limitation|caveat|non-goal|disclaimer|privacy|license|out of scope)\b/i.test(h)) {
+    return 'c';
+  }
+  if (
+    /\b(applied in|in my project|project case|implementation|reference implementation|recorded run|real failure|real workflow|walk one|follow one|follow the|production|cutover|deployment|runnable|python|javascript|typescript|sql|case study|weflow|strata|agent continue|zebra|osef|llava|newspulse|debateengine|reviewreceipt|cs 496|qwen)\b/i.test(h)
+  ) {
+    return 'e';
+  }
+  if (
+    /\b(compare|comparison|vs\.?|versus|trade[- ]?off|contrast|anti[- ]?pattern|table|matrix|walkthrough|visual walkthrough|pre-filter|post-filter|shortcut|differ|different|sensitivity|scoring rule|ranking|hybrid|rrf|reordering)\b/i.test(h)
+    || Boolean(element?.querySelector?.('.compare-pair, .subsystem-table, .rank-comparison-table'))
+  ) {
+    return 't';
+  }
+  if (/\bscope\s*(?:&|and)\s*attribution\b/i.test(b) && h.length < 36) {
+    return 'c';
+  }
+  return 'd';
+}
+
+function spotlightVisible(type, id, selectedTypes = [], selectedSegments = []) {
+  const types = Array.isArray(selectedTypes) ? selectedTypes : [];
+  const segs = Array.isArray(selectedSegments) ? selectedSegments : [];
+  return (!types.length || types.includes(type)) && (!segs.length || segs.includes(id));
+}
+
+function practiceKeyFor(unitId, practice) {
+  const p = practice && typeof practice === 'object' ? practice : {};
+  return JSON.stringify([
+    String(unitId || ''),
+    String(p.ask || ''),
+    String(p.check || ''),
+    String(p.retry || ''),
+    String(p.compare || ''),
+  ]);
+}
+
+function formatPracticeResponse(attempt) {
+  if (!attempt || typeof attempt !== 'object') return '';
+  const lines = [];
+  if (attempt.unknown) lines.push('Not sure yet');
+  if (String(attempt.answer || '').trim()) lines.push('Judgment: ' + String(attempt.answer));
+  if (String(attempt.reason || '').trim()) lines.push('Reasoning: ' + String(attempt.reason));
+  return lines.join('\n');
+}
+
+function formatPracticeTranscript(session) {
+  const bookTitle = session?.bookTitle || '6-Part Engineering Learning Notes';
+  const unitTitle = session?.unitTitle || '';
+  const practice = session?.practice || {};
+  const record = session?.record || { attempts: [], draft: { answer: '', reason: '' } };
+  const [first, second] = record.attempts || [];
+  const lines = [
+    `${bookTitle} · ${unitTitle} · 2-Step Practice`,
+    `Step 1 — First Judgment\n${practice.ask || ''}`,
+  ];
+  if (first) {
+    lines.push(
+      `Attempt 1 (Locked)\n${formatPracticeResponse(first)}`,
+      `Editor Check\n${practice.check || ''}`,
+      `Step 2 — Condition Shift\n${practice.retry || ''}`,
+    );
+  }
+  if (second) {
+    lines.push(
+      `Attempt 2 (Locked)\n${formatPracticeResponse(second)}`,
+      `Editor Comparison\n${practice.compare || ''}`,
+    );
+  }
+  const draft = formatPracticeResponse(record.draft);
+  if (draft) lines.push(`Draft (Unlocked)\n${draft}`);
+  return lines.join('\n\n');
+}
+
+const xgrSharedPracticeRecords = new Map();
+let xgrCachedReaderManifestPromise = null;
+
+function initXuexiguanWebReader(options = {}) {
+  const doc = options.doc || (typeof document !== 'undefined' ? document : null);
+  const win = options.win || (typeof window !== 'undefined' ? window : null);
+  if (!doc || typeof doc.querySelector !== 'function') return null;
+
+  const storage = options.storage !== undefined
+    ? options.storage
+    : (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } })();
+  const sessionStore = options.sessionStore !== undefined
+    ? options.sessionStore
+    : (() => { try { return typeof sessionStorage !== 'undefined' ? sessionStorage : null; } catch { return null; } })();
+  const fetcher = options.fetcher !== undefined
+    ? options.fetcher
+    : (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+  const practiceRecords = options.practiceRecords || xgrSharedPracticeRecords;
+
+  const readStoredProgress = () => {
+    if (!storage || typeof storage.getItem !== 'function') {
+      return { version: 1, fontSize: XGR_DEFAULT_FONT, lastUnit: null, positions: {} };
+    }
+    try {
+      const parsed = JSON.parse(storage.getItem(XGR_STORAGE_KEY) || '{}');
+      const fontSize = Math.max(XGR_MIN_FONT, Math.min(XGR_MAX_FONT, Number(parsed?.fontSize) || XGR_DEFAULT_FONT));
+      const positions = parsed && typeof parsed.positions === 'object' && parsed.positions ? { ...parsed.positions } : {};
+      const lastUnit = parsed?.lastUnit && typeof parsed.lastUnit === 'object' ? parsed.lastUnit : null;
+      return { version: 1, fontSize, lastUnit, positions };
+    } catch {
+      return { version: 1, fontSize: XGR_DEFAULT_FONT, lastUnit: null, positions: {} };
+    }
+  };
+
+  const writeStoredProgress = state => {
+    if (!storage || typeof storage.setItem !== 'function') return;
+    try {
+      storage.setItem(XGR_STORAGE_KEY, JSON.stringify({
+        version: 1,
+        fontSize: Math.max(XGR_MIN_FONT, Math.min(XGR_MAX_FONT, Number(state.fontSize) || XGR_DEFAULT_FONT)),
+        lastUnit: state.lastUnit || null,
+        positions: state.positions || {},
+      }));
+    } catch {}
+  };
+
+  const safeLocalHtmlHref = value => {
+    const raw = String(value || '').trim();
+    return /^[a-z0-9][a-z0-9-]*\.html$/i.test(raw) ? raw : '';
+  };
+
+  // GitBook Home strip (blog.html & journal.html): update Resume reading + Practice shortcut
+  const homeStrip = doc.querySelector('.xgr-home-strip');
+  if (homeStrip) {
+    const saved = readStoredProgress();
+    const resumeHref = safeLocalHtmlHref(saved.lastUnit?.href);
+    const resumeTitle = String(saved.lastUnit?.title || '').trim();
+    if (resumeHref && resumeTitle) {
+      const resumeLink = homeStrip.querySelector('[data-xgr-resume]');
+      if (resumeLink) {
+        resumeLink.setAttribute('href', resumeHref);
+        resumeLink.href = resumeHref;
+        resumeLink.textContent = `Resume reading: ${resumeTitle}`;
+      }
+      const practiceEntry = homeStrip.querySelector('[data-xgr-practice-entry]');
+      if (practiceEntry) {
+        const practiceHref = `${resumeHref}?practice=1`;
+        practiceEntry.setAttribute('href', practiceHref);
+        practiceEntry.href = practiceHref;
+      }
+    }
+  }
+
+  const bar = doc.querySelector('.xgr-web-bar');
+  if (!bar) {
+    return { dispose() {}, getState: readStoredProgress };
+  }
+
+  const unitId = bar.dataset?.xgrUnit || bar.getAttribute?.('data-xgr-unit') || '';
+  const unitTitle = bar.dataset?.xgrTitle || bar.getAttribute?.('data-xgr-title') || unitId;
+  const unitPart = bar.dataset?.xgrPart || bar.getAttribute?.('data-xgr-part') || '';
+  const unitHref = safeLocalHtmlHref(`${unitId}.html`) || '';
+  const mainEl = bar.closest?.('main') || null;
+  const primaryArticle = bar.closest?.('article') || doc.querySelector('article');
+  const scopeRoot = mainEl || primaryArticle || doc;
+  const drawer = scopeRoot.querySelector?.('.xgr-web-drawer') || doc.querySelector('.xgr-web-drawer');
+  const practiceHost = scopeRoot.querySelector?.('.xgr-web-practice') || doc.querySelector('.xgr-web-practice');
+
+  const rawPractice = practiceHost ? {
+    ask: practiceHost.dataset?.xgrAsk ?? practiceHost.getAttribute?.('data-xgr-ask') ?? '',
+    check: practiceHost.dataset?.xgrCheck ?? practiceHost.getAttribute?.('data-xgr-check') ?? '',
+    retry: practiceHost.dataset?.xgrRetry ?? practiceHost.getAttribute?.('data-xgr-retry') ?? '',
+    compare: practiceHost.dataset?.xgrCompare ?? practiceHost.getAttribute?.('data-xgr-compare') ?? '',
+  } : null;
+  const practice = rawPractice && ['ask', 'check', 'retry', 'compare'].every(k => typeof rawPractice[k] === 'string' && rawPractice[k].trim())
+    ? Object.freeze({ ...rawPractice })
+    : null;
+
+  const articles = mainEl
+    ? [...mainEl.children].filter(el => el.tagName === 'ARTICLE')
+    : (primaryArticle ? [primaryArticle] : []);
+  const wideFigures = mainEl
+    ? [...mainEl.children].filter(el => el.tagName === 'FIGURE' && (el.classList?.contains('kunling-figure') || el.classList?.contains('architecture-figure')))
+    : [];
+
+  let disposed = false;
+  const cleanups = [];
+  const listen = (target, type, handler, opts) => {
+    if (!target || typeof target.addEventListener !== 'function') return;
+    target.addEventListener(type, handler, opts);
+    cleanups.push(() => target.removeEventListener?.(type, handler, opts));
+  };
+
+  // Load persisted font size & progress
+  const progress = readStoredProgress();
+  let fontSize = progress.fontSize;
+  let selectedTypes = [];
+  let selectedSegments = [];
+  let namesOnly = false;
+  let activeDrawerTab = '';
+  let practiceSession = null;
+  let currentSegIndex = -1;
+  let scrollSaveTimer = null;
+
+  // Auto-segment H2 blocks non-destructively across all articles inside main
+  const segments = [];
+  const leadBlocks = [];
+  const SKIP_CLASSES = [
+    'mobile-reading-nav', 'chapter-guide', 'project-article-links',
+    'xgr-web-bar', 'xgr-web-drawer', 'xgr-web-practice',
+    'xgr-practice-cta-wrap', 'chapter-pagination', 'related-engineering', 'reading-return',
+  ];
+  const isFooterBoundary = el => Boolean(
+    el && (
+      el.classList?.contains('xgr-practice-cta-wrap')
+      || el.classList?.contains('chapter-pagination')
+      || el.classList?.contains('related-engineering')
+      || el.classList?.contains('reading-return')
+    ),
+  );
+  const isChromeBlock = el => Boolean(
+    el && (el.tagName === 'H1' || SKIP_CLASSES.some(cls => el.classList?.contains(cls))),
+  );
+
+  if (primaryArticle && primaryArticle.dataset?.xgrSegmented !== 'true' && typeof doc.createElement === 'function') {
+    const flowNodes = mainEl
+      ? [...mainEl.children].filter(el =>
+        el.tagName === 'ARTICLE'
+        || (el.tagName === 'FIGURE' && (el.classList?.contains('kunling-figure') || el.classList?.contains('architecture-figure'))),
+      )
+      : (primaryArticle ? [primaryArticle] : []);
+
+    let segCounter = 0;
+    let lastSeg = null;
+    let passedPracticeHost = false;
+
+    for (const flowNode of flowNodes) {
+      if (flowNode.tagName === 'FIGURE') {
+        if (lastSeg) {
+          flowNode.dataset.xgrType = lastSeg.type;
+          flowNode.dataset.xgrSegId = lastSeg.id;
+          lastSeg.figures.push(flowNode);
+        }
+        continue;
+      }
+      const children = [...flowNode.children];
+      let i = 0;
+      while (i < children.length) {
+        const child = children[i];
+        if (child === practiceHost || child === drawer || child === bar) {
+          passedPracticeHost = true;
+          i += 1;
+          continue;
+        }
+        if (isChromeBlock(child)) {
+          i += 1;
+          continue;
+        }
+        if (child.tagName === 'H2') {
+          const h2 = child;
+          const bodyNodes = [];
+          let j = i + 1;
+          while (j < children.length && children[j].tagName !== 'H2' && !isFooterBoundary(children[j]) && !isChromeBlock(children[j])) {
+            bodyNodes.push(children[j]);
+            j += 1;
+          }
+          const section = doc.createElement('section');
+          const segHead = doc.createElement('div');
+          segHead.className = 'xgr-seg-head';
+          const segBody = doc.createElement('div');
+          segBody.className = 'xgr-seg-body';
+          for (const node of bodyNodes) segBody.appendChild(node);
+          const type = classifySectionType(h2.textContent, segBody.textContent, segBody);
+          const segId = `${unitId || 'note'}-seg-${++segCounter}`;
+          section.className = `xgr-web-seg xgr-type-${type}`;
+          section.dataset.xgrType = type;
+          section.dataset.xgrSegId = segId;
+
+          const pill = doc.createElement('button');
+          pill.type = 'button';
+          pill.className = `xgr-seg-pill xgr-type-${type}`;
+          pill.dataset.xgrSegSelect = segId;
+          pill.setAttribute('aria-pressed', 'false');
+          pill.title = 'Click to focus; Ctrl/⌘-click to multi-select spotlight';
+          pill.textContent = `#${type} ${XGR_TYPE_LABELS[type] || type}`;
+
+          flowNode.insertBefore(section, h2);
+          segHead.appendChild(pill);
+          segHead.appendChild(h2);
+          section.appendChild(segHead);
+          section.appendChild(segBody);
+
+          const meta = { id: segId, type, el: section, h2, pill, continuations: [], figures: [] };
+          segments.push(meta);
+          lastSeg = meta;
+          i = j;
+          continue;
+        }
+        if (flowNode !== primaryArticle && lastSeg) {
+          const contNodes = [];
+          let j = i;
+          while (j < children.length && children[j].tagName !== 'H2' && !isFooterBoundary(children[j]) && !isChromeBlock(children[j])) {
+            contNodes.push(children[j]);
+            j += 1;
+          }
+          if (contNodes.length) {
+            const cont = doc.createElement('div');
+            cont.className = `xgr-web-seg-cont xgr-type-${lastSeg.type}`;
+            cont.dataset.xgrType = lastSeg.type;
+            cont.dataset.xgrSegId = lastSeg.id;
+            flowNode.insertBefore(cont, contNodes[0]);
+            for (const node of contNodes) cont.appendChild(node);
+            lastSeg.continuations.push(cont);
+          }
+          i = j;
+          continue;
+        }
+        if (flowNode === primaryArticle && (passedPracticeHost || !practiceHost)) {
+          leadBlocks.push(child);
+        }
+        i += 1;
+      }
+    }
+    primaryArticle.dataset.xgrSegmented = 'true';
+  }
+
+  // Font scale (local to reading articles only, never mutating global layout)
+  const fontMinusBtn = bar.querySelector('[data-xgr-font="-1"]');
+  const fontPlusBtn = bar.querySelector('[data-xgr-font="1"]');
+  const applyFontSize = next => {
+    fontSize = Math.max(XGR_MIN_FONT, Math.min(XGR_MAX_FONT, Number(next) || XGR_DEFAULT_FONT));
+    for (const art of articles) {
+      art.style?.setProperty?.('--xgr-article-size', `${fontSize}px`);
+    }
+    if (mainEl) mainEl.style?.setProperty?.('--xgr-article-size', `${fontSize}px`);
+    if (fontMinusBtn) fontMinusBtn.disabled = fontSize <= XGR_MIN_FONT;
+    if (fontPlusBtn) fontPlusBtn.disabled = fontSize >= XGR_MAX_FONT;
+  };
+  applyFontSize(fontSize);
+
+  listen(fontMinusBtn, 'click', () => {
+    applyFontSize(fontSize - 1);
+    progress.fontSize = fontSize;
+    writeStoredProgress(progress);
+  });
+  listen(fontPlusBtn, 'click', () => {
+    applyFontSize(fontSize + 1);
+    progress.fontSize = fontSize;
+    writeStoredProgress(progress);
+  });
+
+  // Record last visited reading note for blog.html / journal.html Resume reading
+  const saveVisitProgress = () => {
+    if (disposed || practiceSession || !unitId || !unitHref) return;
+    const scrollTop = Math.max(0, Math.round(Number(win?.scrollY) || 0));
+    progress.fontSize = fontSize;
+    progress.positions[unitId] = scrollTop;
+    progress.lastUnit = {
+      unitId,
+      title: unitTitle,
+      href: unitHref,
+      scrollTop,
+      updatedAt: Date.now(),
+    };
+    writeStoredProgress(progress);
+  };
+  saveVisitProgress();
+
+  listen(win, 'scroll', () => {
+    if (disposed || practiceSession) return;
+    if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(() => {
+      scrollSaveTimer = null;
+      saveVisitProgress();
+    }, 220);
+  }, { passive: true });
+
+  // Chapter select navigation
+  const chapterSelect = bar.querySelector('.xgr-chapter-select');
+  listen(chapterSelect, 'change', () => {
+    const target = safeLocalHtmlHref(chapterSelect?.value);
+    if (target && win?.location) {
+      win.location.href = target;
+    }
+  });
+
+  // 5-Type Material Spotlight & Outline-Only controls
+  const typeChips = [...bar.querySelectorAll('[data-xgr-type-filter]')];
+  const outlineCheckbox = bar.querySelector('[data-xgr-outline-only]');
+  const clearBtn = bar.querySelector('[data-xgr-clear-spotlight]');
+
+  const applySpotlight = () => {
+    for (const seg of segments) {
+      const visible = spotlightVisible(seg.type, seg.id, selectedTypes, selectedSegments);
+      const isSelected = selectedSegments.includes(seg.id);
+      seg.el.classList.toggle('xgr-muted', !visible);
+      seg.el.classList.toggle('xgr-segment-selected', isSelected);
+      seg.pill.setAttribute('aria-pressed', String(isSelected));
+      for (const cont of seg.continuations) cont.classList.toggle('xgr-muted', !visible);
+      for (const fig of seg.figures) fig.classList.toggle('xgr-muted', !visible);
+    }
+    if (mainEl) mainEl.classList.toggle('xgr-names-only', namesOnly);
+    for (const art of articles) art.classList.toggle('xgr-names-only', namesOnly);
+
+    for (const chip of typeChips) {
+      const key = chip.dataset?.xgrTypeFilter || chip.getAttribute?.('data-xgr-type-filter');
+      const active = key === 'all' ? selectedTypes.length === 0 : selectedTypes.includes(key);
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    }
+    if (outlineCheckbox) outlineCheckbox.checked = namesOnly;
+    const hasFilter = selectedTypes.length > 0 || selectedSegments.length > 0 || namesOnly;
+    if (clearBtn) {
+      clearBtn.hidden = !hasFilter;
+      clearBtn.disabled = !hasFilter;
+    }
+  };
+
+  const clearSpotlight = () => {
+    selectedTypes = [];
+    selectedSegments = [];
+    namesOnly = false;
+    applySpotlight();
+  };
+
+  const focusSegment = seg => {
+    if (!seg) return;
+    for (const item of segments) item.el.classList.toggle('xgr-arrival', item === seg);
+    currentSegIndex = segments.indexOf(seg);
+    seg.el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    seg.h2.tabIndex = -1;
+    seg.h2.focus?.({ preventScroll: true });
+  };
+
+  for (const seg of segments) {
+    listen(seg.pill, 'click', event => {
+      if (event?.ctrlKey || event?.metaKey) {
+        selectedSegments = selectedSegments.includes(seg.id)
+          ? selectedSegments.filter(id => id !== seg.id)
+          : [...selectedSegments, seg.id];
+        applySpotlight();
+      } else {
+        focusSegment(seg);
+      }
+    });
+  }
+
+  for (const chip of typeChips) {
+    listen(chip, 'click', event => {
+      const key = chip.dataset?.xgrTypeFilter || chip.getAttribute?.('data-xgr-type-filter');
+      if (key === 'all') {
+        selectedTypes = [];
+      } else if (XGR_MATERIAL_TYPES.includes(key)) {
+        if (event?.ctrlKey || event?.metaKey) {
+          selectedTypes = selectedTypes.includes(key)
+            ? selectedTypes.filter(item => item !== key)
+            : [...selectedTypes, key];
+        } else {
+          selectedTypes = (selectedTypes.length === 1 && selectedTypes[0] === key) ? [] : [key];
+        }
+      }
+      applySpotlight();
+    });
+  }
+
+  listen(outlineCheckbox, 'change', () => {
+    namesOnly = Boolean(outlineCheckbox?.checked);
+    applySpotlight();
+  });
+  listen(clearBtn, 'click', clearSpotlight);
+
+  // Block navigation (↑ Block / Block ↓)
+  const moveBlock = delta => {
+    if (!segments.length || practiceSession) return;
+    const activeList = segments.filter(seg => spotlightVisible(seg.type, seg.id, selectedTypes, selectedSegments));
+    const pool = activeList.length ? activeList : segments;
+    let idx = currentSegIndex >= 0 ? pool.indexOf(segments[currentSegIndex]) : -1;
+    if (idx < 0) {
+      let best = 0;
+      let bestTop = -Infinity;
+      for (let k = 0; k < pool.length; k++) {
+        const top = pool[k].el.getBoundingClientRect?.().top;
+        if (Number.isFinite(top) && top <= 120 && top > bestTop) {
+          bestTop = top;
+          best = k;
+        }
+      }
+      idx = bestTop === -Infinity ? (delta > 0 ? -1 : pool.length) : best;
+    }
+    const nextIdx = Math.max(0, Math.min(pool.length - 1, idx + delta));
+    focusSegment(pool[nextIdx]);
+  };
+  for (const navBtn of bar.querySelectorAll('[data-xgr-block-nav]')) {
+    const delta = Number(navBtn.dataset?.xgrBlockNav || navBtn.getAttribute?.('data-xgr-block-nav')) || 0;
+    listen(navBtn, 'click', () => moveBlock(delta));
+  }
+
+  // 3-Lens Companion Guide & Book-Wide Concept Index Drawer
+  const drawerButtons = [...bar.querySelectorAll('[data-xgr-drawer]')];
+  const drawerTitleEl = drawer?.querySelector('[data-xgr-drawer-title]') || null;
+  const drawerCloseBtn = drawer?.querySelector('[data-xgr-drawer-close]') || null;
+  const drawerPanels = [...(drawer?.querySelectorAll('[data-xgr-panel]') || [])];
+  const conceptInput = drawer?.querySelector('[data-xgr-concept-input]') || null;
+  const conceptResultsEl = drawer?.querySelector('[data-xgr-concept-results]') || null;
+
+  const embeddedConcepts = [...(drawer?.querySelectorAll('[data-xgr-unit-concept]') || [])].map(node => ({
+    term: node.dataset?.term || node.getAttribute?.('data-term') || '',
+    definition: node.dataset?.def || node.getAttribute?.('data-def') || '',
+    unitId,
+    unitTitle,
+    href: unitHref || '#',
+    partTitle: unitPart,
+  })).filter(item => item.term && item.definition);
+
+  let allConcepts = embeddedConcepts.slice();
+  let conceptsLoadedFromJson = false;
+
+  const renderConceptsList = query => {
+    if (!conceptResultsEl) return;
+    conceptResultsEl.replaceChildren();
+    const needle = String(query || '').trim().toLowerCase();
+    const matches = allConcepts.filter(item => {
+      if (!needle) return true;
+      const hay = `${item.term} ${item.definition} ${item.unitTitle || ''} ${item.partTitle || ''}`.toLowerCase();
+      return hay.includes(needle);
+    });
+    if (!matches.length) {
+      const empty = doc.createElement('p');
+      empty.className = 'xgr-empty';
+      empty.textContent = 'No matching concepts found.';
+      conceptResultsEl.appendChild(empty);
+      return;
+    }
+    for (const item of matches.slice(0, 80)) {
+      const card = doc.createElement('div');
+      card.className = 'xgr-concept-card';
+      const link = doc.createElement('a');
+      link.className = 'xgr-concept-term';
+      const href = safeLocalHtmlHref(item.href) || unitHref || '#';
+      link.setAttribute('href', href);
+      link.href = href;
+      link.textContent = item.term;
+      if (item.unitId === unitId) {
+        link.addEventListener('click', event => {
+          event.preventDefault?.();
+          closeDrawer();
+          const matchSeg = segments.find(s => s.el.textContent.toLowerCase().includes(item.term.toLowerCase()));
+          if (matchSeg) focusSegment(matchSeg);
+        });
+      }
+      const def = doc.createElement('p');
+      def.className = 'xgr-concept-def';
+      def.textContent = item.definition;
+      const source = doc.createElement('span');
+      source.className = 'xgr-concept-source';
+      source.textContent = `${item.partTitle ? item.partTitle + ' · ' : ''}${item.unitTitle || item.unitId}`;
+      card.appendChild(link);
+      card.appendChild(def);
+      card.appendChild(source);
+      conceptResultsEl.appendChild(card);
+    }
+  };
+
+  const loadBookWideConcepts = async () => {
+    if (conceptsLoadedFromJson || !fetcher) return;
+    try {
+      if (!options.fetcher && xgrCachedReaderManifestPromise) {
+        const data = await xgrCachedReaderManifestPromise;
+        if (!disposed && Array.isArray(data?.concepts) && data.concepts.length) {
+          allConcepts = data.concepts;
+          conceptsLoadedFromJson = true;
+          if (activeDrawerTab === 'concepts') renderConceptsList(conceptInput?.value || '');
+        }
+        return;
+      }
+      const loader = (async () => {
+        const resp = await fetcher('gitbook-reader.json');
+        if (!resp || !resp.ok) return null;
+        return resp.json();
+      })();
+      if (!options.fetcher) xgrCachedReaderManifestPromise = loader;
+      const data = await loader;
+      if (!disposed && Array.isArray(data?.concepts) && data.concepts.length) {
+        allConcepts = data.concepts;
+        conceptsLoadedFromJson = true;
+        if (activeDrawerTab === 'concepts') renderConceptsList(conceptInput?.value || '');
+      }
+    } catch {
+      if (!options.fetcher) xgrCachedReaderManifestPromise = null;
+    }
+  };
+
+  const closeDrawer = () => {
+    activeDrawerTab = '';
+    if (drawer) drawer.hidden = true;
+    for (const btn of drawerButtons) btn.setAttribute('aria-pressed', 'false');
+  };
+
+  const openDrawer = tab => {
+    if (!drawer || practiceSession) return;
+    if (activeDrawerTab === tab && !drawer.hidden) {
+      closeDrawer();
+      return;
+    }
+    activeDrawerTab = tab;
+    drawer.hidden = false;
+    if (drawerTitleEl) {
+      drawerTitleEl.textContent = tab === 'concepts'
+        ? 'Book-Wide Concept Index (51 Notes)'
+        : '3-Lens Companion Guide';
+    }
+    for (const btn of drawerButtons) {
+      const btnTab = btn.dataset?.xgrDrawer || btn.getAttribute?.('data-xgr-drawer');
+      btn.setAttribute('aria-pressed', String(btnTab === tab));
+    }
+    for (const panel of drawerPanels) {
+      const panelTab = panel.dataset?.xgrPanel || panel.getAttribute?.('data-xgr-panel');
+      panel.hidden = panelTab !== tab;
+    }
+    if (tab === 'concepts') {
+      renderConceptsList(conceptInput?.value || '');
+      void loadBookWideConcepts();
+      conceptInput?.focus?.({ preventScroll: true });
+    }
+  };
+
+  for (const btn of drawerButtons) {
+    const tab = btn.dataset?.xgrDrawer || btn.getAttribute?.('data-xgr-drawer');
+    listen(btn, 'click', () => openDrawer(tab));
+  }
+  listen(drawerCloseBtn, 'click', closeDrawer);
+  listen(conceptInput, 'input', () => {
+    if (!disposed) renderConceptsList(conceptInput?.value || '');
+  });
+
+  // Tab-memory session storage for 2-Step Practice (NEVER persisted to localStorage)
+  const loadPracticeRecord = key => {
+    if (practiceRecords.has(key)) return practiceRecords.get(key);
+    let record = { attempts: [], draft: { answer: '', reason: '' } };
+    if (sessionStore && typeof sessionStore.getItem === 'function') {
+      try {
+        const bag = JSON.parse(sessionStore.getItem(XGR_SESSION_KEY) || '{}');
+        const stored = bag && typeof bag === 'object' ? bag[key] : null;
+        if (stored && Array.isArray(stored.attempts)) {
+          record = {
+            attempts: stored.attempts.slice(0, 2).map(item => Object.freeze({
+              answer: String(item?.answer || ''),
+              reason: String(item?.reason || ''),
+              unknown: Boolean(item?.unknown),
+            })),
+            draft: {
+              answer: String(stored.draft?.answer || ''),
+              reason: String(stored.draft?.reason || ''),
+            },
+          };
+        }
+      } catch {}
+    }
+    practiceRecords.set(key, record);
+    return record;
+  };
+
+  const savePracticeRecord = (key, record) => {
+    practiceRecords.set(key, record);
+    if (!sessionStore || typeof sessionStore.setItem !== 'function') return;
+    try {
+      const bag = JSON.parse(sessionStore.getItem(XGR_SESSION_KEY) || '{}');
+      const next = bag && typeof bag === 'object' ? bag : {};
+      next[key] = {
+        attempts: record.attempts.map(a => ({ answer: a.answer, reason: a.reason, unknown: a.unknown })),
+        draft: { answer: record.draft.answer, reason: record.draft.reason },
+      };
+      sessionStore.setItem(XGR_SESSION_KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  // Focus-Isolated Two-Step Condition-Shift Practice (试一题)
+  const togglePracticeBtn = bar.querySelector('[data-xgr-practice-toggle]');
+  const openPracticeBtns = [...(scopeRoot.querySelectorAll?.('[data-xgr-practice-open]') || [])];
+
+  const makeNode = (parent, tag, className, text) => {
+    const el = doc.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = String(text);
+    parent.appendChild(el);
+    return el;
+  };
+
+  const makeBtn = (parent, text, label, callback, extraClass = '') => {
+    const el = makeNode(parent, 'button', `xgr-btn ${extraClass}`.trim(), text);
+    el.type = 'button';
+    el.title = label || text;
+    el.setAttribute('aria-label', label || text);
+    el.addEventListener('click', callback);
+    return el;
+  };
+
+  const renderPractice = (focusHeading = true) => {
+    const session = practiceSession;
+    if (!session || !practiceHost) return;
+    const { key, record } = session;
+    const { ask, check, retry, compare } = session.practice;
+    const [first, second] = record.attempts;
+
+    practiceHost.replaceChildren();
+    const card = session.card = makeNode(practiceHost, 'div', 'xgr-practice-card');
+    const isCurrent = () => !disposed && practiceSession === session && session.card === card;
+
+    makeNode(card, 'p', 'xgr-practice-meta', `2-Step Condition-Shift Practice · ${unitTitle}`);
+    makeNode(card, 'p', 'xgr-practice-meta', 'Drafts and locked responses stay only in this browser tab session. Use Copy transcript to save your notes.');
+
+    let targetHeading = makeNode(card, 'h3', 'xgr-practice-heading', 'First Judgment');
+    makeNode(card, 'p', 'xgr-practice-text', ask);
+
+    if (first) {
+      makeNode(card, 'h4', 'xgr-practice-subhead', 'Attempt 1 · Locked');
+      makeNode(card, 'p', 'xgr-practice-response', formatPracticeResponse(first));
+      targetHeading = makeNode(card, 'h4', 'xgr-practice-subhead', 'Editor Check');
+      makeNode(card, 'p', 'xgr-practice-text', check);
+      makeNode(card, 'h3', 'xgr-practice-heading', 'Condition Shift — Try Again');
+      makeNode(card, 'p', 'xgr-practice-text', retry);
+    }
+
+    if (second) {
+      makeNode(card, 'h4', 'xgr-practice-subhead', 'Attempt 2 · Locked');
+      makeNode(card, 'p', 'xgr-practice-response', formatPracticeResponse(second));
+      targetHeading = makeNode(card, 'h4', 'xgr-practice-subhead', 'Editor Comparison');
+      makeNode(card, 'p', 'xgr-practice-text', compare);
+      makeNode(card, 'p', 'xgr-practice-meta', 'Review both locked attempts side by side. Which changed boundary condition made you keep or revise your reasoning?');
+    } else {
+      const warning = doc.createElement('p');
+      warning.className = 'xgr-practice-warning';
+      warning.setAttribute('role', 'alert');
+
+      const buildField = (name, label, rows) => {
+        const wrap = makeNode(card, 'label', 'xgr-practice-field');
+        makeNode(wrap, 'span', '', label);
+        const area = makeNode(wrap, 'textarea', 'xgr-practice-input');
+        area.setAttribute('aria-label', label);
+        area.setAttribute('autocomplete', 'off');
+        area.rows = rows;
+        area.value = record.draft[name] || '';
+        area.addEventListener('input', () => {
+          if (!isCurrent()) return;
+          record.draft[name] = area.value;
+          savePracticeRecord(key, record);
+          warning.textContent = '';
+          statusEl.textContent = '';
+        });
+        return area;
+      };
+
+      const answerEl = buildField('answer', 'Your judgment', 2);
+      const reasonEl = buildField('reason', 'Your reasoning', 3);
+      makeNode(card, 'p', 'xgr-practice-meta', 'Locked answers cannot be edited. Press Ctrl + Enter or ⌘ + Enter to lock.');
+      card.appendChild(warning);
+
+      const commit = unknown => {
+        if (!isCurrent()) return;
+        const missing = !String(answerEl.value || '').trim()
+          ? answerEl
+          : !String(reasonEl.value || '').trim() ? reasonEl : null;
+        if (!unknown && missing) {
+          warning.textContent = missing === answerEl
+            ? 'Please write your judgment, or choose "Not sure yet".'
+            : 'Please write your reasoning, or choose "Not sure yet".';
+          missing.focus?.();
+          return;
+        }
+        record.attempts.push(Object.freeze({
+          answer: String(answerEl.value || ''),
+          reason: String(reasonEl.value || ''),
+          unknown: Boolean(unknown),
+        }));
+        record.draft = { answer: '', reason: '' };
+        savePracticeRecord(key, record);
+        renderPractice(true);
+      };
+
+      const actions = makeNode(card, 'div', 'xgr-practice-actions');
+      const primaryLabel = first ? 'Lock 2nd answer & compare' : 'Lock 1st answer & view check';
+      const unknownLabel = first ? 'Not sure yet & compare' : 'Not sure yet & view check';
+      makeBtn(actions, primaryLabel, primaryLabel, () => commit(false), 'xgr-btn-primary');
+      makeBtn(actions, unknownLabel, unknownLabel, () => commit(true));
+
+      for (const inputEl of [answerEl, reasonEl]) {
+        inputEl.addEventListener('keydown', event => {
+          if (!isCurrent() || event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) return;
+          if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault?.();
+            event.stopPropagation?.();
+            commit(false);
+          }
+        });
+      }
+    }
+
+    const footer = makeNode(card, 'div', 'xgr-practice-actions xgr-practice-footer');
+    const statusEl = makeNode(card, 'p', 'xgr-practice-meta xgr-practice-status');
+    statusEl.setAttribute('role', 'status');
+
+    const copyBtn = makeBtn(footer, 'Copy transcript', 'Copy transcript', async () => {
+      if (!isCurrent() || copyBtn.disabled) return;
+      const text = formatPracticeTranscript(session);
+      copyBtn.disabled = true;
+      try {
+        const clipboard = win?.navigator?.clipboard;
+        if (!clipboard || typeof clipboard.writeText !== 'function') {
+          throw new Error('Clipboard unavailable');
+        }
+        await clipboard.writeText(text);
+        if (isCurrent() && text === formatPracticeTranscript(session)) {
+          statusEl.textContent = 'Transcript copied to clipboard.';
+        }
+      } catch {
+        if (!isCurrent() || text !== formatPracticeTranscript(session)) return;
+        statusEl.textContent = 'Clipboard unavailable. Copy the selected transcript below.';
+        const fallback = makeNode(card, 'textarea', 'xgr-practice-input xgr-practice-copy-fallback');
+        fallback.setAttribute('aria-label', 'Manual copy transcript');
+        fallback.readOnly = true;
+        fallback.rows = 6;
+        fallback.value = text;
+        fallback.focus?.();
+        fallback.select?.();
+        fallback.addEventListener('blur', () => {
+          fallback.remove?.();
+          if (isCurrent()) statusEl.textContent = '';
+        });
+      } finally {
+        if (isCurrent()) copyBtn.disabled = false;
+      }
+    });
+
+    const exitLabel = second ? 'Back to article' : 'Skip & back to article';
+    makeBtn(footer, exitLabel, exitLabel, () => {
+      if (isCurrent()) leavePractice(true);
+    });
+
+    targetHeading.tabIndex = -1;
+    if (focusHeading) {
+      targetHeading.focus?.({ preventScroll: true });
+    }
+  };
+
+  const enterPractice = () => {
+    if (disposed || !practice || !practiceHost || practiceSession) return;
+    if (scrollSaveTimer) {
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = null;
+    }
+    const savedScrollY = Math.max(0, Number(win?.scrollY) || 0);
+    const drawerWasOpen = Boolean(drawer && !drawer.hidden && activeDrawerTab);
+    const previousDrawerTab = activeDrawerTab;
+    closeDrawer();
+
+    const hiddenRestore = [];
+    const hideElement = el => {
+      if (!el || el === bar || el === practiceHost || el === primaryArticle) return;
+      hiddenRestore.push([el, Boolean(el.hidden)]);
+      el.hidden = true;
+    };
+
+    for (const seg of segments) {
+      hideElement(seg.el);
+      for (const cont of seg.continuations) hideElement(cont);
+      for (const fig of seg.figures) hideElement(fig);
+    }
+    for (const lead of leadBlocks) hideElement(lead);
+    for (const art of articles) {
+      if (art !== primaryArticle) hideElement(art);
+    }
+    for (const fig of wideFigures) {
+      if (!hiddenRestore.some(([el]) => el === fig)) hideElement(fig);
+    }
+    for (const selector of [
+      '.chapter-guide', '.project-article-links', '.mobile-reading-nav',
+      '.xgr-practice-cta-wrap', '.chapter-pagination', '.related-engineering',
+      '.reading-return', '.reading-toc',
+    ]) {
+      for (const el of scopeRoot.querySelectorAll?.(selector) || []) {
+        if (!hiddenRestore.some(([existing]) => existing === el)) hideElement(el);
+      }
+    }
+
+    if (primaryArticle) primaryArticle.classList.add('xgr-practicing');
+    if (mainEl) mainEl.classList.add('xgr-practicing');
+    practiceHost.hidden = false;
+    if (togglePracticeBtn) {
+      togglePracticeBtn.textContent = 'Back to article (Esc)';
+      togglePracticeBtn.title = 'Back to article (Esc)';
+      togglePracticeBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    const key = practiceKeyFor(unitId, practice);
+    const record = loadPracticeRecord(key);
+    practiceSession = {
+      key,
+      record,
+      unitId,
+      unitTitle,
+      bookTitle: '6-Part Engineering Learning Notes',
+      practice,
+      savedScrollY,
+      drawerWasOpen,
+      previousDrawerTab,
+      hiddenRestore,
+      card: null,
+    };
+    renderPractice(true);
+  };
+
+  const leavePractice = (restore = true) => {
+    const session = practiceSession;
+    if (!session) return;
+    practiceSession = null;
+    if (practiceHost) {
+      practiceHost.replaceChildren();
+      practiceHost.hidden = true;
+    }
+    if (primaryArticle) primaryArticle.classList.remove('xgr-practicing');
+    if (mainEl) mainEl.classList.remove('xgr-practicing');
+    for (const [el, wasHidden] of session.hiddenRestore) {
+      el.hidden = wasHidden;
+    }
+    if (togglePracticeBtn) {
+      togglePracticeBtn.textContent = 'Try 2-Step Practice · 试一题';
+      togglePracticeBtn.title = 'Open focus-isolated two-step condition-shift practice';
+      togglePracticeBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (!restore || disposed) return;
+    if (session.drawerWasOpen && session.previousDrawerTab) {
+      openDrawer(session.previousDrawerTab);
+    }
+    win?.scrollTo?.(0, session.savedScrollY);
+    togglePracticeBtn?.focus?.({ preventScroll: true });
+  };
+
+  listen(togglePracticeBtn, 'click', () => {
+    if (practiceSession) leavePractice(true);
+    else enterPractice();
+  });
+  for (const btn of openPracticeBtns) {
+    listen(btn, 'click', () => enterPractice());
+  }
+
+  // Global Escape handling (IME composition safe)
+  listen(win, 'keydown', event => {
+    if (disposed || !event || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+    if (event.key !== 'Escape') return;
+    if (practiceSession) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      leavePractice(true);
+      return;
+    }
+    if (drawer && !drawer.hidden) {
+      event.preventDefault?.();
+      closeDrawer();
+      return;
+    }
+    if (selectedTypes.length > 0 || selectedSegments.length > 0) {
+      event.preventDefault?.();
+      selectedTypes = [];
+      selectedSegments = [];
+      applySpotlight();
+    }
+  });
+
+  applySpotlight();
+
+  // Auto-open practice when ?practice=1 is present
+  try {
+    const params = new URLSearchParams(win?.location?.search || '');
+    if (params.get('practice') === '1' && practice) {
+      enterPractice();
+    }
+  } catch {}
+
+  const dispose = () => {
+    if (disposed) return;
+    if (practiceSession) leavePractice(false);
+    disposed = true;
+    if (scrollSaveTimer) {
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = null;
+    }
+    for (const cleanup of cleanups.splice(0)) cleanup();
+  };
+
+  return {
+    dispose,
+    enterPractice,
+    leavePractice,
+    clearSpotlight,
+    openDrawer,
+    closeDrawer,
+    getState: () => ({
+      unitId,
+      fontSize,
+      selectedTypes: [...selectedTypes],
+      selectedSegments: [...selectedSegments],
+      namesOnly,
+      activeDrawerTab,
+      practicing: Boolean(practiceSession),
+    }),
+    getSegments: () => segments,
+    getPracticeSession: () => practiceSession,
+  };
+}
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.XuexiguanWebReader = {
+    initXuexiguanWebReader,
+    classifySectionType,
+    spotlightVisible,
+    practiceKeyFor,
+    formatPracticeResponse,
+    formatPracticeTranscript,
+  };
+}
+
+if (canEnhanceReading && (document.querySelector('.xgr-web-bar') || document.querySelector('.xgr-home-strip'))) {
+  initXuexiguanWebReader();
+}

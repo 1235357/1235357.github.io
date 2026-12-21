@@ -3,6 +3,14 @@ from html import escape
 
 from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS
 
+try:
+    from xuexiguan_web_data import XGR_UNIT_DATA, get_unit_reader_data
+except ImportError:
+    XGR_UNIT_DATA = {}
+
+    def get_unit_reader_data(slug: str):
+        return None
+
 # Order is pedagogical, not the original publication numbering.
 BEGINNER_PATH = (
     '01-two-lifecycles', '04-preserve-evidence-before-embedding',
@@ -717,3 +725,317 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 </div></section>
 <section class="guide-evidence-note" aria-label="Scope and references"><h2>References &amp; full GitBook.</h2>
 <p>Architecture workflows adapt <a href="https://docs.anyscale.com/rag">Anyscale’s RAG documentation</a> and <a href="https://www.anyscale.com/blog/rag-pipelines-how-to">production RAG pipeline guide</a> with editable Draw.io/SVG pairs across Ch 01–10. <a href="../blog.html">Return to the 6-Part Learning Notes GitBook →</a></p></section>'''
+
+
+XGR_ENGINE_REPO = 'https://github.com/1235357/obsidian-xuexiguan-reader'
+XGR_ENGINE_LABEL = 'Engine: obsidian-xuexiguan-reader v1.0.0'
+XGR_PRACTICE_FIELDS = ('ask', 'check', 'retry', 'compare')
+
+
+def _valid_xgr_practice(value):
+    if not isinstance(value, dict):
+        return None
+    cleaned = {}
+    for key in XGR_PRACTICE_FIELDS:
+        item = value.get(key)
+        if not isinstance(item, str) or not item.strip():
+            return None
+        cleaned[key] = item
+    return cleaned
+
+
+def _normalize_xgr_guide(value):
+    if not isinstance(value, dict):
+        return {'customer': '', 'pm': '', 'engineer': ''}
+    return {
+        'customer': str(value.get('customer') or '').strip(),
+        'pm': str(value.get('pm') or '').strip(),
+        'engineer': str(value.get('engineer') or '').strip(),
+    }
+
+
+def _normalize_xgr_concepts(value):
+    if not value:
+        return []
+    normalized = []
+    for entry in value:
+        if isinstance(entry, dict):
+            term = str(entry.get('term') or '').strip()
+            definition = str(entry.get('definition') or '').strip()
+        elif isinstance(entry, (tuple, list)) and len(entry) >= 2:
+            term = str(entry[0] or '').strip()
+            definition = str(entry[1] or '').strip()
+        else:
+            continue
+        if term and definition:
+            normalized.append({'term': term, 'definition': definition})
+    return normalized
+
+
+def build_gitbook_reader_manifest(available_pages, page_titles=None):
+    """Build gitbook-reader.json payload across all available GitBook notes."""
+    page_titles = page_titles or {}
+    projects_by_id = {project['id']: project for project in PROJECT_PATHS}
+    parts_out = []
+    units_out = []
+    concepts_out = []
+
+    for part in GITBOOK_PARTS:
+        part_unit_ids = []
+        for pid in part['project_ids']:
+            project = projects_by_id.get(pid)
+            if not project:
+                continue
+            for slug, label, href, summary in project['chapters']:
+                if href not in available_pages:
+                    continue
+                unit_title = (
+                    label if pid == 'rag'
+                    else (label if label.startswith(project['short']) else f'{project["short"]} · {label}')
+                )
+                raw_data = get_unit_reader_data(slug)
+                if raw_data is None and slug in XGR_UNIT_DATA:
+                    raw_data = XGR_UNIT_DATA.get(slug)
+                raw_data = raw_data if isinstance(raw_data, dict) else {}
+                practice = _valid_xgr_practice(raw_data.get('practice'))
+                guide = _normalize_xgr_guide(raw_data.get('guide'))
+                concepts = _normalize_xgr_concepts(raw_data.get('concepts'))
+                unit_entry = {
+                    'id': slug,
+                    'title': unit_title,
+                    'pageTitle': page_titles.get(slug, unit_title),
+                    'href': href,
+                    'partId': part['id'],
+                    'partTitle': part['short'],
+                    'projectId': pid,
+                    'summary': summary,
+                    'practice': practice,
+                    'guide': guide,
+                    'concepts': concepts,
+                }
+                units_out.append(unit_entry)
+                part_unit_ids.append(slug)
+                for item in concepts:
+                    concepts_out.append({
+                        'term': item['term'],
+                        'definition': item['definition'],
+                        'unitId': slug,
+                        'unitTitle': unit_title,
+                        'href': href,
+                        'partId': part['id'],
+                        'partTitle': part['short'],
+                    })
+        if part_unit_ids:
+            parts_out.append({
+                'id': part['id'],
+                'numeral': part['numeral'],
+                'short': part['short'],
+                'title': part['title'],
+                'color': part['color'],
+                'unitIds': part_unit_ids,
+            })
+
+    return {
+        'schema': 1,
+        'title': '6-Part Engineering Learning Notes GitBook',
+        'author': 'Zhentong (Tony) Ye',
+        'engine': {
+            'name': 'obsidian-xuexiguan-reader',
+            'version': '1.0.0',
+            'repo': XGR_ENGINE_REPO,
+        },
+        'parts': parts_out,
+        'units': units_out,
+        'concepts': concepts_out,
+    }
+
+
+def render_xgr_home_strip(available_pages):
+    """Render the GitBook Home interactive reader launch strip on blog.html and journal.html."""
+    start_href = (
+        '01-two-lifecycles.html'
+        if '01-two-lifecycles.html' in available_pages
+        else next(iter(sorted(available_pages)), 'blog.html')
+    )
+    return (
+        '<section class="xgr-home-strip" aria-label="Interactive GitBook reader">'
+        '<div class="xgr-home-copy">'
+        '<p class="reading-kicker">INTERACTIVE READER · 6 PARTS · 2-STEP CONDITION-SHIFT PRACTICE</p>'
+        '<p class="xgr-home-lead">Read continuously, spotlight material types (<code>#d</code>–<code>#c</code>), '
+        'open the 3-Lens Companion Guide, or test your reasoning with focus-isolated two-step practice.</p>'
+        '</div>'
+        '<div class="xgr-home-actions">'
+        f'<a class="xgr-home-btn is-primary" href="{escape(start_href, quote=True)}">Start from Part I →</a>'
+        f'<a class="xgr-home-btn" data-xgr-resume href="{escape(start_href, quote=True)}">Resume reading</a>'
+        f'<a class="xgr-home-btn" data-xgr-practice-entry href="{escape(start_href, quote=True)}?practice=1">Try 2-Step Practice</a>'
+        f'<a class="xgr-engine-badge" href="{XGR_ENGINE_REPO}" target="_blank" rel="noopener noreferrer">{XGR_ENGINE_LABEL}</a>'
+        '</div>'
+        '</section>'
+    )
+
+
+def render_xgr_reading_chrome(slug, reader_manifest):
+    """Return static progressive reader bar + companion drawer + practice host, plus bottom CTA."""
+    if not reader_manifest:
+        return '', ''
+    units = reader_manifest.get('units') or []
+    idx = next((i for i, item in enumerate(units) if item['id'] == slug), -1)
+    if idx < 0:
+        return '', ''
+    unit = units[idx]
+    prev_unit = units[idx - 1] if idx > 0 else None
+    next_unit = units[idx + 1] if idx + 1 < len(units) else None
+    prev_href = prev_unit['href'] if prev_unit else ''
+    next_href = next_unit['href'] if next_unit else ''
+
+    units_by_id = {item['id']: item for item in units}
+    optgroups = []
+    for part in reader_manifest.get('parts') or []:
+        options = []
+        for uid in part['unitIds']:
+            entry = units_by_id.get(uid)
+            if not entry:
+                continue
+            selected = ' selected' if uid == slug else ''
+            options.append(
+                f'<option value="{escape(entry["href"], quote=True)}" '
+                f'data-unit-id="{escape(uid, quote=True)}"{selected}>{escape(entry["title"])}</option>'
+            )
+        if options:
+            optgroups.append(
+                f'<optgroup label="{escape(part["short"], quote=True)}">{"".join(options)}</optgroup>'
+            )
+
+    prev_el = (
+        f'<a class="xgr-btn xgr-nav-prev" href="{escape(prev_href, quote=True)}" '
+        f'title="Previous: {escape(prev_unit["title"], quote=True)}">‹ Prev</a>'
+        if prev_unit else '<span class="xgr-btn xgr-nav-prev is-disabled" aria-disabled="true">‹ Prev</span>'
+    )
+    next_el = (
+        f'<a class="xgr-btn xgr-nav-next" href="{escape(next_href, quote=True)}" '
+        f'title="Next: {escape(next_unit["title"], quote=True)}">Next ›</a>'
+        if next_unit else '<span class="xgr-btn xgr-nav-next is-disabled" aria-disabled="true">Next ›</span>'
+    )
+
+    practice = unit.get('practice')
+    practice_toggle_btn = (
+        '<button type="button" class="xgr-btn xgr-btn-primary xgr-practice-toggle" '
+        'data-xgr-practice-toggle aria-pressed="false" '
+        'title="Open focus-isolated two-step condition-shift practice">Try 2-Step Practice · 试一题</button>'
+        if practice else ''
+    )
+
+    bar_html = (
+        f'<section class="xgr-web-bar" data-xgr-unit="{escape(slug, quote=True)}" '
+        f'data-xgr-title="{escape(unit["title"], quote=True)}" '
+        f'data-xgr-part="{escape(unit["partTitle"], quote=True)}" '
+        f'data-xgr-prev="{escape(prev_href, quote=True)}" '
+        f'data-xgr-next="{escape(next_href, quote=True)}" '
+        'aria-label="Xuexiguan interactive reader controls">'
+        '<div class="xgr-bar-row xgr-bar-primary">'
+        f'{prev_el}'
+        f'<select class="xgr-chapter-select" aria-label="Jump to note">{"".join(optgroups)}</select>'
+        f'{next_el}'
+        '<span class="xgr-bar-tools">'
+        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-block-nav="-1" aria-label="Previous block" title="Jump to previous block">↑ Block</button>'
+        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-block-nav="1" aria-label="Next block" title="Jump to next block">Block ↓</button>'
+        '<button type="button" class="xgr-btn" data-xgr-font="-1" aria-label="Decrease reading font size" title="Decrease font size">A−</button>'
+        '<button type="button" class="xgr-btn" data-xgr-font="1" aria-label="Increase reading font size" title="Increase font size">A+</button>'
+        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="guide" aria-pressed="false" title="Toggle 3-Lens Companion Guide">3-Lens Guide</button>'
+        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="concepts" aria-pressed="false" title="Search concepts across all 51 notes">Concepts</button>'
+        f'{practice_toggle_btn}'
+        '</span>'
+        '</div>'
+        '<div class="xgr-bar-row xgr-bar-spotlight xgr-reading-only" role="group" aria-label="Material spotlight">'
+        '<button type="button" class="xgr-chip is-active" data-xgr-type-filter="all" aria-pressed="true">All</button>'
+        '<button type="button" class="xgr-chip xgr-chip-d" data-xgr-type-filter="d" aria-pressed="false">#d Principle</button>'
+        '<button type="button" class="xgr-chip xgr-chip-e" data-xgr-type-filter="e" aria-pressed="false">#e Project Case</button>'
+        '<button type="button" class="xgr-chip xgr-chip-t" data-xgr-type-filter="t" aria-pressed="false">#t Compare</button>'
+        '<button type="button" class="xgr-chip xgr-chip-v" data-xgr-type-filter="v" aria-pressed="false">#v Verify</button>'
+        '<button type="button" class="xgr-chip xgr-chip-c" data-xgr-type-filter="c" aria-pressed="false">#c Scope</button>'
+        '<label class="xgr-outline-toggle"><input type="checkbox" data-xgr-outline-only><span>Outline only</span></label>'
+        '<button type="button" class="xgr-btn xgr-clear-btn" data-xgr-clear-spotlight hidden disabled>Clear</button>'
+        '</div>'
+        '</section>'
+    )
+
+    guide = unit.get('guide') or {}
+    customer_text = guide.get('customer') or unit.get('summary') or ''
+    pm_text = guide.get('pm') or 'Track acceptance criteria and failure-mode boundaries before tuning.'
+    engineer_text = guide.get('engineer') or 'Verify the exact runtime invariant and receipt boundary before trusting output.'
+    concepts = unit.get('concepts') or []
+    concept_dl_items = ''.join(
+        f'<div class="xgr-unit-concept" data-xgr-unit-concept '
+        f'data-term="{escape(item["term"], quote=True)}" '
+        f'data-def="{escape(item["definition"], quote=True)}">'
+        f'<dt>{escape(item["term"])}</dt><dd>{escape(item["definition"])}</dd></div>'
+        for item in concepts
+    )
+    chapter_concepts_block = (
+        '<div class="xgr-chapter-concepts">'
+        '<p class="xgr-drawer-subhead">Key Concepts in This Note</p>'
+        f'<dl>{concept_dl_items}</dl></div>'
+        if concept_dl_items else ''
+    )
+    initial_concept_cards = ''.join(
+        '<div class="xgr-concept-card">'
+        f'<a class="xgr-concept-term" href="{escape(unit["href"], quote=True)}">{escape(item["term"])}</a>'
+        f'<p class="xgr-concept-def">{escape(item["definition"])}</p>'
+        f'<span class="xgr-concept-source">{escape(unit["partTitle"])} · {escape(unit["title"])}</span>'
+        '</div>'
+        for item in concepts
+    ) or '<p class="xgr-empty">Type a term to search concepts across all 51 notes.</p>'
+
+    drawer_html = (
+        '<aside class="xgr-web-drawer" hidden aria-label="Companion guide and concepts">'
+        '<div class="xgr-drawer-head">'
+        '<strong class="xgr-drawer-heading" data-xgr-drawer-title>3-Lens Companion Guide</strong>'
+        '<button type="button" class="xgr-btn xgr-drawer-close" data-xgr-drawer-close aria-label="Close companion drawer">Close ×</button>'
+        '</div>'
+        '<div class="xgr-drawer-panel" data-xgr-panel="guide">'
+        '<div class="xgr-lens-grid">'
+        '<div class="xgr-lens-card xgr-lens-customer">'
+        '<p class="xgr-lens-kicker">LENS 1 · BUSINESS / CUSTOMER IMPACT</p>'
+        f'<p>{escape(customer_text)}</p></div>'
+        '<div class="xgr-lens-card xgr-lens-pm">'
+        '<p class="xgr-lens-kicker">LENS 2 · PRODUCT MANAGER &amp; ACCEPTANCE METRIC</p>'
+        f'<p>{escape(pm_text)}</p></div>'
+        '<div class="xgr-lens-card xgr-lens-engineer">'
+        '<p class="xgr-lens-kicker">LENS 3 · SOFTWARE ENGINEER INVARIANT &amp; FAILURE MODE</p>'
+        f'<p>{escape(engineer_text)}</p></div>'
+        '</div>'
+        f'{chapter_concepts_block}'
+        f'<p class="xgr-drawer-engine"><a href="{XGR_ENGINE_REPO}" target="_blank" rel="noopener noreferrer">{XGR_ENGINE_LABEL}</a></p>'
+        '</div>'
+        '<div class="xgr-drawer-panel" data-xgr-panel="concepts" hidden>'
+        '<label class="xgr-concept-search-label" for="xgr-concept-search-input">Search concepts across all 51 notes</label>'
+        '<input id="xgr-concept-search-input" class="xgr-concept-search" type="search" '
+        'data-xgr-concept-input placeholder="Search concepts across all 51 notes..." '
+        'aria-label="Search concepts across all 51 notes">'
+        f'<div class="xgr-concept-results" data-xgr-concept-results role="region" aria-live="polite">{initial_concept_cards}</div>'
+        '</div>'
+        '</aside>'
+    )
+
+    practice_html = ''
+    bottom_cta_html = ''
+    if practice:
+        practice_html = (
+            '<section class="xgr-web-practice" hidden data-xgr-practice '
+            f'data-xgr-ask="{escape(practice["ask"], quote=True)}" '
+            f'data-xgr-check="{escape(practice["check"], quote=True)}" '
+            f'data-xgr-retry="{escape(practice["retry"], quote=True)}" '
+            f'data-xgr-compare="{escape(practice["compare"], quote=True)}" '
+            'aria-label="Two-step condition-shift practice"></section>'
+        )
+        bottom_cta_html = (
+            '<div class="xgr-practice-cta-wrap">'
+            '<div class="xgr-practice-cta-copy">'
+            '<p class="reading-kicker">TWO-STEP CONDITION-SHIFT PRACTICE · 试一题</p>'
+            '<p>Commit your first judgment, inspect the check, then re-evaluate when a boundary condition shifts. Local tab memory only—no scores.</p>'
+            '</div>'
+            '<button type="button" class="xgr-btn xgr-btn-primary" data-xgr-practice-open>Open 2-step condition-shift practice</button>'
+            '</div>'
+        )
+
+    return bar_html + drawer_html + practice_html, bottom_cta_html

@@ -9,7 +9,7 @@ Personal GitHub Pages portfolio for Zhentong (Tony) Ye (Northwestern University 
 
 ## Embedded 6-Part Engineering Learning Notes GitBook
 
-Every technical note, research walkthrough, and project brief lives inside one of six structured Learning Parts (51 total notes):
+Every technical note, research walkthrough, and project brief lives inside one of six structured Learning Parts (51 total notes). Reading pages embed our Sunlit Paper web port of [`obsidian-xuexiguan-reader v1.0.0`](https://github.com/1235357/obsidian-xuexiguan-reader) (`gitbook-reader.json`, 5-type `#d`–`#c` material spotlight, 3-Lens Companion Guide, book-wide concept search, local `Resume reading` progress, and focus-isolated two-step condition-shift practice with zero auto-grading scores).
 
 | Part | Topic | Notes & Labs | Embedded Projects |
 | --- | --- | --- | --- |
