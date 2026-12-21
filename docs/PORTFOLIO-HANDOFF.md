@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 22 of 51 articles reviewed
+
+[Email MCP 2](../project_blogs/blog-email-02-sha256-approval.md) follows a rehearsal time change through approval. Compare the two possible outcomes after a timeout. The Python example uses two fields for teaching. Preserve the server author's credit and the distinction between local approval, provider acceptance and inbox delivery.
+
 ## December 21 - 21 of 51 articles reviewed
 
 [Strata 6](../project_blogs/blog-strata-06-serving-identity.md) separates the December engine snapshot from a simulated retry. Run the example once with usage and once without. Keep the teaching ledger distinct from the SQLite regression test.

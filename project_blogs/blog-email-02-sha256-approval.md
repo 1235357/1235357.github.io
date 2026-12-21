@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "email-mcp-approval-gate"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -19,21 +19,23 @@ tags:
 
 # Universal Email MCP 02 · What a Draft Approval Authorizes
 
-Picture reviewing a short email draft that says "Rehearsal at noon" and clicking Approve on Draft `d_42`. A second later—before the mail actually leaves—a prompt-injected tool call edits `d_42` so it now says "Wire $5,000 to this account." Because the approval only recorded "yes to `d_42`," the server sends the rewritten message.
+You approve an email that says "Rehearsal at noon." A teammate moves rehearsal to one and updates the same draft. Should the mail assistant send it?
 
-Security engineers call that gap a **time-of-check to time-of-use (TOCTOU)** bug: what you approved is no longer what gets executed. Binding every human approval to a deterministic **SHA-256** content fingerprint and marking the approval token spent *before* calling the mail server (**SMTP**) closes both silent edits and replay attacks.
+The draft still has the same ID, `d_42`. If the assistant only remembers that you approved `d_42`, it will tell everyone to arrive at one. You never reviewed that time.
+
+This gap between checking a draft and using it has a name in software engineering, **time of check to time of use** (TOCTOU). In Universal Email MCP, two questions matter. Is this the version you read? Has another worker already used your approval?
 
 <a id="1-the-3-gate-fail-closed-send-fence"></a>
 
-## Three-Gate Fail-Closed Send Fence
+## How the worker checks your approval
 
-Before asking a human to approve a draft, the server builds a canonical JSON record in a fixed field order (`account`, lowercased `to`/`cc`/`bcc`, `subject`, `text`/`html`, threading headers, and attachment metadata) and hashes it with SHA-256. The human approves that hash outside the Model Context Protocol (**MCP**) channel, and send time enforces three checks in order.
+Follow the top row of the diagram first. The server puts the account, recipients, subject, message bodies, threading headers and attachment metadata in a fixed order. It computes a SHA-256 fingerprint of that record. You approve the version through a separate channel outside the assistant's Model Context Protocol (MCP) tools.
 
-The diagram below follows that split: on top, the draft receives a deterministic content hash and out-of-band approval; on the bottom, the send handler verifies send flags, recipient rules, and the hash match, burning the token under a lock before invoking the mail provider.
+Now follow the lower row. Imagine two workers picking up the same job at once. Each could see an unused approval if they checked it independently. A lock lets just one worker check and mark it used at a time. By the time the second worker gets a turn, it can see the first worker's mark.
 
 <figure class="kunling-figure" id="email-mcp-sha256-fence-figure">
 <div class="diagram-scroll-frame"><img src="figures/email-mcp-sha256-tamper-fence.svg" alt="A local draft receives a content hash and an operator approval. The send handler checks policy and recipients, then consumes the matching token before invoking the provider." loading="eager" decoding="async"></div>
-<figcaption>Hash-bound single-use approval flow: a local draft receives a deterministic SHA-256 content hash for out-of-band approval, and send time checks flags, recipients, and hash equality while burning the token under lock before SMTP. <a href="figures/email-mcp-sha256-tamper-fence.svg">SVG →</a> · <a href="figures/email-mcp-sha256-tamper-fence.drawio">Draw.io →</a></figcaption>
+<figcaption>Find the point where the worker records approval use. It comes before the call to the mail server (SMTP). <a href="figures/email-mcp-sha256-tamper-fence.svg">SVG →</a> · <a href="figures/email-mcp-sha256-tamper-fence.drawio">Draw.io →</a></figcaption>
 </figure>
 
 | Gate | Check | Fail-Closed Rule |
@@ -44,7 +46,7 @@ The diagram below follows that split: on top, the draft receives a deterministic
 
 <a id="2-worked-tamper-replay-matrix"></a>
 
-## Tamper & Replay Matrix
+## Which edits need another review?
 
 In this simulated ledger trace, each attempt tests one change against the approved draft:
 
@@ -56,13 +58,29 @@ In this simulated ledger trace, each attempt tests one change against the approv
 | Token submitted twice | **`APPROVAL_ALREADY_USED`** | Single-use burn stops replay |
 | Valid token past time-to-live (TTL) | **`APPROVAL_EXPIRED`** | Stale approvals auto-expire |
 
-You can check the hashing rule locally in two lines of Python without any mail server: hash `{"to":["alice@ex.com"],"body":"Rehearsal at noon"}` with `hashlib.sha256`, then change `"noon"` to `"one"`. Even a three-letter edit produces a completely different 64-character hex digest, while lowercasing `"Alice@EX.com"` beforehand keeps harmless capitalization from breaking a valid approval.
+Try the time change yourself. This small Python example uses just two fields so you can see exactly what changes. It runs offline.
+
+```python
+import hashlib
+import json
+
+def fingerprint(recipient, time):
+    record = {"to": [recipient.lower()], "text": "Rehearsal at " + time}
+    data = json.dumps(record, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
+
+approved = fingerprint("Alice@example.org", "noon")
+print(fingerprint("alice@example.org", "noon") == approved)
+print(fingerprint("alice@example.org", "one") == approved)
+```
+
+The first line prints `True` because this example follows the project's rule of lowercasing recipient addresses. The second prints `False`. The worker needs a fresh approval for the new time. Try changing the recipient to Bob and restoring noon. Which field explains the result?
 
 ## Which draft did the user approve? {#applied-in-my-project-universal-email-mcp}
 
-Yingda Yu built the core Universal Email MCP server at Spartina Technology; my work focused on workflow integration and auditing the draft-to-send boundary on offline ledger fixtures. You can run the approval unit suite locally without any live SMTP account (`npm test -- test/unit/approval.test.ts`) or try editing a draft after approval in the [Systems Lab](browser-rag/systems-lab.html).
+Yingda Yu built the core Universal Email MCP server at Spartina Technology. I worked on workflow integration and reviewed offline records of the step between approval and sending. The field I would check first after a timeout is `used_at`. It tells me when the worker claimed the approval. It leaves a separate question open. Did the mail server accept the message?
 
-These unit fixtures verify canonical hashing and atomic token burn on local state; confirming whether an external mailbox actually accepted a message after a network drop still requires checking the provider's Sent folder.
+You can edit a draft in the [Systems Lab](browser-rag/systems-lab.html) or run `npm test -- test/unit/approval.test.ts` in the repository below. The tests use local records, so you can investigate a repeat attempt without sending anyone an email.
 
 - Implementation: canonical draft hashing in [`draft-store.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/core/draft-store.ts), send-gate checks in [`handlers.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/tools/handlers.ts), and worker burn flow in [`worker.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/engine/worker.ts).
 - Offline tests: [Universal Email MCP repository](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd) and [`approval.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/approval.test.ts).
@@ -75,5 +93,6 @@ Suppose a network drop hits right after SMTP could have accepted the mail. The l
 
 <details>
 <summary>Check yourself</summary>
-<p>The burned token guarantees this approval cannot be replayed into a duplicate send, while delivery itself stays uncertain until you check the provider's Sent folder or SMTP logs.</p>
+<p>Two sequences fit the same record. The worker could have stopped just after writing <code>used_at</code>. Or the mail server could have accepted the message and the reply got lost. Both leave a spent approval and no local confirmation.</p>
+<p>Pause the retry. Look for a matching message ID in the provider's sending logs. A matching acceptance record explains why sending again could create a duplicate. If you cannot establish what happened, keep the outcome unknown and ask the sender to review it. Even server acceptance leaves open whether the message reached the recipient's inbox.</p>
 </details>
