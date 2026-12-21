@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 16 of 51 articles reviewed
+
+[Strata 1](../project_blogs/blog-strata-01-moe-offload.md) separates the whole-machine estimate from the GPU allocation. Recheck 192, 240, 241 and 256 slots against computeStrataMoe when changing the simulator. The 16 GiB reserve is an exercise assumption. Continue with the KV cache in chapter 2.
+
 ## December 21 - 15 of 51 articles reviewed
 
 [WeFlow chapter 10](../project_blogs/blog-weflow-10-window-identity.md) follows a draft to a recycled window. Run the timing exercise with a changed, unchanged and missing target. The expected decisions are wait, ready and wait. Keep this teaching example separate from the adapter tests. Continue with Strata.
