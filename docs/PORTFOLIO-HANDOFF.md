@@ -270,3 +270,18 @@ Read the first question aloud. Cover the rest of the page and predict what the n
 - ReviewReceipt. Swap two answers. Ask whether the reviewer still chooses the same one. State who built each tool.
 
 For future job leads, save a public job link and the engineering question it raises here. Publish a project change when there is a concrete test, design decision or result to explain. Keep personal correspondence and unfinished interview exercises out of the public site.
+
+### 21 Dec 2026 | How would you know a guardrail works?
+
+[Samsung Research America, opening 8971522002](https://app.joinhandshake.com/jobs/12254699) asks candidates to evaluate detection rate, false alarms and time to detection for on-device agents. The [WeFlow exercise](https://1235357.github.io/blog-weflow-09-project-hint-and-scope.html) gives us a smaller question to practice. Can a search filter keep a private message out while letting a coworker find a useful one?
+
+Try this in an interview. Search for `rollback` and point to P2. Ask what would happen if the filter hid every message. That would prevent leaks and make the search useless. How would you catch both mistakes?
+
+Proposed test for the next contributor
+
+1. Label each query, reader and message combination before running the filter. Include a permitted message and a forbidden message with the same keyword.
+2. Count forbidden matches that slipped through out of all forbidden matches. Separately count permitted matches the filter removed out of all permitted matches. Report the two fractions with their denominators.
+3. Record when the filter runs relative to ranking. If a forbidden row reaches ranking and disappears only at display time, the final screen conceals that mistake. Add a test at the ranking input.
+4. For a separate timing experiment, record elapsed time from a permission change to the first correctly filtered result. Repeat with cached results and a fresh query.
+
+This exercise tests search permissions. Detecting collusion between agents would require labeled sequences of actions and a separate evaluation. Keep the timing experiment in the backlog until someone runs it.
