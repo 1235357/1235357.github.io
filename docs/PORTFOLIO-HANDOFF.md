@@ -240,3 +240,13 @@ A customer asks whether removing the header will make the report assistant faste
 4. Show the customer the two inputs side by side. Can they tell which change caused the assistant to lose the year?
 
 Publish measurements only after running the comparison. The interactive table supplies the example data.
+
+### 21 Dec 2026 | Can a customer spot a private message in second place?
+
+The customer walkthrough exercise above exposed a gap in the [chat search lesson](https://1235357.github.io/blog-weflow-09-project-hint-and-scope.html). It asked readers to switch modes and quadruple a bonus. The lab showed two columns at once and fixed the bonus at two. A reader following the instructions could easily change the allowed room instead. That changes the question.
+
+Open the [two-chat experiment](https://1235357.github.io/browser-rag/systems-lab.html#sl-context-scope). Keep both rooms on Packaging. Ask the reader to predict what will disappear when the bonus goes from 2× to 4×. Click Compare searches. P1 jumps from 4 to 8 points. T1 keeps all 6 points and drops to second place. Anyone reading the ranked list can still see Tuesday. Only the room restriction excludes T1.
+
+For an interview, show the second row before discussing the algorithm. Then search for `rollback`. P2 appears in both lists. Ask the reader to explain how a missing keyword differs from a missing permission. These are invented chats in a browser exercise.
+
+For the next edit, follow the résumé link as a new visitor. Match every verb to a visible control, change one input, and point to the result. Keep the project owner's contribution near the start and put implementation details next to the decision they explain. Record the job requirement and public source here. Keep candidate correspondence private.
