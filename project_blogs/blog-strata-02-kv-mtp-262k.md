@@ -4,7 +4,7 @@ category: "Systems & Serving"
 domain: "long-context-kv-and-mtp"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -20,15 +20,17 @@ tags:
 
 # Strata context: How much memory does a longer prompt need?
 
-Your local model answers a two-page question cleanly without touching disk, then crashes out of GPU memory the moment someone pastes a `262,000`-token log bundle. The model weights did not grow by a single byte—what exploded is the **key-value (KV) attention cache**, the scratchpad that stores past attention states for every token in the prompt.
+You paste a long log into a chat and ask which request failed. Then you ask for the line number. Why might you wait almost as long for the second answer when you added only a few words?
 
-Keeping long prompts inside a 24 GiB graphics card means budgeting three independent levers instead of treating "long-context speed" as one setting: **KV precision** (memory footprint), **prefix reuse** (time to first token, or TTFT), and **multi-token prediction (MTP)** speculative decoding (output speed per step).
+The server has already processed the log once. Whether it can reuse that work depends on what it kept in memory and how much of the next request matches the first one. Start with the memory bill.
 
 <a id="1-hybrid-deltanet-two-tier-int8-kv-paging-4-token-mtp"></a>
 
 ## Fixed recurrent state, growing attention cache, and draft verification {#1-visual-walkthrough-hybrid-state-int8-kv-4-token-mtp}
 
-Hybrid architectures cut that linear memory bill by replacing some attention layers with fixed-size recurrent layers such as DeltaNet. Read the top row of Figure 1 to see the split: recurrent state stays constant regardless of prompt length, while full-attention layers still scale linearly from `32K` to `262K` tokens and benefit from 8-bit integer (INT8) KV quantization and two-tier paging. The bottom row traces 4-token MTP: a lightweight head drafts four candidate tokens in parallel, and the target model verifies them in one forward pass, committing only the unbroken matching prefix.
+As the model reads a token, a full-attention layer saves two arrays, a key and a value. Later tokens use them to look back at the log. Together those arrays form the KV cache. Twice as many tokens means twice as much raw cache for these layers.
+
+A recurrent layer such as DeltaNet updates a fixed-size state as it reads. In the top row of Figure 1, follow the part that grows. Save the bottom row for when the model starts writing.
 
 <figure class="kunling-figure" id="strata-kv-mtp-figure">
 <div class="diagram-scroll-frame"><img src="figures/strata-deltanet-kv-mtp-262k.svg" alt="Illustrative design combining recurrent and attention state, two memory tiers, and candidate-token verification." loading="eager" decoding="async"></div>
@@ -39,11 +41,11 @@ Hybrid architectures cut that linear memory bill by replacing some attention lay
 
 ## Budget the attention cache and verify every speedup knob {#2-kv-cache-math-knob-trade-offs}
 
-For full-attention layers only (`16` layers, `8` KV heads, `128` width = `32,768` elements per token across keys and values), the raw KV payload scales directly with precision and sequence length:
+Imagine one sequence with 16 full-attention layers. Each layer has 8 groups of keys and values (KV heads), each 128 numbers wide. Counting both arrays gives 16 × 8 × 128 × 2 = 32,768 numbers per token. At one byte each, that’s 32 KiB. At two bytes, it’s 64 KiB.
 
-<div class="math-formula"><code>KV = L_attn × Tokens × H_kv × D_head × 2 × Bytes → 32K: 1 GiB (INT8) / 2 GiB (FP16) · 262K: 8 GiB / 16 GiB</code></div>
+<div class="math-formula"><code>32,768 tokens × 32 KiB per token = 1 GiB</code></div>
 
-You can check that arithmetic—and the prefix-only acceptance rule for MTP—locally in six lines of Python:
+Try an eightfold increase in length. The last line also tests a draft reply where the third word goes wrong.
 
 ```python
 def kv_gib(tokens: int, bytes_per_elem: int, layers: int = 16, heads: int = 8, dim: int = 128) -> float:
@@ -52,23 +54,35 @@ def kv_gib(tokens: int, bytes_per_elem: int, layers: int = 16, heads: int = 8, d
 def accepted_prefix(matches: list[bool]) -> int:
     return matches.index(False) if False in matches else len(matches)
 
-# kv_gib(262_144, 1) == 8.0 GiB (INT8) vs 16.0 GiB (FP16); accepted_prefix([True, True, False, True]) == 2
+for n in (32_768, 262_144):
+    print(n, kv_gib(n, 1), kv_gib(n, 2))
+print(accepted_prefix([True, True, False, True]))
 ```
 
-Because MTP commits strictly by prefix, draft tokens 1–2 passing and token 3 failing commits only **2 tokens** even if token 4 happens to match on its own. Track each knob against the metric it actually moves:
+The two rows give 1 and 2 GiB for the short input, then 8 and 16 GiB for the long one. Those figures count raw INT8 and FP16 arrays. A running server also needs space for bookkeeping, quantization scales and temporary work.
+
+## Why the fourth guess can be right and still get discarded
+
+Suppose a draft proposes four tokens in a simplified example, “request 42 failed yesterday”. The verifier agrees with “request 42” but expects “succeeded”. The guess “yesterday” was made after “failed”. Once that context changes, the verifier has to reconsider what comes next. The function prints 2, the number of consecutive draft tokens accepted. It leaves out any correction supplied by the verifier.
+
+Now separate the time spent reading the log from the time spent generating the answer.
 
 <a id="2-worked-trade-off-table-where-each-knob-pays-off-and-where-it-hurts"></a>
 
 | Knob | What It Changes | Metric to Verify |
 | :--- | :--- | :--- |
 | **INT8 KV** | Halves bytes/element | Allocated VRAM + long-context accuracy |
-| **Prefix Cache** | Skips unchanged prompt tokens | Reused tokens + cold vs. warm TTFT |
-| **4-Token MTP** | Consecutive tokens committed/step | Accepted-prefix length + total wall time |
+| **Prefix reuse** | Skips unchanged prompt tokens | Reused tokens + cold vs. warm time to first token (TTFT) |
+| **Multi-token prediction (MTP)** | Consecutive tokens committed/step | Accepted-prefix length + total wall time |
 | **Long Prefill** | Input compute before token 1 | TTFT + concurrent queue wait |
 
 ## How Strata budgets memory for longer prompts {#3-applied-in-my-project}
 
-In the **Heterogeneous Strata Serving** work with Yingda Yu at Spartina Technology, isolating KV growth to the full-attention layers (while recurrent DeltaNet state stays flat) leaves enough room in 24 GiB VRAM for `262k` prompts alongside hot experts. The 16-layer calculation above and the sliders in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata) are teaching formulas that omit quantization scales and runtime workspace. For weight placement across VRAM and DDR5, see [Chapter 1](blog-strata-01-moe-offload.html); for verifying loaded checkpoints and mixed-traffic queues during a cutover, continue to [Chapter 3](qwen-serving-cutover.html).
+For the [Strata setup](projects/heterogeneous-systems.html) I worked on with Yingda Yu at Spartina Technology, the question was how to share a 24 GiB GPU between experts and the cache. The [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata) lets you explore that trade-off with a separate set of assumptions.
+
+Choose 192 expert slots and INT8. Move the context slider from 32K to 262K. The GPU cache stays at 2,368 MiB because the lab assigns only the first 32K to the GPU. The other 230 units cost 230 × 74 MiB, or 16.62 GiB of host memory. The lab uses 74 MiB per K, so its numbers differ from the 16-layer example above.
+
+If you’re trying to reproduce this on a workstation, check the actual cache allocation and whether the request finished. A configured limit alone tells you neither. [Chapter 1](blog-strata-01-moe-offload.html) covers weight placement. [Chapter 3](qwen-serving-cutover.html) follows a request through a server change.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
@@ -78,5 +92,5 @@ Two chat turns share identical history except for a changing UTC timestamp on li
 
 <details>
 <summary>Check yourself</summary>
-<p>Inspect serialized prompt bytes and reused-token counts: a changing line-1 timestamp invalidates prefix matching from token 1 onward. For MTP, track accepted-prefix length and combined draft-plus-verify time — frequent position-1 rejects add overhead without committing extra tokens.</p>
+<p>Inspect serialized prompt bytes and reused-token counts: the first changed token ends the shared prefix in an exact-prefix cache. Try moving the timestamp after the unchanged log and compare time to first token (TTFT) on two otherwise identical runs. For MTP, track accepted-prefix length and combined draft-plus-verify time — frequent position-1 rejects add overhead without committing extra tokens.</p>
 </details>

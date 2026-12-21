@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 17 of 51 articles reviewed
+
+[Strata 2](../project_blogs/blog-strata-02-kv-mtp-262k.md) compares a raw cache calculation with a separate two-tier simulation. Check the Latest links after date edits. Equal dates favor the later chapter in reading order. Continue with the serving cutover.
+
 ## December 21 - 16 of 51 articles reviewed
 
 [Strata 1](../project_blogs/blog-strata-01-moe-offload.md) separates the whole-machine estimate from the GPU allocation. Recheck 192, 240, 241 and 256 slots against computeStrataMoe when changing the simulator. The 16 GiB reserve is an exercise assumption. Continue with the KV cache in chapter 2.
