@@ -4,7 +4,7 @@ category: "Evaluation & Systems"
 domain: "serverless-request-consistency"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2.0"
 tags:
@@ -16,40 +16,43 @@ tags:
 
 # When does one NewsPulse run end?
 
-You click **Analyze** for `AAPL` over a 90-day window, adjust the window input to 30 days, and click **Correlation**. Both result cards still display `AAPL` at the top, silently stitching a 90-day sentiment pass to a 30-day price correlation as if they belonged to the same run.
+Try this in the NewsPulse demo with synthetic data. Pick AAPL, set the window to 90 days and click **Analyze**. Now change the window to 30 days. Should **Correlation** run?
 
-Multi-step clients must pin the full normalized request tuple at step 1, block mid-run parameter drift until reset, and mark pasted JSON bundles unverified whenever no shared backend run ID links them.
+I would expect the second chart to explain the first. But the sentiment score on screen still includes 60 days of news that the new price comparison would leave out. Both cards could say AAPL and both calculations could be correct. Reading them together would still be a mistake.
 
 ## Pin normalized inputs across stages
 
-Checking only the ticker symbol misses silent window and endpoint drift between clicks:
+The console remembers what you asked for when you clicked Analyze. Before the next step it compares four values. Which company? How many days? Sample or live data? Which server?
 
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-badge">UNPINNED UI</p>
-<p class="compare-title">Ticker match hides drift</p>
+<p class="compare-badge">Check the ticker alone</p>
+<p class="compare-title">AAPL matches</p>
 <p>Pairs 90-day Analyze with 30-day Correlation under one <code>AAPL</code> label.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-badge">PINNED RUN STATE</p>
-<p class="compare-title">Locks full request tuple</p>
-<p>Saves ticker, window, mode, and endpoint at Step 1; blocks drift until reset.</p>
+<p class="compare-badge">Check all four inputs</p>
+<p class="compare-title">90 days differs from 30</p>
+<p>Reset to start a 30-day analysis, or restore 90 days to continue.</p>
 </div>
 </div>
 
-You can enforce that step-1 pin in six lines of JavaScript before issuing stage 2 or 3:
+Here is a small version of the check. Run it with Node.js. The extra spaces in the second ticker disappear before the comparison. Changing the window still matters.
 
 ```js
-const normalize = (r) => `${r.ticker.trim().toUpperCase()}|${r.days}|${r.mode}|${r.endpoint}`;
-function guardStep(pinnedKey, currentInput) {
-  if (pinnedKey && normalize(currentInput) !== pinnedKey) throw new Error('Inputs changed. Reset first.');
-  return pinnedKey || normalize(currentInput);
+const key = r => JSON.stringify([
+  r.ticker.trim().toUpperCase(), r.days, r.mode, r.endpoint
+]);
+const first = {ticker: "AAPL", days: 90, mode: "sample", endpoint: "/demo"};
+const saved = key(first);
+for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
+  console.log(key({...first, ...edit}) === saved ? "Continue" : "Reset first");
 }
 ```
 
-## Replay & import provenance
+You should see one **Continue** and two **Reset first** messages. In the console, returning the window to 90 lets you keep the original analysis. Resetting discards it.
 
-Starting from a 90-day `AAPL` Analyze pass in synthetic mode, three edits exercise the guard cleanly:
+## Replay & import provenance
 
 | Edit after 90-day Analyze | Observed behavior |
 | --- | --- |
@@ -57,7 +60,7 @@ Starting from a 90-day `AAPL` Analyze pass in synthetic mode, three edits exerci
 | Keep `90`, enter ` aapl ` | Normalizes to `AAPL`; runs cleanly. |
 | Reset at `30`, run pipeline | `?days=30` pinned; guard covers `GET /signal/AAPL`. |
 
-Pasting a mismatched bundle (`"days": 30` Analyze paired with `"days": 90` Correlation) passes field-level schema checks yet still flags **Imported response — not independently verified**:
+Now try an import. A pasted result bypasses the clicks you just tested. Look at the two `days` fields below. A validator that only checks for positive integers will accept both.
 
 ```json
 {"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
@@ -65,13 +68,34 @@ Pasting a mismatched bundle (`"days": 30` Analyze paired with `"days": 90` Corre
 
 ## How the NewsPulse console pins run state {#applied-in-newspulse-cs-310}
 
-These client-side run guards live in the [pinned NewsPulse console](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5) and replay deterministically in synthetic mode. Client pinning stops accidental UI drift, while proving true backend coherence across stages still requires a server-issued `run_id` or snapshot digest. For the three-stage Lambda pipeline and walk-forward causal boundaries, see [Chapter 1](blog-newspulse-cs310.html) or the [NewsPulse brief](projects/newspulse-cs310.html).
+The [NewsPulse console](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5) labels pasted results **Imported response — not independently verified**. In this example the windows disagree outright. Change both to 90 and the warning still makes sense. Someone could have fetched fresh articles between the two calls.
 
-## Which single field proves a Q3 table and chart came from one run? {#quick-unseen-self-check}
+To check that possibility I would want each response to carry a revision that identifies the input data the server actually read. A shared request label only helps if the server keeps that data fixed throughout the run. [Chapter 1](blog-newspulse-cs310.html) follows the three stages. The [project brief](projects/newspulse-cs310.html) shows where each runs.
 
-A `Q3` summary table and a `Q3` revenue chart both pass schema validation, yet the chart was exported before late refunds posted. What single field determines whether they belong to the same run?
+## Try it on two monthly reports
+
+Here is a separate exercise with invented employee IDs. Two March reports each show three active people. Would a check on the total catch a stale dashboard?
+
+```js
+const payroll = {revision: 8, ids: ["A", "B", "D"]};
+const dashboard = {revision: 7, ids: ["A", "B", "C"]};
+function compare(a, b) {
+  const only = (x, y) => x.ids.filter(id => !y.ids.includes(id));
+  return [a.revision === b.revision, only(a, b), only(b, a)];
+}
+console.log(JSON.stringify(compare(payroll, dashboard)));
+console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
+```
+
+The first line prints `[false,["D"],["C"]]`. D appears only in payroll. C appears only on the dashboard. We know where to look, but we still don't know whether anyone joined or left.
+
+The second line changes only the label. The first value becomes `true` and both differences survive. To fix the report, first agree on what "active" means and when March ends. Then rebuild both lists from the same source revision and compare them again. This example assumes one row per person. If a join can duplicate rows, check that assumption before trusting the counts.
+
+## Can you trust two exports labeled Q3? {#quick-unseen-self-check}
+
+A `Q3` summary table and a `Q3` revenue chart both pass schema validation, yet the chart was exported before late refunds posted. What would you check before presenting them together?
 
 <details>
 <summary>Check yourself</summary>
-<p>Compare the source snapshot revision (or run ID) recorded in each export. Shared <code>Q3</code> labels only name the reporting period; mismatched revisions require regenerating both artifacts from one snapshot.</p>
+<p>Compare the source revisions and confirm how each export handles refunds. Shared <code>Q3</code> labels only name the reporting period; mismatched revisions require regenerating both artifacts from one snapshot.</p>
 </details>
