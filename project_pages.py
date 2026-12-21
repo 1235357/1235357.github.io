@@ -138,9 +138,9 @@ export function assembleProvenanceContext(input) {
         'short_name': 'Agent Continue',
         'theme': 'ikb',
         'accent_bar': '#002fa7',
-        'eyebrow': 'PART III · MV3 & WINDOWS–LINUX MCP BRIDGE',
+        'eyebrow': 'Browser automation · Windows and Linux',
         'title': 'Agent Continue v5.9.1',
-        'subtitle': 'Follow a request from a browser extension through Windows to a remote Linux machine. Where did it stop?',
+        'subtitle': 'The extension says “connected,” but your command never reaches Linux. Which connection should you check first?',
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
@@ -150,7 +150,7 @@ export function assembleProvenanceContext(input) {
             ('Gemini access', 'Check for both Allow and Deny buttons', '#ffd500'),
         ),
         'actions': (
-            ('Read Part III', '../agent-continue-blog.html', True),
+            ('Why a green light can mislead you', '../agent-continue-blog.html', True),
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('6-Layer Explorer', '../agent-continue.html', False),
             ('v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),

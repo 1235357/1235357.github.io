@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build AI tools that let you check their work. Click a figure to see the original report, or follow a predicted step back to the video clip that supports it.",
+  "intro": "I build tools for debugging AI agents. In Agent Continue, I built a self-test to find out why a command can fail even when the browser says it’s connected.",
   "availability": "Seeking a Summer 2027 internship in applied AI, software or forward deployed engineering",
   "selected_projects": [
     "agent-continue",
@@ -196,7 +196,7 @@
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
       "phase": "MV3 extension · Windows bridge · OpenSSH",
-      "summary": "When a browser task stalls, check whether the extension, the Windows bridge, or the remote host stopped responding.",
+      "summary": "Trace a command from a browser tab through Windows to a Linux machine.",
       "description": "A browser task can stall even when the extension is connected. The Windows bridge still has to reach the remote host.",
       "details": [
         "After a reboot, I check each connection in turn. The self-test shows whether the bridge is ready, the devices are paired and a command can run.",
@@ -215,7 +215,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "Part III Notes",
+          "label": "How the self-test works",
           "href": "agent-continue-blog.html"
         },
         {

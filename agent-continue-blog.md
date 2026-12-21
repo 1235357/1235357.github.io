@@ -4,9 +4,13 @@
 
 You restart your Windows laptop in the morning. The status badge in your browser turns green—the extension reached a process listening on your computer. You ask your assistant to read a local file, and the request still fails.
 
-A green dot only proves that *some* program answered on a local port. Between a chat tab in your browser and a desktop command (or a private Linux workstation behind it), four different things can break independently: the local helper might not be ready, the network route might be down, your browser might no longer be paired, or your local safety policy might be blocking tools.
+What turned the badge green? A program on your computer answered. You still need to know which program answered and whether it can run your command.
 
-Agent Continue separates those boundaries into six ordered checks (**L1–L6**), funnels every Model Context Protocol (**MCP**) tool request—whether it arrives over web **HTTP** or a local standard input/output (**stdio**) pipe—through one local policy gate on Windows, and verifies live execution with `POST /ext/self-test` without overriding a deliberate operator pause.
+Try a quick diagnosis. Suppose the Windows helper is running and the network is fine, but the browser lost its pairing after the restart. Would restarting the Linux machine help?
+
+No. The browser needs to pair with the helper again. Now change one detail. Pairing succeeds, but the operator has paused commands. Pairing again would leave the pause in place.
+
+I built six checks (L1–L6) into Agent Continue to tell these cases apart. The self-test (`POST /ext/self-test`) respects the pause. Requests from the browser over HTTP and from local tools over standard input and output (stdio) pass through the same Windows permission check.
 
 The diagram below traces those four boundaries from left to right: the Chrome Manifest V3 (**MV3**) browser scheduler talks to localhost health probes, while relayed web traffic and local stdio commands converge on one Windows policy gate before touching desktop tools or OpenSSH routes.
 

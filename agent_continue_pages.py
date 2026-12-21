@@ -27,7 +27,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
                                   demo_script_href='portfolio-demo.mjs',
                                   has_arch_figure=False,
                                   has_agent_continue_blog=False):
-    blog_action = '<a href="agent-continue-blog.html">Part III Notes →</a>' if has_agent_continue_blog else ''
+    blog_action = '<a href="agent-continue-blog.html">How the self-test works →</a>' if has_agent_continue_blog else ''
     arch_action = '<a href="figures/agent-continue-architecture.html">Full Explorer →</a>' if has_arch_figure else ''
     arch_section = '''<section class="portfolio-section" aria-labelledby="ac-arch-title">
 <div class="section-heading">
@@ -130,7 +130,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 def render_agent_continue_home(*, public_release=False, stylesheet_href='../style.css',
                                demo_script_href='../portfolio-demo.mjs',
                                has_agent_continue_blog=False):
-    blog_link = '<a href="../agent-continue-blog.html">Part III Notes →</a>' if has_agent_continue_blog else ''
+    blog_link = '<a href="../agent-continue-blog.html">How the self-test works →</a>' if has_agent_continue_blog else ''
     main_html = f'''
 <section class="personal-hero showcase-hero" aria-labelledby="ac-sub-title">
 <div>
