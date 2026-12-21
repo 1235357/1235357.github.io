@@ -110,7 +110,7 @@ class XuexiguanWebReaderBuildTest(unittest.TestCase):
                 self.assertIn('class="xgr-home-strip"', html)
                 self.assertIn('aria-label="Interactive GitBook reader"', html)
                 self.assertLess(html.index('class="xgr-home-strip"'), html.index('id="gitbook-parts"'))
-                self.assertIn('href="01-two-lifecycles.html">Start from Part I →</a>', html)
+                self.assertIn('href="01-two-lifecycles.html">Read the first article →</a>', html)
                 self.assertIn('data-xgr-resume href="01-two-lifecycles.html"', html)
                 self.assertIn('data-xgr-practice-entry href="01-two-lifecycles.html?practice=1"', html)
                 self.assertIn('href="https://github.com/1235357/obsidian-xuexiguan-reader"', html)

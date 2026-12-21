@@ -50,15 +50,15 @@ Walk L1 through L6 in order and stop at the first failure:
 
 Immutable versioned release directories prevent L2 startup races, while per-request deadlines keep `POST /ext/self-test` bounded (under 5s in local fixtures).
 
-## Applied in My Project: Agent Continue v5.9.1
+## Tracing a request through Agent Continue {#applied-in-my-project-agent-continue-v591}
 
 In [Agent Continue v5.9.1](projects/agent-continue.html) ([Showcase](agent-continue.html)), [`connect.js`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/connect.js#L1819-L1868) and [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L665-L725) expose L1–L6 probes, [`bridge.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/bridge.test.mjs#L2549-L2564) checks the 5s local budget, and [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs) stages immutable builds; see [Ch 02](blog-ac-02-security-relay.html) and [Troubleshooting](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/docs/TROUBLESHOOTING.md).
 
-**Scope & Attribution:** Spartina Technology release `v5.9.1`; the 5s budget reflects local loopback fixtures rather than live remote relay latencies.
+Spartina Technology release `v5.9.1`; the 5s budget reflects local loopback fixtures rather than live remote relay latencies.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** After reboot, `/readyz` returns 200 and `/ext/status` succeeds, yet tool calls hit HTTP 423 with L6 paused. Should you restart or re-pair?
 

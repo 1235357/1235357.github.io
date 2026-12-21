@@ -52,7 +52,7 @@ Convert decimal disk sizes (`GB`) to binary memory (`GiB`) before budgeting OS, 
 | Quiet disk, slow decode | DDR5 bandwidth, CPU work, or PCIe copies |
 | Hit rate drops on new prompt | Routing distribution shifted; re-pin benchmark |
 
-## 3. Applied in My Project
+## Where Strata stores the weights {#3-applied-in-my-project}
 
 In **Heterogeneous Strata Serving**, a 24 GiB RTX A5000 standby pairs with 250 GiB DDR5 so hot experts stay on GPU and cold experts stay off disk. Test residency interactively in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata), then read [Ch. 02 · KV & MTP](blog-strata-02-kv-mtp-262k.html) or the [Systems Brief](projects/heterogeneous-systems.html).
 
@@ -60,7 +60,7 @@ In **Heterogeneous Strata Serving**, a 24 GiB RTX A5000 standby pairs with 250 G
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## 4. Quick Unseen Self-Check
+## Check yourself {#4-quick-unseen-self-check}
 
 A workstation finishes loading an MoE model, yet disk reads spike on every generation run while VRAM sits near 100%. Will swapping experts more aggressively fix decode speed?
 

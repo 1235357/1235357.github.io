@@ -38,13 +38,13 @@ Even with a `2×` boost for Packaging paths, a soft preference still lets Traini
 | **P1** (Packaging prose: *Thursday*) | 2 prose | `(1 + 1) × 2 = 4` (#2) | **Eligible (#1)** |
 | **P2** (Packaging prose: *rollback*) | 0 | No hit | No hit |
 
-## Applied in My Project: WeFlow-Harness
+## How WeFlow checks access to a room {#applied-in-my-project-weflow-harness}
 
 In [WeFlow-Harness](projects/weflow-harness.html) and Grass–Forge, local Markdown search uses path boosts while PowerContext enforces hard room scopes ([`test_v600_power_context.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73), [`rbac_hybrid_rag.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L111-L140)). Compare both modes live in [Systems Lab](browser-rag/systems-lab.html#sl-context-scope); see [Ch 07](blog-weflow-07-context-in-a-real-workflow.html) and [Zebra Ch 03](blog-zebra-03-rank-the-right-faq.html).
 
-**Scope & Attribution:** Core WeFlow/PowerContext design by Yingda Yu and contributors; `T1/P1/P2` are synthetic passages illustrating preference weights vs. hard scope filters offline.
+Core WeFlow/PowerContext design by Yingda Yu and contributors; `T1/P1/P2` are synthetic passages illustrating preference weights vs. hard scope filters offline.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** Keep the room on Packaging and search `onboarding`, which appears only in Training passage `T1`. What does each mode return?
 

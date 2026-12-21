@@ -67,7 +67,7 @@ This audit isolates the native ranking cohorts in [Chapter 1](blog-osef-video-ev
 
 *Scope & attribution:* Counts reflect OSEF v3 by Zhentong Ye and co-authors; exact-pair overlap does not detect paraphrases or near-duplicate footage.
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Audit a converted dataset</p>

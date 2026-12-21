@@ -95,7 +95,7 @@ assert.equal(run(q.replace('FY2025', 'FY2027')).matched, false);
 
 In the [Jupyter RAG Notebook (`Cell [6]`)](browser-rag/notebook.html#cell-structured), `runStructuredTableLookup` computes deterministic totals, shares, and YoY deltas over the synthetic table catalog while exposing `tableId`, `fiscalPeriod`, and `unit` in raw JSON. For real SEC PDFs, [NVIDIA Financial RAG](projects/financial-rag.html) binds declared fiscal periods at startup ([Chapter 08](08-source-bound-startup.html)) and the [Browser Inspector](browser-rag/inspector.html) isolates explicit source-cell lookup from LLM drafts.
 
-*Scope & Attribution:* Routing and SQL sandbox design follow [Anyscale Structured Data](https://docs.anyscale.com/rag/structured-data); Notebook `Cell [6]` runs deterministic in-memory JavaScript tables over synthetic Horizon Photonics data (no live SQL engine), and its displayed SQL string describes the query logically.
+Cell [6] runs the query in JavaScript on fictional Horizon Photonics tables held in memory. The SQL on screen shows how to express the same query in a database. See [Anyscale Structured Data](https://docs.anyscale.com/rag/structured-data).
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

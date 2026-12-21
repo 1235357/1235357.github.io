@@ -57,11 +57,11 @@ Safe email MCP servers enforce a **three-stage fence**: inbound bodies stay tagg
 
 <a id="cross-provider-semantics-mapping-gmail-rest-vs-standard-imapsmtp"></a>
 
-## Applied in My Project: Universal Email MCP
+## When the mail tool can send a draft {#applied-in-my-project-universal-email-mcp}
 
 In [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd) ([Architecture](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/docs/ARCHITECTURE-BLOG.md)), IMAP/SMTP runs live while Gmail/Graph return `PROVIDER_NOT_IMPLEMENTED`; [`mock-tools.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/integration/mock-tools.test.ts#L290) and [`engine.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/integration/engine.test.ts#L276) verify send fencing and `UNKNOWN` recovery. Continue in [Ch 02](blog-email-02-sha256-approval.html), [Ch 03](blog-email-03-oauth-cloud-deploy.html), or [Systems Lab](browser-rag/systems-lab.html).
 
-**Scope & Attribution:** Yingda Yu authored the core Spartina Technology server; my work covered assistant integration and auditing the draft–send boundary on offline integration tests.
+Yingda Yu authored the core Spartina Technology server; my work covered assistant integration and auditing the draft–send boundary on offline integration tests.
 
 <a id="dual-transport-router-map-pillar-5-series-navigation"></a>
 
@@ -70,7 +70,7 @@ In [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-
 <figcaption><strong>Visual walkthrough — 9-tool local <code>stdio</code> vs. 27-tool cloud HTTP router.</strong> Both transports share the bounded MIME clipper and provider core while banning unfenced direct sends. Continue to Ch 02 for SHA-256 tamper binding or Ch 03 for OAuth 2.1 PKCE isolation. <a href="figures/email-mcp-9stdio-27cloud-router.svg">SVG →</a> · <a href="figures/email-mcp-9stdio-27cloud-router.drawio">Draw.io →</a></figcaption>
 </figure>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
   <p class="gz-callout-title">Unseen Scenario</p>

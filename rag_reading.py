@@ -545,7 +545,7 @@ def render_cross_project_links(slug, available_pages):
 def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence',
                            include_shortcuts=False):
     questions = (
-        ('source-access', 'Which sources may the system use?', '#047857', (
+        ('source-access', 'Who can read this?', '#047857', (
             ('blog-weflow-09-project-hint-and-scope.html', '',
              'Grass · Project hint vs. room scope',
              'Compare keyword preference against strict room-scoped lookup.'),
@@ -556,7 +556,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'WeFlow-Harness · Pre-fusion role filter',
              'Switch caller roles and compare candidate counts before ranking.'),
         )),
-        ('source-applicability', 'Does this evidence apply to the question?', '#002fa7', (
+        ('source-applicability', 'Is this the right source?', '#002fa7', (
             ('03-ranking-is-not-confidence.html', '',
              'Financial RAG · Match the reporting period',
              'Compare lexical and dense ranks to spot wrong-year decoys.'),
@@ -567,7 +567,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'CS 496 Agent · Audit the support receipt',
              'Trace a claim back to its source span and device prerequisites.'),
         )),
-        ('request-tracing', 'Which step lost the evidence?', '#c2410c', (
+        ('request-tracing', 'Where did the answer go wrong?', '#c2410c', (
             ('blog-strata-05-context-to-generation.html', '',
              'Local LLM Systems · Trace across services',
              'Separate missing context, generation timeouts, and unsupported claims.'),
@@ -581,7 +581,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'Forge · Recover an empty screening batch',
              'Distinguish a scored zero from a missing model assessment.'),
         )),
-        ('result-checks', 'What does the result actually establish?', '#4f46e5', (
+        ('result-checks', 'What did the test measure?', '#4f46e5', (
             ('06-evaluation-labels-before-scores.html', '',
              'Financial RAG · Audit the eval label',
              'Catch a passing doc-relevance score that picked the wrong fiscal period.'),
@@ -644,7 +644,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     notebook_hero_card = (
         '<section class="rag-launch-card" aria-labelledby="rag-launch-title">'
         '<p class="reading-kicker">INTERACTIVE JUPYTER RAG LAB · ZERO DOWNLOADS</p>'
-        '<h2 id="rag-launch-title">Run all 8 glass-box RAG stages live in your browser.</h2>'
+        '<h2 id="rag-launch-title">Follow a question through eight steps.</h2>'
         '<p>Step through <strong>64 multi-domain documents</strong>: table-safe UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, edges-first ordering, SQL tables, claim checks, and <strong>48-query eval</strong> with raw intermediate JSON.</p>'
         '<ol class="rag-launch-pills" aria-label="8 notebook pipeline cells">'
         '<li><span>In [1]</span> Corpus (64 Docs)</li><li><span>In [2]</span> UTF-16 Chunking</li>'
@@ -860,14 +860,14 @@ def render_xgr_home_strip(available_pages):
     return (
         '<section class="xgr-home-strip" aria-label="Interactive GitBook reader">'
         '<div class="xgr-home-copy">'
-        '<p class="reading-kicker">INTERACTIVE READER · 6 PARTS · 2-STEP CONDITION-SHIFT PRACTICE</p>'
-        '<p class="xgr-home-lead">Read continuously, spotlight material types (<code>#d</code>–<code>#c</code>), '
-        'open the 3-Lens Companion Guide, or test your reasoning with focus-isolated two-step practice.</p>'
+        '<p class="reading-kicker">FIRST TIME HERE?</p>'
+        '<p class="xgr-home-lead">Start with a question about a financial report. '
+        'Can you find the right number when two years appear side by side?</p>'
         '</div>'
         '<div class="xgr-home-actions">'
-        f'<a class="xgr-home-btn is-primary" href="{escape(start_href, quote=True)}">Start from Part I →</a>'
+        f'<a class="xgr-home-btn is-primary" href="{escape(start_href, quote=True)}">Read the first article →</a>'
         f'<a class="xgr-home-btn" data-xgr-resume href="{escape(start_href, quote=True)}">Resume reading</a>'
-        f'<a class="xgr-home-btn" data-xgr-practice-entry href="{escape(start_href, quote=True)}?practice=1">Try 2-Step Practice</a>'
+        f'<a class="xgr-home-btn" data-xgr-practice-entry href="{escape(start_href, quote=True)}?practice=1">Try an exercise</a>'
         f'<a class="xgr-engine-badge" href="{XGR_ENGINE_REPO}" target="_blank" rel="noopener noreferrer">{XGR_ENGINE_LABEL}</a>'
         '</div>'
         '</section>'
@@ -921,7 +921,7 @@ def render_xgr_reading_chrome(slug, reader_manifest):
     practice_toggle_btn = (
         '<button type="button" class="xgr-btn xgr-btn-primary xgr-practice-toggle" '
         'data-xgr-practice-toggle aria-pressed="false" '
-        'title="Open focus-isolated two-step condition-shift practice">Try 2-Step Practice · 试一题</button>'
+        'title="Try the question, then change one detail">Try an exercise · 试一题</button>'
         if practice else ''
     )
 
@@ -941,18 +941,18 @@ def render_xgr_reading_chrome(slug, reader_manifest):
         '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-block-nav="1" aria-label="Next block" title="Jump to next block">Block ↓</button>'
         '<button type="button" class="xgr-btn" data-xgr-font="-1" aria-label="Decrease reading font size" title="Decrease font size">A−</button>'
         '<button type="button" class="xgr-btn" data-xgr-font="1" aria-label="Increase reading font size" title="Increase font size">A+</button>'
-        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="guide" aria-pressed="false" title="Toggle 3-Lens Companion Guide">3-Lens Guide</button>'
+        '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="guide" aria-pressed="false" title="Toggle Reading guide">Guide</button>'
         '<button type="button" class="xgr-btn xgr-reading-only" data-xgr-drawer="concepts" aria-pressed="false" title="Search concepts across all 51 notes">Concepts</button>'
         f'{practice_toggle_btn}'
         '</span>'
         '</div>'
         '<div class="xgr-bar-row xgr-bar-spotlight xgr-reading-only" role="group" aria-label="Material spotlight">'
         '<button type="button" class="xgr-chip is-active" data-xgr-type-filter="all" aria-pressed="true">All</button>'
-        '<button type="button" class="xgr-chip xgr-chip-d" data-xgr-type-filter="d" aria-pressed="false">#d Principle</button>'
-        '<button type="button" class="xgr-chip xgr-chip-e" data-xgr-type-filter="e" aria-pressed="false">#e Project Case</button>'
-        '<button type="button" class="xgr-chip xgr-chip-t" data-xgr-type-filter="t" aria-pressed="false">#t Compare</button>'
-        '<button type="button" class="xgr-chip xgr-chip-v" data-xgr-type-filter="v" aria-pressed="false">#v Verify</button>'
-        '<button type="button" class="xgr-chip xgr-chip-c" data-xgr-type-filter="c" aria-pressed="false">#c Scope</button>'
+        '<button type="button" class="xgr-chip xgr-chip-d" data-xgr-type-filter="d" aria-pressed="false">Principles</button>'
+        '<button type="button" class="xgr-chip xgr-chip-e" data-xgr-type-filter="e" aria-pressed="false">Examples</button>'
+        '<button type="button" class="xgr-chip xgr-chip-t" data-xgr-type-filter="t" aria-pressed="false">Comparisons</button>'
+        '<button type="button" class="xgr-chip xgr-chip-v" data-xgr-type-filter="v" aria-pressed="false">Checks</button>'
+        '<button type="button" class="xgr-chip xgr-chip-c" data-xgr-type-filter="c" aria-pressed="false">Limits</button>'
         '<label class="xgr-outline-toggle"><input type="checkbox" data-xgr-outline-only><span>Outline only</span></label>'
         '<button type="button" class="xgr-btn xgr-clear-btn" data-xgr-clear-spotlight hidden disabled>Clear</button>'
         '</div>'
@@ -961,8 +961,8 @@ def render_xgr_reading_chrome(slug, reader_manifest):
 
     guide = unit.get('guide') or {}
     customer_text = guide.get('customer') or unit.get('summary') or ''
-    pm_text = guide.get('pm') or 'Track acceptance criteria and failure-mode boundaries before tuning.'
-    engineer_text = guide.get('engineer') or 'Verify the exact runtime invariant and receipt boundary before trusting output.'
+    pm_text = guide.get('pm') or 'Pick a case that should pass and one that should fail. What would you expect to see?'
+    engineer_text = guide.get('engineer') or 'Which step would you check first if the result looked wrong?'
     concepts = unit.get('concepts') or []
     concept_dl_items = ''.join(
         f'<div class="xgr-unit-concept" data-xgr-unit-concept '
@@ -989,19 +989,19 @@ def render_xgr_reading_chrome(slug, reader_manifest):
     drawer_html = (
         '<aside class="xgr-web-drawer" hidden aria-label="Companion guide and concepts">'
         '<div class="xgr-drawer-head">'
-        '<strong class="xgr-drawer-heading" data-xgr-drawer-title>3-Lens Companion Guide</strong>'
+        '<strong class="xgr-drawer-heading" data-xgr-drawer-title>Reading guide</strong>'
         '<button type="button" class="xgr-btn xgr-drawer-close" data-xgr-drawer-close aria-label="Close companion drawer">Close ×</button>'
         '</div>'
         '<div class="xgr-drawer-panel" data-xgr-panel="guide">'
         '<div class="xgr-lens-grid">'
         '<div class="xgr-lens-card xgr-lens-customer">'
-        '<p class="xgr-lens-kicker">LENS 1 · BUSINESS / CUSTOMER IMPACT</p>'
+        '<p class="xgr-lens-kicker">Who is affected?</p>'
         f'<p>{escape(customer_text)}</p></div>'
         '<div class="xgr-lens-card xgr-lens-pm">'
-        '<p class="xgr-lens-kicker">LENS 2 · PRODUCT MANAGER &amp; ACCEPTANCE METRIC</p>'
+        '<p class="xgr-lens-kicker">How would we know it worked?</p>'
         f'<p>{escape(pm_text)}</p></div>'
         '<div class="xgr-lens-card xgr-lens-engineer">'
-        '<p class="xgr-lens-kicker">LENS 3 · SOFTWARE ENGINEER INVARIANT &amp; FAILURE MODE</p>'
+        '<p class="xgr-lens-kicker">What could break?</p>'
         f'<p>{escape(engineer_text)}</p></div>'
         '</div>'
         f'{chapter_concepts_block}'

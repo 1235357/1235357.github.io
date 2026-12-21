@@ -47,7 +47,7 @@ PROJECT_BRIEFS = (
         'accent_bar': '#002fa7',
         'eyebrow': 'PART I · DOCUMENT RAG & LAB',
         'title': 'NVIDIA Financial RAG',
-        'subtitle': 'Local PDF evidence lab and FastAPI contract separating offline UTF-16 span indexing from online retrieval and refusal gates.',
+        'subtitle': 'Search an annual report, open the matching PDF passage and see when the service declines to answer.',
         'role': 'Builder · Zhentong Ye',
         'period': 'Sept 2026 – Present',
         'metrics': (
@@ -140,7 +140,7 @@ export function assembleProvenanceContext(input) {
         'accent_bar': '#002fa7',
         'eyebrow': 'PART III · MV3 & WINDOWS–LINUX MCP BRIDGE',
         'title': 'Agent Continue v5.9.1',
-        'subtitle': 'Cross-browser MV3 scheduler and 6-layer 26-tool Windows/OpenSSH MCP bridge keeping private Linux GPUs off the internet.',
+        'subtitle': 'Follow a request from a browser extension through Windows to a remote Linux machine. Where did it stop?',
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
@@ -220,7 +220,7 @@ function syncPolicyFromDisk() {
         'accent_bar': '#ff6b35',
         'eyebrow': 'PART II · MULTI-AGENT HARNESS & RBAC RAG',
         'title': 'WeFlow-Harness',
-        'subtitle': '3-tier runtime separating zero-import desktop adapters, two-way scope ledgers, RBAC SQLite RAG, and 34-tool MCP pruning.',
+        'subtitle': 'If two people search for the same phrase, which conversations should each of them see?',
         'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
         'period': '2026 – Present',
         'metrics': (
@@ -293,7 +293,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'accent_bar': '#ca8a04',
         'eyebrow': 'PART VI · FIRST-AUTHOR ARXIV:2607.29401V3',
         'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Scene Procedure Planning',
-        'subtitle': 'Predicts an ordered action plan and its supporting video interval by pooling overlapping spans at decode time without retraining.',
+        'subtitle': 'Which video shows the right steps, and when do they happen? OSEF combines overlapping clips to answer both questions.',
         'social_preview': {
             'title': 'OSEF v3: Video Evidence for Procedure Planning',
             'description': 'A first-author research preprint on predicting an action sequence and locating its supporting video interval.',
@@ -373,7 +373,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'accent_bar': '#002fa7',
         'eyebrow': 'PART V · DOCS PRACTICUM & PRECONDITION GATE',
         'title': 'Northwestern Forge × Zebra & CS 496 Evidence Agent',
-        'subtitle': 'Practicum separating 54 forum friction cases from 9 live TechDocs findings, paired with my CS 496 hardware-precondition agent.',
+        'subtitle': 'Our team reviewed 54 developer forum cases. We checked the documentation directly and recorded nine findings.',
         'role': 'Practicum contributor (Forge) & author (CS 496)',
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
@@ -456,7 +456,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'accent_bar': '#047857',
         'eyebrow': 'PART IV · LOCAL MOE SERVING & OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
-        'subtitle': 'Single-GPU (24 GB VRAM + 250 GiB DDR5) 125B-A6B MoE standby at 262K context with 3-tier routing and 0-token merge gates.',
+        'subtitle': 'How much of a large language model can fit on a 24 GB GPU, and what has to stay in system memory?',
         'role': 'Technical Co-Lead · Spartina Technology (with Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
@@ -529,7 +529,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'accent_bar': '#4f46e5',
         'eyebrow': 'PART V · CRITIQUE & BLIND EVALUATION',
         'title': 'DebateEngine v0.2.0 & ReviewReceipt',
-        'subtitle': 'Pydantic v2 adversarial critique with SARIF CI export, paired with order-masked blind human ballots.',
+        'subtitle': 'How much does the order of two answers affect a review? Compare model critiques with blind human votes.',
         'role': 'Co-author (DebateEngine, with JerryshuaiwuDong) & builder (ReviewReceipt)',
         'period': '2026',
         'metrics': (

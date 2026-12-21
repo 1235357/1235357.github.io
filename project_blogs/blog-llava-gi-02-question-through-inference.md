@@ -51,7 +51,7 @@ Compare [batch_test.py](https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee90
 
 *Scope & attribution:* Static code inspection of the pinned collaborative, non-clinical [LLaVA-GI repository](https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a).
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Catch a silent image-loader bug</p>

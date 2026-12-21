@@ -10,39 +10,39 @@
       "id": "nvidia-rag",
       "title": "NVIDIA Financial RAG",
       "tab_label": "Financial RAG Lab",
-      "subtitle": "Inspect local PDF spans with BM25 or WebGPU retrieval.",
+      "subtitle": "Search a PDF and jump to the passage that matched.",
       "src": "browser-rag/inspector.html"
     },
     {
       "id": "rag-notebook",
       "title": "Interactive RAG Notebook",
       "tab_label": "Jupyter RAG Notebook",
-      "subtitle": "8 live cells across 64 docs: chunking, vectors, RRF, SQL, and 48-query eval.",
+      "subtitle": "Follow a question from document search to the final answer.",
       "src": "browser-rag/notebook.html?embed=1"
     },
     {
       "id": "systems-lab",
       "title": "Systems Lab",
       "tab_label": "Systems Lab",
-      "subtitle": "Live gates: RBAC search, MoE VRAM math, SHA-256 locks, video pooling.",
+      "subtitle": "Change a user’s permissions or estimate how much GPU memory a model needs.",
       "src": "browser-rag/systems-lab.html?embed=1"
     },
     {
       "id": "agent-continue",
       "title": "Agent Continue · 6-Layer Bridge",
       "tab_label": "Agent Continue Bridge",
-      "subtitle": "Inspect L1–L6 auth, reboot recovery, and privilege stops.",
+      "subtitle": "Find the step where a browser task stopped.",
       "src": "figures/agent-continue-architecture.html?embed=1"
     },
     {
       "id": "forge-docs",
       "title": "Forge Docs · Verification Workflow",
       "tab_label": "Forge Docs Pipeline",
-      "subtitle": "54 forum patterns and 9 live TechDocs findings traced to source.",
+      "subtitle": "Compare developer questions with the instructions in Zebra’s documentation.",
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "Inspectable AI systems paired with an embedded 6-part engineering learning notes GitBook.",
+  "intro": "I build tools that help people check an AI answer against the original document and find out why an automated task stopped.",
   "availability": "Summer 2027 internships · Applied AI, FDE & SWE",
   "selected_projects": [
     "agent-continue",
@@ -132,7 +132,7 @@
       "role": "Builder · Python API & browser lab",
       "period": "Sept 2026–present",
       "phase": "Browser lab · 10 notes · 64-doc / 48-query notebook",
-      "summary": "Trace financial claims from PDF table spans through BM25/WebGPU retrieval to refusal gates—zero server upload.",
+      "summary": "Ask a question about an NVIDIA annual report, then open the exact passage behind the answer.",
       "description": "Splits offline UTF-16 span indexing from online RRF ranking, citation checks, and a standalone FastAPI contract.",
       "details": [
         "Preserves PDF page numbers and UTF-16 offsets so wrong-year decoys surface immediately.",
@@ -196,7 +196,7 @@
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
       "phase": "MV3 extension · Windows bridge · OpenSSH",
-      "summary": "Pinpoint stalled browser-agent failures across an MV3 scheduler, 26-tool Windows MCP bridge, and private Linux hosts.",
+      "summary": "When a browser task stalls, check whether the extension, the Windows bridge, or the remote host stopped responding.",
       "description": "Applies one fail-closed gate across OpenAI Tunnel stdio and Workers OAuth 2.1 relays with Windows OpenSSH forwarding.",
       "details": [
         "Pairs Chrome/Edge/Firefox MV3 Gemini guards with L1–L6 reboot probes on 127.0.0.1:39140–39150.",
@@ -260,7 +260,7 @@
       "role": "Contributor & harness builder · Apache-2.0 (base by Yingda Yu)",
       "period": "2026–present",
       "phase": "5-stage lab · 10 Part II notes · Dual-OS CI",
-      "summary": "Switch caller roles in the lab and watch unauthorized matches disappear before rank fusion.",
+      "summary": "Run the same search as two people with different permissions. See which messages each person can read.",
       "description": "Combines zero-import edge adapters, two-way scope ledgers, RBAC SQLite RAG, and 34-tool MCP pruning.",
       "details": [
         "Filters SQL domains pre-fusion and isolates private vs. enterprise chat context.",
@@ -324,7 +324,7 @@
       "role": "First author · Wenzhou-Kean University",
       "period": "Sept 2025–present",
       "phase": "First-author arXiv v3 · 3 Part VI notes",
-      "summary": "Predict an ordered action plan and its supporting video interval by pooling overlapping spans at decode time.",
+      "summary": "Given several videos of a task, which steps belong in the plan? OSEF also points to the footage that supports each step.",
       "description": "Introduces CVSPP (11 sources, 25,750 videos at T=3) and training-free compatible-mass decoding.",
       "details": [
         "+2.40 to +6.79 pp joint-success gain on 4 dev cohorts (NIV, CrossTask, COIN) without retraining.",
@@ -376,7 +376,7 @@
       "role": "Contributor · Northwestern The Forge",
       "period": "Fall 2026",
       "phase": "Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings",
-      "summary": "Separates 54 retrospective developer forum friction patterns from 9 separately verified findings from live TechDocs.",
+      "summary": "We reviewed 54 past questions from developers. In a separate check of Zebra TechDocs, we verified nine documentation issues.",
       "description": "Forge × Zebra practicum.",
       "details": [],
       "stack": [
@@ -409,7 +409,7 @@
       "role": "Author · Northwestern CS 496",
       "period": "Fall 2026",
       "phase": "3-valued OS/SKU/RAM gate & crash-safe workbench",
-      "summary": "Checks MISSING / FAILED / MET hardware preconditions pre-prompt so obsolete docs cannot leak into replies.",
+      "summary": "Before suggesting a fix, the assistant checks whether the instructions apply to the device in front of you.",
       "description": "Version-aware doc gate.",
       "details": [],
       "stack": [
@@ -438,7 +438,7 @@
       "role": "Author · PyPI & GitHub Action",
       "period": "2026",
       "phase": "PyPI v0.2.0 · Typed critique, CIS & SARIF CI",
-      "summary": "Runs Pydantic v2 cross-critique with Devil’s Advocate rotation, CIS uptake scoring, and SARIF PR alerts.",
+      "summary": "Two models critique each other’s answers. The review shows which objections changed the final answer.",
       "description": "Typed multi-agent critique.",
       "details": [],
       "stack": [
@@ -472,7 +472,7 @@
       "role": "Builder · Blind review app",
       "period": "2026",
       "phase": "React + Hono · Order-masked ballots & receipts",
-      "summary": "Masks identities server-side, flips display order (order1 !== order2) across raters, and exports locked receipts.",
+      "summary": "Reviewers see the same answers in different orders, without author names. The system saves each decision for comparison.",
       "description": "Blinded comparison app.",
       "details": [],
       "stack": [
@@ -506,7 +506,7 @@
       "role": "Collaborator · WKU Research",
       "period": "2024–2025",
       "phase": "Kvasir-VQA LoRA (non-clinical)",
-      "summary": "LoRA fine-tuning of LLaVA-13B (r=128, α=256) on Kvasir-VQA with split audits and ROUGE-1/CIDEr metrics.",
+      "summary": "I fine-tuned a vision model to answer questions about endoscopy images.",
       "description": "LLaVA-13B LoRA study.",
       "details": [],
       "stack": [
@@ -539,7 +539,7 @@
       "role": "Audit · Spartina (by Yingda Yu)",
       "period": "2026",
       "phase": "9+27 email tools · Stdio & HTTP",
-      "summary": "Audited SHA-256 draft locks, scoped OAuth, and preview/prod separation across dual-transport email tools.",
+      "summary": "What happens if an email draft changes after approval? I reviewed how the tools check the draft before sending.",
       "description": "Provider-agnostic email MCP.",
       "details": [],
       "stack": [
@@ -564,7 +564,7 @@
       "role": "Backtest & CLI · Northwestern CS 310",
       "period": "Fall 2026",
       "phase": "3 Lambda ops · Walk-forward backtest",
-      "summary": "Splits sentiment, correlation, and signal on Lambda; fits strictly on prior dates against an always-up baseline.",
+      "summary": "Can news sentiment predict the next market move? The demo compares its predictions with always guessing up.",
       "description": "CS 310 serverless demo.",
       "details": [],
       "stack": [
@@ -593,7 +593,7 @@
       "role": "Author · Open-source Skill",
       "period": "2026",
       "phase": "Writing playbooks & Python checkers",
-      "summary": "Paper-writing playbooks paired with zero-dependency Python title and sentence-length audits.",
+      "summary": "Run a Python check on a paper draft to spot long sentences and review the title.",
       "description": "Playbooks & Python checks.",
       "details": [],
       "stack": [

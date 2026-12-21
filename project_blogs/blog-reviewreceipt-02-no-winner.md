@@ -44,7 +44,7 @@ The server unmasks ties to `null` and tests value equality for raw `agreement`:
 
 *Scope & attribution:* Covered by local receipt-formatter unit tests in ReviewReceipt. [Server](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41) · [Rules](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25) · [Tests](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.test.ts#L4-L9) · [Blind unmasking](blog-reviewreceipt-blind.html)
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 A revealed export has two Candidate 2 rows and `agreement: true`, but both rows carry the same reviewer ID. What should the importer report?
 

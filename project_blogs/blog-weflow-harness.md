@@ -88,7 +88,7 @@ Post-filtering starves legitimate callers and leaks corpus shape. Pushing allowe
 
 <a id="runnable-python-reference-pre-scoring-sqlite-fts5-rbac-provenance-lock"></a>
 
-## Applied in My Project: WeFlow-Harness
+## Why a shared search missed the question {#applied-in-my-project-weflow-harness}
 
 In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`, pkg `6.3.0`), [`rbac_hybrid_rag.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L139) enforces FTS5 role pre-filtering, [`context_ledger.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295) compacts 16 turns into a 4-turn tail, and `growth_registry.py` enforces 2-of-5 quota reservations. Try the [Five-Stage Lab](https://1235357.github.io/weflow-harness/) or [Systems Lab](browser-rag/systems-lab.html#sl-cell-rbac), or run:
 
@@ -96,11 +96,11 @@ In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`, pkg `6.3.0`), [`rb
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_rbac_rag_4tier_and_provenance_lock
 ```
 
-**Scope & Attribution:** Yingda Yu and contributors built the core architecture; my work covered the verification harness, diagram compilation, Windows/Ubuntu CI, and browser showcase (local fixtures test storage/filter rules, not live delivery latency).
+Yingda Yu and contributors built the core architecture; my work covered the verification harness, diagram compilation, Windows/Ubuntu CI, and browser showcase (local fixtures test storage/filter rules, not live delivery latency).
 
 <a id="checkpoint-before-continuing"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
   <p class="gz-callout-title">Unseen Scenario</p>

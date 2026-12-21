@@ -43,11 +43,11 @@ Suppose a Packaging project has Revision 1 ("approval by Wednesday") superseded 
 Request(room) -> ScopeFilter(allowed_scopes) -> LatestRevision(artifact_id) -> GroundedHandoff(rev, source_refs)
 ```
 
-## Applied in My Project: WeFlow-Harness
+## How WeFlow hands work to a chat {#applied-in-my-project-weflow-harness}
 
-In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), [`power_context/engine.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/power_context/engine.py#L265-L527) and [`test_v600_power_context.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73) provide the runnable reference for scoped recall and revision recovery used by our Forge–Grass chat workflow. Compare pre- vs. post-filtering interactively in the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac). **Scope & Attribution:** Core PowerContext architecture by Yingda Yu and contributors; the packaging and sales-stage examples illustrate scope and milestone separation based on private operational records alongside public WeFlow fixtures.
+In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), [`power_context/engine.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/power_context/engine.py#L265-L527) and [`test_v600_power_context.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73) provide the runnable reference for scoped recall and revision recovery used by our Forge–Grass chat workflow. Compare pre- vs. post-filtering interactively in the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac). Core PowerContext architecture by Yingda Yu and contributors; the packaging and sales-stage examples illustrate scope and milestone separation based on private operational records alongside public WeFlow fixtures.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** An on-call room can read the release project. Revision 3 says "rollback approved," Revision 4 says "approval withdrawn," and an isolated private room mentions "rollback approved." A teammate asks whether to proceed and whether rollback already finished. What should the assistant report?
 

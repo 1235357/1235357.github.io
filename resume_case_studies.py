@@ -10,7 +10,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'E-Commerce Agent Platform',
         'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
         'title': 'E-Commerce LLM Agent Platform',
-        'subtitle': 'Shared retrieval, inference, and tool contracts across support, inventory, and copy.',
+        'subtitle': 'Customer support, inventory planning and product writing share a search service. Each task needs different tools.',
         'role': 'AI Technical Lead · WKU',
         'period': 'Aug 2026 – Present',
         'metrics': (
@@ -45,7 +45,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'Overseas Lead Qualification',
         'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
         'title': 'Overseas Lead Qualification System',
-        'subtitle': 'B2B provider benchmark routing fit, buyer identity, and contacts to human review.',
+        'subtitle': 'Before contacting a buyer, a reviewer checks whether the company is a match and whether the contact is current.',
         'role': 'Agent Engineer · WKU',
         'period': 'Aug 2026 – Present',
         'metrics': (
@@ -80,7 +80,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'Artisk Agent Product',
         'eyebrow': 'SOFTWARE ENGINEERING INTERNSHIP',
         'title': 'Artisk AI-Agent Product Project',
-        'subtitle': 'Four React/TypeScript specialist views sharing case context over a typed knowledge graph.',
+        'subtitle': 'Four specialists can look at the same case without asking the customer to start over.',
         'role': 'Engineer Intern · Artisk Inc.',
         'period': 'June–Aug 2026',
         'metrics': (
@@ -115,7 +115,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'NewsPulse',
         'eyebrow': 'NORTHWESTERN CS 310 · PART VI',
         'title': 'NewsPulse Serverless News-to-Signal Pipeline',
-        'subtitle': 'AWS Lambda pipeline and CLI running leak-free walk-forward sentiment backtests.',
+        'subtitle': 'Can news sentiment predict the next market move? Each prediction uses only information available at the time.',
         'role': 'Backtest & CLI contributor · Northwestern',
         'period': 'Fall 2026',
         'metrics': (
@@ -151,7 +151,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'Browser RAG Evidence Inspector',
         'eyebrow': 'NORTHWESTERN CS 381 · PART I',
         'title': 'Browser RAG Evidence Inspector',
-        'subtitle': 'Explicit document and query ownership preventing stale async worker replies from overwriting UI state.',
+        'subtitle': 'You switch PDFs while a search is running. How can the app keep the old result off the new page?',
         'role': 'Individual project · Northwestern',
         'period': 'Fall 2026',
         'metrics': (
@@ -187,7 +187,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'Qwen Tool-Call Controller',
         'eyebrow': 'NORTHWESTERN CS 461 · PART IV',
         'title': 'Qwen2.5-3B Tool-Call Controller',
-        'subtitle': 'Python controller for frozen Qwen2.5-3B-Instruct validating tool JSON and storing typed outputs by ref.',
+        'subtitle': 'What happens when a model calls a tool with the wrong arguments? A Python controller checks each request before it runs.',
         'role': 'Individual project · Northwestern',
         'period': 'Fall 2026',
         'metrics': (
@@ -222,7 +222,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'CS 496 Evidence Gate',
         'eyebrow': 'NORTHWESTERN CS 496 · PART V',
         'title': 'Version-Aware Support Evidence Gate',
-        'subtitle': 'Documentation agent enforcing product, OS, and hardware preconditions before drafting support replies.',
+        'subtitle': 'The assistant checks the device, operating system and hardware before suggesting a fix.',
         'role': 'Individual prototype · Northwestern',
         'period': 'Fall 2026',
         'metrics': (
@@ -260,7 +260,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'LLaVA-GI',
         'eyebrow': 'WKU RESEARCH · PART VI',
         'title': 'Fine-Tuning LLaVA-GI for Medical VQA',
-        'subtitle': 'Collaborative PEFT LoRA adaptation of LLaVA-13B on Kvasir-VQA with split audits and ROUGE-1/CIDEr metrics.',
+        'subtitle': 'Our team adapted LLaVA to answer questions about endoscopy images, then checked how we split and scored the examples.',
         'role': 'Research collaborator · WKU',
         'period': 'Sept 2024 – Sept 2025',
         'metrics': (

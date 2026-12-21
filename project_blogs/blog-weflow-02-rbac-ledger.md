@@ -58,15 +58,15 @@ Never overwrite chat history when prompts fill up. Store raw turns immutably wit
 <figcaption><strong>Visual walkthrough — Raw log vs. compacted prompt.</strong> Privacy flags classify turns at intake; raw rows persist intact while compaction and issue sweeps read eligible rows only. <a href="figures/weflow-lossless-context-ledger.svg">SVG →</a> · <a href="figures/weflow-lossless-context-ledger.drawio">Draw.io →</a></figcaption>
 </figure>
 
-## Applied in My Project: WeFlow-Harness
+## How WeFlow filters search results {#applied-in-my-project-weflow-harness}
 
 In [WeFlow-Harness](projects/weflow-harness.html), [`rbac_hybrid_rag.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L140), [`engine.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/engine.py#L410-L574), and [`context_ledger.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295) implement 4-tier filtering, abstention bypass, provenance locks, and 16-to-4 turn compaction. Test filter swaps live in the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac).
 
-**Scope & Attribution:** Core retrieval/ledger design by Yingda Yu and contributors; my fixtures validate SQLite/hybrid rules locally without claiming IDF statistical isolation across shared text indexes.
+Core retrieval/ledger design by Yingda Yu and contributors; my fixtures validate SQLite/hybrid rules locally without claiming IDF statistical isolation across shared text indexes.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** A public FAQ appears in lexical search but vanishes in hybrid search, while an AI summary attempts to overwrite a confirmed fact. What do you inspect first?
 

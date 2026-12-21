@@ -862,8 +862,8 @@ class ProfileHierarchyTest(unittest.TestCase):
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
         self.assertIn('Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings', content)
-        self.assertIn('54 retrospective developer forum friction patterns', content)
-        self.assertIn('9 separately verified findings from live TechDocs', content)
+        self.assertIn('54 past questions from developers', content)
+        self.assertIn('In a separate check of Zebra TechDocs, we verified nine documentation issues.', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements

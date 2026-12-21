@@ -94,7 +94,7 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 
 In the [Browser Inspector](browser-rag/inspector.html), `protocol.mjs` and `pdf-session.mjs` enforce single-operation epoch fencing ([protocol.test.mjs](https://github.com/1235357/1235357.github.io/blob/3ec288e96b5f89b68b89db1059f417c8b41656a8/browser-rag/tests/protocol.test.mjs)), mirroring request-scoped receipts in [NVIDIA Financial RAG](projects/financial-rag.html) and the [Notebook](browser-rag/notebook.html).
 
-*Scope & Attribution:* Receipts verify controller transitions and artifact identity locally; PyMuPDF geometry experiments live in the separate Python repo while the Inspector reads PDF.js records.
+The Inspector reads PDF.js records. The local logs show which files the controller used and how its state changed. To explore page coordinates with PyMuPDF, use the separate Python project.
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

@@ -59,13 +59,13 @@ def replay(year, cands, embed_ok=True, model_out=None):
     return mode, src, f"answer: {exp}m"
 ```
 
-## 3. Applied in My Project
+## How Strata chooses a model {#3-applied-in-my-project}
 
 In **Forge + Local Strata Serving**, caller domain ACLs, multilingual embeddings, and SQLite FTS5 assemble citation-tagged excerpts before routing to `Strata 0.1.73` (`Qwen3.8-Flash-Next` `UD-Q5_K_XL`). See [Ch. 03 · Cutover](qwen-serving-cutover.html), [Ch. 04 · Admission](blog-strata-04-request-admission.html), [Ch. 06 · Dated Receipt](blog-strata-06-serving-identity.html#read-a-dated-engine-receipt), [WeFlow Brief](projects/weflow-harness.html), and [Financial RAG](projects/financial-rag.html).
 
 *Scope & attribution:* Joint serving integration at Spartina Technology; Dec 11 engine metadata is a live host readback, while `W24`/`W25` and the replay code are public teaching fixtures.
 
-## 4. Quick Unseen Self-Check
+## Check yourself {#4-quick-unseen-self-check}
 
 Lexical fallback returns `W25` ("coverage starts on invoice date"), yet the model cites `W25` and writes "starts on delivery." What do you fix first, and what stays frozen?
 

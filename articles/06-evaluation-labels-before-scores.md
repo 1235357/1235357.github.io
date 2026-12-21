@@ -101,7 +101,7 @@ In [NVIDIA’s July 28, 2024 Form 10-Q](https://www.sec.gov/Archives/edgar/data/
 
 In [NVIDIA Financial RAG](projects/financial-rag.html), the Python structural audit executed **8,531 checks** across four pinned quarterly filings (verifying decimals, durations, row paths, rectangles, and spans across 35 frozen queries while logging `ANNUAL_LAYOUT_NOT_IMPLEMENTED` on six annual layouts). In [Notebook Cell [8]](browser-rag/notebook.html#cell-eval), you can inspect all 48 synthetic cases and bucket deltas live; the same label-before-score rule drives blind counterbalancing in [ReviewReceipt](blog-reviewreceipt-blind.html), ranking audits in [Forge × Zebra](blog-zebra-techdocs.html), and benchmark eligibility in [OSEF](blog-osef-video-evidence.html).
 
-*Scope & Attribution:* Evaluation taxonomy and triad metrics follow [Anyscale RAG Evaluation](https://docs.anyscale.com/rag/evaluation); the `8,531` structural checks reflect the Python quarterly audit, whereas Cell [8] scores 48 synthetic Horizon Photonics cases locally using proxy aggregates (`Groundedness` averages table-match and refusal checks).
+Cell [8] scores 48 fictional Horizon Photonics cases. Its Groundedness score averages two checks: matching the table and declining to answer when evidence is missing. The `8,531` structural checks came from a separate Python audit of quarterly reports. See [Anyscale RAG Evaluation](https://docs.anyscale.com/rag/evaluation).
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

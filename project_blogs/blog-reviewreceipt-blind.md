@@ -71,7 +71,7 @@ In my React + Hono app, the [public demo](https://scopecheck-zye.app.space/) com
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen unmasking check</p>

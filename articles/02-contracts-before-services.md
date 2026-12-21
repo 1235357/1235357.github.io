@@ -116,7 +116,7 @@ Asynchronous UI workers need the same discipline: replacing a PDF increments `do
 
 In [NVIDIA Financial RAG](projects/financial-rag.html), `POST /v1/query` ([api.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278)) enforces strict `extra="forbid"` Pydantic schemas, bearer auth, `X-Request-ID` propagation, and typed failure envelopes verified by [test_generation_failure_contract.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py). The [Browser RAG Inspector](browser-rag/inspector.html) mirrors this commit gate in `browser-rag/protocol.mjs`.
 
-*Scope & Attribution:* Contract behavior above is pinned to commit `b94c92f` via in-process FastAPI `TestClient` fixtures with synthetic transports; live network recovery times and financial answer accuracy are validated separately.
+To repeat the checks at commit `b94c92f`, use FastAPI’s `TestClient` with simulated network responses. This tests how the API responds to errors. Measuring recovery time on a real network or checking a financial answer takes a separate test.
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

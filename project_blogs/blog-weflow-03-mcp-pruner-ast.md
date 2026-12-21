@@ -55,7 +55,7 @@ Capability restriction is a **safety invariant**; list-size pruning is merely an
 
 AST checks catch direct top-level calls at zero token cost; dynamic `*args`/`**kwargs` unpacking still needs runtime tests.
 
-## Applied in My Project: WeFlow-Harness
+## How WeFlow chooses which tools to show {#applied-in-my-project-weflow-harness}
 
 In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`, 34 MCP tools / 11 read-only), [`context_cache.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139) enforces pre-exit pruning and [`concurrent_coordinator.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L109) runs the AST merge gate. Explore [Systems Lab Pruner](browser-rag/systems-lab.html#sl-cell-pruner) or run:
 
@@ -64,11 +64,11 @@ python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
 ```
 
-**Scope & Attribution:** Core pruner/coordinator design by Yingda Yu and contributors; my fixtures validate discovery pruning and static arity locally—write protection still requires runtime dispatch authorization.
+Core pruner/coordinator design by Yingda Yu and contributors; my fixtures validate discovery pruning and static arity locally—write protection still requires runtime dispatch authorization.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** A read-only reviewer passes 3 tools with no registry. Separately, a branch calls `format_event(*fields)` after another branch adds a required parameter. What happens?
 

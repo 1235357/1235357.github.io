@@ -170,7 +170,7 @@ Same offline/online guard across five portfolio regimes:
 | **Precondition Docs** | Live HTML SHA-256 archive | 3-valued `MISSING/FAILED/MET` gate | [CS 496](blog-cs496-evidence-agent.html) · [Zebra](blog-zebra-techdocs.html) |
 | **Ray &amp; SQL RAG** | Ray Data + typed SQL | Prefix routing + deterministic math | [Ch. 09](09-structured-data-rag.html) · [Ch. 10](10-production-scalability.html) |
 
-*Scope & Attribution:* Blueprint follows [Anyscale RAG Basics](https://docs.anyscale.com/rag/basics); the lab runs on synthetic Horizon Photonics data or your local PDF, and retrieved passages still require source-table verification.
+Try the fictional Horizon Photonics report or open a PDF from your computer. Once you find a number, check its row and year in the original table. The two stages follow [Anyscale RAG Basics](https://docs.anyscale.com/rag/basics).
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Unseen-Case Self-Check</p>

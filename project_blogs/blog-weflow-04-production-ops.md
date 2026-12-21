@@ -69,13 +69,13 @@ Promise.all([notesReq, catalogReq]).then(rs => rs.forEach(render));
 Promise.all([notesReq.then(render), catalogReq.then(render)]);
 ```
 
-## Applied in My Project: WeFlow-Harness
+## How WeFlow handles a silent worker {#applied-in-my-project-weflow-harness}
 
 In [WeFlow-Harness](projects/weflow-harness.html), [`federation_client.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224) enforces `owner` + `lease_token` across reclaims, and our operator console split shared loading promises so completed reads render independently; see [Ch 01](blog-weflow-harness.html) and [Serving Cutover](qwen-serving-cutover.html).
 
-**Scope & Attribution:** Core hub by Yingda Yu and contributors; lease fencing guards local job records only (external side effects need idempotency keys), and the OOM figure is a design blueprint rather than an outage count.
+Core hub by Yingda Yu and contributors; lease fencing guards local job records only (external side effects need idempotency keys), and the OOM figure is a design blueprint rather than an outage count.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** Worker A emails an invoice and stalls; Worker B reclaims the job; Worker A's late completion is rejected. Does that prevent a duplicate email?
 

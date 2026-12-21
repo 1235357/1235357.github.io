@@ -52,15 +52,15 @@ Hash a fixed-order canonical JSON object (`account`, lowercased `to`/`cc`/`bcc`,
 | Token submitted twice | **`APPROVAL_ALREADY_USED`** | Single-use burn stops replay |
 | Valid token past TTL | **`APPROVAL_EXPIRED`** | Stale approvals auto-expire |
 
-## Applied in My Project: Universal Email MCP
+## Which draft did the user approve? {#applied-in-my-project-universal-email-mcp}
 
 In [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd), [`draft-store.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/core/draft-store.ts), [`handlers.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/tools/handlers.ts), and [`worker.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/engine/worker.ts) enforce canonical hashing and atomic burn, verified via `npm test -- test/unit/approval.test.ts` ([source](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/approval.test.ts)) and [Systems Lab](browser-rag/systems-lab.html).
 
-**Scope & Attribution:** Core server authored by Yingda Yu (Spartina Technology); my work focused on workflow integration and auditing the send boundary on offline ledger fixtures.
+Core server authored by Yingda Yu (Spartina Technology); my work focused on workflow integration and auditing the send boundary on offline ledger fixtures.
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** A TCP drop hits right after SMTP could have accepted the mail. The ledger marks the token `used` and no receipt exists. What do those two facts prove?
 

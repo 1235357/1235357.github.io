@@ -134,10 +134,10 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
         compact=True,
     )
     entry_points = (
-        ('#projects', 'Project case studies', '12+ AI systems & research briefs.', '#002fa7'),
-        ('blog.html', 'Engineering notes', 'Embedded 6-Part Learning Notes GitBook (51 notes).', '#d1522b'),
-        ('#demo', 'Browser labs', 'Run RAG, RBAC, VRAM & bridge labs locally.', '#4a6400'),
-        ('atlas.html', 'Project map', 'Explore how all 6 GitBook parts connect.', '#a08209'),
+        ('#projects', 'Project case studies', 'What I built and how it works.', '#002fa7'),
+        ('blog.html', 'Engineering notes', 'Bugs, experiments and fixes.', '#d1522b'),
+        ('#demo', 'Browser labs', 'Try a search or change a permission.', '#4a6400'),
+        ('atlas.html', 'Project map', 'Compare two projects side by side.', '#a08209'),
     )
     home_kpi_strip = (
         '<nav class="home-kpi-strip" aria-label="Explore the portfolio">'
@@ -153,7 +153,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
-<meta name="description" content="Northwestern MSCS student. AI systems, multimodal research, browser labs, and an embedded 6-Part Engineering Learning Notes GitBook.">
+<meta name="description" content="{text(profile["intro"])}">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
@@ -177,6 +177,6 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <section id="system-atlas" class="portfolio-section atlas-home-section" aria-label="Dynamic System Atlas">{atlas_embed_html}</section>
 <section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading gz-sec-head"><p class="eyebrow">[ BACKGROUND ]</p><h2 id="background-title">Education &amp; toolkit</h2>{methodology_bridge}</div><div class="education-grid">{education}</div>
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>
-<p class="course-bridge">Every project lives inside the <a href="blog.html">6-Part Engineering Learning Notes GitBook →</a>, covering RAG, RBAC harnesses, MCP bridges, and local LLM serving (<a href="projects/heterogeneous-systems.html">systems brief →</a>).</p></details></section>
+<p class="course-bridge">Read my <a href="blog.html">engineering notes</a> on search, access control and running models locally (<a href="projects/heterogeneous-systems.html">systems brief →</a>).</p></details></section>
 {methodology_html}
 </main><footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="{text(portrait['profile'])}">LinkedIn</a>{license_link}</footer><script type="module" src="{text(demo_script_href)}"></script></body></html>'''

@@ -57,7 +57,7 @@ Guards live in the [pinned console](https://github.com/1235357/newspulse-cs310-d
 
 *Scope & attribution:* Synthetic-mode replay of the public console; proving backend coherence requires a shared `run_id` or snapshot digest.
 
-## Quick unseen self-check
+## Check yourself {#quick-unseen-self-check}
 
 <div class="gz-callout is-verify">
 <p class="gz-callout-title">Verify artifact provenance</p>

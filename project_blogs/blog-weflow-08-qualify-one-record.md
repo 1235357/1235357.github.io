@@ -36,13 +36,13 @@ Shared batches couple blast radius and blur two distinct states: a **genuine `0.
 
 Valid JSON proves only schema compliance—not that the rationale matches the saved catalog page.
 
-## Applied in My Project: WeFlow-Harness
+## Why a search can return no leads {#applied-in-my-project-weflow-harness}
 
 In Forge's lead-screening pipeline tied to [WeFlow-Harness](projects/weflow-harness.html), moving from shared batches to per-company concurrent calls preserved valid `0.8`/`0.0` assessments while isolating retryable `null` rows; compare [Ch 07](blog-weflow-07-context-in-a-real-workflow.html) and [Strata Ch 05](blog-strata-05-context-to-generation.html).
 
-**Scope & Attribution:** Operational analysis from our internal Forge run illustrated on synthetic records `C01–C03`; the table models state transitions, not live precision benchmarks.
+Operational analysis from our internal Forge run illustrated on synthetic records `C01–C03`; the table models state transitions, not live precision benchmarks.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** On retry, C03 returns valid JSON with `fit_score: 0.9` citing a product absent from its catalog excerpt, while C02 holds a grounded `0.0`. Which record do you reopen?
 

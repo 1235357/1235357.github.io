@@ -54,7 +54,7 @@ Version 2 hit `3/3` Top-1 (`MRR 1.00`) on the tuning queries with 18 unit checks
 
 *Scope & attribution:* Local ranking diagnostics on 3 tuning queries against one hash-pinned FAQ snapshot; `v2` changed field split, normalization, and deduplication together, generation/device tests are `NOT_RUN`, and generalization needs held-out queries. [v0](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v0.json) · [v1](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v1.json) · [v2](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v2.json) · [Code](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/retrieve_v2.py#L17-L29) · [Notes](https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/V2-NOTES.md) · [Versioned triage](blog-zebra-02-versioned-triage.html) · [Receipt audit](blog-cs496-02-audit-the-receipt.html)
 
-## Quick self-check
+## Check yourself {#quick-self-check}
 
 With equal weights on `badge`, `offline`, `rollback`: Page A matches 0 heading terms and 3 in a 4-term body; Page B matches 2 in a 4-term heading and 1 in a 9-term body (for firmware 8.4, while the device runs 9.2). Which ranks first, and what evidence is still required?
 

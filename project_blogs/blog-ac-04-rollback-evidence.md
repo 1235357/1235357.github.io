@@ -46,7 +46,7 @@ Before activating a candidate, snapshot *both* pointers. On startup check failur
 | Existing daemon responds healthy | An older process is alive—check its release ID |
 | Authenticated loopback returns staged ID | New binary is actually serving locally |
 
-## Applied in My Project: Agent Continue v5.9.1
+## How Agent Continue rolls back an update {#applied-in-my-project-agent-continue-v591}
 
 In [Agent Continue v5.9.1](projects/agent-continue.html) ([Showcase](agent-continue.html) · [v5.9.1 Release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1)), [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L596-L808) snapshots and restores both pointers, and [`immutable-upgrade.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L211-L317) verifies rollback and manifest rejection locally (Node.js 22.13+):
 
@@ -54,9 +54,9 @@ In [Agent Continue v5.9.1](projects/agent-continue.html) ([Showcase](agent-conti
 node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/immutable-upgrade.test.mjs
 ```
 
-A later [Windows installer snapshot](https://github.com/Spartina-Technology/agent-continue/blob/24947e58d184251ec5b4889327b19db2fb25367a/bridge/README.md#L39-L54) added separate release-identity readback checks verified across PowerShell 5.1 and 7 ([CI run](https://github.com/Spartina-Technology/agent-continue/actions/runs/48757975447)). **Scope & Attribution:** Spartina Technology release `v5.9.1`; temporary-directory fixtures validate local pointer swaps and manifest guards, while hosted client continuity requires a live end-to-end check.
+A later [Windows installer snapshot](https://github.com/Spartina-Technology/agent-continue/blob/24947e58d184251ec5b4889327b19db2fb25367a/bridge/README.md#L39-L54) added separate release-identity readback checks verified across PowerShell 5.1 and 7 ([CI run](https://github.com/Spartina-Technology/agent-continue/actions/runs/48757975447)). Spartina Technology release `v5.9.1`; temporary-directory fixtures validate local pointer swaps and manifest guards, while hosted client continuity requires a live end-to-end check.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** Power fails immediately after `current-release.json` flips to candidate `V2`, before the startup check finishes or reverts. After reboot, the pointer still names `V2`. What can you conclude, and how do you settle upgrade state?
 

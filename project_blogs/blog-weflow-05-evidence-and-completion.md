@@ -55,11 +55,11 @@ outcome = ledger.reconcile_ambiguous_timeout(project, job["job_id"], remote_post
 # len(ids) == 1 -> "PUBLISHED"; 0 or >= 2 -> "AMBIGUOUS_MANUAL_CHECK"
 ```
 
-## Applied in My Project: WeFlow-Harness
+## What counts as a delivery in WeFlow {#applied-in-my-project-weflow-harness}
 
-In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), [`growth_registry.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289) implements `reconcile_ambiguous_timeout()` alongside the [timeout test fixture](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115), continuing the worker lease boundary from [Ch 04](blog-weflow-04-production-ops.html). **Scope & Attribution:** Core registry by Yingda Yu and contributors; my harness tests verify local SQLite state transitions on synthetic events—confirming a human actually read the message requires a separate read receipt from the destination platform.
+In [WeFlow-Harness](projects/weflow-harness.html) (`6a967e3`), [`growth_registry.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289) implements `reconcile_ambiguous_timeout()` alongside the [timeout test fixture](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115), continuing the worker lease boundary from [Ch 04](blog-weflow-04-production-ops.html). Core registry by Yingda Yu and contributors; my harness tests verify local SQLite state transitions on synthetic events—confirming a human actually read the message requires a separate read receipt from the destination platform.
 
-## Quick Unseen Self-Check
+## Check yourself {#quick-unseen-self-check}
 
 **Scenario:** An operator sends a corrected report with a new operation key and content digest, hits a timeout, and readback returns the *original* report's event twice. Later, readback returns the same verified `event_id` for the corrected report twice. What should the operator do at each step?
 

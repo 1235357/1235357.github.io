@@ -64,13 +64,13 @@ A separate check confirmed six shards (`158,286,406,650` bytes); earlier streams
 | Score | Primary | Local (fallback) | `60 + 10` | Primary `70` | Local `70` |
 | **Total** | — | — | **`270`** | Local `200`, Primary `70` | **Local `270`** |
 
-## 3. Applied in My Project
+## How to identify the model that replied {#3-applied-in-my-project}
 
 We updated the **Forge document-review worker** (Dec 11, 2026) to store the responding alias and usage from the [public failover router](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110) in SQLite. See [Ch. 03 · Cutover](qwen-serving-cutover.html), [Ch. 04 · Admission](blog-strata-04-request-admission.html), [Ch. 05 · Evidence](blog-strata-05-context-to-generation.html), and [Systems Brief](projects/heterogeneous-systems.html).
 
 *Scope & attribution:* Joint serving work at Spartina Technology; SQLite tests verify fallback attribution via a stub router (not physical failover), and Dec 11 metadata/file sizes omit shard checksums and full-window runs.
 
-## 4. Quick Unseen Self-Check
+## Check yourself {#4-quick-unseen-self-check}
 
 A call tries local, fails over to standby, and gets `90 + 12 = 102` tokens back from standby. A later health check finds local healthy. How should the ledger record both attempts?
 
