@@ -73,3 +73,13 @@ In Grass, chat A used window 101. Windows later assigns 101 to B. The title stil
 For the next edit, take one task from a job description and find an existing implementation that illustrates it. Keep the employer and application history private. If the project lacks the behavior, add a practice task to the handbook. Publish a personal result only after reproducing it.
 
 Review the rendered page with the project name hidden. Can a newcomer identify the failure, the decision and its consequence? Test the link and the expected outcome. Avoid tests that preserve an awkward sentence just because an earlier draft used it.
+
+## Reviewing a search feature in an engineering interview
+
+When a role calls for SQL, Python and reporting, try asking who can see the second row. A top-result test misses a permissions bug even when it correctly predicts the first row.
+
+In [Grass 9](https://1235357.github.io/blog-weflow-09-project-hint-and-scope.html), increase the sample project multiplier from 2 to 4. Packaging moves from 4 to 8 points and beats Training at 6. Training still leaks into the list. Check the full result set against the allowed rooms. Then use a query found only in Training and expect an empty list. Keep these numbers labeled as examples.
+
+Give each element a job. Let the paragraph pose the counterexample, the diagram show where filtering occurs, and the table explain why an allowed passage can still be absent. Skip captions that repeat the arithmetic. Link to [Grass 10](https://1235357.github.io/blog-weflow-10-window-identity.html) for the separate question of where a reply would go.
+
+For future recruiting updates, record the public engineering task, one changed input and the observable outcome here. Keep private correspondence and application details out of the site.

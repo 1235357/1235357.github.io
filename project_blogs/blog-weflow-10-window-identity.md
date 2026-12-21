@@ -24,13 +24,13 @@ Windows calls that number a window handle (`HWND`). `IsWindow(hwnd)` proves only
 
 Grass uses the old handle to decide where to look first. To decide whether to act, it also checks an identifier supplied by the chat app through Windows UI Automation (UIA).
 
-- **Bind**: Save both `HWND` and the pop-out's UI Automation `AutomationId` within its window class ([Microsoft docs](https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/use-the-automationid-property)).
-- **Verify**: Check class and `AutomationId` before reusing a worker.
-- **Rediscover or stop**: On mismatch, retire the stale worker, scan pop-outs for the saved `AutomationId`, and re-verify inside the worker; fail closed if absent.
+- When you open the chat, Grass saves its window handle, window class and `AutomationId`.
+- Before using that window again, Grass checks the class and ID. If either changed, it stops the process controlling the old window.
+- Grass looks for the saved ID among the open chat windows. The new process checks the ID again before acting ([how AutomationId works](https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/use-the-automationid-property)). If the chat is missing, the reply waits.
 
 <figure class="kunling-figure" id="chat-window-rediscovery">
 <div class="diagram-scroll-frame"><img src="figures/grass-chat-window-rediscovery.svg" alt="The saved conversation matches identifier A. The old handle 101 and the same-title candidate 102 now both report B. Reopened window 103 reports A and is selected after validation. If no window matches A, the action stops." loading="eager" decoding="async"></div>
-<figcaption>Identity survives handle reuse: the saved binding expects <code>A</code>, so recycled handle <code>101</code> and same-title window <code>102</code> (both reporting <code>B</code>) are rejected while reopened window <code>103</code> verifies as <code>A</code> and takes over. <a href="figures/grass-chat-window-rediscovery.svg">SVG →</a> · <a href="figures/grass-chat-window-rediscovery.drawio">Draw.io →</a></figcaption>
+<figcaption>Start at window 101 and follow the ID check. Which window can still receive the reply? <a href="figures/grass-chat-window-rediscovery.svg">SVG →</a> · <a href="figures/grass-chat-window-rediscovery.drawio">Draw.io →</a></figcaption>
 </figure>
 
 ## Why window 103 wins {#three-window-recovery-table-bound_id-a}
@@ -53,9 +53,9 @@ We tested this with simulated windows. Before using the same approach in another
 
 ## What if the original chat never reopens? {#quick-unseen-self-check}
 
-**Scenario:** Remove window `103` while keeping `bound_id = "A"`. `IsWindow(101)` is true and both `101` and `102` match the title. Which window should run?
+Close window `103`. Both remaining windows say “Support” and both report ID `B`. Grass is looking for `A`. Should it send the reply to 101, try 102, or wait?
 
 <details>
 <summary>Check yourself</summary>
-<p>Neither—fail closed with zero reads or writes. Both report <code>B</code>; wait for window <code>A</code> or have an operator verify and rebind manually.</p>
+<p>Wait. Grass can’t find A, so it reads no messages and sends nothing. Reopen the original chat or have an operator verify the target and reconnect it.</p>
 </details>
