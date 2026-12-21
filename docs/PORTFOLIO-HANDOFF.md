@@ -98,3 +98,20 @@ Two questions turn a list of techniques into a case a reader can discuss.
 2. [What changed the ranking?](https://1235357.github.io/blog-osef-03-reference-sensitivity.html) Keep predictions fixed and change the reference intervals. Ask the reader to identify the winner under each reference before interpreting the difference.
 
 Use job descriptions to find questions the project can answer. Keep applications, correspondence and partner data private. Open the exact resume link and check whether a new reader can explain the decision without hearing the interview story.
+
+## When a store sends the same sales file twice
+
+A [data engineering role](https://www.linkedin.com/jobs/view/4428143266/) asks for transformations in Python and SQL. A [related AI role](https://www.linkedin.com/jobs/view/4428137441/) adds automated workflows. Give both teams the same small exercise before adding anything to the [catalog case](https://1235357.github.io/projects/wku-ecommerce-agent.html).
+
+Suppose a store sells two units on receipt R1 and three on R2. Both receipts refer to the same product. The upload finishes, but the store loses its connection before it sees the confirmation. It sends the file again. What should the assistant tell the manager?
+
+| Input in this synthetic exercise | Expected units sold | What to check |
+| --- | ---: | --- |
+| R1 and R2 | 5 | Both purchases survive even though the product ID matches. |
+| Same file again | 5 | Use store, receipt and line number to recognize a replay. |
+| R2 now says four, with no revision number | 5 pending review | Keep the accepted value and surface the conflict to the manager. |
+| A verified correction replaces three with four | 6 | Keep both versions and count only the accepted revision. |
+
+Implement the four cases as a fixture and run them through the actual import code. Before connecting an agent, inspect the accepted rows and the conflict log. Then ask the agent how many units sold and which receipt changed. Check the cited rows as well as the number. A correct total with the wrong receipt is still a failed explanation.
+
+This is a proposed exercise. The nine duplicate catalog IDs in the original project concern product identity. A repeated sales event is a separate problem. Link a runnable example and its output before describing implementation results on the public site.
