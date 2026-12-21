@@ -51,3 +51,15 @@ python -m http.server 8765 --bind 127.0.0.1 --directory dist
 ```
 
 Local builds can omit public model weights; GitHub Actions ([pages.yml](../.github/workflows/pages.yml)) runs `materialize-browser-assets.py`, `build.py --public`, and `scripts/release-manifest.py` before deployment.
+
+## When a technically accurate edit makes the page harder to read
+
+Read the first paragraph aloud with the architecture diagram hidden. If you have to explain three acronyms before the reader can picture the task, move the implementation details beside the diagram.
+
+| Page | Opening to try | Detail to keep near the relevant action |
+| --- | --- | --- |
+| Agent Continue | I can run a shell command on a locked PC. What happens when I ask the same tool to click a button? | Explain the desktop requirement at the click step. Show how to diagnose it with the self-test. |
+| Financial reports | A search for this year’s revenue can turn up last year’s figure. Open the cited page and check the column heading. | Describe model versions in the reproduction instructions. Show the missing-period behavior beside the query. |
+| Grass | Two windows say “Support.” Which one should get the reply? | Label the example. Put the expected conversation ID beside each candidate and credit upstream work where the harness is introduced. |
+
+For each edit, ask a reader to predict the outcome of one changed input. A reader who can name the framework but cannot predict what happens when the matching window disappears still needs a clearer explanation.
