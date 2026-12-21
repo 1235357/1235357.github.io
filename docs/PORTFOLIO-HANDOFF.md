@@ -198,3 +198,14 @@ For the next job description, bring one recurring work task to this file with a 
 | Paused bridge returns HTTP 423 | Fail | Skipped |
 
 This is a practice example. The failure count fell from one to zero because the second run omitted the only failing check. Ask for the same paused state on both revisions, rerun the missing check and compare its response. A timeout and HTTP 423 tell different stories. The latter shows that the server answered while paused. Ask the reader what to try next if the echo check also times out.
+
+### 21 Dec 2026 | From a job requirement to a readable project page
+
+The Aemon exercise above exposed a writing problem too. A reader could see the same stalled command in the introduction, project summary and details and still have no idea which connection the green light checked.
+
+1. Give the introduction two concrete examples of the work. A stalled command and a citation in a financial report show the range without a list of frameworks.
+2. Put the puzzle on the project card. Explain that Windows answers the browser locally and opens SSH separately. Ask the reader to predict what happens if Linux is unreachable.
+3. Give the resume visitor a way to check the answer on the [case page](https://1235357.github.io/projects/agent-continue.html). A local echo can pass while public discovery is skipped. Public relay discovery and Linux command execution answer different questions.
+4. On the technical page, explain why a refusal can be the expected result. A paused bridge that returns 423 has replied. A timeout leaves the cause open.
+
+For the next edit, read the first screen and then enter through the resume link directly. Can a newcomer name the symptom, explain one cause and choose the next check without opening the repository? If two paragraphs answer the same question, keep the clearer one. Keep private hiring records out of the example.

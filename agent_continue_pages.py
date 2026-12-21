@@ -92,7 +92,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <article class="methodology-card ac-tier-coral">
 <p class="eyebrow">03 · VERIFY</p>
 <h3>Five-second self-test</h3>
-<p><code>POST /ext/self-test</code> checks unauthorized <code>401</code> denial, a live echo call, missing-session <code>404</code> handling, and <code>423</code> pause locks in &lt;5s.</p>
+<p>Run <code>POST /ext/self-test</code>. The echo check asks the bridge to reply. Other checks deliberately send requests the bridge should refuse. Expect <code>401</code> without authorization, <code>404</code> for a missing session and <code>423</code> when paused.</p>
 </article>
 </div>
 </section>

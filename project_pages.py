@@ -197,7 +197,7 @@ function syncPolicyFromDisk() {
             (
                 '01 · Which checks actually ran?',
                 'I split the connection test into six checks. Run POST /ext/self-test without a public endpoint and look for publicDiscovery.skipped.',
-                'A local check can pass while the remote connection remains untested.',
+                'If the echo passes and publicDiscovery is skipped, you know the bridge answered locally. To check the public relay, repeat the test with its endpoint configured and inspect the discovery result.',
             ),
             (
                 '02 · What can run on a locked desktop?',

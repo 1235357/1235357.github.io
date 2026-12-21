@@ -42,7 +42,7 @@
       "src": "figures/forge-docs-workflow.html?embed=1"
     }
   ],
-  "intro": "I build tools for debugging AI agents. In Agent Continue, I built a self-test to find out why a command can fail even when the browser says it’s connected.",
+  "intro": "I build tools for debugging AI agents. My work ranges from tracing a stalled command across two computers to finding the page in an annual report that supports an answer.",
   "availability": "Seeking a Summer 2027 internship in applied AI, software or forward deployed engineering",
   "selected_projects": [
     "agent-continue",
@@ -131,7 +131,7 @@
       "title": "NVIDIA Financial RAG",
       "role": "Builder · Python API & browser lab",
       "period": "Sept 2026–present",
-      "phase": "Browser lab · 10 notes · 64-doc / 48-query notebook",
+      "phase": "Browser lab · 10 notes · 64 documents and 48 queries",
       "summary": "Ask a question about an NVIDIA annual report, then open the exact passage behind the answer.",
       "description": "Two annual reports can use the same heading and give different figures. How do you spot a citation from the wrong year?",
       "details": [
@@ -196,10 +196,10 @@
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
       "phase": "MV3 extension · Windows bridge · OpenSSH",
-      "summary": "Trace a command from a browser tab through Windows to a Linux machine.",
-      "description": "A browser task can stall even when the extension is connected. The Windows bridge still has to reach the remote host.",
+      "summary": "The browser says “connected.” Why didn’t Linux run the command?",
+      "description": "The browser talks to a Windows bridge. The bridge opens a separate connection to Linux over SSH. Only the first link needs to work for the browser to show a green light.",
       "details": [
-        "After a reboot, I check each connection in turn. The self-test shows whether the bridge is ready, the devices are paired and a command can run.",
+        "I built a self-test that checks the bridge, device pairing and command access separately. If the bridge answers but the command check times out, I look at the SSH connection next.",
         "Both relay routes check permissions before forwarding a command over SSH. Revoking access should stop the next command."
       ],
       "stack": [
