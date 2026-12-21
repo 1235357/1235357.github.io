@@ -293,3 +293,13 @@ A candidate can say "I tested retrieval" and still leave an interviewer wonderin
 For a new chapter, write down the observation a reader could make on their own screen. A model appears online while a request waits. A PDF keeps its filename after someone replaces it. Give the reader one thing to inspect next. Keep specialist search terms in CHAPTER_SEARCH_TERMS in project_paths.py so beginners can pick a story and experienced readers can still find it by name.
 
 Before publishing, open blog.html, search for "scoped recall" and "token accounting", then follow each result. Check that the article actually answers the question on the card. Keep team and individual work distinct. The Zebra team reviewed 54 posts and checked nine live examples. Those counts describe different activities.
+
+### 21 Dec 2026 | A project became an employer and two confirmations shared a thread
+
+A resume importer put a hardware vendor in the employer field and a paper title in work history. It also took "accounting" from "token accounting" and listed it as a skill. The PDF looked fine. The structured profile told a different story.
+
+For the next resume edit, try one change at a time. Keep the one-page layout and links. Put the organization and role on a separate line for each job. Label coursework and papers where their titles appear. Compare each imported employer, role and date with the original before judging whether the change helped. If the profile is already correct, attach a role-specific PDF in the documents section when the form allows it. Check which file is selected.
+
+A second observation matters for anyone building an email assistant. Two applications produced two messages with the same subject in one conversation. Counting conversations would miss a submission. Counting every message would also count reminders.
+
+Try a small test with invented data. Put two confirmations for different positions and a reminder for the first in one thread. Expect two distinct positions, each linked to its own confirmation. Remove the title and job number from the second confirmation. The system should leave it unmatched until it has enough information. Keep the actual messages and application records private.
