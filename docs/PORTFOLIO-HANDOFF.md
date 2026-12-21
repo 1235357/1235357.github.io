@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 20 of 51 articles reviewed
+
+[Strata 5](../project_blogs/blog-strata-05-context-to-generation.md) checks duration, start event and citation in a simulated warranty answer. Change just the event to test a plausible wrong answer. Continue with chapter 6.
+
 ## December 21 - 19 of 51 articles reviewed
 
 [Strata 4](../project_blogs/blog-strata-04-request-admission.md) separates the two possible timeout causes in a simulated replay. The original logs lack matched worker start times. Keep all four cases when editing the example. Continue with chapter 5.
