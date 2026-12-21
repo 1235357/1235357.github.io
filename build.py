@@ -29,7 +29,7 @@ from rag_reading import (
     build_gitbook_reader_manifest, render_xgr_home_strip, render_xgr_reading_chrome,
 )
 from atlas import render_atlas_page, render_atlas_stage, render_project_picker
-from project_paths import GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS, RETRIEVAL_APPLICATIONS
+from project_paths import CHAPTER_SEARCH_TERMS, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS, RETRIEVAL_APPLICATIONS
 
 ROOT = Path(__file__).resolve().parent
 FILE_BLOCK_BYTES = 1024 * 1024
@@ -579,7 +579,7 @@ def render_site(root, output, *, public_release=False):
              (f'{PART_BY_PROJECT_ID[project["id"]]["numeral"]} · {project["short"]}'
               if project['id'] in PART_BY_PROJECT_ID else project['short']),
              label, summary, project['color'],
-             ' '.join((project['label'], label, summary, slug,
+             ' '.join((project['label'], label, summary, slug, CHAPTER_SEARCH_TERMS.get(slug, ''),
                        PART_BY_PROJECT_ID[project['id']]['title'] if project['id'] in PART_BY_PROJECT_ID else '',
                        *article_tags.get(slug, ()))),
              project['id'], article_dates.get(slug), slug in RETRIEVAL_APPLICATIONS

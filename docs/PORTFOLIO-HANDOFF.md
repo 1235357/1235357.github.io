@@ -285,3 +285,11 @@ Proposed test for the next contributor
 4. For a separate timing experiment, record elapsed time from a permission change to the first correctly filtered result. Repeat with cached results and a fresh query.
 
 This exercise tests search permissions. Detecting collusion between agents would require labeled sequences of actions and a separate evaluation. Keep the timing experiment in the backlog until someone runs it.
+
+### 21 Dec 2026 | Writing for someone opening a project for the first time
+
+A candidate can say "I tested retrieval" and still leave an interviewer wondering what broke. The DataWedge example gives them a better conversation. The number of correct first results stayed flat while one question got a worse answer. Show the individual queries before giving the aggregate.
+
+For a new chapter, write down the observation a reader could make on their own screen. A model appears online while a request waits. A PDF keeps its filename after someone replaces it. Give the reader one thing to inspect next. Keep specialist search terms in CHAPTER_SEARCH_TERMS in project_paths.py so beginners can pick a story and experienced readers can still find it by name.
+
+Before publishing, open blog.html, search for "scoped recall" and "token accounting", then follow each result. Check that the article actually answers the question on the card. Keep team and individual work distinct. The Zebra team reviewed 54 posts and checked nine live examples. Those counts describe different activities.
