@@ -111,7 +111,9 @@ Different layers catch completely different failure classes. Confusing a syntax 
 <figcaption>Figure 4 · Contradiction and math offloading: resolve conflicting passages via explicit authority/date rules (top lane) and execute derived math externally on verified operands — e.g., USD 1.5M / 10,000 orders = USD 150/order (bottom lane). <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-## Applied in my project
+## Right number, wrong year {#applied-in-my-project}
+
+Try asking for FY2025 while limiting the search to FY2024. The value can match the source exactly and still answer the wrong question.
 
 In the [Browser Inspector](browser-rag/inspector.html), native Qwen runs (`d75`) enforce greedy decoding, EOS checks, and strict JSON/citation binding while labeling accepted output **UNVERIFIED financial draft**. In [Notebook In [7]](browser-rag/notebook.html#cell-generation), forcing a `FY2024` filter on a `FY2025` question triggers `PARTIAL` (`Period OK: FAIL`, `Numeric OK: PASS`), while [Preset 8](browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation) triggers `REFUSE` with `0` citations ([engine test](https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330)), complementing [NVIDIA Financial RAG](projects/financial-rag.html).
 

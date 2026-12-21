@@ -144,9 +144,9 @@ When an index holds both FY2024 and FY2025 tables, lexical overlap can rank a qu
   </div>
 </div>
 
-## Applied in my project
+## Why can I see the PDF but still get no search results? {#applied-in-my-project}
 
-[NVIDIA Financial RAG](projects/financial-rag.html) freezes manifest-checked chunks offline while `/v1/query` defaults to evidence-only retrieval. The [Browser Inspector](browser-rag/inspector.html) and [Notebook](browser-rag/notebook.html) enforce the same stages locally (`Extracted; not indexed` → UTF-16 chunks → BM25 / WebGPU embeddings).
+[NVIDIA Financial RAG](projects/financial-rag.html) prepares searchable passages offline and checks them against a file list. At query time, `/v1/query` defaults to evidence-only retrieval. The [Browser Inspector](browser-rag/inspector.html) and [Notebook](browser-rag/notebook.html) enforce the same stages locally (`Extracted; not indexed` → UTF-16 chunks → BM25 / WebGPU embeddings).
 
 <figure class="architecture-figure" id="browser-architecture" aria-label="October 9 planned browser-native topology, preserved history">
 <div class="figure-heading"><span class="figure-status planned">02 / BROWSER WORKER TOPOLOGY</span><h3>The reader's device owns the computation.</h3><p>Separates main-thread UI, PDF parsing, and compute workers; see epoch rules in <a href="07-operational-receipts.html#the-readers-browser-owns-the-work">Chapter 07</a>.</p></div>

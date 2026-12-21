@@ -121,9 +121,9 @@ An immutable snapshot guarantees that multi-hop caller queries (e.g., sub-query 
 <figcaption>Figure 4 · Readiness probe blueprint: extend lexical checksum checks with vector-dimension validation and a canary query before flipping /readyz green on dense production deployments. <a href="figures/08c-startup-readiness-probe.svg">Open full-size SVG →</a> · <a href="figures/08c-startup-readiness-probe.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-## Applied in my project
+## What happens if a file changes before startup? {#applied-in-my-project}
 
-[NVIDIA Financial RAG](projects/financial-rag.html) enforces two-pass hash and declaration closure in [serving.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py) and [corpus.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py) ([test_serving.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py), [acceptance #38428973799](https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799)); [Notebook In [1]](browser-rag/notebook.html#cell-corpus) previews pinned sources locally.
+[NVIDIA Financial RAG](projects/financial-rag.html) checks the files against their declared contents in two passes. You can follow the checks in [serving.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py) and [corpus.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py) ([test_serving.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py), [acceptance #38428973799](https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799)); [Notebook In [1]](browser-rag/notebook.html#cell-corpus) previews pinned sources locally.
 
 The trace follows commit `b94c92f` and acceptance run `9687491`. The endpoint searches by keyword. Figures 3 and 4 show how a caller could combine searches or try vector retrieval on a small sample.
 

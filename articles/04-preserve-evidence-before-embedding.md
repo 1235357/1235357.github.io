@@ -83,9 +83,9 @@ Offsets point back to exact source strings; review still confirms that `$5,310` 
 <figcaption>Figure 5 · Evidence-to-calculation boundary: solid arrows trace implemented extraction and source-linked retrieval; dashed arrows mark the separate review gate required before arithmetic consumes a cell value.</figcaption>
 </figure>
 
-## Applied in my project
+## Find the original words behind a search result {#applied-in-my-project}
 
-In the [PDF Inspector](browser-rag/inspector.html), run **Try sample financial PDF** → **Build source-linked chunks** and open `#2 · p1 · [448, 960)` to inspect item 8 `[63, 73)` live. In [Notebook In [2]](browser-rag/notebook.html#cell-chunking), compare **Fixed**, **Sentence**, and **Section / Table-Aware** chunking with **Contextual Headers** alongside [NVIDIA Financial RAG](projects/financial-rag.html).
+In the [PDF Inspector](browser-rag/inspector.html), run **Try sample financial PDF** → **Build source-linked chunks** and open `#2 · p1 · [448, 960)` to see which characters came from item 8 `[63, 73)` live. In [Notebook In [2]](browser-rag/notebook.html#cell-chunking), compare **Fixed**, **Sentence**, and **Section / Table-Aware** chunking with **Contextual Headers** alongside [NVIDIA Financial RAG](projects/financial-rag.html).
 
 In the Inspector, open a PDF with selectable text. Each chunk spans 512 UTF-16 units and shares 64 with its neighbor. The OCR and two-store designs show how to extend this experiment. See [Anyscale Ingestion Strategies](https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies).
 

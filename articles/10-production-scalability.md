@@ -93,9 +93,9 @@ Prefix caching speeds up **input prefill**; **n-gram speculative decoding** spee
 <figcaption>Figure 4 · Staged canary rollout: mirror or split a slice of traffic to the candidate index/prompt and require both retrieval recall and groundedness metrics to hold before promotion or auto-rollback. <a href="figures/10d-canary-eval-and-observability.svg">Open full-size SVG →</a> · <a href="figures/10d-canary-eval-and-observability.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-## Applied in my project
+## Why did chat time out while the model list loaded in 35 ms? {#applied-in-my-project}
 
-In our real single-node [Heterogeneous Systems](projects/heterogeneous-systems.html) serving trace ([Strata request admission](blog-strata-04-request-admission.html), Nov 8, 2026), a `236,798`-token prefill completed `OK` on a partially offloaded slot while `/v1/models` still replied in `~35 ms` — yet concurrent short chat requests timed out behind queue contention. Pair that live serving lesson with [Strata KV memory math](blog-strata-02-kv-mtp-262k.html), [NVIDIA Financial RAG](projects/financial-rag.html), and the interactive scaling panel in [Notebook Cell [8]](browser-rag/notebook.html#cell-eval) / [Cell [5]](browser-rag/notebook.html#cell-context).
+In a single-node [Heterogeneous Systems](projects/heterogeneous-systems.html) serving trace ([Strata request admission](blog-strata-04-request-admission.html), Nov 8, 2026), a `236,798`-token prefill completed `OK` on a partially offloaded slot while `/v1/models` still replied in `~35 ms` — yet concurrent short chat requests timed out behind queue contention. To see how much memory a long request needs, start with [Strata KV memory math](blog-strata-02-kv-mtp-262k.html), [NVIDIA Financial RAG](projects/financial-rag.html), and the interactive scaling panel in [Notebook Cell [8]](browser-rag/notebook.html#cell-eval) / [Cell [5]](browser-rag/notebook.html#cell-context).
 
 Cell [8] calculates `486 ms` and `246 ms` from a formula. The Strata log captured one request competing for a single slot. To measure the effect of contention, repeat the same request with the slot idle and busy. The designs draw on Ray Data, vLLM and llama.cpp.
 

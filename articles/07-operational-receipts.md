@@ -90,9 +90,9 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 <figcaption>Figure 6 · Browser compute split: the Notebook scores a bundled corpus in pure JS with zero downloads, whereas the Inspector loads pinned WebGPU models only on explicit click. <a href="figures/07b-browser-wasm-memory-budget.svg">Open full-size SVG →</a> · <a href="figures/07b-browser-wasm-memory-budget.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-## Applied in my project
+## What if the previous PDF finishes loading late? {#applied-in-my-project}
 
-In the [Browser Inspector](browser-rag/inspector.html), `protocol.mjs` and `pdf-session.mjs` enforce single-operation epoch fencing ([protocol.test.mjs](https://github.com/1235357/1235357.github.io/blob/3ec288e96b5f89b68b89db1059f417c8b41656a8/browser-rag/tests/protocol.test.mjs)), mirroring request-scoped receipts in [NVIDIA Financial RAG](projects/financial-rag.html) and the [Notebook](browser-rag/notebook.html).
+In the [Browser Inspector](browser-rag/inspector.html), `protocol.mjs` and `pdf-session.mjs` give each operation a turn number so an old result cannot overwrite the current one ([protocol.test.mjs](https://github.com/1235357/1235357.github.io/blob/3ec288e96b5f89b68b89db1059f417c8b41656a8/browser-rag/tests/protocol.test.mjs)), mirroring request-scoped receipts in [NVIDIA Financial RAG](projects/financial-rag.html) and the [Notebook](browser-rag/notebook.html).
 
 The Inspector reads PDF.js records. The local logs show which files the controller used and how its state changed. To explore page coordinates with PyMuPDF, use the separate Python project.
 

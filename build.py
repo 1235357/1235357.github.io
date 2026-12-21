@@ -356,7 +356,7 @@ def render_site(root, output, *, public_release=False):
         if title is None:
             raise ValueError(f'Missing title heading in {source.name}')
         page_titles[source.stem] = title
-        renderer = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'],
+        renderer = markdown.Markdown(extensions=['fenced_code', 'tables', 'attr_list', 'toc'],
                                      extension_configs={'toc': {'toc_depth': '2-3'}})
         def readable_figure(match):
             name = match.group(1)

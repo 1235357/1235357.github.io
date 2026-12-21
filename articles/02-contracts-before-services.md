@@ -112,9 +112,9 @@ Asynchronous UI workers need the same discipline: replacing a PDF increments `do
 <figcaption>Figure 3 · Archify contract illustration, not repository-provenance validation or PDF/model execution. Follow the active operation gate left-to-right: stale messages fail identity checks and drop without touching committed artifacts. <a href="figures/browser-operation.archify.html?theme=light">Open full-size →</a> · <a href="figures/browser-operation.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
-## Applied in my project
+## How do I trace a failed query? {#applied-in-my-project}
 
-In [NVIDIA Financial RAG](projects/financial-rag.html), `POST /v1/query` ([api.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278)) enforces strict `extra="forbid"` Pydantic schemas, bearer auth, `X-Request-ID` propagation, and typed failure envelopes verified by [test_generation_failure_contract.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py). The [Browser RAG Inspector](browser-rag/inspector.html) mirrors this commit gate in `browser-rag/protocol.mjs`.
+In [NVIDIA Financial RAG](projects/financial-rag.html), `POST /v1/query` ([api.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278)) passes `X-Request-ID` along with the request. Use that ID to follow one failure through the logs. The API checks the bearer token and rejects unexpected fields. See the error formats in [test_generation_failure_contract.py](https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py). The [Browser RAG Inspector](browser-rag/inspector.html) mirrors this commit gate in `browser-rag/protocol.mjs`.
 
 To repeat the checks at commit `b94c92f`, use FastAPI’s `TestClient` with simulated network responses. This tests how the API responds to errors. Measuring recovery time on a real network or checking a financial answer takes a separate test.
 

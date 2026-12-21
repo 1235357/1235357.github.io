@@ -91,9 +91,9 @@ assert.equal(run(q.replace('FY2025', 'FY2023')).fiscalPeriod, 'FY2025'); // soft
 assert.equal(run(q.replace('FY2025', 'FY2027')).matched, false);
 ```
 
-## Applied in my project
+## Check the units before adding two figures {#applied-in-my-project}
 
-In the [Jupyter RAG Notebook (`Cell [6]`)](browser-rag/notebook.html#cell-structured), `runStructuredTableLookup` computes deterministic totals, shares, and YoY deltas over the synthetic table catalog while exposing `tableId`, `fiscalPeriod`, and `unit` in raw JSON. For real SEC PDFs, [NVIDIA Financial RAG](projects/financial-rag.html) binds declared fiscal periods at startup ([Chapter 08](08-source-bound-startup.html)) and the [Browser Inspector](browser-rag/inspector.html) isolates explicit source-cell lookup from LLM drafts.
+In the [Jupyter RAG Notebook (`Cell [6]`)](browser-rag/notebook.html#cell-structured), `runStructuredTableLookup` calculates totals, shares and year-over-year changes from sample tables. Before comparing rows, check `tableId`, `fiscalPeriod`, and `unit` in raw JSON. For real SEC PDFs, [NVIDIA Financial RAG](projects/financial-rag.html) binds declared fiscal periods at startup ([Chapter 08](08-source-bound-startup.html)) and the [Browser Inspector](browser-rag/inspector.html) isolates explicit source-cell lookup from LLM drafts.
 
 Cell [6] runs the query in JavaScript on fictional Horizon Photonics tables held in memory. The SQL on screen shows how to express the same query in a database. See [Anyscale Structured Data](https://docs.anyscale.com/rag/structured-data).
 

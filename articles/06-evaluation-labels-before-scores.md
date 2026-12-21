@@ -97,9 +97,9 @@ Scale evaluation offline by streaming a frozen question CSV through the exact se
 
 In [NVIDIA’s July 28, 2024 Form 10-Q](https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm) ([Chapter 05](05-generation-is-not-verification.html)), both three-month and six-month columns end on the same date: Net income is **16,599** million USD (3M) vs. **31,480** million USD (6M). A document-only label would falsely pass `16,599` for a six-month question; financial labels must pin `(metric, duration, end_date, unit, value)` together.
 
-## Applied in my project
+## What did the 8,531 checks actually measure? {#applied-in-my-project}
 
-In [NVIDIA Financial RAG](projects/financial-rag.html), the Python structural audit executed **8,531 checks** across four pinned quarterly filings (verifying decimals, durations, row paths, rectangles, and spans across 35 frozen queries while logging `ANNUAL_LAYOUT_NOT_IMPLEMENTED` on six annual layouts). In [Notebook Cell [8]](browser-rag/notebook.html#cell-eval), you can inspect all 48 synthetic cases and bucket deltas live; the same label-before-score rule drives blind counterbalancing in [ReviewReceipt](blog-reviewreceipt-blind.html), ranking audits in [Forge × Zebra](blog-zebra-techdocs.html), and benchmark eligibility in [OSEF](blog-osef-video-evidence.html).
+In [NVIDIA Financial RAG](projects/financial-rag.html), **8,531 checks** covered 35 fixed queries across four quarterly filings. The Python audit checked decimal values, time periods, table rows and the exact location of each excerpt. Six annual layouts remained unsupported (`ANNUAL_LAYOUT_NOT_IMPLEMENTED`). In [Notebook Cell [8]](browser-rag/notebook.html#cell-eval), you can inspect all 48 synthetic cases and bucket deltas live; the same label-before-score rule drives blind counterbalancing in [ReviewReceipt](blog-reviewreceipt-blind.html), ranking audits in [Forge × Zebra](blog-zebra-techdocs.html), and benchmark eligibility in [OSEF](blog-osef-video-evidence.html).
 
 Cell [8] scores 48 fictional Horizon Photonics cases. Its Groundedness score averages two checks: matching the table and declining to answer when evidence is missing. The `8,531` structural checks came from a separate Python audit of quarterly reports. See [Anyscale RAG Evaluation](https://docs.anyscale.com/rag/evaluation).
 
