@@ -277,7 +277,7 @@ def render_site(root, output, *, public_release=False):
             'agent-continue-architecture.html',
             'forge-docs-workflow.html',
         }
-        if figure.is_file() and (figure.suffix in {'.drawio', '.puml', '.svg', '.png'}
+        if figure.is_file() and (figure.suffix in {'.drawio', '.puml', '.svg', '.png', '.excalidraw'}
                                  or archify_output or archify_notice or interactive_figure):
             shutil.copyfile(figure, figure_output / figure.name)
     style_text = guard_path(root / 'style.css', root).read_text(encoding='utf-8')

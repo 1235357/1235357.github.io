@@ -93,13 +93,24 @@
       display: inline-flex; align-items: center; min-height: 36px; touch-action: manipulation;
       transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
     }
+    :root { --ink:#1c2742; --muted:#4e5868; --bg:#fbf8ef; --surface:#fffdf8; --accent:#334695; --coral:#984427; --amber:#825313; --hairline:#dcd9d0; }
+    .header-card h1 { font-family:Georgia,serif; letter-spacing:-.025em; }
+    .standalone-bar a { display:inline-flex; align-items:center; min-height:36px; }
+    @media(max-width:820px){
+      .pipeline-grid,.gate-grid { grid-template-columns:minmax(0,1fr); }
+      .detail-card{padding:.5rem 1rem; background:transparent; border:none}
+      .detail-card h2 {display:none}
+      .stage-card {scroll-margin:12px}
+      .detail-card .links {display:none}
+    }
   </style>
 </head>
 <body>
   <div class="shell">
     <nav class="standalone-bar" aria-label="Workflow navigation">
       <a href="../index.html#projects" target="_top">← Back to Portfolio Projects</a>
-      <div style="display:flex;gap:0.75rem;">
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+        <a href="https://1235357.github.io/agent-delivery-handbook/notes/figures/forge-docs-workflow.excalidraw" download>Excalidraw</a>
         <a href="forge-docs-workflow.svg" download="forge-docs-workflow.svg">Static SVG</a>
         <a href="forge-docs-workflow.drawio" download="forge-docs-workflow.drawio">Draw.io XML</a>
       </div>
@@ -107,7 +118,7 @@
 
     <header class="header-card">
       <h1>How a documentation finding was checked</h1>
-      <p>Follow a forum question to the vendor’s guide. Select a step to see what the evidence can support.</p>
+      <p>Follow a forum question to the vendor’s guide. Select a step to see how I checked the wording.</p>
     </header>
 
     <div class="pipeline-grid" role="group" aria-label="Pipeline stages">
@@ -119,7 +130,7 @@
       <button type="button" class="stage-card" style="--node-color: var(--violet);" data-stage="s2" aria-pressed="false">
         <span class="tag">Step 2 · Compare wording</span>
         <span class="title">Read the action and input rule</span>
-        <span class="sub">The action uploads; the rule refers to a source</span>
+        <span class="sub">The upload needs a destination. The rule names a source.</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="s3" aria-pressed="false">
         <span class="tag">Step 3 · Limit the finding</span>
@@ -137,7 +148,7 @@
       <button type="button" class="stage-card dashed" style="--node-color: var(--amber);" data-stage="g1" aria-pressed="false">
         <span class="tag">Evidence scope</span>
         <span class="title">Forum review and guide audit</span>
-        <span class="sub">Reports 54 retrospective forum cases and nine findings from a separate live audit</span>
+        <span class="sub">54 forum cases and a separate audit with nine findings</span>
       </button>
       <button type="button" class="stage-card" style="--node-color: var(--emerald);" data-stage="g2" aria-pressed="false">
         <span class="tag">Public materials</span>
@@ -183,12 +194,32 @@
         }
       }
 
+      var narrow = matchMedia('(max-width: 820px)');
+      var detail = document.querySelector('.detail-card');
+      var links = detail.querySelector('.links');
+      function arrange() {
+        var active = document.querySelector('[data-stage][aria-pressed="true"]');
+        if (narrow.matches) {
+          shell.append(links);
+          active.after(detail);
+        } else {
+          shell.append(detail);
+          detail.append(links);
+        }
+      }
+      narrow.addEventListener('change', arrange);
+      arrange();
       btns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           var key = btn.getAttribute('data-stage');
           btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-stage') === key ? 'true' : 'false'); });
           t.textContent = NOTES[key][0];
           b.textContent = NOTES[key][1];
+          arrange();
+          if (narrow.matches && (btn.getBoundingClientRect().top < 0 ||
+              detail.getBoundingClientRect().bottom > innerHeight)) {
+            btn.scrollIntoView({block:'start'});
+          }
           requestAnimationFrame(reportHeight);
         });
       });

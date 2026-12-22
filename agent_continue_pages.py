@@ -28,18 +28,19 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
                                   has_arch_figure=False,
                                   has_agent_continue_blog=False):
     blog_action = '<a href="agent-continue-blog.html">How the self-test works →</a>' if has_agent_continue_blog else ''
-    arch_action = '<a href="figures/agent-continue-architecture.html">Full Explorer →</a>' if has_arch_figure else ''
+    arch_action = '<a href="figures/agent-continue-architecture.html">Follow a request →</a>' if has_arch_figure else ''
     arch_section = '''<section class="portfolio-section" aria-labelledby="ac-arch-title">
 <div class="section-heading">
 <p class="eyebrow">6-LAYER ARCHITECTURE</p>
 <h2 id="ac-arch-title">From browser tab to private Linux machines</h2>
-<p>Click any layer to trace how the browser extension (MV3) talks through the local Windows MCP bridge and OpenSSH forwarding without exposing private GPU hosts to the internet.</p>
+<p>Select a step to follow a request from the browser to Windows. A remote job takes one more trip over SSH.</p>
 </div>
 <div class="demo-frame-shell showcase-frame-shell">
 <iframe title="Agent Continue 6-layer interactive architecture" src="figures/agent-continue-architecture.html?embed=1" loading="lazy"></iframe>
 </div>
 <div class="project-links showcase-asset-links">
-<a href="figures/agent-continue-architecture.html">Full page →</a>
+<a href="figures/agent-continue-architecture.html">Open diagram →</a>
+<a href="figures/agent-continue-architecture.excalidraw" download>Edit in Excalidraw ↓</a>
 <a href="figures/agent-continue-architecture.svg" download="agent-continue-architecture.svg">SVG →</a>
 <a href="figures/agent-continue-architecture.drawio" download="agent-continue-architecture.drawio">Draw.io XML →</a>
 </div>
@@ -49,14 +50,11 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <div>
 <p class="eyebrow">PART III · AGENT CONTINUE v5.9.1</p>
 <h1 id="ac-hero-title">Agent Continue<span>.</span></h1>
-<p class="hero-intro">Keep multi-step prompts running in ChatGPT, Gemini, and Claude while connecting them safely to local Windows tools or private Linux machines.</p>
-<p class="availability">A shell command can run on a locked Windows PC, while clicking a button on screen requires an unlocked desktop. If a task stalls, run the self-test. It tells you which checks passed, failed or were skipped.</p>
+<p class="hero-intro">I built Agent Continue to let an AI assistant run tools on my Windows PC and reach a private Linux machine.</p>
+<p class="availability">When a task stalls, I can see where it stopped. Did the browser connect? Did Windows accept the key? Did the tool reply?</p>
 <div class="hero-actions">
-<a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest Release <span>→</span></a>
-<a href="projects/agent-continue.html">Project Brief →</a>
-{blog_action}
-<a href="agent-continue/index.html">Portal →</a>
-<a href="agent-continue/privacy.html">Privacy →</a>
+<a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest release <span>→</span></a>
+<a href="projects/agent-continue.html">Project brief →</a>
 {arch_action}
 </div>
 </div>
@@ -64,9 +62,9 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="eyebrow">AT A GLANCE</p>
 <ul class="ac-metric-list">
 <li><strong>3 steps</strong><span>Install on Windows, pair the relay, and authorize your AI client</span></li>
-<li><strong>26 tools</strong><span>18 core shell, file, terminal, and SSH tools + 8 toggleable desktop UI tools</span></li>
-<li><strong>Local-only auth</strong><span>Loopback bridge on 127.0.0.1:39140..39150 with an Operator PIN</span></li>
-<li><strong>6-layer self-test</strong><span>Checks readiness, pairing, tool execution, and pause locks via <code>POST /ext/self-test</code></span></li>
+<li><strong>26 tools</strong><span>18 core tools for files and commands, plus 8 toggleable desktop tools</span></li>
+<li><strong>Pairing</strong><span>A PIN pairs the browser with the Windows app</span></li>
+<li><strong>6-layer self-test</strong><span>Shows which checks passed, failed or were skipped</span></li>
 </ul>
 </aside>
 </section>
@@ -77,22 +75,28 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <div class="section-heading">
 <p class="eyebrow">ONBOARDING</p>
 <h2 id="ac-steps-title">Troubleshoot a Windows connection</h2>
+<div class="project-links showcase-asset-links">
+''' + blog_action + '''
+<a href="agent-continue/index.html">Extension home →</a>
+<a href="agent-continue/privacy.html">Privacy →</a>
+</div>
 </div>
 <div class="education-grid showcase-grid-3">
 <article class="methodology-card ac-tier-cobalt">
 <p class="eyebrow">01 · DIAGNOSE</p>
 <h3>Check the exact layer</h3>
-<p>Separates expired pairing (<code>L4</code>), dropped relay tunnels (<code>L3</code>), and logon task startup before suggesting a reinstall.</p>
+<p>A missing app, a broken relay and an expired pairing key each call for a different fix.</p>
 </article>
 <article class="methodology-card ac-tier-emerald">
 <p class="eyebrow">02 · CONNECT</p>
 <h3>Persistent relay or tunnel</h3>
-<p>Uses a persistent Cloudflare Workers OAuth 2.1 relay by default (checking proxy Fake-IP routes and Error 1033) or falls back to OpenAI Tunnel stdio.</p>
+<p>The relay carries requests to Windows. ChatGPT can also use the OpenAI tunnel.</p>
 </article>
 <article class="methodology-card ac-tier-coral">
 <p class="eyebrow">03 · VERIFY</p>
-<h3>Five-second self-test</h3>
-<p>Run <code>POST /ext/self-test</code>. The echo check asks the bridge to reply. Other checks deliberately send requests the bridge should refuse. Expect <code>401</code> without authorization, <code>404</code> for a missing session and <code>423</code> when paused.</p>
+<h3>Look for a reply</h3>
+<p>The self-test asks Windows to echo a message. It also checks that Windows rejects a request with no authorization.</p>
+<details><summary>Response codes</summary><code>POST /ext/self-test</code> checks for 401 without authorization, 404 for a missing session and 423 while paused.</details>
 </article>
 </div>
 </section>
@@ -100,21 +104,21 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <section class="portfolio-section" aria-labelledby="ac-tools-title">
 <div class="section-heading">
 <p class="eyebrow">CAPABILITIES</p>
-<h2 id="ac-tools-title">26 tools: 18 core + 8 toggleable</h2>
+<h2 id="ac-tools-title">What works when Windows is locked?</h2>
 </div>
 <div class="methodology-grid">
 <article class="methodology-card ac-tier-cobalt">
 <p class="eyebrow">18 CORE TOOLS</p>
 <h3>Shell, files, terminals &amp; SSH</h3>
-<p>PowerShell 7, whole-disk file ops, persistent terminal sessions (PTY), and named OpenSSH commands across private Linux hosts—all able to run while Windows is locked.</p>
+<p>A command can keep running while the screen is locked. The agent can read a log or check a remote job through SSH.</p>
 </article>
 <article class="methodology-card ac-tier-violet">
 <p class="eyebrow">8 TOGGLEABLE TOOLS</p>
 <h3>Desktop clicks &amp; screen reading</h3>
-<p>Kill-switch gated screenshots, Windows UI Automation (UIA) tree reads, mouse/keyboard input, clipboard, and browser launch—available only on an unlocked desktop.</p>
+<p>The agent needs an unlocked desktop to read a window or click a button. You can switch those controls off.</p>
 </article>
 </div>
-<p class="course-bridge showcase-boundary">I created Agent Continue at Spartina Technology. The 18 core tools run without a visible desktop. Unlock Windows to use the eight optional tools that interact with windows and controls. The extension never saves API keys.</p>
+<p class="course-bridge showcase-boundary">I created Agent Continue at Spartina Technology.</p>
 </section>'''
     return _page_shell(
         'Agent Continue — Architecture & Setup',

@@ -118,6 +118,19 @@
       display: inline-flex; align-items: center; min-height: 36px; touch-action: manipulation;
       transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
     }
+    :root { --ink:#1c2742; --muted:#4e5868; --bg:#fbf8ef; --surface:#fffdf8; --accent:#334695; --coral:#984427; --hairline:#dcd9d0; }
+    .header-card h1 { font-family:Georgia,serif; letter-spacing:-.025em; }
+    .layer-tag { font-size:.8rem; text-transform:none; letter-spacing:.01em; }
+    .standalone-bar a { display:inline-flex; align-items:center; min-height:36px; }
+    @media(max-width:820px) {
+      .dual-row,.triple-row { grid-template-columns:minmax(0,1fr); }
+      .stack,.workspace { grid-template-columns:minmax(0,1fr); }
+      .detail-panel { position:static; padding:.6rem 1rem; border:none; background:transparent; gap:.4rem; }
+      .detail-panel h2 { display:none; }
+      .detail-panel .asset-links { display:none; }
+      .detail-panel .boundary-note { font-size:.935rem; }
+      button.layer-node { scroll-margin:12px; }
+    }
   </style>
 </head>
 <body>
@@ -126,6 +139,7 @@
       <a href="../agent-continue.html" target="_top">← Agent Continue showcase</a>
       <a href="../index.html" target="_top">Portfolio home</a>
       <div class="pill-row">
+        <a href="agent-continue-architecture.excalidraw" download>Edit in Excalidraw</a>
         <a href="agent-continue-architecture.svg" download="agent-continue-architecture.svg">Static SVG</a>
         <a href="agent-continue-architecture.drawio" download="agent-continue-architecture.drawio">Draw.io XML</a>
       </div>
@@ -133,90 +147,79 @@
 
     <header class="header-card">
       <div>
-        <h1>Agent Continue · 6-Layer Windows–Linux Execution Architecture</h1>
-        <p>Select any layer to inspect authentication, restart resilience, and trust boundaries.</p>
-      </div>
-      <div class="pill-row" aria-label="Key architectural metrics">
-        <span class="badge">26 MCP tools</span>
-        <span class="badge">Loopback 127.0.0.1:39140</span>
-        <span class="badge">Zero open GPU ports</span>
+        <h1>How a tool request reaches Windows</h1>
+        <p>Choose a step to see what happens there and what can go wrong.</p>
       </div>
     </header>
 
     <div class="workspace">
       <div class="stack" role="group" aria-label="6-layer stack diagram">
-        <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l1" aria-pressed="true">
-          <span class="layer-tag">Layer 1 · Browser &amp; Cloud Assistants</span>
-          <span class="layer-title">Chrome / Edge / Firefox Extension (MV3) + AI Clients</span>
-          <span class="layer-sub">ChatGPT / Your Dot · Google Gemini Ultra · Anthropic Claude · DeepSeek / Kimi / GLM CLI</span>
+        <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l1" aria-pressed="true" aria-controls="layer-inspector">
+          <span class="layer-tag">1 · Browser</span>
+          <span class="layer-title">Start a task</span>
+          <span class="layer-sub">The extension checks its connection to Windows.</span>
         </button>
 
-        <div class="connector-arrow" aria-hidden="true">↓ Paired connector handshake &amp; smart status probe ↓</div>
+        <div class="connector-arrow" aria-hidden="true">↓ Two ways to connect</div>
 
         <div class="dual-row">
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l2a" aria-pressed="false">
-            <span class="layer-tag">Layer 2A · Official Path</span>
-            <span class="layer-title">OpenAI Hosted Tunnel</span>
-            <span class="layer-sub">tunnel-client.exe · Zero public URL · ChatGPT Connectors</span>
-          </button>
-          <button type="button" class="layer-node" style="--node-color: var(--violet);" data-layer="l2b" aria-pressed="false">
-            <span class="layer-tag">Layer 2B · Cross-Platform HTTPS</span>
-            <span class="layer-title">Workers Relay / Tailscale Funnel</span>
-            <span class="layer-sub">OAuth 2.1 DCR + Local Operator PIN · Gemini &amp; Claude</span>
-          </button>
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l2a" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">2A · ChatGPT</span>
+          <span class="layer-title">OpenAI tunnel</span>
+          <span class="layer-sub">A connection from Windows to OpenAI</span>
+        </button>
+          <button type="button" class="layer-node" style="--node-color: var(--violet);" data-layer="l2b" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">2B · Other clients</span>
+          <span class="layer-title">HTTPS relay</span>
+          <span class="layer-sub">An alternative route to the same app</span>
+        </button>
         </div>
 
-        <div class="connector-arrow" aria-hidden="true">↓ Localhost Bridge &amp; Watchdog Supervision ↓</div>
+        <div class="connector-arrow" aria-hidden="true">↓ Both reach the same app</div>
 
-        <button type="button" class="layer-node" style="--node-color: var(--coral);" data-layer="l3" aria-pressed="false">
-          <span class="layer-tag">Layer 3 · Windows Host Persistence</span>
-          <span class="layer-title">AgentContinueBridge Control Plane (127.0.0.1:39140)</span>
-          <span class="layer-sub">Task Scheduler boot auto-start · Browser-open self-heal · Single-owner tunnel supervisor</span>
+        <button type="button" class="layer-node" style="--node-color: var(--coral);" data-layer="l3" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">3 · Windows</span>
+          <span class="layer-title">Check the pairing key</span>
+          <span class="layer-sub">The local app decides whether to accept the request.</span>
         </button>
 
-        <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l4" aria-pressed="false">
-          <span class="layer-tag">Layer 4 · Streamable HTTP MCP Runtime</span>
-          <span class="layer-title">26 Windows + SSH + Desktop Computer Use Tools</span>
-          <span class="layer-sub">PowerShell 7 · Whole-disk file edit · Long-running PTY jobs · Named OpenSSH dispatch · Optional UIA</span>
+        <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l4" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">4 · Tools</span>
+          <span class="layer-title">Run a command or use the screen</span>
+          <span class="layer-sub">18 core tools and 8 optional desktop tools</span>
         </button>
 
-        <button type="button" class="layer-node" style="--node-color: var(--cyan);" data-layer="l5" aria-pressed="false">
-          <span class="layer-tag">Layer 5 · Identity &amp; VPN Split Boundary</span>
-          <span class="layer-title">Windows OpenSSH Agent &amp; Split-Tunnel Campus VPN</span>
-          <span class="layer-sub">Private keys remain inside Windows ssh-agent · Named SSH aliases avoid exposing raw Linux ports</span>
+        <button type="button" class="layer-node" style="--node-color: var(--cyan);" data-layer="l5" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">5 · Remote connection</span>
+          <span class="layer-title">Connect over SSH</span>
+          <span class="layer-sub">Windows looks up the target machine by name.</span>
         </button>
 
         <div class="triple-row">
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6a" aria-pressed="false">
-            <span class="layer-tag">L6A · Jump Host</span>
-            <span class="layer-title">SSH Jump Host</span>
-            <span class="layer-sub">Forge workbench &amp; ProxyJump entry</span>
-          </button>
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6b" aria-pressed="false">
-            <span class="layer-tag">L6B · Compute</span>
-            <span class="layer-title">GPU Compute Cluster</span>
-            <span class="layer-sub">GPU training, Slurm &amp; tmux runs</span>
-          </button>
-          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6c" aria-pressed="false">
-            <span class="layer-tag">L6C · Local LLM</span>
-            <span class="layer-title">Local LLM Workstation</span>
-            <span class="layer-sub">Quantized vLLM / Qwen inference jump</span>
-          </button>
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6a" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">6A · Entry</span>
+          <span class="layer-title">Jump host</span>
+          <span class="layer-sub">Reach a private network</span>
+        </button>
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6b" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">6B · Compute</span>
+          <span class="layer-title">GPU cluster</span>
+          <span class="layer-sub">Check a queued job</span>
+        </button>
+          <button type="button" class="layer-node" style="--node-color: var(--emerald);" data-layer="l6c" aria-pressed="false" aria-controls="layer-inspector">
+          <span class="layer-tag">6C · Inference</span>
+          <span class="layer-title">Model workstation</span>
+          <span class="layer-sub">Ask a local model</span>
+        </button>
         </div>
       </div>
 
       <aside class="detail-panel" aria-live="polite" id="layer-inspector">
-        <h2 id="ins-title">Layer 1 · Browser Extension &amp; AI Frontends</h2>
-        <p id="ins-summary">Runs on Manifest V3 across Chrome, Edge, and Firefox without external scripts or third-party analytics.</p>
-        <ul class="detail-list" id="ins-bullets">
-          <li>Detects whether the local bridge is healthy on install, extension reload, or Chromium startup before opening onboarding.</li>
-          <li>Automates multi-turn continue prompts and safe confirmation allow-lists in ChatGPT / Your Dot tabs.</li>
-          <li>Separates full-page device onboarding (connect.html) from lightweight popup status controls.</li>
-        </ul>
-        <div class="boundary-note" id="ins-boundary">
-          <strong>Honest boundary:</strong> Extension storage never persists your OpenAI API keys or Operator PIN; credentials live strictly in local Windows user profile files owned by the bridge.
-        </div>
+        <h2 id="ins-title">Start a task</h2>
+        <p id="ins-summary">The browser sends your prompt to the AI service you selected. A tool request then needs a route to your PC.</p>
+        <p class="boundary-note" id="ins-boundary">If the browser cannot reach the app, check that it is running before pairing again.</p>
         <div class="asset-links">
+          <a href="agent-continue-architecture.excalidraw" download>Excalidraw</a>
           <a href="agent-continue-architecture.svg" download="agent-continue-architecture.svg">Download SVG</a>
           <a href="agent-continue-architecture.drawio" download="agent-continue-architecture.drawio">Download Draw.io</a>
           <a href="../agent-continue/privacy.html" target="_top">Privacy &amp; Security →</a>
@@ -228,101 +231,46 @@
   <script>
     (function () {
       var DATA = {
-        l1: {
-          title: 'Layer 1 · Browser Extension & AI Frontends',
-          summary: 'Runs on Manifest V3 across Chrome, Edge, and Firefox without external scripts or third-party analytics.',
-          bullets: [
-            'Probes 127.0.0.1:39140 readiness on install and extension updates; opens connect.html automatically only when disconnected or unpaired.',
-            'Handles exception confirmation variants and multi-step continue automation on ChatGPT / Your Dot.',
-            'Routes DevTools-style setup and doctor diagnostics into one unified 3-step connect tab.'
-          ],
-          boundary: 'Extension storage never retains OpenAI API keys or Operator PINs; only opaque loopback pairing tokens are kept.'
+        "l1": {
+          "summary": "The browser sends your prompt to the AI service you selected. A tool request then needs a route to your PC.",
+          "hint": "If the browser cannot reach the app, check that it is running before pairing again."
         },
-        l2a: {
-          title: 'Layer 2A · Official OpenAI Tunnel',
-          summary: 'Maintains an outbound encrypted session via OpenAI tunnel-client so ChatGPT & Your Dot reach your local Windows host without exposing a public URL.',
-          bullets: [
-            'Supports both existing sk-proj keys + Tunnel ID and sk-admin one-click automated tunnel provisioning.',
-            'Enforces single-owner tunnel process supervision to prevent duplicate ambiguous client conflicts.',
-            'Recovers automatically after reboot via scheduled task without requiring an open terminal.'
-          ],
-          boundary: 'Requires an active Windows logon session and valid OpenAI organization tunnel configuration.'
+        "l2a": {
+          "summary": "The tunnel carries tool requests back to the Windows app.",
+          "hint": "A working tunnel only confirms the route. Pairing is a separate check."
         },
-        l2b: {
-          title: 'Layer 2B · Public HTTPS MCP + OAuth 2.1 DCR',
-          summary: 'Exposes the local MCP bridge to Google Gemini Connectors, Claude Desktop, and CLI agents over Cloudflare Workers or Tailscale Funnel.',
-          bullets: [
-            'Enforces OAuth 2.1 Dynamic Client Registration (DCR) and PKCE with Local Operator PIN approval on every new assistant binding.',
-            'Supports optional zero-quota failover via Tailscale Funnel or Cloudflare Named Tunnel so free Workers quota limits do not single-point-fail research runs.',
-            'Streams JSON-RPC tool calls cleanly over HTTPS back through the persistent WebSocket relay.'
-          ],
-          boundary: 'Free Cloudflare Workers / Durable Objects relays remain subject to platform daily quotas unless paired with Tailscale Funnel.'
+        "l2b": {
+          "summary": "A relay gives a client such as Claude a way to reach the bridge on your PC.",
+          "hint": "A relay can be online even when the Windows app has stopped."
         },
-        l3: {
-          title: 'Layer 3 · AgentContinueBridge Loopback Control Plane',
-          summary: 'Windows user-mode Node supervisor listening solely on 127.0.0.1:39140, installed without global admin traps.',
-          bullets: [
-            'Bootstrapped cleanly via single Win+R command using bundled portable Node or Winget without Git prerequisites.',
-            'Provides `/ext/status`, `/ext/auto-heal`, and `/ui` diagnostics console with copyable Operator PIN.',
-            'Restarts automatically via Scheduled Task at Windows user logon plus Chrome-open extension health checks.'
-          ],
-          boundary: 'Runs in current user security context; cannot elevate past UAC prompts silently.'
+        "l3": {
+          "summary": "The Windows app checks the key before it hands work to a tool.",
+          "hint": "If the key fails, the request stops here. A remote machine may never see it."
         },
-        l4: {
-          title: 'Layer 4 · 26-Tool Streamable HTTP MCP Server',
-          summary: 'Combines 19 core PowerShell/file/process/SSH tools with 7 optional Windows UIA/Computer Use tools.',
-          bullets: [
-            'Executes full PowerShell 7 scripts, incremental file patches, and persistent interactive shell sessions (tmux/venv friendly).',
-            'Runs named OpenSSH commands through host ~/.ssh/config rather than inventing ad-hoc firewall holes.',
-            'Optional 7 desktop tools inspect UIA trees, click/type, and capture screenshots when explicitly enabled.'
-          ],
-          boundary: 'Desktop UIA and screen capture work only when the Windows workstation session is unlocked and interactive; headless PowerShell & SSH keep working otherwise.'
+        "l4": {
+          "summary": "A shell command can read a log on a locked PC. Clicking a button needs an unlocked desktop and the optional controls.",
+          "hint": "If the command works but the click fails, check the desktop session."
         },
-        l5: {
-          title: 'Layer 5 · Windows OpenSSH Agent & VPN Identity Boundary',
-          summary: 'Keeps private SSH keys inside Windows ssh-agent and relies on split-routing VPNs so internal lab IPs remain reachable locally.',
-          bullets: [
-            'No SSH private key ever crosses into cloud assistant context or browser extension storage.',
-            'Survives Windows reboot without re-entering passphrases once loaded in ssh-agent.',
-            'Coordinates local campus VPN routes cleanly with outbound Cloudflare / OpenAI tunnels.'
-          ],
-          boundary: 'If campus VPN disconnects after sleep/reboot without auto-reconnect, private subnet hops (SSH Jump Host / GPU Compute Cluster / Local LLM Workstation) stay unreachable until VPN resumes.'
+        "l5": {
+          "summary": "For a private machine, Windows needs a route to its network and a key the host accepts.",
+          "hint": "After sleep, the browser may reconnect before the private network does."
         },
-        l6a: {
-          title: 'Layer 6A · SSH Jump Host',
-          summary: 'Campus-subnet entry host reached via Windows OpenSSH Agent Forwarding without exposing SSH ports to the public internet.',
-          bullets: [
-            'Acts as the ProxyJump bastion between the local Windows bridge and downstream private GPU nodes.',
-            'Hosts Forge research pipelines, dataset preparation scripts, and shared team workspaces.',
-            'Uses named ~/.ssh/config host aliases with ssh-agent forwarding so no private key ever leaves Windows.'
-          ],
-          boundary: 'Reachable only over split-tunnel campus VPN via Windows ssh-agent; zero public IP or inbound port.'
+        "l6a": {
+          "summary": "A jump host can pass the connection on to another machine inside the network.",
+          "hint": "A reply from this host tells you that the first hop worked."
         },
-        l6b: {
-          title: 'Layer 6B · GPU Compute Cluster',
-          summary: 'Multi-GPU Slurm cluster reached via ProxyJump for batch training, evaluation, and persistent detached tmux jobs.',
-          bullets: [
-            'Schedules multi-GPU training and evaluation workloads through Slurm queues and persistent tmux sessions.',
-            'Supports bounded non-interactive diagnostics and log inspection from the local Windows MCP SSH tools.',
-            'Keeps credentials off cloud assistants; only requested command output returns through the bridge.'
-          ],
-          boundary: 'Requires active ProxyJump reachability through the SSH Jump Host; long-running jobs stay in Slurm/tmux.'
+        "l6b": {
+          "summary": "The cluster schedules work. Windows can ask for a job’s status or read its log.",
+          "hint": "A job can still be in the queue after the connection succeeds."
         },
-        l6c: {
-          title: 'Layer 6C · Local LLM Workstation',
-          summary: 'Dedicated GPU workstation serving quantized open-weight models (vLLM / Qwen) inside the private lab subnet.',
-          bullets: [
-            'Serves private vLLM / Qwen inference endpoints bound strictly to internal lab interfaces.',
-            'Supports long-context offline model runs and local evaluation without external API data egress.',
-            'Controlled through SSH-forwarded ports or remote CLI sessions launched by the Windows bridge.'
-          ],
-          boundary: 'Never exposed to the public internet; inference endpoints remain restricted to private lab routes.'
+        "l6c": {
+          "summary": "A workstation runs a model on the private network. A request reaches it through the configured connection.",
+          "hint": "A running workstation can still be loading the model."
         }
       };
       var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-layer]'));
       var titleEl = document.getElementById('ins-title');
       var sumEl = document.getElementById('ins-summary');
-      var bulletsEl = document.getElementById('ins-bullets');
       var boundEl = document.getElementById('ins-boundary');
       var shell = document.querySelector('.shell');
       var lastHeight = 0;
@@ -344,13 +292,31 @@
         buttons.forEach(function (btn) {
           btn.setAttribute('aria-pressed', btn.getAttribute('data-layer') === id ? 'true' : 'false');
         });
-        titleEl.textContent = info.title;
+        var active = buttons.find(function (btn) { return btn.getAttribute('data-layer') === id; });
+        titleEl.textContent = active.querySelector('.layer-title').textContent;
         sumEl.textContent = info.summary;
-        bulletsEl.innerHTML = info.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('');
-        boundEl.innerHTML = '<strong>Honest boundary:</strong> ' + info.boundary;
+        boundEl.textContent = info.hint;
+        positionDetails();
+        if (narrow.matches && (active.getBoundingClientRect().top < 0 ||
+            panel.getBoundingClientRect().bottom > innerHeight)) {
+          active.scrollIntoView({block:'start'});
+        }
         requestAnimationFrame(reportHeight);
       }
 
+      var narrow = matchMedia('(max-width: 820px)');
+      var panel = document.getElementById('layer-inspector');
+      var workspace = document.querySelector('.workspace');
+      function positionDetails() {
+        var button = document.querySelector('[data-layer][aria-pressed="true"]');
+        if (narrow.matches) {
+          button.after(panel);
+        } else if (panel.parentNode !== workspace) {
+          workspace.append(panel);
+        }
+      }
+      narrow.addEventListener('change', positionDetails);
+      positionDetails();
       buttons.forEach(function (btn) {
         btn.addEventListener('click', function () { selectLayer(btn.getAttribute('data-layer')); });
       });

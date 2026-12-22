@@ -45,6 +45,26 @@ class Delivery(unittest.TestCase):
         self.assertIn('My teammates and I wrote 41 checks',self.read('projects/artisk-agent-product.html'))
         self.assertIn(BOOK+'blog-strata-01-moe-offload.html',self.read('projects/heterogeneous-systems.html'))
 
+    def test_architecture_sources_and_counts(self):
+        sources = sorted((build.ROOT / 'figures').glob('*.excalidraw'))
+        self.assertGreaterEqual(len(sources), 11)
+        for source in sources:
+            with self.subTest(source=source.name):
+                asset = self.stage / 'figures' / source.name
+                self.assertEqual(source.read_bytes(), asset.read_bytes())
+                scene = json.loads(asset.read_text(encoding='utf8'))
+                self.assertEqual(scene['type'], 'excalidraw')
+                parts = scene['elements']
+                self.assertEqual(len(parts), len({e['id'] for e in parts}))
+                self.assertTrue(any(e['type'] == 'text' for e in parts))
+                self.assertTrue(any(e['type'] == 'arrow' for e in parts))
+        explorer = self.read('figures/agent-continue-architecture.html')
+        for text in (explorer, self.read('agent-continue.html')):
+            self.assertIn('agent-continue-architecture.excalidraw', text)
+            self.assertIn('18 core', text)
+            self.assertNotIn('19 core', text)
+        self.assertIn('forge-docs-workflow.excalidraw', self.read('figures/forge-docs-workflow.html'))
+
     def test_work(self):
         page=self.read('index.html')
         self.assertIn('Key rejected',page)
