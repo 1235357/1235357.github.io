@@ -2,6 +2,18 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 26 of 51 articles reviewed
+
+[Zebra 2](../project_blogs/blog-zebra-02-versioned-triage.md) now asks whether a capture setting must survive a profile switch. The exercise sends a listed field with unconfirmed patch support to the release notes. Keep the example separate from the practicum deliverables.
+
+### Would an order assistant save anyone time?
+
+A [Riddell internship](https://riddell.rec.pro.ukg.net/RID1500RIDD/JobBoard/3b55870f-22d3-4912-8882-1f10958c70f8/OpportunityDetail?opportunityId=b0a3617a-6af0-4898-9df1-891b07f24081) asks an intern to measure hours saved in a pilot. Try these invented numbers in the handbook.
+
+A clerk spends six minutes on each of 100 order exceptions. With assistance, 80 cases take two minutes of review each and 20 take nine minutes each including correction. The team also spends 40 minutes maintaining the workflow. That leaves 600 − 160 − 180 − 40 = 220 minutes saved, or 3 hours 40 minutes.
+
+What if 52 cases need correction? Now 48 × 2 + 52 × 9 + 40 = 604 minutes. The team loses four minutes. In a pilot, match case difficulty and track reopened orders and wrong shipments alongside time. Keep this arithmetic out of personal performance claims.
+
 ## December 21 - Turn a merchant question into an agent test
 
 A [retail agent role](https://shopline.applytojob.com/apply/Ujgi4rGMS1/AI-Skill-Agent-Skill-Builder-Intern) asks for written decision rules, realistic merchant questions and checks against actual tool behavior. Use the following invented exercise in the learning handbook. Keep it out of the portfolio until there is a working implementation.
