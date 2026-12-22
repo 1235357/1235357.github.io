@@ -524,3 +524,7 @@ Try a small test with invented data. Put two confirmations for different positio
 ### 21 Dec 2026 | What disappeared with one word?
 
 [Writing guide 1](../project_blogs/blog-academic-writing-skill.md) changes only “novel” and checks seven versus six words. Compare the two reference choices in OSEF §6.5. One aggregate cannot establish consistency across runs. Keep the two scoring conditions together when quoting the result.
+
+### 22 Dec 2026 | One payment, two teams
+
+[NewsPulse 2](../project_blogs/blog-newspulse-02-keep-the-run-together.md) extends the synthetic exercise. Three people survive the join, but 300 becomes 400. Ask what one row represents before choosing a key. Count this as a revision only.

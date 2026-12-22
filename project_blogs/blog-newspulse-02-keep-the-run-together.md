@@ -4,7 +4,7 @@ category: "Evaluation & Systems"
 domain: "serverless-request-consistency"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-21"
+updated: "2026-12-22"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2.0"
 tags:
@@ -89,7 +89,25 @@ console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
 
 The first line prints `[false,["D"],["C"]]`. D appears only in payroll. C appears only on the dashboard. We know where to look, but we still don't know whether anyone joined or left.
 
-The second line changes only the label. The first value becomes `true` and both differences survive. To fix the report, first agree on what "active" means and when March ends. Then rebuild both lists from the same source revision and compare them again. This example assumes one row per person. If a join can duplicate rows, check that assumption before trusting the counts.
+The second line changes only the label. The first value becomes `true` and both differences survive. To fix the report, first agree on what "active" means and when March ends. Then rebuild both lists from the same source revision and compare them again.
+
+Now suppose the names match. Each employee gets one $100 allowance for March. A and B each belong to one team. D belongs to two. If you attach a team name to every payment, how much will the dashboard show?
+
+```js
+const payments = [["A", 100], ["B", 100], ["D", 100]];
+const teams = {A: ["Sales"], B: ["Support"], D: ["Sales", "Support"]};
+const rows = payments.flatMap(([id, amount]) =>
+  teams[id].map(team => [id, amount, team])
+);
+for (const report of [payments, rows]) {
+  console.log(new Set(report.map(r => r[0])).size,
+              report.reduce((sum, r) => sum + r[1], 0));
+}
+```
+
+You get `3 300` and `3 400`. Print `rows` and look for D. The same payment appears once under Sales and once under Support. Counting distinct people hides the extra row.
+
+For the company total, sum the original payments. For a team breakdown, ask who pays for D. If the teams split the cost equally, Sales and Support each report $150. Try changing D’s allowance to $120. Each team should now report $160, and the two totals should add up to $320.
 
 ## Can you trust two exports labeled Q3? {#quick-unseen-self-check}
 
