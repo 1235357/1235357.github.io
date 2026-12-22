@@ -2,6 +2,50 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - Why a balanced total can hide a posting error
+
+A [Fanatics accounting internship](https://job-boards.greenhouse.io/fanaticscollectibles/jobs/4507797009) combines sales extraction with month-end reconciliation. Try this after the repeated-file exercise below. This fictional store sells through two channels. Each receipt has one line. Both systems report $150. Would you close the month?
+
+| Receipt | Store | Ledger |
+|---|---:|---:|
+| Web 17 | $80 | $70 |
+| Retail 17 | $70 | $80 |
+
+The two differences cancel. Even comparing totals by receipt number misses the error because each channel issues its own receipt 17. Ask whoever runs the store how they identify a sale before writing the join.
+
+Run this with Python 3. Amounts are integer cents. The query groups each side before comparing them, so a second posting cannot multiply the rows on the other side.
+
+```python
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE entries(side TEXT, channel TEXT, receipt TEXT, cents INTEGER)")
+db.executemany("INSERT INTO entries VALUES(?,?,?,?)", [
+    ("store", "web", "17", 8000), ("store", "retail", "17", 7000),
+    ("ledger", "web", "17", 7000), ("ledger", "retail", "17", 8000),
+])
+
+def exceptions():
+    return db.execute("""
+        SELECT channel, receipt,
+               SUM(CASE WHEN side='ledger' THEN cents ELSE -cents END) AS delta,
+               SUM(side='store') AS sales, SUM(side='ledger') AS postings
+        FROM entries GROUP BY channel, receipt
+        HAVING delta <> 0 OR sales <> 1 OR postings <> 1
+        ORDER BY channel, receipt
+    """).fetchall()
+
+print(exceptions())
+db.executemany("UPDATE entries SET cents=? WHERE side='ledger' AND channel=? AND receipt='17'",
+               [(8000, "web"), (7000, "retail")])
+assert exceptions() == []
+db.execute("INSERT INTO entries VALUES('ledger','web','17',0)")
+print(exceptions())
+```
+
+The first run shows retail over by 1,000 cents and web short by 1,000. The update swaps the two amounts for this fixture only. In a real close, ask for the source receipts before correcting anything. The final run returns `[('web', '17', 0, 1, 2)]`. The amount now matches, but one sale has two postings.
+
+**Interview follow-up.** What if split payments are allowed? Ask for the payment identifiers and reconcile at that level before treating a second posting as an error. An assistant can collect the source records and explain the difference. Leave the decision to post a correction with the accountant.
+
 ## December 21 - 29 of 51 articles reviewed
 
 [DebateEngine 1](../project_blogs/blog-debate-engine.md) now calls compute_cis and consensus_to_sarif at 6c3122f. Local output was 0.5, 1.0, [], ['warning']. The revisions and judge record are fixtures. The two-request test is a proposed exercise. Keep the existing URL and anchors.
