@@ -2,6 +2,21 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - Turn a merchant question into an agent test
+
+A [retail agent role](https://shopline.applytojob.com/apply/Ujgi4rGMS1/AI-Skill-Agent-Skill-Builder-Intern) asks for written decision rules, realistic merchant questions and checks against actual tool behavior. Use the following invented exercise in the learning handbook. Keep it out of the portfolio until there is a working implementation.
+
+A merchant asks, "Can I promise five units of SKU A today?" Ask the operations lead which stock counts as available, how reservations work and how long a stock reading stays valid. For this exercise only, subtract reservations from on-hand stock and reject readings older than ten minutes.
+
+| Tool response | Expected behavior |
+| --- | --- |
+| 8 on hand, 3 reserved, age 2 minutes | Show 5 available as of the reading. Do not place an order. |
+| Same counts, age 11 minutes | Ask for a refresh before quoting stock. |
+| 8 on hand, reservations absent | Explain what is missing. Do not assume zero. |
+| Timeout | Report that stock could not be checked. Do not say sold out. |
+
+Test both the answer and the tool log. A correct number paired with an unauthorized reservation fails. Repeat with the same SKU in a different channel and check which channel the agent queried.
+
 ## December 21 - 25 of 51 articles reviewed
 
 [Zebra 3](../project_blogs/blog-zebra-03-rank-the-right-faq.md) follows one developer through a ranking regression. The stored lists stop at three. Use MRR@3 with zero for a miss. The timeout and empty list are teaching cases. Only the evaluator knows which page was expected.
