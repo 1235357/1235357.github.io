@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 29 of 51 articles reviewed
+
+[DebateEngine 1](../project_blogs/blog-debate-engine.md) now calls compute_cis and consensus_to_sarif at 6c3122f. Local output was 0.5, 1.0, [], ['warning']. The revisions and judge record are fixtures. The two-request test is a proposed exercise. Keep the existing URL and anchors.
+
 ## December 21 - 28 of 51 articles reviewed
 
 [DebateEngine 2](../project_blogs/blog-debate-engine-02-quorum-and-partial-review.md) uses the actual v0.2.0 counter with simulated calls. A malformed reply counts even when the parser returns no comment. The overnight shift is an exercise. Only the counter runs in the snippet.
