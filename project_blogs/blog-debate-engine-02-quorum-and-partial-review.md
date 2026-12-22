@@ -4,7 +4,7 @@ category: "Evaluation & Systems"
 domain: "review-quorum-and-partial-results"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -15,26 +15,28 @@ tags:
 
 # When can a review continue after a critic fails?
 
-Three reviewers inspect a shift-scheduling patch: one flags a confusing date label, one asks whether Tuesday's edit breaks Wednesday's roster, and the third times out before replying. Aborting the whole run throws away two concrete warnings; running synthesis anyway pretends the panel had complete coverage.
+Imagine a nurse working from 10 p.m. Tuesday to 6 a.m. Wednesday. You change Tuesday’s roster. Will the Wednesday morning shift still appear?
 
-A **quorum** gate—the minimum number of returned critics required before the judge may synthesize—separates *enough replies to summarize* from *permission to merge*.
+Three automated reviewers look at your patch. One flags a confusing date label. Another asks whether the edit could erase Wednesday’s shift. The reviewer assigned to test midnight boundaries times out.
 
-## Quorum gating versus partial returns
+I’d keep both comments. I’d also want to see that shift on Wednesday’s roster before approving the patch. DebateEngine makes the first decision for you. The second takes a test.
 
-Keep missing critics explicit in the status payload instead of forcing an all-or-nothing drop:
+## What can two replies tell us?
+
+A **quorum** is the minimum number of replies needed to continue. In this example, two of the three calls must count. A separate model, the judge, then tries to combine the comments into one review.
 
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-title">Drop all or fake consensus</p>
-<p>Aborting discards valid critiques; synthesizing below quorum hides missing coverage.</p>
+<p class="compare-title">What a green status can hide</p>
+<p>Two reviewers replied. Neither ran the overnight shift test.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-title">Quorum gate + partial state</p>
-<p>Calls the judge only at quorum; otherwise returns <code>QUORUM_FAILED</code> or <code>JUDGE_FAILED</code> with surviving critiques.</p>
+<p class="compare-title">What to check next</p>
+<p>Edit Tuesday’s shift. Open Wednesday’s roster and look for the hours from midnight to 6 a.m.</p>
 </div>
 </div>
 
-On an invented three-critic shift-scheduling panel (quorum = 2), the orchestrator branches cleanly into three states:
+Here are three possible outcomes for this invented schedule. For now, assume every reply that arrives can be read.
 
 | 3-critic panel outcome | Engine branch | Returned payload |
 |---|---|---|
@@ -42,20 +44,34 @@ On an invented three-critic shift-scheduling panel (quorum = 2), the orchestrato
 | 1 critique, 2 timeouts | Quorum missed → skip judge | `QUORUM_FAILED` + partial (1 critique) |
 | 2 critiques, 1 timeout + judge error | Quorum met → judge fails | `JUDGE_FAILED` + partial (2 critiques) |
 
-You can reproduce all three transitions locally in six lines of Python:
+## Does a malformed reply count? {#applied-in-debateengine-quickcritiqueengine}
+
+Suppose the second reviewer responds, but the program can’t read the expected fields. Would the judge still get called? You can test the counting function from [DebateEngine v0.2.0](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213) with three simulated panels.
+
+With Python 3.11 or later, install the project in a virtual environment with `python -m pip install .` from the repository root. The exercise uses local objects and makes no model calls.
 
 ```python
-def review_branch(critiques: list[str], quorum: int, judge_ok: bool) -> tuple[str, list[str]]:
-    if len(critiques) < quorum:
-        return ("QUORUM_FAILED", critiques) if critiques else ("EMPTY_ERROR", [])
-    return ("COMPLETED", critiques) if judge_ok else ("JUDGE_FAILED", critiques)
+from debate_engine.orchestration.base import check_quorum
+from debate_engine.providers.llm_provider import CallResult
+
+for second in ("SUCCESS", "PARSE_FAILED", "ROLE_FAILED"):
+    statuses = ["SUCCESS", second, "ROLE_FAILED"]
+    calls = [CallResult(status=s, model_used="demo") for s in statuses]
+    allowed, count = check_quorum(calls)
+    print(second, allowed, count)
 ```
 
-Two real implementation edge cases matter when wiring callers to `v0.2.0`: first, the quorum counter in [base.py](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213) counts `PARSE_FAILED` alongside `SUCCESS`, so raw reply count can exceed usable critiques; second, returning zero usable critiques triggers a Pydantic validation error because [ConsensusResult](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67) requires a non-empty list whenever `partial_return=True`.
+```text
+SUCCESS True 2
+PARSE_FAILED True 2
+ROLE_FAILED False 1
+```
 
-## How QuickCritiqueEngine handles partial panels {#applied-in-debateengine-quickcritiqueengine}
+Compare the first two lines. The counter accepts both `SUCCESS` and `PARSE_FAILED`. Now look at the [loop that collects the comments](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L265-L305). A failed parse can contribute a fallback comment if the parser produced one. If it returned nothing, the count still goes up, but the list gets no new comment.
 
-In DebateEngine's single-round [QuickCritiqueEngine](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L255-L345), critic calls run concurrently and hand off to explicit partial builders when quorum misses or the judge fails. This walkthrough traces those v0.2.0 branches on invented shift-scheduling inputs without live provider calls; downstream callers still need to check valid critique counts and handle empty-list schema errors. For how finished critiques map into Conformity Impact Score and SARIF alerts, see [Chapter 1](blog-debate-engine.html).
+That distinction changes what I’d show in a review screen. Put the number of counted calls beside the comments a person can actually read. If there are no comments, [the result validator](https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67) rejects a partial result with an empty list. The counter alone can’t tell you whether a summary was produced.
+
+[Chapter 1](blog-debate-engine.html) follows a finished review into a code alert. Before moving on, try deciding whether you would approve the roster change.
 
 ## What if the only midnight-rollover critic timed out? {#quick-self-check}
 

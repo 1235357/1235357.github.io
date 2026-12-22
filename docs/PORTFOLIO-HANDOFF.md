@@ -2,6 +2,12 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 28 of 51 articles reviewed
+
+[DebateEngine 2](../project_blogs/blog-debate-engine-02-quorum-and-partial-review.md) uses the actual v0.2.0 counter with simulated calls. A malformed reply counts even when the parser returns no comment. The overnight shift is an exercise. Only the counter runs in the snippet.
+
+A [product builder role](https://boards.greenhouse.io/opensesame/jobs/8313424) asks for examples and what changed in the builder’s thinking. Try the annual report demo with a reader. Ask them to verify a year without prompting them to look at the column heading. Record where they get stuck before changing the interface. This is a proposed usability test.
+
 ## December 21 - 27 of 51 articles reviewed
 
 [Zebra 1](../project_blogs/blog-zebra-techdocs.md) asks which problem a writer can verify without hearing back from the developer. The 54 forum posts and nine examples came from separate reviews. Never calculate a defect rate from those counts. The support pilot remains a proposal.
