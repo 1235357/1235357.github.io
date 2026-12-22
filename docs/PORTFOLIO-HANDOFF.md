@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 31 of 51 articles reviewed
+
+[ReviewReceipt 1](../project_blogs/blog-reviewreceipt-blind.md) uses a fictional January start with a summer extension. When testing summaries, change only the required start month and check whether the recommendation changes for a June applicant. Keep the source sentence beside the verdict. The JS illustration reproduces order mapping at b123d67. It does not run the room server.
+
 ## December 21 - 30 of 51 articles reviewed
 
 [ReviewReceipt 2](../project_blogs/blog-reviewreceipt-02-no-winner.md) runs reviewOutcome at b123d67 with four invented vote pairs on Node 24. The snippet supplies mapped IDs. It tests the decision function, not the server mapping. One vote and an abstention produce disagreement even though nobody chose the other draft.

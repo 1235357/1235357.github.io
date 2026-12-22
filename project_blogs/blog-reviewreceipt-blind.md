@@ -4,7 +4,7 @@ category: "Evaluation & Systems"
 domain: "blind-human-evaluation"
 status: "published"
 created: "2026-10-28"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "project-deep-dive"
 metadata_version: "2.0"
 tags:
@@ -20,17 +20,22 @@ tags:
 
 # ReviewReceipt: What does a two-person preference tell you?
 
-Two reviewers grade the exact same pair of draft answers. Reviewer 1 picks **A** and Reviewer 2 picks **B**. At first glance they split down the middle—until you check presentation order and discover each reviewer saw the pair reversed, meaning opposite letters represent complete agreement on the same candidate.
+Suppose a job listing says, “Start in January. You can stay through the summer.” You can only start in June. Which summary would help you decide whether to apply?
 
-Counterbalanced blind evaluation eliminates left-column habits and peer anchoring by freezing the rubric, assigning complementary orders (`Order 1` vs `Order 2`), and keeping candidate identities sealed on the server until both ballots lock.
+1. **Summer internship available.**
+2. **January start required. Summer extension optional.**
+
+I’d pick the second. The first gets the season right and leaves out the detail that decides whether I can take the job.
+
+Now give those summaries to two reviewers. One clicks **B**, the other clicks **A**. Before you call that a split decision, check what each person saw.
 
 <a id="1-architecture-server-sealed-identities-complementary-order-masking"></a>
 
-## Seal identities behind complementary orders
+## Give both readers the same question
 
-The server binds two distinct registered reviewers to one random presentation order and its exact reverse, withholding candidate IDs, peer votes, and written rationales until both participants lock their choices.
+In ReviewReceipt I can set one rule before either person votes. For this example the rule is “Keep the required start date distinct from any optional extension.” That gives the reviewers a reason to prefer a longer answer even if they usually like concise writing.
 
-Read Figure 1 from left to right: the middle panels show each reviewer seeing opposite slot assignments without candidate metadata, and the right panel reveals server-mapped identities only after both lock gates close.
+The server picks an order for the first reviewer and reverses it for the second. It shows each person the drafts without author labels or the other person’s vote. Follow the two middle panels in Figure 1. The same answer changes places.
 
 <figure class="kunling-figure" id="reviewreceipt-blind-ballot-flow-figure">
 <div class="diagram-scroll-frame"><img src="figures/reviewreceipt-blind-ballot-flow.svg" alt="Two reviewers see opposite orders; server unmasks candidate identities only after both ballots lock." loading="eager" decoding="async"></div>
@@ -39,49 +44,54 @@ Read Figure 1 from left to right: the middle panels show each reviewer seeing op
 
 <a id="2-worked-permutation-trace-why-order1-order2-cancels-column-bias"></a>
 
-## Unmask visible slots back to candidates
+## Track the January requirement across both screens
 
-Figure 2 traces Candidate 2 across swapped slots: Order 1 displays Candidate 2 in Slot B while Order 2 puts it in Slot A, so votes `B` and `A` unmask to the same winner while mindless first-column clicks (`A`, `A`) diverge into disagreement.
+In Figure 2, follow Candidate 2. That’s the summary that mentions January. The first reviewer finds it under B. The second finds it under A.
 
 <figure class="kunling-figure" id="reviewreceipt-permutation-unmask-figure">
 <div class="diagram-scroll-frame"><img src="figures/reviewreceipt-permutation-unmask.svg" alt="Candidate 2 appears in slot B for Order 1 and slot A for Order 2; votes B and A both map to Candidate 2." loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Tracing Candidate 2 across swapped slots.</strong> Order 1 votes B and Order 2 votes A—both unmask to Candidate 2, while column-biased (A, A) votes split. <a href="figures/reviewreceipt-permutation-unmask.svg">SVG →</a> · <a href="figures/reviewreceipt-permutation-unmask.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 2 — Tracing Candidate 2 across swapped slots.</strong> Order 1 votes B and Order 2 votes A—both unmask to Candidate 2, while two first-column clicks (A, A) split. <a href="figures/reviewreceipt-permutation-unmask.svg">SVG →</a> · <a href="figures/reviewreceipt-permutation-unmask.drawio">Draw.io →</a></figcaption>
 </figure>
 
-| Assignment | Slot A | Slot B | Agreement (`B`, `A`) | Position bias (`A`, `A`) |
+| Assignment | Slot A | Slot B | Agreement (`B`, `A`) | Both click A (`A`, `A`) |
 |---|---|---|---|---|
 | Order 1 (Reviewer 1) | Candidate 1 | Candidate 2 | `B` → **Candidate 2** | `A` → **Candidate 1** |
 | Order 2 (Reviewer 2) | Candidate 2 | Candidate 1 | `A` → **Candidate 2** | `A` → **Candidate 2** |
 
-You can test the slot-unmasking rule locally in five lines of JavaScript:
+Run the three pairs below. Then change the first pair from B, A to B, B. Can you predict which reviewer will switch summaries? This small JavaScript example reproduces the mapping for the two orders in the table. The server uses lowercase `tie` when a reviewer abstains.
 
 ```js
-function unmask(order, vote) {
-  if (vote === 'TIE') return null;
+function answer(order, vote) {
+  if (vote === 'tie') return null;
+  if (vote !== 'A' && vote !== 'B') throw Error('Unknown vote');
   return order[vote === 'A' ? 0 : 1];
 }
-// unmask(['C1','C2'], 'B') === 'C2' && unmask(['C2','C1'], 'A') === 'C2'
+for (const [first, second] of [['B', 'A'], ['A', 'A'], ['B', 'tie']]) {
+  console.log(answer([1, 2], first), answer([2, 1], second));
+}
 ```
 
-Because each candidate holds Slot A once, pure first-slot bias splits instead of faking consensus. Ties stay explicitly `null`, and order balance alone never proves factual accuracy.
+```text
+2 2
+1 2
+2 null
+```
+
+The first pair agreed on the January summary. The second pair both clicked the first column and ended up with different answers. Reversing the order makes that pattern visible. Two clicks alone can’t tell us whether either person had a habit of choosing the first column.
 
 <a id="3-concrete-server-to-client-payload-boundary-srcactionsblindts"></a>
 
-## Separate locked ballots from progress sync
+## What can the second reviewer see?
 
-Once submitted, a ballot is immutable ([src/actions/blind.ts](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44)). Progress synchronization carries only room and reviewer status so network retries never leak a peer's vote or allow re-voting:
+Suppose the first person has already voted. The [room handler](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44) returns the question, the rule, the number of votes and whether the caller has voted. A reviewer also gets the drafts in their assigned order. The owner sees the progress without the reviewers’ choices.
 
-| State | Exposed payload |
-|---|---|
-| 1 vote locked | Submission count and caller's lock status only |
-| 2 votes locked | Candidate IDs, answers, visible votes, mapped choices, reasons |
-| Export | Raw JSON or readable text receipt (no cryptographic attestation) |
+Once both votes are in, the room reveals the answer identities, each vote, the answer number it mapped to and the written reasons. I’d read the reasons first. If both reviewers picked Candidate 2 because it sounded more formal, I’d still need to check whether January really was mandatory.
 
 <a id="4-honest-operational-boundaries-statistical-limits"></a>
 
 ## How ReviewReceipt seals and unmasks ballots {#applied-in-reviewreceipt}
 
-I built ReviewReceipt as a React and Hono web app. Its [public demo](https://scopecheck-zye.app.space/) compares two illustrative edits for Zebra's [Soft Scan Trigger](https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/) page across two local slots, while authenticated rooms restrict voting to distinct registered members. Local unit tests ([blind.test.ts](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32)) verify permutation mapping, lock immutability, and pre-reveal payload gating; multi-account production collaboration sits outside local tests, and shipping a winning edit still requires verifying technical claims against official docs. Next, [Chapter 2](blog-reviewreceipt-02-no-winner.html) handles the edge case where both reviewers agree on a tie.
+I built ReviewReceipt as a React and Hono web app. Its [public demo](https://scopecheck-zye.app.space/) compares two illustrative edits for Zebra's [Soft Scan Trigger](https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/) page across two local slots, while authenticated rooms restrict voting to distinct registered members. Local unit tests ([blind.test.ts](https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32)) cover the two orders, locked votes and what the server returns before the reveal. To see why two people can also agree without selecting either draft, try [the four vote pairs in Chapter 2](blog-reviewreceipt-02-no-winner.html).
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 
