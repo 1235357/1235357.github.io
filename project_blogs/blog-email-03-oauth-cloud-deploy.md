@@ -4,7 +4,7 @@ category: "Agents & MCP"
 domain: "email-mcp-oauth-cloud"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "multi-chapter-tutorial"
 metadata_version: "2"
 tags:
@@ -20,30 +20,42 @@ tags:
 
 # Universal Email MCP 03 · What OAuth and Preview Isolation Protect
 
-Imagine spinning up a staging copy of an email assistant to try out a change safely. You sign in with your test account, login passes, and you start testing draft workflows. Nobody noticed a copy-pasted environment variable left that preview server pointing at the live customer database. Every login check passed—and your staging test still touched real mail.
+You sign in to a test copy of an email assistant. The Send button is disabled. Is it safe to save a draft?
 
-Hosted Model Context Protocol (**MCP**) servers need **two independent protections**: sign-in security (**OAuth 2.1** with Proof Key for Code Exchange, **PKCE**, and target-server binding) to stop stolen or replayed codes, plus **environment isolation** separating preview databases and send switches from production.
+Before you click Save, compare these two fictional previews. The team set aside a database called `mail-test` for this exercise. The last column shows which database the running app actually reached.
+
+| Preview | Sign-in | Sending | Connected database |
+| --- | --- | --- | --- |
+| A | Passed | Off | `mail-test` |
+| B | Passed | Off | `mail-live` |
+
+<details>
+<summary>Which preview would you stop?</summary>
+<p>Stop B before saving anything. Saving a draft writes a record even if nobody sends the message. A passes the database check for this exercise. Both previews passed exactly the same sign-in check.</p>
+</details>
+
+When I reviewed the email server, I found it useful to follow one request across two connections. The assistant asks the Model Context Protocol (MCP) server for access. The server then opens its own connection to a database. Which connection does the login test exercise?
 
 <a id="1-oauth-21-pkce-s256-previewprod-environment-isolation"></a>
 
-## PKCE `S256` Handshake & Environment Isolation
+## Follow the request from sign-in to storage
 
-With **PKCE** using `S256` (a SHA-256 hash challenge), the client generates a random secret (`code_verifier`), sends only its hash `SHA256(code_verifier)` when starting login, and reveals the original `code_verifier` when exchanging the authorization code for an access token. Requiring `S256`, registered redirect addresses, explicit `resource` audience binding (which server the token is minted for), and single-use authorization codes blocks intercepted codes and cross-server token replay.
+The assistant starts sign-in by creating a random value called a verifier. It sends a challenge derived from that value and keeps the verifier for later. When the assistant trades its authorization code for an access token, the server checks the verifier against the challenge. This is Proof Key for Code Exchange (PKCE). The `S256` method uses SHA-256 to derive the challenge.
 
-The diagram below keeps those two protections separate: the top lane follows the PKCE challenge, single-use code exchange, and scoped bearer token, while the bottom lane contrasts preview and production database bindings and send opt-ins.
+In the top row, find `resource`. It identifies the server the assistant wants to call. Now look for the database. You have to move to the lower row because the deployment chooses where the server stores drafts.
 
 <figure class="kunling-figure" id="email-mcp-oauth-isolation-figure">
 <div class="diagram-scroll-frame"><img src="figures/email-mcp-oauth-pkce-neon-isolation.svg" alt="The upper row follows the PKCE challenge, code exchange, and scoped OAuth token. The lower row compares preview and production deployment settings and the tests that inspect them." loading="eager" decoding="async"></div>
-<figcaption>Authentication versus state isolation: OAuth 2.1 binds authorization codes to client, redirect URI, PKCE <code>S256</code> verifier, and target resource on top, while preview and production deployments bind separate Neon databases and send opt-ins below. <a href="figures/email-mcp-oauth-pkce-neon-isolation.svg">SVG →</a> · <a href="figures/email-mcp-oauth-pkce-neon-isolation.drawio">Draw.io →</a></figcaption>
+<figcaption>Follow the authorization code across the top. Then trace the preview connection to its own database below. <a href="figures/email-mcp-oauth-pkce-neon-isolation.svg">SVG →</a> · <a href="figures/email-mcp-oauth-pkce-neon-isolation.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="exact-oauth-21-pkce-s256-handshake-steps"></a>
 
-## Handshake & Runtime Isolation Matrices
+## What can you learn from a successful login?
 
-Notice that the first table only checks caller identity, while the second table checks which database and send flag each deployment wires up:
+Read the first row as a successful exchange. For each remaining row, change one input. The same error can have several causes, so keep track of what you changed.
 
-| Token Exchange Attempt | HTTP Result | Property Enforced |
+| Exchange attempt | Expected response | What the server checks |
 | --- | --- | --- |
 | Valid code + client + redirect + `S256` + `resource` | `200` + 1h scoped Bearer | End-to-end binding |
 | Replay same authorization code | `400 invalid_grant` | Single-use code |
@@ -58,24 +70,24 @@ Notice that the first table only checks caller identity, while the second table 
 | **Vercel Preview** | `EMAIL_PREVIEW_DB_URL` | Global send verified **off** in smoke test |
 | **Vercel Production** | `EMAIL_ENGINE_DB_URL` | Manual deploy + separate send opt-in (off) |
 
-Before trusting any staging server, trace both checks independently—even on paper: (1) does replaying an authorization code or swapping `resource` return `400 invalid_grant`, and (2) does the running deployment read back a preview database identifier instead of the production database? Passing check 1 never proves check 2.
+The variable name `EMAIL_PREVIEW_DB_URL` tells you where the app looks for a setting. Someone can still put the wrong value there. Before testing a write, compare a read-only identifier from the active connection with the expected preview identifier from a separate deployment record. Keep credentials and connection strings out of the log. If you cannot identify the database, pause the test.
 
 ## Keeping preview and live mail separate {#applied-in-my-project-universal-email-mcp}
 
-Yingda Yu built the core Universal Email MCP server and OAuth layer at Spartina Technology; my work audited how the OAuth route checks and deployment workflow keep staging traffic away from live mail. In the repository, `oauth-routes.ts` stores only hashed API tokens, and you can run the OAuth test suite offline against a temporary local database via `npm test -- test/unit/oauth.test.ts`.
+Yingda Yu built the core server and OAuth layer at Spartina Technology. I reviewed the OAuth routes and the deployment workflow. To follow that review, start with the local OAuth tests (`npm test -- test/unit/oauth.test.ts`), then open the deployment workflow below.
 
-Local unit tests verify the handshake rules and GitHub Actions workflow configuration, whereas hosted isolation still requires checking the live deployment's active database identity after configuration changes.
+The tests let you inspect the rules for exchanging a code. The workflow shows which setting the deployment selects. To answer the question about preview B, you still need a readout from the running app.
 
 - OAuth routes and tests: [Universal Email MCP repository](https://github.com/Spartina-Technology/universal-email-mcp/tree/6c990d249c203b32185ec21d0224f2cf571afefd) and [`oauth-routes.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/src/auth/oauth-routes.ts).
 - Deployment guards: [`vercel-deploy-email-engine.yml`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/.github/workflows/vercel-deploy-email-engine.yml) and [`deploy-workflow.test.ts`](https://github.com/Spartina-Technology/universal-email-mcp/blob/6c990d249c203b32185ec21d0224f2cf571afefd/test/unit/deploy-workflow.test.ts).
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>
 
-## What if preview login passes on the wrong database? {#quick-unseen-self-check}
+## What changes after a redeploy? {#quick-unseen-self-check}
 
-Suppose a preview deployment passes every PKCE `S256` test and lists all 27 tools, yet an ops typo points `EMAIL_PREVIEW_DB_URL` at the production Neon database. What catches the mistake?
+Yesterday preview A connected to `mail-test`. Today a teammate redeploys it. Login works, all 27 tools appear, and you can see yesterday’s database check in the build log. Would you run a test that saves a draft?
 
 <details>
 <summary>Check yourself</summary>
-<p>OAuth tests prove caller identity only, not database isolation. A runtime smoke check that reads back and asserts the active deployment's database identity against the designated preview store catches the mismatch.</p>
+<p>Wait for a fresh check from today’s deployment. Yesterday’s result belongs to a different running instance. Even if the database matches, check the sending setting separately before starting the exercise.</p>
 </details>

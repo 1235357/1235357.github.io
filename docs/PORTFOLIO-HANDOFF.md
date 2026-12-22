@@ -512,3 +512,7 @@ Try a small test with invented data. Put two confirmations for different positio
 ### 21 Dec 2026 | Would you click Send again?
 
 [Universal Email MCP, chapter 1](../project_blogs/blog-universal-email-mcp.md) follows one draft through two possible crashes. Move the crash across provider acceptance and explain why the worker sees the same state. Keep mock results separate from provider receipts. Credit Yingda Yu for the server and Zhentong Ye for integration and offline checks. Count this path once.
+
+### 21 Dec 2026 | Can I save this test draft?
+
+[Email MCP 3](../project_blogs/blog-email-03-oauth-cloud-deploy.md) compares two fictional previews with identical login and send settings. Ask readers to identify the database before writing, then change the deployment and ask which observation has expired. Keep these examples separate from live deployment results. Count this article once.
