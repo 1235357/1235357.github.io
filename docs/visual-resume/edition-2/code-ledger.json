@@ -23,7 +23,23 @@
     },
     {
       "issue": "Duplicate titles in the right rail",
-      "change": "Show the actual linked phrase for repeated references. Position the desktop popup beside the rail."
+      "change": "Show the actual linked phrase for repeated references. Highlight it in the preview inside the desktop rail."
+    },
+    {
+      "issue": "A rail preview covered the error on the page",
+      "change": "Open the card above or below its reference inside the same rail. On narrow screens allow it to scroll."
+    },
+    {
+      "issue": "Three stages were confused with six checks and two numbered requests",
+      "change": "Keep six diagnostics in the book. Use request labels in chapter 23 and a three-stage path in the demo."
+    },
+    {
+      "issue": "Text in the thumbnail crossed a moving arrow",
+      "change": "Darken the labels and mask the track behind each name."
+    },
+    {
+      "issue": "The summary for chapter 4 incorrectly said the years disappeared",
+      "change": "Switch between the cut and the full unit label. Both years remain visible. In chapter 9 switch rows to see the percentage change."
     }
   ]
 }

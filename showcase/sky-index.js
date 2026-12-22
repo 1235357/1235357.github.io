@@ -41,8 +41,8 @@ window.knowledgeNotes = [
   "part": "Reading financial reports",
   "intro": "The net income row still showed $5,310 and $3,020. I could see both year headings, but the line that told me the amounts were in millions had been cut in two.",
   "next": [
-   9,
-   3
+   3,
+   9
   ]
  },
  {
