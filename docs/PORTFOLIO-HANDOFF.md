@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 25 of 51 articles reviewed
+
+[Zebra 3](../project_blogs/blog-zebra-03-rank-the-right-faq.md) follows one developer through a ranking regression. The stored lists stop at three. Use MRR@3 with zero for a miss. The timeout and empty list are teaching cases. Only the evaluator knows which page was expected.
+
 ## December 21 - A forecast exercise for the next dashboard lesson
 
 Can a forecast look more accurate just because someone refreshed a dashboard? Try this fictional example. On Monday a planner predicts 100 arrivals for Friday. On Thursday the planner revises the forecast to 118. Friday ends with 120 arrivals. A dashboard that keeps only the latest revision shows an absolute error of 2. The team that scheduled staff on Monday faced an error of 20.
