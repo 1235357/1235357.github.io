@@ -3,6 +3,7 @@ import json
 import hashlib
 import re
 from html import escape
+from case_copy import CASES, revise
 from visual_resume import WORK, BOOK, home, related
 
 ALIASES = {
@@ -51,17 +52,11 @@ def case(text, work):
         text = re.sub(r'<p class="case-path-link">.*?</p>', '', text, count=1, flags=re.S)
         if work.key == "weflow-harness":
             text = text.replace('>WeFlow-Harness</h1>', '>WeFlow · Who can search a chat?</h1>')
-        # The short drawing and the full technical reference answer different questions.
-        drawing = f'''<figure class="sketch">
-        <a href="../{work.brief}.svg"><img width="906" height="263" src="../{work.brief}.svg" alt="{work.question}. {work.states[0][1]}"></a>
-        <figcaption>{work.question} · <a download href="../{work.brief}.excalidraw">Edit in Excalidraw ↓</a></figcaption>
-        </figure>'''
-        text = re.sub(r'<nav class="case-reading-nav".*?</nav>',lambda _:drawing,text,count=1,flags=re.S)
         text = re.sub(r'(<section class="portfolio-section project-figure-section" id="project-figure">)(.*?)(</section>)',
                       lambda m:m[1]+'<details><summary>Full architecture</summary>'+m[2]+'</details>'+m[3],text,count=1,flags=re.S)
         actions = (f'<div class="hero-actions"><a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
                    f'<a href="{BOOK}{work.chapter}.html">Read my notes ↗</a>'
-                   f'<details><summary>All links</summary><div>')
+                   f'<details><summary>More links</summary><div>')
         text = re.sub(r'<div class="hero-actions">(.*?)</div>',lambda m:actions+m[1]+'</div></details></div>',text,count=1,flags=re.S)
         text = re.sub(r'<p class="hero-intro">.*?</p>', '', text, count=1, flags=re.S)
         text = re.sub(r'<p class="course-bridge showcase-boundary">.*?</p>',
@@ -73,9 +68,9 @@ def compose(root, stage, guard_path):
     def install(source, name):
         guard_path(stage / name, root).write_bytes(guard_path(root / source, root).read_bytes())
     for name in ('inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css',
-                 'sky.js','sky.css','sky-index.js'):
+                 'rough.js','rough-license.txt','sky.js','sky.css','sky-index.js'):
         install('showcase/'+name,name)
-    for stem in ['orbit']+[w.brief for w in WORK]:
+    for stem in ['orbit', *CASES]:
         for ext in ('.svg','.excalidraw'):
             install('showcase/'+stem+ext,stem+ext)
     install('LICENSE','SITE-LICENSE.txt')
@@ -110,7 +105,8 @@ def compose(root, stage, guard_path):
             continue
         s = guard_path(path,root).read_text(encoding='utf8')
         if path.parent == stage/'projects':
-            s = case(s,by_file.get(path.name))
+            work = by_file.get(path.name)
+            s = revise(case(s,work),path.stem,work)
         if path == index or path.parent == stage/'projects':
             s = re.sub(r'((?:data-sketch|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"',new_link,s)

@@ -1,6 +1,10 @@
-# Zhentong (Tony) Ye — Projects and engineering notes
+# Zhentong (Tony) Ye — Selected work
 
-Explore my applied AI projects, read the engineering notes or run a browser experiment. Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
+The [portfolio](https://1235357.github.io/) opens on four interactive work samples. Each planet leads to a project. The asteroids link to chapters in my [engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/).
+
+Edit the four examples in `visual_resume.py` and the 15 résumé destinations in `case_copy.py`. Keep each editable Excalidraw drawing and its SVG export together under `showcase/`. The map uses the bundled MIT-licensed Rough.js for repeatable strokes. Change its speed via `clockRate` in `showcase/sky.js`. Regenerate chapter connections with `python refresh_sky.py PATH_TO_HANDBOOK`. Test the final output with `python -B -m unittest test_visual_resume`. [Editorial decisions](docs/visual-resume/edition-2/README.md) cover attribution and link behavior.
+
+Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
 
 - **Portfolio:** [1235357.github.io](https://1235357.github.io/)
 - **Engineering Notes:** [Engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/)

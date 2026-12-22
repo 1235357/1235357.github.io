@@ -9,6 +9,18 @@
   const screen = $('.sky-window'), canvas = $('.sky-window canvas');
   const g = canvas.getContext('2d');
   if (!g || !dialog.showModal) return;
+  const clockRate = .16; // 80 s for the inner orbit, ~8 min for the outer orbit.
+  // Precompute pencil strokes at a fixed size so the lines remain still as the camera moves.
+  const pencil = window.rough?.canvas(canvas);
+  const marks = new Map();
+  function sketch(key,scale,draw) {
+    if (!pencil) return;
+    if (!marks.has(key)) marks.set(key,draw(pencil.generator));
+    g.save();
+    g.scale(scale,scale);
+    pencil.draw(marks.get(key));
+    g.restore();
+  }
   const controls = $('.sky-tools'), play = $('.motion'), expand = $('.expand');
   const reset = $('.fit'), hint = $('.sky-hint'), detail = $('.sky-details');
   const links = [...system.querySelectorAll('a[data-pick]')];
@@ -19,7 +31,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const partNames = [...new Set(notes.map(x=>x.part))];
   const colors = ['#002fa7','#ad4319','#476117','#916302'];
-  const tones = ['#3569ed','#f77c42','#9cba47','#edbd42'];
+  const tones = ['#9ec5ff','#ffb892','#d0ec8b','#ffe39b'];
   const ink = '#142850';
   const chapterColors = ['#557529','#bc592d','#2856ba','#6556b1','#9e6c0f','#008381'];
   const worlds = links.map((a,i)=>({
@@ -62,15 +74,19 @@
   }
   function track(world) {
     const active=selected===world.id;
-    const c=active ? colors[world.id] : '#95a3be';
+    const c=active ? colors[world.id] : '#526178';
     const a=world.a*unit;
     g.save();g.translate(width/2+dx,height/2+dy);g.rotate(tilt);
     g.globalAlpha=active?.84:.72;
-    ellipse(a,a*aspect,0,turn,c,active?1.35:.95);
+    if (pencil) {
+      sketch('path'+world.id+active,unit/320,pen=>pen.ellipse(0,0,640*world.a,640*world.a*aspect,{
+        seed:133+world.id,stroke:c,strokeWidth:active?1.85:1.12,roughness:.82,curveFitting:1,curveStepCount:32
+      }));
+    } else ellipse(a,a*aspect,0,turn,c,active?1.35:.95);
     const p=world.p+1.52;
     g.translate(a*cos(p),a*aspect*sin(p));
     g.rotate(Math.atan2(aspect*cos(p),-sin(p)));
-    path([[4,0],[-4,-3],[-2,0],[-4,3]],c,1,true);
+    path([[-6,-4],[3,0],[-6,4]],c,1.9);
     g.restore();
   }
   function sun() {
@@ -81,10 +97,13 @@
       g.rotate(turn/22);
       path([[r*1.12,0],[r*(k%2?1.32:1.55),0]],'#e3970b',Math.max(1,r*.075));
     }
-    dot(0,0,r,'#ffcf43');dot(0,0,r,'#b86b05',1.3);
+    dot(0,0,r,'#ffe284');dot(0,0,r,'#b86b05',1.3);
     g.save();g.clip();
     for(let n=-7;n<=7;n++)path([[-r,n*r*.2-r*.45],[r,n*r*.2+r*.45]],'#ffe794',r*.072);
-    g.restore();dot(-r*.26,r*.36,r*.15,'#ed9225');dot(-r*.49,r*.13,r*.069,'#e9752b');
+    g.restore();
+    sketch('sun',r/50,pen=>pen.circle(0,0,100,{seed:521,stroke:'#a83d04',strokeWidth:2.2,
+      fill:'#ef800b',fillWeight:2.6,hachureGap:8,roughness:1.4}));
+    dot(-r*.26,r*.36,r*.15,'#ed9225');dot(-r*.49,r*.13,r*.069,'#e9752b');
     g.restore();
   }
   function globe(w) {
@@ -111,10 +130,17 @@
       g.fillStyle=i%2?'#ffffffcc':colors[id];g.fill();
     }
     g.rotate(Math.atan2(height/2+dy-y,width/2+dx-x)-w.angle);
-    const shade=g.createLinearGradient(-r,0,r,0);
-    shade.addColorStop(0,'#10214799');shade.addColorStop(.42,'#16274e0b');shade.addColorStop(1,'#fffad77a');
-    g.fillStyle=shade;g.fillRect(-r,-r,2*r,2*r);
-    g.restore();dot(0,0,r,colors[id],1.3);
+    // Ink the shaded side with short parallel strokes.
+    for(let n=-6;n<=6;n++){
+      const y=n*r/6;
+      path([[-r,y],[-.42*r-.26*y,y-.21*r]],colors[id],r*.057);
+    }
+    g.restore();
+    if(pencil) sketch('globe'+id,r/40,pen=>pen.circle(0,0,80,{
+      seed:639+id,stroke:ink,strokeWidth:2.6,roughness:1.15,fill:colors[id]+'6a',
+      fillWeight:1.4,hachureAngle:32+id*23,hachureGap:8
+    }));
+    else dot(0,0,r,colors[id],1.3);
     if(id===2){ellipse(1.56*r,.43*r,0,pi,'#425920',r*.18);ellipse(1.56*r,.43*r,0,pi,'#d7ed84',r*.082);}
     if(id===3){
       const m=spin*1.4;
@@ -152,11 +178,12 @@
     const r=Math.max(4,.03*unit);
     comet={id:-1,x,y,r};
     g.save();g.translate(x,y);g.rotate(angle);
-    const gradient=g.createLinearGradient(0,0,8*r,0);
-    gradient.addColorStop(0,'#0082b3');gradient.addColorStop(1,'#80dfff00');
     for(let i=-1;i<=1;i++){
-      g.beginPath();g.moveTo(0,i*r*.35);g.quadraticCurveTo(3*r,i*r,8*r,(2.1*i+1)*r);
-      g.strokeStyle=gradient;g.lineWidth=i?.38*r:.72*r;g.stroke();
+      const c=i?'#62b1d0':'#057aa0';
+      const end=i<0?6:i>0?7:8;
+      if(pencil) sketch('tail'+i,r/12,pen=>pen.curve([[0,4*i],[32,9*i],[end*12,12*(2*i+1)]],
+        {stroke:c,strokeWidth:i?2.6:4,seed:512+i,roughness:1.2}));
+      else path([[0,4*i],[end*r,r*(2*i+1)]],c,1.5);
     }
     dot(0,0,r,'#087ba2');dot(-.2*r,-.17*r,.52*r,'#d5ffff');g.restore();
   }
@@ -239,7 +266,7 @@
     frame=0;
     if(!moving())return;
     if(last && now-last<1000/32){frame=requestAnimationFrame(tick);return;}
-    time+=last?Math.min((now-last)/1000,.1):0;last=now;
+    time+=last?clockRate*Math.min((now-last)/1000,.1):0;last=now;
     paint();frame=requestAnimationFrame(tick);
   }
   function schedule(){

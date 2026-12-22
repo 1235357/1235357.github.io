@@ -1,0 +1,1 @@
+The landing page sells directly understandable work. The book shows how the author made decisions. Preserve the shared URLs and independent build paths. Seek evidence that a first-time reader can name an actor, a problem and a result. Avoid training prompts and ungrounded personal claims.

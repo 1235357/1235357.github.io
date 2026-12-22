@@ -20,3 +20,14 @@ body.project-brief-page{--paper:#fafaf8;--canvas:#f2f2ef;--ui:Inter,system-ui,sa
 .project-figure-section summary{font-size:1rem;cursor:pointer;color:#002fa7}
 .sketch a{color:#002fa7}
 .case-reading-content h2{font:560 clamp(1.25rem,2.2vw,1.6rem)/1.24 var(--ui)}
+.sketch figcaption{max-width:66ch;margin:1rem auto 0;text-align:left;line-height:1.55;font-size:1rem}
+.sketch figcaption a{display:block;font-size:.85rem;margin-top:.5rem;width:fit-content}
+.background>summary{color:#002fa7;padding:1rem 0;font-weight:550;cursor:pointer;border-top:1px solid #a7aaaf}
+.background[open] .project-figure-section{margin-block:1rem}
+.project-brief-page .hero-actions{display:flex;flex-wrap:wrap}
+.hero-actions details[open]{flex-basis:100%}
+.hero-actions details div{padding:1rem 0}
+.hero-actions details .primary-link{background:none;color:#002fa7;padding:0;border:none}
+@media(max-width:620px){.sketch{padding:.65rem}.sketch figcaption{font-size:.95rem}.project-brief-page .availability{line-height:1.55}.project-brief-page .hero-actions a{white-space:normal}}
+
+.related-case{display:block;margin:1rem 0;color:#002fa7}

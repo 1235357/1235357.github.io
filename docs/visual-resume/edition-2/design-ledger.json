@@ -1,0 +1,21 @@
+{
+  "method": "Independent agent review and local checks. Parallel adaptation, no human signoff.",
+  "observations": [
+    {
+      "issue": "Reading a moving label can be hard",
+      "change": "Slow the shared clock, keep keyboard links and keep the user\u2019s pause state."
+    },
+    {
+      "issue": "A backlink may refer to two places",
+      "change": "Keep individual anchors for each occurrence."
+    },
+    {
+      "issue": "Portfolio generation can lose the chapter graph",
+      "change": "Build the book first and synchronize a small static index."
+    },
+    {
+      "issue": "A reader needs a consequence, not a catalog of tools",
+      "change": "Give each project its own example, illustrated before the engineering details."
+    }
+  ]
+}

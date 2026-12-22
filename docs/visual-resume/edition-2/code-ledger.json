@@ -1,0 +1,29 @@
+{
+  "method": "Independent agent review and local checks. Parallel adaptation, no human signoff.",
+  "observations": [
+    {
+      "issue": "The Artisk checks were team work",
+      "change": "Credit the team for 41 checks and the author for four views. Regression test added."
+    },
+    {
+      "issue": "The Zebra overview hid authorship and date",
+      "change": "Keep contributor and CS 496 author distinct in the role line and keep December 2026."
+    },
+    {
+      "issue": "The link from local inference to chapter 28 disappeared",
+      "change": "Restore the direct entry and check its published URL."
+    },
+    {
+      "issue": "Citation previews showed a lone table cell",
+      "change": "Include its row and keep the entire phrase in the excerpt."
+    },
+    {
+      "issue": "Orbital controls failed to explain asteroids and comet",
+      "change": "Use a key above the selector and align the project hint with the drawing."
+    },
+    {
+      "issue": "Duplicate titles in the right rail",
+      "change": "Show the actual linked phrase for repeated references. Position the desktop popup beside the rail."
+    }
+  ]
+}

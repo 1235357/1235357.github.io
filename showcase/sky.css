@@ -47,7 +47,12 @@ html:has(#sky[open]){overflow:hidden}
 .sky-details button{display:block;text-align:left;width:100%;margin:.3rem 0}
 .sky-details a{display:inline-block;color:#002fa7;font-weight:560;font-size:.9rem;padding:.55rem .7rem}
 .sky-details .go{background:#002fa7;color:white}
-.sky-guide{font-size:.8rem;color:#54617a;line-height:1.55;border-top:1px solid #cbcdd4;padding-top:1rem;margin:1.2rem 0 0}
+.sky-guide{display:flex;flex-wrap:wrap;gap:.28rem .85rem;font-size:.81rem;color:#38465c;line-height:1.5;margin:.7rem 0 0}
+.sky-guide span::before{content:"";display:inline-block;width:.72rem;height:.72rem;margin-right:.42rem;vertical-align:middle;border-radius:50%;background:repeating-linear-gradient(135deg,#c3d3ff 0 2px,#618de2 2px 3px);border:1px solid #172e6e}
+.sky-guide span:nth-child(2)::before{width:.58rem;height:.58rem;border-radius:40% 55% 45% 65%;background:#92af54;border-color:#456015}
+.sky-guide span:nth-child(3)::before{background:#dbf6ff;border:2px solid #087ba2;box-shadow:4px -1px 1px -1px #3b92bb,9px -2px 1px -3px #6dcadd;margin-right:.9rem}
+.rule#projects{justify-content:flex-start;gap:1rem}
+.rule#projects span{font:480 .9rem/1.4 var(--ui);color:#36435e}
 @media(max-width:62rem){
   .system{border-right:0}
   .system-slot .sky-window{min-height:clamp(15.5rem,69vw,25rem)}

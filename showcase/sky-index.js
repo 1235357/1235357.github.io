@@ -3,7 +3,7 @@ window.knowledgeNotes = [
   "url": "01-two-lifecycles.html",
   "title": "Indexing a report once",
   "part": "Reading financial reports",
-  "intro": "I read the report once and saved the passages. The next question could use that index until the file changed.",
+  "intro": "I indexed NVIDIA’s annual report once so I could reuse the same passages when readers asked about different years. When a revised report arrives, I rebuild the index so each citation leads back to the copy I searched.",
   "next": [
    10,
    8,
@@ -18,7 +18,7 @@ window.knowledgeNotes = [
   "url": "02-contracts-before-services.html",
   "title": "A refusal and a timeout",
   "part": "Reading financial reports",
-  "intro": "An empty answer can hide a decision or a request still waiting. The difference showed up in the response.",
+  "intro": "Imagine a dashboard that shows a blank answer twice. One search found no support. The other call timed out. A reader also needs to know when the blank means a request still waiting in the queue.",
   "next": [
    31,
    7
@@ -28,7 +28,7 @@ window.knowledgeNotes = [
   "url": "03-ranking-is-not-confidence.html",
   "title": "The top hit had the wrong year",
   "part": "Reading financial reports",
-  "intro": "The first hit had no quarterly figures. A better match still needed one column heading.",
+  "intro": "I asked for first-quarter revenue. The top result described an annual sales limit. Even after I found the right quarter, I still needed one column heading to tell a division’s sales from the company total.",
   "next": [
    4,
    12,
@@ -39,7 +39,7 @@ window.knowledgeNotes = [
   "url": "04-preserve-evidence-before-embedding.html",
   "title": "Keeping the column heading",
   "part": "Reading financial reports",
-  "intro": "The number survived extraction. Its heading fell outside the cut, leaving me with two plausible years.",
+  "intro": "The net income row still showed $5,310 and $3,020. I could see both year headings, but the line that told me the amounts were in millions had been cut in two.",
   "next": [
    9,
    3
@@ -49,7 +49,7 @@ window.knowledgeNotes = [
   "url": "05-generation-is-not-verification.html",
   "title": "When the citation changes the answer",
   "part": "Reading financial reports",
-  "intro": "The footnote pointed to the right page. I went back to the passage the model saw.",
+  "intro": "The footnote took me to page 4 of NVIDIA’s quarterly report. Two columns ended on July 28, 2024. I checked the passage the model saw for the words “three months” beside the amount.",
   "next": [
    38,
    32
@@ -59,7 +59,7 @@ window.knowledgeNotes = [
   "url": "06-evaluation-labels-before-scores.html",
   "title": "Where a score hides a mistake",
   "part": "Reading financial reports",
-  "intro": "One score combined search and writing. A closer look at the individual results changed my interpretation.",
+  "intro": "After reranking, all 48 examples passed. I looked at the individual results to see what counted as a pass. A search could find the right filing while the test left the quoted column unchecked.",
   "next": [
    36,
    5,
@@ -71,7 +71,7 @@ window.knowledgeNotes = [
   "url": "07-operational-receipts.html",
   "title": "Cancelling a browser request",
   "part": "Reading financial reports",
-  "intro": "I opened a second PDF before the first search finished. Both workers still had a claim on the same job.",
+  "intro": "I opened a second PDF before the first search finished. When the old result arrived, the browser had to decide which worker still had permission to update the screen.",
   "next": [
    14,
    31,
@@ -82,7 +82,7 @@ window.knowledgeNotes = [
   "url": "08-source-bound-startup.html",
   "title": "A familiar filename, a different report",
   "part": "Reading financial reports",
-  "intro": "The filename looked familiar. The index still described yesterday’s copy.",
+  "intro": "Suppose a new quarterly report replaces yesterday’s PDF under the same filename. The index still points to yesterday’s pages. I want the service to catch the change before anyone follows a citation.",
   "next": [
    1
   ]
@@ -91,7 +91,7 @@ window.knowledgeNotes = [
   "url": "09-structured-data-rag.html",
   "title": "Arithmetic on the wrong rows",
   "part": "Reading financial reports",
-  "intro": "SQL gave me an exact fraction. I needed the original table to see which rows I had divided.",
+  "intro": "Two rows put Data Center Compute’s share of revenue at 83.69%. When I checked the original table, I found a third row. Including it brought the share down to 75.84%.",
   "next": [
    5,
    8
@@ -101,7 +101,7 @@ window.knowledgeNotes = [
   "url": "10-production-scalability.html",
   "title": "The cost of asking twice",
   "part": "Reading financial reports",
-  "intro": "Running the query twice helped me separate the cost of reading a file from the cost of a longer conversation.",
+  "intro": "The model list loaded in about 35 milliseconds. A short chat request timed out on the same server. One slot was busy reading a prompt of 236,798 tokens before it could write a reply.",
   "next": [
    29,
    31
@@ -111,7 +111,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-harness.html",
   "title": "A missing public answer",
   "part": "Memory and permissions",
-  "intro": "The pricing note was public. It vanished when a private hit took its place.",
+  "intro": "“What does the starter plan cost?” In my test, the welcome bot had a public page with the price. It returned nothing because three private memos outranked the public FAQ.",
   "next": [
    12,
    13
@@ -121,7 +121,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-02-rbac-ledger.html",
   "title": "Permissions before ranking",
   "part": "Memory and permissions",
-  "intro": "Filtering after ranking can leave an empty list even when a public answer exists.",
+  "intro": "A customer could find the public help page by typing “retention policy.” With hybrid search, forty internal notes could crowd that page out of the keyword results.",
   "next": [
    11
   ]
@@ -130,7 +130,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-03-mcp-pruner-ast.html",
   "title": "The tools an assistant can see",
   "part": "Memory and permissions",
-  "intro": "A tool vanished from the menu. I traced the difference between hiding an option and blocking the action.",
+  "intro": "A meeting reviewer needs to see the time and read a brief. A shortcut for short menus could also show “Send” if it ran before the permission check.",
   "next": [
    22
   ]
@@ -139,7 +139,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-04-production-ops.html",
   "title": "Two workers, one job",
   "part": "Memory and permissions",
-  "intro": "One worker went quiet, then returned after its replacement started. A late result could overwrite newer work.",
+  "intro": "Worker A went quiet for 32 seconds. By the time it sent a result for job 42, worker B had taken over. Accepting A’s reply could overwrite its replacement’s work.",
   "next": [
    7,
    15,
@@ -151,7 +151,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-05-evidence-and-completion.html",
   "title": "The missing delivery confirmation",
   "part": "Memory and permissions",
-  "intro": "The spinner stopped. The report might already be in the room. An email draft gave me the same problem.",
+  "intro": "The screen said “Request timed out” after I sent a correction to the daily report. Before sending it again, I’d check the team’s chat room for a copy. An email draft can raise the same question after a lost reply.",
   "next": [
    20,
    25,
@@ -162,7 +162,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-06-durable-draft.html",
   "title": "A draft survives a restart",
   "part": "Memory and permissions",
-  "intro": "A draft came back after a restart. Its ID mattered again when I tried to confirm which version was approved.",
+  "intro": "After a restart, the weekly update came back with the same typo. Saving corrected text under the old ID brought back the original again. That matters when a reviewer needs to know which version was approved.",
   "next": [
    26,
    15
@@ -172,7 +172,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-07-context-in-a-real-workflow.html",
   "title": "A reply moves into a group chat",
   "part": "Memory and permissions",
-  "intro": "I moved a question into a group chat. Now the room that supplied the answer mattered as much as the words.",
+  "intro": "“Thursday approved” looked like the answer the Packaging team wanted. Then I checked the room that supplied the answer. The decision belonged to another project.",
   "next": [
    19,
    15
@@ -182,7 +182,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-08-qualify-one-record.html",
   "title": "An empty score column",
   "part": "Memory and permissions",
-  "intro": "A blank cell could mean nobody checked the company. A zero would mean a review took place.",
+  "intro": "Imagine opening a sales report and finding ten blank scores. In the model’s reply you can still read the first six. A salesperson needs to know which companies got a zero and which ones need another review.",
   "next": [
    40,
    32,
@@ -193,7 +193,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-09-project-hint-and-scope.html",
   "title": "Two teams, two release dates",
   "part": "Memory and permissions",
-  "intro": "Tuesday was for training. Thursday was the proposed shipping date. Changing the audience changed which messages belonged in the search.",
+  "intro": "A search for “release window” puts Packaging’s tentative Thursday date first. The next result gives away Training’s plans for Tuesday. For someone who can read only the Packaging chat, even the second line reveals too much.",
   "next": [
    17
   ]
@@ -202,7 +202,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-10-window-identity.html",
   "title": "The wrong chat after a restart",
   "part": "Memory and permissions",
-  "intro": "Two windows shared a title. Like a model name, the label could point to the wrong target after a restart.",
+  "intro": "A draft for Packaging is ready to paste. After a restart, window 101 still says “Support,” but it now belongs to another team. As with two servers sharing a model name, a familiar label can lead to the wrong destination.",
   "next": [
    33
   ]
@@ -211,7 +211,7 @@ window.knowledgeNotes = [
   "url": "agent-continue-blog.html",
   "title": "Behind a connected badge",
   "part": "Browser and email agents",
-  "intro": "The browser could see the bridge. The next check was whether the bridge accepted its key.",
+  "intro": "You restart your laptop. The browser’s badge turns green, but the assistant still can’t read a local file. Something answered on your computer. I wanted to know whether it was the right version of the bridge and whether it accepted the browser’s key.",
   "next": [
    24,
    23,
@@ -222,7 +222,7 @@ window.knowledgeNotes = [
   "url": "blog-ac-02-security-relay.html",
   "title": "Two routes to one desktop",
   "part": "Browser and email agents",
-  "intro": "Desktop actions could arrive directly or through a relay. I wanted a single switch for what the assistant could do.",
+  "intro": "At nine you let an assistant click through a form. At noon you turn off desktop control. At one it asks to click again, using the morning’s list of tools it thinks it can use.",
   "next": [
    13,
    23
@@ -232,10 +232,10 @@ window.knowledgeNotes = [
   "url": "blog-ac-03-l1-l6-recovery.html",
   "title": "A running bridge and a rejected key",
   "part": "Browser and email agents",
-  "intro": "A health check passed. The next request failed. I followed the two replies back to the Windows bridge.",
+  "intro": "After Windows restarted, the Windows bridge answered its health check with a 200. Then it refused the browser’s key with a 403. I left the bridge running.",
   "next": [
-   31,
    21,
+   31,
    24
   ]
  },
@@ -243,7 +243,7 @@ window.knowledgeNotes = [
   "url": "blog-ac-04-rollback-evidence.html",
   "title": "The version that boots tomorrow",
   "part": "Browser and email agents",
-  "intro": "The old version ran again. I still needed to know which files would survive the next restart.",
+  "intro": "A failed update leaves the old bridge running again. A week later you click Rollback to go back one more version, and the same bridge starts. Two small files decide what survives the next restart.",
   "next": [
    16
   ]
@@ -252,7 +252,7 @@ window.knowledgeNotes = [
   "url": "blog-universal-email-mcp.html",
   "title": "A draft and a missing reply",
   "part": "Browser and email agents",
-  "intro": "I could see the draft after the connection dropped. As with a timed-out chat message, that left the delivery status open.",
+  "intro": "You approve a reply to a supplier. The connection drops. The draft is still there, and the Sent folder looks empty. As with a chat message that times out, trying again could send it twice.",
   "next": [
    15,
    26,
@@ -263,7 +263,7 @@ window.knowledgeNotes = [
   "url": "blog-email-02-sha256-approval.html",
   "title": "One word after approval",
   "part": "Browser and email agents",
-  "intro": "The subject stayed the same. Changing a single word in a saved draft changed what the sender had approved.",
+  "intro": "You approve an email that says “Rehearsal at noon.” A teammate changes “noon” to “one” in the same saved draft. If the assistant sends it now, everyone gets a time you never reviewed.",
   "next": [
    16
   ]
@@ -272,7 +272,7 @@ window.knowledgeNotes = [
   "url": "blog-email-03-oauth-cloud-deploy.html",
   "title": "A preview that writes to the wrong database",
   "part": "Browser and email agents",
-  "intro": "Two deployments showed the same sign-in screen. Saving a draft revealed which database each one used.",
+  "intro": "Two previews of a mail assistant let you sign in. Both have sending turned off. In one of them, saving a draft would put a test message in the live database.",
   "next": [
    16
   ]
@@ -281,7 +281,7 @@ window.knowledgeNotes = [
   "url": "blog-strata-01-moe-offload.html",
   "title": "Where the model weights live",
   "part": "Running models locally",
-  "intro": "Only part of the model fit on the GPU. I had to budget for the growing conversation too.",
+  "intro": "The model file was 163.3 GB. The graphics card had 24 GiB of memory. Even if I could fit the busiest parts of the model on the card, I still had to leave room for the conversation as it grew.",
   "next": [
    29
   ]
@@ -290,7 +290,7 @@ window.knowledgeNotes = [
   "url": "blog-strata-02-kv-mtp-262k.html",
   "title": "The cost of a longer conversation",
   "part": "Running models locally",
-  "intro": "The weights stayed the same. The room left for another turn depended on where those weights lived.",
+  "intro": "You paste a long server log into a chat and ask which request failed. Then you ask for the line number. The second question is just a few words, yet the wait can be almost as long. Part of the explanation lies in how much memory the weights leave free.",
   "next": [
    28,
    30
@@ -300,7 +300,7 @@ window.knowledgeNotes = [
   "url": "qwen-serving-cutover.html",
   "title": "A fast reply from the standby model",
   "part": "Running models locally",
-  "intro": "The first token arrived quickly. I still had to find out which model answered and where it sent tool calls.",
+  "intro": "Suppose you switch the model behind local-default. The first reply streams at 55 tokens a second. A teammate submits a long document, and now your next question waits half a minute for its first word. I’d start by checking which model answered.",
   "next": [
    33,
    28,
@@ -312,7 +312,7 @@ window.knowledgeNotes = [
   "url": "blog-strata-04-request-admission.html",
   "title": "A healthy service with a queue",
   "part": "Running models locally",
-  "intro": "A quick health check can succeed while a longer request times out. I followed the two routes separately.",
+  "intro": "On November 8, our server listed its models in 35 milliseconds. Short chats on the same server timed out before a reply arrived. Anyone watching the model list alone would have seen a healthy service.",
   "next": [
    2,
    30,
@@ -323,7 +323,7 @@ window.knowledgeNotes = [
   "url": "blog-strata-05-context-to-generation.html",
   "title": "The missing passage in a bad answer",
   "part": "Running models locally",
-  "intro": "The answer quoted last year’s warranty. I looked at the citation before changing the model.",
+  "intro": "A customer asks about the 2025 warranty. The assistant says “12 months,” but the citation leads to last year’s policy. Before changing the model, I’d check whether it ever saw the 2025 terms.",
   "next": [
    5,
    30,
@@ -335,10 +335,10 @@ window.knowledgeNotes = [
   "url": "blog-strata-06-serving-identity.html",
   "title": "Two servers sharing a model name",
   "part": "Running models locally",
-  "intro": "Both servers recognized the same name. The response told me whether the request had reached the standby model.",
+  "intro": "Two reports agree that a document review used 270 tokens. One credits the local GPU with 200, the other with all 270. Both servers recognized the same model name. To find out whether the standby model did the work, I needed the record of each reply.",
   "next": [
-   38,
    30,
+   38,
    31
   ]
  },
@@ -346,7 +346,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-techdocs.html",
   "title": "From a forum report to a documentation change",
   "part": "Support and review",
-  "intro": "Our team read 54 developer reports. Checking the manuals gave us nine findings to discuss.",
+  "intro": "You’re uploading a file from a handheld scanner to a server. The screen asks for the destination, but the manual calls it a “source file.” Our team could show a writer the conflicting words right away. Recommending an address to enter would take a check against the right version.",
   "next": [
    35,
    37
@@ -356,7 +356,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-02-versioned-triage.html",
   "title": "One scanner, two manuals",
   "part": "Support and review",
-  "intro": "One manual listed photo capture alone. A later edition listed text recognition too. That detail changed the support reply.",
+  "intro": "A developer wants a scanner to read the words on a label. The manual explains how to take a picture. I’d check which build the scanner runs before suggesting a setting.",
   "next": [
    37,
    34
@@ -366,7 +366,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-03-rank-the-right-faq.html",
   "title": "An unchanged total hid a regression",
   "part": "Support and review",
-  "intro": "One developer gained a useful result. Another lost one. The overall score stayed put.",
+  "intro": "Filtering out common words put the answer about NFC tags first and pushed the reboot instructions down to second. Both versions got two of three questions right on the first try.",
   "next": [
    6,
    35,
@@ -377,7 +377,7 @@ window.knowledgeNotes = [
   "url": "blog-cs496-evidence-agent.html",
   "title": "The right fix for a different device",
   "part": "Support and review",
-  "intro": "The procedure matched the symptom. The scanner guide covered a different device.",
+  "intro": "“It’s running 15.0,” a caller says. The scanner instructions require 15.0.90. My CS 496 prototype asks for the last number before it lets a language model draft a reply.",
   "next": [
    34,
    38
@@ -387,7 +387,7 @@ window.knowledgeNotes = [
   "url": "blog-cs496-02-audit-the-receipt.html",
   "title": "Following a sentence back to its source",
   "part": "Support and review",
-  "intro": "An answer pointed to the right page. The next step was finding the lines that supported it.",
+  "intro": "A draft tells a customer to recover a device over Bluetooth. The manual it cites says to plug in a USB cable. I’d keep the step the manual supports and take out the wireless advice.",
   "next": [
    5,
    37
@@ -397,7 +397,7 @@ window.knowledgeNotes = [
   "url": "blog-debate-engine.html",
   "title": "The objection that disappeared",
   "part": "Support and review",
-  "intro": "A reviewer spotted a bug. Reading the summary, I wondered if a review had gone missing.",
+  "intro": "Click Export twice and you might get two files. In this example, one AI reviewer spots the race between requests. GitHub shows no warning. I followed the reviewer’s comment into the summary.",
   "next": [
    14,
    40,
@@ -408,7 +408,7 @@ window.knowledgeNotes = [
   "url": "blog-debate-engine-02-quorum-and-partial-review.html",
   "title": "When a reviewer drops out",
   "part": "Support and review",
-  "intro": "A deadline passed with only some reviews in. An empty result changed what I could count.",
+  "intro": "A nurse works from 10 p.m. Tuesday to 6 a.m. Wednesday. Two automated reviews come back, but the reviewer checking midnight times out. I’d check for missing hours before approving the roster change.",
   "next": [
    39,
    18
@@ -418,7 +418,7 @@ window.knowledgeNotes = [
   "url": "blog-reviewreceipt-blind.html",
   "title": "The same answers in reverse order",
   "part": "Support and review",
-  "intro": "Two readers saw the choices in opposite positions. The labels changed the meaning of their votes.",
+  "intro": "One reader clicked B and the other clicked A. Both chose the internship summary that mentioned January. To make sense of their votes, I had to see where each draft appeared on each screen.",
   "next": [
    42
   ]
@@ -427,7 +427,7 @@ window.knowledgeNotes = [
   "url": "blog-reviewreceipt-02-no-winner.html",
   "title": "Agreement without a winner",
   "part": "Support and review",
-  "intro": "Both reviewers could decline to choose. I went back to the original choices before counting a tie.",
+  "intro": "One draft tells a customer to install an update. The other says to keep the current version. Both reviewers decline to choose, yet the report says they agree. I checked what each person clicked before deciding what to send.",
   "next": [
    41
   ]
@@ -436,7 +436,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-video-evidence.html",
   "title": "Finding the clip behind a plan",
   "part": "Video, data and writing",
-  "intro": "Overlapping clips can support one step. Combining their scores changes how a prediction is judged.",
+  "intro": "Our planner picked time bin 7 for two tasks. It got all three soap-making steps right. For cooking salmon, it chose the wrong recording and missed the second step.",
   "next": [
    45,
    44
@@ -446,7 +446,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-02-benchmark-audit.html",
   "title": "Recounting the videos",
   "part": "Video, data and writing",
-  "intro": "The ranking depends on which videos enter the comparison. I started by tracing a single clip.",
+  "intro": "We counted 25,750 instructional videos. Only 9,986 came with labels for the steps shown on screen. We used those recordings to compare the planners.",
   "next": [
    43,
    45
@@ -456,7 +456,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-03-reference-sensitivity.html",
   "title": "Different scores for the same clips",
   "part": "Video, data and writing",
-  "intro": "I held the predictions fixed. Changing the reference intervals could move the same videos up or down the ranking.",
+  "intro": "We scored the same clips twice. One method won when we rounded the timestamps. The other won when we kept the original times. The videos in the comparison never changed.",
   "next": [
    44,
    43
@@ -466,7 +466,7 @@ window.knowledgeNotes = [
   "url": "blog-llava-gi.html",
   "title": "A familiar image in the test set",
   "part": "Video, data and writing",
-  "intro": "The question had changed. The model might still have seen the same image.",
+  "intro": "Each of the 322 predictions matched a question in the validation file. But 16 questions about the same picture shared an image ID with the training set.",
   "next": [
    47
   ]
@@ -475,7 +475,7 @@ window.knowledgeNotes = [
   "url": "blog-llava-gi-02-question-through-inference.html",
   "title": "The question that reached the model",
   "part": "Video, data and writing",
-  "intro": "One blue circle could support two questions. The difference mattered when I checked the test split.",
+  "intro": "A spreadsheet can list “What color?” and “What shape?” beside the same image of a blue circle. Both rows can look complete even if the program never sent either question to the model.",
   "next": [
    46
   ]
@@ -484,7 +484,7 @@ window.knowledgeNotes = [
   "url": "blog-newspulse-cs310.html",
   "title": "The last headline before the cutoff",
   "part": "Video, data and writing",
-  "intro": "A headline arrived after the market closed. Its timestamp decided whether it belonged in the backtest.",
+  "intro": "A company announces earnings at 5:30 p.m. in New York. Joining tables by date puts that headline beside the 4 p.m. closing price. A backtest using both could give a trader a 90-minute head start.",
   "next": [
    49
   ]
@@ -493,7 +493,7 @@ window.knowledgeNotes = [
   "url": "blog-newspulse-02-keep-the-run-together.html",
   "title": "Keeping a backtest together",
   "part": "Video, data and writing",
-  "intro": "A chart still looked plausible after its date range changed. I checked the last headline it included.",
+  "intro": "In the NewsPulse demo, switching from 90 days of AAPL headlines to 30 changes which stories belong in the backtest. The console stops before it can compare prices over the wrong dates.",
   "next": [
    48
   ]
@@ -502,7 +502,7 @@ window.knowledgeNotes = [
   "url": "blog-academic-writing-skill.html",
   "title": "A shorter title, a harder choice",
   "part": "Video, data and writing",
-  "intro": "I could count the words I cut. Like counting sentences, that told me little about the meaning I lost.",
+  "intro": "I cut “novel” from a paper title and the warning disappeared. The checker could tell me I’d removed a word. Like a sentence counter, it had no way to tell whether the paper’s claim held up.",
   "next": [
    51,
    45,
@@ -511,9 +511,9 @@ window.knowledgeNotes = [
  },
  {
   "url": "blog-academic-writing-02-sentence-count.html",
-  "title": "The punctuation that changed a score",
+  "title": "The three words the checker skipped",
   "part": "Video, data and writing",
-  "intro": "One checker counted five sentences, another six. A punctuation rule had changed the writing score.",
+  "intro": "“Transfer was weak.” One version of my writing checker skipped that sentence. The next counted it. The paragraph stayed exactly the same, but its average sentence length fell from 5.8 words to 5.3.",
   "next": [
    50
   ]

@@ -22,35 +22,35 @@ class Work:
 WORK = (
     Work('agent-continue', 'Agent Continue', 'Browser automation', 'agent-continue',
          'blog-ac-03-l1-l6-recovery',
-         'I built a browser extension that connects to Linux via Windows. Six checks isolate a failure.',
-         'Tracing a stalled command',
-         ('Browser key expired', 'Commands paused'),
-         (('Pairing failed.', 'The bridge rejected the browser’s key before the command reached Linux.'),
-          ('Paused by the operator.', 'The same key passed. The bridge stopped the command by design.')),
+         'I built a browser extension that sends commands to Linux through a Windows PC. Six checks show where a command stopped.',
+         'Why did the command stop?',
+         ('Expired key', 'Paused by user'),
+         (('The key expired.', 'The Windows app rejected the browser’s key. Linux never got the command.'),
+          ('The key worked.', 'The user had paused commands on the Windows PC.')),
          ('Releases', 'https://github.com/Spartina-Technology/agent-continue/releases')),
     Work('weflow-harness', 'WeFlow', 'Agent permissions', 'weflow-harness',
          'blog-weflow-09-project-hint-and-scope',
-         'I built a lab and tests for WeFlow to check which messages an agent can search. Yingda Yu and contributors built the chat app.',
-         'One search, two chat rooms',
+         'I built a test for WeFlow, a chat app by Yingda Yu and contributors. It shows how an assistant’s search results change with its access.',
+         'When will the package ship?',
          ('Packaging only', 'Both rooms'),
-         (('One result · Thursday', 'The training room is off limits. Its message drops out before either result gets a score.'),
-          ('Two results · Tuesday and Thursday', 'Both rooms are visible. Tuesday is a training date. Only the packaging team mentioned shipping.')),
+         (('Thursday, tentatively.', 'The packaging team proposed Thursday. The training chat is private.'),
+          ('Two dates, two events.', 'Tuesday is a training session. Thursday is the proposed shipping date.')),
          ('Source', 'https://github.com/1235357/weflow-harness')),
     Work('nvidia-rag', 'Financial RAG', 'Document search', 'financial-rag',
          '03-ranking-is-not-confidence',
          'I built a Python search service and a PDF viewer that highlights the passage behind an answer.',
-         'From an answer to a table cell',
+         'How much did the company earn?',
          ('Jan 2025', 'Jan 2024'),
-         (('$240 million', 'The heading picks the column. The table supplies the unit.'),
-          ('$180 million', 'The passage stays the same. The answer moves one column to the right.')),
-         ('PDF lab', 'browser-rag/inspector.html')),
+         (('$240 million', 'The 2025 column says 240. The table gives the unit in millions.'),
+          ('$180 million', 'The same row gives a different answer one year earlier.')),
+         ('Open a PDF', 'browser-rag/inspector.html')),
     Work('forge-docs', 'Zebra TechDocs', 'Developer support', 'zebra-techdocs',
          'blog-zebra-02-versioned-triage',
-         'I helped Northwestern’s Forge team review 54 forum cases and check nine findings against Zebra’s developer guides.',
-         'A scanner setting across two editions',
+         'At Northwestern, I helped our Forge team review 54 developer questions. We checked nine findings against Zebra’s manuals.',
+         'Can this scanner read text?',
          ('Guide 11.2', 'Guide 15.0'),
-         (('Ask for the installed version.', 'The older table lists photo capture alone. An omitted setting tells us little about the scanner itself.'),
-          ('The guide lists text recognition.', 'The newer table has a separate OCR setting. Check the installed version before recommending it.')),
+         (('Start with the software version.', 'The older guide lists photo capture. It leaves text recognition an open question.'),
+          ('Look for free_form_ocr.', 'Zebra lists a separate setting for reading text in this version.')),
          ('Team portal', 'https://zebra-techdocs-practicum.vercel.app/')),
 )
 # Store each relationship once. A case and its neighbours share the same question.
@@ -90,13 +90,13 @@ def page(title, body, prefix='', book=False):
 <meta name="description" content="{"Hands-on chapters about building AI tools." if book else "Zhentong Ye, Northwestern MSCS. Try four small examples from my work on AI agents, document search and developer tools."}">
 <link rel="stylesheet" href="{prefix}resume.css"><link rel="stylesheet" href="{prefix}peek.css">
 <noscript><style>.toggle{{display:none}}</style></noscript><script defer src="{prefix}resume.js"></script>
-<link rel="stylesheet" href="sky.css"><script defer src="sky-index.js"></script><script defer src="sky.js"></script></head>
+<link rel="stylesheet" href="sky.css"><script defer src="sky-index.js"></script><script defer src="rough.js"></script><script defer src="sky.js"></script></head>
 <body class="folio"><a class="skip" href="#main-content">Skip to content</a>
 <header class="bar"><div class="wrap"><a aria-current="page" class="brand" href="{prefix}index.html"><i></i>Zhentong Ye</a>
 <nav><a href="{prefix}index.html#projects">Work</a><a href="{prefix}index.html#background">Experience</a>
 <a href="{BOOK}" {"aria-current='page'" if book else ""}>Engineering notes ↗</a></nav></div></header>
 <main class="wrap" id="main-content">{body}</main>
-<footer class="wrap colophon"><span>Zhentong Ye · Evanston, IL</span><a href="{SOURCE}">GitHub ↗</a><a href="{PROFILE}">LinkedIn ↗</a><a href="{prefix}orbit.excalidraw" download>Orbit drawing</a><a href="{prefix}SITE-LICENSE.txt">License</a></footer></body></html>"""
+<footer class="wrap colophon"><span>Zhentong Ye · Evanston, IL</span><a href="{SOURCE}">GitHub ↗</a><a href="{PROFILE}">LinkedIn ↗</a><a href="{prefix}orbit.excalidraw" download>Edit the map in Excalidraw ↓</a><a href="{prefix}SITE-LICENSE.txt">License</a></footer></body></html>"""
 
 
 def orbit():
@@ -122,9 +122,9 @@ def orbit():
       <div class="sky-layout"><div class="sky-wide"></div>
       <aside class="sky-aside">
         <header><h2>Knowledge orbits</h2><small>4 projects · 51 notes</small></header>
+        <div class="sky-guide"><span>Planet · Project</span><span>Asteroid · Note</span><span>Comet · Related note</span></div>
         <select aria-label="Choose a project or chapter"></select>
         <div class="sky-details" aria-live="polite"></div>
-        <p class="sky-guide">Zoom, then drag to pan. Each rock opens a note. The comet follows a link from the current chapter.</p>
       </aside></div>
     </dialog>'''
 
@@ -157,7 +157,7 @@ def panel(i,w):
         <div class="picture">{diagram(i,n)}</div><p class="explain"><strong>{a}</strong> {b}</p></div>'''
         for n,(a,b) in enumerate(w.states))
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
-    <div class="tagline"><span>0{i+1} / {w.title}</span><small>Local simulation</small></div>
+    <div class="tagline"><span>0{i+1} / {w.title}</span><small>Example</small></div>
     <h2 id="title-{i}" tabindex="-1">{w.question}</h2><p class="built">{w.role}</p>
     <div class="toggle" role="group" aria-label="Change the example">{buttons}</div>
     <div aria-live="polite" aria-atomic="true">{snapshots}</div>
@@ -173,15 +173,15 @@ def home():
     <img width="88" height="94" src="assets/portrait/zhentong-ye.jpg" alt=""/>
     <div><p class="mono">Northwestern University · MS in Computer Science</p>
     <h1>Zhentong <span>(Tony)</span> Ye</h1>
-    <p>I build tools that help people see what an AI agent did and where it went wrong.</p></div>
+    <p>I build AI tools you can inspect. You can trace a command across computers or follow an answer back to a page in a report.</p></div>
     <div class="contact"><b>Seeking a Summer 2027 internship</b>Applied AI &amp; software engineering
     <div><a href="{PROFILE}">LinkedIn ↗</a><a href="{SOURCE}">GitHub ↗</a></div></div></section>
-    <div class="rule" id="projects"><h2>Selected work</h2><span>Choose a project ↓</span></div>
+    <div class="rule" id="projects"><h2>Selected work</h2><span>Choose a planet or a project</span></div>
     <div class="stage" id="demo">{orbit()}<div>{panels}</div></div>
     <div class="rule" id="background"><h2>Experience &amp; education</h2></div>
     <section class="timeline" aria-label="Selected experience">
     <a href="projects/artisk-agent-product.html"><small>Summer 2026 · Engineering intern</small>
     <b>Artisk Inc. ↗</b><span>I built four React views so specialists could pass a case along without asking the customer to start over.</span></a>
     <a href="projects/osef-video-evidence.html"><small>Research · First-author preprint</small>
-    <b>Video evidence for action plans ↗</b><span>I tested how changing the reference times affects the score for the same predicted video clips.</span></a>
+    <b>Video evidence for action plans ↗</b><span>I kept the video clips fixed and changed the timestamps used to grade them. The scores changed too.</span></a>
     <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026</span></div></section>''')

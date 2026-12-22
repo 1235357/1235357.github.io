@@ -27,6 +27,23 @@ class Delivery(unittest.TestCase):
     def read(self,name):
         return (self.stage/name).read_text(encoding='utf8')
 
+    def test_editable_cases(self):
+        from case_copy import CASES
+        projects = list((self.stage / 'projects').glob('*.html'))
+        self.assertEqual({p.stem for p in projects}, set(CASES))
+        for path in projects:
+            content = path.read_text(encoding='utf8')
+            self.assertEqual(content.count('class="sketch"'), 1)
+            self.assertIn(path.stem+'.excalidraw?v=', content)
+            self.assertIn('svg-source:excalidraw', self.read(path.stem+'.svg'))
+            self.assertTrue(json.loads(self.read(path.stem+'.excalidraw'))['elements'])
+            self.assertLess(content.index('class="sketch"'),content.index('id="project-summary"'))
+        zebra = self.read('projects/zebra-techdocs.html')
+        self.assertIn('CS 496 prototype author', zebra)
+        self.assertIn('Dec 2026', zebra)
+        self.assertIn('My teammates and I wrote 41 checks',self.read('projects/artisk-agent-product.html'))
+        self.assertIn(BOOK+'blog-strata-01-moe-offload.html',self.read('projects/heterogeneous-systems.html'))
+
     def test_work(self):
         page=self.read('index.html')
         self.assertEqual(page.count('data-pick='),4)
