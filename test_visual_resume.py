@@ -97,5 +97,6 @@ class Delivery(unittest.TestCase):
             self.assertTrue(item['next'])
             self.assertNotIn(n,item['next'])
         self.assertIn('id="sky"',page)
+        self.assertIn('Comet shortcut',self.read('sky.js'))
         self.assertIn('Zoom in',page)
         self.assertIn('Reset zoom',page)

@@ -516,6 +516,10 @@ function renderCell1() {
   document.getElementById('nb-collection-note').hidden = !sourceMode;
   document.getElementById('nb-period-filter').disabled = sourceMode;
   document.getElementById('nb-preset').disabled = sourceMode;
+  // A project's source question appears in the retrieval cell. Leave the
+  // selected filing preset intact for the return trip to the financial data.
+  document.getElementById('nb-preset').closest('label').hidden = sourceMode;
+  document.getElementById('nb-period-filter').closest('label').hidden = sourceMode;
   const t0 = performance.now();
   const docs = getActiveDocuments();
   if (!docs.some(d => d.id === state.selectedDocId)) {

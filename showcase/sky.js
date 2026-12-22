@@ -321,7 +321,7 @@
     const isNote=id>=4,index=isNote?id-4:worlds[id].note;
     const item=notes[index],p=panels[id];
     const number=String(index+1).padStart(2,'0');
-    $('.sky-guide span:last-child').textContent='Comet → Note '+String(cometTarget()).padStart(2,'0');
+    $('.sky-guide span:last-child').textContent='Comet shortcut → Note '+String(cometTarget()).padStart(2,'0');
     el(detail,'small',isNote?String(index+1).padStart(2,'0')+' / '+item.part:links[id].querySelector('small').textContent);
     el(detail,'h3',isNote?item.title:worlds[id].name);
     el(detail,'p',isNote?item.intro:p.querySelector('.built').textContent);
