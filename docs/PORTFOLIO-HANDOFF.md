@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 30 of 51 articles reviewed
+
+[ReviewReceipt 2](../project_blogs/blog-reviewreceipt-02-no-winner.md) runs reviewOutcome at b123d67 with four invented vote pairs on Node 24. The snippet supplies mapped IDs. It tests the decision function, not the server mapping. One vote and an abstention produce disagreement even though nobody chose the other draft.
+
 ## December 21 - Why a balanced total can hide a posting error
 
 A [Fanatics accounting internship](https://job-boards.greenhouse.io/fanaticscollectibles/jobs/4507797009) combines sales extraction with month-end reconciliation. Try this after the repeated-file exercise below. This fictional store sells through two channels. Each receipt has one line. Both systems report $150. Would you close the month?
