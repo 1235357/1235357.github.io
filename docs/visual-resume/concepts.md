@@ -1,0 +1,3 @@
+# Who comes here?
+
+A hiring engineer wants to try one thing and identify Tony’s own contribution. A reader wants a story, the reason it connects to another story and a way back to the exact passage. Keep one small portfolio and one book with stable destinations. The selection belongs to the editor, never to the article count. Existing project and résumé links are promises to the reader. The reader’s place and the example that led them there should survive a round trip.

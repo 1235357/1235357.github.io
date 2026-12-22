@@ -2,6 +2,17 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 22 · Two independent releases
+
+[Design](visual-resume/design.md) · [Cold read](visual-resume/audit.md) · [Book](https://github.com/1235357/agent-delivery-handbook/tree/main/notes)
+
+1. Edit the four featured entries in visual_resume.py. Replace the weakest example for a particular skill when a more convincing project is ready. Keep historical case URLs, paper exhibits and anchors. Keep team and individual work distinguishable.
+2. Publish chapters from the handbook, run its network.py and check.py, then verify the destination before changing a portfolio link. Preserve publication filenames. No private imports, training prompts or quiz widgets. The separate lab can be explored on its own.
+3. Run python build.py for the composed local edition, python -m unittest discover and the lab tests. The release workflow builds with --public, checks the artifact, then publishes. Calling build.render_site directly only renders the underlying compatibility layer.
+4. Review desktop, narrow screens, Back and Forward, focus and each state. Keep source scenes beside their exported SVGs. The portfolio loads no drawing editor. The detailed figures and paper originals retain their own formats.
+
+Previous entries describe earlier releases. This section supersedes old publishing directions.
+
 ## December 21 - 33 of 51 articles reviewed
 
 [LLaVA-GI 1](../project_blogs/blog-llava-gi.md) uses both dataset.json files and validation/answer1.jsonl at a856fa5. Python returned 322 19 0 and 1 16. The remaining 306 rows are a count, not a rescored model. Keep the distinction between matching an ID and matching pixels.

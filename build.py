@@ -1167,7 +1167,7 @@ def copy_embedding_assets(browser, target, root):
     (target / 'embedding-assets.json').write_bytes(registry_bytes)
 
 
-def build(*, public_release=False):
+def build(*, public_release=False, visual_resume=False):
     if type(public_release) is not bool:
         raise ValueError('Invalid public build profile')
     root = ROOT.absolute()
@@ -1181,6 +1181,9 @@ def build(*, public_release=False):
     recovery = None
     try:
         count = render_site(root, stage, public_release=True) if public_release else render_site(root, stage)
+        if visual_resume or (public_release and (root / 'showcase').is_dir()):
+            from publish_resume import compose
+            compose(root, stage, guard_path)
         if public_release:
             (stage / '.nojekyll').write_bytes(b'')
             if sum(value[0] for value in manifest(stage, root).values() if value is not None) >= PUBLIC_SITE_MAX_BYTES:
@@ -1230,4 +1233,4 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--public', action='store_true', help='Build the explicit same-origin public generation/lookup profile')
     arguments = parser.parse_args()
-    build(public_release=arguments.public)
+    build(public_release=arguments.public, visual_resume=True)

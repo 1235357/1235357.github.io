@@ -1,0 +1,17 @@
+{
+  "review": "Parallel independent readback, critique and readiness on design.md. Adapted review, no formal gate.",
+  "findings": [
+    [
+      "Readback",
+      "Show local example beside controls and separate product links."
+    ],
+    [
+      "Critique",
+      "Use static project sections and native anchors without JS. Move focus to the new example on narrow screens. Test history."
+    ],
+    [
+      "Readiness",
+      "Use a four-entry registry with stable IDs and paired edges, default Agent Continue, reset via explicit controls. Preserve filenames. The revised brief moves the reading position and link index into the separate book. Preserve query and fragment together."
+    ]
+  ]
+}

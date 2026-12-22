@@ -1,0 +1,22 @@
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body.project-brief-page{--paper:#fafaf8;--canvas:#f2f2ef;--ui:Inter,system-ui,sans-serif;--display:var(--ui);font:400 1rem/1.6 var(--ui);background:var(--canvas)}
+.project-brief-page .project-brief-hero{display:block;min-height:auto;padding:clamp(1rem,3vw,2rem) 0}
+.project-brief-page .project-brief-hero-copy{max-width:none;width:100%}
+.project-brief-page .project-brief-hero h1{font:600 clamp(1.55rem,3vw,2.25rem)/1.16 var(--ui);letter-spacing:-.035em;margin:.6rem 0}
+.project-brief-page .project-brief-hero .eyebrow,.project-brief-page .brief-breadcrumb,.project-brief-page #project-scope .section-heading{display:none}
+.project-brief-page .project-brief-hero .hero-intro{font-size:1.14rem;margin:.5rem 0}
+.project-brief-page .project-brief-hero .availability{font-size:.9rem;margin:0}
+.project-brief-page #project-scope{margin:.85rem 0;padding:0;border:none}
+.project-brief-page .showcase-boundary{background:none;border:0;padding:0;margin:0;max-width:70ch;font:400 1.04rem/1.55 var(--ui)}
+.project-brief-page .hero-actions{margin-top:1rem;gap:.9rem;align-items:center}
+.hero-actions details{font-size:.9rem}.hero-actions summary{cursor:pointer;color:#002fa7}
+.hero-actions details div,.pair{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}
+.pair,.return{display:flex;padding:1.4rem 0;border-top:1px solid #93989e}
+.pair a,.return{color:#002fa7;font-size:.95rem}
+.case-reading-content .portfolio-section{padding-block:1.5rem}
+.sketch{margin:0 0 1.2rem;padding:1rem;background:#fff;border:1px solid #d3d6d5}
+.sketch img{width:100%;max-width:52rem;height:auto;display:block;margin:auto}
+.sketch figcaption{text-align:center;font-size:.9rem;margin-top:.5rem}
+.project-figure-section summary{font-size:1rem;cursor:pointer;color:#002fa7}
+.sketch a{color:#002fa7}
+.case-reading-content h2{font:560 clamp(1.25rem,2.2vw,1.6rem)/1.24 var(--ui)}

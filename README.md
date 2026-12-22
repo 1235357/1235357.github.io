@@ -3,13 +3,13 @@
 Explore my applied AI projects, read the engineering notes or run a browser experiment. Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
 
 - **Portfolio:** [1235357.github.io](https://1235357.github.io/)
-- **Engineering Notes:** [51 Technical Notes & Exercises](https://1235357.github.io/blog.html)
-- **Interactive Project Map:** [Project Map](https://1235357.github.io/atlas.html)
+- **Engineering Notes:** [Engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/)
+- **Interactive Project Map:** [Selected work](https://1235357.github.io/#projects)
 - **Live Browser Labs:** [Systems Lab](https://1235357.github.io/browser-rag/systems-lab.html) · [8-Cell RAG Notebook](https://1235357.github.io/browser-rag/notebook.html) · [WebGPU PDF Inspector](https://1235357.github.io/browser-rag/inspector.html)
 
 ## Engineering Notes
 
-All 51 technical notes, research walkthroughs, and linked project briefs are organized into six topics. Reading pages include section filters (`Principles`, `Examples`, `Comparisons`, `Checks`, `Limits`), a per-note reading guide, cross-note concept search, local `Resume reading` progress, and two-step self-check exercises with no auto-grading scores.
+The book opens with a personal observation. Linked phrases reveal a short preview and the right rail shows the outline, backlinks and outgoing links. Chapters are now maintained in [the independent reading repository](https://github.com/1235357/agent-delivery-handbook/tree/main/notes).
 
 | Part | Topic | Notes & Labs | Embedded Projects |
 | --- | --- | --- | --- |
@@ -53,6 +53,8 @@ npm test --prefix browser-rag
 ```
 
 ## Structure & Licensing
+
+- `visual_resume.py`, `publish_resume.py`, `showcase/` own the delivered portfolio. The older article compiler below supplies compatibility routes and lab dependencies. The live chapter source is in the handbook.
 
 - `portfolio.json`, `portfolio.py`, `project_pages.py`, `resume_case_studies.py`: Homepage, 7 canonical project briefs, and 8 résumé case studies.
 - `project_paths.py`, `rag_reading.py`, `atlas.py`, `build.py`: Topic index (`GITBOOK_PARTS`), sidebar tree, interactive project map, and static site compiler.

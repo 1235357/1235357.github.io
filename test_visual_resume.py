@@ -1,0 +1,61 @@
+"""Exercise the final distribution layer separately from the source compiler."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+import build
+from publish_resume import compose
+from visual_resume import WORK, BOOK, neighbours
+
+
+class Delivery(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = TemporaryDirectory(prefix='.dist-stage-folio-',dir=build.ROOT)
+        cls.addClassCleanup(temp.cleanup)
+        cls.stage = Path(temp.name)
+        def laboratory_fixture(root,output,**kwargs):
+            lab=output/'browser-rag'
+            lab.mkdir()
+            for name in ('inspector','notebook','systems-lab'):
+                (lab/(name+'.html')).write_text('<html></html>', encoding='utf8')
+        with patch.object(build, 'copy_browser_assets', laboratory_fixture):
+            build.render_site(build.ROOT,cls.stage,public_release=True)
+        compose(build.ROOT,cls.stage,build.guard_path)
+
+    def read(self,name):
+        return (self.stage/name).read_text(encoding='utf8')
+
+    def test_work(self):
+        page=self.read('index.html')
+        self.assertEqual(page.count('data-pick='),4)
+        self.assertEqual(page.count('data-state='),8)
+        for w in WORK:
+            case=self.read('projects/'+w.brief+'.html')
+            self.assertIn(w.brief+'.excalidraw',case)
+            self.assertIn(w.chapter+'.html',case)
+            self.assertIn(BOOK+w.chapter+'.html',page)
+            self.assertIn('id="'+w.key+'"',page)
+            for peer,_ in neighbours(w):
+                self.assertIn((w.key),[x.key for x,_ in neighbours(peer)])
+                self.assertIn('index.html#'+peer.key,case)
+
+    def test_bridge(self):
+        redirects=json.loads(self.read('gitbook-reader.json'))['urls']
+        self.assertEqual(len(redirects),51)
+        for name,url in redirects.items():
+            text=self.read(name)
+            self.assertIn(BOOK+name,text)
+            self.assertIn('location.search+location.hash',text)
+            self.assertNotIn('practice',text)
+        for name in ('blog.html','journal.html'):
+            self.assertIn(BOOK,self.read(name))
+        self.assertEqual(len(list((self.stage/'projects').glob('*.html'))),15)
+
+    def test_drawing_sources(self):
+        for stem in ['orbit']+[w.brief for w in WORK]:
+            data=json.loads(self.read(stem+'.excalidraw'))
+            self.assertEqual(data['type'],'excalidraw')
+            self.assertTrue(data['elements'])
+            self.assertIn('svg-source:excalidraw',self.read(stem+'.svg'))
