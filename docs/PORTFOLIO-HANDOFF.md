@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 32 of 51 articles reviewed
+
+[LLaVA-GI 2](../project_blogs/blog-llava-gi-02-question-through-inference.md) separates executable lookup from missing question input at a856fa5. The Python echo demo matches all four printed lines. Empty input is deliberate in the demo only. When measuring AI usage, count requests at the receiving end and check outcomes separately. Next, compare the image split in chapter 1.
+
 ## December 21 - 31 of 51 articles reviewed
 
 [ReviewReceipt 1](../project_blogs/blog-reviewreceipt-blind.md) uses a fictional January start with a summer extension. When testing summaries, change only the required start month and check whether the recommendation changes for a June applicant. Keep the source sentence beside the verdict. The JS illustration reproduces order mapping at b123d67. It does not run the room server.
