@@ -122,6 +122,6 @@ For a yes/no task I’d decide which spellings count before scoring, then inspec
 Suppose someone saves an identical copy of a training image under a new ID in validation. What would the second line print if that were the only overlap?
 
 <details>
-<summary>Check your prediction</summary>
+<summary>Check yourself</summary>
 <p>It would print <code>0 0</code>. To catch a renamed copy, compare the decoded pixels. To test whether the model handles an entirely new recording, keep all frames from each recording together when splitting the data.</p>
 </details>
