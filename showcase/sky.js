@@ -23,21 +23,21 @@
   }
   const controls = $('.sky-tools'), play = $('.motion'), expand = $('.expand');
   const reset = $('.fit'), hint = $('.sky-hint'), detail = $('.sky-details');
-  const links = [...system.querySelectorAll('a[data-pick]')];
+  const links = [...document.querySelectorAll('a[data-pick]')];
   const panels = links.map(a => document.getElementById(a.dataset.pick));
   const book = new URL('.', panels[0].querySelector('.links a:last-child').href);
   const pi = Math.PI, turn = 2*pi, sin = Math.sin, cos = Math.cos;
   const limit = (x,a,b) => Math.max(a,Math.min(b,x));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const partNames = [...new Set(notes.map(x=>x.part))];
-  const colors = ['#002fa7','#ad4319','#476117','#916302'];
-  const labelInk = ['#00247e','#852d0c','#30490b','#684400'];
-  const tones = ['#9ec5ff','#ffb892','#d0ec8b','#ffe39b'];
-  const ink = '#142850';
-  const chapterColors = ['#557529','#bc592d','#2856ba','#6556b1','#9e6c0f','#008381'];
+  const colors = ['#2445a5','#a24627','#22625a','#895619'];
+  const labelInk = ['#1d377e','#85351b','#174f49','#744303'];
+  const tones = ['#a4bdff','#f8ac86','#93cec6','#f4cb77'];
+  const ink = '#1d2b51';
+  const chapterColors = ['#68818f','#b76643','#3151a5','#6d709b','#b88732','#377e79'];
   const worlds = links.map((a,i)=>({
-    id:i, a:[.296,.49,.785,.976][i], phase:[-2.51,-.8,.83,2.67][i],
-    radius:[.079,.071,.086,.066][i], angle:[.34,-.45,-.37,.27][i],
+    id:i, a:[.296,.49,.785,.976][i], phase:[-2.57,-1.11,.97,2.93][i],
+    radius:[.082,.08,.096,.077][i], angle:[.34,-.45,-.37,.27][i],
     name:a.querySelector('b').textContent,
     note:notes.findIndex(n=>panels[i].querySelector('.links a:last-child').href.endsWith(n.url))
   }));
@@ -75,13 +75,13 @@
   }
   function track(world) {
     const active=selected===world.id;
-    const c=active ? colors[world.id] : '#526178';
+    const c=active ? colors[world.id] : '#52638b';
     const a=world.a*unit;
     g.save();g.translate(width/2+dx,height/2+dy);g.rotate(tilt);
-    g.globalAlpha=active?.84:.72;
+    g.globalAlpha=active?.87:.59;
     if (pencil) {
       sketch('path'+world.id+active,unit/320,pen=>pen.ellipse(0,0,640*world.a,640*world.a*aspect,{
-        seed:133+world.id,stroke:c,strokeWidth:active?1.85:1.12,roughness:.82,curveFitting:1,curveStepCount:32
+        seed:133+world.id,stroke:c,strokeWidth:active?1.8:1.12,roughness:1.05,curveFitting:1,curveStepCount:32
       }));
     } else ellipse(a,a*aspect,0,turn,c,active?1.35:.95);
     const p=world.p+1.52;
@@ -114,7 +114,7 @@
       dot(0,0,r+4,'#ffffff');
       dot(0,0,r+5,colors[id],1.6);
     }
-    if(id===2) ellipse(1.56*r,.43*r,pi,turn,'#425920',r*.16);
+    if(id===2) ellipse(1.56*r,.43*r,pi,turn,'#225951',r*.16);
     dot(0,0,r,tones[id]);g.save();g.clip();
     // Rotate marks on a sphere, clipping the far hemisphere. The light stays sun-facing.
     for(let band=-2;band<=2;band++){
@@ -142,7 +142,7 @@
       fillWeight:1.4,hachureAngle:32+id*23,hachureGap:8
     }));
     else dot(0,0,r,colors[id],1.3);
-    if(id===2){ellipse(1.56*r,.43*r,0,pi,'#425920',r*.18);ellipse(1.56*r,.43*r,0,pi,'#d7ed84',r*.082);}
+    if(id===2){ellipse(1.56*r,.43*r,0,pi,'#225951',r*.18);ellipse(1.56*r,.43*r,0,pi,'#acded1',r*.082);}
     if(id===3){
       const m=spin*1.4;
       dot(1.5*r*cos(m),1.5*r*sin(m),.21*r,'#735407');
@@ -189,34 +189,55 @@
     dot(0,0,r,'#087ba2');dot(-.2*r,-.17*r,.52*r,'#d5ffff');g.restore();
   }
   function label(text,x,y,color,size) {
-    g.font='600 '+size+'px Inter,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
-    g.strokeStyle='#fdfdfa';g.lineWidth=4;g.strokeText(text,x,y);g.fillStyle=color;g.fillText(text,x,y);
+    g.font='590 '+size+'px "Atkinson Hyperlegible Next",sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.strokeStyle='#fbf8ef';g.lineWidth=4;g.strokeText(text,x,y);g.fillStyle=color;g.fillText(text,x,y);
   }
   function labels(){
     labelsAt=[];
-    const size=limit(width*.026,12,15);
-    g.font='600 '+size+'px Inter,Arial,sans-serif';
+    const size=limit(width*.029,13,17);
+    g.font='590 '+size+'px "Atkinson Hyperlegible Next",sans-serif';
     const boxes=[...worlds,comet,{x:width/2+dx,y:height/2+dy,r:unit*.135}].map(({x,y,r})=>[x-r-3,y-r-3,x+r+3,y+r+3]);
     for(const w of [...worlds].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected))){
       if(w.x<0||w.x>width||w.y<0||w.y>height) continue;
       const half=g.measureText(w.name).width/2+4;
       const r=w.r+(w.id===2?21:16);
       const d=w.y<height/2?-1:1;
+      const high=Math.max(9,size*.66);
+      const clear=(x,y)=>x>=half&&x<=width-half&&y>=high&&y<=height-high&&
+        !boxes.some(b=>x+half>b[0]&&x-half<b[2]&&y+high>b[1]&&y-high<b[3]);
+      let point;
       for(const [ix,iy] of [[0,d],[0,-d],[1,0],[-1,0],[.7,d],[-.7,d],[.7,-d],[-.7,-d]]) {
         const x=limit(w.x+ix*(r+half),half+1,width-half-1), y=w.y+r*iy;
-        if(y<size||y>height-size||boxes.some(b=>x+half>b[0]&&x-half<b[2]&&y+9>b[1]&&y-9<b[3]))continue;
-        // Give the label a clear margin when its orbit crosses a track or arrow.
-        g.fillStyle='#fdfdfa';
-        g.fillRect(x-half,y-size*.64,half*2,size*1.28);
-        label(w.name,x,y,labelInk[w.id],size);
-        labelsAt.push({x,y,half,id:w.id});
-        boxes.push([x-half,y-9,x+half,y+9]);break;
+        if(clear(x,y)){point={x,y};break;}
       }
+      // In a crowded phone view, the nearest gap touches an edge of another label
+      // or body. Try those edges before hiding a name, then draw a leader.
+      if(!point&&zoom===1){
+        const xs=[w.x,half+1,width-half-1], ys=[w.y,high+1,height-high-1];
+        for(const [l,t,r,b] of boxes){xs.push(l-half-1,r+half+1);ys.push(t-high-1,b+high+1);}
+        let best=Infinity;
+        for(const x of xs)for(const y of ys){
+          const score=(x-w.x)**2+(y-w.y)**2;
+          if(score<best&&clear(x,y)){point={x,y};best=score;}
+        }
+        if(point){
+          const left=limit(w.x,point.x-half,point.x+half), top=limit(w.y,point.y-high,point.y+high);
+          const angle=Math.atan2(top-w.y,left-w.x);
+          path([[w.x+w.r*cos(angle),w.y+w.r*sin(angle)],[left,top]],labelInk[w.id],.85);
+        }
+      }
+      if(!point)continue;
+      const {x,y}=point;
+      g.fillStyle='#fbf8ef';
+      g.fillRect(x-half,y-high,half*2,high*2);
+      label(w.name,x,y,labelInk[w.id],size);
+      labelsAt.push({x,y,half,id:w.id});
+      boxes.push([x-half,y-high,x+half,y+high]);
     }
   }
   function paint(){
     if(!width||!height)return;
-    unit=Math.min(width*.437,height*.568)*zoom;
+    unit=Math.min(width*.444,height*.595)*zoom;
     if(follow&&zoom>1){
       const item=selected<4?worlds[selected]:rocks[selected-4];
       const pos=project(item.a,item.phase+time*.079/((selected<4?item.a:.638)**1.5));
@@ -224,10 +245,14 @@
     }
     g.clearRect(0,0,width,height);
     g.lineJoin='round';g.lineCap='round';
-    for(let i=0;i<27;i++){
+    // A few hand-inked guide stars frame the map without a grid.
+    for(let i=0;i<53;i++){
       const x=width*((i*.618+.123)%1)+dx*.09, y=height*((i*.413+.08)%1)+dy*.09;
-      if(i%3) dot(x,y,1.1,'#9daec8');
-      else {path([[x-3,y],[x+3,y]],'#6481b1');path([[x,y-3],[x,y+3]],'#6481b1');}
+      if(i%6) dot(x,y,i%3?.86:1.35,'#53689c98');
+      else {
+        const r=width<450?4:i%4?7:5;
+        path([[x,y-r],[x+1,y-1],[x+r*.72,y],[x+1,y+1],[x,y+r],[x-1,y+1],[x-r*.72,y],[x-1,y-1]],i%4?'#29468f':'#bb662c',1,true);
+      }
     }
     for(const w of worlds){
       w.p=w.phase+time*.079/(w.a**1.5);
@@ -372,8 +397,9 @@
   function restore(){
     host.append(system);expand.textContent='Expand ↗';
     history.replaceState(null,'',location.pathname+location.search+returnURL);
-    selectProject();selected=current();clearHover();magnify(1);resize();
-    expand.focus({preventScroll:true});
+    const requested=panels.some(p=>'#'+p.id===returnURL);
+    selectProject(requested);selected=current();clearHover();magnify(1);resize();
+    if(!requested)expand.focus({preventScroll:true});
   }
   dialog.addEventListener('close',restore);
   expand.onclick=()=>dialog.open?dialog.close():openSky(current());
@@ -382,12 +408,6 @@
   reset.onclick=()=>magnify(1);
   $('.out').onclick=()=>magnify(zoom/1.4);
   $('.in').onclick=()=>magnify(zoom*1.4);
-  system.addEventListener('click',e=>{
-    const a=e.target.closest('a[data-pick]');
-    if(dialog.open&&a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
-      e.preventDefault();e.stopPropagation();choose(links.indexOf(a));
-    }
-  },true);
   const sync=()=>{
     const route=location.hash.match(/^#sky(?:-([\w-]+))?$/);
     if(route){
@@ -397,7 +417,7 @@
     } else if(dialog.open){returnURL=location.hash;dialog.close();}
     else {selected=current();paint();}
   };
-  new MutationObserver(()=>{if(!dialog.open){selected=current();paint();}}).observe(system.querySelector('.orbit'),{
+  new MutationObserver(()=>{if(!dialog.open){selected=current();paint();}}).observe(document.querySelector('.orbit'),{
     attributes:true,attributeFilter:['aria-current'],subtree:true
   });
   window.addEventListener('hashchange',sync);
@@ -495,5 +515,6 @@
   new IntersectionObserver(events=>{seen=events.at(-1).isIntersecting;schedule();}).observe(canvas);
   new ResizeObserver(resize).observe(screen);
   system.classList.add('charted');controls.hidden=screen.hidden=false;
+  document.fonts.ready.then(paint);
   resize();magnify(1);playback(paused);sync();
 })();

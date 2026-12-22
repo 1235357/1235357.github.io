@@ -11,7 +11,7 @@ function selectProject(interactive = false) {
   }
   if (interactive && current) {
     current.querySelector('h2').focus({preventScroll: true});
-    const stage = document.querySelector('.stage');
+    const stage = document.querySelector('#projects');
     if (stage.getBoundingClientRect().top < 0 || stage.getBoundingClientRect().top > innerHeight / 2)
       stage.scrollIntoView({block:'start'});
   }
@@ -20,13 +20,35 @@ function selectProject(interactive = false) {
 if (projects.length) {
   for (const section of projects) {
     const buttons = [...section.querySelectorAll('[data-mode]')];
+    // Only the small example changes. A successful local check leaves Linux untested.
+    const retry = section.querySelector('.try-again');
+    const replay = section.querySelector('.replay');
+    const results = section.querySelector('.results');
+    function showReplay(enabled) {
+      if (!retry) return;
+      results.hidden = enabled;
+      replay.hidden = !enabled;
+      const paired = buttons[1].getAttribute('aria-pressed') === 'true';
+      if (enabled) {
+        replay.querySelector('strong').textContent = paired
+          ? 'After you resumed commands, Windows was ready.'
+          : 'After retry, Windows accepted the key.';
+      }
+      retry.textContent = enabled ? '↺ Reset example' :
+        paired ? 'Resume commands in this example →' : 'Pair again in this example →';
+    }
+    if (retry) {
+      retry.hidden = false;
+      retry.addEventListener('click', () => showReplay(replay.hidden));
+    }
     for (const button of buttons) button.addEventListener('click', () => {
       for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
       for (const node of section.querySelectorAll('[data-state]'))
         node.hidden = node.dataset.state !== button.dataset.mode;
+      showReplay(false);
     });
   }
-  for (const link of [...choices,...document.querySelectorAll('[data-peer]')]) {
+  for (const link of [...choices,...document.querySelectorAll('[data-peer], .cta')]) {
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
       event.preventDefault();

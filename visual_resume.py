@@ -22,18 +22,18 @@ class Work:
 WORK = (
     Work('agent-continue', 'Agent Continue', 'Browser automation', 'agent-continue',
          'blog-ac-03-l1-l6-recovery',
-         'I built a browser extension that sends commands to Linux through a Windows PC. It shows where each command stops.',
+         'I built a browser extension and a Windows bridge that send commands to Linux. Six checks help me locate a failure.',
          'Why did the command stop?',
          ('Key rejected', 'Paused by user'),
-         (('Windows rejected the key.', 'The command never reached Linux. Pairing the browser again gives it a fresh key.'),
-          ('The key worked.', 'The user had paused commands on the Windows PC.')),
+         (('Windows rejected the browser’s key.', 'Linux never saw the command.'),
+          ('The key worked.', 'Windows stopped the command because the bridge was paused.')),
          ('Releases', 'https://github.com/Spartina-Technology/agent-continue/releases')),
     Work('weflow-harness', 'WeFlow', 'Agent permissions', 'weflow-harness',
          'blog-weflow-09-project-hint-and-scope',
-         'I built a test for WeFlow, a chat app by Yingda Yu and contributors. It shows how an assistant’s search results change with its access.',
+         'I built a test for WeFlow, a chat app by Yingda Yu and contributors. It checks which messages an assistant can find.',
          'When will the package ship?',
          ('Packaging only', 'Both rooms'),
-         (('Thursday, tentatively.', 'The packaging team proposed Thursday. The training chat is private.'),
+         (('Thursday is tentative.', 'Only the packaging team’s proposal is visible.'),
           ('Two dates, two events.', 'Tuesday is a training session. Thursday is the proposed shipping date.')),
          ('Source', 'https://github.com/1235357/weflow-harness')),
     Work('nvidia-rag', 'Financial RAG', 'Document search', 'financial-rag',
@@ -41,7 +41,7 @@ WORK = (
          'I built a Python search service and a PDF viewer that highlights the passage behind an answer.',
          'How much did the company earn?',
          ('Jan 2025', 'Jan 2024'),
-         (('$240 million', 'The 2025 column says 240. The table gives the unit in millions.'),
+         (('$240 million', 'The unit comes from the table heading.'),
           ('$180 million', 'The same row gives a different answer one year earlier.')),
          ('Open a PDF', 'browser-rag/inspector.html')),
     Work('forge-docs', 'Zebra TechDocs', 'Developer support', 'zebra-techdocs',
@@ -49,8 +49,8 @@ WORK = (
          'At Northwestern, I helped our Forge team review 54 developer questions. We checked nine findings against Zebra’s manuals.',
          'Can this scanner read text?',
          ('Guide 11.2', 'Guide 15.0'),
-         (('Start with the software version.', 'The older guide lists photo capture. It leaves text recognition an open question.'),
-          ('Look for free_form_ocr.', 'Zebra lists a separate setting for reading text in this version.')),
+         (('The guide lists photo capture.', 'That leaves text recognition unconfirmed.'),
+          ('Text recognition has its own setting.', 'Check that the device supports this version.')),
          ('Team portal', 'https://zebra-techdocs-practicum.vercel.app/')),
 )
 # Store each relationship once. A case and its neighbours share the same question.
@@ -62,14 +62,6 @@ EDGES = (
 )
 PROFILE = 'https://www.linkedin.com/in/tony-zhentong-ye/'
 SOURCE = 'https://github.com/1235357'
-ICONS = (
-    'M4 5h24v19H4z M4 10h24 M9 14l4 3-4 3 M16 20h6',
-    'M6 14h20v14H6z M10 14V9a6 6 0 0 1 12 0v5 M16 19v4',
-    'M5 5h22v22H5z M5 12h22 M5 20h22 M18 12v15',
-    'M5 5h16l6 6v16H5z M20 5v7h7 M10 19l4 4 8-8',
-)
-
-
 def neighbours(w):
     return [(v, label) for a, b, label in EDGES if w.key in (a, b)
             for v in WORK if v.key in (a, b) and v != w]
@@ -82,28 +74,48 @@ def related(w, prefix=''):
         for v, label in neighbours(w)) + '</nav>'
 
 
-def page(title, body, prefix='', book=False):
+def masthead(prefix=''):
+    return f"""<header class="masthead"><div class="wrap">
+    <a class="signature" href="{prefix}index.html">
+      <img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">
+      <span>Zhentong <i>(Tony)</i> Ye</span></a>
+    <nav aria-label="Main navigation"><a href="{prefix}index.html#projects">Work</a>
+      <a href="{prefix}index.html#background">Experience</a>
+      <a href="{prefix}index.html#labs">Labs</a>
+      <a href="{BOOK}">Engineering notes ↗</a></nav>
+    </div></header>"""
+
+
+def page(title, body):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title><meta name="theme-color" content="#f2f2ef">
-<meta name="description" content="{"Hands-on chapters about building AI tools." if book else "Zhentong Ye, Northwestern MSCS. Try four small examples from my work on AI agents, document search and developer tools."}">
-<link rel="stylesheet" href="{prefix}resume.css"><link rel="stylesheet" href="{prefix}peek.css">
-<noscript><style>.toggle{{display:none}}</style></noscript><script defer src="{prefix}resume.js"></script>
+<title>{escape(title)}</title><meta name="theme-color" content="#fbf8ef">
+<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Try four examples from my work on AI agents, document search and developer tools.">
+<link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css">
+<noscript><style>.toggle,.switches{{display:none}}</style></noscript><script defer src="resume.js"></script>
 <link rel="stylesheet" href="sky.css"><script defer src="sky-index.js"></script><script defer src="rough.js"></script><script defer src="sky.js"></script></head>
 <body class="folio"><a class="skip" href="#main-content">Skip to content</a>
-<header class="bar"><div class="wrap"><a aria-current="page" class="brand" href="{prefix}index.html"><i></i>Zhentong Ye</a>
-<nav><a href="{prefix}index.html#projects">Work</a><a href="{prefix}index.html#background">Experience</a>
-<a href="{BOOK}" {"aria-current='page'" if book else ""}>Engineering notes ↗</a></nav></div></header>
+{masthead()}
 <main class="wrap" id="main-content">{body}</main>
-<footer class="wrap colophon"><span>Zhentong Ye · Evanston, IL</span><a href="{SOURCE}">GitHub ↗</a><a href="{PROFILE}">LinkedIn ↗</a><a href="{prefix}orbit.excalidraw" download>Edit the map in Excalidraw ↓</a><a href="{prefix}SITE-LICENSE.txt">License</a></footer></body></html>"""
+<footer class="wrap colophon"><span>Zhentong Ye · Evanston, IL</span><a href="{SOURCE}">GitHub ↗</a><a href="{PROFILE}">LinkedIn ↗</a><a href="orbit.excalidraw" download>Excalidraw source ↓</a><a href="SITE-LICENSE.txt">License</a></footer></body></html>"""
+
+
+def index_links():
+    nodes = ''.join(f'''<a href="#{w.key}" class="planet p{i}" data-pick="{w.key}">
+        <span class="planet-symbol" aria-hidden="true"></span>
+        <b>{w.title}</b><small>{w.subject}</small></a>''' for i,w in enumerate(WORK))
+    return f'<nav class="orbit" aria-label="Choose a project">{nodes}</nav>'
 
 
 def orbit():
-    nodes = ''.join(f'''<a href="#{w.key}" class="planet p{i}" data-pick="{w.key}">
-        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="{ICONS[i]}"/></svg>
-        <span><b>{w.title}</b><small>{w.subject}</small></span></a>''' for i,w in enumerate(WORK))
-    return f'''<div class="system-slot"><div class="system">
+    return '''<div class="system-slot"><div class="system">
+    <img class="orbits" src="orbit.svg" alt="Illustrated project map">
+    <div class="sky-window" hidden>
+      <canvas tabindex="0" aria-label="Project orbits. Arrow keys pan, plus and minus zoom, zero resets, space pauses. Choose a project below or expand for chapters."></canvas>
+      <div class="sky-hint" hidden></div>
+    </div>
     <div class="sky-tools" role="group" aria-label="Map controls" hidden>
       <button type="button" class="motion">Pause</button>
       <button type="button" class="out" aria-label="Zoom out">−</button>
@@ -111,12 +123,6 @@ def orbit():
       <button type="button" class="in" aria-label="Zoom in">+</button>
       <button type="button" class="expand" aria-haspopup="dialog">Expand ↗</button>
     </div>
-    <div class="sky-window" hidden>
-      <canvas tabindex="0" aria-label="Project orbits. Arrow keys pan, plus and minus zoom, zero resets, space pauses. Choose a project below or expand for chapters."></canvas>
-      <div class="sky-hint" hidden></div>
-    </div>
-    <nav class="orbit" aria-label="Choose a project">
-    <img class="orbits" src="orbit.svg" alt=""/>{nodes}</nav>
     </div></div>
     <dialog id="sky" aria-label="Knowledge orbits">
       <div class="sky-layout"><div class="sky-wide"></div>
@@ -129,12 +135,33 @@ def orbit():
     </dialog>'''
 
 
+def route_label(label):
+    code, separator, description = label.partition(' · ')
+    if separator:
+        return f'<span>{code}<i> · </i></span>{description}'
+    return label
+
+
+def replay(i):
+    if i != 0:
+        return ''
+    return '''<div class="replay" hidden aria-live="polite">
+      <div class="picture">
+        <ol class="route"><li class="pass"><small>Bridge</small><b><span>200<i> · </i></span>Ready</b></li>
+          <li class="pass"><small>Pairing</small><b>OK</b></li>
+          <li class="idle"><small>Linux</small><b>Untested</b></li></ol>
+      </div>
+      <p class="explain"><strong>After retry, Windows accepted the key.</strong> Linux still needs a separate check.</p>
+    </div>
+    <button class="try-again" type="button" hidden>Pair again in this example →</button>'''
+
+
 def diagram(i, state):
     if i == 0:
-        steps = (('Bridge','200 · Ready'), ('Pairing','OK' if state else '403 · Rejected'),
-                 ('Command','423 · Paused' if state else 'Never sent'))
+        steps = (('Bridge','200 · Ready'), ('Pairing','OK' if state else '403 · Denied'),
+                 ('Command','423 · Paused' if state else 'Not sent'))
         return '<ol class="route">' + ''.join(
-            f'<li class="{"stop" if n == 1+state else "idle" if n>1+state else "pass"}"><small>{a}</small><b>{b}</b></li>'
+            f'<li class="{"stop" if n == 1+state else "idle" if n>1+state else "pass"}"><small>{a}</small><b>{route_label(b)}</b></li>'
             for n,(a,b) in enumerate(steps)) + '</ol>'
     if i == 1:
         return f'''<div class="rooms"><small>Search · “release window”</small>
@@ -157,31 +184,55 @@ def panel(i,w):
         <div class="picture">{diagram(i,n)}</div><p class="explain"><strong>{a}</strong> {b}</p></div>'''
         for n,(a,b) in enumerate(w.states))
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
-    <div class="tagline"><span>0{i+1} / {w.title}</span><small>Example</small></div>
-    <h2 id="title-{i}" tabindex="-1">{w.question}</h2><p class="built">{w.role}</p>
-    <div class="toggle" role="group" aria-label="Change the example">{buttons}</div>
-    <div aria-live="polite" aria-atomic="true">{snapshots}</div>
-    <div class="links"><a class="primary" href="projects/{w.brief}.html">Case study →</a>
-    <a href="{w.link[1]}">{w.link[0]} ↗</a><a href="{BOOK}{w.chapter}.html">Notes ↗</a></div>
+    <div class="story">
+      <p class="index-no">0{i+1} / {w.title}</p>
+      <h2 id="title-{i}" tabindex="-1">{w.question}</h2>
+      <p class="built">{w.role}</p>
+      <div class="links"><a class="primary" href="projects/{w.brief}.html">Case study →</a>
+      <a href="{w.link[1]}">{w.link[0]} ↗</a><a href="{BOOK}{w.chapter}.html">Notes ↗</a></div>
+    </div>
+    <div class="workbench">
+      <div class="switches"><span>{"Starting condition" if i == 0 else "Try the example"}</span>
+        <div class="toggle" role="group" aria-label="Change the example">{buttons}</div>
+      </div>
+      <div class="results" aria-live="polite" aria-atomic="true">{snapshots}</div>
+      {replay(i)}
+    </div>
     {related(w)}</section>'''
 
 
 def home():
     panels = ''.join(panel(i,w) for i,w in enumerate(WORK))
     return page('Zhentong (Tony) Ye · Applied AI engineering', f'''
-    <section class="profile">
-    <img width="88" height="94" src="assets/portrait/zhentong-ye.jpg" alt=""/>
-    <div><p class="mono">Northwestern University · MS in Computer Science</p>
-    <h1>Zhentong <span>(Tony)</span> Ye</h1>
-    <p>I build tools that let people trace what an AI assistant did, from the page it cited to the command it sent.</p></div>
-    <div class="contact"><b>Seeking a Summer 2027 internship</b>Applied AI &amp; software engineering
-    <div><a href="{PROFILE}">LinkedIn ↗</a><a href="{SOURCE}">GitHub ↗</a></div></div></section>
-    <div class="rule" id="projects"><h2>Selected work</h2><span>Choose a planet or a project</span></div>
-    <div class="stage" id="demo">{orbit()}<div>{panels}</div></div>
-    <div class="rule" id="background"><h2>Experience &amp; education</h2></div>
-    <section class="timeline" aria-label="Selected experience">
-    <a href="projects/artisk-agent-product.html"><small>Summer 2026 · Engineering intern</small>
-    <b>Artisk Inc. ↗</b><span>I built four React views so specialists could pass a case along without asking the customer to start over.</span></a>
-    <a href="projects/osef-video-evidence.html"><small>Research · First-author preprint</small>
-    <b>Video evidence for action plans ↗</b><span>I found that rounding the timestamps on the same video clips could change which method won.</span></a>
-    <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026</span></div></section>''')
+    <section class="profile" aria-label="About me and my work">
+      <div class="profile-copy">
+        <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Seeking a Summer 2027 internship</p>
+        <h1>I build tools<br>for <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
+        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. I make it easier to trace what an agent found and what it did next.</p>
+        <div class="actions"><a class="cta" href="#agent-continue">Try Agent Continue ↓</a>
+          <a href="{SOURCE}">GitHub ↗</a><a href="{PROFILE}">LinkedIn ↗</a></div>
+      </div>
+      {orbit()}
+    </section>
+    <section id="projects" aria-label="Selected work">
+      <header class="selection"><h2>Selected work</h2>{index_links()}</header>
+      <div class="stage" id="demo">{panels}</div>
+    </section>
+    <section id="background" class="directory" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience<br> &amp; education</h2>
+      <div class="timeline">
+        <a href="projects/artisk-agent-product.html"><small>Summer 2026 · Engineering intern</small>
+        <b>Artisk Inc. ↗</b><span>I built four React views so specialists could share a customer’s case history.</span></a>
+        <a href="projects/osef-video-evidence.html"><small>First-author preprint</small>
+        <b>Video evidence for action plans ↗</b><span>Rounding the timestamps on the same clips could change which method won.</span></a>
+        <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026</span></div>
+      </div>
+    </section>
+    <section id="labs" class="directory" aria-labelledby="labs-title">
+      <h2 id="labs-title">Browser labs</h2>
+      <div class="lab-list">
+        <a href="browser-rag/systems-lab.html">Compare search permissions <span>Systems lab →</span></a>
+        <a href="browser-rag/notebook.html">Trace a search from document to draft <span>Notebook →</span></a>
+        <a href="browser-rag/inspector.html">Find a passage in a PDF <span>PDF inspector →</span></a>
+      </div>
+    </section>''')

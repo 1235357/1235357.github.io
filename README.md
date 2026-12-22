@@ -4,6 +4,8 @@ The [portfolio](https://1235357.github.io/) opens on four interactive work sampl
 
 Edit the four examples in `visual_resume.py` and the 15 résumé destinations in `case_copy.py`. Keep each editable Excalidraw drawing and its SVG export together under `showcase/`. The map uses the bundled MIT-licensed Rough.js for repeatable strokes. Change its speed via `clockRate` in `showcase/sky.js`. Regenerate chapter connections with `python refresh_sky.py PATH_TO_HANDBOOK`. Test the final output with `python -B -m unittest test_visual_resume`. [Editorial decisions](docs/visual-resume/edition-2/README.md) cover attribution and link behavior.
 
+The landing page and project sheets share `showcase/paper.css`. The display face is [Newsreader](https://github.com/productiontype/Newsreader), supplied by `@fontsource-variable/newsreader` 5.3.1 in normal and italic Latin subsets, with its [SIL Open Font License](showcase/Newsreader-OFL.txt). Body text uses the bundled Atkinson Hyperlegible Next. The four home examples use illustrative inputs. The Agent Continue retry changes the example locally and leaves Linux untested.
+
 Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
 
 - **Portfolio:** [1235357.github.io](https://1235357.github.io/)
@@ -19,7 +21,7 @@ The book opens with a personal observation. Linked phrases reveal a short previe
 | --- | --- | --- | --- |
 | **Part I** | Document RAG & Evidence Grounding | 10 notes + 2 labs | [NVIDIA Financial RAG](https://1235357.github.io/projects/financial-rag.html), [Browser RAG Inspector](https://1235357.github.io/projects/browser-rag-evidence-inspector.html) |
 | **Part II** | Scoped Context, RBAC & Multi-Agent Harnesses | 10 notes + 5-stage lab | [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) |
-| **Part III** | OS Tunnels, MCP Security & Desktop/Browser Bridges | 7 notes | [Agent Continue v5.9.1](https://1235357.github.io/projects/agent-continue.html), [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp) |
+| **Part III** | OS Tunnels, MCP Security & Desktop/Browser Bridges | 7 notes | [Agent Continue](https://1235357.github.io/projects/agent-continue.html), [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp) |
 | **Part IV** | Local LLM Serving, VRAM Math & Request Queues | 6 notes + Systems Lab | [Heterogeneous Strata Serving](https://1235357.github.io/projects/heterogeneous-systems.html), [Qwen2.5-3B Tool-Call Controller](https://1235357.github.io/projects/qwen-tool-call-controller.html) |
 | **Part V** | Precondition Gates, Multi-Agent Critique & Blind Evaluation | 9 notes | [Forge × Zebra](https://1235357.github.io/projects/zebra-techdocs.html), [CS 496 Agent](https://1235357.github.io/projects/cs496-support-evidence-gate.html), [DebateEngine](https://1235357.github.io/projects/debate-engine.html), [ReviewReceipt](https://1235357.github.io/projects/debate-engine.html#reviewreceipt-blind) |
 | **Part VI** | Multimodal Grounding, Walk-Forward Backtests & Scientific Craft | 9 notes | [OSEF arXiv v3](https://1235357.github.io/projects/osef-video-evidence.html), [LLaVA-GI](https://1235357.github.io/projects/llava-gi.html), [NewsPulse CS 310](https://1235357.github.io/projects/newspulse-cs310.html), [Academic Writing Skill](https://github.com/1235357/research-english-academic-paper-writing-guide) |
@@ -54,7 +56,10 @@ Run contract and unit tests:
 ```powershell
 python -B -X utf8 -m unittest discover -p "test_*.py" -q
 npm test --prefix browser-rag
+python build.py
 ```
+
+Run the final build after the test suite. Compatibility tests exercise the original compiler and can replace `dist/` with its intermediate output. For a release, run the public build and manifest commands last.
 
 ## Structure & Licensing
 

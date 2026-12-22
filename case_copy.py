@@ -6,7 +6,7 @@ import re
 # Title, responsibility, what is visible in the drawing.
 CASES = {
     'agent-continue': (
-        'Agent Continue tracks a command from browser to Linux',
+        'Following a command from browser to Linux',
         '',
         'Windows rejects the browser’s key before it sends anything to Linux. The first place to look is the pairing on Windows.'),
     'artisk-agent-product': (
@@ -43,7 +43,7 @@ CASES = {
         'At each cutoff the model sees only earlier data. I move the cutoff forward one trading day at a time.'),
     'osef-video-evidence': (
         'OSEF finds the video clips behind an action plan',
-        'As first author, I studied how to combine overlapping clips into a sequence of actions. I also checked how much the score depends on where a reviewer marks the start and end of a step.',
+        'I studied how to combine overlapping clips into action sequences and tested how a reviewer’s choice of start and end times affects the score.',
         'The prediction stays put. Moving the reference interval changes how much of the predicted clip counts as a match.'),
     'qwen-tool-call-controller': (
         'Helping Qwen choose and call a tool',
@@ -71,6 +71,11 @@ CASES = {
 def revise(text, slug, work):
     title, role, caption = CASES[slug]
     title, role, caption = map(escape, (title, role or work.role, caption))
+    if work:
+        # Identify the project even when the title leads with a specific question.
+        text = re.sub(r'<p class="brief-breadcrumb">.*?</p>',
+                      lambda _:f'<p class="brief-breadcrumb"><a href="../index.html#{work.key}">{work.title}</a> / {work.subject}</p>',
+                      text, count=1, flags=re.S)
     text = re.sub(r'<title>.*?</title>', f'<title>{title} · Zhentong Ye</title>', text, count=1)
     text = re.sub(r'(<h1[^>]*>).*?</h1>', lambda m: m[1]+title+'</h1>', text, count=1, flags=re.S)
     text = re.sub(r'<p class="(?:hero-intro|case-path-link)">.*?</p>', '', text, flags=re.S)
@@ -107,7 +112,9 @@ def revise(text, slug, work):
             return '<div class="hero-actions">'+first+extra+'</div>'
         text = re.sub(r'<div class="hero-actions">(.*?)</div>',more_links,text,count=1,flags=re.S)
     drawing = f'''<figure class="sketch">
-    <a href="../{slug}.svg"><img src="../{slug}.svg" alt="{caption}"></a>
+    <div class="sketch-scroll" role="region" aria-label="Project drawing" tabindex="0">
+      <a href="../{slug}.svg" aria-label="Open the full drawing"><img src="../{slug}.svg" alt="{caption}"></a>
+    </div>
     <figcaption>{caption} <a download href="../{slug}.excalidraw">Edit in Excalidraw ↓</a></figcaption>
     </figure>'''
     text = re.sub(r'<nav class="case-reading-nav".*?</nav>',lambda _:drawing,text,count=1,flags=re.S)

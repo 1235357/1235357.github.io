@@ -1,0 +1,32 @@
+/* Shared furniture for the folio, case studies and laboratories. */
+@import url("assets/typography/atkinson.css");
+@font-face{font-family:Newsreader;src:url(newsreader-normal.woff2) format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url(newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
+:root{
+  --sheet:#fbf8ef;--surface:#f2efe4;--ink:#17203a;--blue:#2445a5;--line:#d7d3c4;--gray:#505566;
+  --book:Newsreader,Georgia,serif;--mono:var(--font-code);
+  --frame:min(76rem, 89vw);
+}
+.wrap{width:var(--frame);margin-inline:auto}
+.portfolio-page,.reading-page{--ink:inherit;--line:inherit}
+.masthead{display:block;border:0;margin:0;padding:0;letter-spacing:normal}
+.masthead .signature span{font-weight:inherit;color:inherit}
+.masthead .wrap,.masthead nav,.masthead .signature{display:flex;align-items:center;justify-content:space-between}
+.masthead .wrap{padding-block:1.35rem;border-bottom:1px solid var(--line)}
+.masthead .signature{gap:.9rem;font:580 1.56rem/1.1 var(--book);letter-spacing:-.04em}
+.masthead .signature i{font-weight:440;color:var(--blue)}
+.masthead .signature img{object-fit:cover;object-position:50% 19%;border-radius:50%;outline:1px solid #1b2d491f;outline-offset:-1px}
+.masthead nav{gap:clamp(1.2rem,3.2vw,3rem);font:520 1rem/1.4 var(--font-reading)}
+.masthead :is(.signature,nav a){color:var(--ink);text-decoration:none}
+.masthead nav a{padding-block:.65rem}
+.masthead nav a:last-child{color:var(--blue)}
+.masthead nav a:hover,.masthead .signature:hover{text-underline-offset:.25em;text-decoration:underline}
+@media(max-width:49rem){
+  :root{--frame:calc(100% - 2.6rem)}
+  .masthead .wrap{flex-wrap:wrap;gap:.4rem;padding:.95rem 0 .28rem}
+  .masthead .signature{font-size:1.36rem;gap:.64rem}
+  .masthead .signature img{width:2.6rem;height:2.6rem}
+  .masthead nav{font-size:.925rem;gap:.6rem;flex-wrap:wrap;width:100%}
+}
+@media(max-width:23rem){:root{--frame:calc(100% - 1.75rem)}.masthead nav{font-size:.82rem;gap:.5rem}}
+@media print{.masthead nav{display:none}}

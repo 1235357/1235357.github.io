@@ -4,7 +4,7 @@ import hashlib
 import re
 from html import escape
 from case_copy import CASES, revise
-from visual_resume import WORK, BOOK, home, related
+from visual_resume import WORK, BOOK, home, related, masthead
 
 ALIASES = {
     'osef': 'projects/osef-video-evidence.html',
@@ -35,11 +35,9 @@ def bridge(dest, title):
 
 
 def case(text, work):
-    text = text.replace('</head>', '<link rel="stylesheet" href="../case.css"></head>', 1)
-    text = re.sub(r'<nav aria-label="Main navigation">.*?</nav>',
-                  f'<nav aria-label="Main navigation"><a href="../index.html#projects">Work</a>'
-                  f'<a href="../index.html#background">Experience</a><a href="{BOOK}">Engineering notes ↗</a></nav>',
-                  text, flags=re.S)
+    text = text.replace('</head>', '<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="../case.css"></head>', 1)
+    text = re.sub(r'<header class="site-header portfolio-header">.*?</header>',
+                  lambda _:masthead('../'),text,count=1,flags=re.S)
     scope = re.search(r'<section [^>]*id="project-scope".*?</section>', text, re.S)
     if scope and '<div class="hero-actions">' in text:
         text = text.replace(scope[0], '').replace('<div class="hero-actions">',
@@ -61,13 +59,29 @@ def case(text, work):
         text = re.sub(r'<p class="hero-intro">.*?</p>', '', text, count=1, flags=re.S)
         text = re.sub(r'<p class="course-bridge showcase-boundary">.*?</p>',
                       lambda _:f'<p class="course-bridge showcase-boundary">{escape(work.role)}</p>', text,count=1,flags=re.S)
-    return text.replace('<span>Engineering notes.</span>', '')
+    return text.replace('<span>Engineering notes.</span>', '').replace('v5.9.1 Releases','Releases')
+
+
+def reading_surface(text, filename, prefix):
+    """Keep lab controls and runtime markup intact while aligning standalone pages."""
+    sheets = ''.join(f'<link rel="stylesheet" href="{prefix}{name}.css">' for name in ('paper','lab'))
+    if '</head>' in text:
+        text = text.replace('</head>', sheets+'</head>',1)
+    else:
+        text = text.replace('<body ', sheets+'<body ',1)
+    if filename in {'index.html', 'agent-continue.html', 'privacy.html'}:
+        text = re.sub(r'<header class="site-header.*?</header>', lambda _:masthead(prefix),
+                      text, count=1, flags=re.S)
+    if filename == 'agent-continue.html':
+        text = text.replace('PART III · AGENT CONTINUE v5.9.1','Agent Continue / Windows and Linux')
+    return text.replace('content="#fafaf8"', 'content="#fbf8ef"')
 
 
 def compose(root, stage, guard_path):
     def install(source, name):
         guard_path(stage / name, root).write_bytes(guard_path(root / source, root).read_bytes())
-    for name in ('inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css',
+    for name in ('newsreader-normal.woff2','newsreader-italic.woff2','Newsreader-OFL.txt','paper.css','lab.css',
+                 'inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css',
                  'rough.js','rough-license.txt','sky.js','sky.css','sky-index.js'):
         install('showcase/'+name,name)
     for stem in ['orbit', *CASES]:
@@ -107,7 +121,13 @@ def compose(root, stage, guard_path):
         if path.parent == stage/'projects':
             work = by_file.get(path.name)
             s = revise(case(s,work),path.stem,work)
-        if path == index or path.parent == stage/'projects':
+        lab = path.parent == stage/'browser-rag' and path.name in {
+            'index.html','systems-lab.html','notebook.html','inspector.html'}
+        explorer = path == stage/'agent-continue.html' or (
+            path.parent == stage/'agent-continue' and path.name in {'index.html','privacy.html'})
+        if lab or explorer:
+            s = reading_surface(s, path.name, '' if path.parent == stage else '../')
+        if path == index or path.parent == stage/'projects' or lab or explorer:
             s = re.sub(r'((?:data-sketch|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"',new_link,s)
         path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'),encoding='utf8')
