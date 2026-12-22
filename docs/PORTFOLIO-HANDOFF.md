@@ -508,3 +508,7 @@ For the next resume edit, try one change at a time. Keep the one-page layout and
 A second observation matters for anyone building an email assistant. Two applications produced two messages with the same subject in one conversation. Counting conversations would miss a submission. Counting every message would also count reminders.
 
 Try a small test with invented data. Put two confirmations for different positions and a reminder for the first in one thread. Expect two distinct positions, each linked to its own confirmation. Remove the title and job number from the second confirmation. The system should leave it unmatched until it has enough information. Keep the actual messages and application records private.
+
+### 21 Dec 2026 | Would you click Send again?
+
+[Universal Email MCP, chapter 1](../project_blogs/blog-universal-email-mcp.md) follows one draft through two possible crashes. Move the crash across provider acceptance and explain why the worker sees the same state. Keep mock results separate from provider receipts. Credit Yingda Yu for the server and Zhentong Ye for integration and offline checks. Count this path once.
