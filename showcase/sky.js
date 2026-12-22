@@ -31,6 +31,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const partNames = [...new Set(notes.map(x=>x.part))];
   const colors = ['#002fa7','#ad4319','#476117','#916302'];
+  const labelInk = ['#00247e','#852d0c','#30490b','#684400'];
   const tones = ['#9ec5ff','#ffb892','#d0ec8b','#ffe39b'];
   const ink = '#142850';
   const chapterColors = ['#557529','#bc592d','#2856ba','#6556b1','#9e6c0f','#008381'];
@@ -193,7 +194,7 @@
   }
   function labels(){
     labelsAt=[];
-    const size=limit(width*.026,11,14);
+    const size=limit(width*.026,12,15);
     g.font='600 '+size+'px Inter,Arial,sans-serif';
     const boxes=[...worlds,comet,{x:width/2+dx,y:height/2+dy,r:unit*.135}].map(({x,y,r})=>[x-r-3,y-r-3,x+r+3,y+r+3]);
     for(const w of [...worlds].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected))){
@@ -204,7 +205,10 @@
       for(const [ix,iy] of [[0,d],[0,-d],[1,0],[-1,0],[.7,d],[-.7,d],[.7,-d],[-.7,-d]]) {
         const x=limit(w.x+ix*(r+half),half+1,width-half-1), y=w.y+r*iy;
         if(y<size||y>height-size||boxes.some(b=>x+half>b[0]&&x-half<b[2]&&y+9>b[1]&&y-9<b[3]))continue;
-        label(w.name,x,y,colors[w.id],size);
+        // Give the label a clear margin when its orbit crosses a track or arrow.
+        g.fillStyle='#fdfdfa';
+        g.fillRect(x-half,y-size*.64,half*2,size*1.28);
+        label(w.name,x,y,labelInk[w.id],size);
         labelsAt.push({x,y,half,id:w.id});
         boxes.push([x-half,y-9,x+half,y+9]);break;
       }

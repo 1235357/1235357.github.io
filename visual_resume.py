@@ -22,7 +22,7 @@ class Work:
 WORK = (
     Work('agent-continue', 'Agent Continue', 'Browser automation', 'agent-continue',
          'blog-ac-03-l1-l6-recovery',
-         'I built a browser extension that sends commands to Linux through a Windows PC. Six checks show where a command stopped.',
+         'I built a browser extension that sends commands to Linux through a Windows PC. It shows where each command stops.',
          'Why did the command stop?',
          ('Expired key', 'Paused by user'),
          (('The key expired.', 'The Windows app rejected the browser’s key. Linux never got the command.'),
@@ -132,7 +132,7 @@ def orbit():
 def diagram(i, state):
     if i == 0:
         steps = (('Bridge','200 · Ready'), ('Pairing','OK' if state else '403 · Rejected'),
-                 ('Command','423 · Paused' if state else 'Not tested'))
+                 ('Command','423 · Paused' if state else 'Never sent'))
         return '<ol class="route">' + ''.join(
             f'<li class="{"stop" if n == 1+state else "idle" if n>1+state else "pass"}"><small>{a}</small><b>{b}</b></li>'
             for n,(a,b) in enumerate(steps)) + '</ol>'
@@ -173,7 +173,7 @@ def home():
     <img width="88" height="94" src="assets/portrait/zhentong-ye.jpg" alt=""/>
     <div><p class="mono">Northwestern University · MS in Computer Science</p>
     <h1>Zhentong <span>(Tony)</span> Ye</h1>
-    <p>I build AI tools you can inspect. You can trace a command across computers or follow an answer back to a page in a report.</p></div>
+    <p>I build tools that let people trace what an AI assistant did, from the page it cited to the command it sent.</p></div>
     <div class="contact"><b>Seeking a Summer 2027 internship</b>Applied AI &amp; software engineering
     <div><a href="{PROFILE}">LinkedIn ↗</a><a href="{SOURCE}">GitHub ↗</a></div></div></section>
     <div class="rule" id="projects"><h2>Selected work</h2><span>Choose a planet or a project</span></div>
@@ -183,5 +183,5 @@ def home():
     <a href="projects/artisk-agent-product.html"><small>Summer 2026 · Engineering intern</small>
     <b>Artisk Inc. ↗</b><span>I built four React views so specialists could pass a case along without asking the customer to start over.</span></a>
     <a href="projects/osef-video-evidence.html"><small>Research · First-author preprint</small>
-    <b>Video evidence for action plans ↗</b><span>I kept the video clips fixed and changed the timestamps used to grade them. The scores changed too.</span></a>
+    <b>Video evidence for action plans ↗</b><span>I found that rounding the timestamps on the same video clips could change which method won.</span></a>
     <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026</span></div></section>''')
