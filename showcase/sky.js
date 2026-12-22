@@ -356,12 +356,19 @@
     }
     const chapter=el(detail,'a','Read note ↗',isNote?'go':'');
     chapter.href=new URL(item.url,book);
-    function related(title,ids){
+    function related(title,ids,cls='',badge=''){
       if(!ids.length)return;
-      el(detail,'h4',title,title.startsWith('Links to')?'incoming':title.startsWith('Links from')?'outgoing':'');
+      el(detail,'h4',title,cls);
       for(const i of ids){
-        const b=el(detail,'button',String(i+1).padStart(2,'0')+' · '+notes[i].title);
-        b.type='button';b.onclick=()=>{choose(i+4);menu.focus({preventScroll:true});};
+        const b=el(detail,'button','');
+        b.type='button';
+        el(b,'span',String(i+1).padStart(2,'0')+' · '+notes[i].title);
+        if(badge){
+          const tag=el(b,'span',badge,'sky-rel');
+          tag.setAttribute('aria-label','Links both ways');
+          tag.title='Links both ways';
+        }
+        b.onclick=()=>{choose(i+4);menu.focus({preventScroll:true});};
       }
     }
     if(!isNote)related('Project note',[index]);
@@ -369,7 +376,14 @@
       const work=worlds.find(w=>w.note===index);
       if(work)el(detail,'button','View '+work.name+' →').onclick=()=>demo(work.id);
     }
-    related('Links to note '+number,inverse[index]);related('Links from note '+number,item.next.map(x=>x-1));
+    const incomingAll=inverse[index], outgoingAll=item.next.map(x=>x-1);
+    const outSet=new Set(outgoingAll), inSet=new Set(incomingAll);
+    const mutual=outgoingAll.filter(i=>inSet.has(i));
+    const incomingOnly=incomingAll.filter(i=>!outSet.has(i));
+    const outgoingOnly=outgoingAll.filter(i=>!inSet.has(i));
+    related('Mutual links with note '+number,mutual,'mutual','↔');
+    related('Links to note '+number,incomingOnly,'incoming');
+    related('Links from note '+number,outgoingOnly,'outgoing');
     for(const [i,a] of links.entries()){
       if(i===id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
@@ -402,6 +416,15 @@
     if(!requested)expand.focus({preventScroll:true});
   }
   dialog.addEventListener('close',restore);
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog || e.detail === 0) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        dialog.close();
+      }
+    });
+  }
   expand.onclick=()=>dialog.open?dialog.close():openSky(current());
   menu.onchange=()=>choose(Number(menu.value));
   play.onclick=()=>playback(!paused);

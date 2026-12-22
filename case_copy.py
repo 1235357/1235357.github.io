@@ -8,22 +8,22 @@ CASES = {
     'agent-continue': (
         'Following a command from browser to Linux',
         '',
-        'Windows rejects the browser’s key before it sends anything to Linux. The first place to look is the pairing on Windows.'),
+        'Windows rejects the browser’s key before anything reaches Linux, so pairing on Windows is the first place to check.'),
     'artisk-agent-product': (
         'One case history for four specialists',
         'Customers can pick up where they left off when a new specialist takes over. I built four React views at Artisk that share the same case history.',
         'Each specialist sees the same case through a different view. My teammates and I wrote 41 checks for the app’s structure and citations.'),
     'browser-rag-evidence-inspector': (
         'Keeping search highlights on the right PDF',
-        'I gave each document and search its own ID. When a slow result arrives, the viewer checks both IDs before it highlights a passage.',
+        'I gave each document and search its own ID. When a slow result arrives, the viewer checks both before highlighting a passage.',
         'A reader switches to file B while the search in A is still running. The old result arrives too late to change the screen.'),
     'cs496-support-evidence-gate': (
         'Checking a device before suggesting a fix',
-        'For my CS 496 project I built a Python assistant that checks the device and software version before it drafts instructions.',
+        'For my CS 496 project, I built a Python assistant that verifies the device and software version before drafting instructions.',
         'If the version is missing, the assistant asks for it. If the guide covers a different version, the assistant stops.'),
     'debate-engine': (
         'Does the order of two answers change a review?',
-        'JerryshuaiwuDong and I built DebateEngine to track which suggestions survived a revision. I built ReviewReceipt to see whether a reviewer would choose the same answer twice.',
+        'JerryshuaiwuDong and I built DebateEngine to track which critiques survive a revision, and I built ReviewReceipt to test whether a blind reviewer chooses the same answer twice.',
         'The reviewer sees the answers in both orders, with the authors hidden. I match each vote to the original answer before comparing them.'),
     'financial-rag': (
         'Finding the number behind a financial answer',
@@ -31,7 +31,7 @@ CASES = {
         'In this sample report, both years share a row. The column heading tells us which number to use.'),
     'heterogeneous-systems': (
         'Running a large model on a 24 GB graphics card',
-        'Yingda Yu and I built a local service for AI models. I worked out which parts of the model to keep on the graphics card and which to store in system memory.',
+        'Yingda Yu and I built a local serving stack for AI models. I mapped which layers stay on the GPU and which spill to system memory.',
         'Keeping rarely used parts in system memory leaves more room on the GPU for the current conversation.'),
     'llava-gi': (
         'Finding repeated images in a medical dataset',
@@ -55,7 +55,7 @@ CASES = {
         'With access to the packaging chat, the assistant sees Thursday’s proposed shipping date. The training message stays private.'),
     'wku-ecommerce-agent': (
         'Planning stock for unusually busy days',
-        'I designed a way to test inventory forecasts against past demand. Each forecast uses the information a planner would have had that day.',
+        'I designed a backtest for inventory forecasts against past demand, using only the information a planner would have had that day.',
         'A well-calibrated 90th percentile forecast should cover demand about nine times in ten. The dots illustrate that target.'),
     'wku-overseas-lead-qualification': (
         'Which sales leads deserve a second look?',
@@ -64,7 +64,7 @@ CASES = {
     'zebra-techdocs': (
         'Finding the right Zebra guide for a scanner',
         '',
-        'The newer guide lists a text recognition setting. I used this kind of version mismatch as the starting point for a separate CS 496 prototype.'),
+        'The newer guide adds a text recognition setting. That kind of version mismatch later inspired my separate CS 496 prototype.'),
 }
 
 

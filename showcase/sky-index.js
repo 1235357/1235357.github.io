@@ -346,7 +346,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-techdocs.html",
   "title": "From a forum report to a documentation change",
   "part": "Support and review",
-  "intro": "You’re uploading a file from a handheld scanner to a server. The screen asks for the destination, but the manual calls it a “source file.” Our team could show a writer the conflicting words right away. Recommending an address to enter would take a check against the right version.",
+  "intro": "You’re uploading a file from a handheld scanner to a server. The screen asks for the destination, yet the manual calls the same field a “source file.” Our team could show a writer that conflict right away, while recommending an address to enter takes checking the right version.",
   "next": [
    35,
    37
@@ -356,7 +356,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-02-versioned-triage.html",
   "title": "One scanner, two manuals",
   "part": "Support and review",
-  "intro": "A developer wants a scanner to read the words on a label. The manual explains how to take a picture. I’d check which build the scanner runs before suggesting a setting.",
+  "intro": "A developer wants a scanner to read printed words from a label, yet the manual only explains how to take a picture. Before suggesting a setting, I would check which build the scanner runs.",
   "next": [
    37,
    34
@@ -366,7 +366,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-03-rank-the-right-faq.html",
   "title": "An unchanged total hid a regression",
   "part": "Support and review",
-  "intro": "Filtering out common words put the answer about NFC tags first and pushed the reboot instructions down to second. Both versions got two of three questions right on the first try.",
+  "intro": "Filtering out common words lifted the NFC answer to first place and pushed the reboot instructions down to second, yet both search versions still got two of three questions right on the first try.",
   "next": [
    6,
    35,
@@ -397,7 +397,7 @@ window.knowledgeNotes = [
   "url": "blog-debate-engine.html",
   "title": "The objection that disappeared",
   "part": "Support and review",
-  "intro": "Click Export twice and you might get two files. In this example, one AI reviewer spots the race between requests. GitHub shows no warning. I followed the reviewer’s comment into the summary.",
+  "intro": "Click Export twice and you might get two files. One automated reviewer spots the race between requests, yet GitHub shows no warning, so I followed the reviewer’s objection into the summary.",
   "next": [
    14,
    40,
@@ -408,7 +408,7 @@ window.knowledgeNotes = [
   "url": "blog-debate-engine-02-quorum-and-partial-review.html",
   "title": "When a reviewer drops out",
   "part": "Support and review",
-  "intro": "A nurse works from 10 p.m. Tuesday to 6 a.m. Wednesday. Two automated reviews come back, but the reviewer checking midnight times out. I’d check for missing hours before approving the roster change.",
+  "intro": "A nurse works overnight from 10 p.m. Tuesday to 6 a.m. Wednesday. Two automated reviews return while the reviewer checking midnight boundaries times out, so I would verify the missing hours before approving the roster change.",
   "next": [
    39,
    18
@@ -436,7 +436,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-video-evidence.html",
   "title": "Finding the clip behind a plan",
   "part": "Video, data and writing",
-  "intro": "Our planner picked time bin 7 for two tasks. It got all three soap-making steps right. For cooking salmon, it chose the wrong recording and missed the second step.",
+  "intro": "Our planner picked time bin 7 for two tasks: on soap making it matched all three steps in the right clip, whereas on cooking salmon it chose the wrong recording and missed the second step.",
   "next": [
    45,
    44
@@ -466,7 +466,7 @@ window.knowledgeNotes = [
   "url": "blog-llava-gi.html",
   "title": "A training image in the validation set",
   "part": "Video, data and writing",
-  "intro": "I matched 322 predictions to validation questions. Sixteen of those questions used the same picture. Its ID also appeared in the training data.",
+  "intro": "When I matched 322 saved predictions to their validation questions, 16 pointed to the same picture, whose image ID also appeared in training.",
   "next": [
    47
   ]

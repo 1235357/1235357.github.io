@@ -119,3 +119,196 @@ function attachSketches() {
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
 }
 attachSketches();
+
+// Tap-to-zoom preview for project drawings. Without JS, the anchor opens the standalone SVG.
+function attachSketchZoom() {
+  const links = [...document.querySelectorAll('.sketch-scroll a')];
+  if (!links.length || typeof HTMLDialogElement === 'undefined' || !('showModal' in HTMLDialogElement.prototype)) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'sketch-zoom';
+  dialog.className = 'sketch-dialog';
+  dialog.setAttribute('closedby', 'any');
+  dialog.setAttribute('aria-label', 'Zoomed project drawing');
+
+  const inner = document.createElement('div');
+  inner.className = 'sketch-dialog-inner';
+
+  const bar = document.createElement('div');
+  bar.className = 'sketch-dialog-bar';
+  const title = document.createElement('span');
+  title.className = 'sketch-dialog-title';
+  title.textContent = 'Project drawing';
+
+  const controls = document.createElement('div');
+  controls.className = 'sketch-dialog-controls';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', 'Drawing zoom controls');
+
+  const zoomOut = document.createElement('button');
+  zoomOut.type = 'button';
+  zoomOut.className = 'sketch-zoom-step';
+  zoomOut.setAttribute('aria-label', 'Zoom out');
+  zoomOut.textContent = '−';
+
+  const zoomLevel = document.createElement('button');
+  zoomLevel.type = 'button';
+  zoomLevel.className = 'sketch-zoom-level';
+  zoomLevel.setAttribute('aria-label', 'Reset zoom');
+  zoomLevel.title = 'Fit drawing';
+  zoomLevel.textContent = '100%';
+
+  const zoomIn = document.createElement('button');
+  zoomIn.type = 'button';
+  zoomIn.className = 'sketch-zoom-step';
+  zoomIn.setAttribute('aria-label', 'Zoom in');
+  zoomIn.textContent = '+';
+
+  const openRaw = document.createElement('a');
+  openRaw.textContent = 'Open SVG ↗';
+  openRaw.target = '_blank';
+  openRaw.rel = 'noopener';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'sketch-dialog-close';
+  closeBtn.setAttribute('aria-label', 'Close zoomed drawing');
+  closeBtn.textContent = 'Close ×';
+
+  controls.append(zoomOut, zoomLevel, zoomIn, openRaw, closeBtn);
+  bar.append(title, controls);
+
+  const stage = document.createElement('div');
+  stage.className = 'sketch-dialog-stage';
+  const canvas = document.createElement('div');
+  canvas.className = 'sketch-dialog-canvas';
+  const previewImg = document.createElement('img');
+  previewImg.alt = '';
+  canvas.append(previewImg);
+  stage.append(canvas);
+
+  const caption = document.createElement('p');
+  caption.className = 'sketch-dialog-caption';
+  caption.hidden = true;
+
+  inner.append(bar, stage, caption);
+  dialog.append(inner);
+  document.body.append(dialog);
+
+  let scale = 1;
+  let trigger = null;
+  let drag = null;
+
+  function applyScale(next, keepCenter = false) {
+    const prevWidth = canvas.offsetWidth || 1;
+    const prevHeight = canvas.offsetHeight || 1;
+    const cx = (stage.scrollLeft + stage.clientWidth / 2) / prevWidth;
+    const cy = (stage.scrollTop + stage.clientHeight / 2) / prevHeight;
+    scale = Math.max(1, Math.min(4, Math.round(next * 100) / 100));
+    const base = Math.max(240, Math.min(stage.clientWidth - 32, 1080));
+    canvas.style.width = Math.round(base * scale) + 'px';
+    zoomLevel.textContent = Math.round(scale * 100) + '%';
+    zoomOut.disabled = scale <= 1;
+    zoomIn.disabled = scale >= 4;
+    stage.classList.toggle('is-zoomed', scale > 1);
+    if (keepCenter && scale > 1) {
+      requestAnimationFrame(() => {
+        stage.scrollLeft = Math.max(0, cx * canvas.offsetWidth - stage.clientWidth / 2);
+        stage.scrollTop = Math.max(0, cy * canvas.offsetHeight - stage.clientHeight / 2);
+      });
+    } else if (scale <= 1) {
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+    }
+  }
+
+  zoomOut.addEventListener('click', () => applyScale(scale / 1.35, true));
+  zoomIn.addEventListener('click', () => applyScale(scale * 1.35, true));
+  zoomLevel.addEventListener('click', () => applyScale(1));
+  closeBtn.addEventListener('click', () => dialog.close());
+  canvas.addEventListener('dblclick', () => applyScale(scale > 1.2 ? 1 : 2, true));
+
+  stage.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const factor = Math.exp(-Math.max(-100, Math.min(100, e.deltaY * (e.deltaMode ? 16 : 1))) * 0.004);
+    applyScale(scale * factor, true);
+  }, {passive: false});
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || scale <= 1) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop};
+    stage.classList.add('is-dragging');
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    stage.scrollLeft = drag.left - (e.clientX - drag.x);
+    stage.scrollTop = drag.top - (e.clientY - drag.y);
+  });
+  function stopDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    stage.classList.remove('is-dragging');
+  }
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, stopDrag);
+
+  dialog.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); applyScale(scale * 1.35, true); }
+    else if (e.key === '-') { e.preventDefault(); applyScale(scale / 1.35, true); }
+    else if (e.key === '0') { e.preventDefault(); applyScale(1); }
+  });
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog || e.detail === 0) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        dialog.close();
+      }
+    });
+  }
+
+  dialog.addEventListener('close', () => {
+    drag = null;
+    stage.classList.remove('is-dragging');
+    trigger?.focus({preventScroll: true});
+  });
+
+  addEventListener('resize', () => {
+    if (dialog.open) applyScale(scale);
+  });
+
+  for (const link of links) {
+    link.setAttribute('aria-label', 'Zoom project drawing');
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+      const sourceImg = link.querySelector('img');
+      if (!sourceImg) return;
+      event.preventDefault();
+      trigger = link;
+      previewImg.src = sourceImg.currentSrc || sourceImg.src || link.href;
+      previewImg.alt = sourceImg.alt || '';
+      openRaw.href = link.href;
+      const heading = document.querySelector('main h1')?.textContent?.trim();
+      title.textContent = heading || 'Project drawing';
+      const figcap = link.closest('.sketch')?.querySelector('figcaption');
+      if (figcap) {
+        const clone = figcap.cloneNode(true);
+        for (const a of clone.querySelectorAll('a')) a.remove();
+        const text = clone.textContent.trim();
+        caption.textContent = text;
+        caption.hidden = !text;
+      } else {
+        caption.hidden = true;
+      }
+      dialog.showModal();
+      const initial = innerWidth < 640 ? 1.8 : 1;
+      applyScale(initial);
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+      closeBtn.focus({preventScroll: true});
+    });
+  }
+}
+attachSketchZoom();

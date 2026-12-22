@@ -22,7 +22,7 @@ class Work:
 WORK = (
     Work('agent-continue', 'Agent Continue', 'Browser automation', 'agent-continue',
          'blog-ac-03-l1-l6-recovery',
-         'I built a browser extension and a Windows bridge that send commands to Linux. Six checks help me locate a failure.',
+         'I built a browser extension and a Windows bridge that send commands to Linux. Six checks pinpoint where a command stopped.',
          'Why did the command stop?',
          ('Key rejected', 'Paused by user'),
          (('Windows rejected the browser’s key.', 'Linux never saw the command.'),
@@ -30,7 +30,7 @@ WORK = (
          ('Releases', 'https://github.com/Spartina-Technology/agent-continue/releases')),
     Work('weflow-harness', 'WeFlow', 'Agent permissions', 'weflow-harness',
          'blog-weflow-09-project-hint-and-scope',
-         'I built a test for WeFlow, a chat app by Yingda Yu and contributors. It checks which messages an assistant can find.',
+         'I built a test harness for WeFlow, a chat app by Yingda Yu and contributors, to check which messages an assistant can read.',
          'When will the package ship?',
          ('Packaging only', 'Both rooms'),
          (('Thursday is tentative.', 'Only the packaging team’s proposal is visible.'),
@@ -91,7 +91,7 @@ def page(title, body):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="theme-color" content="#fbf8ef">
-<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Try four examples from my work on AI agents, document search and developer tools.">
+<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Try four examples from my work on AI agents, document search, and developer tools.">
 <link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css">
 <noscript><style>.toggle,.switches{{display:none}}</style></noscript><script defer src="resume.js"></script>
@@ -124,7 +124,7 @@ def orbit():
       <button type="button" class="expand" aria-haspopup="dialog">Expand ↗</button>
     </div>
     </div></div>
-    <dialog id="sky" aria-label="Knowledge orbits">
+    <dialog id="sky" closedby="any" aria-label="Knowledge orbits">
       <div class="sky-layout"><div class="sky-wide"></div>
       <aside class="sky-aside">
         <header><h2>Knowledge orbits</h2><small>4 projects · 51 notes</small></header>

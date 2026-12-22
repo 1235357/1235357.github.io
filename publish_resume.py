@@ -35,7 +35,7 @@ def bridge(dest, title):
 
 
 def case(text, work):
-    text = text.replace('</head>', '<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="../case.css"></head>', 1)
+    text = text.replace('</head>', '<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="../case.css"><script src="../resume.js" defer></script></head>', 1)
     text = re.sub(r'<header class="site-header portfolio-header">.*?</header>',
                   lambda _:masthead('../'),text,count=1,flags=re.S)
     scope = re.search(r'<section [^>]*id="project-scope".*?</section>', text, re.S)
@@ -46,7 +46,7 @@ def case(text, work):
     text = re.sub(r'<section class="portfolio-section project-brief-nav".*?</section>',
                   lambda _:siblings,text,flags=re.S)
     if work:
-        text = text.replace('</head>', '<link rel="stylesheet" href="../peek.css"><script src="../resume.js" defer></script></head>', 1)
+        text = text.replace('</head>', '<link rel="stylesheet" href="../peek.css"></head>', 1)
         text = re.sub(r'<p class="case-path-link">.*?</p>', '', text, count=1, flags=re.S)
         if work.key == "weflow-harness":
             text = text.replace('>WeFlow-Harness</h1>', '>WeFlow · Who can search a chat?</h1>')
@@ -59,6 +59,11 @@ def case(text, work):
         text = re.sub(r'<p class="hero-intro">.*?</p>', '', text, count=1, flags=re.S)
         text = re.sub(r'<p class="course-bridge showcase-boundary">.*?</p>',
                       lambda _:f'<p class="course-bridge showcase-boundary">{escape(work.role)}</p>', text,count=1,flags=re.S)
+    text = re.sub(
+        r'<a href="\.\./figures/([\w-]+)\.drawio"[^>]*>Download editable Draw\.io XML →</a>',
+        r'<a href="../figures/\1.excalidraw" download="\1.excalidraw">Edit in Excalidraw ↓</a>',
+        text,
+    )
     return text.replace('<span>Engineering notes.</span>', '').replace('v5.9.1 Releases','Releases')
 
 
@@ -121,8 +126,24 @@ def reading_surface(text, filename, prefix):
     if filename in {'index.html', 'agent-continue.html', 'privacy.html'}:
         text = re.sub(r'<header class="site-header.*?</header>', lambda _:masthead(prefix),
                       text, count=1, flags=re.S)
+    elif filename in {'inspector.html', 'notebook.html', 'systems-lab.html'}:
+        def unify_lab_header(m):
+            hdr = m.group(0)
+            label_m = re.search(r'<span class="brand-name">(.*?)</span>', hdr, re.S)
+            lab_label = label_m.group(1).strip() if label_m else ''
+            byline = f'<span class="brand-byline">/ {lab_label}</span>' if lab_label else ''
+            sig = (f'<a class="brand signature" href="{prefix}index.html" target="_top" '
+                   f'aria-label="Zhentong (Tony) Ye — Portfolio Home">'
+                   f'<img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">'
+                   f'<span class="brand-copy"><span class="brand-name">Zhentong <i>(Tony)</i> Ye</span>'
+                   f'{byline}</span></a>')
+            hdr = re.sub(r'^<header(?:\s+class="[^"]*")?>', '<header class="site-header lab-masthead">', hdr, count=1)
+            hdr = re.sub(r'<a class="brand".*?</a>', lambda _: sig, hdr, count=1, flags=re.S)
+            return hdr
+        text = re.sub(r'<header(?:\s+class="site-header")?>.*?</header>', unify_lab_header, text, count=1, flags=re.S)
     if filename == 'agent-continue.html':
         text = text.replace('PART III · AGENT CONTINUE v5.9.1','Agent Continue / Windows and Linux')
+        text = text.replace('<span>Engineering notes.</span>', '')
     return text.replace('content="#fafaf8"', 'content="#fbf8ef"')
 
 

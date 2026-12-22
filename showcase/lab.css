@@ -6,13 +6,29 @@
   --tint:#e9ecfa;--ui:var(--font-reading);--gutter:clamp(1.1rem,5vw,4rem);--max-w:75rem
 }
 body{background:var(--sheet);font-weight:420}
-body>header .brand-name{font:540 clamp(1.35rem,2vw,1.7rem)/1.16 var(--book);letter-spacing:-.035em}
-body>header .brand-byline{font-size:.97rem}
-body>header .brand{gap:.8rem}
+html.embedded-lab .lab-masthead,body.embedded-lab .lab-masthead{display:none}
+body>header.lab-masthead{
+  padding:1.15rem var(--gutter);
+  border-bottom:1px solid var(--line);
+  gap:.5rem 1.25rem;
+}
+body>header .brand{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:.8rem;color:var(--ink);text-decoration:none}
+body>header .brand.signature img{
+  width:46px;height:46px;object-fit:cover;object-position:50% 19%;
+  border-radius:50%;outline:1px solid #1b2d491f;outline-offset:-1px;flex:none;
+}
+body>header .brand-copy{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:.1rem .48rem;min-width:0}
+body>header .brand-name{font:580 clamp(1.26rem,1.65vw,1.48rem)/1.1 var(--book);letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
+body>header .brand-name i{font-weight:440;font-style:italic;color:var(--blue)}
+body>header .brand-byline{font:500 .8rem/1.35 var(--mono);color:var(--gray)}
 body>header .gz-brand-mark{display:none}
-body>header .lab-navigation a{font:520 1rem/1.3 var(--ui)}
-body>header .lab-navigation a:last-child{color:var(--blue)}
-.lab-navigation a:hover,.sl-doc-link:hover,.nb-doc-link:hover{text-decoration:underline;text-underline-offset:.22rem}
+body>header .lab-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem clamp(.85rem,1.5vw,1.3rem)}
+body>header .lab-navigation a{font:520 .95rem/1.4 var(--ui);color:var(--ink);min-height:44px;padding-block:.5rem}
+body>header .lab-navigation a:last-child{color:var(--blue);font-weight:560}
+@media(hover:hover){
+  body>header .brand:hover .brand-name{text-decoration:underline;text-underline-offset:.25em}
+  .lab-navigation a:hover,.sl-doc-link:hover,.nb-doc-link:hover{text-decoration:underline;text-underline-offset:.22rem}
+}
 :is(.nb-shell,.sl-shell) :is(.sl-hero,.nb-hero),main .lead{padding:1.5rem 0 1.9rem;align-items:center}
 :is(.nb-shell,.sl-shell) :is(.nb-hero-copy,.sl-hero-copy){max-width:46rem}
 :is(.nb-shell,.sl-shell) :is(.nb-hero,.sl-hero) h1,main .lead-copy h1,
@@ -36,24 +52,52 @@ main .sl-seg-group{overflow:hidden}
 main :is(.nb-btn,.sl-btn,.workspace button){font-weight:570}
 main .workspace .panel{background:var(--surface);border-color:var(--line-subtle)}
 main .workspace .eyebrow{color:var(--blue);font:500 .85rem/1.44 var(--mono);letter-spacing:.02em}
-body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);background:var(--sheet)}
+body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f2efe4;background:var(--sheet)}
 .agent-continue-page .showcase-hero:not(:has(aside)){display:block}
 .agent-continue-page .portfolio-section :is(.methodology-grid,.education-grid){grid-template-columns:1fr;gap:0}
 .agent-continue-page .portfolio-section .methodology-card{background:none;padding:1.65rem 0;border:0;border-top:1px solid var(--line)}
 .agent-continue-page .methodology-card p{max-width:77ch}
-.agent-continue-page .ac-summary-panel{border:0;background:#f2efe4}
+.agent-continue-page .ac-summary-panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:.6rem;padding:1.45rem 1.55rem;
+}
+.agent-continue-page .ac-summary-panel .eyebrow{margin-bottom:.75rem;color:var(--blue)}
 .agent-continue-page .hero-actions{font-weight:510}
-.agent-continue-page .hero-actions .primary-link{border-radius:.35rem;font-weight:550}
+.agent-continue-page .hero-actions .primary-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  width:auto;min-height:2.9rem;padding:.68rem 1.2rem;border-radius:.35rem;font-weight:550;
+}
+.agent-continue-page .hero-actions .primary-link span{margin-left:0}
+body.rag-index-page{--paper:var(--sheet);--panel:#fffef9;background:var(--sheet)}
 .rag-index-page .rag-hero-copy h1 em{color:var(--blue)}
 .rag-index-page .rag-intro{font:425 1.15rem/1.56 var(--ui)}
 .rag-index-page :is(.journal-track,.rag-guide-section,.source-exercise) h2{font:500 clamp(1.8rem,3.6vw,2.6rem)/1.14 var(--book);letter-spacing:-.03em}
 @media(max-width:68rem){main :is(.sl-disclaimer,.nb-disclaimer){max-width:60ch}}
+@media(max-width:49rem){
+  :root{--gutter:1.25rem}
+  body>header.lab-masthead{padding:calc(.9rem + env(safe-area-inset-top,0px)) var(--gutter) .35rem;gap:.35rem .8rem}
+  body>header .brand{gap:.64rem}
+  body>header .brand.signature img{width:2.55rem;height:2.55rem}
+  body>header .brand-name{font-size:1.34rem}
+  body>header .brand-byline{font-size:.78rem}
+  body>header .lab-navigation{width:100%;gap:.1rem 1rem}
+  body>header .lab-navigation a{min-height:2.6rem;padding-block:.35rem;font-size:.92rem}
+  body.rag-index-page main{width:var(--frame);max-width:var(--frame);padding-inline:0;margin:1.35rem auto 2.8rem}
+  body.rag-index-page .rag-guide-hero{padding:1rem 0 2rem;gap:1.5rem}
+  body.rag-index-page .evidence-routes,body.rag-index-page .rag-launch-card,body.rag-index-page .evidence-map{padding:1.25rem}
+}
 @media(max-width:43rem){
-  body>header .lab-navigation{gap:.15rem 1.2rem}
-  body>header .lab-navigation a{min-height:2.5rem;font-size:.94rem}
-  :is(.nb-shell,.sl-shell) :is(.nb-hero,.sl-hero),main .lead{padding:.45rem 0 1.3rem}
-  :is(.sl-hero,.nb-hero) :is(.sl-hero-desc,.nb-hero-desc),main .lead-copy>p{font-size:1.04rem}
-  main :is(.sl-disclaimer,.nb-disclaimer){font-size:1.1rem}
+  :root{--gutter:1.15rem}
+  body>header.lab-masthead{padding:calc(.85rem + env(safe-area-inset-top,0px)) var(--gutter) .3rem}
+  body>header .lab-navigation{gap:.08rem .9rem}
+  body>header .lab-navigation a{min-height:2.5rem;font-size:.9rem}
+  main,main.nb-shell,main.sl-shell{padding-inline:var(--gutter)}
+  main{padding-top:1.05rem;padding-bottom:2.6rem}
+  body.agent-continue-page .personal-hero{padding:1.6rem 0 1.4rem;gap:1.4rem}
+  body.agent-continue-page .ac-summary-panel{padding:1.2rem 1.25rem}
+  :is(.nb-shell,.sl-shell) :is(.nb-hero,.sl-hero),main .lead{padding:.45rem 0 1.25rem}
+  :is(.sl-hero,.nb-hero) :is(.sl-hero-desc,.nb-hero-desc),main .lead-copy>p{font-size:1.02rem;line-height:1.55}
+  main :is(.sl-disclaimer,.nb-disclaimer){font-size:1.06rem}
+  main .workspace .panel{padding:1.1rem}
   main :is(.nb-cell-body,.sl-cell-body){padding-top:.4rem}
   main :is(.nb-cell-header,.sl-cell-header) h2{overflow-wrap:anywhere}
 }
