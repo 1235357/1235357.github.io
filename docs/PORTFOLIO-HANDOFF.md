@@ -2,6 +2,14 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - A forecast exercise for the next dashboard lesson
+
+Can a forecast look more accurate just because someone refreshed a dashboard? Try this fictional example. On Monday a planner predicts 100 arrivals for Friday. On Thursday the planner revises the forecast to 118. Friday ends with 120 arrivals. A dashboard that keeps only the latest revision shows an absolute error of 2. The team that scheduled staff on Monday faced an error of 20.
+
+Ask the planner when the staffing decision became final. Store the target date and time each revision became available. For each decision, select the last revision available by that cutoff. Show its timestamp next to the forecast and actual count. Leave the comparison empty if no forecast was available.
+
+For a regression test, add Thursday's revision after scoring Monday. Monday's error must stay at 20. Connect this exercise to [the NewsPulse cutoff example](../project_blogs/blog-newspulse-cs310.md). Keep it labeled as a practice problem.
+
 ## December 21 - 24 of 51 articles reviewed
 
 [NewsPulse 1](../project_blogs/blog-newspulse-cs310.md) separates the UTC news bucket from the market close. Change Tuesday in the Python example. Monday stays at 2.0. Using the full series trips the assertion. The test checks normalization only. A historical cutoff also needs arrival times.
