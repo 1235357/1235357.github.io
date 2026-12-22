@@ -86,6 +86,6 @@ These zero-dependency Python helpers live in the [research-english-academic-pape
 A teammate suggests “Pooling consistently improved joint success on the 16-bin grid.” Does adding the grid condition settle the question?
 
 <details>
-<summary>Check the word “consistently”</summary>
+<summary>Check yourself. Revisit the word “consistently”</summary>
 <p>The grid condition identifies which row to read. That row gives one aggregate difference. To say the gain held across datasets or runs, you would need a result for each one. For this table, write “On three-action NIV with 16-bin references, pooling led by 2.40 percentage points.”</p>
 </details>
