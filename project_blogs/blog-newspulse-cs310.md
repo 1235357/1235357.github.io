@@ -4,7 +4,7 @@ category: "Evaluation & Systems"
 domain: "serverless-time-series"
 status: "published"
 created: "2026-11-28"
-updated: "2026-12-11"
+updated: "2026-12-21"
 source_type: "project-deep-dive"
 metadata_version: "2.0"
 tags:
@@ -20,15 +20,17 @@ tags:
 
 # When NewsPulse can use a headline in its backtest
 
-An earnings headline drops at 5:30 PM on Monday—ninety minutes after the stock market closed—yet it carries the exact same calendar date as Monday's closing price. Join news sentiment and daily prices on `date` alone, and your backtest quietly trades Monday's close using news nobody could have read before the bell.
+Suppose a company announces earnings at 5:30 p.m. in New York on Monday. Could I have used that headline to trade at 4 p.m.? Of course not. But if I join two tables on Monday’s date, the headline and the closing price land on the same row.
 
-Honest walk-forward backtesting isolates each decision day: fit normalization statistics and lag choices strictly on prior days, score predictions only against a later trading-day return, and validate every handoff between serverless stages.
+I wrote the signal and backtest handler and the Python command-line client for NewsPulse, our Northwestern CS 310 team project. The line I had to draw was between the day a headline belongs to and the moment a reader could act on it.
+
+NewsPulse groups headlines by UTC day. The announcement fits inside Monday’s UTC bucket, which closes hours after the New York market. I can use that completed bucket to study a later return. To simulate a 4 p.m. decision, I would need to check when each headline actually reached the system and cut the input off at 4 p.m.
 
 <a id="1-three-stage-serverless-architecture-op-1-op-3"></a>
 
 ## Three-stage serverless pipeline
 
-The command-line client (CLI) invokes three AWS Lambda handlers in sequence over shared DynamoDB tables, stopping downstream calls whenever an upstream contract check fails. Read Figure 1 across both bands: the top lane traces the three sequential Lambda stages over DynamoDB, while the bottom lane separates strict chronological signal fitting from live AWS versus local synthetic demo modes.
+I split the client’s work into three calls. Follow the top row of Figure 1 and ask what the next call needs. For example, if Correlation fails to save the prices, Signal has no complete price history to score against. The client stops there.
 
 <figure class="kunling-figure" id="newspulse-serverless-pipeline-figure">
 <div class="diagram-scroll-frame"><img src="figures/newspulse-serverless-pipeline.svg" alt="Client calls Analyze, Correlation, and Signal sequentially over DynamoDB while separating prior-data signal fitting from demo modes." loading="eager" decoding="async"></div>
@@ -63,15 +65,26 @@ On decision date **Monday, July 20** (with selected `lag = 1`):
 | Monday closing return | **Excluded** from fit & baseline |
 | Tuesday closing return | Out-of-sample scoring target |
 
-You can test whether a rolling normalizer leaks future data locally in five lines of Python by perturbing a future day and asserting day `t`'s z-score does not move:
+Try changing Tuesday’s news. What should happen to Monday’s score? In this small example the two earlier observations are 1 and 3. Their mean is 2 and their standard deviation is 1. Monday’s 4 is two standard deviations above that mean.
 
 ```python
-def causal_zscore(series: list[float], t: int, lookback: int = 30) -> float:
-    prior = series[max(0, t - lookback):t]
-    mean = sum(prior) / len(prior)
-    std = (sum((x - mean) ** 2 for x in prior) / len(prior)) ** 0.5
-    return (series[t] - mean) / std  # mutating series[t+1:] leaves causal_zscore(series, t) bit-identical
+from statistics import mean, pstdev
+
+def score(values, t):
+    prior = values[max(0, t - 30):t]
+    if len(prior) < 2 or pstdev(prior) == 0:
+        return None
+    return (values[t] - mean(prior)) / pstdev(prior)
+
+news = [1, 3, 4, 5]  # Thursday, Friday, Monday, Tuesday
+before = score(news, 2)
+news[3] = 500
+after = score(news, 2)
+print(before, after)
+assert before == after == 2.0
 ```
+
+Both numbers print as `2.0`. Now replace the slice with `values[:]` and run it again. The assertion fails. Tuesday has changed the scale we used on Monday. This test catches that particular mistake. It cannot tell us when Monday’s headlines arrived.
 
 <a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
 <a id="4-concrete-stage-to-stage-json-contracts-op-1-op-2-op-3"></a>
@@ -84,7 +97,9 @@ In the public console's fixed **Synthetic example** (`AAPL`, 90 days: `270` arti
 {"ticker":"AAPL","signal":"neutral","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}
 ```
 
-Neutral calls, missing future targets, and flat zero returns are excluded from both accuracy denominators. An offline weekday test fixture verifies exact `11/14` (rule) versus `5/14` (always-up baseline) accounting.
+In the example, the rule got 9 of 20 right. Always predicting an increase got 11 right. Why divide by 20 when we started with 270 articles? Several articles can contribute to one day. We also skip neutral calls, missing future returns and flat days for both methods.
+
+A separate weekday test uses deliberately chosen inputs and gives 11/14 for the rule and 5/14 for always predicting an increase. The winner flips. The useful check is whether both methods counted the same 14 cases.
 
 <a id="failure-mode-guards-across-serverless-hops"></a>
 
@@ -96,7 +111,11 @@ Signal rejects incomplete price snapshots (instructing the caller to rerun Corre
 
 ## How our CS 310 team structured NewsPulse {#applied-in-newspulse-cs-310}
 
-NewsPulse was our Northwestern CS 310 team project with Hong-ming Tan and Jintao Wang, where I built the signal/backtest handler and Python CLI. The [public console repository](https://github.com/1235357/newspulse-cs310-demo) ([pinned console](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html)) keeps fixed synthetic mode, live caller-supplied AWS endpoints, and labeled pasted imports separate. Note one subtle wording boundary: while console copy mentions excluding same-day news, the backend reads decision-date UTC news and scores strictly on a later trading day; fixtures test causal hygiene rather than live trading returns. Continue to [Chapter 2](blog-newspulse-02-keep-the-run-together.html) for multi-step run identity, or read the [NewsPulse brief](projects/newspulse-cs310.html).
+I worked with Hong-ming Tan and Jintao Wang. In the [public console](https://github.com/1235357/newspulse-cs310-demo), choose **Synthetic example** to reproduce the numbers above. You can also supply AWS endpoints or paste results from a previous run.
+
+One phrase in the [console](https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html) about excluding same-day news can mislead you. Monday’s news goes into the signal. Monday’s return stays out of the fit. Tuesday supplies the answer for a one-day lag.
+
+What happens if you change the date range between calls? [Try it in Chapter 2](blog-newspulse-02-keep-the-run-together.html) or [open the project brief](projects/newspulse-cs310.html).
 
 <a id="6-unseen-diagnostic-self-check-transfer-test"></a>
 

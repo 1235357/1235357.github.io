@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 24 of 51 articles reviewed
+
+[NewsPulse 1](../project_blogs/blog-newspulse-cs310.md) separates the UTC news bucket from the market close. Change Tuesday in the Python example. Monday stays at 2.0. Using the full series trips the assertion. The test checks normalization only. A historical cutoff also needs arrival times.
+
 ## December 21 - 23 of 51 articles reviewed
 
 [NewsPulse 2](../project_blogs/blog-newspulse-02-keep-the-run-together.md) contrasts a changed time window with two equal headcounts that hide different IDs. Both JS exercises run in Node. The second is synthetic practice inspired by a reporting task. Keep it separate from the course implementation.
