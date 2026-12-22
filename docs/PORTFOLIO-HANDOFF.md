@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 27 of 51 articles reviewed
+
+[Zebra 1](../project_blogs/blog-zebra-techdocs.md) asks which problem a writer can verify without hearing back from the developer. The 54 forum posts and nine examples came from separate reviews. Never calculate a defect rate from those counts. The support pilot remains a proposal.
+
 ## December 21 - 26 of 51 articles reviewed
 
 [Zebra 2](../project_blogs/blog-zebra-02-versioned-triage.md) now asks whether a capture setting must survive a profile switch. The exercise sends a listed field with unconfirmed patch support to the release notes. Keep the example separate from the practicum deliverables.
