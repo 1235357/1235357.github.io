@@ -516,3 +516,7 @@ Try a small test with invented data. Put two confirmations for different positio
 ### 21 Dec 2026 | Can I save this test draft?
 
 [Email MCP 3](../project_blogs/blog-email-03-oauth-cloud-deploy.md) compares two fictional previews with identical login and send settings. Ask readers to identify the database before writing, then change the deployment and ask which observation has expired. Keep these examples separate from live deployment results. Count this article once.
+
+### 21 Dec 2026 | Same draft, different counts
+
+[Writing guide 2](../project_blogs/blog-academic-writing-02-sentence-count.md) asks the reader to find the missing sentence. Reproduced with 036777d and ee478d9 on the six-sentence fixture. Counts were 5 and 6, CV 0.129 and 0.234. Adding “surprisingly” gave 6 and 0.174 in both revisions. Keep the input fixed when comparing instruments and the instrument fixed when comparing edits.
