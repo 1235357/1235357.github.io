@@ -2,6 +2,10 @@
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
+## December 21 - 33 of 51 articles reviewed
+
+[LLaVA-GI 1](../project_blogs/blog-llava-gi.md) uses both dataset.json files and validation/answer1.jsonl at a856fa5. Python returned 322 19 0 and 1 16. The remaining 306 rows are a count, not a rescored model. Keep the distinction between matching an ID and matching pixels.
+
 ## December 21 - 32 of 51 articles reviewed
 
 [LLaVA-GI 2](../project_blogs/blog-llava-gi-02-question-through-inference.md) separates executable lookup from missing question input at a856fa5. The Python echo demo matches all four printed lines. Empty input is deliberate in the demo only. When measuring AI usage, count requests at the receiving end and check outcomes separately. Next, compare the image split in chapter 1.
