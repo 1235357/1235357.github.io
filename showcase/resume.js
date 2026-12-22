@@ -41,3 +41,59 @@ if (projects.length) {
 for (const target of document.querySelectorAll('[data-legacy]')) {
   if ('#' + target.id === location.hash) location.replace(target.href);
 }
+
+// One small preview for a related project. The link itself always navigates.
+function attachSketches() {
+  const links = document.querySelectorAll('a[data-sketch]');
+  if (!links.length) return;
+  const preview = document.createElement('aside');
+  preview.id = 'peer-preview';
+  preview.className = 'peer-preview';
+  preview.setAttribute('role', 'tooltip');
+  preview.hidden = true;
+  const caption = document.createElement('div');
+  const image = document.createElement('img');
+  image.alt = '';
+  image.width = 906;
+  image.height = 263;
+  preview.append(caption,image);
+  document.body.append(preview);
+  let active, timer;
+  function hide() {
+    clearTimeout(timer);
+    active?.removeAttribute('aria-describedby');
+    active = null;
+    preview.hidden = true;
+  }
+  function show(link) {
+    hide();
+    if (innerHeight < 450 || link.closest('[hidden]')) return;
+    active = link;
+    caption.textContent = link.dataset.caption;
+    image.src = link.dataset.sketch;
+    link.setAttribute('aria-describedby',preview.id);
+    preview.hidden = false;
+    const r = link.getBoundingClientRect();
+    const h = preview.offsetHeight;
+    preview.style.left = Math.max(12,Math.min(r.left,innerWidth-preview.offsetWidth-16))+'px';
+    preview.style.top = Math.max(8,r.top > h+16 ? r.top-h-8 : r.bottom+8)+'px';
+  }
+  function delay(fn,ms) {
+    clearTimeout(timer);
+    timer = setTimeout(fn,ms);
+  }
+  for (const link of links) {
+    link.addEventListener('pointerenter',e=>{
+      if(e.pointerType==='mouse') delay(()=>show(link),240);
+    });
+    link.addEventListener('pointerleave',()=>delay(hide,200));
+    link.addEventListener('focus',()=>{ if(link.matches(':focus-visible')) show(link); });
+    link.addEventListener('blur',hide);
+    link.addEventListener('click',hide);
+  }
+  preview.addEventListener('pointerenter',()=>clearTimeout(timer));
+  preview.addEventListener('pointerleave',hide);
+  for(const event of ['scroll','resize','popstate','pagehide']) addEventListener(event,hide);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
+}
+attachSketches();

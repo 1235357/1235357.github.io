@@ -1,0 +1,10 @@
+.peer-preview {
+  position:fixed;z-index:40;box-sizing:border-box;
+  width:min(31rem,calc(100vw - 2rem));padding:.9rem;
+  border:1px solid #b7bfd0;border-top:3px solid #002fa7;
+  box-shadow:0 9px 28px #14264424;color:#0a0a0a;background:white;
+  font:560 1rem/1.4 Inter,Arial,sans-serif;
+}
+.peer-preview[hidden]{display:none}
+.peer-preview img{display:block;margin-top:.65rem;width:100%;height:auto}
+@media print{.peer-preview{display:none}}

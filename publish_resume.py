@@ -1,5 +1,6 @@
 """Publish a small résumé alongside stable case links. The book ships independently."""
 import json
+import hashlib
 import re
 from html import escape
 from visual_resume import WORK, BOOK, home, related
@@ -46,6 +47,8 @@ def case(text, work):
     text = re.sub(r'<section class="portfolio-section project-brief-nav".*?</section>',
                   lambda _:siblings,text,flags=re.S)
     if work:
+        text = text.replace('</head>', '<link rel="stylesheet" href="../peek.css"><script src="../resume.js" defer></script></head>', 1)
+        text = re.sub(r'<p class="case-path-link">.*?</p>', '', text, count=1, flags=re.S)
         if work.key == "weflow-harness":
             text = text.replace('>WeFlow-Harness</h1>', '>WeFlow · Who can search a chat?</h1>')
         # The short drawing and the full technical reference answer different questions.
@@ -69,7 +72,7 @@ def case(text, work):
 def compose(root, stage, guard_path):
     def install(source, name):
         guard_path(stage / name, root).write_bytes(guard_path(root / source, root).read_bytes())
-    for name in ('inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css'):
+    for name in ('inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css'):
         install('showcase/'+name,name)
     for stem in ['orbit']+[w.brief for w in WORK]:
         for ext in ('.svg','.excalidraw'):
@@ -86,6 +89,11 @@ def compose(root, stage, guard_path):
     registry.write_text(json.dumps({'moved':BOOK,'urls':redirects},indent=2),encoding='utf8')
     redirects.update({'blog.html':BOOK,'journal.html':BOOK,'atlas.html':'index.html#projects'})
     by_file = {w.brief+'.html':w for w in WORK}
+    versions = {p.name: hashlib.sha256(guard_path(p,root).read_bytes()).hexdigest()[:12]
+                for p in (root/'showcase').iterdir() if p.suffix in {'.svg','.css','.js','.excalidraw'}}
+    def version(m):
+        name = m[2]
+        return m[0] if name not in versions else m[1] + name + '?v=' + versions[name] + '"'
     for filename,dest in redirects.items():
         if not re.fullmatch(r'[\w-]+\.html',filename) or not (stage/filename).is_file():
             raise ValueError(filename)
@@ -102,5 +110,7 @@ def compose(root, stage, guard_path):
         s = guard_path(path,root).read_text(encoding='utf8')
         if path.parent == stage/'projects':
             s = case(s,by_file.get(path.name))
+        if path == index or path.parent == stage/'projects':
+            s = re.sub(r'((?:data-sketch|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"',new_link,s)
         path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'),encoding='utf8')

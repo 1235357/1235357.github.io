@@ -77,7 +77,8 @@ def neighbours(w):
 
 def related(w, prefix=''):
     return '<nav class="pair" aria-label="Related projects">' + ''.join(
-        f'<a href="{prefix}index.html#{v.key}" data-peer="{v.key}">{label} <strong>{v.title} ↗</strong></a>'
+        f'<a href="{prefix}index.html#{v.key}" data-peer="{v.key}" data-sketch="{prefix}{v.brief}.svg" '
+        f'data-caption="{escape(v.question)}">{label} <strong>{v.title} ↗</strong></a>'
         for v, label in neighbours(w)) + '</nav>'
 
 
@@ -87,7 +88,7 @@ def page(title, body, prefix='', book=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="theme-color" content="#f2f2ef">
 <meta name="description" content="{"Hands-on chapters about building AI tools." if book else "Zhentong Ye, Northwestern MSCS. Try four small examples from my work on AI agents, document search and developer tools."}">
-<link rel="stylesheet" href="{prefix}resume.css">
+<link rel="stylesheet" href="{prefix}resume.css"><link rel="stylesheet" href="{prefix}peek.css">
 <noscript><style>.toggle{{display:none}}</style></noscript><script defer src="{prefix}resume.js"></script></head>
 <body class="folio"><a class="skip" href="#main-content">Skip to content</a>
 <header class="bar"><div class="wrap"><a aria-current="page" class="brand" href="{prefix}index.html"><i></i>Zhentong Ye</a>
