@@ -520,3 +520,7 @@ Try a small test with invented data. Put two confirmations for different positio
 ### 21 Dec 2026 | Same draft, different counts
 
 [Writing guide 2](../project_blogs/blog-academic-writing-02-sentence-count.md) asks the reader to find the missing sentence. Reproduced with 036777d and ee478d9 on the six-sentence fixture. Counts were 5 and 6, CV 0.129 and 0.234. Adding “surprisingly” gave 6 and 0.174 in both revisions. Keep the input fixed when comparing instruments and the instrument fixed when comparing edits.
+
+### 21 Dec 2026 | What disappeared with one word?
+
+[Writing guide 1](../project_blogs/blog-academic-writing-skill.md) changes only “novel” and checks seven versus six words. Compare the two reference choices in OSEF §6.5. One aggregate cannot establish consistency across runs. Keep the two scoring conditions together when quoting the result.
