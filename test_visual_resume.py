@@ -64,3 +64,19 @@ class Delivery(unittest.TestCase):
             self.assertEqual(data['type'],'excalidraw')
             self.assertTrue(data['elements'])
             self.assertIn('svg-source:excalidraw',self.read(stem+'.svg'))
+
+    def test_orbits(self):
+        page = self.read('index.html')
+        for asset in ('sky-index.js','sky.js','sky.css'):
+            self.assertIn(asset+'?v=',page)
+        data = json.loads(self.read('sky-index.js').split(' = ',1)[1].strip().rstrip(';'))
+        chapters = json.loads(self.read('gitbook-reader.json'))['urls']
+        self.assertEqual({n['url'] for n in data},set(chapters))
+        self.assertEqual(len({n['part'] for n in data}),6)
+        self.assertEqual({v for item in data for v in item['next']},set(range(1,52)))
+        for n,item in enumerate(data,1):
+            self.assertTrue(item['next'])
+            self.assertNotIn(n,item['next'])
+        self.assertIn('id="sky"',page)
+        self.assertIn('Zoom in',page)
+        self.assertIn('Reset zoom',page)

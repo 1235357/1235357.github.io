@@ -1,5 +1,12 @@
 # Editing the portfolio and engineering notes
 
+## Interactive orbits
+
+Open [the sky](https://1235357.github.io/#sky) or [a chapter in context](https://1235357.github.io/#sky-23).
+The four fixed links are also the keyboard and script-free project navigation. The diagram is an illustration. Orbital distance and body size do not rank projects. Each of the 51 rocks corresponds to one published note. Orange curves lead into the current chapter and blue curves lead out. The comet follows the first outgoing link. Its motion follows an eccentric orbit. The planets rotate independently.
+
+After editing the public book, run `python network.py` in the handbook and `python refresh_sky.py PATH_TO_HANDBOOK` in this repo. Review the resulting `showcase/sky-index.js` with the chapter links. Keep chapter numbers stable for shared URLs. Run `python -m unittest test_visual_resume` and `python build.py`. Check pause and resume, reduced motion, zoom at the pointer, dragging, escape, direct links, selection and both sidebar actions on wide and narrow screens.
+
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
 ## December 22 · Two independent releases

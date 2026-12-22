@@ -89,7 +89,8 @@ def page(title, body, prefix='', book=False):
 <title>{escape(title)}</title><meta name="theme-color" content="#f2f2ef">
 <meta name="description" content="{"Hands-on chapters about building AI tools." if book else "Zhentong Ye, Northwestern MSCS. Try four small examples from my work on AI agents, document search and developer tools."}">
 <link rel="stylesheet" href="{prefix}resume.css"><link rel="stylesheet" href="{prefix}peek.css">
-<noscript><style>.toggle{{display:none}}</style></noscript><script defer src="{prefix}resume.js"></script></head>
+<noscript><style>.toggle{{display:none}}</style></noscript><script defer src="{prefix}resume.js"></script>
+<link rel="stylesheet" href="sky.css"><script defer src="sky-index.js"></script><script defer src="sky.js"></script></head>
 <body class="folio"><a class="skip" href="#main-content">Skip to content</a>
 <header class="bar"><div class="wrap"><a aria-current="page" class="brand" href="{prefix}index.html"><i></i>Zhentong Ye</a>
 <nav><a href="{prefix}index.html#projects">Work</a><a href="{prefix}index.html#background">Experience</a>
@@ -102,8 +103,30 @@ def orbit():
     nodes = ''.join(f'''<a href="#{w.key}" class="planet p{i}" data-pick="{w.key}">
         <svg aria-hidden="true" viewBox="0 0 32 32"><path d="{ICONS[i]}"/></svg>
         <span><b>{w.title}</b><small>{w.subject}</small></span></a>''' for i,w in enumerate(WORK))
-    return f'''<nav class="orbit" aria-label="Choose a project">
-    <img class="orbits" src="orbit.svg" alt=""/>{nodes}</nav>'''
+    return f'''<div class="system-slot"><div class="system">
+    <div class="sky-tools" role="group" aria-label="Map controls" hidden>
+      <button type="button" class="motion">Pause</button>
+      <button type="button" class="out" aria-label="Zoom out">−</button>
+      <button type="button" class="fit" aria-label="Reset zoom and position" title="Fit all orbits">100%</button>
+      <button type="button" class="in" aria-label="Zoom in">+</button>
+      <button type="button" class="expand" aria-haspopup="dialog">Expand ↗</button>
+    </div>
+    <div class="sky-window" hidden>
+      <canvas tabindex="0" aria-label="Project orbits. Arrow keys pan, plus and minus zoom, zero resets, space pauses. Choose a project below or expand for chapters."></canvas>
+      <div class="sky-hint" hidden></div>
+    </div>
+    <nav class="orbit" aria-label="Choose a project">
+    <img class="orbits" src="orbit.svg" alt=""/>{nodes}</nav>
+    </div></div>
+    <dialog id="sky" aria-label="Knowledge orbits">
+      <div class="sky-layout"><div class="sky-wide"></div>
+      <aside class="sky-aside">
+        <header><h2>Knowledge orbits</h2><small>4 projects · 51 notes</small></header>
+        <select aria-label="Choose a project or chapter"></select>
+        <div class="sky-details" aria-live="polite"></div>
+        <p class="sky-guide">Zoom, then drag to pan. Each rock opens a note. The comet follows a link from the current chapter.</p>
+      </aside></div>
+    </dialog>'''
 
 
 def diagram(i, state):

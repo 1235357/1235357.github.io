@@ -72,7 +72,8 @@ def case(text, work):
 def compose(root, stage, guard_path):
     def install(source, name):
         guard_path(stage / name, root).write_bytes(guard_path(root / source, root).read_bytes())
-    for name in ('inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css'):
+    for name in ('inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css',
+                 'sky.js','sky.css','sky-index.js'):
         install('showcase/'+name,name)
     for stem in ['orbit']+[w.brief for w in WORK]:
         for ext in ('.svg','.excalidraw'):
