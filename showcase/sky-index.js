@@ -456,7 +456,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-03-reference-sensitivity.html",
   "title": "Different scores for the same clips",
   "part": "Video, data and writing",
-  "intro": "We scored the same clips twice. One method won when we rounded the timestamps. The other won when we kept the original times. The videos in the comparison never changed.",
+  "intro": "We asked two methods to locate the same steps in a set of videos. One pooled votes for overlapping clips. The other picked the single most likely answer. Rounding the start and end times changed which method won.",
   "next": [
    44,
    43
@@ -464,9 +464,9 @@ window.knowledgeNotes = [
  },
  {
   "url": "blog-llava-gi.html",
-  "title": "A familiar image in the test set",
+  "title": "A training image in the validation set",
   "part": "Video, data and writing",
-  "intro": "Each of the 322 predictions matched a question in the validation file. But 16 questions about the same picture shared an image ID with the training set.",
+  "intro": "I matched 322 predictions to validation questions. Sixteen of those questions used the same picture. Its ID also appeared in the training data.",
   "next": [
    47
   ]

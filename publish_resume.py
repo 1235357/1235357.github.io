@@ -62,6 +62,55 @@ def case(text, work):
     return text.replace('<span>Engineering notes.</span>', '').replace('v5.9.1 Releases','Releases')
 
 
+# A short path through each drawing for screens too narrow for a whole sequence.
+DRAWING_PATHS = {
+    'two-lifecycles': ('01-two-lifecycles#current-architecture', 'Split the report', 'Save the index', 'Search it for each question'),
+    'browser-native': ('01-two-lifecycles#browser-architecture', 'Choose a PDF', 'Read each page', 'Build an index in the browser'),
+    'browser-operation': ('02-contracts-before-services#browser-operation-contract', 'Start a search', 'Check the reply ID', 'Ignore late replies'),
+    'corpus-startup': ('08-source-bound-startup#startup-check', 'Read the settings', 'Match the files to the index', 'Start accepting questions'),
+    'structured-income-selection': ('06-evaluation-labels-before-scores#quarterly-source-selection', 'Choose a quarter', 'Match the row and column', 'Read the unit'),
+    'table-cell-selection': ('07-operational-receipts#table-cell', 'Find the source table', 'Check the reporting period', 'Trace the value to its cell'),
+    'reader-owned-rag': ('07-operational-receipts#reader-owned', 'Read the PDF', 'Find passages', 'Draft an answer in the browser'),
+    'owned-generation': ('07-operational-receipts#cancel-in-flight', 'Start a draft', 'Cancel the request', 'Discard its late reply'),
+    'osef-inference': ('blog-osef-video-evidence#osef-paper-fig3', 'Compare recordings', 'Locate the action', 'Check the predicted steps'),
+    'llava-gi': ('blog-llava-gi#llava-gi-lora-pipeline-figure', 'Pair an image and a question', 'Generate an answer', 'Match it to the question'),
+}
+
+
+READABLE_SEQUENCES = {
+    'owned-generation': (
+        ('Start a draft', 'The browser gives this request its own worker.'),
+        ('Follow the reply', 'The worker sends progress updates. Only one final result can end the request.'),
+        ('Check the citations', 'Every cited passage must come from the original input.'),
+        ('Cancel a request', 'The browser stops the worker. A late reply can no longer replace the text on screen.'),
+    ),
+    'table-cell-selection': (
+        ('Keep the column headings', 'The same date appears twice. One column covers three months, the other six.'),
+        ('Find all four numbers', 'A text search can find all four and still pick the wrong one.'),
+        ('Choose the right period', 'Net income was $16,599 million for three months and $31,480 million for six.'),
+        ('Leave an ambiguous cell blank', 'If two columns match, the report cannot support a single answer.'),
+    ),
+}
+
+
+def drawing_surface(text, slug):
+    chapter, *steps = DRAWING_PATHS[slug]
+    page, anchor = chapter.split('#')
+    items = ''.join(f'<li>{escape(step)}</li>' for step in steps)
+    overview = f'<ol>{items}</ol>'
+    if slug in READABLE_SEQUENCES:
+        stages = []
+        for n,(name,explanation) in enumerate(READABLE_SEQUENCES[slug],1):
+            opened = ' open' if n == 1 else ''
+            stages.append(f'<details name="stage"{opened}><summary>{n} · {escape(name)}</summary>'
+                          f'<p>{escape(explanation)}</p></details>')
+        overview = ''.join(stages)
+    guide = (f'<div class="compact-route no-print">{overview}'
+             f'<a href="{BOOK}{page}.html#{anchor}">Read the illustrated steps ↗</a></div>')
+    return text.replace('</head>', '<link rel="stylesheet" href="../drawing.css"></head>', 1).replace(
+        '<div class="header">', '<div class="header">'+guide, 1)
+
+
 def reading_surface(text, filename, prefix):
     """Keep lab controls and runtime markup intact while aligning standalone pages."""
     sheets = ''.join(f'<link rel="stylesheet" href="{prefix}{name}.css">' for name in ('paper','lab'))
@@ -80,7 +129,7 @@ def reading_surface(text, filename, prefix):
 def compose(root, stage, guard_path):
     def install(source, name):
         guard_path(stage / name, root).write_bytes(guard_path(root / source, root).read_bytes())
-    for name in ('newsreader-normal.woff2','newsreader-italic.woff2','Newsreader-OFL.txt','paper.css','lab.css',
+    for name in ('newsreader-normal.woff2','newsreader-italic.woff2','Newsreader-OFL.txt','paper.css','lab.css','drawing.css',
                  'inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css',
                  'rough.js','rough-license.txt','sky.js','sky.css','sky-index.js'):
         install('showcase/'+name,name)
@@ -127,7 +176,10 @@ def compose(root, stage, guard_path):
             path.parent == stage/'agent-continue' and path.name in {'index.html','privacy.html'})
         if lab or explorer:
             s = reading_surface(s, path.name, '' if path.parent == stage else '../')
-        if path == index or path.parent == stage/'projects' or lab or explorer:
+        archify = path.parent == stage/'figures' and path.name.endswith('.archify.html')
+        if archify:
+            s = drawing_surface(s, path.name.removesuffix('.archify.html'))
+        if archify or path == index or path.parent == stage/'projects' or lab or explorer:
             s = re.sub(r'((?:data-sketch|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"',new_link,s)
         path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'),encoding='utf8')

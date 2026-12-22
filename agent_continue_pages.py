@@ -186,7 +186,7 @@ def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../s
 <div>
 <p class="eyebrow">AGENT CONTINUE · PRIVACY</p>
 <h1 id="ac-priv-title">Privacy<span> &amp; Trust</span></h1>
-<p class="hero-intro">Local-first execution: zero developer telemetry, zero prompt upload, and explicit consent for optional permissions.</p>
+<p class="hero-intro">When you send a prompt, it goes to the AI service you chose. Agent Continue stores the queue in your browser.</p>
 <div class="hero-actions">
 <a class="primary-link" href="index.html">Extension Portal <span>→</span></a>
 <a href="../agent-continue.html">Architecture Showcase →</a>
@@ -199,7 +199,7 @@ def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../s
 <article class="methodology-card ac-tier-cobalt">
 <p class="eyebrow">01 · LOCAL STATE</p>
 <h3>No Analytics</h3>
-<p>Queues and templates stay inside <code>chrome.storage.local</code> / <code>session</code> and never leave your browser to developer servers.</p>
+<p>The extension saves your queue and templates in browser storage. It has no developer server that collects them.</p>
 </article>
 <article class="methodology-card ac-tier-emerald">
 <p class="eyebrow">02 · CREDENTIALS</p>

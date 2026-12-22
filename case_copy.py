@@ -111,10 +111,25 @@ def revise(text, slug, work):
             extra = '<details><summary>More links</summary><div>'+''.join(actions)+'</div></details>' if actions else ''
             return '<div class="hero-actions">'+first+extra+'</div>'
         text = re.sub(r'<div class="hero-actions">(.*?)</div>',more_links,text,count=1,flags=re.S)
+    # Show every observation and the denominator without horizontal scrolling.
+    compact = ''
+    if slug in {'qwen-tool-call-controller', 'wku-ecommerce-agent'}:
+        tests = slug == 'qwen-tool-call-controller'
+        samples = [('Direct prompt', 0, 7), ('With controller', 7, 7), ('New tasks', 7, 10)] if tests else [
+            ('Demand within forecast', 9, 10)]
+        label = 'Tests passed' if tests else 'Illustrative target'
+        compact = f'<div class="phone-score"><strong>{label}</strong>'
+        for stage, passed, total in samples:
+            marks = ''.join('<i class="ok"></i>' if i < passed else '<i></i>' for i in range(total))
+            compact += (f'<div><span>{stage}</span><b>{passed} / {total}</b></div>'
+                        f'<div class="dots" aria-hidden="true">{marks}</div>')
+        compact += '<small>' + ('A cross marks a failed test.' if tests else
+                                'The cross marks a day when demand exceeds the forecast.') + '</small></div>'
     drawing = f'''<figure class="sketch">
     <div class="sketch-scroll" role="region" aria-label="Project drawing" tabindex="0">
       <a href="../{slug}.svg" aria-label="Open the full drawing"><img src="../{slug}.svg" alt="{caption}"></a>
     </div>
+    {compact}
     <figcaption>{caption} <a download href="../{slug}.excalidraw">Edit in Excalidraw ↓</a></figcaption>
     </figure>'''
     text = re.sub(r'<nav class="case-reading-nav".*?</nav>',lambda _:drawing,text,count=1,flags=re.S)

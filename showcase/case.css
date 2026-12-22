@@ -66,3 +66,17 @@ body.project-brief-page{
   .pair{gap:.5rem}
 }
 @media print{.sketch-scroll a{min-width:0}.sketch-scroll:before{display:none}.sketch-scroll{overflow:visible}}
+
+.phone-score{display:none}
+@media(max-width:39rem){
+  .sketch:has(.phone-score) .sketch-scroll{display:none}
+  .phone-score{display:block;margin-block:1.25rem;padding-block:1.15rem;border-block:1px solid var(--line);font-size:1rem}
+  .phone-score>strong{color:var(--blue);font-weight:560}
+  .phone-score>div{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.95rem 0 .4rem}
+  .phone-score .dots{justify-content:flex-start;gap:clamp(5px,2.25vw,10px);margin:.5rem 0 .9rem}
+  .phone-score .dots i{display:grid;place-items:center;width:clamp(14px,5.5vw,23px);aspect-ratio:1;border-radius:43% 53% 50% 52%;color:#a03e17;background:#fae9df;border:1.5px solid currentColor;font-style:normal;line-height:1}
+  .phone-score .dots i:not(.ok)::before{content:"×"}
+  .phone-score .dots i:nth-child(3n){transform:rotate(10deg)}
+  .phone-score .dots i.ok{border-color:#1f665c;background:#6ab9a7}
+  .phone-score small{display:block;font-size:.91rem;color:var(--gray)}
+}
