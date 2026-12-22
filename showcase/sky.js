@@ -311,11 +311,17 @@
     const group=el(menu,'optgroup','');group.label=part;
     notes.forEach((note,i)=>{if(note.part===part)option(group,String(i+1).padStart(2,'0')+' · '+note.title,i+4);});
   });
+  function cometTarget() {
+    const index=selected>=4?selected-4:worlds[selected].note;
+    return notes[index].next[0];
+  }
   function choose(id){
     selected=id;menu.value=String(id);detail.replaceChildren();
     history.replaceState(null,'',id>=4?'#sky-'+(id-3):'#sky-'+links[id].dataset.pick);
     const isNote=id>=4,index=isNote?id-4:worlds[id].note;
     const item=notes[index],p=panels[id];
+    const number=String(index+1).padStart(2,'0');
+    $('.sky-guide span:last-child').textContent='Comet → Note '+String(cometTarget()).padStart(2,'0');
     el(detail,'small',isNote?String(index+1).padStart(2,'0')+' / '+item.part:links[id].querySelector('small').textContent);
     el(detail,'h3',isNote?item.title:worlds[id].name);
     el(detail,'p',isNote?item.intro:p.querySelector('.built').textContent);
@@ -327,18 +333,18 @@
     chapter.href=new URL(item.url,book);
     function related(title,ids){
       if(!ids.length)return;
-      el(detail,'h4',title,title==='Backlinks'?'incoming':title==='Outgoing links'?'outgoing':'');
+      el(detail,'h4',title,title.startsWith('Links to')?'incoming':title.startsWith('Links from')?'outgoing':'');
       for(const i of ids){
         const b=el(detail,'button',String(i+1).padStart(2,'0')+' · '+notes[i].title);
         b.type='button';b.onclick=()=>{choose(i+4);menu.focus({preventScroll:true});};
       }
     }
-    if(!isNote)related('From this project',[index]);
+    if(!isNote)related('Project note',[index]);
     else {
       const work=worlds.find(w=>w.note===index);
       if(work)el(detail,'button','View '+work.name+' →').onclick=()=>demo(work.id);
     }
-    related('Backlinks',inverse[index]);related('Outgoing links',item.next.map(x=>x-1));
+    related('Links to note '+number,inverse[index]);related('Links from note '+number,item.next.map(x=>x-1));
     for(const [i,a] of links.entries()){
       if(i===id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
@@ -416,7 +422,7 @@
     const id=body.id;
     if(hover===id)return;
     hover=id;canvas.style.cursor='pointer';
-    hint.textContent=id===-1?'Comet · Next connected note':id<4?worlds[id].name+' →':(id-3)+' · '+notes[id-4].title;
+    hint.textContent=id===-1?'Comet → '+cometTarget()+' · '+notes[cometTarget()-1].title:id<4?worlds[id].name+' →':(id-3)+' · '+notes[id-4].title;
     hint.hidden=false;
     hint.style.left=limit(p.x-hint.offsetWidth/2,4,width-hint.offsetWidth-4)+'px';
     hint.style.top=(p.y>hint.offsetHeight+30?p.y-hint.offsetHeight-23:p.y+20)+'px';
@@ -426,8 +432,7 @@
     if(!target)return;
     const id=target.id;clearHover();
     if(id===-1){
-      const n=selected>=4?selected-4:worlds[selected].note;
-      openSky(notes[n].next[0]+3);
+      openSky(cometTarget()+3);
     } else if(id<4&&!dialog.open)demo(id);
     else openSky(id);
   }

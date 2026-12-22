@@ -46,6 +46,8 @@ class Delivery(unittest.TestCase):
 
     def test_work(self):
         page=self.read('index.html')
+        self.assertIn('Key rejected',page)
+        self.assertNotIn('expired key',(page+self.read('projects/agent-continue.html')).lower().split('id="project-summary"')[0])
         self.assertEqual(page.count('data-pick='),4)
         self.assertEqual(page.count('data-state='),8)
         self.assertEqual(page.count('data-sketch='),8)

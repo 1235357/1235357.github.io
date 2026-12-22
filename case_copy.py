@@ -8,7 +8,7 @@ CASES = {
     'agent-continue': (
         'Agent Continue tracks a command from browser to Linux',
         '',
-        'An expired key stops the command on Windows. I can check the browser pairing before I touch the Linux server.'),
+        'Windows rejects the browser’s key before it sends anything to Linux. The first place to look is the pairing on Windows.'),
     'artisk-agent-product': (
         'One case history for four specialists',
         'Customers can pick up where they left off when a new specialist takes over. I built four React views at Artisk that share the same case history.',
