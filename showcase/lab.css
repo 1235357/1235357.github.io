@@ -24,6 +24,7 @@ body>header .brand-byline{font:500 .8rem/1.35 var(--mono);color:var(--gray)}
 body>header .gz-brand-mark{display:none}
 body>header .lab-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem clamp(.85rem,1.5vw,1.3rem)}
 body>header .lab-navigation a{font:520 .95rem/1.4 var(--ui);color:var(--ink);min-height:44px;padding-block:.5rem}
+body>header .lab-navigation a[aria-current="page"]{color:var(--blue);font-weight:600}
 body>header .lab-navigation a:last-child{color:var(--blue);font-weight:560}
 @media(hover:hover){
   body>header .brand:hover .brand-name{text-decoration:underline;text-underline-offset:.25em}

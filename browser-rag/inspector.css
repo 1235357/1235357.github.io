@@ -70,13 +70,21 @@ h3 { font-size: 23px; line-height: 1.4; letter-spacing: -.015em; margin: 12px 0;
 
 /* The standalone header supplies identity; an embed already has its host title. */
 header, main, footer { width: 100%; max-width: calc(var(--content-width) + 2 * var(--gutter)); }
-header, footer { margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 18px 30px; padding: 12px var(--gutter); font: 600 15px/1.7 var(--ui); border-bottom: 1px solid var(--line); }
-header { flex-wrap: wrap; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
-.brand { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; min-height: 44px; }
-.brand-name { color: var(--text); font-weight: bold; letter-spacing: -.025em; }
-.brand-byline { color: var(--muted); font-size: 14px; }
-.lab-navigation { display: flex; gap: 12px 24px; flex-wrap: wrap; }
-.lab-navigation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+header, footer { margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px var(--gutter); font: 600 15px/1.7 var(--ui); border-bottom: 1px solid var(--line); }
+header { flex-wrap: wrap; padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+.brand { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-height: 44px; color: var(--text); }
+.gz-brand-mark { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: 20px; height: 20px; flex: 0 0 20px; }
+.gz-brand-mark > span { display: block; width: 100%; height: 100%; border-radius: 1.5px; }
+.bm-c1 { background: #002fa7; }
+.bm-c2 { background: #1d4996; }
+.bm-c3 { background: #334268; }
+.bm-c4 { background: #64708a; }
+.brand-name { color: var(--text); font-weight: 800; letter-spacing: -.025em; }
+.brand-sep { color: var(--line); font-weight: 500; }
+.brand-byline { color: var(--muted); font-size: 13.5px; }
+.lab-navigation { display: flex; gap: 4px 18px; flex-wrap: wrap; }
+.lab-navigation a { display: inline-flex; align-items: center; min-height: 44px; font: 650 14.5px/1.4 var(--ui); color: var(--text); }
+.lab-navigation a[aria-current="page"] { color: var(--accent); }
 .draft-status { color: var(--muted); font-size: 14px; letter-spacing: .04em; }
 .skip-link { position: fixed; z-index: 20; top: 12px; left: 16px; transform: translateY(-180%); padding: 12px 18px; background: var(--text); color: var(--bg); font: 650 15px/1.6 var(--ui); }
 .skip-link:focus { transform: translateY(0); }

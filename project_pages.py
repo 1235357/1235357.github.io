@@ -152,6 +152,7 @@ export function assembleProvenanceContext(input) {
         'actions': (
             ('Why a green light can mislead you', '../agent-continue-blog.html', True),
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
+            ('Agent Continue Site', 'https://spartina-technology.github.io/agent-continue/', False),
             ('6-Layer Explorer', '../agent-continue.html', False),
             ('v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy', '../agent-continue/privacy.html', False),
@@ -384,6 +385,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'actions': (
             ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
+            ('Public Archive Site', 'https://1235357.github.io/zebra-public-site-archive/', False),
             ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),

@@ -174,7 +174,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <div class="demo-tabs" role="region" aria-label="Workspace controls">{switcher_html}<div class="demo-actions"><button class="demo-expand-button" type="button" aria-controls="project-demo" aria-expanded="false" hidden>Expand workspace</button><a class="demo-fullscreen-link" href="{text(demos[0]['src'])}" target="_blank" rel="noopener">Open in a full page →</a></div><p class="demo-expand-status" role="status" aria-live="polite"></p></div>
 <div class="demo-frame-shell" data-demo-id="{text(demos[0]['id'])}"><iframe id="project-demo" title="{text(demos[0]['title'])} browser lab" src="{text(demos[0]['src'])}" loading="lazy" allow="webgpu; fullscreen"></iframe></div>
 </section>
-<section id="system-atlas" class="portfolio-section atlas-home-section" aria-label="Dynamic System Atlas">{atlas_embed_html}</section>
+<section id="system-atlas" class="portfolio-section atlas-home-section" aria-label="Dynamic System Atlas"><span id="universe" aria-hidden="true"></span>{atlas_embed_html}</section>
 <section id="background" class="portfolio-section background-section" aria-labelledby="background-title"><div class="section-heading gz-sec-head"><p class="eyebrow">BACKGROUND</p><h2 id="background-title">Education &amp; toolkit</h2>{methodology_bridge}</div><div class="education-grid">{education}</div>
 <details class="background-more"><summary>Engineering toolkit <span>Models, interfaces &amp; evaluation</span></summary><div class="skills-grid">{skills}</div>
 <p class="course-bridge">Read my <a href="blog.html">engineering notes</a> on search, access control and running models locally (<a href="projects/heterogeneous-systems.html">systems brief →</a>).</p></details></section>

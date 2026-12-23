@@ -299,6 +299,7 @@ def index_links():
 def observatory():
     anchors = ''.join(f'<span id="sky-{k}"></span>' for k in SKY_ANCHORS)
     return f'''<section id="sky" class="universe-observatory" aria-label="Interactive 3D knowledge universe">
+      <span id="universe" class="universe-anchor" aria-hidden="true"></span>
       <div class="sky-anchors" hidden aria-hidden="true">{anchors}</div>
       <div class="sky-head">
         <div class="sky-head-copy">

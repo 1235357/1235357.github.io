@@ -169,7 +169,12 @@ def reading_surface(text, filename, prefix):
         def unify_lab_header(m):
             hdr = m.group(0)
             label_m = re.search(r'<span class="brand-name">(.*?)</span>', hdr, re.S)
-            lab_label = label_m.group(1).strip() if label_m else ''
+            raw_name = label_m.group(1).strip() if label_m else ''
+            if raw_name.startswith('Zhentong'):
+                by_m = re.search(r'<span class="brand-byline">(.*?)</span>', hdr, re.S)
+                lab_label = re.sub(r'^/\s*', '', by_m.group(1).strip()) if by_m else ''
+            else:
+                lab_label = raw_name
             byline = f'<span class="brand-byline">/ {lab_label}</span>' if lab_label else ''
             sig = (
                 f'<a class="brand signature" href="{prefix}index.html" target="_top" '
@@ -180,6 +185,25 @@ def reading_surface(text, filename, prefix):
             )
             hdr = re.sub(r'^<header(?:\s+class="[^"]*")?>', '<header class="site-header lab-masthead">', hdr, count=1)
             hdr = re.sub(r'<a class="brand".*?</a>', lambda _: sig, hdr, count=1, flags=re.S)
+            if filename == 'inspector.html':
+                full_nav = (
+                    f'<nav class="lab-navigation" aria-label="Project navigation">'
+                    f'<a href="{prefix}projects/financial-rag.html" target="_top">← Financial RAG Case</a>'
+                    f'<a href="notebook.html" target="_top">RAG Notebook</a>'
+                    f'<a href="systems-lab.html" target="_top">Systems Lab</a>'
+                    f'<a href="inspector.html" target="_top" aria-current="page">WebGPU PDF Lab</a>'
+                    f'<a href="{BOOK}" target="_top">Engineering notes</a>'
+                    f'<a href="{prefix}index.html#universe" target="_top">3D Universe</a>'
+                    f'<a href="{prefix}index.html" target="_top">Portfolio →</a>'
+                    f'</nav>'
+                )
+                hdr = re.sub(
+                    r'<nav class="lab-navigation".*?</nav>',
+                    lambda _: full_nav,
+                    hdr,
+                    count=1,
+                    flags=re.S,
+                )
             return hdr
 
         text = re.sub(r'<header(?:\s+class="site-header")?>.*?</header>', unify_lab_header, text, count=1, flags=re.S)

@@ -9,6 +9,7 @@
   box-shadow:0 12px 32px -24px rgba(18,20,23,.18),0 1px 3px rgba(18,20,23,.04);
   scroll-margin-block-start:1rem;
 }
+.universe-anchor{display:block;height:0;scroll-margin-block-start:1rem}
 .sky-head{
   display:flex;
   flex-wrap:wrap;

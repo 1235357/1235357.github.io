@@ -4789,6 +4789,78 @@
     .llava-source-links a { color: var(--arrow-emphasis); text-decoration: underline; text-underline-offset: 0.18em; }
     .llava-source-links :is(a, summary):focus-visible { outline: 2px solid var(--arrow-emphasis); outline-offset: 3px; }
   </style>
+  <style id="sp-ecosystem-bar-style">
+    .sp-ecosystem-bar {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0 0 0.95rem;
+      padding: 0.45rem 29.5rem 0.65rem 0;
+      border-bottom: 1px solid #d5d5ce;
+      color: #121417;
+      font-family: var(--font-reading, 'Atkinson Hyperlegible Next', Arial, sans-serif);
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+    @media (max-width: 960px) {
+      .sp-ecosystem-bar { padding-right: 0; }
+    }
+    .sp-ecosystem-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 1.25rem;
+    }
+    .sp-ecosystem-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      color: #121417;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.015em;
+    }
+    .sp-ecosystem-mark {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+    }
+    .sp-ecosystem-mark > span { display: block; width: 100%; height: 100%; border-radius: 1.5px; }
+    .sp-ecosystem-mark .m1 { background: #002fa7; }
+    .sp-ecosystem-mark .m2 { background: #1d4996; }
+    .sp-ecosystem-mark .m3 { background: #334268; }
+    .sp-ecosystem-mark .m4 { background: #64708a; }
+    .sp-ecosystem-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+    }
+    .sp-ecosystem-context {
+      margin: 0;
+      padding: 0.5rem 0.8rem;
+      background: #ebf0fc;
+      border-left: 3px solid #002fa7;
+      color: #252830;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .sp-ecosystem-context a {
+      margin-left: 0.45rem;
+      white-space: nowrap;
+    }
+    .sp-ecosystem-bar a { color: #002fa7; font-weight: 600; text-decoration: none; }
+    .sp-ecosystem-bar a.sp-ecosystem-brand { color: #121417; }
+    .sp-ecosystem-bar a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    html[data-embed="true"] .sp-ecosystem-bar,
+    html[data-present="true"] .sp-ecosystem-bar,
+    [data-embed="true"] .sp-ecosystem-bar,
+    [data-present="true"] .sp-ecosystem-bar { display: none !important; }
+    @media print { .sp-ecosystem-bar { display: none !important; } }
+  </style>
 </head>
 <body>
   <!-- Toolbar: theme, live visual style, trace motion, presentation stage, and export.
@@ -4890,6 +4962,21 @@
   </div>
 
   <div class="container">
+    <nav class="sp-ecosystem-bar no-print" aria-label="Portfolio navigation">
+      <div class="sp-ecosystem-row">
+        <a class="sp-ecosystem-brand" href="../index.html" target="_top" aria-label="Zhentong (Tony) Ye — Portfolio Home">
+          <span class="sp-ecosystem-mark" aria-hidden="true"><span class="m1"></span><span class="m2"></span><span class="m3"></span><span class="m4"></span></span>
+          <span>Zhentong (Tony) Ye</span>
+        </a>
+        <div class="sp-ecosystem-links">
+          <a href="../projects/llava-gi.html" target="_top">← LLaVA-GI Case</a>
+          <a href="../index.html#universe" target="_top">3D Universe</a>
+          <a href="https://1235357.github.io/agent-delivery-handbook/notes/" target="_top">Engineering notes</a>
+          <a href="../index.html" target="_top">Portfolio →</a>
+        </div>
+      </div>
+      <p class="sp-ecosystem-context">Medical VQA pipeline figure from LLaVA-GI — traces endoscopy image encoding, LoRA adapter fine-tuning, and duplicate-frame split auditing on Kvasir-VQA.</p>
+    </nav>
     <!-- Header -->
     <div class="header">
       <div class="header-row"

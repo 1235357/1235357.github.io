@@ -47,10 +47,46 @@
     [data-embed="true"] .header-card { display: none; }
     .shell { max-width: 1020px; margin: 0 auto; display: grid; gap: 1rem; }
     .standalone-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
-      padding-bottom: 0.75rem; border-bottom: 1px solid var(--hairline);
+      display: grid; gap: 0.45rem;
+      padding: 0.25rem 0 0.7rem; border-bottom: 1px solid var(--hairline);
     }
-    .standalone-bar a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.92rem; }
+    .standalone-primary {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.25rem;
+    }
+    .standalone-brand {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      color: var(--ink); text-decoration: none; min-height: 36px;
+    }
+    .standalone-brand .gz-brand-mark {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: 18px; height: 18px; flex: 0 0 18px;
+    }
+    .standalone-brand .gz-brand-mark > span { display: block; width: 100%; height: 100%; border-radius: 1.5px; }
+    .standalone-brand .bm-c1 { background: #002fa7; }
+    .standalone-brand .bm-c2 { background: #1d4996; }
+    .standalone-brand .bm-c3 { background: #334268; }
+    .standalone-brand .bm-c4 { background: #64708a; }
+    .standalone-brand-name { font-weight: 800; letter-spacing: -0.02em; color: var(--ink); font-size: 0.96rem; }
+    .standalone-brand-sep { color: var(--hairline); font-weight: 500; }
+    .standalone-brand-sub { color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+    .standalone-nav {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem;
+    }
+    .standalone-nav a {
+      color: var(--ink); font-weight: 600; text-decoration: none; font-size: 0.88rem;
+      display: inline-flex; align-items: center; min-height: 36px;
+    }
+    .standalone-nav a:first-child, .standalone-nav a:last-child { color: var(--accent); }
+    .standalone-actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.75rem;
+      padding-top: 0.4rem; border-top: 1px solid #e4e4df;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .standalone-actions-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; }
+    .standalone-actions-label { font-weight: 600; color: var(--muted); }
+    .standalone-actions a {
+      color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.82rem;
+      display: inline-flex; align-items: center; min-height: 32px;
+    }
     .header-card, .detail-card {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 1.15rem 1.35rem;
     }
@@ -107,14 +143,34 @@
 </head>
 <body>
   <div class="shell">
-    <nav class="standalone-bar" aria-label="Workflow navigation">
-      <a href="../index.html#projects" target="_top">← Back to Portfolio Projects</a>
-      <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
-        <a href="https://1235357.github.io/agent-delivery-handbook/notes/figures/forge-docs-workflow.excalidraw" download>Excalidraw</a>
-        <a href="forge-docs-workflow.svg" download="forge-docs-workflow.svg">Static SVG</a>
-        <a href="forge-docs-workflow.drawio" download="forge-docs-workflow.drawio">Draw.io XML</a>
+    <header class="standalone-bar">
+      <div class="standalone-primary">
+        <a class="standalone-brand" href="../index.html" target="_top" aria-label="Zhentong (Tony) Ye — Portfolio Home">
+          <span class="gz-brand-mark" aria-hidden="true">
+            <span class="bm-c1"></span><span class="bm-c2"></span>
+            <span class="bm-c3"></span><span class="bm-c4"></span>
+          </span>
+          <span class="standalone-brand-name">Zhentong (Tony) Ye</span>
+          <span class="standalone-brand-sep" aria-hidden="true">/</span>
+          <span class="standalone-brand-sub">Forge × Zebra Workflow</span>
+        </a>
+        <nav class="standalone-nav" aria-label="Workflow navigation">
+          <a href="../projects/zebra-techdocs.html" target="_top">← Case Study</a>
+          <a href="../index.html#universe" target="_top">3D Universe</a>
+          <a href="https://1235357.github.io/agent-delivery-handbook/notes/" target="_top">Engineering notes</a>
+          <a href="../index.html" target="_top">Portfolio →</a>
+        </nav>
       </div>
-    </nav>
+      <div class="standalone-actions">
+        <div class="standalone-actions-group">
+          <span class="standalone-actions-label">Source files:</span>
+          <a href="https://1235357.github.io/agent-delivery-handbook/notes/figures/forge-docs-workflow.excalidraw" download>Excalidraw</a>
+          <a href="forge-docs-workflow.svg" download="forge-docs-workflow.svg">Static SVG</a>
+          <a href="forge-docs-workflow.drawio" download="forge-docs-workflow.drawio">Draw.io XML</a>
+        </div>
+        <a href="../index.html#projects" target="_top">All Portfolio Projects</a>
+      </div>
+    </header>
 
     <header class="header-card">
       <h1>How a documentation finding was checked</h1>
