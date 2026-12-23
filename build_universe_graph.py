@@ -122,7 +122,7 @@ PLANETS = [
         'cues': {
             'c': 'Filtering private chats after ranking lets restricted snippets crowd out public answers or leak across teams.',
             'e': 'A ranking hint puts Packaging first while letting Training room dates slip into slot two.',
-            'd': 'Role-scoped SQL predicates run before LIMIT and RRF, paired with symmetric inbound/outbound scope checks.',
+            'd': 'Role-scoped SQL predicates run before LIMIT and Reciprocal Rank Fusion (RRF), paired with symmetric inbound/outbound scope checks.',
             'v': 'Verified across Windows/Linux CI suites and the interactive 5-stage browser lab.',
         },
     },
@@ -558,7 +558,7 @@ SATELLITES = [
         'moonPhase': 3.70,
         'moonInc': 0.28,
         'summary': (
-            'Interactive browser notebook tracing a financial question from chunking and hybrid RRF '
+            'Interactive browser notebook tracing a financial question from chunking and hybrid Reciprocal Rank Fusion (RRF) '
             'ranking across 64 documents to citation-verified answer drafts.'
         ),
         'href': 'browser-rag/notebook.html',

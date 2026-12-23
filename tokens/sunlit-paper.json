@@ -1,0 +1,199 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Sunlit Paper 2.0 (light) and Midnight Ink 2.0 (dark) design tokens shared across the engineering portfolio, interactive browser labs, and field notes.",
+  "theme": {
+    "light": {
+      "$description": "Sunlit Paper 2.0 — archival paper ground with International Klein Blue and printmaking mineral accents.",
+      "$type": "color",
+      "sheet": {
+        "$value": "#fafaf8",
+        "$description": "Primary page ground"
+      },
+      "elevated": {
+        "$value": "#fdfdfb",
+        "$description": "Elevated card and reading paper surface"
+      },
+      "surface": {
+        "$value": "#f3f3ef",
+        "$description": "Secondary panel, workbench, and sidebar canvas"
+      },
+      "ink": {
+        "$value": "#121417",
+        "$description": "Primary high-contrast heading and display ink"
+      },
+      "body": {
+        "$value": "#2c3038",
+        "$description": "Long-form reading prose ink"
+      },
+      "muted": {
+        "$value": "#5a606d",
+        "$description": "Secondary captions, metadata, and helper text"
+      },
+      "line": {
+        "$value": "#d5d5ce",
+        "$description": "Primary hairline rule and border"
+      },
+      "lineSubtle": {
+        "$value": "#e6e6e1",
+        "$description": "Subtle divider and table row border"
+      },
+      "accent": {
+        "$value": "#002fa7",
+        "$description": "International Klein Blue primary interactive accent"
+      },
+      "accentHover": {
+        "$value": "#001d6b",
+        "$description": "Deep Klein Blue hover and active state"
+      },
+      "accentSoft": {
+        "$value": "#ebf0fc",
+        "$description": "Soft Klein Blue wash for highlights and callouts"
+      },
+      "ok": {
+        "$value": "#1f6354",
+        "$description": "Printmaking celadon mineral green for verified and passing states"
+      },
+      "okSoft": {
+        "$value": "#eaf4f0",
+        "$description": "Soft celadon wash for verification callouts"
+      },
+      "warn": {
+        "$value": "#8c5a18",
+        "$description": "Mineral ochre for caution and comparison cues"
+      },
+      "warnSoft": {
+        "$value": "#fbf4e4",
+        "$description": "Soft ochre wash for warning callouts"
+      },
+      "danger": {
+        "$value": "#a84a28",
+        "$description": "Mineral terracotta for errors, refusals, and blocked states"
+      },
+      "dangerSoft": {
+        "$value": "#fbeee8",
+        "$description": "Soft terracotta wash for failure callouts"
+      },
+      "violet": {
+        "$value": "#4e4480",
+        "$description": "Mineral slate-violet secondary category accent"
+      },
+      "violetSoft": {
+        "$value": "#efedf7",
+        "$description": "Soft slate-violet wash"
+      }
+    },
+    "dark": {
+      "$description": "Midnight Ink 2.0 — low-glare reading night theme paired with Sunlit Paper 2.0.",
+      "$type": "color",
+      "sheet": {
+        "$value": "#121417",
+        "$description": "Primary night page ground"
+      },
+      "elevated": {
+        "$value": "#181b20",
+        "$description": "Elevated night card and reading surface"
+      },
+      "surface": {
+        "$value": "#1c2027",
+        "$description": "Secondary night panel and rail canvas"
+      },
+      "ink": {
+        "$value": "#eceae4",
+        "$description": "Primary night display ink"
+      },
+      "body": {
+        "$value": "#d5d7dd",
+        "$description": "Long-form night reading prose ink"
+      },
+      "muted": {
+        "$value": "#9ca3b0",
+        "$description": "Secondary night metadata and caption ink"
+      },
+      "line": {
+        "$value": "#2d323b",
+        "$description": "Primary night hairline rule and border"
+      },
+      "lineSubtle": {
+        "$value": "#232830",
+        "$description": "Subtle night divider"
+      },
+      "accent": {
+        "$value": "#8ab0ff",
+        "$description": "Luminous Klein Blue accent on dark surfaces"
+      },
+      "accentHover": {
+        "$value": "#c2d6ff",
+        "$description": "Bright Klein Blue hover state on dark surfaces"
+      },
+      "accentSoft": {
+        "$value": "#212b3d",
+        "$description": "Soft blue night highlight wash"
+      },
+      "ok": {
+        "$value": "#6fc7ae",
+        "$description": "Celadon green on dark surfaces"
+      },
+      "warn": {
+        "$value": "#e5be73",
+        "$description": "Warm ochre on dark surfaces"
+      },
+      "danger": {
+        "$value": "#e8957e",
+        "$description": "Terracotta coral on dark surfaces"
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "$type": "fontFamily",
+      "display": {
+        "$value": [
+          "Newsreader",
+          "Georgia",
+          "serif"
+        ],
+        "$description": "Editorial display serif for headings and titles"
+      },
+      "book": {
+        "$value": [
+          "Source Serif 4",
+          "Georgia",
+          "serif"
+        ],
+        "$description": "Long-form reading serif for field notes and essays"
+      },
+      "reading": {
+        "$value": [
+          "Atkinson Hyperlegible Next",
+          "system-ui",
+          "-apple-system",
+          "sans-serif"
+        ],
+        "$description": "High-legibility UI and interface sans-serif"
+      },
+      "code": {
+        "$value": [
+          "Atkinson Hyperlegible Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "monospace"
+        ],
+        "$description": "Tabular monospace for metrics, identifiers, and code contracts"
+      }
+    }
+  },
+  "motion": {
+    "easing": {
+      "$type": "cubicBezier",
+      "easeOut": {
+        "$value": [
+          0.23,
+          1,
+          0.32,
+          1
+        ],
+        "$description": "Responsive physical deceleration curve"
+      }
+    }
+  }
+}

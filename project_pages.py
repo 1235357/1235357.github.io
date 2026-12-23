@@ -73,7 +73,7 @@ PROJECT_BRIEFS = (
         'subsystems': (
             ('1', 'PDF Loader', 'browser-rag/pdf-source.mjs', 'SHA-256 ID + physical page records', 'Local-only; rejects bad streams'),
             ('2', 'UTF-16 Chunker', 'browser-rag/chunking.mjs', '<=512 UTF-16 windows with offsets', 'Protects offsets from whitespace'),
-            ('3', 'BM25 Index', 'browser-rag/bm25-retrieval.mjs', 'Okapi BM25 (k1=1.5, b=0.75, RRF)', 'Lexical recall without WebGPU'),
+            ('3', 'BM25 Index', 'browser-rag/bm25-retrieval.mjs', 'Okapi BM25 (k1=1.5, b=0.75, Reciprocal Rank Fusion (RRF))', 'Lexical recall without WebGPU'),
             ('4', 'WebGPU Encoder', 'browser-rag/embedding-source.mjs', '113.6 MB pinned MiniLM 384-d vectors', 'Blocks silent CPU fallback'),
             ('5', 'Provenance Envelope', 'browser-rag/context-contract.mjs', 'Validates source/chunk/query IDs', 'Drops stale async replies'),
             ('6', 'Abstention Gate', 'generation-view.mjs', '1,745-token cap + UNVERIFIED flag', 'Separates format from truth'),
@@ -120,7 +120,7 @@ export function assembleProvenanceContext(input) {
                 'items': (
                     ('01 · Two Lifecycles', '../01-two-lifecycles.html', 'Offline indexing vs. online verification.'),
                     ('04 · UTF-16 Ingestion', '../04-preserve-evidence-before-embedding.html', 'Offsets, pages, and atomic tables.'),
-                    ('03 · Hybrid Ranking', '../03-ranking-is-not-confidence.html', 'BM25 + dense RRF and year decoys.'),
+                    ('03 · Hybrid Ranking', '../03-ranking-is-not-confidence.html', 'BM25 + dense Reciprocal Rank Fusion (RRF) and year decoys.'),
                     ('05 · Citations', '../05-generation-is-not-verification.html', 'Edges-first context and claim audits.'),
                     ('06 · Evaluation', '../06-evaluation-labels-before-scores.html', 'RAG Triad rubrics and Ray judges.'),
                     ('09 · Structured SQL', '../09-structured-data-rag.html', 'Table math and SQL tool loops.'),
@@ -247,8 +247,8 @@ function syncPolicyFromDisk() {
         'subsystems': (
             ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Typed envelopes + PEP 562 lazy load', 'Isolates OS UI drift (<85 modules)'),
             ('2', 'Scope Ledger', 'weflow/power_context/', 'Symmetric inbound/outbound allowlist', 'Stops private/enterprise leakage'),
-            ('3', 'RBAC SQLite RAG', 'weflow/rag/rbac_hybrid_rag.py', 'SQL domain filter pre-LIMIT & RRF', 'Blocks unauthorized rank leakage'),
-            ('4', 'Provenance Lock', 'weflow/rag/engine.py', 'BM25 + dense RRF + monotonic rank', 'Stops AI overwriting user_fact'),
+            ('3', 'RBAC SQLite RAG', 'weflow/rag/rbac_hybrid_rag.py', 'SQL domain filter pre-LIMIT & Reciprocal Rank Fusion (RRF)', 'Blocks unauthorized rank leakage'),
+            ('4', 'Provenance Lock', 'weflow/rag/engine.py', 'BM25 + dense Reciprocal Rank Fusion (RRF) + monotonic rank', 'Stops AI overwriting user_fact'),
             ('5', 'Pruner & AST Gate', 'context_cache.py · git_pool/', 'Role tool filter + static AST scan', 'Cuts tool errors & bad merges'),
             ('6', '5-Stage Lab', 'weflow_site/', 'Zero-dep ES parity modules', 'In-browser audit of every gate'),
         ),
@@ -270,7 +270,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'decisions': (
             (
                 '01 · Filter Roles Pre-Fusion',
-                'Apply SQL domain predicates before LIMIT and filter hybrid candidates pre-RRF so restricted rows never leak.',
+                'Apply SQL domain predicates before LIMIT and filter hybrid candidates before Reciprocal Rank Fusion (RRF) so restricted rows never leak.',
                 'Verified across SQLite reference and Lab Stage 2.',
             ),
             (

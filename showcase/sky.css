@@ -99,7 +99,7 @@
   flex:1;
   position:relative;
   width:100%;
-  min-height:clamp(22rem,48vw,34.5rem);
+  min-height:clamp(24rem,50vw,38rem);
   overflow:hidden;
   isolation:isolate;
 }
@@ -181,31 +181,18 @@
   .sky-tools .theater[aria-pressed="true"]:hover{background:#252830;border-color:#252830}
 }
 
-/* Docked Obsidian Node Inspector: pinned top chrome + smooth scrollable details with bottom fade cue */
+/* Docked Obsidian Node Inspector: pinned top chrome + smooth scrollable details with clear scrollbar cue */
 .sky-inspector{
   position:relative;
   display:flex;
   flex-direction:column;
   min-width:0;
-  max-height:clamp(28rem,56vw,41rem);
+  max-height:clamp(30rem,58vw,44.5rem);
   background:var(--surface);
   border-left:1px solid var(--line);
-  padding:.92rem 1.05rem 0;
+  padding:.92rem 1.05rem .75rem;
   overflow:hidden;
 }
-.sky-inspector::after{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:2.4rem;
-  pointer-events:none;
-  background:linear-gradient(to bottom, rgba(243,243,239,0), var(--surface) 88%);
-  opacity:0;
-  transition:opacity 180ms var(--ease-out);
-}
-.sky-inspector.has-more-below::after{opacity:1}
 .sky-inspector header{
   flex:none;
   display:flex;
@@ -284,15 +271,15 @@
   overflow-y:auto;
   overscroll-behavior:contain;
   scrollbar-width:thin;
-  scrollbar-color:#aeb7ca transparent;
+  scrollbar-color:#b9b9b0 transparent;
   scrollbar-gutter:stable;
   border-top:2px solid var(--blue);
-  padding:.72rem .35rem 1.85rem 0;
+  padding:.72rem .55rem 2.75rem 0;
 }
-.sky-details::-webkit-scrollbar{width:6px}
-.sky-details::-webkit-scrollbar-track{background:transparent}
-.sky-details::-webkit-scrollbar-thumb{background:#b8c0d2;border-radius:999px}
-.sky-details::-webkit-scrollbar-thumb:hover{background:#8c97b0}
+.sky-details::-webkit-scrollbar{width:7px}
+.sky-details::-webkit-scrollbar-track{background:rgba(18,20,23,.04);border-radius:999px}
+.sky-details::-webkit-scrollbar-thumb{background:#b9b9b0;border-radius:999px}
+.sky-details::-webkit-scrollbar-thumb:hover{background:#8e8e84}
 .sky-meta-row{
   display:flex;
   flex-wrap:wrap;
@@ -327,22 +314,22 @@
   color:#4e5a73;
 }
 .sky-summary{
-  margin:0 0 .64rem;
+  margin:0 0 .52rem;
   font-size:.9rem;
-  line-height:1.46;
+  line-height:1.44;
   color:#344058;
   text-wrap:pretty;
 }
 
 /* Compact 《学习观》 #c/#e/#d/#v cues inside inspector */
 .sky-cues{
-  margin:0 0 .72rem;
-  padding:.5rem .62rem;
+  margin:0 0 .64rem;
+  padding:.46rem .58rem;
   border-radius:.44rem;
   background:var(--sheet);
   border:1px solid var(--line);
   display:grid;
-  gap:.36rem;
+  gap:.3rem;
 }
 .sky-cue{
   display:grid;
@@ -371,8 +358,8 @@
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  gap:.4rem;
-  margin-bottom:.85rem;
+  gap:.38rem;
+  margin-bottom:.62rem;
 }
 .sky-details a{
   display:inline-flex;
@@ -490,16 +477,14 @@ html:has(#sky.is-theater){overflow:hidden}
     padding:.95rem 1rem 1rem;
     overflow:visible;
   }
-  .sky-inspector::after{display:none}
   .sky-details{overflow:visible;padding:.75rem 0 0}
   #sky.is-theater .sky-shell{
     grid-template-columns:100%;
     grid-template-rows:minmax(0,56%) minmax(0,44%);
   }
   #sky.is-theater .sky-window{min-height:0}
-  #sky.is-theater .sky-inspector{overflow:hidden;padding-bottom:0}
-  #sky.is-theater .sky-inspector::after{display:block}
-  #sky.is-theater .sky-details{overflow-y:auto;padding-bottom:1.6rem}
+  #sky.is-theater .sky-inspector{overflow:hidden;padding-bottom:.75rem}
+  #sky.is-theater .sky-details{overflow-y:auto;padding-bottom:2.25rem}
 }
 @media(max-width:34rem){
   .universe-observatory{padding:.75rem;border-radius:.68rem}

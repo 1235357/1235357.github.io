@@ -264,6 +264,11 @@ def render_site(root, output, *, public_release=False):
     has_portfolio = profile_path.is_file()
     copy_browser_assets(root, output, public_release=public_release)
     copy_typography_assets(root, output)
+    tokens_src = root / 'tokens' / 'sunlit-paper.json'
+    if tokens_src.is_file():
+        tokens_dst = output / 'tokens' / 'sunlit-paper.json'
+        tokens_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(guard_path(tokens_src, root), guard_path(tokens_dst, root))
     figure_output = output / 'figures'
     figure_output.mkdir()
     for figure in guard_path(root / 'figures', root).iterdir():

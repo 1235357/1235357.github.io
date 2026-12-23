@@ -277,7 +277,7 @@ CASE_META = {
         ),
         'connections': (
             ('agent-continue', 'Fail-closed policy boundary'),
-            ('financial-rag', 'Hybrid RRF search ranking'),
+            ('financial-rag', 'Reciprocal Rank Fusion (RRF) search ranking'),
             ('heterogeneous-systems', 'Spartina local agent stack'),
         ),
         'sandbox': {
