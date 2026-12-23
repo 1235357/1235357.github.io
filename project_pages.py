@@ -920,6 +920,7 @@ ALL_BRIEF_NAV_LINKS = (
     {'slug': 'cs496-support-evidence-gate', 'short_name': 'CS 496 Evidence Gate'},
     {'slug': 'llava-gi', 'short_name': 'LLaVA-GI'},
     {'slug': 'newspulse-cs310', 'short_name': 'NewsPulse'},
+    {'slug': 'spartina-studio', 'short_name': 'Spartina Studio'},
 )
 
 

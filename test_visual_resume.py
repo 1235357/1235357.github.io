@@ -44,6 +44,16 @@ class Delivery(unittest.TestCase):
         self.assertIn('Dec 2026', zebra)
         self.assertIn('My teammates and I wrote 41 checks',self.read('projects/artisk-agent-product.html'))
         self.assertIn(BOOK+'blog-strata-01-moe-offload.html',self.read('projects/heterogeneous-systems.html'))
+        spartina = self.read('projects/spartina-studio.html')
+        self.assertIn('https://studio.spartina.tech/customize', spartina)
+        self.assertIn('Yingda Yu', spartina)
+        self.assertIn('Spartina Technology', spartina)
+        self.assertIn('PRs #97', spartina)
+        leads = self.read('projects/wku-overseas-lead-qualification.html')
+        self.assertIn('href="spartina-studio.html"', leads)
+        self.assertIn('3D product customization', leads)
+        self.assertNotIn('wku-ecommerce-agent.html', leads)
+        self.assertTrue((self.stage / 'projects' / 'wku-ecommerce-agent.html').is_file())
 
     def test_architecture_sources_and_counts(self):
         sources = sorted((build.ROOT / 'figures').glob('*.excalidraw'))
@@ -93,6 +103,12 @@ class Delivery(unittest.TestCase):
         self.assertIn('class="try-again"', home)
         self.assertIn('Untested', home)
         self.assertIn('id="labs"', home)
+        self.assertIn('projects/spartina-studio.html', home)
+        self.assertIn('projects/artisk-agent-product.html', home)
+        self.assertIn('projects/osef-video-evidence.html', home)
+        self.assertIn('3D WebGL', home)
+        self.assertNotIn('\u2014', home)
+        self.assertIn('plans&nbsp;↗', home)
         for suffix in ('normal', 'italic'):
             self.assertTrue((self.stage / f'newsreader-{suffix}.woff2').read_bytes().startswith(b'wOF2'))
         self.assertIn('SIL OPEN FONT LICENSE', self.read('Newsreader-OFL.txt'))
@@ -118,7 +134,7 @@ class Delivery(unittest.TestCase):
             self.assertNotIn('practice',text)
         for name in ('blog.html','journal.html'):
             self.assertIn(BOOK,self.read(name))
-        self.assertEqual(len(list((self.stage/'projects').glob('*.html'))),15)
+        self.assertEqual(len(list((self.stage/'projects').glob('*.html'))),16)
 
     def test_drawing_sources(self):
         for stem in ['orbit']+[w.brief for w in WORK]:

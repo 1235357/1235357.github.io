@@ -54,7 +54,7 @@ RESUME_CASE_STUDIES = (
             ('Human review', 'Before anyone sends a message', ORANGE),
         ),
         'actions': (
-            ('E-commerce agent case', 'wku-ecommerce-agent.html', True),
+            ('3D product customization', 'spartina-studio.html', True),
         ),
         'decisions_heading': 'What happens to a promising lead with an old email address?',
         'decisions': (
@@ -109,7 +109,44 @@ RESUME_CASE_STUDIES = (
                 'Verified by 41 architecture and citation tests.',
             ),
         ),
-        'boundary': 'During my unpaid software engineering internship at Artisk Inc., I built the four React/TypeScript specialist views that carry structured case state across handoffs, modeled the 180-node / 571-edge concept graph, and wrote 41 architecture and citation checks with the team (using AI coding assistants alongside manual review). Enforcing citation schemas before downstream display adds validation overhead but blocks unsupported recommendations; Artisk retains the private source repository.',
+        'boundary': 'During my software engineering internship at Artisk Inc., I built the four React/TypeScript specialist views that carry structured case state across handoffs, modeled the 180-node / 571-edge concept graph, and wrote 41 architecture and citation checks with the team. Enforcing citation schemas before downstream display adds validation overhead but blocks unsupported recommendations; Artisk retains the private source repository.',
+    },
+    {
+        'slug': 'spartina-studio',
+        'short_name': 'Spartina Studio',
+        'eyebrow': 'INTERACTIVE 3D WEBGL · SPARTINA TECHNOLOGY',
+        'title': 'Spartina Studio 3D Phone-Case Customizer',
+        'subtitle': 'Online shoppers inspecting a flat 2D back view of a custom phone case could not judge raised camera-rim lips, curved rigid/TPU edges, or glare across viewing angles before ordering.',
+        'role': 'Frontend & 3D WebGL contributor · Spartina Technology',
+        'period': '2026',
+        'metrics': (
+            ('Live 3D PBR', 'Interactive studio at studio.spartina.tech/customize', GREEN),
+            ('PRs #97–#99', 'PBR lighting, parametric mold & select hardening', BLUE),
+            ('Split Checks', 'Separate viewer vs. mold regressions', ORANGE),
+        ),
+        'actions': (
+            ('Open live 3D studio', 'https://studio.spartina.tech/customize', True),
+            ('Artisk React/TS handoffs', 'artisk-agent-product.html', False),
+        ),
+        'decisions_heading': 'How the 3D customizer makes geometry and finish inspectable',
+        'decisions': (
+            (
+                'PBR lighting and soft contact shadow',
+                'Contributed physically based lighting and a soft contact shadow so shoppers can inspect raised camera rims, curved rigid/TPU edges, and surface glare across viewing angles.',
+                'Shipped in PR #97 and live at studio.spartina.tech/customize.',
+            ),
+            (
+                'Parametric camera-rim mold and UI resilience',
+                'Added parametric empty-case camera-opening mold details, smooth rotation transitions, an editorial empty-card fallback, and hardened selector controls.',
+                'Merged across PRs #98 and #99 alongside Yingda Yu and the Spartina Technology team.',
+            ),
+            (
+                'Separate viewer vs. mold regression checks',
+                'Separated automated regression checks for interactive viewer behavior from parametric mold geometry so UI or lighting edits cannot silently mask a camera-cutout regression.',
+                'Independent viewer and mold assertions verify storefront updates.',
+            ),
+        ),
+        'boundary': 'Collaborating alongside Yingda Yu and the Spartina Technology team on the multi-brand storefront platform, I contributed 3D PBR lighting, soft contact shadows, parametric empty-case camera-opening mold details, smooth rotation transitions, editorial empty-card fallback, select hardening, and separate viewer-vs-mold regression checks across PRs #97, #98, and #99 (live at studio.spartina.tech/customize).',
     },
     {
         'slug': 'newspulse-cs310',

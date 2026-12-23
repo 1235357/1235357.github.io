@@ -101,6 +101,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
             'llava-gi': 'Lareina2441',
             'newspulse-cs310': 'walk-forward backtest',
             'qwen-tool-call-controller': '7 / 7',
+            'spartina-studio': 'studio.spartina.tech/customize',
             'wku-ecommerce-agent': 'planned forecast evaluation',
             'wku-overseas-lead-qualification': 'weighted proof-of-concept scorecard',
         }

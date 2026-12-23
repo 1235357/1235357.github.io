@@ -7,63 +7,67 @@ import re
 CASES = {
     'agent-continue': (
         'Following a command from browser to Linux',
-        '',
+        'Developers running multi-step AI tasks from a browser often see a green "connected" badge even when a command never reaches their Linux machine. As creator and maintainer at Spartina Technology, I built a Manifest V3 browser extension, a Windows bridge over OpenSSH, and a six-layer self-test (L1–L6) that separates local bridge health, key pairing, pause locks, and remote execution. Running the self-test returns distinct HTTP 403, 423, and skipped-probe statuses so users pinpoint the exact failing hop instead of reinstalling blindly.',
         'Windows rejects the browser’s key before anything reaches Linux, so pairing on Windows is the first place to check.'),
     'artisk-agent-product': (
         'One case history for four specialists',
-        'Customers can pick up where they left off when a new specialist takes over. I built four React views at Artisk that share the same case history.',
+        'When a customer case moved between specialists at Artisk, switching screens forced teams to re-read notes and ask customers to repeat themselves. During my summer software engineering internship at Artisk Inc., I built four React/TypeScript specialist views that carry structured case state across handoffs and modeled a 180-node, 571-edge concept graph behind recommendations. My teammates and I wrote 41 architecture and citation tests that block unsupported claims before they reach a user.',
         'Each specialist sees the same case through a different view. My teammates and I wrote 41 checks for the app’s structure and citations.'),
     'browser-rag-evidence-inspector': (
         'Keeping search highlights on the right PDF',
-        'I gave each document and search its own ID. When a slow result arrives, the viewer checks both before highlighting a passage.',
+        'When a reader switches PDFs while a local search is still running, a late async reply can paint highlights onto the wrong document. For my Northwestern CS 381 individual project, I split status projection, record-pane lifetime, and query bindings into three modules and tagged every document and search with its own ID. Eight ownership regression tests and a native Windows Chromium smoke check confirm that stale results drop silently while the active file stays clean.',
         'A reader switches to file B while the search in A is still running. The old result arrives too late to change the screen.'),
     'cs496-support-evidence-gate': (
         'Checking a device before suggesting a fix',
-        'For my CS 496 project, I built a Python assistant that verifies the device and software version before drafting instructions.',
+        'Support assistants often surface fluent troubleshooting steps written for a different hardware model or OS release, sending technicians down dead ends. Independently of our Forge team practicum, I built this Northwestern CS 496 Python prototype to evaluate product, OS, and memory preconditions with three-valued logic before any prompt reaches a model. Missing specs trigger a targeted follow-up question, incompatible versions halt pre-generation, and every run writes an offline JSON receipt with network calls disabled.',
         'If the version is missing, the assistant asks for it. If the guide covers a different version, the assistant stops.'),
     'debate-engine': (
         'Does the order of two answers change a review?',
-        'JerryshuaiwuDong and I built DebateEngine to track which critiques survive a revision, and I built ReviewReceipt to test whether a blind reviewer chooses the same answer twice.',
+        'Single-pass LLM judges often miss edge-case objections or silently favor whichever answer appears first on the page. With co-author JerryshuaiwuDong, I built DebateEngine (PyPI v0.2.0) to structure multi-agent critiques with Pydantic schemas, preserve minority dissent, and export SARIF alerts; I independently built ReviewReceipt in React, TypeScript, and Hono to hide authors and swap display order across raters. Locked two-ballot reveals and Critique Implementation Score checks verify whether revisions address real objections and whether human preferences survive order flips.',
         'The reviewer sees the answers in both orders, with the authors hidden. I match each vote to the original answer before comparing them.'),
     'financial-rag': (
         'Finding the number behind a financial answer',
-        '',
+        'Financial tables place multiple fiscal years on the same row, so keyword search can return a real figure from the wrong period with no easy way to verify it. I built a Python retrieval API and a browser-native WebGPU PDF lab that preserve exact page numbers and UTF-16 character offsets while keeping answer generation optional behind a refusal gate. Opening any citation jumps directly to the highlighted table row in the PDF, backed by a 64-document, 48-query notebook evaluation.',
         'In this sample report, both years share a row. The column heading tells us which number to use.'),
     'heterogeneous-systems': (
         'Running a large model on a 24 GB graphics card',
-        'Yingda Yu and I built a local serving stack for AI models. I mapped which layers stay on the GPU and which spill to system memory.',
+        'Teams running sparse 125B-parameter MoE models on a single 24 GB GPU face out-of-memory crashes and stalled agent loops whenever long contexts or burst media jobs compete for VRAM. Alongside Yingda Yu at Spartina Technology, I mapped hot experts into 24 GB VRAM with cold weights in 250 GiB DDR5 and INT8 KV caching, routed clients across a three-tier OpenAI-compatible failover bus, and gated agent worktrees behind deterministic scripts. Zero-token build, test, AST, and secret checks verify every change before review while holding a 262K standby context limit.',
         'Keeping rarely used parts in system memory leaves more room on the GPU for the current conversation.'),
     'llava-gi': (
         'Finding repeated images in a medical dataset',
-        'At Wenzhou-Kean University, I helped prepare endoscopy images and questions for LLaVA-GI. I checked whether images appeared in both training and validation.',
+        'Medical visual question answering datasets often pair several questions with the same clinical image, so splitting by question alone lets memorized frames leak into validation scores. As a research collaborator at Wenzhou-Kean University, I prepared Kvasir-VQA image–question pairs, audited train/validation splits for duplicate endoscopy frames, and ran memory-bounded PyTorch PEFT LoRA evaluations on LLaVA-13B alongside teammate Lareina2441, who hosts the public repo and weights. Reproducible ROUGE-1 and CIDEr scripts compare adapted outputs against the base model while keeping non-clinical metric limits explicit.',
         'A new question can reuse a familiar frame. Splitting the data by question alone can hide that overlap.'),
     'newspulse-cs310': (
         'Testing a forecast with yesterday’s news',
-        'I wrote the backtest for our NewsPulse team. It uses past headlines to predict the next market move and compares the result with always predicting a rise.',
+        'Market sentiment demos routinely look impressive only because normalization or model fitting peeks at future trading days. For our Northwestern CS 310 team project, I wrote the Python walk-forward backtest that fits strictly on prior dates before scoring decision-date headlines, built the stage-validated CLI, and published a standalone static fixture demo so anyone can test the flow without our team AWS stack. Benchmarking every run against an always-up baseline exposes real directional lift and catches temporal leakage immediately.',
         'At each cutoff the model sees only earlier data. I move the cutoff forward one trading day at a time.'),
     'osef-video-evidence': (
         'OSEF finds the video clips behind an action plan',
-        'I studied how to combine overlapping clips into action sequences and tested how a reviewer’s choice of start and end times affects the score.',
+        'Procedure-planning models often predict a plausible sequence of steps while failing to locate the actual video interval that proves those steps happened. As first author of arXiv:2607.29401v3, I led the 11-source CVSPP benchmark audit (withholding the leaky GUIDE split) and designed token-global per-interval conditioning with training-free Compatible-Mass pooling across overlapping clips. The method raised joint plan-and-interval success by 2.40–6.79 percentage points across four dev cohorts, while fixed-prediction endpoint diagnostics exposed how 16-bin rounding alone swings NIV comparisons from +2.40 to −3.10 points.',
         'The prediction stays put. Moving the reference interval changes how much of the predicted clip counts as a match.'),
     'qwen-tool-call-controller': (
         'Helping Qwen choose and call a tool',
-        'I wrote a Python controller that checks a tool request before it runs. I kept the model fixed so I could see what the extra checks changed.',
+        'Small local language models frequently emit malformed JSON or invent unavailable tools when asked to call APIs directly. For my solo Northwestern CS 461 project, I kept Qwen2.5-3B-Instruct frozen and built a Python controller that validates tool schemas, enforces structured refusals for missing tools, and records tool results before returning control. Pass rate on the seven-task fixed suite rose from 0 / 7 to 7 / 7, and a ten-task extension set surfaced three planning errors where syntactically valid calls still picked the wrong tool.',
         'With the controller, Qwen passed all seven original tests and seven of ten new ones. Even a well-formed request can name the wrong tool.'),
+    'spartina-studio': (
+        'Inspecting a custom 3D phone case before ordering',
+        'Online shoppers inspecting a flat 2D back view of a custom phone case could not judge raised camera-rim lips, curved rigid or TPU edges, or glare across viewing angles before ordering. Collaborating alongside Yingda Yu and the Spartina Technology team on the multi-brand storefront platform, I contributed 3D PBR lighting, soft contact shadows, parametric empty-case camera-opening mold details, smooth rotation transitions, an editorial empty-card fallback, and select hardening across PRs #97, #98, and #99. Separate viewer-vs-mold regression checks protect both rendering polish and camera-cutout geometry on the live studio at studio.spartina.tech/customize.',
+        'Replacing a flat back view with a 3D PBR viewer and parametric camera-rim mold lets shoppers inspect rims and glare, verified by separate viewer and mold checks.'),
     'weflow-harness': (
         'Who can see a private chat in WeFlow?',
-        '',
+        'When an AI assistant searches across personal and team chat rooms, ranking private messages first and filtering them later risks leaking restricted context into work replies. Building on WeFlow by Yingda Yu and Spartina contributors (Apache-2.0), I engineered role-scoped SQL pre-filtering, symmetric inbound/outbound scope checks, a role-based MCP tool pruner, AST merge gates, and a five-stage interactive browser lab. Dual-OS Windows/Linux CI suites and the live lab let anyone switch roles and verify that unauthorized rooms disappear before hybrid RRF ranking ever runs.',
         'With access to the packaging chat, the assistant sees Thursday’s proposed shipping date. The training message stays private.'),
     'wku-ecommerce-agent': (
         'Planning stock for unusually busy days',
-        'I designed a backtest for inventory forecasts against past demand, using only the information a planner would have had that day.',
+        'Retail teams sharing one catalog across customer support, inventory planning, and copywriting run into silent reorder mistakes when repeated product codes or stockout zero-sales days distort demand models. As AI Technical Lead at Wenzhou-Kean University, I defined the shared catalog search interface, audited nine product codes shared across channels before modeling, and designed a P50 / P80 / P90 walk-forward backtest that flags stockouts and promotions separately. Checking whether observed demand falls at or below each dated quantile forecast verifies calibration without hindsight bias.',
         'A well-calibrated 90th percentile forecast should cover demand about nine times in ten. The dots illustrate that target.'),
     'wku-overseas-lead-qualification': (
         'Which sales leads deserve a second look?',
-        'I designed a prototype scorecard and built a dashboard to compare leads from five data providers. Reviewers can check the buyer and the contact details before reaching out.',
+        'Export sales teams comparing buyer leads across five data providers waste hours when a promising importer gets buried by stale email addresses or inflated contact counts. As Agent Engineer at Wenzhou-Kean University, I designed a weighted proof-of-concept scorecard separating product fit, buyer identity, and contact quality, and built the review dashboard, CSV templates, and CRM field mappings demonstrated to stakeholders by the project founder. Every exported lead retains its source link and holds drafted outreach for human sign-off before anything is sent.',
         'A good product match can come with an outdated email address. The scorecard keeps those checks separate.'),
     'zebra-techdocs': (
         'Finding the right Zebra guide for a scanner',
-        '',
+        'Enterprise developers troubleshooting Zebra scanners often land on instructions written for a different DataWedge release or device SKU, burning hours on settings that do not exist on their hardware. With my Northwestern Forge practicum team (delivered Dec 2026), I reviewed 54 developer forum questions, verified nine separate findings against live Zebra TechDocs pages, and published the public handoff portal; I later built an independent CS 496 Python prototype to block version mismatches before prompting. Every finding links directly to its captured official vendor passage so engineers can verify exact wording and edition boundaries.',
         'The newer guide adds a text recognition setting. That kind of version mismatch later inspired my separate CS 496 prototype.'),
 }
 
@@ -93,7 +97,7 @@ def revise(text, slug, work):
                     'artisk-agent-product': 'Related project · Search a financial report',
                     'qwen-tool-call-controller': 'Related project · Running a large model locally',
                     'wku-ecommerce-agent': 'Related project · Checking sales leads',
-                    'wku-overseas-lead-qualification': 'Related project · Forecasting inventory',
+                    'wku-overseas-lead-qualification': 'Related project · 3D product customization',
                 }[slug]
                 text = text.replace(link[0], '').replace('<a class="return"',
                     f'<a class="related-case" href="{dest}">{label} →</a><a class="return"',1)
@@ -106,6 +110,7 @@ def revise(text, slug, work):
             if slug == 'osef-video-evidence':
                 actions.sort(key=lambda a:'arxiv.org/abs/2607.29401v3' not in a)
             first = re.sub(r' class="primary-link"', '', actions.pop(0))
+            first = re.sub(r'\s*<span>→</span>', ' →', first)
             first = first.replace('<a ', '<a class="primary-link" ', 1)
             first = re.sub('Read Part [IVX]+', 'Read my notes', first)
             extra = '<details><summary>More links</summary><div>'+''.join(actions)+'</div></details>' if actions else ''

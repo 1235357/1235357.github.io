@@ -91,7 +91,7 @@ def page(title, body):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="theme-color" content="#fbf8ef">
-<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Try four examples from my work on AI agents, document search, and developer tools.">
+<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. I build AI agent applications and forward-deployed workflows end to end, from retrieval, permissions, and runtime diagnostics to React, TypeScript, and 3D WebGL interfaces.">
 <link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css">
 <noscript><style>.toggle,.switches{{display:none}}</style></noscript><script defer src="resume.js"></script>
@@ -203,12 +203,12 @@ def panel(i,w):
 
 def home():
     panels = ''.join(panel(i,w) for i,w in enumerate(WORK))
-    return page('Zhentong (Tony) Ye · Applied AI engineering', f'''
+    return page('Zhentong (Tony) Ye · Applied AI & Frontend Engineering', f'''
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Seeking a Summer 2027 internship</p>
         <h1>I build tools<br>for <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. I make it easier to trace what an agent found and what it did next.</p>
+        <p class="intro">I’m Tony, a Northwestern MSCS student. I build AI agent applications and forward-deployed workflows end to end, from retrieval, permissions, and runtime diagnostics to the React, TypeScript, and 3D WebGL interfaces people use to inspect and trust them.</p>
         <div class="actions"><a class="cta" href="#agent-continue">Try Agent Continue ↓</a>
           <a href="{SOURCE}">GitHub ↗</a><a href="{PROFILE}">LinkedIn ↗</a></div>
       </div>
@@ -221,11 +221,13 @@ def home():
     <section id="background" class="directory" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience<br> &amp; education</h2>
       <div class="timeline">
-        <a href="projects/artisk-agent-product.html"><small>Summer 2026 · Engineering intern</small>
-        <b>Artisk Inc. ↗</b><span>I built four React views so specialists could share a customer’s case history.</span></a>
-        <a href="projects/osef-video-evidence.html"><small>First-author preprint</small>
-        <b>Video evidence for action plans ↗</b><span>Rounding the timestamps on the same clips could change which method won.</span></a>
-        <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026</span></div>
+        <a href="projects/spartina-studio.html"><small>2026 · Frontend &amp; 3D WebGL contributor · Spartina Technology</small>
+        <b>Spartina Studio&nbsp;↗</b><span>With Yingda Yu and the Spartina Technology team, I contributed 3D PBR lighting, soft contact shadows, parametric camera-rim mold details, smooth rotation, and regression checks for the live 3D phone-case studio.</span></a>
+        <a href="projects/artisk-agent-product.html"><small>Summer 2026 · Software Engineering Intern</small>
+        <b>Artisk Inc.&nbsp;↗</b><span>I built four React/TypeScript specialist views that pass structured customer case history across handoffs, plus citation and architecture tests with the team.</span></a>
+        <a href="projects/osef-video-evidence.html"><small>First-author preprint · arXiv:2607.29401v3</small>
+        <b>OSEF: Video evidence for action plans&nbsp;↗</b><span>I combined overlapping clips to improve joint plan-and-interval accuracy and showed how timestamp rounding alone can flip which method wins.</span></a>
+        <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026</span></div>
       </div>
     </section>
     <section id="labs" class="directory" aria-labelledby="labs-title">
