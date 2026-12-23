@@ -1,8 +1,10 @@
-"""Pin a small public reading index for the map. Run with the handbook checkout."""
+"""Pin a small public reading index for the map and rebuild universe-graph.js."""
 import json
 from pathlib import Path
 import re
 import sys
+
+from build_universe_graph import write_universe_graph
 
 
 def snapshot(path):
@@ -18,5 +20,7 @@ def snapshot(path):
 
 
 if __name__ == '__main__':
-    (Path(__file__).resolve().parent/'showcase/sky-index.js').write_text(
-        snapshot(Path(sys.argv[1])),encoding='utf8',newline='\n')
+    root = Path(__file__).resolve().parent
+    sky_index = root/'showcase/sky-index.js'
+    sky_index.write_text(snapshot(Path(sys.argv[1])),encoding='utf8',newline='\n')
+    write_universe_graph(sky_index, root/'showcase/universe-graph.js')

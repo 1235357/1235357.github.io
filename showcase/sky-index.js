@@ -3,7 +3,7 @@ window.knowledgeNotes = [
   "url": "01-two-lifecycles.html",
   "title": "Indexing a report once",
   "part": "Reading financial reports",
-  "intro": "Imagine asking an AI report reader for NVIDIA’s fiscal 2025 revenue and receiving a real figure from the wrong year. To trace where that slip began, I index a filing once so later questions can reuse the same passages, and rebuild when a revised report arrives so every citation matches the copy searched.",
+  "intro": "Imagine asking an AI report reader for NVIDIA’s fiscal 2025 revenue and getting a real figure from the wrong year. To trace how that happens, I index each filing once so later questions reuse the same passages. When a revised report arrives, I rebuild the index so every citation matches the searched copy.",
   "next": [
    10,
    8,
@@ -162,7 +162,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-06-durable-draft.html",
   "title": "A draft survives a restart",
   "part": "Memory and permissions",
-  "intro": "Imagine typing a weekly project update, clicking Save just as the app restarts, reopening the workspace to fix a typo, and saving again, only to find the original typo still sitting in the review queue. Knowing why your edit vanished matters whenever a reviewer has to verify which version was approved.",
+  "intro": "You type a weekly project update and click Save just as the app restarts. After reopening the workspace, you fix a typo and click Save again, yet the original typo still sits in the review queue. Knowing why that edit vanished matters whenever a reviewer has to verify which version was approved.",
   "next": [
    26,
    15
@@ -366,7 +366,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-03-rank-the-right-faq.html",
   "title": "An unchanged total hid a regression",
   "part": "Support and review",
-  "intro": "Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second, yet both search versions still scored two of three on the first try.",
+  "intro": "Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second. Yet both search versions still scored two of three on the first try.",
   "next": [
    6,
    35,
@@ -436,7 +436,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-video-evidence.html",
   "title": "Finding the clip behind a plan",
   "part": "Video, data and writing",
-  "intro": "Can an AI assistant both write how-to steps and point straight to the video clip proving them? Our planner picked time bin 7 for two tasks: on soap making it matched every step in the right clip, whereas on salmon it jumped into the wrong video and missed step two.",
+  "intro": "Can an AI assistant write how-to steps and point straight to the video clip proving them? Our planner picked time bin 7 for both tasks. On soap making, it matched every step in the right clip; on salmon, it jumped into the wrong video and missed step two.",
   "next": [
    45,
    44

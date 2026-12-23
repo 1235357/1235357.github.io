@@ -13,12 +13,12 @@ ALIASES = {
     'debate-engine': 'projects/debate-engine.html',
     'reviewreceipt-deepspace': 'projects/debate-engine.html#reviewreceipt-blind',
     'newspulse-cs310-demo': 'projects/newspulse-cs310.html',
-    'universal-email-mcp': BOOK+'#part-3',
-    'research-english-academic-paper-writing-guide': BOOK+'#part-6',
+    'universal-email-mcp': BOOK + '#part-3',
+    'research-english-academic-paper-writing-guide': BOOK + '#part-6',
     'methodology': BOOK, 'methodology-title': BOOK,
     'project-demo': 'browser-rag/notebook.html',
-    **{k: 'index.html#projects' for k in ('system-atlas','atlas-stage-title','atlas-relationships',
-                                           'demo-title','projects-title','personal-title')},
+    **{k: 'index.html#projects' for k in ('system-atlas', 'atlas-stage-title', 'atlas-relationships',
+                                          'demo-title', 'projects-title', 'personal-title')},
     'background-title': 'index.html#background',
 }
 
@@ -35,36 +35,65 @@ def bridge(dest, title):
 
 
 def case(text, work):
-    text = text.replace('</head>', '<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="../case.css"><script src="../resume.js" defer></script></head>', 1)
-    text = re.sub(r'<header class="site-header portfolio-header">.*?</header>',
-                  lambda _:masthead('../'),text,count=1,flags=re.S)
-    scope = re.search(r'<section [^>]*id="project-scope".*?</section>', text, re.S)
-    if scope and '<div class="hero-actions">' in text:
-        text = text.replace(scope[0], '').replace('<div class="hero-actions">',
-            scope[0] + '\n<div class="hero-actions">', 1)
-    siblings = related(work,'../') if work else '<a class="return" href="../index.html#projects">← Selected work</a>'
-    text = re.sub(r'<section class="portfolio-section project-brief-nav".*?</section>',
-                  lambda _:siblings,text,flags=re.S)
+    assets = (
+        '<link rel="stylesheet" href="../paper.css">'
+        '<link rel="stylesheet" href="../case.css">'
+        '<link rel="stylesheet" href="../peek.css">'
+        '<script src="../sky-index.js" defer></script>'
+        '<script src="../universe-graph.js" defer></script>'
+        '<script src="../resume.js" defer></script>'
+        '<script src="../case-cosmos.js" defer></script>'
+    )
+    text = text.replace('</head>', assets + '</head>', 1)
+    text = re.sub(
+        r'<header class="site-header portfolio-header">.*?</header>',
+        lambda _: masthead('../'),
+        text,
+        count=1,
+        flags=re.S,
+    )
+    siblings = related(work, '../') if work else '<a class="return" href="../index.html#projects">← Selected work</a>'
+    text = re.sub(
+        r'<section class="portfolio-section project-brief-nav".*?</section>',
+        lambda _: siblings,
+        text,
+        flags=re.S,
+    )
     if work:
-        text = text.replace('</head>', '<link rel="stylesheet" href="../peek.css"></head>', 1)
         text = re.sub(r'<p class="case-path-link">.*?</p>', '', text, count=1, flags=re.S)
-        if work.key == "weflow-harness":
-            text = text.replace('>WeFlow-Harness</h1>', '>WeFlow · Who can search a chat?</h1>')
-        text = re.sub(r'(<section class="portfolio-section project-figure-section" id="project-figure">)(.*?)(</section>)',
-                      lambda m:m[1]+'<details><summary>Full architecture</summary>'+m[2]+'</details>'+m[3],text,count=1,flags=re.S)
-        actions = (f'<div class="hero-actions"><a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
-                   f'<a href="{BOOK}{work.chapter}.html">Read my notes ↗</a>'
-                   f'<details><summary>More links</summary><div>')
-        text = re.sub(r'<div class="hero-actions">(.*?)</div>',lambda m:actions+m[1]+'</div></details></div>',text,count=1,flags=re.S)
+        extra_cta = ''
+        if work.brief == 'spartina-studio':
+            extra_cta = '<a href="https://studio.spartina.tech/customize">Open live 3D studio ↗</a>'
+        elif work.brief == 'osef-video-evidence':
+            extra_cta = '<a href="https://arxiv.org/abs/2607.29401v3">arXiv v3 ↗</a>'
+        actions = (
+            f'<div class="hero-actions">'
+            f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
+            f'{extra_cta}'
+            f'<a href="{BOOK}{work.chapter}.html">Read my notes ↗</a>'
+            f'<details><summary>More links</summary><div>'
+        )
+        text = re.sub(
+            r'<div class="hero-actions">(.*?)</div>',
+            lambda m: actions + m[1] + '</div></details></div>',
+            text,
+            count=1,
+            flags=re.S,
+        )
         text = re.sub(r'<p class="hero-intro">.*?</p>', '', text, count=1, flags=re.S)
-        text = re.sub(r'<p class="course-bridge showcase-boundary">.*?</p>',
-                      lambda _:f'<p class="course-bridge showcase-boundary">{escape(work.role)}</p>', text,count=1,flags=re.S)
+        text = re.sub(
+            r'<p class="course-bridge showcase-boundary">.*?</p>',
+            lambda _: f'<p class="course-bridge showcase-boundary">{escape(work.role)}</p>',
+            text,
+            count=1,
+            flags=re.S,
+        )
     text = re.sub(
         r'<a href="\.\./figures/([\w-]+)\.drawio"[^>]*>Download editable Draw\.io XML →</a>',
         r'<a href="../figures/\1.excalidraw" download="\1.excalidraw">Edit in Excalidraw ↓</a>',
         text,
     )
-    return text.replace('<span>Engineering notes.</span>', '').replace('v5.9.1 Releases','Releases')
+    return text.replace('<span>Engineering notes.</span>', '').replace('v5.9.1 Releases', 'Releases')
 
 
 # A short path through each drawing for screens too narrow for a whole sequence.
@@ -105,44 +134,57 @@ def drawing_surface(text, slug):
     overview = f'<ol>{items}</ol>'
     if slug in READABLE_SEQUENCES:
         stages = []
-        for n,(name,explanation) in enumerate(READABLE_SEQUENCES[slug],1):
+        for n, (name, explanation) in enumerate(READABLE_SEQUENCES[slug], 1):
             opened = ' open' if n == 1 else ''
-            stages.append(f'<details name="stage"{opened}><summary>{n} · {escape(name)}</summary>'
-                          f'<p>{escape(explanation)}</p></details>')
+            stages.append(
+                f'<details name="stage"{opened}><summary>{n} · {escape(name)}</summary>'
+                f'<p>{escape(explanation)}</p></details>'
+            )
         overview = ''.join(stages)
-    guide = (f'<div class="compact-route no-print">{overview}'
-             f'<a href="{BOOK}{page}.html#{anchor}">Read the illustrated steps ↗</a></div>')
+    guide = (
+        f'<div class="compact-route no-print">{overview}'
+        f'<a href="{BOOK}{page}.html#{anchor}">Read the illustrated steps ↗</a></div>'
+    )
     return text.replace('</head>', '<link rel="stylesheet" href="../drawing.css"></head>', 1).replace(
-        '<div class="header">', '<div class="header">'+guide, 1)
+        '<div class="header">', '<div class="header">' + guide, 1
+    )
 
 
 def reading_surface(text, filename, prefix):
     """Keep lab controls and runtime markup intact while aligning standalone pages."""
-    sheets = ''.join(f'<link rel="stylesheet" href="{prefix}{name}.css">' for name in ('paper','lab'))
+    sheets = ''.join(f'<link rel="stylesheet" href="{prefix}{name}.css">' for name in ('paper', 'lab'))
     if '</head>' in text:
-        text = text.replace('</head>', sheets+'</head>',1)
+        text = text.replace('</head>', sheets + '</head>', 1)
     else:
-        text = text.replace('<body ', sheets+'<body ',1)
+        text = text.replace('<body ', sheets + '<body ', 1)
     if filename in {'index.html', 'agent-continue.html', 'privacy.html'}:
-        text = re.sub(r'<header class="site-header.*?</header>', lambda _:masthead(prefix),
-                      text, count=1, flags=re.S)
+        text = re.sub(
+            r'<header class="site-header.*?</header>',
+            lambda _: masthead(prefix),
+            text,
+            count=1,
+            flags=re.S,
+        )
     elif filename in {'inspector.html', 'notebook.html', 'systems-lab.html'}:
         def unify_lab_header(m):
             hdr = m.group(0)
             label_m = re.search(r'<span class="brand-name">(.*?)</span>', hdr, re.S)
             lab_label = label_m.group(1).strip() if label_m else ''
             byline = f'<span class="brand-byline">/ {lab_label}</span>' if lab_label else ''
-            sig = (f'<a class="brand signature" href="{prefix}index.html" target="_top" '
-                   f'aria-label="Zhentong (Tony) Ye — Portfolio Home">'
-                   f'<img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">'
-                   f'<span class="brand-copy"><span class="brand-name">Zhentong <i>(Tony)</i> Ye</span>'
-                   f'{byline}</span></a>')
+            sig = (
+                f'<a class="brand signature" href="{prefix}index.html" target="_top" '
+                f'aria-label="Zhentong (Tony) Ye · Portfolio Home">'
+                f'<img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">'
+                f'<span class="brand-copy"><span class="brand-name">Zhentong <i>(Tony)</i> Ye</span>'
+                f'{byline}</span></a>'
+            )
             hdr = re.sub(r'^<header(?:\s+class="[^"]*")?>', '<header class="site-header lab-masthead">', hdr, count=1)
             hdr = re.sub(r'<a class="brand".*?</a>', lambda _: sig, hdr, count=1, flags=re.S)
             return hdr
+
         text = re.sub(r'<header(?:\s+class="site-header")?>.*?</header>', unify_lab_header, text, count=1, flags=re.S)
     if filename == 'agent-continue.html':
-        text = text.replace('PART III · AGENT CONTINUE v5.9.1','Agent Continue / Windows and Linux')
+        text = text.replace('PART III · AGENT CONTINUE v5.9.1', 'Agent Continue / Windows and Linux')
         text = text.replace('<span>Engineering notes.</span>', '')
     return text.replace('content="#fafaf8"', 'content="#fbf8ef"')
 
@@ -150,57 +192,75 @@ def reading_surface(text, filename, prefix):
 def compose(root, stage, guard_path):
     def install(source, name):
         guard_path(stage / name, root).write_bytes(guard_path(root / source, root).read_bytes())
-    for name in ('newsreader-normal.woff2','newsreader-italic.woff2','Newsreader-OFL.txt','paper.css','lab.css','drawing.css',
-                 'inter.woff2','Inter-OFL.txt','resume.css','resume.js','case.css','peek.css',
-                 'rough.js','rough-license.txt','sky.js','sky.css','sky-index.js'):
-        install('showcase/'+name,name)
-    for stem in ['orbit', *CASES]:
-        for ext in ('.svg','.excalidraw'):
-            install('showcase/'+stem+ext,stem+ext)
-    install('LICENSE','SITE-LICENSE.txt')
-    index = guard_path(stage / 'index.html',root)
-    extra = ''.join(f'<a hidden id="{k}" data-legacy href="{dest}">{k}</a>' for k,dest in ALIASES.items())
-    index.write_text(home().replace('</main>',extra+'</main>'),encoding='utf8')
-    registry = guard_path(stage/'gitbook-reader.json',root)
+
+    for name in (
+        'newsreader-normal.woff2', 'newsreader-italic.woff2', 'Newsreader-OFL.txt',
+        'paper.css', 'lab.css', 'drawing.css',
+        'inter.woff2', 'Inter-OFL.txt',
+        'resume.css', 'resume.js', 'case.css', 'case-cosmos.js', 'peek.css',
+        'rough.js', 'rough-license.txt',
+        'sky.js', 'sky.css', 'sky-index.js', 'universe-graph.js',
+    ):
+        install('showcase/' + name, name)
+    for stem in ['orbit', *CASES, *(f'{slug}-flow' for slug in CASES)]:
+        for ext in ('.svg', '.excalidraw'):
+            install('showcase/' + stem + ext, stem + ext)
+    install('LICENSE', 'SITE-LICENSE.txt')
+    index = guard_path(stage / 'index.html', root)
+    extra = ''.join(f'<a hidden id="{k}" data-legacy href="{dest}">{k}</a>' for k, dest in ALIASES.items())
+    index.write_text(home().replace('</main>', extra + '</main>'), encoding='utf8')
+    registry = guard_path(stage / 'gitbook-reader.json', root)
     units = json.loads(registry.read_text(encoding='utf8'))['units']
-    redirects = {u['href']: BOOK+u['href'] for u in units}
-    if not all(w.chapter+'.html' in redirects for w in WORK):
+    redirects = {u['href']: BOOK + u['href'] for u in units}
+    if not all(w.chapter + '.html' in redirects for w in WORK):
         raise ValueError('Each selection needs a chapter')
-    registry.write_text(json.dumps({'moved':BOOK,'urls':redirects},indent=2),encoding='utf8')
-    redirects.update({'blog.html':BOOK,'journal.html':BOOK,'atlas.html':'index.html#projects'})
-    by_file = {w.brief+'.html':w for w in WORK}
-    versions = {p.name: hashlib.sha256(guard_path(p,root).read_bytes()).hexdigest()[:12]
-                for p in (root/'showcase').iterdir() if p.suffix in {'.svg','.css','.js','.excalidraw'}}
+    registry.write_text(json.dumps({'moved': BOOK, 'urls': redirects}, indent=2), encoding='utf8')
+    redirects.update({'blog.html': BOOK, 'journal.html': BOOK, 'atlas.html': 'index.html#projects'})
+    by_file = {w.brief + '.html': w for w in WORK}
+    versions = {
+        p.name: hashlib.sha256(guard_path(p, root).read_bytes()).hexdigest()[:12]
+        for p in (root / 'showcase').iterdir()
+        if p.suffix in {'.svg', '.css', '.js', '.excalidraw'}
+    }
+
     def version(m):
         name = m[2]
         return m[0] if name not in versions else m[1] + name + '?v=' + versions[name] + '"'
-    for filename,dest in redirects.items():
-        if not re.fullmatch(r'[\w-]+\.html',filename) or not (stage/filename).is_file():
+
+    for filename, dest in redirects.items():
+        if not re.fullmatch(r'[\w-]+\.html', filename) or not (stage / filename).is_file():
             raise ValueError(filename)
-        guard_path(stage/filename,root).write_text(bridge(dest,'Selected work' if '#' in dest else 'Engineering notes'),encoding='utf8')
+        guard_path(stage / filename, root).write_text(
+            bridge(dest, 'Selected work' if '#' in dest else 'Engineering notes'),
+            encoding='utf8',
+        )
+
     def new_link(m):
-        previous,filename,extra = m.groups('')
+        previous, filename, extra = m.groups('')
         if filename not in redirects:
             return m[0]
-        dest=redirects[filename]
-        return 'href="'+(previous+dest if '#' in dest else dest+extra)+'"'
+        dest = redirects[filename]
+        return 'href="' + (previous + dest if '#' in dest else dest + extra) + '"'
+
     for path in stage.rglob('*.html'):
         if path.parent == stage and path.name in redirects:
             continue
-        s = guard_path(path,root).read_text(encoding='utf8')
-        if path.parent == stage/'projects':
+        s = guard_path(path, root).read_text(encoding='utf8')
+        if path.parent == stage / 'projects':
             work = by_file.get(path.name)
-            s = revise(case(s,work),path.stem,work)
-        lab = path.parent == stage/'browser-rag' and path.name in {
-            'index.html','systems-lab.html','notebook.html','inspector.html'}
-        explorer = path == stage/'agent-continue.html' or (
-            path.parent == stage/'agent-continue' and path.name in {'index.html','privacy.html'})
+            s = revise(case(s, work), path.stem, work)
+        lab = path.parent == stage / 'browser-rag' and path.name in {
+            'index.html', 'systems-lab.html', 'notebook.html', 'inspector.html',
+        }
+        explorer = path == stage / 'agent-continue.html' or (
+            path.parent == stage / 'agent-continue' and path.name in {'index.html', 'privacy.html'}
+        )
         if lab or explorer:
             s = reading_surface(s, path.name, '' if path.parent == stage else '../')
-        archify = path.parent == stage/'figures' and path.name.endswith('.archify.html')
+        archify = path.parent == stage / 'figures' and path.name.endswith('.archify.html')
         if archify:
             s = drawing_surface(s, path.name.removesuffix('.archify.html'))
-        if archify or path == index or path.parent == stage/'projects' or lab or explorer:
-            s = re.sub(r'((?:data-sketch|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
-        s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"',new_link,s)
-        path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'),encoding='utf8')
+        if archify or path == index or path.parent == stage / 'projects' or lab or explorer:
+            s = re.sub(r'((?:data-sketch|data-peek-thumb|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
+        s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"', new_link, s)
+        path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'), encoding='utf8')

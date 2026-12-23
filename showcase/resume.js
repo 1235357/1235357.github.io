@@ -1,126 +1,392 @@
 const projects = [...document.querySelectorAll('.example')];
 const choices = [...document.querySelectorAll('[data-pick]')];
 
-function selectProject(interactive = false) {
-  const current = projects.find(p => '#' + p.id === location.hash);
-  const selected = current || projects[0];
+function selectProject(interactive = false, forceId = null) {
+  if (!projects.length) return;
+  const targetHash = forceId ? '#' + forceId : location.hash;
+  const current = projects.find(p => '#' + p.id === targetHash);
+  const existing = projects.find(p => !p.hidden);
+  const selected = current || (targetHash.startsWith('#sky') && existing) || projects[0];
   for (const section of projects) section.hidden = section !== selected;
   for (const link of choices) {
     if (link.dataset.pick === selected.id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
+  window.dispatchEvent(new CustomEvent('folio:projectchange', {detail: {key: selected.id}}));
   if (interactive && current) {
-    current.querySelector('h2').focus({preventScroll: true});
+    current.querySelector('h2')?.focus({preventScroll: true});
     const stage = document.querySelector('#projects');
-    if (stage.getBoundingClientRect().top < 0 || stage.getBoundingClientRect().top > innerHeight / 2)
-      stage.scrollIntoView({block:'start'});
+    if (stage && (stage.getBoundingClientRect().top < 0 || stage.getBoundingClientRect().top > innerHeight / 2))
+      stage.scrollIntoView({block: 'start'});
   }
 }
+
+window.selectFolioProject = (key, scroll = false) => {
+  if (!projects.some(p => p.id === key)) return;
+  if (scroll && location.hash !== '#' + key) history.pushState(null, '', '#' + key);
+  selectProject(scroll, key);
+};
 
 if (projects.length) {
   for (const section of projects) {
     const buttons = [...section.querySelectorAll('[data-mode]')];
-    // Only the small example changes. A successful local check leaves Linux untested.
     const retry = section.querySelector('.try-again');
     const replay = section.querySelector('.replay');
     const results = section.querySelector('.results');
+
+    function activeMode() {
+      return Math.max(0, buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    }
+
     function showReplay(enabled) {
-      if (!retry) return;
+      if (!retry || !replay || !results) return;
       results.hidden = enabled;
       replay.hidden = !enabled;
-      const paired = buttons[1].getAttribute('aria-pressed') === 'true';
+      const mode = activeMode();
+      const bridgeNode = replay.querySelector('[data-replay-bridge]');
+      const sshNode = replay.querySelector('[data-replay-ssh]');
+      const linuxNode = replay.querySelector('[data-replay-linux]');
+      const strong = replay.querySelector('.explain strong');
+      const tail = replay.querySelector('.explain span');
       if (enabled) {
-        replay.querySelector('strong').textContent = paired
-          ? 'After you resumed commands, Windows was ready.'
-          : 'After retry, Windows accepted the key.';
+        if (mode === 0) {
+          if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Paired'; }
+          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').textContent = 'Ready'; }
+          if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
+          strong.textContent = 'After retry, Windows accepted the key.';
+          tail.textContent = 'Linux still needs a separate check.';
+        } else if (mode === 1) {
+          if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
+          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').textContent = 'Ready'; }
+          if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
+          strong.textContent = 'After you resumed commands, Windows cleared the pause lock.';
+          tail.textContent = 'Linux still needs a separate check.';
+        } else {
+          if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
+          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Tunnel up'; }
+          if (linuxNode) { linuxNode.className = 'pass'; linuxNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Ready'; }
+          strong.textContent = 'After reconnecting OpenSSH, Linux answered the L6 probe.';
+          tail.textContent = 'All five cross-OS hops are now green.';
+        }
       }
-      retry.textContent = enabled ? '↺ Reset example' :
-        paired ? 'Resume commands in this example →' : 'Pair again in this example →';
+      if (enabled) {
+        retry.textContent = '↺ Reset example';
+      } else if (mode === 0) {
+        retry.textContent = 'Pair again in this example →';
+      } else if (mode === 1) {
+        retry.textContent = 'Resume commands in this example →';
+      } else {
+        retry.textContent = 'Reconnect OpenSSH in this example →';
+      }
     }
+
     if (retry) {
       retry.hidden = false;
       retry.addEventListener('click', () => showReplay(replay.hidden));
     }
-    for (const button of buttons) button.addEventListener('click', () => {
-      for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
-      for (const node of section.querySelectorAll('[data-state]'))
-        node.hidden = node.dataset.state !== button.dataset.mode;
-      showReplay(false);
-    });
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+        for (const node of section.querySelectorAll('[data-state]'))
+          node.hidden = node.dataset.state !== button.dataset.mode;
+        showReplay(false);
+      });
+    }
   }
-  for (const link of [...choices,...document.querySelectorAll('[data-peer], .cta')]) {
+
+  // Only intercept links that target one of the six flagship workbench sections.
+  const projectIds = new Set(projects.map(p => '#' + p.id));
+  for (const link of [...choices, ...document.querySelectorAll('[data-peer], .cta, .cta-secondary')]) {
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+      if (!link.hash || !projectIds.has(link.hash)) return;
       event.preventDefault();
       if (location.hash !== link.hash) history.pushState(null, '', link.hash);
       selectProject(true);
     });
   }
+
+  for (const focusLink of document.querySelectorAll('a[data-sky-focus]')) {
+    focusLink.addEventListener('click', () => {
+      const sky = document.getElementById('sky');
+      if (sky) sky.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    });
+  }
+
   addEventListener('popstate', () => selectProject(true));
   addEventListener('hashchange', () => selectProject(true));
   selectProject();
 }
+
 for (const target of document.querySelectorAll('[data-legacy]')) {
   if ('#' + target.id === location.hash) location.replace(target.href);
 }
 
-// One small preview for a related project. The link itself always navigates.
+// Tactile CSS-3D interactive phone-case card for Spartina Studio.
+function attachStudio3D() {
+  const widgets = document.querySelectorAll('.studio-3d');
+  if (!widgets.length) return;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  for (const widget of widgets) {
+    const stage = widget.querySelector('.studio-stage');
+    const slider = widget.querySelector('.studio-angle');
+    const output = widget.querySelector('.studio-deg');
+    const presets = widget.querySelectorAll('.studio-preset');
+    let currentYaw = slider ? Number(slider.value) : 0;
+    let currentPitch = widget.classList.contains('mode-mold') ? 13 : widget.classList.contains('mode-pbr') ? 10 : 0;
+
+    function setAngles(yaw, pitch = currentPitch) {
+      currentYaw = Math.round(clamp(yaw, -36, 36));
+      currentPitch = Math.round(clamp(pitch, -14, 18));
+      widget.style.setProperty('--yaw', currentYaw + 'deg');
+      widget.style.setProperty('--pitch', currentPitch + 'deg');
+      widget.style.setProperty('--glare-x', (50 + currentYaw * 1.1).toFixed(1) + '%');
+      widget.style.setProperty('--shadow-x', (-currentYaw * 0.45).toFixed(1) + 'px');
+      if (slider) slider.value = String(currentYaw);
+      if (output) output.textContent = currentYaw + '°';
+    }
+
+    slider?.addEventListener('input', () => setAngles(Number(slider.value), currentPitch));
+    for (const btn of presets) {
+      btn.addEventListener('click', () => setAngles(Number(btn.dataset.yaw || 0), Number(btn.dataset.pitch || 10)));
+    }
+
+    if (stage?.dataset.interactive === 'true') {
+      let drag = null;
+      stage.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: currentYaw, pitch: currentPitch};
+        stage.classList.add('is-dragging');
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const nextYaw = drag.yaw + (e.clientX - drag.x) * 0.42;
+        const nextPitch = drag.pitch - (e.clientY - drag.y) * 0.24;
+        setAngles(nextYaw, nextPitch);
+      });
+      const endDrag = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null;
+        stage.classList.remove('is-dragging');
+      };
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, endDrag);
+    }
+  }
+}
+attachStudio3D();
+
+// Origin-aware Obsidian hovercards for any a[data-sketch] or a.wiki[data-node] link.
 function attachSketches() {
-  const links = document.querySelectorAll('a[data-sketch]');
+  const selector = document.body.classList.contains('folio')
+    ? 'a[data-sketch], a[data-node]'
+    : '.pair a[data-sketch], a[data-sketch]:not([data-cosmos-peek])';
+  const links = [...new Set(document.querySelectorAll(selector))];
   if (!links.length) return;
+
   const preview = document.createElement('aside');
   preview.id = 'peer-preview';
-  preview.className = 'peer-preview';
+  preview.className = 'peer-preview peek';
   preview.setAttribute('role', 'tooltip');
   preview.hidden = true;
-  const caption = document.createElement('div');
+
+  const body = document.createElement('div');
+  body.className = 'peek-body';
+
+  const head = document.createElement('div');
+  head.className = 'peek-head';
+  const meta = document.createElement('div');
+  meta.className = 'peek-meta';
+  const pill = document.createElement('span');
+  pill.className = 'peek-pill';
+  const loc = document.createElement('span');
+  loc.className = 'peek-loc';
+  meta.append(pill, loc);
+  head.append(meta);
+
+  const titleEl = document.createElement('strong');
+  titleEl.className = 'peek-title';
+  const snippet = document.createElement('p');
+  snippet.className = 'peek-snippet';
+
+  const thumb = document.createElement('div');
+  thumb.className = 'peek-thumb';
+  thumb.hidden = true;
   const image = document.createElement('img');
   image.alt = '';
-  image.width = 906;
-  image.height = 263;
-  preview.append(caption,image);
+  image.decoding = 'async';
+  thumb.append(image);
+
+  const foot = document.createElement('div');
+  foot.className = 'peek-foot';
+  const jump = document.createElement('a');
+  jump.className = 'peek-jump';
+  jump.textContent = 'Open →';
+  const escHint = document.createElement('span');
+  escHint.className = 'peek-hint-key';
+  escHint.textContent = 'Esc to close';
+  foot.append(jump, escHint);
+
+  body.append(head, titleEl, snippet, thumb, foot);
+  preview.append(body);
   document.body.append(preview);
-  let active, timer;
-  function hide() {
-    clearTimeout(timer);
-    active?.removeAttribute('aria-describedby');
+
+  function resolveMeta(link) {
+    const nodeKey = link.dataset.node || link.dataset.peer || '';
+    const universe = window.knowledgeUniverse;
+    const notes = window.knowledgeNotes;
+    let role = link.dataset.role || '';
+    let kind = link.dataset.kind || '';
+    let locText = link.dataset.loc || '';
+    let title = link.dataset.title || '';
+    let summary = link.dataset.summary || link.dataset.caption || '';
+    let sketch = link.dataset.sketch || '';
+
+    if (nodeKey.startsWith('note-') && Array.isArray(notes)) {
+      const idx = Number(nodeKey.slice(5)) - 1;
+      const note = notes[idx];
+      if (note) {
+        role = role || 'chapter';
+        kind = kind || 'Chapter';
+        locText = locText || ('Ch. ' + String(idx + 1).padStart(2, '0') + ' · ' + note.part);
+        title = title || note.title;
+        summary = summary || note.intro;
+      }
+    } else if (universe && nodeKey) {
+      const planet = universe.planets?.find(p => p.key === nodeKey || p.slug === nodeKey);
+      const sat = !planet && universe.satellites?.find(s => s.slug === nodeKey || s.id === nodeKey);
+      const sun = !planet && !sat && nodeKey === 'sun' ? universe.sun : null;
+      const item = planet || sat || sun;
+      if (item) {
+        const isLab = sat?.kind === 'lab';
+        const isEdu = sat?.kind === 'education';
+        role = role || (planet ? 'planet' : isLab ? 'lab' : isEdu ? 'c' : sun ? 'planet' : (item.roleTag || 'satellite'));
+        kind = kind || (planet ? 'Planet' : isLab ? 'Lab' : isEdu ? 'Education' : sun ? 'Overview' : 'Satellite');
+        locText = locText || item.subject || '';
+        title = title || item.title || '';
+        summary = summary || item.summary || item.role || '';
+      }
+    }
+
+    if (!title) {
+      const strong = link.querySelector('strong, b');
+      title = (strong ? strong.textContent : link.textContent).replace(/[↗→↑↓]+/g, '').trim();
+    }
+    if (!kind) {
+      kind = sketch ? 'Planet' : 'Note';
+      role = role || (sketch ? 'planet' : 'c');
+    }
+    return {role: role || 'planet', kind, locText, title, summary, sketch};
+  }
+
+  let active = null;
+  let openTimer = 0;
+  let closeTimer = 0;
+  let lastClosedAt = 0;
+
+  function clearTimers() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    openTimer = 0;
+    closeTimer = 0;
+  }
+
+  function hide(recordClose = true) {
+    clearTimers();
+    if (active) active.removeAttribute('aria-describedby');
+    if (recordClose && !preview.hidden) lastClosedAt = performance.now();
     active = null;
     preview.hidden = true;
+    preview.removeAttribute('data-instant');
   }
-  function show(link) {
-    hide();
-    if (innerHeight < 450 || link.closest('[hidden]')) return;
-    active = link;
-    caption.textContent = link.dataset.caption;
-    image.src = link.dataset.sketch;
-    link.setAttribute('aria-describedby',preview.id);
-    preview.hidden = false;
+
+  function positionCard(link) {
     const r = link.getBoundingClientRect();
+    const w = preview.offsetWidth;
     const h = preview.offsetHeight;
-    preview.style.left = Math.max(12,Math.min(r.left,innerWidth-preview.offsetWidth-16))+'px';
-    preview.style.top = Math.max(8,r.top > h+16 ? r.top-h-8 : r.bottom+8)+'px';
+    const pad = 12;
+    const left = Math.max(pad, Math.min(r.left, innerWidth - w - pad));
+    const above = r.top > h + 18;
+    const top = above ? Math.max(8, r.top - h - 10) : Math.min(innerHeight - h - 8, r.bottom + 10);
+    const side = above ? 'above' : 'below';
+    const triggerCenterX = r.left + r.width / 2;
+    const originX = Math.max(16, Math.min(w - 16, triggerCenterX - left));
+
+    preview.dataset.side = side;
+    preview.style.left = left + 'px';
+    preview.style.top = top + 'px';
+    preview.style.setProperty('--peek-origin', `${Math.round(originX)}px ${above ? '100%' : '0%'}`);
   }
-  function delay(fn,ms) {
-    clearTimeout(timer);
-    timer = setTimeout(fn,ms);
+
+  function show(link, instant = false) {
+    clearTimers();
+    if (innerHeight < 420 || link.closest('[hidden]')) return;
+    if (active && active !== link) active.removeAttribute('aria-describedby');
+    const wasVisible = !preview.hidden;
+    active = link;
+
+    const info = resolveMeta(link);
+    pill.textContent = info.kind;
+    pill.dataset.role = info.role;
+    loc.textContent = info.locText;
+    loc.hidden = !info.locText;
+    titleEl.textContent = info.title;
+    snippet.textContent = info.summary;
+    snippet.hidden = !info.summary;
+    if (info.sketch) {
+      image.src = info.sketch;
+      thumb.hidden = false;
+    } else {
+      thumb.hidden = true;
+      image.removeAttribute('src');
+    }
+    jump.href = link.href;
+    jump.textContent = link.dataset.peer ? 'Jump to demo →' : 'Open →';
+
+    if (instant || wasVisible) preview.setAttribute('data-instant', '');
+    else preview.removeAttribute('data-instant');
+
+    link.setAttribute('aria-describedby', preview.id);
+    preview.hidden = false;
+    positionCard(link);
   }
+
   for (const link of links) {
-    link.addEventListener('pointerenter',e=>{
-      if(e.pointerType==='mouse') delay(()=>show(link),240);
+    link.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimers();
+      const warm = !preview.hidden || (performance.now() - lastClosedAt) < 320;
+      if (warm) show(link, true);
+      else openTimer = setTimeout(() => show(link, false), 190);
     });
-    link.addEventListener('pointerleave',()=>delay(hide,200));
-    link.addEventListener('focus',()=>{ if(link.matches(':focus-visible')) show(link); });
-    link.addEventListener('blur',hide);
-    link.addEventListener('click',hide);
+    link.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(() => hide(true), 180);
+    });
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) show(link, true);
+    });
+    link.addEventListener('blur', () => {
+      closeTimer = setTimeout(() => {
+        if (!preview.contains(document.activeElement)) hide(true);
+      }, 60);
+    });
+    link.addEventListener('click', () => hide(false));
   }
-  preview.addEventListener('pointerenter',()=>clearTimeout(timer));
-  preview.addEventListener('pointerleave',hide);
-  for(const event of ['scroll','resize','popstate','pagehide']) addEventListener(event,hide);
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
+
+  preview.addEventListener('pointerenter', () => clearTimers());
+  preview.addEventListener('pointerleave', () => {
+    closeTimer = setTimeout(() => hide(true), 160);
+  });
+  jump.addEventListener('click', () => hide(false));
+  for (const event of ['scroll', 'resize', 'popstate', 'pagehide']) addEventListener(event, () => hide(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(false); });
 }
 attachSketches();
 
-// Tap-to-zoom preview for project drawings. Without JS, the anchor opens the standalone SVG.
+// Tap-to-zoom preview for project drawings (supports multiple .sketch-scroll figures per case page).
 function attachSketchZoom() {
   const links = [...document.querySelectorAll('.sketch-scroll a')];
   if (!links.length || typeof HTMLDialogElement === 'undefined' || !('showModal' in HTMLDialogElement.prototype)) return;
@@ -279,8 +545,10 @@ function attachSketchZoom() {
     if (dialog.open) applyScale(scale);
   });
 
-  for (const link of links) {
-    link.setAttribute('aria-label', 'Zoom project drawing');
+  for (const [index, link] of links.entries()) {
+    if (!link.getAttribute('aria-label')) {
+      link.setAttribute('aria-label', links.length > 1 ? `Zoom project drawing ${index + 1}` : 'Zoom project drawing');
+    }
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
       const sourceImg = link.querySelector('img');
@@ -290,9 +558,11 @@ function attachSketchZoom() {
       previewImg.src = sourceImg.currentSrc || sourceImg.src || link.href;
       previewImg.alt = sourceImg.alt || '';
       openRaw.href = link.href;
+      const fig = link.closest('figure, .sketch');
+      const figTitle = link.dataset.figureTitle || fig?.dataset.figureTitle;
       const heading = document.querySelector('main h1')?.textContent?.trim();
-      title.textContent = heading || 'Project drawing';
-      const figcap = link.closest('.sketch')?.querySelector('figcaption');
+      title.textContent = figTitle || (links.length > 1 && heading ? `${heading} · Figure ${index + 1}` : heading || 'Project drawing');
+      const figcap = fig?.querySelector('figcaption');
       if (figcap) {
         const clone = figcap.cloneNode(true);
         for (const a of clone.querySelectorAll('a')) a.remove();

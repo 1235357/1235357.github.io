@@ -1,6 +1,7 @@
 """Exercise the final distribution layer separately from the source compiler."""
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -31,14 +32,43 @@ class Delivery(unittest.TestCase):
     def test_editable_cases(self):
         from case_copy import CASES
         projects = list((self.stage / 'projects').glob('*.html'))
+        self.assertEqual(len(projects), 16)
         self.assertEqual({p.stem for p in projects}, set(CASES))
         for path in projects:
-            content = path.read_text(encoding='utf8')
-            self.assertEqual(content.count('class="sketch"'), 1)
-            self.assertIn(path.stem+'.excalidraw?v=', content)
-            self.assertIn('svg-source:excalidraw', self.read(path.stem+'.svg'))
-            self.assertTrue(json.loads(self.read(path.stem+'.excalidraw'))['elements'])
-            self.assertLess(content.index('class="sketch"'),content.index('id="project-summary"'))
+            with self.subTest(project=path.name):
+                content = path.read_text(encoding='utf8')
+                slug = path.stem
+                # 3-column Planetary Horizon desk with neighboring planet limbs
+                self.assertIn('class="planet-desk"', content)
+                self.assertIn('wing-prev', content)
+                self.assertIn('wing-next', content)
+                self.assertIn('horizon-planet is-prev', content)
+                self.assertIn('horizon-planet is-next', content)
+                # All 5 learning-view semantic tags present
+                for role in ('c', 'e', 'd', 't', 'v'):
+                    self.assertIn(f'class="passage" data-role="{role}"', content)
+                # Both Figure 1 (<slug>) and Figure 2 (<slug>-flow) Excalidraw sketches
+                sketch_figures = re.findall(r'<figure\s+class="[^"]*\bsketch\b[^"]*"', content)
+                self.assertEqual(len(sketch_figures), 2)
+                self.assertEqual(content.count('class="sketch-scroll"'), 2)
+                for stem in (slug, f'{slug}-flow'):
+                    self.assertIn(f'{stem}.svg?v=', content)
+                    self.assertIn(f'{stem}.excalidraw?v=', content)
+                    self.assertIn('svg-source:excalidraw', self.read(f'{stem}.svg'))
+                    scene = json.loads(self.read(f'{stem}.excalidraw'))
+                    self.assertEqual(scene['type'], 'excalidraw')
+                    self.assertEqual(scene.get('version'), 2)
+                    self.assertTrue(scene['elements'])
+                    self.assertEqual(len(scene['elements']), len({e['id'] for e in scene['elements']}))
+                self.assertLess(content.index('class="sketch"'), content.index('id="project-summary"'))
+                self.assertLess(content.index(f'{slug}-flow.svg?v='), content.index('id="project-summary"'))
+                # Inline interactive sandbox, cosmos/graph scripts, un-hidden body, zero em-dashes
+                self.assertIn('class="case-sandbox"', content)
+                for asset in ('../case-cosmos.js?v=', '../universe-graph.js?v=', '../sky-index.js?v=', '../resume.js?v='):
+                    self.assertIn(asset, content)
+                self.assertNotIn('<details class="background"', content)
+                self.assertNotIn('<summary>Full architecture</summary>', content)
+                self.assertNotIn('\u2014', content)
         zebra = self.read('projects/zebra-techdocs.html')
         self.assertIn('CS 496 prototype author', zebra)
         self.assertIn('Dec 2026', zebra)
@@ -79,14 +109,21 @@ class Delivery(unittest.TestCase):
         page=self.read('index.html')
         self.assertIn('Key rejected',page)
         self.assertNotIn('expired key',(page+self.read('projects/agent-continue.html')).lower().split('id="project-summary"')[0])
-        self.assertEqual(page.count('data-pick='),4)
-        self.assertEqual(page.count('data-state='),8)
-        self.assertEqual(page.count('data-sketch='),8)
+        self.assertEqual(len(WORK), 6)
+        self.assertEqual(page.count('data-pick='), 6)
+        self.assertEqual(page.count('data-state='), 18)
+        self.assertEqual(page.count('data-sketch='), 23)
         self.assertIn('resume.js?v=',page)
+        ids = re.findall(r'\bid="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)), f'Duplicate IDs in index.html: {[x for x in ids if ids.count(x) > 1]}')
+        self.assertIn('osef', ids)
+        self.assertIn('osef-video', ids)
         for w in WORK:
             case=self.read('projects/'+w.brief+'.html')
             self.assertIn(w.brief+'.excalidraw',case)
             self.assertIn(w.brief+'.svg?v=',case)
+            self.assertIn(w.brief+'-flow.excalidraw',case)
+            self.assertIn(w.brief+'-flow.svg?v=',case)
             self.assertNotIn('case-path-link',case)
             self.assertEqual(case.count('data-sketch='),2)
             self.assertIn(w.chapter+'.html',case)
@@ -107,6 +144,9 @@ class Delivery(unittest.TestCase):
         self.assertIn('projects/artisk-agent-product.html', home)
         self.assertIn('projects/osef-video-evidence.html', home)
         self.assertIn('3D WebGL', home)
+        self.assertIn('Spartina Studio', home)
+        self.assertIn('Artisk', home)
+        self.assertIn('OSEF', home)
         self.assertNotIn('\u2014', home)
         self.assertIn('plans&nbsp;↗', home)
         for suffix in ('normal', 'italic'):
@@ -115,8 +155,10 @@ class Delivery(unittest.TestCase):
         for page in (self.stage / 'projects').glob('*.html'):
             html = page.read_text(encoding='utf8')
             self.assertIn('../paper.css?v=', html)
+            self.assertIn('../case.css?v=', html)
+            self.assertIn('../peek.css?v=', html)
             self.assertEqual(html.count('class="masthead"'), 1)
-            self.assertEqual(html.count('class="sketch-scroll"'), 1)
+            self.assertEqual(html.count('class="sketch-scroll"'), 2)
             self.assertIn('href="../index.html#labs"', html)
         for lab in ('systems-lab', 'notebook', 'inspector'):
             self.assertIn('href="browser-rag/'+lab+'.html"', home)
@@ -137,16 +179,30 @@ class Delivery(unittest.TestCase):
         self.assertEqual(len(list((self.stage/'projects').glob('*.html'))),16)
 
     def test_drawing_sources(self):
-        for stem in ['orbit']+[w.brief for w in WORK]:
-            data=json.loads(self.read(stem+'.excalidraw'))
-            self.assertEqual(data['type'],'excalidraw')
-            self.assertTrue(data['elements'])
-            self.assertIn('svg-source:excalidraw',self.read(stem+'.svg'))
+        from case_copy import CASES
+        stems = ['orbit'] + [slug for slug in CASES] + [f'{slug}-flow' for slug in CASES]
+        for stem in stems:
+            with self.subTest(stem=stem):
+                data=json.loads(self.read(stem+'.excalidraw'))
+                self.assertEqual(data['type'],'excalidraw')
+                self.assertEqual(data.get('version'), 2)
+                self.assertTrue(data['elements'])
+                self.assertIn('svg-source:excalidraw',self.read(stem+'.svg'))
 
     def test_orbits(self):
         page = self.read('index.html')
-        for asset in ('sky-index.js','sky.js','sky.css'):
+        for asset in ('universe-graph.js','sky-index.js','sky.js','sky.css'):
             self.assertIn(asset+'?v=',page)
+        for marker in (
+            'id="sky"',
+            'class="sky-lenses"',
+            'class="sky-tools"',
+            'class="tilt-reset"',
+            'class="theater"',
+            'class="sky-inspector"',
+            'class="sky-jump"',
+        ):
+            self.assertIn(marker, page)
         data = json.loads(self.read('sky-index.js').split(' = ',1)[1].strip().rstrip(';'))
         chapters = json.loads(self.read('gitbook-reader.json'))['urls']
         self.assertEqual({n['url'] for n in data},set(chapters))
@@ -155,7 +211,20 @@ class Delivery(unittest.TestCase):
         for n,item in enumerate(data,1):
             self.assertTrue(item['next'])
             self.assertNotIn(n,item['next'])
-        self.assertIn('id="sky"',page)
+        universe = json.loads(self.read('universe-graph.js').split(' = ', 1)[1].strip().rstrip(';'))
+        self.assertEqual(len(universe['planets']), 6)
+        self.assertEqual([p['key'] for p in universe['planets']], [w.key for w in WORK])
+        self.assertEqual(len(universe['satellites']), 14)
+        self.assertEqual(len(universe['orbitOrder']), 15)
+        self.assertGreaterEqual(len(universe['edges']), 20)
+        self.assertIn('wku-ecommerce-agent', universe['archived'])
+        self.assertNotIn('wku-ecommerce-agent', universe['orbitOrder'])
         self.assertIn('Comet shortcut',self.read('sky.js'))
         self.assertIn('Zoom in',page)
         self.assertIn('Reset zoom',page)
+        # Every #sky-* target referenced from index.html or projects/*.html must exist in index.html.
+        home_ids = set(re.findall(r'\bid="([^"]+)"', page))
+        for src in [self.stage / 'index.html', *sorted((self.stage / 'projects').glob('*.html'))]:
+            text = src.read_text(encoding='utf8')
+            for frag in re.findall(r'href="(?:\.\./index\.html)?#(sky-[\w-]+)"', text):
+                self.assertIn(frag, home_ids, f'Missing #{frag} anchor in index.html (linked from {src.name})')

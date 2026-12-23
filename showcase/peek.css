@@ -1,10 +1,63 @@
-.peer-preview {
-  position:fixed;z-index:40;box-sizing:border-box;
-  width:min(31rem,calc(100vw - 2rem));padding:.9rem;
-  border:1px solid var(--line);border-top:2px solid var(--blue);
-  color:var(--ink);background:var(--sheet);
-  font:560 1rem/1.4 var(--font-reading);
+/* Origin-aware Obsidian hovercards for planets, satellites, labs, and book notes. */
+.peer-preview,.peek{
+  position:fixed;z-index:45;box-sizing:border-box;
+  width:min(24.5rem,calc(100vw - 1.5rem));padding:0;
+  border:1px solid color-mix(in srgb,var(--line,#d7d3c4) 76%,var(--ink,#17203a) 24%);
+  border-radius:10px;
+  color:var(--ink,#17203a);background:var(--sheet,#fbf8ef);
+  box-shadow:0 14px 36px -6px rgba(17,27,55,.17),0 2px 8px -1px rgba(17,27,55,.07);
+  font:400 .93rem/1.48 var(--font-reading,system-ui,sans-serif);
+  transform-origin:var(--peek-origin,bottom left);
+  opacity:1;transform:translateY(0) scale(1);
 }
-.peer-preview[hidden]{display:none}
-.peer-preview img{display:block;margin-top:.65rem;width:100%;height:auto}
-@media print{.peer-preview{display:none}}
+.peer-preview[hidden],.peek[hidden]{display:none}
+/* Invisible hover corridor bridges the gap between trigger link and hovercard. */
+.peer-preview[data-side="below"]::before,.peek[data-side="below"]::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:14px}
+.peer-preview[data-side="above"]::before,.peek[data-side="above"]::before{content:"";position:absolute;left:-8px;right:-8px;bottom:-14px;height:14px}
+.peer-preview[data-side="right"]::before,.peek[data-side="right"]::before{content:"";position:absolute;top:-8px;bottom:-8px;left:-14px;width:14px}
+.peer-preview[data-side="left"]::before,.peek[data-side="left"]::before{content:"";position:absolute;top:-8px;bottom:-8px;right:-14px;width:14px}
+.peek-body{padding:.88rem 1rem .82rem;max-height:min(72dvh,30rem);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit}
+.peek-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.42rem}
+.peek-meta{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap;min-width:0}
+.peek-pill{
+  display:inline-flex;align-items:center;padding:.12rem .5rem;border-radius:999px;
+  font:600 .72rem/1.3 var(--font-reading,system-ui,sans-serif);letter-spacing:.01em;white-space:nowrap;
+  border:1px solid transparent;
+  background:color-mix(in srgb,var(--blue,#2445a5) 11%,transparent);
+  color:var(--blue,#2445a5);
+  border-color:color-mix(in srgb,var(--blue,#2445a5) 28%,transparent);
+}
+.peek-pill[data-role="planet"]{background:color-mix(in srgb,#2445a5 12%,transparent);color:#1d3a8a;border-color:color-mix(in srgb,#2445a5 32%,transparent)}
+.peek-pill[data-role="satellite"]{background:color-mix(in srgb,#1b6d5c 13%,transparent);color:#145648;border-color:color-mix(in srgb,#1b6d5c 35%,transparent)}
+.peek-pill[data-role="lab"]{background:color-mix(in srgb,#805c00 15%,transparent);color:#6e4e00;border-color:color-mix(in srgb,#d9ab33 55%,transparent)}
+.peek-pill[data-role="chapter"]{background:color-mix(in srgb,#5c468c 12%,transparent);color:#4b3778;border-color:color-mix(in srgb,#5c468c 32%,transparent)}
+.peek-pill[data-role="d"]{background:var(--role-d-bg,#edf4fc);color:var(--role-d,#215da3);border-color:var(--role-d-rule,#6f9ed6)}
+.peek-pill[data-role="e"]{background:var(--role-e-bg,#fdf0ee);color:var(--role-e,#a2322e);border-color:var(--role-e-rule,#db827b)}
+.peek-pill[data-role="t"]{background:var(--role-t-bg,#fcf6e4);color:var(--role-t,#805c00);border-color:var(--role-t-rule,#d9ab33)}
+.peek-pill[data-role="c"]{background:var(--role-c-bg,#eef0f4);color:var(--role-c,#525d70);border-color:var(--role-c-rule,#adb4bf)}
+.peek-pill[data-role="v"]{background:var(--role-v-bg,#eaf5f0);color:var(--role-v,#165c49);border-color:var(--role-v-rule,#67b09a)}
+.peek-loc{font:500 .75rem/1.3 var(--mono,monospace);color:var(--gray,#505566)}
+.peek-title{display:block;font:580 1.15rem/1.22 var(--book,Georgia,serif);letter-spacing:-.02em;color:var(--ink,#17203a);margin:.1rem 0 .35rem}
+.peek-snippet{margin:0;font-size:.9rem;line-height:1.48;color:#394358;text-wrap:pretty}
+.peek-thumb{margin-top:.62rem;padding:.35rem;border:1px solid color-mix(in srgb,var(--line,#d7d3c4) 85%,transparent);border-radius:6px;background:#fffdf8}
+.peek-thumb[hidden]{display:none}
+.peek-thumb img{display:block;width:100%;height:auto;border-radius:3px}
+.peek-foot{margin-top:.62rem;padding-top:.48rem;border-top:1px solid color-mix(in srgb,var(--line,#d7d3c4) 76%,transparent);display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.peek-jump{display:inline-flex;align-items:center;gap:.25rem;font:560 .85rem/1.3 var(--font-reading,system-ui,sans-serif);color:var(--blue,#2445a5);text-decoration:none;padding:.12rem 0}
+.peek-jump:hover{text-decoration:underline;text-underline-offset:.2em}
+.peek-jump:active{transform:scale(0.97)}
+.peek-hint-key{font:500 .72rem/1.2 var(--mono,monospace);color:var(--gray,#505566)}
+@media(prefers-reduced-motion:no-preference){
+  .peer-preview,.peek{
+    transition:opacity 150ms var(--ease-out,cubic-bezier(0.23,1,0.32,1)),transform 150ms var(--ease-out,cubic-bezier(0.23,1,0.32,1));
+  }
+  .peer-preview[data-instant],.peek[data-instant]{transition-duration:0ms}
+  @starting-style{
+    .peer-preview,.peek{opacity:0;transform:translateY(4px) scale(.97)}
+    .peer-preview[data-side="above"],.peek[data-side="above"]{transform:translateY(-4px) scale(.97)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .peer-preview,.peek{transition:none}
+}
+@media print{.peer-preview,.peek{display:none!important}}

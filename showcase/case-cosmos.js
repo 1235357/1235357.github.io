@@ -1,0 +1,570 @@
+// Case-study planetary horizon runtime: 16 inline sandboxes, 5-role tag spotlighting,
+// mini local constellation SVG, and Obsidian .case-peek hovercards.
+(() => {
+  'use strict';
+  const desk = document.querySelector('.planet-desk');
+  if (!desk) return;
+
+  const slug = desk.dataset.slug || '';
+  const universe = window.knowledgeUniverse || null;
+  const notes = Array.isArray(window.knowledgeNotes) ? window.knowledgeNotes : [];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const BOOK_BASE = 'https://1235357.github.io/agent-delivery-handbook/notes/';
+
+  // Index handbook notes by filename for instant lookup.
+  const notesByUrl = new Map();
+  notes.forEach((n, idx) => {
+    if (n && n.url) notesByUrl.set(n.url, { ...n, num: idx + 1 });
+  });
+
+  // Index universe planets & project satellites defensively across schema shapes.
+  const bodiesBySlug = new Map();
+  const bodiesById = new Map();
+  if (universe) {
+    const list = [
+      ...(Array.isArray(universe.planets) ? universe.planets.map(p => ({ ...p, kindLabel: 'Flagship Planet' })) : []),
+      ...(Array.isArray(universe.satellites)
+        ? universe.satellites
+          .filter(s => s && (s.kind === 'satellite' || String(s.href || '').startsWith('projects/')))
+          .map(s => ({ ...s, kindLabel: 'Satellite Planet' }))
+        : []),
+    ];
+    for (const item of list) {
+      if (item.slug) bodiesBySlug.set(item.slug, item);
+      if (item.key) bodiesById.set(item.key, item);
+      if (item.id) bodiesById.set(item.id, item);
+      if (item.slug) bodiesById.set(item.slug, item);
+    }
+  }
+
+  function resolveBody(idOrSlug) {
+    return bodiesBySlug.get(idOrSlug) || bodiesById.get(idOrSlug) || null;
+  }
+
+  // 1. Hydrate all inline interactive Condition-Shift Sandboxes.
+  function initSandboxes() {
+    const sandboxes = [...document.querySelectorAll('.case-sandbox[data-sandbox]')];
+    for (const box of sandboxes) {
+      const buttons = [...box.querySelectorAll('[data-sb-btn]')];
+      const states = [...box.querySelectorAll('[data-sb-state]')];
+
+      function activate(index) {
+        buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)));
+        states.forEach((panel, i) => {
+          panel.hidden = i !== index;
+          // Reset any replay toggle when switching conditions.
+          const primary = panel.querySelector('.sb-primary');
+          const replayPanel = panel.querySelector('.sb-replay-panel');
+          const replayBtn = panel.querySelector('.sb-replay-btn');
+          if (primary && replayPanel && replayBtn) {
+            primary.hidden = false;
+            replayPanel.hidden = true;
+            replayBtn.textContent = replayBtn.dataset.replayLabel || 'Try again →';
+          }
+        });
+      }
+
+      buttons.forEach((btn, i) => {
+        btn.addEventListener('click', () => activate(i));
+        btn.addEventListener('keydown', e => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const next = (i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
+          activate(next);
+          buttons[next].focus();
+        });
+      });
+
+      // Replay / reset button (e.g., Agent Continue pairing retry).
+      for (const replayBtn of box.querySelectorAll('.sb-replay-btn')) {
+        const panel = replayBtn.closest('.sb-state');
+        const primary = panel?.querySelector('.sb-primary');
+        const replayPanel = panel?.querySelector('.sb-replay-panel');
+        if (!primary || !replayPanel) continue;
+        replayBtn.addEventListener('click', () => {
+          const showingReplay = !replayPanel.hidden;
+          replayPanel.hidden = showingReplay;
+          primary.hidden = !showingReplay;
+          replayBtn.textContent = showingReplay
+            ? (replayBtn.dataset.replayLabel || 'Try again →')
+            : '↺ Reset condition';
+        });
+      }
+
+      // Interactive viewing angle slider for Spartina Studio 3D phone-case preview.
+      for (const slider of box.querySelectorAll('[data-angle-slider]')) {
+        const card = slider.closest('.sb-case3d');
+        const out = slider.closest('.sb-angle-control')?.querySelector('[data-angle-out]');
+        if (!card) continue;
+        slider.addEventListener('input', () => {
+          const deg = Number(slider.value) || 0;
+          card.style.setProperty('--yaw', deg + 'deg');
+          if (out) out.textContent = deg + '°';
+        });
+      }
+    }
+  }
+
+  // 2. Tag Spotlight filter pills (#c / #e / #d / #t / #v) + On This Planet scroll-spy.
+  function initSpotlightAndOutline() {
+    const passages = [...document.querySelectorAll('.passage[data-role]')];
+    const pills = [...desk.querySelectorAll('[data-filter-role]')];
+    const outlineLinks = [...desk.querySelectorAll('.outline-milestones a[href^="#"]')];
+
+    function setSpotlight(role) {
+      const next = desk.dataset.spotlight === role ? '' : role;
+      if (next) desk.dataset.spotlight = next;
+      else delete desk.dataset.spotlight;
+
+      for (const btn of pills) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.filterRole === next));
+      }
+      let firstMatch = null;
+      for (const sec of passages) {
+        const match = Boolean(next && sec.dataset.role === next);
+        sec.classList.toggle('lit', match);
+        if (match && !firstMatch) firstMatch = sec;
+      }
+      if (firstMatch) {
+        const rect = firstMatch.getBoundingClientRect();
+        if (rect.top < 40 || rect.top > innerHeight * 0.72) {
+          firstMatch.scrollIntoView({
+            behavior: reducedMotion.matches ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+      }
+    }
+
+    for (const btn of pills) {
+      btn.addEventListener('click', () => setSpotlight(btn.dataset.filterRole || ''));
+    }
+    for (const sec of passages) {
+      sec.addEventListener('click', e => {
+        if (!desk.dataset.spotlight || sec.classList.contains('lit')) return;
+        if (e.target.closest('a,button,summary,input')) return;
+        setSpotlight('');
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && desk.dataset.spotlight) setSpotlight('');
+    });
+
+    // Scroll-spy for the 5 milestones in left rail.
+    if (outlineLinks.length && 'IntersectionObserver' in window) {
+      const linkById = new Map(outlineLinks.map(a => [a.getAttribute('href').slice(1), a]));
+      const visible = new Set();
+      function updateCurrent() {
+        let activeId = passages[0]?.id || '';
+        for (const sec of passages) {
+          if (visible.has(sec.id)) {
+            activeId = sec.id;
+            break;
+          }
+        }
+        for (const [id, link] of linkById) {
+          if (id === activeId) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        updateCurrent();
+      }, { rootMargin: '-12% 0px -58% 0px', threshold: 0.01 });
+      passages.forEach(sec => observer.observe(sec));
+      updateCurrent();
+    }
+  }
+
+  // 3. Enrich right-wing notes & connected planets from window.knowledgeNotes / window.knowledgeUniverse.
+  function enrichGraphPanels() {
+    // Sync chapter numbers & titles with sky-index.js when available.
+    for (const link of document.querySelectorAll('.note-links a[data-peek-note]')) {
+      const info = notesByUrl.get(link.dataset.peekNote);
+      if (!info) continue;
+      const numEl = link.querySelector('.note-num');
+      if (numEl) numEl.textContent = 'Ch. ' + String(info.num).padStart(2, '0');
+    }
+
+    // Merge extra connected planets from window.knowledgeUniverse.edges (strictly skipping archived).
+    if (!universe || !Array.isArray(universe.edges)) return;
+    const currentBody = resolveBody(slug);
+    const currentIds = new Set([slug, currentBody?.key, currentBody?.id].filter(Boolean));
+    const lists = [...document.querySelectorAll('.planet-links')];
+    for (const ul of lists) {
+      const existing = new Set([...ul.querySelectorAll('a[data-peek-planet]')].map(a => a.dataset.peekPlanet));
+      for (const edge of universe.edges) {
+        if (existing.size >= 4) break;
+        const a = edge.from ?? edge.source ?? edge.a;
+        const b = edge.to ?? edge.target ?? edge.b;
+        const otherId = currentIds.has(a) ? b : currentIds.has(b) ? a : null;
+        if (!otherId || typeof otherId !== 'string') continue;
+        const target = resolveBody(otherId);
+        if (!target || !target.slug || target.slug === slug || target.slug === 'wku-ecommerce-agent') continue;
+        if (target.href && !String(target.href).startsWith('projects/')) continue;
+        if (existing.has(target.slug)) continue;
+        existing.add(target.slug);
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = target.slug + '.html';
+        link.dataset.peekPlanet = target.slug;
+        link.dataset.peekThumb = '../' + target.slug + '.svg';
+        if (target.summary) link.dataset.caption = target.summary;
+        const dot = document.createElement('span');
+        dot.className = 'planet-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.setProperty('--dot-ink', target.color || '#2445a5');
+        dot.style.setProperty('--dot-fill', target.pigment || '#a4bdff');
+        const copy = document.createElement('span');
+        copy.className = 'conn-copy';
+        const strong = document.createElement('strong');
+        strong.textContent = target.title || target.slug;
+        const small = document.createElement('small');
+        small.textContent = edge.label || target.subject || 'Related planet';
+        copy.append(strong, small);
+        link.append(dot, copy);
+        li.append(link);
+        ul.append(li);
+      }
+    }
+  }
+
+  const SHORT_LABELS = {
+    'agent-continue': 'Agent Continue',
+    'weflow-harness': 'WeFlow',
+    'spartina-studio': 'Spartina 3D',
+    'artisk-agent-product': 'Artisk',
+    'financial-rag': 'Financial RAG',
+    'browser-rag-evidence-inspector': 'PDF Inspector',
+    'osef-video-evidence': 'OSEF v3',
+    'llava-gi': 'LLaVA-GI',
+    'zebra-techdocs': 'Forge × Zebra',
+    'cs496-support-evidence-gate': 'CS 496 Gate',
+    'heterogeneous-systems': 'Local MoE',
+    'qwen-tool-call-controller': 'Qwen Ctrl',
+    'debate-engine': 'DebateEngine',
+    'newspulse-cs310': 'NewsPulse',
+    'wku-overseas-lead-qualification': 'Overseas Leads',
+    'wku-ecommerce-agent': 'E-Commerce AI',
+  };
+
+  function shortPlanetLabel(targetSlug, fallback) {
+    if (SHORT_LABELS[targetSlug]) return SHORT_LABELS[targetSlug];
+    const clean = String(fallback || targetSlug || '').trim();
+    return clean.length > 14 ? clean.slice(0, 14).trimEnd() : clean;
+  }
+
+  // 4. Render Mini Local Constellation SVG in left wing.
+  function renderLocalConstellation() {
+    const slot = desk.querySelector('.constellation-slot[data-constellation]');
+    if (!slot) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs = {}) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    };
+
+    const centerName = shortPlanetLabel(slug, slot.dataset.planetName || slug);
+    const centerInk = slot.dataset.planetColor || '#2445a5';
+    const centerFill = slot.dataset.planetPigment || '#a4bdff';
+
+    // Gather up to 3 connected planets and up to 3 linked notes from the rendered graph panel.
+    const siblingEls = [...desk.querySelectorAll('.wing-next .planet-links a[data-peek-planet]')].slice(0, 3);
+    const noteEls = [...desk.querySelectorAll('.wing-next .note-links a[data-peek-note]')].slice(0, 3);
+
+    const svg = el('svg', {
+      viewBox: '0 0 244 194',
+      role: 'img',
+      'aria-label': 'Local constellation around ' + centerName,
+    });
+
+    const cx = 122, cy = 96;
+    // Soft hand-inked orbital rings.
+    svg.append(
+      el('ellipse', { cx, cy, rx: 64, ry: 42, fill: 'none', stroke: '#c7c1b0', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
+      el('ellipse', { cx, cy, rx: 94, ry: 65, fill: 'none', stroke: '#d6d0c0', 'stroke-width': 0.9 })
+    );
+
+    const edgesGroup = el('g');
+    const nodesGroup = el('g');
+    svg.append(edgesGroup, nodesGroup);
+
+    // Inner ring: connected sibling planets with generous horizontal separation.
+    const planetAngles = [-2.58, -0.56, 1.57];
+    siblingEls.forEach((anchor, i) => {
+      const a = planetAngles[i % planetAngles.length];
+      const x = +(cx + 64 * Math.cos(a)).toFixed(1);
+      const y = +(cy + 42 * Math.sin(a)).toFixed(1);
+      const targetSlug = anchor.dataset.peekPlanet || '';
+      const body = resolveBody(targetSlug);
+      const dotEl = anchor.querySelector('.planet-dot');
+      const ink = body?.color || dotEl?.style.getPropertyValue('--dot-ink') || '#2445a5';
+      const fill = body?.pigment || dotEl?.style.getPropertyValue('--dot-fill') || '#a4bdff';
+      const rawTitle = anchor.querySelector('strong')?.textContent?.trim() || targetSlug;
+      const shortTitle = shortPlanetLabel(targetSlug, rawTitle);
+
+      const mx = (cx + x) / 2 + (i === 1 ? 6 : -6);
+      const my = (cy + y) / 2 - 5;
+      edgesGroup.append(el('path', {
+        d: `M ${cx} ${cy} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x} ${y}`,
+        fill: 'none', stroke: ink, 'stroke-opacity': 0.55, 'stroke-width': 1.25,
+      }));
+
+      const gLink = el('a', { href: anchor.getAttribute('href') || '#', class: 'mini-node' });
+      gLink.dataset.peekPlanet = targetSlug;
+      if (anchor.dataset.peekThumb) gLink.dataset.peekThumb = anchor.dataset.peekThumb;
+      if (anchor.dataset.caption) gLink.dataset.caption = anchor.dataset.caption;
+      gLink.append(
+        el('circle', { cx: x, cy: y, r: 6.6, fill, stroke: ink, 'stroke-width': 1.5 }),
+        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: '#fbf8ef' })
+      );
+      const label = el('text', {
+        x: x,
+        y: y + (y >= cy ? 16 : -11),
+        'text-anchor': 'middle',
+      });
+      label.textContent = shortTitle;
+      gLink.append(label);
+      nodesGroup.append(gLink);
+    });
+
+    // Outer arc: linked engineering note moons.
+    const noteAngles = [-1.57, 0.36, 2.78];
+    noteEls.forEach((anchor, i) => {
+      const a = noteAngles[i % noteAngles.length];
+      const x = +(cx + 94 * Math.cos(a)).toFixed(1);
+      const y = +(cy + 65 * Math.sin(a)).toFixed(1);
+      const url = anchor.dataset.peekNote || '';
+      const info = notesByUrl.get(url);
+      const numLabel = info ? 'Ch.' + info.num : (anchor.querySelector('.note-num')?.textContent?.replace(/\s+/g, '') || 'Note');
+
+      edgesGroup.append(el('line', {
+        x1: cx, y1: cy, x2: x, y2: y,
+        stroke: '#7b879e', 'stroke-opacity': 0.42, 'stroke-width': 1, 'stroke-dasharray': '2.5 2.5',
+      }));
+
+      const gLink = el('a', { href: anchor.getAttribute('href') || (BOOK_BASE + url), class: 'mini-node' });
+      gLink.dataset.peekNote = url;
+      gLink.append(el('polygon', {
+        points: `${x},${y - 5.2} ${x + 5.2},${y} ${x},${y + 5.2} ${x - 5.2},${y}`,
+        fill: '#fbf8ef', stroke: '#2445a5', 'stroke-width': 1.35,
+      }));
+      const label = el('text', {
+        x: x,
+        y: y + (y >= cy ? 14 : -8),
+        'text-anchor': 'middle',
+      });
+      label.textContent = numLabel;
+      gLink.append(label);
+      nodesGroup.append(gLink);
+    });
+
+    // Center: current planet globe.
+    const centerGroup = el('g');
+    centerGroup.append(
+      el('circle', { cx: cx + 1.5, cy: cy + 2, r: 13.5, fill: 'rgba(23,32,58,.11)' }),
+      el('circle', { cx, cy, r: 13.2, fill: centerFill, stroke: centerInk, 'stroke-width': 2 }),
+      el('path', {
+        d: `M ${cx - 11} ${cy - 3} Q ${cx} ${cy + 3} ${cx + 11} ${cy - 4}`,
+        fill: 'none', stroke: centerInk, 'stroke-opacity': 0.4, 'stroke-width': 1.1,
+      }),
+      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: '#fbf8ef' })
+    );
+    const centerLabel = el('text', {
+      x: cx,
+      y: cy + 25,
+      'text-anchor': 'middle',
+      style: 'font:640 10px/1.15 var(--ui);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:3.2px;stroke-linejoin:round',
+    });
+    centerLabel.textContent = centerName;
+    centerGroup.append(centerLabel);
+    nodesGroup.append(centerGroup);
+
+    slot.replaceChildren(svg);
+  }
+
+  // 5. Obsidian .case-peek hovercards for planets, horizon wings, mini constellation, and handbook notes.
+  function initObsidianPeek() {
+    const triggers = [...document.querySelectorAll('[data-peek-planet], [data-peek-note]')];
+    if (!triggers.length) return;
+
+    const card = document.createElement('aside');
+    card.id = 'case-peek';
+    card.className = 'case-peek';
+    card.setAttribute('role', 'tooltip');
+    card.hidden = true;
+
+    const body = document.createElement('div');
+    body.className = 'case-peek-body';
+
+    const head = document.createElement('div');
+    head.className = 'case-peek-head';
+    const pill = document.createElement('span');
+    pill.className = 'case-peek-pill';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'case-peek-close';
+    closeBtn.setAttribute('aria-label', 'Close preview');
+    closeBtn.textContent = '×';
+    head.append(pill, closeBtn);
+
+    const titleEl = document.createElement('strong');
+    titleEl.className = 'case-peek-title';
+    const summaryEl = document.createElement('p');
+    summaryEl.className = 'case-peek-summary';
+    const thumbEl = document.createElement('img');
+    thumbEl.className = 'case-peek-thumb';
+    thumbEl.alt = '';
+    thumbEl.hidden = true;
+
+    const foot = document.createElement('div');
+    foot.className = 'case-peek-foot';
+    const jumpEl = document.createElement('a');
+    jumpEl.className = 'case-peek-jump';
+    foot.append(jumpEl);
+
+    body.append(head, titleEl, summaryEl, thumbEl, foot);
+    card.append(body);
+    document.body.append(card);
+
+    let active = null;
+    let timer = 0;
+    let lastHiddenAt = 0;
+
+    function hide() {
+      clearTimeout(timer);
+      if (active) {
+        active.removeAttribute('aria-describedby');
+        active = null;
+      }
+      if (!card.hidden) {
+        card.hidden = true;
+        lastHiddenAt = Date.now();
+      }
+    }
+
+    function position(anchor) {
+      const r = anchor.getBoundingClientRect();
+      const cw = card.offsetWidth || 340;
+      const ch = card.offsetHeight || 190;
+      const pad = 12;
+      let side = 'below';
+      let left = r.left;
+      let top = r.bottom + 10;
+
+      // Prefer side placement when triggered from left or right wings.
+      if (anchor.closest('.wing-prev')) {
+        side = 'right';
+        left = r.right + 12;
+        top = Math.max(pad, Math.min(r.top, innerHeight - ch - pad));
+      } else if (anchor.closest('.wing-next')) {
+        side = 'left';
+        left = r.left - cw - 12;
+        top = Math.max(pad, Math.min(r.top, innerHeight - ch - pad));
+      } else {
+        if (r.top > ch + 20 && r.bottom + ch + 16 > innerHeight) {
+          side = 'above';
+          top = r.top - ch - 10;
+        }
+        left = Math.max(pad, Math.min(r.left, innerWidth - cw - pad));
+      }
+
+      // Final viewport clamp so hovercards never clip off-screen.
+      left = Math.max(pad, Math.min(left, innerWidth - cw - pad));
+      top = Math.max(pad, Math.min(top, innerHeight - ch - pad));
+      card.dataset.side = side;
+      card.style.left = Math.round(left) + 'px';
+      card.style.top = Math.round(top) + 'px';
+    }
+
+    function show(anchor) {
+      // Avoid double tooltips if resume.js peer-preview is visible.
+      const legacyPeek = document.getElementById('peer-preview');
+      if (legacyPeek) legacyPeek.hidden = true;
+      if (innerHeight < 420) return;
+
+      const noteUrl = anchor.dataset.peekNote;
+      const planetSlug = anchor.dataset.peekPlanet;
+      const href = anchor.getAttribute('href') || '#';
+
+      if (noteUrl) {
+        const info = notesByUrl.get(noteUrl);
+        pill.textContent = info ? `Ch. ${String(info.num).padStart(2, '0')} · ${info.part}` : 'Engineering Note';
+        titleEl.textContent = info?.title || anchor.querySelector('.note-title')?.textContent?.trim() || anchor.textContent.trim();
+        summaryEl.textContent = info?.intro || 'Open this handbook chapter for the full worked example and diagram.';
+        thumbEl.hidden = true;
+        thumbEl.removeAttribute('src');
+        card.style.setProperty('--peek-accent', '#2445a5');
+        jumpEl.href = href;
+        jumpEl.textContent = 'Read chapter in Engineering Notes ↗';
+      } else if (planetSlug) {
+        const info = resolveBody(planetSlug);
+        const accent = info?.color || anchor.style.getPropertyValue('--wing-ink') || '#2445a5';
+        pill.textContent = info ? `${info.kindLabel || 'Planet'} · ${info.subject || ''}`.replace(/\s*·\s*$/, '') : 'Connected Planet';
+        titleEl.textContent = info?.title
+          || anchor.querySelector('.horizon-name, strong')?.textContent?.trim()
+          || anchor.textContent.trim();
+        summaryEl.textContent = info?.summary || anchor.dataset.caption || 'Explore this case study in the planetary desk.';
+        const thumb = anchor.dataset.peekThumb;
+        if (thumb) {
+          thumbEl.src = thumb;
+          thumbEl.hidden = false;
+        } else {
+          thumbEl.hidden = true;
+          thumbEl.removeAttribute('src');
+        }
+        card.style.setProperty('--peek-accent', accent);
+        jumpEl.href = href;
+        jumpEl.textContent = 'Open case study →';
+      } else {
+        return;
+      }
+
+      if (active && active !== anchor) active.removeAttribute('aria-describedby');
+      active = anchor;
+      anchor.setAttribute('aria-describedby', card.id);
+      card.hidden = false;
+      position(anchor);
+    }
+
+    function scheduleShow(anchor) {
+      clearTimeout(timer);
+      const skipDelay = Date.now() - lastHiddenAt < 350 || !card.hidden;
+      timer = setTimeout(() => show(anchor), skipDelay ? 0 : 190);
+    }
+
+    function scheduleHide() {
+      clearTimeout(timer);
+      timer = setTimeout(hide, 180);
+    }
+
+    for (const el of triggers) {
+      el.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'touch') scheduleShow(el);
+      });
+      el.addEventListener('pointerleave', scheduleHide);
+      el.addEventListener('focus', () => {
+        if (el.matches(':focus-visible')) show(el);
+      });
+      el.addEventListener('blur', scheduleHide);
+      el.addEventListener('click', hide);
+    }
+
+    card.addEventListener('pointerenter', () => clearTimeout(timer));
+    card.addEventListener('pointerleave', scheduleHide);
+    closeBtn.addEventListener('click', hide);
+    addEventListener('scroll', () => { if (!card.hidden) hide(); }, { passive: true });
+    for (const evt of ['resize', 'popstate', 'pagehide']) addEventListener(evt, hide, { passive: true });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  }
+
+  initSandboxes();
+  initSpotlightAndOutline();
+  enrichGraphPanels();
+  renderLocalConstellation();
+  initObsidianPeek();
+})();
