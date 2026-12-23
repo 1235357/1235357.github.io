@@ -152,8 +152,8 @@ CASE_META = {
         'short_nav': 'Agent Continue',
         'sky_key': 'agent-continue',
         'cluster': 'agents',
-        'color': '#2445a5',
-        'pigment': '#a4bdff',
+        'color': '#002fa7',
+        'pigment': '#dce6fa',
         'question': 'Why did a green badge still fail?',
         'context_html': (
             'People running browser AI tasks often see a green connected badge even when commands never reach Linux. '
@@ -245,8 +245,8 @@ CASE_META = {
         'short_nav': 'WeFlow',
         'sky_key': 'weflow-harness',
         'cluster': 'agents',
-        'color': '#a24627',
-        'pigment': '#f8ac86',
+        'color': '#9e3b28',
+        'pigment': '#f3ded9',
         'question': 'Who sees a private chat pre-rank?',
         'context_html': (
             'When an assistant searches personal and team chats, ranking private messages before filtering risks leaking restricted context or hiding public answers. '
@@ -323,8 +323,8 @@ CASE_META = {
         'short_nav': 'Spartina 3D',
         'sky_key': 'spartina-studio',
         'cluster': 'frontend',
-        'color': '#1b6d5c',
-        'pigment': '#8fd7c5',
+        'color': '#155e4a',
+        'pigment': '#d7ebe4',
         'question': 'Inspect a 3D case before ordering',
         'context_html': (
             'Shoppers viewing a flat 2D back mockup could not judge raised camera-rim lips, curved thermoplastic polyurethane (TPU) edges, or surface glare before ordering. '
@@ -396,8 +396,8 @@ CASE_META = {
         'short_nav': 'Artisk',
         'sky_key': 'artisk-agent-product',
         'cluster': 'frontend',
-        'color': '#1e6b7b',
-        'pigment': '#a3dce6',
+        'color': '#155e4a',
+        'pigment': '#d7ebe4',
         'question': 'One case history across four views',
         'context_html': (
             'When a customer case moved between specialists at Artisk, switching screens forced teams to re-read notes and repeat questions. '
@@ -472,8 +472,8 @@ CASE_META = {
         'short_nav': 'Financial RAG',
         'sky_key': 'nvidia-rag',
         'cluster': 'rag',
-        'color': '#2d6a4f',
-        'pigment': '#a7d7b8',
+        'color': '#1d4996',
+        'pigment': '#dde7f7',
         'ringed': True,
         'question': 'Which year sits above that figure?',
         'context_html': (
@@ -556,8 +556,8 @@ CASE_META = {
         'short_nav': 'PDF Inspector',
         'sky_key': 'browser-rag-evidence-inspector',
         'cluster': 'rag',
-        'color': '#2a6d5e',
-        'pigment': '#a9dfd0',
+        'color': '#1d4996',
+        'pigment': '#dde7f7',
         'question': 'Keep stale search off the new PDF',
         'context_html': (
             'When a reader switches PDFs while a local search is running, a late async reply can paint highlights onto the wrong file. '
@@ -620,8 +620,8 @@ CASE_META = {
         'short_nav': 'OSEF v3',
         'sky_key': 'osef-video',
         'cluster': 'research',
-        'color': '#8a5a14',
-        'pigment': '#f5cc78',
+        'color': '#7d5612',
+        'pigment': '#efe3ca',
         'question': 'Which clip proves an action plan?',
         'context_html': (
             'Procedure-planning models often predict plausible steps while failing to locate the video clip that proves those steps happened. '
@@ -694,8 +694,8 @@ CASE_META = {
         'short_nav': 'LLaVA-GI',
         'sky_key': 'llava-gi',
         'cluster': 'research',
-        'color': '#9c5a2b',
-        'pigment': '#f6c9a4',
+        'color': '#7d5612',
+        'pigment': '#efe3ca',
         'question': 'Did one frame cross train and val?',
         'context_html': (
             'Medical visual question answering (VQA) datasets often pair several questions with one clinical image, letting memorized frames leak into validation. '
@@ -762,8 +762,8 @@ CASE_META = {
         'short_nav': 'Forge × Zebra',
         'sky_key': 'forge-docs',
         'cluster': 'rag',
-        'color': '#5c468c',
-        'pigment': '#cabbf0',
+        'color': '#334268',
+        'pigment': '#e1e5f0',
         'question': 'Does this manual match the SKU?',
         'context_html': (
             'Developers troubleshooting Zebra scanners often land on manuals written for another DataWedge release or device model (SKU), burning hours on missing settings. '
@@ -836,8 +836,8 @@ CASE_META = {
         'short_nav': 'CS 496 Gate',
         'sky_key': 'cs496-support-evidence-gate',
         'cluster': 'rag',
-        'color': '#6a4c93',
-        'pigment': '#d4c2f2',
+        'color': '#334268',
+        'pigment': '#e1e5f0',
         'question': 'Ask or stop before guessing a fix?',
         'context_html': (
             'Support assistants often return fluent steps written for another hardware model or operating system (OS) release, sending technicians down dead ends. '
@@ -913,8 +913,8 @@ CASE_META = {
         'short_nav': 'Local MoE',
         'sky_key': 'heterogeneous-systems',
         'cluster': 'agents',
-        'color': '#2c5282',
-        'pigment': '#b3d0f2',
+        'color': '#9e3b28',
+        'pigment': '#f3ded9',
         'question': 'Fit a 125B MoE on one 24 GB GPU',
         'context_html': (
             'Running a sparse 125B Mixture-of-Experts (MoE) model on one 24 GB GPU hits out-of-memory crashes when contexts or media jobs fight for video memory (VRAM). '
@@ -989,8 +989,8 @@ CASE_META = {
         'short_nav': 'Qwen Ctrl',
         'sky_key': 'qwen-tool-call-controller',
         'cluster': 'agents',
-        'color': '#94442b',
-        'pigment': '#f2b8a2',
+        'color': '#9e3b28',
+        'pigment': '#f3ded9',
         'question': 'Help a frozen 3B model call tools',
         'context_html': (
             'Small local models often emit broken JSON or invent missing tools when asked to call APIs directly. '
@@ -1058,8 +1058,8 @@ CASE_META = {
         'short_nav': 'DebateEngine',
         'sky_key': 'debate-engine',
         'cluster': 'research',
-        'color': '#4f46a5',
-        'pigment': '#c5c3f8',
+        'color': '#334268',
+        'pigment': '#e1e5f0',
         'question': 'Does answer order flip a review?',
         'context_html': (
             'Single-pass model judges often miss edge-case objections or quietly favor whichever answer appears first on the page. '
@@ -1136,8 +1136,8 @@ CASE_META = {
         'short_nav': 'NewsPulse',
         'sky_key': 'newspulse-cs310',
         'cluster': 'research',
-        'color': '#7c5c19',
-        'pigment': '#efd595',
+        'color': '#1d4996',
+        'pigment': '#dde7f7',
         'question': 'Test a forecast without peeking',
         'context_html': (
             'Market sentiment demos often look impressive only because normalization or fitting peeks at future trading days. '
@@ -1202,8 +1202,8 @@ CASE_META = {
         'short_nav': 'Overseas Leads',
         'sky_key': 'wku-overseas-lead-qualification',
         'cluster': 'frontend',
-        'color': '#2f6d62',
-        'pigment': '#a6ded2',
+        'color': '#155e4a',
+        'pigment': '#d7ebe4',
         'question': 'Which sales leads merit follow-up?',
         'context_html': (
             'Export sales teams comparing buyer leads across five providers waste hours when stale emails or inflated contact counts bury a strong importer. '
@@ -1268,8 +1268,8 @@ CASE_META = {
         'short_nav': 'E-Commerce AI',
         'sky_key': '',
         'cluster': 'rag',
-        'color': '#5d6473',
-        'pigment': '#cbd1dc',
+        'color': '#7d5612',
+        'pigment': '#efe3ca',
         'question': 'Why stockouts fool demand models',
         'context_html': (
             'Retail teams sharing one catalog across support, inventory, and copywriting hit quiet reorder errors when duplicate codes or stockouts distort demand models. '
@@ -1380,7 +1380,7 @@ def _horizon_planet_svg(slug, side, ringed=False):
         f'</pattern>'
         f'<clipPath id="{clip_id}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
         f'</defs>'
-        f'<circle cx="{cx + shadow_dx}" cy="{cy + 5}" r="{r}" fill="rgba(23,32,58,.08)"/>'
+        f'<circle cx="{cx + shadow_dx}" cy="{cy + 5}" r="{r}" fill="rgba(18,20,23,.07)"/>'
         f'{back_ring}'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="var(--wing-pigment)"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{pat_id})"/>'
@@ -1390,14 +1390,14 @@ def _horizon_planet_svg(slug, side, ringed=False):
         f'fill="none" stroke="var(--wing-ink)" stroke-opacity=".26" stroke-width="1.2"/>'
         f'<path d="M {cx - 56} {cy + 16} Q {cx} {cy + 28} {cx + 56} {cy + 12}" '
         f'fill="none" stroke="var(--wing-ink)" stroke-opacity=".22" stroke-width="1.15"/>'
-        f'<circle cx="{crater_x}" cy="{cy - 18}" r="6.5" fill="#fbf8ef" fill-opacity=".75"/>'
-        f'<circle cx="{crater2_x}" cy="{cy + 4}" r="3.2" fill="#fbf8ef" fill-opacity=".68"/>'
+        f'<circle cx="{crater_x}" cy="{cy - 18}" r="6.5" fill="#fdfdfb" fill-opacity=".78"/>'
+        f'<circle cx="{crater2_x}" cy="{cy + 4}" r="3.2" fill="#fdfdfb" fill-opacity=".72"/>'
         f'</g>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--wing-ink)" stroke-width="1.95"/>'
         f'<circle cx="{cx + (1 if side == "prev" else -1)}" cy="{cy - 1}" r="{r - 1.5}" '
         f'fill="none" stroke="var(--wing-ink)" stroke-opacity=".35" stroke-width="1"/>'
         f'{front_ring}'
-        f'<circle cx="{moon_x}" cy="{moon_y}" r="4.2" fill="#fbf8ef" stroke="var(--wing-ink)" stroke-width="1.45"/>'
+        f'<circle cx="{moon_x}" cy="{moon_y}" r="4.2" fill="#fdfdfb" stroke="var(--wing-ink)" stroke-width="1.45"/>'
         f'</svg>'
     )
 

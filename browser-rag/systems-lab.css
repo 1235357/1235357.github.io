@@ -4,37 +4,46 @@
   color-scheme: light;
   --bg: #fafaf8;
   --paper: #fafaf8;
-  --canvas: #f2f2ef;
-  --surface: #ffffff;
-  --card: #ffffff;
-  --surface-hover: #e8e8e4;
-  --code: #f0f0ee;
-  --text: #0a0a0a;
-  --ink: #0a0a0a;
-  --body: #252524;
-  --muted: #525250;
-  --helper: #737370;
-  --line-subtle: #e2e2de;
-  --line: #d4d4d0;
-  --line-strong: #a3a39f;
+  --canvas: #f3f3ef;
+  --surface: #fdfdfb;
+  --card: #fdfdfb;
+  --surface-muted: #f3f3ef;
+  --surface-hover: #ecece6;
+  --code: #f3f3ef;
+  --text: #121417;
+  --ink: #121417;
+  --body: #252830;
+  --muted: #555b68;
+  --helper: #646a76;
+  --line-subtle: #e4e4df;
+  --line: #d5d5ce;
+  --border: #d5d5ce;
+  --line-strong: #9e9e96;
   --accent: #002fa7;
-  --accent-hover: #001d6b;
+  --accent-hover: #001f75;
   --accent-on: #ffffff;
-  --tint: #e6edfa;
+  --tint: #ebf0fc;
+  --cobalt: #002fa7;
   --ikb: #002fa7;
-  --ikb-tint: #e6edfa;
-  --orange: #ff6b35;
-  --orange-ink: #c2410c;
-  --orange-tint: #fee8de;
-  --lime: #c5e803;
-  --lime-ink: #4a6400;
-  --lime-tint: #f2f8e1;
-  --lemon: #ffd500;
-  --lemon-ink: #7a5f00;
-  --lemon-tint: #fbf6e1;
+  --ikb-tint: #ebf0fc;
+  --emerald: #155e4a;
+  --botanical: #155e4a;
+  --terracotta: #9e3b28;
+  --safety-orange: #9e3b28;
+  --lemon-green: #155e4a;
+  --ochre: #7d5612;
+  --orange: #9e3b28;
+  --orange-ink: #9e3b28;
+  --orange-tint: #faf1ef;
+  --lime: #155e4a;
+  --lime-ink: #155e4a;
+  --lime-tint: #eef6f3;
+  --lemon: #7d5612;
+  --lemon-ink: #7d5612;
+  --lemon-tint: #f8f4ea;
   --warm: #7a4f0e;
-  --crimson: #b91c1c;
-  --crimson-tint: #fef2f2;
+  --crimson: #9e3b28;
+  --crimson-tint: #faf1ef;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ui: var(--font-reading);
   --mono: var(--font-code);
@@ -72,10 +81,10 @@ button { user-select: none; -webkit-user-select: none; touch-action: manipulatio
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); }
 .gz-brand-mark { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: 20px; height: 20px; flex: 0 0 20px; }
 .gz-brand-mark > span { display: block; width: 100%; height: 100%; }
-.bm-c1 { background: var(--ikb); }
-.bm-c2 { background: var(--lemon); }
-.bm-c3 { background: var(--orange); }
-.bm-c4 { background: var(--lime); }
+.bm-c1 { background: #002fa7; }
+.bm-c2 { background: #1d4996; }
+.bm-c3 { background: #334268; }
+.bm-c4 { background: #64708a; }
 .brand-name { font-weight: 800; letter-spacing: -.025em; color: var(--text); }
 .brand-byline { font-size: 13.5px; color: var(--muted); }
 .lab-navigation { display: flex; flex-wrap: wrap; gap: 4px 20px; }

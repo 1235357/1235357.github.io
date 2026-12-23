@@ -500,7 +500,7 @@ def render_cross_project_links(slug, available_pages):
 def render_evidence_routes(available_pages, *, path_prefix='', heading='How projects choose evidence',
                            include_shortcuts=False):
     questions = (
-        ('source-access', 'Who can read this?', '#047857', (
+        ('source-access', 'Who can read this?', '#155e4a', (
             ('blog-weflow-09-project-hint-and-scope.html', '',
              'WeFlow-Harness (Grass) · Project hint vs. room scope',
              'Compare keyword preference against strict room-scoped lookup.'),
@@ -522,7 +522,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'CS 496 Agent · Audit the support receipt',
              'Trace a claim back to its source span and device prerequisites.'),
         )),
-        ('request-tracing', 'Where did the answer go wrong?', '#c2410c', (
+        ('request-tracing', 'Where did the answer go wrong?', '#9e3b28', (
             ('blog-strata-05-context-to-generation.html', '',
              'Local LLM Systems · Trace across services',
              'Separate missing context, generation timeouts, and unsupported claims.'),
@@ -536,7 +536,7 @@ def render_evidence_routes(available_pages, *, path_prefix='', heading='How proj
              'WeFlow-Harness (Forge) · Recover an empty screening batch',
              'Distinguish a scored zero from a missing model assessment.'),
         )),
-        ('result-checks', 'What did the test measure?', '#4f46e5', (
+        ('result-checks', 'What did the test measure?', '#334268', (
             ('06-evaluation-labels-before-scores.html', '',
              'Financial RAG · Audit the eval label',
              'Catch a passing doc-relevance score that picked the wrong fiscal period.'),

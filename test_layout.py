@@ -100,7 +100,7 @@ class LayoutContractsTest(unittest.TestCase):
     def test_sunlit_paper_reading_measure_and_scroll_margin(self):
         css = (ROOT / 'style.css').read_text(encoding='utf-8')
         self.assertIn('--paper:#fafaf8', css)
-        self.assertIn('--panel:#ffffff', css)
+        self.assertIn('--panel:#fdfdfb', css)
         self.assertIn('--accent:#002fa7', css)
         self.assertIn('.is-expanded', css)
         self.assertIn('grid-template-columns:232px minmax(0,880px) 204px', css)

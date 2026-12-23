@@ -186,7 +186,7 @@ def reading_surface(text, filename, prefix):
     if filename == 'agent-continue.html':
         text = text.replace('PART III · AGENT CONTINUE v5.9.1', 'Agent Continue / Windows and Linux')
         text = text.replace('<span>Engineering notes.</span>', '')
-    return text.replace('content="#fafaf8"', 'content="#fbf8ef"')
+    return text
 
 
 def compose(root, stage, guard_path):

@@ -50,33 +50,109 @@ LEGACY_UNMANAGED_STEMS = frozenset()
 OSEF_OWNED_STEMS = frozenset(("osef-compatible-mass-pooling", "osef-evidence-fusion"))
 
 SUNLIT_BG = "#fafaf8"
-SUNLIT_CARD = "#ffffff"
-SUNLIT_SOFT = "#f0f0ee"
-SUNLIT_BORDER = "#d4d4d0"
-SUNLIT_INK = "#0a0a0a"
-SUNLIT_MUTED = "#525250"
+SUNLIT_CARD = "#fdfdfb"
+SUNLIT_SOFT = "#f3f3ef"
+SUNLIT_BORDER = "#d5d5ce"
+SUNLIT_INK = "#121417"
+SUNLIT_MUTED = "#555b68"
+
+# Sunlit Paper 2.0 Mineral Ink deterministic color maps
+_MINERAL_COLOR_MAP: dict[str, str] = {
+    # Prussian Blueprint Slate (tames legacy Tailwind electric purple / violet)
+    "#4f46e5": "#334268",
+    "#6366f1": "#334268",
+    "#4338ca": "#334268",
+    "#7c3aed": "#334268",
+    "#5b21b6": "#334268",
+    "#6d28d9": "#334268",
+    "#eef2ff": "#eff2f8",
+    "#e0e7ff": "#eff2f8",
+    "#ede9fe": "#eff2f8",
+    "#f5f3ff": "#eff2f8",
+    "#e1d5e7": "#eff2f8",
+    "#c7d2fe": "#bcc6dc",
+    "#a5b4fc": "#bcc6dc",
+    "#ddd6fe": "#bcc6dc",
+    # Mineral Cinnabar (tames neon safety-orange / coral / bright red)
+    "#ff6b35": "#9e3b28",
+    "#f97316": "#9e3b28",
+    "#ea580c": "#9e3b28",
+    "#c2410c": "#9e3b28",
+    "#dc2626": "#9e3b28",
+    "#fff7ed": "#faf1ef",
+    "#ffedd5": "#faf1ef",
+    "#fee2e2": "#faf1ef",
+    "#fef2f2": "#faf1ef",
+    "#fff1e8": "#faf1ef",
+    "#fee8de": "#faf1ef",
+    "#fdba74": "#dfb0a6",
+    "#fed7aa": "#dfb0a6",
+    "#fca5a5": "#dfb0a6",
+    # Mineral Celadon (tames bright emerald / teal / acid olive-green)
+    "#047857": "#155e4a",
+    "#059669": "#155e4a",
+    "#10b981": "#155e4a",
+    "#0d9488": "#155e4a",
+    "#c5e803": "#155e4a",
+    "#4a6400": "#155e4a",
+    "#166534": "#155e4a",
+    "#ecfdf5": "#eef6f3",
+    "#d1fae5": "#eef6f3",
+    "#f0fdf4": "#eef6f3",
+    "#f2f8e1": "#eef6f3",
+    "#f8fcf8": "#eef6f3",
+    "#d5e8d4": "#eef6f3",
+    "#6ee7b7": "#9ec9bb",
+    "#a7f3d0": "#9ec9bb",
+    # Antique Brass (tames amber / yellow / custard ochre)
+    "#d97706": "#7d5612",
+    "#b45309": "#7d5612",
+    "#f59e0b": "#7d5612",
+    "#ffd500": "#7d5612",
+    "#7a5f00": "#7d5612",
+    "#fffbeb": "#f8f4ea",
+    "#fef3c7": "#f8f4ea",
+    "#fefce8": "#f8f4ea",
+    "#fbf6e1": "#f8f4ea",
+    "#fffdf6": "#f8f4ea",
+    "#fde68a": "#d8c08e",
+    "#fcd34d": "#d8c08e",
+    # Soft Klein Blue washes harmonized to Sunlit Paper 2.0
+    "#e6edfa": "#ebf0fc",
+    "#eef4ff": "#ebf0fc",
+    "#f6f9fe": "#ebf0fc",
+    "#dae8fc": "#ebf0fc",
+}
 
 
 def _sunlit_map(color: str, role: str = "fill") -> str:
     low = (color or "").strip().lower()
     if role == "bg":
-        if low in ("", "#ffffff", "#fff", "#f8fafc", "#f7f8fa", "#fafaf8", "#f7f5f0", "#f6f5f0"):
+        if low in ("", "#ffffff", "#fff", "#f8fafc", "#f7f8fa", "#fafaf8", "#f7f5f0", "#f6f5f0", "#fcfbf7"):
             return SUNLIT_BG
-        return color
+        return _MINERAL_COLOR_MAP.get(low, color)
+    if low in _MINERAL_COLOR_MAP:
+        return _MINERAL_COLOR_MAP[low]
     if role == "fill":
         if low in ("#ffffff", "#fff", "#fffdf9"):
             return SUNLIT_CARD
-        if low in ("#f8fafc", "#f1f5f9", "#f7f8fa", "#fafaf8", "#efece4", "#f0f0ee"):
+        if low in ("#f8fafc", "#f1f5f9", "#f7f8fa", "#fafaf8", "#efece4", "#f0f0ee", "#f3f3ef"):
             return SUNLIT_SOFT
         return color
     if role == "stroke":
-        if low in ("#cbd5e1", "#e2e8f0", "#94a3b8", "#d8dfeb", "#d6d1c4", "#e2ded5"):
+        if low in ("#cbd5e1", "#e2e8f0", "#94a3b8", "#d8dfeb", "#d6d1c4", "#e2ded5", "#d4d4d0"):
             return SUNLIT_BORDER
+        if low in ("#0f172a", "#172033", "#0a0a0a", "#111827", "#1b1e23", "#1e293b", "#333333"):
+            return SUNLIT_INK
+        if low in ("#475569", "#64748b", "#46536b", "#525b6b", "#525250", "#666666"):
+            return SUNLIT_MUTED
         return color
     if role == "ink":
-        if low in ("#0f172a", "#172033", "#0a0a0a", "#111827", "#1b1e23"):
+        if low in ("#ffffff", "#fff"):
+            return SUNLIT_CARD
+        if low in ("#0f172a", "#172033", "#0a0a0a", "#111827", "#1b1e23", "#1e293b", "#333333"):
             return SUNLIT_INK
-        if low in ("#475569", "#64748b", "#46536b", "#525b6b"):
+        if low in ("#475569", "#64748b", "#46536b", "#525b6b", "#525250", "#666666"):
             return SUNLIT_MUTED
         return color
     return color
@@ -495,8 +571,9 @@ def _render_tspans(
             attrs.append('font-weight="700"')
         if span.italic:
             attrs.append('font-style="italic"')
-        if span.color:
-            attrs.append(f'fill="{escape(span.color)}"')
+        mapped_span_color = _sunlit_map(span.color, "ink") if span.color else None
+        if mapped_span_color:
+            attrs.append(f'fill="{escape(mapped_span_color)}"')
         elif span.code and not base_bold:
             attrs.append(f'fill="{escape(default_color)}"')
         if span.font_size is not None:
@@ -510,7 +587,7 @@ def _render_tspans(
                 continue
             if len(sub) == 1 and "\u2460" <= sub <= "\u2473":
                 parts.append(
-                    f'<tspan font-weight="700"{(" fill=\"" + escape(span.color) + "\"") if span.color else ""}>{escape(sub)}</tspan>'
+                    f'<tspan font-weight="700"{(" fill=\"" + escape(mapped_span_color) + "\"") if mapped_span_color else ""}>{escape(sub)}</tspan>'
                 )
             else:
                 parts.append(f"<tspan{attr_str}>{escape(sub)}</tspan>")
@@ -916,8 +993,8 @@ def _render_shape_geometry(
     if shape_kind == "stepBadge":
         cx, cy = x + w / 2.0, y + h / 2.0
         r = min(w, h) / 2.0
-        b_fill = "#f59e0b" if fill in ("none", "#ffffff") else fill
-        b_stroke = "#1e293b" if stroke == "none" else stroke
+        b_fill = "#7d5612" if fill in ("none", "#ffffff", SUNLIT_CARD) else fill
+        b_stroke = SUNLIT_INK if stroke == "none" else stroke
         geom = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{escape(b_fill)}" stroke="{escape(b_stroke)}" stroke-width="{escape(stroke_w)}"/>'
         return (geom, (x + 1.0, y + 1.0, max(6.0, w - 2.0), max(6.0, h - 2.0)), 1.0)
 
@@ -948,8 +1025,8 @@ def _render_shape_geometry(
     if shape_kind == "swimlane":
         hdr_h = min(max(float(style.get("startSize", "28")), 18.0), h * 0.45)
         rx = 8.0 if style.get("rounded") == "1" else 2.0
-        body_fill = style.get("swimlaneFillColor", "#ffffff")
-        hdr_fill = "#f1f5f9" if rect_fill == "none" else rect_fill
+        body_fill = _sunlit_map(style.get("swimlaneFillColor", SUNLIT_CARD), "fill")
+        hdr_fill = SUNLIT_SOFT if rect_fill == "none" else rect_fill
         geom = (
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" '
             f'fill="{escape(body_fill)}" stroke="{escape(stroke)}" stroke-width="{escape(stroke_w)}"{dash_attr}/>'
@@ -963,7 +1040,7 @@ def _render_shape_geometry(
         d_dir = style.get("direction", "left").lower()
         cy = y + h / 2.0
         r = min(8.0, w * 0.45, h * 0.18)
-        b_col = "#475569" if stroke == "none" else stroke
+        b_col = SUNLIT_MUTED if stroke == "none" else stroke
         if d_dir in ("right", "east"):
             d = (
                 f"M {x:.1f},{y:.1f} Q {x + w * 0.5:.1f},{y:.1f} {x + w * 0.5:.1f},{y + r:.1f} "
@@ -1004,8 +1081,8 @@ def _render_shape_geometry(
         )
         cap_highlight = (
             f'<ellipse cx="{x + rx:.1f}" cy="{cy_top:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
-            f'fill="#ffffff" fill-opacity="0.34" stroke="none"/>'
-            if rect_fill not in ("none", "#ffffff")
+            f'fill="{SUNLIT_CARD}" fill-opacity="0.34" stroke="none"/>'
+            if rect_fill not in ("none", "#ffffff", SUNLIT_CARD)
             else ""
         )
         inner_lip = f"M {x:.1f},{cy_top:.1f} A {rx:.1f},{ry:.1f} 0 0,0 {x + w:.1f},{cy_top:.1f}"
@@ -1034,7 +1111,8 @@ def _render_shape_geometry(
         sw, sh = w - (stack_n - 1) * dx, h - (stack_n - 1) * dy
         raw_s = float(style.get("size", "0.17"))
         wave_h = min(max(sh * raw_s if raw_s <= 1.0 else raw_s, 8.0), sh * 0.30)
-        back_fill = style.get("backFill", "").strip()
+        raw_back_fill = style.get("backFill", "").strip()
+        back_fill = _sunlit_map(raw_back_fill, "fill") if raw_back_fill else ""
         try:
             front_k = max(1, int(style.get("frontCount", str(stack_n))))
         except ValueError:
@@ -1061,7 +1139,8 @@ def _render_shape_geometry(
         dx = min(7.0, w * 0.055) if stack_n <= 3 else min(5.0, w * 0.045)
         dy = min(6.0, h * 0.075) if stack_n <= 3 else min(4.5, h * 0.060)
         cw, ch = w - (stack_n - 1) * dx, h - (stack_n - 1) * dy
-        back_fill = style.get("backFill", "").strip()
+        raw_back_fill = style.get("backFill", "").strip()
+        back_fill = _sunlit_map(raw_back_fill, "fill") if raw_back_fill else ""
         try:
             front_k = max(1, int(style.get("frontCount", str(stack_n))))
         except ValueError:
@@ -1114,7 +1193,8 @@ def _render_shape_geometry(
         rx = min(20.0, min(w, h) * (arc_size / 100.0) if arc_size >= 15 else 8.0)
     else:
         rx = 0.0
-    accent = style.get("cardAccent", "").strip()
+    raw_accent = style.get("cardAccent", "").strip()
+    accent = _sunlit_map(raw_accent, "stroke") if raw_accent else ""
     if accent and shape_kind == "rect" and not _is_container("", style):
         card_rx = float(style.get("cardRadius", "10"))
         card_stroke = _sunlit_map(style.get("strokeColor", SUNLIT_BORDER), "stroke")
@@ -1216,7 +1296,7 @@ def _render_flex_edge(
         (p0[0] - stem_hw * nx, p0[1] - stem_hw * ny),
     ]
     pts_attr = " ".join(f"{px:.1f},{py:.1f}" for px, py in poly)
-    poly_fill = "#ffffff" if fill == "none" else fill
+    poly_fill = SUNLIT_CARD if fill == "none" else fill
     return f'<polygon points="{pts_attr}" fill="{escape(poly_fill)}" stroke="{escape(stroke)}" stroke-width="{escape(stroke_w)}"/>'
 
 
@@ -1388,7 +1468,10 @@ def render_drawio_to_svg(
                     if not (tb[0] - 2.5 <= pts[-1][0] <= tb[0] + tb[2] + 2.5 and tb[1] - 2.5 <= pts[-1][1] <= tb[1] + tb[3] + 2.5):
                         overflow_warnings.append(f"{cid}: end endpoint {pts[-1]} detached (>2.5px) from target {tgt_id!r}")
 
-    edge_colors = sorted({s.get("strokeColor", "#333333") for _, _, s, _, _ in resolved_edges} | {"#333333", "#666666", "#b85450"})
+    edge_colors = sorted(
+        {_sunlit_map(s.get("strokeColor", "#333333"), "stroke") for _, _, s, _, _ in resolved_edges}
+        | {SUNLIT_INK, SUNLIT_MUTED, "#9e3b28"}
+    )
     defs_lines = []
     for col in edge_colors:
         cid_col = _color_id(col)
@@ -1403,7 +1486,7 @@ def render_drawio_to_svg(
 
     shadow_filter = (
         '  <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">'
-        '<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1a2e1f" flood-opacity="0.08"/>'
+        '<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#121417" flood-opacity="0.07"/>'
         "</filter>"
     )
     svg_parts: list[str] = [
@@ -1421,11 +1504,14 @@ def render_drawio_to_svg(
 
     for cid, val, style, x, y, w, h in vertices:
         fill = _sunlit_map(style.get("fillColor", SUNLIT_CARD), "fill")
-        stroke = _sunlit_map(style.get("strokeColor", "#1D4ED8"), "stroke")
+        stroke = _sunlit_map(style.get("strokeColor", "#002fa7"), "stroke")
         stroke_w = style.get("strokeWidth", "1.8")
         ink = _sunlit_map(style.get("fontColor", SUNLIT_INK), "ink")
         raw_fs = float(style.get("fontSize", "13"))
         is_badge_shape = style.get("stepBadge") == "1" or style.get("shape") == "stepBadge"
+        if is_badge_shape and fill.lower() in ("#7d5612", "#334268", "#9e3b28", "#155e4a", "#002fa7", "#b91c1c"):
+            if ink.lower() in (SUNLIT_INK.lower(), "#0a0a0a", "#111827", "#0f172a"):
+                ink = SUNLIT_CARD
         fsize = max(12.0 if is_badge_shape else 13.0, raw_fs)
         is_bold = style.get("fontStyle") == "1"
         dash_pat = style.get("dashPattern", "8 4").strip()
@@ -1567,7 +1653,7 @@ def render_drawio_to_svg(
                 zp_txt = style.get("zonePill", "").strip()
                 if zp_txt:
                     zp_fill = _sunlit_map(style.get("zonePillFill", "#EEF4FF"), "fill")
-                    zp_col = style.get("zonePillColor", stroke)
+                    zp_col = _sunlit_map(style.get("zonePillColor", stroke), "stroke")
                     zp_w = max(84.0, len(zp_txt) * 7.6 + 18.0)
                     zp_x = x + w - zp_w - 10.0
                     zp_y = y + 5.0
@@ -1608,7 +1694,7 @@ def render_drawio_to_svg(
     placed_pills: list[tuple[float, float, float, float]] = []
     top_pill_parts: list[str] = []
     for cid, val, style, pts, offset in resolved_edges:
-        col = style.get("strokeColor", "#333333")
+        col = _sunlit_map(style.get("strokeColor", "#333333"), "stroke")
         stroke_w = float(style.get("strokeWidth", "2.5"))
         dash_pat = style.get("dashPattern", "8 4").strip()
         dash_attr = f' stroke-dasharray="{escape(dash_pat)}"' if style.get("dashed") == "1" else ""
@@ -1699,7 +1785,7 @@ def render_drawio_to_svg(
             flex_poly = _render_flex_edge(
                 pts[0],
                 pts[-1],
-                style.get("fillColor", "#ffffff"),
+                _sunlit_map(style.get("fillColor", SUNLIT_CARD), "fill"),
                 col,
                 str(stroke_w),
                 style,

@@ -18,8 +18,8 @@ class Work:
     states: tuple[tuple[str, str], ...]
     link: tuple[str, str]
     cluster: str = 'agents'
-    color: str = '#2445a5'
-    pigment: str = '#a4bdff'
+    color: str = '#002fa7'
+    pigment: str = '#dce6fa'
     tag_context: str = ''
     tag_example: str = ''
     tag_idea: str = ''
@@ -54,8 +54,8 @@ WORK = (
         ),
         link=('Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
         cluster='agents',
-        color='#2445a5',
-        pigment='#a4bdff',
+        color='#002fa7',
+        pigment='#dce6fa',
         tag_context='Green browser badges hide which cross-OS hop failed.',
         tag_example='HTTP 200 Ready still stops at 403 key or 423 pause.',
         tag_idea='Separate L1–L6 probes isolate each hop before retrying.',
@@ -80,8 +80,8 @@ WORK = (
         ),
         link=('5-Stage Lab', 'https://1235357.github.io/weflow-harness/'),
         cluster='agents',
-        color='#a24627',
-        pigment='#f8ac86',
+        color='#9e3b28',
+        pigment='#f3ded9',
         tag_context='Workspace search mixes public FAQs with private team rooms.',
         tag_example='Post-filter ranking lets private chats leak or crowd out hits.',
         tag_idea='Apply SQL role filters before combined hybrid ranking runs.',
@@ -106,8 +106,8 @@ WORK = (
         ),
         link=('Open live 3D studio', 'https://studio.spartina.tech/customize'),
         cluster='frontend',
-        color='#1b6d5c',
-        pigment='#8fd7c5',
+        color='#155e4a',
+        pigment='#d7ebe4',
         tag_context='Flat 2D mockups hide raised camera lips, corners, and sheen.',
         tag_example='Lighting tweaks can silently break camera-cutout geometry.',
         tag_idea='Three.js PBR lighting paired with parametric camera-rim molds.',
@@ -132,8 +132,8 @@ WORK = (
         ),
         link=('Open PDF lab', 'browser-rag/inspector.html'),
         cluster='rag',
-        color='#2d6a4f',
-        pigment='#a7d7b8',
+        color='#1d4996',
+        pigment='#dde7f7',
         tag_context='Financial tables place multiple years and divisions in one grid.',
         tag_example='Dropping one row shifts revenue share from 75.84% to 83.69%.',
         tag_idea='Keep column headers, unit lines, and exact PDF spans intact.',
@@ -158,8 +158,8 @@ WORK = (
         ),
         link=('arXiv v3', 'https://arxiv.org/abs/2607.29401v3'),
         cluster='research',
-        color='#8a5a14',
-        pigment='#f5cc78',
+        color='#7d5612',
+        pigment='#efe3ca',
         tag_context='Planners guess steps from text while missing the proving clip.',
         tag_example='A 0.31 peak clip beats two overlapping Video 1 clips (0.30 + 0.29).',
         tag_idea='Pool overlapping clips (overlap ratio IoU >= 0.5) for one plan.',
@@ -184,8 +184,8 @@ WORK = (
         ),
         link=('Team portal', 'https://zebra-techdocs-practicum.vercel.app/'),
         cluster='rag',
-        color='#5c468c',
-        pigment='#cabbf0',
+        color='#334268',
+        pigment='#e1e5f0',
         tag_context='Scanner settings shift quietly across DataWedge releases.',
         tag_example='Build 15.0.9 shares prefix 15.0 yet sits 81 patches below 15.0.90.',
         tag_idea='Run a three-valued ASK, STOP, or CITE check before drafting.',
@@ -277,7 +277,7 @@ def page(title, body):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title><meta name="theme-color" content="#fbf8ef">
+<title>{escape(title)}</title><meta name="theme-color" content="#fafaf8">
 <meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. I build AI agent applications end to end, pairing retrieval, permissions, and runtime checks with React, TypeScript, and 3D WebGL interfaces.">
 <link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css"><link rel="stylesheet" href="sky.css">
@@ -649,10 +649,10 @@ def home():
         <div class="ledger-row"><b>51</b><span>Linked engineering notes in the open handbook</span></div>
         <div class="ledger-row"><b>3D</b><span>Tilt, filter, and trace every connection live</span></div>
         <div class="ledger-legend" aria-hidden="true">
-          <span style="--dot:#2445a5">Agents</span>
-          <span style="--dot:#0d9488">Frontend &amp; 3D</span>
-          <span style="--dot:#6d48a8">RAG &amp; Triage</span>
-          <span style="--dot:#c26a15">Research</span>
+          <span style="--dot:#002fa7">Agents</span>
+          <span style="--dot:#155e4a">Frontend &amp; 3D</span>
+          <span style="--dot:#334268">RAG &amp; Triage</span>
+          <span style="--dot:#7d5612">Research</span>
         </div>
       </aside>
     </section>

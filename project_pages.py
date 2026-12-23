@@ -9,9 +9,9 @@ from resume_case_studies import RESUME_CASE_STUDIES
 BRAND_MARK_HTML = (
     '<span class="gz-brand-mark" aria-hidden="true">'
     '<span style="background:#002fa7"></span>'
-    '<span style="background:#ff6b35"></span>'
-    '<span style="background:#c5e803"></span>'
-    '<span style="background:#ffd500"></span>'
+    '<span style="background:#1d4996"></span>'
+    '<span style="background:#334268"></span>'
+    '<span style="background:#64708a"></span>'
     '</span>'
 )
 
@@ -52,9 +52,9 @@ PROJECT_BRIEFS = (
         'period': 'Sept 2026 – Present',
         'metrics': (
             ('64 documents', '48 questions in the notebook evaluation', '#002fa7'),
-            ('10 notes', 'From PDF extraction to answer checking', '#ff6b35'),
-            ('SHA-256', 'Checks for changes to the model files', '#4a6400'),
-            ('UTF-16 offsets', 'Where the passage starts and ends', '#c59b00'),
+            ('10 notes', 'From PDF extraction to answer checking', '#9e3b28'),
+            ('SHA-256', 'Checks for changes to the model files', '#155e4a'),
+            ('UTF-16 offsets', 'Where the passage starts and ends', '#7d5612'),
         ),
         'actions': (
             ('Worked example', '../browser-rag/index.html#source-exercise-title', True),
@@ -145,9 +145,9 @@ export function assembleProvenanceContext(input) {
         'period': '2026 – Present',
         'metrics': (
             ('26 Tools (18+8)', '18 command-line tools and 8 desktop controls', '#002fa7'),
-            ('L1–L6 Probe', 'Check the bridge, pairing and command access', '#047857'),
-            ('Default relay', 'Cloudflare OAuth 2.1 + Tunnel stdio', '#ff6b35'),
-            ('Gemini access', 'Check for both Allow and Deny buttons', '#ffd500'),
+            ('L1–L6 Probe', 'Check the bridge, pairing and command access', '#155e4a'),
+            ('Default relay', 'Cloudflare OAuth 2.1 + Tunnel stdio', '#9e3b28'),
+            ('Gemini access', 'Check for both Allow and Deny buttons', '#7d5612'),
         ),
         'actions': (
             ('Why a green light can mislead you', '../agent-continue-blog.html', True),
@@ -217,17 +217,17 @@ function syncPolicyFromDisk() {
         'slug': 'weflow-harness',
         'short_name': 'WeFlow-Harness',
         'theme': 'safety-orange',
-        'accent_bar': '#ff6b35',
+        'accent_bar': '#9e3b28',
         'eyebrow': 'PART II · MULTI-AGENT HARNESS & RBAC RAG',
         'title': 'WeFlow-Harness',
         'subtitle': 'If two people search for the same phrase, which conversations should each of them see?',
         'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP Tools', 'Your role determines which tools you see', '#ff6b35'),
+            ('34 MCP Tools', 'Your role determines which tools you see', '#9e3b28'),
             ('4-Tier RBAC', 'SQL filters messages before ranking', '#002fa7'),
-            ('5-Stage Lab', 'Try the same search with different permissions', '#047857'),
-            ('10 Notes', 'Part II with diagrams', '#ffd500'),
+            ('5-Stage Lab', 'Try the same search with different permissions', '#155e4a'),
+            ('10 Notes', 'Part II with diagrams', '#7d5612'),
         ),
         'actions': (
             ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/', True),
@@ -290,7 +290,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'slug': 'osef-video-evidence',
         'short_name': 'OSEF (arXiv:2607.29401v3)',
         'theme': 'lemon',
-        'accent_bar': '#ca8a04',
+        'accent_bar': '#7d5612',
         'eyebrow': 'PART VI · FIRST-AUTHOR ARXIV:2607.29401V3',
         'title': 'OSEF: One-Step Evidence Fusion for Cross-Video Scene Procedure Planning',
         'subtitle': 'Which video shows the right steps, and when do they happen? OSEF combines overlapping clips to answer both questions.',
@@ -304,9 +304,9 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'period': 'Sept 2025 – Present · arXiv v3',
         'metrics': (
             ('+2.40–6.79 pp', 'Joint-success gain (IoU 0.5) on 4 dev cohorts', '#002fa7'),
-            ('11 Sources', '25,750 eligible CVSPP videos (T=3)', '#4a6400'),
-            ('71.87% vs 8.01%', 'NIV T=3 plan acc vs. joint success', '#ff6b35'),
-            ('7 Figures', '4 main + 3 supplement figures', '#c59b00'),
+            ('11 Sources', '25,750 eligible CVSPP videos (T=3)', '#155e4a'),
+            ('71.87% vs 8.01%', 'NIV T=3 plan acc vs. joint success', '#9e3b28'),
+            ('7 Figures', '4 main + 3 supplement figures', '#7d5612'),
         ),
         'actions': (
             ('Read Part VI', '../blog-osef-video-evidence.html', True),
@@ -378,9 +378,9 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
             ('54 Forum Cases', 'Questions developers asked', '#002fa7'),
-            ('9 Findings', 'Verified techdocs.zebra.com links', '#047857'),
-            ('4-Tab Portal', 'Vercel showcase + 4-page PDF', '#ff6b35'),
-            ('Device check', 'CS 496 OS/SKU/RAM pre-check', '#ffd500'),
+            ('9 Findings', 'Verified techdocs.zebra.com links', '#155e4a'),
+            ('4-Tab Portal', 'Vercel showcase + 4-page PDF', '#9e3b28'),
+            ('Device check', 'CS 496 OS/SKU/RAM pre-check', '#7d5612'),
         ),
         'actions': (
             ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
@@ -453,17 +453,17 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'slug': 'heterogeneous-systems',
         'short_name': 'Heterogeneous Systems',
         'theme': 'safety-orange',
-        'accent_bar': '#047857',
+        'accent_bar': '#155e4a',
         'eyebrow': 'PART IV · LOCAL MOE SERVING & OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
         'subtitle': 'How much of a large language model can fit on a 24 GB GPU, and what has to stay in system memory?',
         'role': 'Technical Co-Lead · Spartina Technology (with Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
-            ('262,144 Tokens', 'Standby context window limit', '#047857'),
+            ('262,144 Tokens', 'Standby context window limit', '#155e4a'),
             ('125B-A6B MoE', '24 GB VRAM + 250 GiB DDR5 + INT8 KV', '#002fa7'),
-            ('On-Demand', 'Burst media frees VRAM on exit', '#ff6b35'),
-            ('0-Token Gates', 'Exit-0 build, test, AST & secrets', '#ffd500'),
+            ('On-Demand', 'Burst media frees VRAM on exit', '#9e3b28'),
+            ('0-Token Gates', 'Exit-0 build, test, AST & secrets', '#7d5612'),
         ),
         'actions': (
             ('WeFlow Brief', 'weflow-harness.html', True),
@@ -526,17 +526,17 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'slug': 'debate-engine',
         'short_name': 'DebateEngine & ReviewReceipt',
         'theme': 'lemon-green',
-        'accent_bar': '#4f46e5',
+        'accent_bar': '#334268',
         'eyebrow': 'PART V · CRITIQUE & BLIND EVALUATION',
         'title': 'DebateEngine v0.2.0 & ReviewReceipt',
         'subtitle': 'How much does the order of two answers affect a review? Compare model critiques with blind human votes.',
         'role': 'Co-author (DebateEngine, with JerryshuaiwuDong) & builder (ReviewReceipt)',
         'period': '2026',
         'metrics': (
-            ('PyPI v0.2.0', 'Package + SARIF GitHub Action', '#047857'),
+            ('PyPI v0.2.0', 'Package + SARIF GitHub Action', '#155e4a'),
             ('Pydantic v2', 'Typed claim/risk schemas', '#002fa7'),
-            ('Minority Kept', 'Dissent survives synthesis', '#ff6b35'),
-            ('Blind /blind', 'order1 != order2 + 2-ballot lock', '#ffd500'),
+            ('Minority Kept', 'Dissent survives synthesis', '#9e3b28'),
+            ('Blind /blind', 'order1 != order2 + 2-ballot lock', '#7d5612'),
         ),
         'actions': (
             ('Live Demo', 'https://1235357.github.io/debate-engine/', True),
@@ -751,7 +751,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     )
 
     stats_html = ''.join(
-        f'<div class="gz-stat-cell" style="--stat-bar:{"#047857" if bar == "#1f5b42" else bar}">'
+        f'<div class="gz-stat-cell" style="--stat-bar:{bar}">'
         f'<p class="gz-stat-value">{escape(val)}</p>'
         f'<p class="gz-stat-label">{escape(desc)}</p></div>'
         for val, desc, bar in brief['metrics']

@@ -1,7 +1,7 @@
 /* Keep the original diagram and export controls available at every width. */
 html[data-theme="light"]{
-  --bg:#fbf8ef;--panel:#fffefa;--panel-border:#d7d3c4;
-  --toolbar-bg:rgba(251,248,239,.95);--toolbar-border:#d7d3c4;
+  --bg:#fafaf8;--panel:#fdfdfb;--panel-border:#d5d5ce;
+  --toolbar-bg:rgba(250,250,248,.95);--toolbar-border:#d5d5ce;
 }
 .compact-route{display:none}
 @media screen and (max-width:43rem){
@@ -9,34 +9,34 @@ html[data-theme="light"]{
   .container .header:has(.compact-route){display:flex;flex-direction:column;align-items:stretch;gap:.6rem;margin-bottom:1rem;padding-right:0}
   .container .header h1{font-size:clamp(1.18rem,5.2vw,1.45rem);line-height:1.24}
   .container .header .subtitle{margin-left:0;margin-top:.2rem;font-size:.88rem;line-height:1.5}
-  .compact-route{display:block;order:2;margin:.35rem 0 .2rem;font:500 .95rem/1.38 system-ui,-apple-system,sans-serif;color:#17203a}
+  .compact-route{display:block;order:2;margin:.35rem 0 .2rem;font:500 .95rem/1.38 system-ui,-apple-system,sans-serif;color:#121417}
   .compact-route details{
-    text-align:left;background:#fbf8ef;border:1px solid #d7d3c4;border-radius:.55rem;
+    text-align:left;background:#fdfdfb;border:1px solid #d5d5ce;border-radius:.55rem;
     margin-bottom:.45rem;overflow:hidden;
   }
   .compact-route details:last-of-type{margin-bottom:0}
-  .compact-route summary{cursor:pointer;line-height:1.35;padding:.72rem .85rem;min-height:2.75rem;font-weight:580;color:#17203a}
-  .compact-route details[open]{background:#f2efe4;border-color:#c4beae;border-left:3px solid #2445a5}
-  .compact-route details p{padding:0 .9rem .85rem;margin:0;font-size:.94rem;line-height:1.5;color:#343e54}
+  .compact-route summary{cursor:pointer;line-height:1.35;padding:.72rem .85rem;min-height:2.75rem;font-weight:580;color:#121417}
+  .compact-route details[open]{background:#f3f3ef;border-color:#9e9e96;border-left:3px solid #002fa7}
+  .compact-route details p{padding:0 .9rem .85rem;margin:0;font-size:.94rem;line-height:1.5;color:#252830}
   .compact-route ol{margin:0;padding:0;list-style:none;display:grid;gap:1.35rem}
-  .compact-route li{background:#eef2fb;padding:.68rem .95rem;text-align:center;position:relative;border-radius:.56rem;border:1px solid #c5d2ee;color:#17203a}
-  .compact-route li:nth-child(2){background:#faf2df;border-color:#e2cb98}
-  .compact-route li:last-child{background:#e8f3ed;border-color:#b5d4c6}
-  .compact-route li:not(:last-child)::after{content:"↓";font:600 .9rem/1 system-ui;color:#505566;position:absolute;top:calc(100% + .18rem);left:50%;transform:translateX(-50%)}
-  .compact-route a{display:inline-flex;align-items:center;min-height:2.5rem;margin-top:.6rem;padding:.35rem 0;text-underline-offset:.2em;text-decoration:underline;color:#2445a5;font-weight:560}
+  .compact-route li{background:#edf2fc;padding:.68rem .95rem;text-align:center;position:relative;border-radius:.56rem;border:1px solid #8aa5e6;color:#121417}
+  .compact-route li:nth-child(2){background:#f8f3e7;border-color:#d2b377}
+  .compact-route li:last-child{background:#edf6f3;border-color:#84bfa9}
+  .compact-route li:not(:last-child)::after{content:"↓";font:600 .9rem/1 system-ui;color:#555b68;position:absolute;top:calc(100% + .18rem);left:50%;transform:translateX(-50%)}
+  .compact-route a{display:inline-flex;align-items:center;min-height:2.5rem;margin-top:.6rem;padding:.35rem 0;text-underline-offset:.2em;text-decoration:underline;color:#002fa7;font-weight:560}
   .diagram-container{
     padding:.85rem .75rem calc(1rem + var(--archify-nav-reserve));
-    border-radius:.75rem;border-color:#d7d3c4;-webkit-overflow-scrolling:touch;
-    box-shadow:0 2px 12px -4px rgba(23,32,58,.08);
+    border-radius:.75rem;border-color:#d5d5ce;-webkit-overflow-scrolling:touch;
+    box-shadow:0 2px 12px -4px rgba(18,20,23,.08);
   }
-  .diagram-container .diagram-nav.no-print{max-width:calc(100% - 1rem)!important;gap:2px!important;padding:3px!important;border-radius:.55rem;flex-wrap:wrap;justify-content:center;box-shadow:0 4px 14px -4px rgba(23,32,58,.18)}
+  .diagram-container .diagram-nav.no-print{max-width:calc(100% - 1rem)!important;gap:2px!important;padding:3px!important;border-radius:.55rem;flex-wrap:wrap;justify-content:center;box-shadow:0 4px 14px -4px rgba(18,20,23,.18)}
   .diagram-container .diagram-nav.no-print>button{padding-inline:5px!important;min-width:36px!important;margin-inline:0!important;gap:1px!important}
   .diagram-container .diagram-nav.no-print>button[aria-label="Zoom in"],.diagram-container .diagram-nav.no-print>button[aria-label="Zoom out"]{font-size:18px}
   .diagram-container .diagram-nav.no-print>button[aria-label*="Reset diagram"]{min-width:46px!important}
   :is(.presentation-stage,.is-presenting) .compact-route{display:none}
 }
 @media screen and (max-width:43rem){
-  html[data-theme="dark"] .compact-route a{background:#edf2f9;color:#243b7c;padding:.5rem .65rem;border-radius:.4rem}
+  html[data-theme="dark"] .compact-route a{background:#ebf0fc;color:#001f75;padding:.5rem .65rem;border-radius:.4rem}
 }
 
 @media screen and (max-width:23.5rem){

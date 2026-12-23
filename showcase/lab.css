@@ -1,9 +1,9 @@
 /* Preserve interactive controls, compact embeds and warning colors in each lab. */
 :root{
-  --bg:var(--sheet);--paper:var(--sheet);--canvas:#f3efe3;--surface:#fffef9;--card:var(--surface);
-  --code:#f4f2eb;--code-bg:var(--code);--text:var(--ink);--muted:var(--gray);
-  --accent:var(--blue);--accent-hover:#192f7d;--line-subtle:#e4dfd1;--border:var(--line);
-  --tint:#e9ecfa;--ui:var(--font-reading);--gutter:clamp(1.1rem,5vw,4rem);--max-w:75rem
+  --bg:var(--sheet);--paper:var(--sheet);--canvas:#f3f3ef;--surface:var(--elevated);--card:var(--elevated);--panel:var(--elevated);
+  --code:#f3f3ef;--code-bg:var(--code);--text:var(--ink);--muted:var(--gray);
+  --accent:var(--blue);--accent-hover:var(--blue-deep);--line-subtle:#e4e4df;--border:var(--line);
+  --tint:var(--blue-wash);--ui:var(--font-reading);--gutter:clamp(1.1rem,5vw,4rem);--max-w:75rem
 }
 body{background:var(--sheet);font-weight:420}
 html.embedded-lab .lab-masthead,body.embedded-lab .lab-masthead{display:none}
@@ -15,7 +15,7 @@ body>header.lab-masthead{
 body>header .brand{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:.8rem;color:var(--ink);text-decoration:none}
 body>header .brand.signature img{
   width:46px;height:46px;object-fit:cover;object-position:50% 19%;
-  border-radius:50%;outline:1px solid #1b2d491f;outline-offset:-1px;flex:none;
+  border-radius:50%;outline:1px solid rgba(18,20,23,.12);outline-offset:-1px;flex:none;
 }
 body>header .brand-copy{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:.1rem .48rem;min-width:0}
 body>header .brand-name{font:580 clamp(1.26rem,1.65vw,1.48rem)/1.1 var(--book);letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
@@ -50,9 +50,9 @@ main :is(.nb-cell-header,.sl-cell-header) h2{flex-wrap:wrap}
 main :is(.sl-btn,.nb-btn,.sl-seg-group,.panel,.workspace button){border-radius:.3rem}
 main .sl-seg-group{overflow:hidden}
 main :is(.nb-btn,.sl-btn,.workspace button){font-weight:570}
-main .workspace .panel{background:var(--surface);border-color:var(--line-subtle)}
+main .workspace .panel{background:var(--elevated);border-color:var(--line-subtle)}
 main .workspace .eyebrow{color:var(--blue);font:500 .85rem/1.44 var(--mono);letter-spacing:.02em}
-body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f2efe4;background:var(--sheet)}
+body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f3f3ef;background:var(--sheet)}
 .agent-continue-page .showcase-hero:not(:has(aside)){display:block}
 .agent-continue-page .portfolio-section :is(.methodology-grid,.education-grid){grid-template-columns:1fr;gap:0}
 .agent-continue-page .portfolio-section .methodology-card{background:none;padding:1.65rem 0;border:0;border-top:1px solid var(--line)}
@@ -67,7 +67,7 @@ body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f2
   width:auto;min-height:2.9rem;padding:.68rem 1.2rem;border-radius:.35rem;font-weight:550;
 }
 .agent-continue-page .hero-actions .primary-link span{margin-left:0}
-body.rag-index-page{--paper:var(--sheet);--panel:#fffef9;background:var(--sheet)}
+body.rag-index-page{--paper:var(--sheet);--panel:var(--elevated);background:var(--sheet)}
 .rag-index-page .rag-hero-copy h1 em{color:var(--blue)}
 .rag-index-page .rag-intro{font:425 1.15rem/1.56 var(--ui)}
 .rag-index-page :is(.journal-track,.rag-guide-section,.source-exercise) h2{font:500 clamp(1.8rem,3.6vw,2.6rem)/1.14 var(--book);letter-spacing:-.03em}

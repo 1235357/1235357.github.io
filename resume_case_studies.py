@@ -1,8 +1,8 @@
 """Public case studies for work named in the one-page resumes."""
 
-GREEN = '#1f5b42'
+GREEN = '#155e4a'
 BLUE = '#002fa7'
-ORANGE = '#ff6b35'
+ORANGE = '#9e3b28'
 
 RESUME_CASE_STUDIES = (
     {

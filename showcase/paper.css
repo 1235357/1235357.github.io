@@ -3,14 +3,16 @@
 @font-face{font-family:Newsreader;src:url(newsreader-normal.woff2) format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url(newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
 :root{
-  --sheet:#fbf8ef;--surface:#f2efe4;--ink:#17203a;--blue:#2445a5;--line:#d7d3c4;--gray:#505566;
+  --sheet:#fafaf8;--elevated:#fdfdfb;--surface:#f3f3ef;--surface-2:#ecece6;
+  --ink:#121417;--body:#252830;--blue:#002fa7;--blue-deep:#001f75;--blue-wash:#ebf0fc;
+  --line-subtle:#e4e4df;--line:#d5d5ce;--line-strong:#9e9e96;--gray:#555b68;
   --book:Newsreader,Georgia,serif;--mono:var(--font-code);
   --frame:min(76rem, 89vw);
-  --role-c:#525d70;--role-c-bg:#eef0f4;--role-c-rule:#adb4bf;
-  --role-e:#a2322e;--role-e-bg:#fdf0ee;--role-e-rule:#db827b;
-  --role-d:#215da3;--role-d-bg:#edf4fc;--role-d-rule:#6f9ed6;
-  --role-t:#805c00;--role-t-bg:#fcf6e4;--role-t-rule:#d9ab33;
-  --role-v:#165c49;--role-v-bg:#eaf5f0;--role-v-rule:#67b09a;
+  --role-c:#495163;--role-c-bg:#f2f3f6;--role-c-rule:#b6bcc8;
+  --role-e:#9e3b28;--role-e-bg:#faf1ef;--role-e-rule:#d99b8e;
+  --role-d:#002fa7;--role-d-bg:#edf2fc;--role-d-rule:#8aa5e6;
+  --role-t:#7d5612;--role-t-bg:#f8f3e7;--role-t-rule:#d2b377;
+  --role-v:#155e4a;--role-v-bg:#edf6f3;--role-v-rule:#84bfa9;
   --ease-out:cubic-bezier(0.23,1,0.32,1);
 }
 .wrap{width:var(--frame);margin-inline:auto}
@@ -21,7 +23,7 @@
 .masthead .wrap{padding-block:.92rem;border-bottom:1px solid var(--line);gap:.8rem}
 .masthead .signature{gap:.8rem;font:580 1.48rem/1.1 var(--book);letter-spacing:-.04em}
 .masthead .signature i{font-weight:440;color:var(--blue)}
-.masthead .signature img{object-fit:cover;object-position:50% 19%;border-radius:50%;outline:1px solid #1b2d491f;outline-offset:-1px}
+.masthead .signature img{object-fit:cover;object-position:50% 19%;border-radius:50%;outline:1px solid rgba(18,20,23,.12);outline-offset:-1px}
 .masthead nav{gap:clamp(1rem,2.5vw,2.4rem);font:520 .96rem/1.4 var(--font-reading)}
 .masthead :is(.signature,nav a){color:var(--ink);text-decoration:none}
 .masthead nav a{padding-block:.46rem}

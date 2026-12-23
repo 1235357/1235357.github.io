@@ -44,8 +44,8 @@
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const INK = '#17203a';
-  const PAPER = '#fbf8ef';
+  const INK = '#121417';
+  const PAPER = '#fafaf8';
   const FOCAL = 4.2;
   const DEFAULT_YAW = -0.24;
   const DEFAULT_PITCH = 0.62;
@@ -95,7 +95,7 @@
   // Build unified registry of all 72 celestial bodies + aliases.
   const partNames = [...new Set(notes.map(n => n.part))];
   const partBelts = universe.partBelts || {};
-  const defaultBeltColors = ['#377e79', '#b76643', '#3151a5', '#6d709b', '#6a56a3', '#b88732'];
+  const defaultBeltColors = ['#3b6659', '#7c4d42', '#3b557d', '#4f566b', '#4a5d8a', '#7a5e2f'];
 
   const sunNode = {
     ...universe.sun,
@@ -476,7 +476,7 @@
       const x = ((fx % width) + width) % width;
       const y = ((fy % height) + height) % height;
       if (i % 7) {
-        fillCircle(x, y, i % 3 ? 0.85 : 1.3, 'rgba(83, 104, 156, 0.42)');
+        fillCircle(x, y, i % 3 ? 0.85 : 1.3, 'rgba(52, 62, 86, 0.28)');
       } else {
         const s = width < 440 ? 3.5 : i % 2 ? 5.8 : 4.2;
         drawPath(
@@ -484,7 +484,7 @@
             [x, y - s], [x + 1, y - 1], [x + s * 0.72, y], [x + 1, y + 1],
             [x, y + s], [x - 1, y + 1], [x - s * 0.72, y], [x - 1, y - 1],
           ],
-          i % 14 === 0 ? 'rgba(187, 102, 44, 0.65)' : 'rgba(41, 70, 143, 0.58)',
+          i % 14 === 0 ? 'rgba(125, 86, 18, 0.50)' : 'rgba(0, 47, 167, 0.52)',
           1,
           true
         );
@@ -532,7 +532,7 @@
   function drawRingHalf(p, segs, isFront) {
     const focused = selectedUid === p.uid || hoverUid === p.uid;
     const match = matchesLens(p);
-    const color = focused ? p.color : match ? '#5a6b90' : '#8d98b0';
+    const color = focused ? p.color : match ? '#6a7285' : '#8d93a3';
     const baseAlpha = focused ? (isFront ? 0.88 : 0.56) : match ? (isFront ? 0.54 : 0.30) : 0.11;
     const weight = focused ? (isFront ? 1.85 : 1.3) : isFront ? 1.15 : 0.9;
 
@@ -578,7 +578,7 @@
       const mp = project3D(mx, my, mz);
       g.save();
       g.globalAlpha = alpha;
-      g.strokeStyle = focused ? s.color : '#697799';
+      g.strokeStyle = focused ? s.color : '#6a7285';
       g.lineWidth = focused ? 1.25 : 0.85;
       g.setLineDash([3, 3.5]);
       g.beginPath();
@@ -627,15 +627,15 @@
         if (!dest) continue;
         const isMutual = inSet.has(peerIdx) && outSet.has(peerIdx);
         if (isMutual) {
-          arc3D(src, dest, '#c65721', 1.65, 0.18, false, 0.86);
-          arc3D(src, dest, '#2445a5', 1.45, 0.13, false, 0.86);
-          strokeCircle(dest.x, dest.y, dest.r + 3.2, '#2445a5', 1.4);
+          arc3D(src, dest, '#9e3b28', 1.65, 0.18, false, 0.86);
+          arc3D(src, dest, '#002fa7', 1.45, 0.13, false, 0.86);
+          strokeCircle(dest.x, dest.y, dest.r + 3.2, '#002fa7', 1.4);
         } else if (inSet.has(peerIdx)) {
-          arc3D(dest, src, '#c65721', 1.5, 0.17, false, 0.84);
-          strokeCircle(dest.x, dest.y, dest.r + 2.8, '#c65721', 1.3);
+          arc3D(dest, src, '#9e3b28', 1.5, 0.17, false, 0.84);
+          strokeCircle(dest.x, dest.y, dest.r + 2.8, '#9e3b28', 1.3);
         } else {
-          arc3D(src, dest, '#2445a5', 1.5, 0.14, false, 0.84);
-          strokeCircle(dest.x, dest.y, dest.r + 2.8, '#2445a5', 1.3);
+          arc3D(src, dest, '#002fa7', 1.5, 0.14, false, 0.84);
+          strokeCircle(dest.x, dest.y, dest.r + 2.8, '#002fa7', 1.3);
         }
         ringedPeers.add(dest.uid);
       }
@@ -643,7 +643,7 @@
       // Connect note back to any parent flagship planet or satellite.
       const owners = bodiesByNoteNum.get(src.noteNum) || [];
       for (const owner of owners) {
-        arc3D(src, owner, owner.color || '#1b6d5c', 1.4, 0.21, true, 0.72);
+        arc3D(src, owner, owner.color || '#155e4a', 1.4, 0.21, true, 0.72);
         ringedPeers.add(owner.uid);
       }
       return ringedPeers;
@@ -663,7 +663,7 @@
       const peer = byId.get(rel.peer);
       if (!peer) continue;
       const inLens = activeLens === 'all' || (matchesLens(src) && matchesLens(peer));
-      const color = rel.dir === 'in' ? '#c65721' : '#2445a5';
+      const color = rel.dir === 'in' ? '#9e3b28' : '#002fa7';
       arc3D(src, peer, color, inLens ? 1.65 : 1.0, 0.19, !inLens, inLens ? 0.82 : 0.22);
       if (inLens) strokeCircle(peer.x, peer.y, peer.r + 3.8, color, 1.4);
       ringedPeers.add(peer.uid);
@@ -679,7 +679,7 @@
       arc3D(
         src,
         targetNote,
-        isPrimary ? src.color : '#2e6b62',
+        isPrimary ? src.color : '#495163',
         isPrimary ? 1.55 : 1.05,
         isPrimary ? 0.16 : 0.11,
         !isPrimary,
@@ -701,42 +701,42 @@
 
     if (selectedUid === 'sun' || hoverUid === 'sun') {
       fillCircle(0, 0, r + 5, PAPER);
-      strokeCircle(0, 0, r + 5.5, '#b86b05', 1.8);
+      strokeCircle(0, 0, r + 5.5, '#002fa7', 1.8);
     }
 
     g.save();
     g.rotate(time * 0.28);
     for (let k = 0; k < 20; k++) {
       g.rotate(TURN / 20);
-      drawPath([[r * 1.12, 0], [r * (k % 2 ? 1.30 : 1.50), 0]], '#e3970b', Math.max(1, r * 0.072));
+      drawPath([[r * 1.12, 0], [r * (k % 2 ? 1.30 : 1.50), 0]], '#c6973f', Math.max(1, r * 0.072));
     }
     g.restore();
 
-    fillCircle(0, 0, r, '#ffe284');
-    strokeCircle(0, 0, r, '#b86b05', 1.25);
+    fillCircle(0, 0, r, '#f6ead0');
+    strokeCircle(0, 0, r, '#8c6318', 1.25);
 
     g.save();
     g.beginPath();
     g.arc(0, 0, r, 0, TURN);
     g.clip();
     for (let n = -6; n <= 6; n++) {
-      drawPath([[-r, n * r * 0.22 - r * 0.42], [r, n * r * 0.22 + r * 0.42]], '#ffec9e', r * 0.068);
+      drawPath([[-r, n * r * 0.22 - r * 0.42], [r, n * r * 0.22 + r * 0.42]], '#fbf3e2', r * 0.068);
     }
     g.restore();
 
     sketch('sun-core', r / 50, pen =>
       pen.circle(0, 0, 100, {
         seed: 521,
-        stroke: '#a83d04',
+        stroke: '#7d5612',
         strokeWidth: 2.2,
-        fill: '#ef800b',
+        fill: '#d6a13e',
         fillWeight: 2.4,
         hachureGap: 8.5,
         roughness: 1.35,
       })
     );
-    fillCircle(-r * 0.26, r * 0.32, r * 0.14, '#ed9225');
-    fillCircle(-r * 0.46, r * 0.12, r * 0.07, '#e9752b');
+    fillCircle(-r * 0.26, r * 0.32, r * 0.14, '#c48c2c');
+    fillCircle(-r * 0.46, r * 0.12, r * 0.07, '#b0781e');
     g.restore();
   }
 
@@ -751,12 +751,12 @@
     g.rotate(p.tilt);
     g.beginPath();
     g.ellipse(0, 0, rx, ry, 0, start, end);
-    g.strokeStyle = '#1f533c';
+    g.strokeStyle = '#14356e';
     g.lineWidth = Math.max(1.8, p.r * 0.16);
     g.stroke();
     g.beginPath();
     g.ellipse(0, 0, rx, ry, 0, start, end);
-    g.strokeStyle = '#bce3ca';
+    g.strokeStyle = '#c9daf4';
     g.lineWidth = Math.max(0.9, p.r * 0.075);
     g.stroke();
     g.restore();
@@ -783,7 +783,7 @@
       const a = projected[i];
       const b = projected[j];
       const front = (a.z + b.z) * 0.5 < 0;
-      g.strokeStyle = front ? '#145346' : '#5aa795';
+      g.strokeStyle = front ? '#0f4738' : '#6aa595';
       g.lineWidth = front ? 1.2 : 0.75;
       g.beginPath();
       g.moveTo(a.x, a.y);
@@ -881,12 +881,12 @@
       // Twin overlapping video-interval arcs around OSEF.
       g.beginPath();
       g.arc(0, 0, r + 2.8, -0.55, 0.72);
-      g.strokeStyle = '#8a5a14';
+      g.strokeStyle = '#7d5612';
       g.lineWidth = 1.6;
       g.stroke();
       g.beginPath();
       g.arc(0, 0, r + 5.2, -0.1, 1.18);
-      g.strokeStyle = '#2445a5';
+      g.strokeStyle = '#002fa7';
       g.lineWidth = 1.4;
       g.stroke();
     }
@@ -1034,7 +1034,7 @@
     g.translate(x, y);
     g.rotate(tailAngle);
     for (let i = -1; i <= 1; i++) {
-      const c = i ? '#62b1d0' : '#057aa0';
+      const c = i ? '#8ea6e6' : '#4a6cc4';
       const end = i < 0 ? 5.6 : i > 0 ? 6.4 : 7.6;
       const drew = sketch('comet-tail-' + i, r / 12, pen =>
         pen.curve([[0, 3.6 * i], [28, 7.5 * i], [end * 11, 10 * (2 * i + 1)]], {
@@ -1048,10 +1048,10 @@
     }
     if (hoverUid === 'comet') {
       fillCircle(0, 0, r + 4, PAPER);
-      strokeCircle(0, 0, r + 4.5, '#057aa0', 1.6);
+      strokeCircle(0, 0, r + 4.5, '#002fa7', 1.6);
     }
-    fillCircle(0, 0, r, '#087ba2');
-    fillCircle(-0.2 * r, -0.18 * r, 0.5 * r, '#d5ffff');
+    fillCircle(0, 0, r, '#002fa7');
+    fillCircle(-0.2 * r, -0.18 * r, 0.5 * r, '#eef2fc');
     g.restore();
   }
 

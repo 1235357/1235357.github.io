@@ -20,8 +20,8 @@ window.knowledgeUniverse = {
   "subject": "T-Shaped AI Application & Frontend Engineer",
   "summary": "Northwestern MSCS student building AI agent applications, forward-deployed workflows, and React / TypeScript / 3D WebGL interfaces.",
   "href": "#background",
-  "color": "#b86b05",
-  "pigment": "#ffe284",
+  "color": "#7d5612",
+  "pigment": "#f5e7c6",
   "cues": {
    "c": "Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude).",
    "d": "Connects retrieval, permissions, and runtime checks to the React, TypeScript, and 3D WebGL UIs people inspect.",
@@ -31,31 +31,31 @@ window.knowledgeUniverse = {
  "clusters": {
   "all": {
    "label": "All orbits",
-   "color": "#2445a5",
+   "color": "#002fa7",
    "yaw": -0.24,
    "pitch": 0.62
   },
   "agents": {
    "label": "Agents & runtime",
-   "color": "#2445a5",
+   "color": "#002fa7",
    "yaw": -0.58,
    "pitch": 0.56
   },
   "frontend": {
    "label": "Frontend & 3D",
-   "color": "#1b6d5c",
+   "color": "#155e4a",
    "yaw": 0.34,
    "pitch": 0.52
   },
   "rag": {
    "label": "RAG & triage",
-   "color": "#2d6a4f",
+   "color": "#334268",
    "yaw": 0.85,
    "pitch": 0.64
   },
   "research": {
    "label": "Video & research",
-   "color": "#8a5a14",
+   "color": "#7d5612",
    "yaw": -1.02,
    "pitch": 0.6
   }
@@ -67,7 +67,7 @@ window.knowledgeUniverse = {
    "orbitR": 0.655,
    "inclination": -0.17,
    "ascNode": 3.5,
-   "color": "#377e79"
+   "color": "#3b6659"
   },
   "Memory and permissions": {
    "cluster": "agents",
@@ -75,7 +75,7 @@ window.knowledgeUniverse = {
    "orbitR": 0.505,
    "inclination": -0.21,
    "ascNode": 1.3,
-   "color": "#b76643"
+   "color": "#7c4d42"
   },
   "Browser and email agents": {
    "cluster": "agents",
@@ -83,7 +83,7 @@ window.knowledgeUniverse = {
    "orbitR": 0.365,
    "inclination": 0.17,
    "ascNode": 0.3,
-   "color": "#3151a5"
+   "color": "#3b557d"
   },
   "Running models locally": {
    "cluster": "agents",
@@ -91,7 +91,7 @@ window.knowledgeUniverse = {
    "orbitR": 0.535,
    "inclination": 0.24,
    "ascNode": 1.9,
-   "color": "#6d709b"
+   "color": "#4f566b"
   },
   "Support and review": {
    "cluster": "rag",
@@ -99,7 +99,7 @@ window.knowledgeUniverse = {
    "orbitR": 0.925,
    "inclination": -0.14,
    "ascNode": 5.6,
-   "color": "#6a56a3"
+   "color": "#4a5d8a"
   },
   "Video, data and writing": {
    "cluster": "research",
@@ -107,7 +107,7 @@ window.knowledgeUniverse = {
    "orbitR": 0.805,
    "inclination": 0.22,
    "ascNode": 4.8,
-   "color": "#b88732"
+   "color": "#7a5e2f"
   }
  },
  "planets": [
@@ -122,9 +122,9 @@ window.knowledgeUniverse = {
    "secondaryClusters": [
     "frontend"
    ],
-   "color": "#2445a5",
-   "pigment": "#a4bdff",
-   "labelInk": "#1a347d",
+   "color": "#002fa7",
+   "pigment": "#dce6fa",
+   "labelInk": "#00227a",
    "chapter": "blog-ac-03-l1-l6-recovery",
    "notes": [
     21,
@@ -165,9 +165,9 @@ window.knowledgeUniverse = {
    "secondaryClusters": [
     "rag"
    ],
-   "color": "#a24627",
-   "pigment": "#f8ac86",
-   "labelInk": "#813318",
+   "color": "#9e3b28",
+   "pigment": "#f3ded9",
+   "labelInk": "#7a2919",
    "chapter": "blog-weflow-09-project-hint-and-scope",
    "notes": [
     11,
@@ -210,9 +210,9 @@ window.knowledgeUniverse = {
    "subject": "3D WebGL & React UI",
    "cluster": "frontend",
    "secondaryClusters": [],
-   "color": "#1b6d5c",
-   "pigment": "#8fd7c5",
-   "labelInk": "#145346",
+   "color": "#155e4a",
+   "pigment": "#d7ebe4",
+   "labelInk": "#0f4738",
    "chapter": "07-operational-receipts",
    "notes": [
     7
@@ -248,9 +248,9 @@ window.knowledgeUniverse = {
    "secondaryClusters": [
     "frontend"
    ],
-   "color": "#2d6a4f",
-   "pigment": "#a7d7b8",
-   "labelInk": "#1f4f3a",
+   "color": "#1d4996",
+   "pigment": "#dde7f7",
+   "labelInk": "#14356e",
    "chapter": "09-structured-data-rag",
    "notes": [
     1,
@@ -293,9 +293,9 @@ window.knowledgeUniverse = {
    "subject": "Video evidence research",
    "cluster": "research",
    "secondaryClusters": [],
-   "color": "#8a5a14",
-   "pigment": "#f5cc78",
-   "labelInk": "#6c440a",
+   "color": "#7d5612",
+   "pigment": "#efe3ca",
+   "labelInk": "#5e400b",
    "chapter": "blog-osef-video-evidence",
    "notes": [
     43,
@@ -335,9 +335,9 @@ window.knowledgeUniverse = {
    "secondaryClusters": [
     "agents"
    ],
-   "color": "#5c468c",
-   "pigment": "#cabbf0",
-   "labelInk": "#44326d",
+   "color": "#334268",
+   "pigment": "#e1e5f0",
+   "labelInk": "#232e4a",
    "chapter": "blog-zebra-02-versioned-triage",
    "notes": [
     34,
@@ -390,8 +390,8 @@ window.knowledgeUniverse = {
     7
    ],
    "roleTag": "d",
-   "color": "#1b6d5c",
-   "pigment": "#a8e2d4",
+   "color": "#155e4a",
+   "pigment": "#dceee8",
    "question": "How do four specialists share one case without making the customer repeat themselves?",
    "chapterIndex": null
   },
@@ -421,8 +421,8 @@ window.knowledgeUniverse = {
     33
    ],
    "roleTag": "d",
-   "color": "#a24627",
-   "pigment": "#f7bfa1",
+   "color": "#9e3b28",
+   "pigment": "#f4e2de",
    "question": "How do you keep a 125B sparse MoE model serving a 262K standby context on one 24 GB GPU?",
    "chapterIndex": 28
   },
@@ -450,8 +450,8 @@ window.knowledgeUniverse = {
     32
    ],
    "roleTag": "v",
-   "color": "#b0562f",
-   "pigment": "#fbd1b8",
+   "color": "#9e3b28",
+   "pigment": "#f4e2de",
    "question": "What happens when a small local model proposes malformed JSON or invents a missing tool?",
    "chapterIndex": 13
   },
@@ -479,8 +479,8 @@ window.knowledgeUniverse = {
     2
    ],
    "roleTag": "e",
-   "color": "#256c58",
-   "pigment": "#a8dec8",
+   "color": "#1d4996",
+   "pigment": "#e0e9f8",
    "question": "You switch PDFs while a search is running: how does the UI keep old highlights off the new page?",
    "chapterIndex": 7
   },
@@ -508,8 +508,8 @@ window.knowledgeUniverse = {
     38
    ],
    "roleTag": "d",
-   "color": "#5c468c",
-   "pigment": "#d4c6f5",
+   "color": "#334268",
+   "pigment": "#e3e7f1",
    "question": "Should a support agent guess when the OS build is missing or ask before drafting a fix?",
    "chapterIndex": 37
   },
@@ -540,8 +540,8 @@ window.knowledgeUniverse = {
     42
    ],
    "roleTag": "v",
-   "color": "#494299",
-   "pigment": "#c2c0f6",
+   "color": "#334268",
+   "pigment": "#e3e7f1",
    "question": "If you hide the authors and flip display order, do reviewers still pick the same answer?",
    "chapterIndex": 39
   },
@@ -569,8 +569,8 @@ window.knowledgeUniverse = {
     49
    ],
    "roleTag": "e",
-   "color": "#356c54",
-   "pigment": "#bae3c9",
+   "color": "#1d4996",
+   "pigment": "#e0e9f8",
    "question": "How do you backtest market news sentiment without letting after-close headlines peek into the future?",
    "chapterIndex": 48
   },
@@ -596,8 +596,8 @@ window.knowledgeUniverse = {
     47
    ],
    "roleTag": "e",
-   "color": "#9a6518",
-   "pigment": "#f6d794",
+   "color": "#7d5612",
+   "pigment": "#f1e6d0",
    "question": "What happens to medical VQA scores when the same endoscopy frame appears in both train and validation?",
    "chapterIndex": 46
   },
@@ -624,8 +624,8 @@ window.knowledgeUniverse = {
     18
    ],
    "roleTag": "c",
-   "color": "#1d7567",
-   "pigment": "#9fe0d2",
+   "color": "#155e4a",
+   "pigment": "#dceee8",
    "question": "How do you keep a strong buyer match from being buried by one outdated email address?",
    "chapterIndex": 18
   },
@@ -653,8 +653,8 @@ window.knowledgeUniverse = {
     19
    ],
    "roleTag": "v",
-   "color": "#2445a5",
-   "pigment": "#c2d3ff",
+   "color": "#002fa7",
+   "pigment": "#dfe7fb",
    "question": "Switch roles in the browser: do private chats vanish before ranking starts?",
    "chapterIndex": 12
   },
@@ -680,8 +680,8 @@ window.knowledgeUniverse = {
     6
    ],
    "roleTag": "v",
-   "color": "#2d6a4f",
-   "pigment": "#b8e2c7",
+   "color": "#1d4996",
+   "pigment": "#e0e9f8",
    "question": "Trace one query across 64 filings from BM25+dense scores to cited spans.",
    "chapterIndex": 6
   },
@@ -709,8 +709,8 @@ window.knowledgeUniverse = {
     7
    ],
    "roleTag": "v",
-   "color": "#1b6d5c",
-   "pigment": "#9de0cf",
+   "color": "#155e4a",
+   "pigment": "#dceee8",
    "question": "Open a financial PDF locally and jump straight to the highlighted table cell.",
    "chapterIndex": 4
   },
@@ -736,8 +736,8 @@ window.knowledgeUniverse = {
     48
    ],
    "roleTag": "c",
-   "color": "#5c468c",
-   "pigment": "#d7cbf7",
+   "color": "#334268",
+   "pigment": "#e3e7f1",
    "question": "Graduate computer science training grounded in production agent and systems engineering.",
    "chapterIndex": null
   },
@@ -762,8 +762,8 @@ window.knowledgeUniverse = {
     47
    ],
    "roleTag": "c",
-   "color": "#2445a5",
-   "pigment": "#c0d2ff",
+   "color": "#002fa7",
+   "pigment": "#dfe7fb",
    "question": "Mathematical and statistical foundation behind calibrated evaluation and VQA audits.",
    "chapterIndex": null
   }
@@ -793,8 +793,8 @@ window.knowledgeUniverse = {
    "title": "E-Commerce Agent Platform",
    "subject": "Catalog contract & quantile backtest",
    "cluster": "agents",
-   "color": "#8a5a14",
-   "pigment": "#f5cc78",
+   "color": "#7d5612",
+   "pigment": "#efe3ca",
    "href": "projects/wku-ecommerce-agent.html",
    "sketch": "wku-ecommerce-agent.svg",
    "question": "How do stockout zero-sales days distort a retail reorder forecast?",
