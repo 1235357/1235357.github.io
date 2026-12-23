@@ -188,7 +188,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-zebra-techdocs': (
         ('projects/zebra-techdocs.html', 'Forge × Zebra Brief'),
-        ('https://zebra-techdocs-practicum.vercel.app/', 'Open 4-Tab Live Portal'),
+        ('https://1235357.github.io/zebra-public-site-archive/', 'Open 57-Case Report & Archive'),
     ),
     'blog-cs496-evidence-agent': (
         ('projects/cs496-support-evidence-gate.html', 'CS 496 Brief'),

@@ -182,7 +182,7 @@ WORK = (
             ('CITE: Release 15.0.90 meets the manual floor for text recognition.', 'DataWedge 15.0 adds free_form_ocr separately. Once typed rules pass, the CS 496 gate releases a cited candidate for review.'),
             ('ASK: Caller gave 15.0 without the patch number.', 'Release 15.0.9 sits 81 patches below 15.0.90. The independent CS 496 gate halts drafting and asks for the third digit.'),
         ),
-        link=('Team portal', 'https://zebra-techdocs-practicum.vercel.app/'),
+        link=('57-case archive & report', 'https://1235357.github.io/zebra-public-site-archive/'),
         cluster='rag',
         color='#334268',
         pigment='#e1e5f0',
@@ -265,7 +265,7 @@ def masthead(prefix=''):
       <img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">
       <span>Zhentong <i>(Tony)</i> Ye</span></a>
     <nav aria-label="Main navigation">
-      <a href="{prefix}index.html#sky">Universe</a>
+      <a href="{prefix}index.html#universe">Universe</a>
       <a href="{prefix}index.html#projects">Work</a>
       <a href="{prefix}index.html#background">Experience</a>
       <a href="{prefix}index.html#labs">Labs</a>

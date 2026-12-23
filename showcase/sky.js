@@ -2203,7 +2203,7 @@
   // Hash routing (#sky, #sky-<1..51>, #sky-<key|slug>) + sync with Selected work below.
   function syncFromHash(scrollIfSky = true) {
     const hash = location.hash;
-    const match = hash.match(/^#sky(?:-([\w-]+))?$/);
+    const match = hash.match(/^#(?:sky(?:-([\w-]+))?|universe)$/);
     if (match) {
       const token = match[1];
       if (token) {
@@ -2228,12 +2228,12 @@
 
   window.addEventListener('hashchange', () => syncFromHash(true));
 
-  // Ensure repeat clicks on in-page #sky or #sky-<id> links always scroll and focus smoothly.
+  // Ensure repeat clicks on in-page #sky, #sky-<id>, or #universe links always scroll and focus smoothly.
   document.addEventListener('click', e => {
-    const link = e.target?.closest?.('a[href^="#sky"]');
+    const link = e.target?.closest?.('a[href^="#sky"], a[href="#universe"]');
     if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
     const href = link.getAttribute('href');
-    if (!href || !/^#sky(?:-([\w-]+))?$/.test(href)) return;
+    if (!href || !/^#(?:sky(?:-([\w-]+))?|universe)$/.test(href)) return;
     e.preventDefault();
     if (location.hash !== href) history.replaceState(null, '', href);
     syncFromHash(true);

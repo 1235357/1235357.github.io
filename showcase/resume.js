@@ -6,7 +6,7 @@ function selectProject(interactive = false, forceId = null) {
   const targetHash = forceId ? '#' + forceId : location.hash;
   const current = projects.find(p => '#' + p.id === targetHash);
   const existing = projects.find(p => !p.hidden);
-  const selected = current || (targetHash.startsWith('#sky') && existing) || projects[0];
+  const selected = current || ((targetHash.startsWith('#sky') || targetHash === '#universe') && existing) || projects[0];
   for (const section of projects) section.hidden = section !== selected;
   for (const link of choices) {
     if (link.dataset.pick === selected.id) link.setAttribute('aria-current', 'location');

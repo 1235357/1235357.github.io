@@ -19,7 +19,7 @@ def _page_shell(title, description, *, path_prefix='', stylesheet_href='style.cs
 <a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>
 {render_main_navigation(path_prefix=path_prefix, current='projects')}</header>
 <main class="portfolio-main" id="main-content">{main_html}</main>
-<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="https://github.com/1235357/1235357.github.io">Website source</a> · <a href="https://github.com/Spartina-Technology/agent-continue">Agent Continue</a>{license_link}<span>Engineering notes.</span></footer>
+<footer class="portfolio-footer">© 2026 Zhentong Ye · <a href="{path_prefix}index.html">Portfolio</a> · <a href="{path_prefix}index.html#universe">3D Universe</a> · <a href="https://1235357.github.io/agent-delivery-handbook/notes/">Engineering Notes</a> · <a href="https://spartina-technology.github.io/agent-continue/">Agent Continue site</a> · <a href="https://github.com/Spartina-Technology/agent-continue">GitHub</a> · <a href="https://github.com/1235357/1235357.github.io">Website source</a>{license_link}<span>Engineering notes.</span></footer>
 <script type="module" src="{escape(demo_script_href, quote=True)}"></script></body></html>'''
 
 
@@ -54,6 +54,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p class="availability">When a task stalls, I can see where it stopped. Did the browser connect? Did Windows accept the key? Did the tool reply?</p>
 <div class="hero-actions">
 <a class="primary-link" href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest release <span>→</span></a>
+<a href="https://spartina-technology.github.io/agent-continue/">Agent Continue site →</a>
 <a href="projects/agent-continue.html">Project brief →</a>
 {arch_action}
 </div>
@@ -64,7 +65,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <li><strong>3 steps</strong><span>Install on Windows, pair the relay, and authorize your AI client</span></li>
 <li><strong>26 tools</strong><span>18 core tools for files and commands, plus 8 toggleable desktop tools</span></li>
 <li><strong>Pairing</strong><span>A PIN pairs the browser with the Windows app</span></li>
-<li><strong>6-layer self-test</strong><span>Shows which checks passed, failed or were skipped</span></li>
+<li><strong>6-layer self-test (L1–L6)</strong><span>Checks browser extension, relay or tunnel, Windows pairing key, local tools, SSH hop, and remote Linux host, showing what passed, failed, or was skipped</span></li>
 </ul>
 </aside>
 </section>
@@ -90,7 +91,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <article class="methodology-card ac-tier-emerald">
 <p class="eyebrow">02 · CONNECT</p>
 <h3>Persistent relay or tunnel</h3>
-<p>The relay carries requests to Windows. ChatGPT can also use the OpenAI tunnel.</p>
+<p>The relay carries requests to Windows. ChatGPT and OpenAI Your Dot (ChatGPT's cloud desktop agent) can also connect through the OpenAI tunnel.</p>
 </article>
 <article class="methodology-card ac-tier-coral">
 <p class="eyebrow">03 · VERIFY</p>
@@ -143,6 +144,7 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
 <p class="hero-intro">Run multi-step prompts across ChatGPT, Gemini, and Claude, with an optional local bridge to Windows tools and private Linux hosts.</p>
 <div class="hero-actions">
 <a class="primary-link" href="../agent-continue.html">Architecture &amp; Setup <span>→</span></a>
+<a href="https://spartina-technology.github.io/agent-continue/">Agent Continue site →</a>
 {blog_link}
 <a href="privacy.html">Privacy Policy →</a>
 <a href="https://github.com/Spartina-Technology/agent-continue">GitHub →</a>
@@ -156,6 +158,7 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
 <h3>Chrome · Edge · Firefox</h3>
 <p>One browser extension package (MV3) with English/Chinese controls and automatic disconnect detection.</p>
 <div class="methodology-links">
+<a href="https://spartina-technology.github.io/agent-continue/">Product Site →</a>
 <a href="https://github.com/Spartina-Technology/agent-continue/releases/latest">Latest Release →</a>
 <a href="https://github.com/1235357/agent-continue">Upstream Repo →</a>
 </div>
@@ -193,6 +196,7 @@ def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../s
 <p class="hero-intro">When you send a prompt, it goes to the AI service you chose. Agent Continue stores the queue in your browser.</p>
 <div class="hero-actions">
 <a class="primary-link" href="index.html">Extension Portal <span>→</span></a>
+<a href="https://spartina-technology.github.io/agent-continue/">Agent Continue site →</a>
 <a href="../agent-continue.html">Architecture Showcase →</a>
 <a href="https://github.com/Spartina-Technology/agent-continue/blob/main/PRIVACY.md">Canonical PRIVACY.md →</a>
 </div>

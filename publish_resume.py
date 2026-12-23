@@ -66,6 +66,8 @@ def case(text, work):
             extra_cta = '<a href="https://studio.spartina.tech/customize">Open live 3D studio ↗</a>'
         elif work.brief == 'osef-video-evidence':
             extra_cta = '<a href="https://arxiv.org/abs/2607.29401v3">arXiv v3 ↗</a>'
+        elif work.brief == 'zebra-techdocs':
+            extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open 57-case report &amp; archive ↗</a>'
         actions = (
             f'<div class="hero-actions">'
             f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
@@ -209,6 +211,7 @@ def reading_surface(text, filename, prefix):
         text = re.sub(r'<header(?:\s+class="site-header")?>.*?</header>', unify_lab_header, text, count=1, flags=re.S)
     if filename == 'agent-continue.html':
         text = text.replace('PART III · AGENT CONTINUE v5.9.1', 'Agent Continue / Windows and Linux')
+    if filename in {'agent-continue.html', 'index.html', 'privacy.html'}:
         text = text.replace('<span>Engineering notes.</span>', '')
     return text
 

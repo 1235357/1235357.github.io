@@ -85,7 +85,7 @@ A matching checksum tells you that you have the same file. The online guide can 
 
 Our team also found a naming problem in DataWedge 15.0. Open [Get Scanner Status](https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/) and read the description of the return value. It mentions the active profile. Now look for `WAITING` and `SCANNING`. Those words describe what the scanner is doing. Which question would you expect this call to answer?
 
-I explored a related question in my [individual CS 496 project](blog-cs496-evidence-agent.html). When should a drafting tool ask for the device version before suggesting a fix? For the team’s original examples, open the [December 8 decision brief](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md) or the [interactive practicum showcase](https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit).
+I explored a related question in my [individual CS 496 project](blog-cs496-evidence-agent.html). When should a drafting tool ask for the device version before suggesting a fix? For the team’s original examples, open the [live 57-case interactive archive](https://1235357.github.io/zebra-public-site-archive/), the [December 8 decision brief](https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md), or the [frozen Dec 2026 Vercel snapshot](https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit).
 
 <a id="5-unseen-diagnostic-self-check-transfer-test"></a>
 

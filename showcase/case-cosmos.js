@@ -216,7 +216,7 @@
         const dot = document.createElement('span');
         dot.className = 'planet-dot';
         dot.setAttribute('aria-hidden', 'true');
-        dot.style.setProperty('--dot-ink', target.color || '#2445a5');
+        dot.style.setProperty('--dot-ink', target.color || '#002fa7');
         dot.style.setProperty('--dot-fill', target.pigment || '#a4bdff');
         const copy = document.createElement('span');
         copy.className = 'conn-copy';
@@ -269,7 +269,7 @@
     };
 
     const centerName = shortPlanetLabel(slug, slot.dataset.planetName || slug);
-    const centerInk = slot.dataset.planetColor || '#2445a5';
+    const centerInk = slot.dataset.planetColor || '#002fa7';
     const centerFill = slot.dataset.planetPigment || '#a4bdff';
 
     // Gather up to 3 connected planets and up to 3 linked notes from the rendered graph panel.
@@ -302,7 +302,7 @@
       const targetSlug = anchor.dataset.peekPlanet || '';
       const body = resolveBody(targetSlug);
       const dotEl = anchor.querySelector('.planet-dot');
-      const ink = body?.color || dotEl?.style.getPropertyValue('--dot-ink') || '#2445a5';
+      const ink = body?.color || dotEl?.style.getPropertyValue('--dot-ink') || '#002fa7';
       const fill = body?.pigment || dotEl?.style.getPropertyValue('--dot-fill') || '#a4bdff';
       const rawTitle = anchor.querySelector('strong')?.textContent?.trim() || targetSlug;
       const shortTitle = shortPlanetLabel(targetSlug, rawTitle);
@@ -320,7 +320,7 @@
       if (anchor.dataset.caption) gLink.dataset.caption = anchor.dataset.caption;
       gLink.append(
         el('circle', { cx: x, cy: y, r: 6.6, fill, stroke: ink, 'stroke-width': 1.5 }),
-        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: '#fbf8ef' })
+        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: '#fafaf8' })
       );
       const label = el('text', {
         x: x,
@@ -351,7 +351,7 @@
       gLink.dataset.peekNote = url;
       gLink.append(el('polygon', {
         points: `${x},${y - 5.2} ${x + 5.2},${y} ${x},${y + 5.2} ${x - 5.2},${y}`,
-        fill: '#fbf8ef', stroke: '#2445a5', 'stroke-width': 1.35,
+        fill: '#fafaf8', stroke: '#002fa7', 'stroke-width': 1.35,
       }));
       const label = el('text', {
         x: x,
@@ -372,7 +372,7 @@
         d: `M ${cx - 11} ${cy - 3} Q ${cx} ${cy + 3} ${cx + 11} ${cy - 4}`,
         fill: 'none', stroke: centerInk, 'stroke-opacity': 0.4, 'stroke-width': 1.1,
       }),
-      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: '#fbf8ef' })
+      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: '#fafaf8' })
     );
     const centerLabel = el('text', {
       x: cx,
@@ -498,12 +498,12 @@
         summaryEl.textContent = info?.intro || 'Open this handbook chapter for the full worked example and diagram.';
         thumbEl.hidden = true;
         thumbEl.removeAttribute('src');
-        card.style.setProperty('--peek-accent', '#2445a5');
+        card.style.setProperty('--peek-accent', '#002fa7');
         jumpEl.href = href;
         jumpEl.textContent = 'Read chapter in Engineering Notes ↗';
       } else if (planetSlug) {
         const info = resolveBody(planetSlug);
-        const accent = info?.color || anchor.style.getPropertyValue('--wing-ink') || '#2445a5';
+        const accent = info?.color || anchor.style.getPropertyValue('--wing-ink') || '#002fa7';
         pill.textContent = info ? `${info.kindLabel || 'Planet'} · ${info.subject || ''}`.replace(/\s*·\s*$/, '') : 'Connected Planet';
         titleEl.textContent = info?.title
           || anchor.querySelector('.horizon-name, strong')?.textContent?.trim()

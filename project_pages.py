@@ -384,8 +384,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('Device check', 'CS 496 OS/SKU/RAM pre-check', '#7d5612'),
         ),
         'actions': (
-            ('Live Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
-            ('Public Archive Site', 'https://1235357.github.io/zebra-public-site-archive/', False),
+            ('57-Case Report & Archive', 'https://1235357.github.io/zebra-public-site-archive/', True),
+            ('Frozen Dec 2026 Vercel snapshot', 'https://zebra-techdocs-practicum.vercel.app/', False),
             ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),

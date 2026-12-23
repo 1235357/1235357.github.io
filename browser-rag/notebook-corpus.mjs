@@ -2924,7 +2924,7 @@ export const DOCUMENTS = Object.freeze([
         label: 'SYS-AC-P1',
         text:
           '# Agent Continue v5.9.1: L1–L6 Health Matrix & Bounded /ext/self-test\n' +
-          'Agent Continue connects browser MV3 automation across ChatGPT, Your Dot, Gemini, and Claude to a loopback Windows host exposing 18 core PowerShell/file/PTY/SSH tools plus 8 toggleable Computer Use UIA tools (26 total).\n\n' +
+          'Agent Continue connects browser MV3 automation across ChatGPT, OpenAI Your Dot (ChatGPT\'s cloud desktop agent), Gemini, and Claude to a loopback Windows host exposing 18 core PowerShell/file/PTY/SSH tools plus 8 toggleable Computer Use UIA tools (26 total).\n\n' +
           'Additive L1–L6 status diagnostics separate browser extension permissions (L1), Task Scheduler bridge state (L2), persistent Cloudflare Workers or OpenAI Tunnel relays (L3), OAuth/pairing tokens (L4), 26-tool MCP execution (L5), and Kill Switch/revocation gates (L6).',
         tables: Object.freeze([]),
       }),

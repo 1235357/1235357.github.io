@@ -352,7 +352,7 @@ window.knowledgeUniverse = {
    "tilt": -0.21,
    "href": "projects/zebra-techdocs.html",
    "sketch": "zebra-techdocs.svg",
-   "liveUrl": "https://zebra-techdocs-practicum.vercel.app/",
+   "liveUrl": "https://1235357.github.io/zebra-public-site-archive/",
    "repoUrl": "https://github.com/1235357/zebra-public-site-archive",
    "question": "How do you stop a developer from following a manual written for the wrong scanner build?",
    "summary": "With the Northwestern Forge practicum team (Dec 2026), reviewed 54 developer forum questions, verified nine separate findings against live Zebra TechDocs, and published the public handoff portal.",
@@ -360,7 +360,7 @@ window.knowledgeUniverse = {
     "c": "Enterprise developers burn hours when keyword search opens instructions for a different DataWedge release.",
     "e": "Guide 11.2 only describes photo capture, while Guide 15.0 adds free_form_ocr for shipping-label text.",
     "d": "Anchor every documentation finding to verbatim captured vendor pages and separate forum review from error rates.",
-    "v": "54 forum questions triaged, 9 verified TechDocs findings linked in the live Vercel portal."
+    "v": "54 forum questions triaged, 9 verified TechDocs findings linked in the public 57-case archive."
    },
    "chapterIndex": 35
   }
