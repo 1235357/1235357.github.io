@@ -5,6 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from html.parser import HTMLParser
 import textwrap
+from editable_diagrams import editable_scene
 
 
 class _Legends(HTMLParser):
@@ -88,6 +89,16 @@ def write_exports(html, name, spec, output, style):
         svg = ET.tostring(root, encoding='unicode')
         filename=f'{name}-panel-{index}-{layout[:10]}-{hashlib.sha256(svg.encode()).hexdigest()[:10]}.svg'
         (output/filename).write_bytes(svg.encode('utf-8'))
+        scene = editable_scene(root, f'{name}-panel-{index}')
+        editable = filename.removesuffix('.svg') + '.excalidraw'
+        (output / editable).write_bytes(scene)
         entries.append({'file':filename,'source_digest':digest,'layout_digest':layout,'svg_sha256':hashlib.sha256(svg.encode()).hexdigest(),'width':width,'height':height,'panel_height':original_height,'export_context':context,'style_digest':hashlib.sha256(style.encode()).hexdigest(),'font':'Atkinson Hyperlegible Next WOFF2 embedded with SIL Open Font License'})
+        entries[-1].update(editable_file=editable, editable_sha256=hashlib.sha256(scene).hexdigest())
     (output/(name+'-exports.json')).write_text(json.dumps(entries,indent=2),encoding='utf-8')
-    return '<p class="visual-export-links">SVG panels: '+ ' · '.join(f'<a href="figures/{x["file"]}">Panel {i}</a>' for i,x in enumerate(entries,1)) +f' · <a href="figures/{name}-exports.json">Version mapping</a></p>'
+    links = ' · '.join(
+        f'<a href="figures/{x["file"]}">Panel {i}</a> '
+        f'(<a download href="figures/{x["editable_file"]}">Excalidraw {i}</a>)'
+        for i, x in enumerate(entries, 1)
+    )
+    return (f'<p class="visual-export-links">SVG panels: {links} · '
+            f'<a href="figures/{name}-exports.json">Version mapping</a></p>')

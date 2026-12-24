@@ -4,6 +4,7 @@ import hashlib
 import re
 from html import escape
 from case_copy import CASES, revise
+from diagram_archive import CASE_DRAWINGS, publish_drawings
 from visual_resume import WORK, BOOK, home, related, masthead
 
 ALIASES = {
@@ -147,6 +148,12 @@ def drawing_surface(text, slug):
         f'<div class="compact-route no-print">{overview}'
         f'<a href="{BOOK}{page}.html#{anchor}">Read the illustrated steps ↗</a></div>'
     )
+    files = (
+        f'<div class="scene-files no-print"><a download href="{slug}.archify.excalidraw">'
+        f'Edit in Excalidraw</a> · <a href="sources.html#{slug}">Archived diagrams</a></div>'
+    )
+    text = re.sub(r'(</h1>\s*</div>(?:\s*<p class="subtitle">.*?</p>)?)',
+                  lambda match: match[0] + files, text, count=1, flags=re.S)
     return text.replace('</head>', '<link rel="stylesheet" href="../drawing.css"></head>', 1).replace(
         '<div class="header">', '<div class="header">' + guide, 1
     )
@@ -269,6 +276,7 @@ def compose(root, stage, guard_path):
         dest = redirects[filename]
         return 'href="' + (previous + dest if '#' in dest else dest + extra) + '"'
 
+    publish_drawings(root, stage, guard_path, masthead)
     for path in stage.rglob('*.html'):
         if path.parent == stage and path.name in redirects:
             continue
@@ -276,6 +284,11 @@ def compose(root, stage, guard_path):
         if path.parent == stage / 'projects':
             work = by_file.get(path.name)
             s = revise(case(s, work), path.stem, work)
+            if path.stem in CASE_DRAWINGS:
+                start = '<summary>More links</summary><div>'
+                target = CASE_DRAWINGS[path.stem]
+                s = s.replace(start, start + f'<a href="../figures/sources.html#{target}">'
+                              'Archived diagrams →</a>', 1)
         lab = path.parent == stage / 'browser-rag' and path.name in {
             'index.html', 'systems-lab.html', 'notebook.html', 'inspector.html',
         }
