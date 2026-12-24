@@ -43,9 +43,10 @@ body>header .lab-navigation a:last-of-type{color:var(--blue);font-weight:560}
 :is(.nb-shell,.sl-shell) :is(.nb-hero-copy,.sl-hero-copy){max-width:46rem}
 :is(.nb-shell,.sl-shell) :is(.nb-hero,.sl-hero) h1,main .lead-copy h1,
 .agent-continue-page .personal-hero h1,.rag-index-page .rag-hero-copy h1{
-  font:490 clamp(2.35rem,4.5vw,3.8rem)/1.05 var(--book);letter-spacing:-.04em;
+  font:490 clamp(2.35rem,4.5vw,3.8rem)/1.14 var(--book);letter-spacing:-.04em;
   color:var(--ink);text-wrap:balance
 }
+:is(.nb-shell,.sl-shell) :is(.nb-hero,.sl-hero) h1{margin-bottom:1.1rem}
 :is(.sl-hero,.nb-hero) :is(.sl-hero-desc,.nb-hero-desc),main .lead-copy>p{font:415 1.13rem/1.5 var(--ui);max-width:65ch}
 main :is(.sl-disclaimer,.nb-disclaimer){max-width:20rem;border:0;padding:0;background:none;font:italic 450 1.22rem/1.38 var(--book);color:var(--blue)}
 main :is(.sl-toolbar,.nb-toolbar){background:var(--sheet);border:0;border-bottom:1px solid var(--line);padding:.8rem 0;margin-top:0}

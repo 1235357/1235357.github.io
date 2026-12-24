@@ -194,8 +194,11 @@ body.project-brief-page .masthead .wrap{
 .project-brief-page .brief-breadcrumb a{font-weight:580;color:var(--blue);text-decoration:none}
 .project-brief-page .brief-breadcrumb a:hover{text-decoration:underline;text-underline-offset:.2em}
 .project-brief-page .project-brief-hero h1{
-  font:490 clamp(2.2rem,4.2vw,3.75rem)/1.06 var(--book);
-  letter-spacing:-.042em;margin:0 0 .95rem;text-wrap:balance;color:var(--ink);
+  font:490 clamp(2.2rem,4.2vw,3.75rem)/1.18 var(--book);
+  letter-spacing:-.042em;margin:0 0 1.05rem;text-wrap:balance;color:var(--ink);
+}
+@media(max-width:48rem){
+  .project-brief-page .project-brief-hero h1{line-height:1.26;margin-bottom:1.1rem}
 }
 h1 em.brush-accent,.profile h1 em{
   font-style:italic;font-weight:445;color:var(--blue);position:relative;display:inline-block;white-space:nowrap;

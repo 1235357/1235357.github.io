@@ -11,16 +11,16 @@ CASE_H1_ACCENTS = {
     'cs496-support-evidence-gate': 'suggesting a fix',
     'debate-engine': 'change a review?',
     'financial-rag': 'financial answer',
-    'heterogeneous-systems': 'a large model',
-    'llava-gi': 'repeated images',
+    'heterogeneous-systems': 'graphics card',
+    'llava-gi': 'medical dataset',
     'newspulse-cs310': 'yesterday’s news',
     'osef-video-evidence': 'an action plan',
     'qwen-tool-call-controller': 'call a tool',
-    'spartina-studio': '3D phone case',
-    'weflow-harness': 'a private chat',
+    'spartina-studio': 'before ordering',
+    'weflow-harness': 'in WeFlow?',
     'wku-ecommerce-agent': 'busy days',
     'wku-overseas-lead-qualification': 'a second look?',
-    'zebra-techdocs': 'Zebra guide',
+    'zebra-techdocs': 'for a scanner',
 }
 
 
