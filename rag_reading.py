@@ -180,7 +180,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-weflow-harness': (
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        ('https://1235357.github.io/weflow-harness/', 'Launch Live 5-Stage Lab'),
+        ('https://1235357.github.io/weflow-harness/?v=98ed0dc', 'Launch Live 5-Stage Lab'),
     ),
     'blog-osef-video-evidence': (
         ('projects/osef-video-evidence.html', 'OSEF (arXiv v3) Brief'),
@@ -196,7 +196,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-debate-engine': (
         ('projects/debate-engine.html', 'DebateEngine Brief'),
-        ('https://1235357.github.io/debate-engine/', 'Open Live Demo'),
+        ('https://1235357.github.io/debate-engine/?v=3f08a11', 'Open Live Demo'),
     ),
     'blog-reviewreceipt-blind': (
         ('projects/debate-engine.html#reviewreceipt-blind', 'ReviewReceipt Overview'),

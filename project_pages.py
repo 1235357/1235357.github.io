@@ -231,7 +231,7 @@ function syncPolicyFromDisk() {
             ('10 Notes', 'Part II with diagrams', '#7d5612'),
         ),
         'actions': (
-            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/', True),
+            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/?v=98ed0dc', True),
             ('Read Part II', '../blog-weflow-harness.html', False),
             ('Room recall note', '../blog-weflow-07-context-in-a-real-workflow.html', False),
             ('Durable draft note', '../blog-weflow-06-durable-draft.html', False),
@@ -541,7 +541,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('Blind /blind', 'order1 != order2 + 2-ballot lock', '#7d5612'),
         ),
         'actions': (
-            ('Live Demo', 'https://1235357.github.io/debate-engine/', True),
+            ('Live Demo', 'https://1235357.github.io/debate-engine/?v=3f08a11', True),
             ('Read Part V', '../blog-debate-engine.html', False),
             ('ReviewReceipt Note', '../blog-reviewreceipt-blind.html', False),
             ('DebateEngine GitHub', 'https://github.com/1235357/debate-engine', False),
