@@ -36,7 +36,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <p>Select a step to follow a request from the browser to Windows. A remote job takes one more trip over SSH.</p>
 </div>
 <div class="demo-frame-shell showcase-frame-shell">
-<iframe title="Agent Continue 6-layer interactive architecture" src="figures/agent-continue-architecture.html?embed=1" loading="lazy"></iframe>
+<iframe title="Agent Continue interactive request path" src="figures/agent-continue-architecture.html?embed=1" loading="lazy"></iframe>
 </div>
 <div class="project-links showcase-asset-links">
 <a href="figures/agent-continue-architecture.html">Open diagram →</a>
@@ -65,7 +65,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <li><strong>3 steps</strong><span>Install on Windows, pair the relay, and authorize your AI client</span></li>
 <li><strong>26 tools</strong><span>18 core tools for files and commands, plus 8 toggleable desktop tools</span></li>
 <li><strong>Pairing</strong><span>A PIN pairs the browser with the Windows app</span></li>
-<li><strong>6-layer self-test (L1–L6)</strong><span>Checks browser extension, relay or tunnel, Windows pairing key, local tools, SSH hop, and remote Linux host, showing what passed, failed, or was skipped</span></li>
+<li><strong>6-layer self-test (L1–L6)</strong><span>Check the browser, device, transport, identity, tools and revocation. Test remote SSH separately.</span></li>
 </ul>
 </aside>
 </section>
@@ -123,7 +123,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 </section>'''
     return _page_shell(
         'Agent Continue — Architecture & Setup',
-        '6-layer Windows-Linux MCP bridge, cross-browser MV3 scheduler, and reboot recovery.',
+        'Browser scheduling, Windows bridge diagnostics and optional SSH connections.',
         path_prefix='',
         stylesheet_href=stylesheet_href,
         demo_script_href=demo_script_href,

@@ -7,7 +7,7 @@
         <mxCell id="hdr_title" value="WeFlow-Harness | Message, evidence, and code checks" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Public v6.3.0 snapshot: context storage, role-scoped retrieval, and checks on tools and code." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="WeFlow-Harness v6.3.0 · Room access, tool selection and code review" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="zone_runtime" value="Runtime components at the public snapshot" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
@@ -46,13 +46,13 @@
         <mxCell id="sb_w4" value="4" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_runtime">
           <mxGeometry x="837.8" y="216" width="19.3" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="n4_rrf" value="[04] Ranked Candidates&lt;br&gt;Lexical or hybrid path&lt;br&gt;Fusion in hybrid path" style="shape=manualInput;direction=west;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_runtime">
+        <mxCell id="n4_rrf" value="[04] Ranked Candidates&lt;br&gt;Keyword limit of 40&lt;br&gt;Fuse allowed hits" style="shape=manualInput;direction=west;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_runtime">
           <mxGeometry x="868.2" y="218" width="193.8" height="104" as="geometry" />
         </mxCell>
         <mxCell id="sb_w5" value="5" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_runtime">
           <mxGeometry x="581.7" y="216" width="19.3" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="n5_mcp" value="[05] Tool Selection&lt;br&gt;Separate candidate list&lt;br&gt;Read-only registry" style="shape=trapezoid;direction=west;size=13;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_runtime">
+        <mxCell id="n5_mcp" value="[05] Tool Selection&lt;br&gt;Separate candidate list&lt;br&gt;11 flagged read-only" style="shape=trapezoid;direction=west;size=13;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_runtime">
           <mxGeometry x="611.8" y="218" width="186.3" height="104" as="geometry" />
         </mxCell>
         <mxCell id="g_ast" value="Git Integration&lt;br&gt;Python syntax and&lt;br&gt;direct-call arity" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_runtime">
@@ -76,7 +76,7 @@
         <mxCell id="lab_5" value="Stage 5 | Growth&lt;br&gt;Quota and status" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_lab">
           <mxGeometry x="891.5" y="66" width="168.1" height="126" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="Arrows mark related steps within the public design. The lower row shows browser exercises." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="The lab uses examples. The real keyword search limits hits before it checks permitted IDs." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="712" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="e1" source="n1_edges" target="g_scope" value="route" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">

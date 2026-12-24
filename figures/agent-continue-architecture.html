@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fafaf8">
-  <title>Agent Continue — 6-Layer Windows–Linux Bridge Explorer</title>
+  <title>Agent Continue — Windows and SSH routes</title>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -198,12 +198,12 @@
     <header class="header-card">
       <div>
         <h1>How a tool request reaches Windows</h1>
-        <p>Choose any of the six diagnostic layers (L1–L6: browser extension, tunnel or relay, Windows pairing key, local tools, SSH hop, and remote Linux host) to see what happens there and what can go wrong.</p>
+        <p>Pick a component to see what it does. The two routes meet on Windows. Only a remote job takes the extra trip over SSH. The separate L1–L6 report checks the browser, device, transport, identity, tools and revocation.</p>
       </div>
     </header>
 
     <div class="workspace">
-      <div class="stack" role="group" aria-label="6-layer stack diagram">
+      <div class="stack" role="group" aria-label="Browser, Windows and optional remote routes">
         <button type="button" class="layer-node" style="--node-color: var(--cobalt);" data-layer="l1" aria-pressed="true" aria-controls="layer-inspector">
           <span class="layer-tag">1 · Browser</span>
           <span class="layer-title">Start a task</span>

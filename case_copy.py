@@ -306,7 +306,7 @@ CASE_META = {
                         ('Packaging room', 'Dropped before ranking', 'blocked'),
                         ('Training room', 'Dropped before ranking', 'blocked'),
                     ),
-                    'strong': 'Private team rooms disappear before ranking begins.',
+                    'strong': 'The sample SQL query excludes both team rooms.',
                     'text': 'The public FAQ stays rank #1 instead of being displaced by higher-scoring internal memos.',
                 },
                 {
@@ -1825,6 +1825,11 @@ def revise(text, slug, work):
     )
 
     deep_figures_html = ''.join(b for b in (primary_fig_block, secondary_fig_block) if b)
+    if deep_figures_html and slug in {'agent-continue', 'weflow-harness', 'zebra-techdocs', 'debate-engine', 'heterogeneous-systems', 'financial-rag'}:
+        deep_figures_html = (
+            '<details class="technical-figures"><summary>Explore the detailed diagrams</summary>'
+            f'{deep_figures_html}</details>'
+        )
 
     tech_drawer_html = ''
     if decomp_block:

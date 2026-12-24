@@ -29,6 +29,18 @@ class Delivery(unittest.TestCase):
     def read(self,name):
         return (self.stage/name).read_text(encoding='utf8')
 
+    def test_current_bridge_figures_and_links(self):
+        content = self.read("projects/agent-continue.html")
+        self.assertIn('class="technical-figures"', content)
+        self.assertIn('tests/task-pool-tests.mjs', content)
+        for stem in ("architecture", "system-architecture", "transport-recovery", "l1-l6-selftest"):
+            for ext in ("svg", "excalidraw"):
+                artifact = self.read(f"figures/agent-continue-{stem}.{ext}")
+                self.assertIn("v6.3.0", artifact)
+                self.assertNotIn("v5.9.1", artifact)
+        for route in ("agent-continue.html", "figures/agent-continue-architecture.html"):
+            self.assertNotIn("SSH hop, and remote Linux host", self.read(route))
+
     def test_editable_cases(self):
         from case_copy import CASES
         projects = list((self.stage / 'projects').glob('*.html'))

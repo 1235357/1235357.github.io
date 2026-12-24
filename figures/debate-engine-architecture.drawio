@@ -7,10 +7,10 @@
         <mxCell id="hdr_title" value="DebateEngine and ReviewReceipt | Two review workflows" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="DebateEngine synthesizes typed critiques. ReviewReceipt records a separate order-masked review." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="The browser runs one round. The job API can run two. ReviewReceipt checks whether order affects a vote." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="zone_debate" value="DebateEngine | Structured critique and synthesis" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+        <mxCell id="zone_debate" value="Debate job API | *Optional second round" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="84" width="656" height="616" as="geometry" />
         </mxCell>
         <mxCell id="pool_critiques" value="Parallel reviewers and optional adversarial role" style="rounded=0;container=1;dashed=1;dashPattern=8 4;fillColor=#f0f0ee;strokeColor=#4a6400;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="zone_debate">
@@ -34,7 +34,7 @@
         <mxCell id="dc_skep" value="Devil's Advocate&lt;br&gt;&lt;i&gt;When enabled&lt;/i&gt;" style="shape=manualInput;direction=east;size=10;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_critiques">
           <mxGeometry x="231" y="46" width="166" height="88" as="geometry" />
         </mxCell>
-        <mxCell id="dc_aud" value="Round 2&lt;br&gt;&lt;i&gt;Peer critiques&lt;/i&gt;" style="shape=manualInput;direction=east;size=10;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_critiques">
+        <mxCell id="dc_aud" value="Round 2*&lt;br&gt;&lt;i&gt;Peer critiques&lt;/i&gt;" style="shape=manualInput;direction=east;size=10;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_critiques">
           <mxGeometry x="438" y="46" width="166" height="88" as="geometry" />
         </mxCell>
         <mxCell id="sb_d3" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_debate">
@@ -64,7 +64,7 @@
         <mxCell id="d_verdict" value="Canonical Receipt&lt;br&gt;&lt;i&gt;unmasked tally&lt;/i&gt;" style="shape=note;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_blind">
           <mxGeometry x="222" y="448" width="128" height="94" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="The two lanes are separate systems. Follow the left lane for the typed review, synthesis, and export." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="The browser demo uses a single critique round. The separate voting system is shown at right." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="716" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="de_strip" source="dc_pro" target="d3_strip" value="rounds" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=0.5;exitY=1;entryX=0.35;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">

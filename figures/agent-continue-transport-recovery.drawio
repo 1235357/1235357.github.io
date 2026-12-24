@@ -4,10 +4,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Agent Continue v5.9.1: Transport Checks and Backup Retirement" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Agent Continue v6.3.0 · When the primary route returns" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Check the selected route first. The backup timer applies when a primary public endpoint recovers." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="A recovered connection starts a cooldown. The backup can stay available for another 120 seconds." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="laneA" value="" style="rounded=0;container=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
@@ -70,7 +70,7 @@
         <mxCell id="t_fail" value="Review Channel State&lt;br&gt;&lt;i&gt;Keep operator pause&lt;/i&gt;" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_recovery">
           <mxGeometry x="237.6" y="516" width="174.2" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="The timer delays backup retirement. The selected channel and tool execution each have their own health check." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="Check the task receipt before retrying a command. A working route alone cannot tell you whether the task ran." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="718" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="re_c1" source="r_clients" target="r1_stdio" value="managed stdio" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2.4;startArrow=none;endArrow=classic;fontSize=12;exitX=0.22;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">

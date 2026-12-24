@@ -743,3 +743,8 @@ html:has(.sketch-dialog[open]){overflow:hidden}
   .phone-score .dots i.ok{border-color:var(--role-v);background:#cfe8df;color:var(--role-v)}
   .phone-score small{display:block;font-size:.88rem;color:var(--gray)}
 }
+
+.technical-figures{margin-block:1em;min-width:0}
+.technical-figures>summary{color:var(--blue);font-weight:600;cursor:pointer;padding-block:.75em}
+.technical-figures>summary:hover{text-decoration:underline;text-underline-offset:.24em}
+.technical-figures>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}

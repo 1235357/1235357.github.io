@@ -4,10 +4,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Agent Continue v5.9.1: Browser, Transport and Windows Policy" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Agent Continue v6.3.0 · Browser tasks and Windows tool policy" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Track the entry point, then read the Windows policy decision for that tool request." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="The browser schedules chats. A tool request to Windows goes through separate access checks." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="laneA" value="" style="rounded=0;container=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.7;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
@@ -34,10 +34,10 @@
         <mxCell id="ac_tabs" value="AI Web Tabs&lt;br&gt;&lt;i&gt;ChatGPT · Your Dot&lt;/i&gt;&lt;br&gt;Gemini · Claude" style="shape=cloud;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneA">
           <mxGeometry x="52" y="14" width="162" height="102" as="geometry" />
         </mxCell>
-        <mxCell id="ac_1" value="[1] MV3 Scheduler &amp;amp; Gemini Guard&lt;br&gt;&lt;i&gt;background.js · content.js · adapter.js&lt;/i&gt;&lt;br&gt;paired Deny+Allow gem-banner guard" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneA">
+        <mxCell id="ac_1" value="[1] Browser scheduler&lt;br&gt;&lt;i&gt;8 chats per profile&lt;/i&gt;&lt;br&gt;3 concurrent dispatches" style="shape=manualInput;direction=east;size=10;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneA">
           <mxGeometry x="297" y="14" width="324.3" height="102" as="geometry" />
         </mxCell>
-        <mxCell id="ac_2" value="[2] Local Reachability and Pairing&lt;br&gt;&lt;i&gt;/readyz and /ext/status&lt;/i&gt;&lt;br&gt;Separate checks for L2 and L4" style="shape=process;size=12;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneB">
+        <mxCell id="ac_2" value="[2] Local Reachability and Pairing&lt;br&gt;&lt;i&gt;/readyz and /ext/status&lt;/i&gt;&lt;br&gt;Device and identity checks" style="shape=process;size=12;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneB">
           <mxGeometry x="45.7" y="20" width="358.2" height="98" as="geometry" />
         </mxCell>
         <mxCell id="ac_5" value="[5] 26-Tool Windows MCP Host&lt;br&gt;&lt;i&gt;18 Core Shell · File · Terminal · SSH Tools&lt;/i&gt;&lt;br&gt;+ 8 Toggleable Computer Use UIA Tools" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneB">
@@ -49,7 +49,7 @@
         <mxCell id="ac_3" value="[3] Public HTTP Relay&lt;br&gt;&lt;i&gt;Configured Cloudflare Worker&lt;/i&gt;&lt;br&gt;Forwards to Windows HTTP" style="shape=cloud;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneC">
           <mxGeometry x="57" y="20" width="252" height="122" as="geometry" />
         </mxCell>
-        <mxCell id="ac_6" value="[6] Configured SSH Tool Route&lt;br&gt;&lt;i&gt;Optional research host&lt;/i&gt;" style="shape=trapezoid;direction=east;size=12;fillColor=#eef2ff;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneC">
+        <mxCell id="ac_6" value="[6] Configured SSH Tool Route&lt;br&gt;&lt;i&gt;Check SSH separately&lt;/i&gt;" style="shape=trapezoid;direction=east;size=12;fillColor=#eef2ff;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="laneC">
           <mxGeometry x="393.7" y="26" width="229.3" height="110" as="geometry" />
         </mxCell>
         <mxCell id="p_start" value="Incoming Tool Request" style="ellipse;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
@@ -70,7 +70,7 @@
         <mxCell id="p_block" value="Decline and Audit&lt;br&gt;&lt;i&gt;Record the policy decision&lt;/i&gt;" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_security">
           <mxGeometry x="237.6" y="514" width="174.2" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="Follow the request to Windows. Red dashed arrows branch to a policy denial." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="A pause blocks tool calls with 423. The diagnostic report can still arrive with 200." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="718" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="ae_tab" source="ac_tabs" target="ac_1" value="DOM" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">

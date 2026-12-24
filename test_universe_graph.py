@@ -34,12 +34,14 @@ class UniverseGraphTest(unittest.TestCase):
 
     def test_case_study_artwork_matches_editable_labels(self):
         # The decorative orbit has a separate layout. Case diagrams preserve text order.
-        for slug in sorted(path.stem for path in SHOWCASE.glob("*.excalidraw") if path != ORBIT_EXCALIDRAW):
-            with self.subTest(figure=slug):
-                scene = json.loads((SHOWCASE / (slug + ".excalidraw")).read_text(encoding="utf8"))
+        for path in sorted([*SHOWCASE.glob("*.excalidraw"), *(ROOT / "figures").glob("*.excalidraw")]):
+            if path == ORBIT_EXCALIDRAW:
+                continue
+            with self.subTest(figure=path.name):
+                scene = json.loads(path.read_text(encoding="utf8"))
                 labels = [e["text"] for e in scene["elements"]
                           if e["type"] == "text" and not e.get("isDeleted")]
-                exported = ET.parse(SHOWCASE / (slug + ".svg")).findall(".//{*}text")
+                exported = ET.parse(path.with_suffix(".svg")).findall(".//{*}text")
                 self.assertTrue(labels)
                 self.assertEqual(labels, ["".join(node.itertext()) for node in exported])
 
