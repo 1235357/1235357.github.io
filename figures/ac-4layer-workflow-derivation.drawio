@@ -1,13 +1,13 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="ac-4layer-workflow-derivation" name="Agent Continue v5.9.1: First-Principles 4-Layer Windows-Linux Derivation">
+  <diagram id="ac-4layer-workflow-derivation" name="Agent Continue | Example route from a browser to Linux">
     <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Agent Continue v5.9.1: First-Principles 4-Layer Windows-Linux Derivation" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Agent Continue | Example route from a browser to Linux" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Why local research workflows require separating Browser, Native Host, Tunnel, and Cluster MCP" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="The four stages below describe one possible route. The six diagnostic checks cover different questions." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="48" width="1104" height="22" as="geometry" />
         </mxCell>
         <mxCell id="zone_top" value="Zone A · Windows desktop boundary (browser + native host)" style="swimlane;html=1;startSize=32;rounded=0;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.5;fontColor=#0a0a0a;fontSize=14;fontStyle=0;align=left;spacingLeft=14;fontFamily=Arial;shadow=0;" vertex="1" parent="1">
@@ -19,22 +19,22 @@
         <mxCell id="ftr_legend" value="Solid arrows: 4-layer Windows-to-Linux derivation | Dashed crimson: per-layer fault containment boundary." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="594" width="1104" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="c1" value="&lt;font color=&quot;#ff6b35&quot; data-size='15'&gt;L1 Browser DOM&lt;/font&gt;&lt;br&gt;Chrome MV3 Web Tabs&lt;br&gt;Captures context safely" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+        <mxCell id="c1" value="&lt;font color=&quot;#ff6b35&quot; data-size='15'&gt;L1 Browser DOM&lt;/font&gt;&lt;br&gt;Chrome MV3 Web Tabs&lt;br&gt;Check the active tab" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=01;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
           <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
         </mxCell>
         <mxCell id="c2" value="&lt;font color=&quot;#002fa7&quot; data-size='15'&gt;L2 Native Host&lt;/font&gt;&lt;br&gt;Localhost loopback + stdio&lt;br&gt;DPAPI secret isolation" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;cardAccent=#002fa7;cardAccentPos=top;badge=02;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
           <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="&lt;font color=&quot;#4f46e5&quot; data-size='15'&gt;L3 Transport&lt;/font&gt;&lt;br&gt;Workers Relay / OpenSSH&lt;br&gt;Survives laptop sleep" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
+        <mxCell id="c3" value="&lt;font color=&quot;#4f46e5&quot; data-size='15'&gt;L3 Transport&lt;/font&gt;&lt;br&gt;Workers Relay / OpenSSH&lt;br&gt;Check after waking" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;cardAccent=#4f46e5;cardAccentPos=top;badge=03;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_top">
           <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
         </mxCell>
         <mxCell id="c4" value="&lt;font color=&quot;#4a6400&quot; data-size='15'&gt;L4 Cluster MCP&lt;/font&gt;&lt;br&gt;Remote GPU/repo tools&lt;br&gt;Scoped workspace root" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;cardAccent=#4a6400;cardAccentPos=top;badge=04;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
           <mxGeometry x="20" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="&lt;font color=&quot;#7a5f00&quot; data-size='15'&gt;Audit Ledger&lt;/font&gt;&lt;br&gt;Append-only audit.jsonl&lt;br&gt;Zero raw secret logging" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+        <mxCell id="c5" value="&lt;font color=&quot;#7a5f00&quot; data-size='15'&gt;Audit Ledger&lt;/font&gt;&lt;br&gt;Append-only audit.jsonl&lt;br&gt;Review redaction" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7a5f00;strokeWidth=1.6;cardAccent=#7a5f00;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
           <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="&lt;font color=&quot;#b91c1c&quot; data-size='15'&gt;Layer Isolation&lt;/font&gt;&lt;br&gt;Fault stays in 1 layer&lt;br&gt;No cascading restart" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+        <mxCell id="c6" value="&lt;font color=&quot;#b91c1c&quot; data-size='15'&gt;Layer Isolation&lt;/font&gt;&lt;br&gt;Locate the failure&lt;br&gt;Preserve other work" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
           <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
         </mxCell>
         <mxCell id="e1" source="c1" target="c2" value="MV3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#002fa7;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">

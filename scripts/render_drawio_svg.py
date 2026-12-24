@@ -1902,8 +1902,6 @@ def compile_directory(
     outputs: list[Path] = []
     all_errors: list[str] = []
     for drawio_path in targets:
-        if drawio_path.stem in HANDBOOK_STEMS:
-            continue
         warnings: list[str] | None = [] if check else None
         svg_text = render_drawio_to_svg(
             drawio_path,

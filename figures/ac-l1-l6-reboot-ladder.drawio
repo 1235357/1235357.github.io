@@ -1,10 +1,10 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="ac-l1-l6-reboot-ladder" name="Agent Continue v5.9.1: L1-L6 Reboot Recovery Ladder &amp; &lt;5s Self-Test">
+  <diagram id="ac-l1-l6-reboot-ladder" name="Agent Continue v6.3.0 | Six Checks for a Disconnected Bridge">
     <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Agent Continue v5.9.1: Six Checks for a Disconnected Bridge" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Agent Continue v6.3.0 | Six Checks for a Disconnected Bridge" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="28" y="16" width="1104" height="30" as="geometry" />
         </mxCell>
         <mxCell id="hdr_sub" value="A local readiness reply, accepted identity, completed tool call and operator pause each need their own evidence." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#0a0a0a;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
@@ -34,7 +34,7 @@
         <mxCell id="c5" value="&lt;font color=&quot;#ff6b35&quot; data-size='15'&gt;L5 / Tools&lt;/font&gt;&lt;br&gt;Run the loopback self-test.&lt;br&gt;Check echo and windows_status." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ff6b35;strokeWidth=1.6;cardAccent=#ff6b35;cardAccentPos=top;badge=05;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
           <mxGeometry x="404" y="50" width="296" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="&lt;font color=&quot;#b91c1c&quot; data-size='15'&gt;L6 / Revocation&lt;/font&gt;&lt;br&gt;Check operator pause and revocation.&lt;br&gt;Preserve an active pause." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
+        <mxCell id="c6" value="&lt;font color=&quot;#b91c1c&quot; data-size='15'&gt;L6 / Pause or revoke&lt;/font&gt;&lt;br&gt;Check operator pause and revocation.&lt;br&gt;Preserve an active pause." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.6;cardAccent=#b91c1c;cardAccentPos=top;badge=06;fontColor=#0a0a0a;fontSize=13;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_bot">
           <mxGeometry x="788" y="50" width="296" height="142" as="geometry" />
         </mxCell>
       </root>

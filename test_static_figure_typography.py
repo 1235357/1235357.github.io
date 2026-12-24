@@ -61,6 +61,20 @@ class StaticFigureTypographyTest(unittest.TestCase):
                     url = resource.strip().strip("\"'")
                     self.assertTrue(url.startswith('#') or url in font_urls, 'Unexpected SVG resource URL')
 
+    def test_handbook_exports_keep_editable_labels(self):
+        import json
+        for stem in render_drawio_svg.HANDBOOK_STEMS:
+            with self.subTest(figure=stem):
+                source = ROOT / 'figures' / (stem + '.excalidraw')
+                scene = json.loads(source.read_bytes())
+                labels = [e['text'] for e in scene['elements']
+                          if e['type'] == 'text' and not e.get('isDeleted')]
+                self.assertTrue(labels)
+                svg = ET.parse(source.with_suffix('.svg'))
+                visible = ' '.join(''.join(node.itertext()) for node in svg.iter(SVG + 'text'))
+                for label in labels:
+                    self.assertIn(''.join(label.split()), ''.join(visible.split()))
+
     def test_static_svg_matches_its_drawio_source(self):
         for source in sorted((ROOT / 'figures').glob('*.drawio')):
             with self.subTest(figure=source.stem):
