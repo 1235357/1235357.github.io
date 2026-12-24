@@ -96,7 +96,7 @@ WORK = (
         subject='3D WebGL & React UI',
         brief='spartina-studio',
         chapter='07-operational-receipts',
-        role='With Yingda Yu and the Spartina Technology team across PRs #97, #98, and #99, I added Three.js physically based (PBR) lighting, soft contact shadows, and parametric camera-rim molds. I also added smooth rotation, empty-card fallback states, and select hardening.',
+        role='I worked on lighting, shadows and the shape of the camera rim in Spartina’s Three.js viewer. Rotate the case and watch the highlight move along its edge.',
         question='Can shoppers inspect rims and glare before ordering?',
         toggle=('Flat 2D mockup', '3D PBR + contact shadow', 'Camera-rim mold'),
         states=(
@@ -122,7 +122,7 @@ WORK = (
         subject='Citation & table search',
         brief='financial-rag',
         chapter='09-structured-data-rag',
-        role='I built a Python search service and a browser-native WebGPU PDF inspector. Every figure stays bound to its page, fiscal column heading, and exact character span.',
+        role='A search can find the right table and still quote last year’s figure. I built a search service and a PDF viewer so readers can check the number against its column heading.',
         question='Which table rows enter the denominator?',
         toggle=('Jan 2025', 'Jan 2024', 'Missing 3rd row'),
         states=(
@@ -148,7 +148,7 @@ WORK = (
         subject='Video evidence research',
         brief='osef-video-evidence',
         chapter='blog-osef-video-evidence',
-        role='First author of arXiv:2607.29401v3. I audited 11 procedure-planning video sources and designed training-free Compatible-Mass overlap pooling across clips. I also measured how timestamp rounding shifts benchmark rankings.',
+        role='A step in a video can span two clips. In my first-author study, I combined evidence from overlapping clips and checked how rounding the start and end times changed the result.',
         question='Which video clip actually proves the plan?',
         toggle=('Whole-video summary', 'Compatible-Mass pooling', '16-bin vs raw timestamps'),
         states=(
@@ -174,7 +174,7 @@ WORK = (
         subject='Forward-deployed triage',
         brief='zebra-techdocs',
         chapter='blog-zebra-02-versioned-triage',
-        role='Our Northwestern Forge team reviewed 54 developer questions and verified nine findings against Zebra TechDocs. Separately, I built a CS 496 three-valued precondition gate.',
+        role='Our Northwestern Forge team read 54 forum posts to learn where developers got stuck. In a separate review, we found nine conflicts in the manuals. See one through a writer’s eyes.',
         question='Does this guide match the scanner on the desk?',
         toggle=('Guide 11.2', 'Guide 15.0', 'Missing OS version'),
         states=(
@@ -281,8 +281,8 @@ def page(title, body):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title><meta name="theme-color" content="#fafaf8">
-<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. I build AI agent applications end to end, pairing retrieval, permissions, and runtime checks with React, TypeScript, and 3D WebGL interfaces.">
+<title>{escape(title)}</title><meta name="theme-color" content="#fbfaf8">
+<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Explore my AI and frontend work. Trace a stalled command, check a figure against its source, or turn a 3D phone case in the light.">
 <link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css"><link rel="stylesheet" href="sky.css">
 <noscript><style>.toggle,.switches,.studio-controls{{display:none}}</style></noscript>
@@ -353,15 +353,16 @@ def observatory():
           </div>
         </div>
         <aside class="sky-inspector" aria-label="Selected universe node">
-          <header><h2>Node inspector</h2><small>Click any star, planet, or note</small></header>
-          <div class="sky-guide">
+          <header><h2>Explore the map</h2><small>Choose a project or note</small></header>
+          <details class="map-key"><summary>Map key</summary><div class="sky-guide">
             <span>Core · 3-Star System</span>
             <span>Planet · Flagship</span>
             <span>Satellite · Project / Lab</span>
             <span>Asteroid · Note</span>
             <span>Education · Alma Mater</span>
             <span>Comet · Bridge</span>
-          </div>
+          </div></details>
+          <nav class="static-choices" aria-label="Direct project links"><a href="#agent-continue">Trace a stalled command →</a><a href="#nvidia-rag">Check a financial figure →</a><a href="#spartina-studio">Try a 3D preview →</a><a href="https://1235357.github.io/agent-delivery-handbook/notes/">Read the engineering notes ↗</a></nav>
           <select class="sky-jump" aria-label="Jump to any project, lab, or chapter"></select>
           <div class="sky-details" aria-live="polite"></div>
         </aside>
@@ -655,19 +656,19 @@ def home():
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Seeking a Summer 2027 internship</p>
-        <h1>I build tools<br>for <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. I build AI applications and the interfaces people use to check a source, restart a task, or spot a mistake.</p>
+        <h1>I build tools for people <br>using <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
+        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. When an agent stops halfway through a task, how do you know what ran? I built Agent Continue to help you find where it stopped.</p>
         <div class="actions">
-          <a class="cta" href="#sky">Explore the 3D universe ↓</a>
-          <a class="cta-secondary" href="#projects">Try interactive demos ↓</a>
+          <a class="cta" href="#sky">Explore the project map ↓</a>
+          <a class="cta-secondary" href="#projects">Try the demos ↓</a>
           <a href="{SOURCE}">GitHub ↗</a>
           <a href="{PROFILE}">LinkedIn ↗</a>
         </div>
       </div>
       <aside class="jump-work" aria-label="Explore three projects">
-        <a href="#agent-continue"><i></i><span><small>Agent Continue</small>Resume an interrupted task</span>↘</a>
+        <a href="#agent-continue"><i></i><span><small>Agent Continue</small>Find where a command stopped</span>↘</a>
         <a href="#nvidia-rag"><i></i><span><small>Financial RAG</small>Trace a figure to its source</span>↘</a>
-        <a href="#spartina-studio"><i></i><span><small>Spartina Studio</small>See my lighting work on a phone case</span>↘</a>
+        <a href="#spartina-studio"><i></i><span><small>Spartina Studio</small>Turn a phone case in the light</span>↘</a>
       </aside>
     </section>
     {observatory()}
@@ -679,16 +680,16 @@ def home():
       <div class="stage" id="demo">{panels}</div>
     </section>
     <section id="background" class="directory" aria-labelledby="experience-title">
-      <h2 id="experience-title">Experience<br> &amp; constellation</h2>
+      <h2 id="experience-title">Experience<br> &amp; education</h2>
       <div class="timeline">
         <a href="projects/spartina-studio.html" data-node="spartina-studio" data-kind="Planet" data-role="planet" data-title="Spartina Studio" data-sketch="spartina-studio.svg" data-summary="Three.js physically based (PBR) lighting, soft contact shadows, and parametric camera-rim molds across PRs #97–#99, backed by split viewer and mold checks."><small>2026 · Frontend &amp; 3D WebGL contributor · Spartina Technology</small>
-        <b>Spartina Studio&nbsp;↗</b><span>With Yingda Yu and the Spartina Technology team across PRs #97, #98, and #99, I contributed Three.js physically based (PBR) lighting, soft contact shadows, and parametric camera-rim molds. I also added smooth rotation, empty-card fallback states, and split viewer-vs-mold checks.</span></a>
+        <b>Spartina Studio&nbsp;↗</b><span>A flat design can look very different once it wraps around a phone. On the Spartina team, I worked on the 3D preview so shoppers could rotate the case and see how light falls across the camera rim.</span></a>
         <a href="projects/artisk-agent-product.html" data-node="artisk-agent-product" data-kind="Satellite" data-role="satellite" data-title="Artisk Inc." data-sketch="artisk-agent-product.svg" data-summary="Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks."><small>Summer 2026 · Software Engineering Intern</small>
-        <b>Artisk Inc.&nbsp;↗</b><span>I built four React and TypeScript specialist views that carry structured customer case history across handoffs. I also modeled a 180-node concept graph and wrote 41 architecture and citation checks with the team.</span></a>
+        <b>Artisk Inc.&nbsp;↗</b><span>When a customer case changed hands, the next specialist needed the history. I built four React and TypeScript views that pass the case details along so the next person can pick up the conversation.</span></a>
         <a href="projects/osef-video-evidence.html" data-node="osef-video-evidence" data-kind="Planet" data-role="planet" data-title="OSEF · arXiv v3" data-sketch="osef-video-evidence.svg" data-summary="First-author preprint (arXiv:2607.29401v3): Compatible-Mass overlap pooling (+2.40 to +6.79 percentage points) and 16-bin vs raw timestamp audit."><small>First-author preprint · arXiv:2607.29401v3</small>
-        <b>OSEF: Video evidence for action plans&nbsp;↗</b><span>I audited 11 video sources and combined overlapping clips with Compatible-Mass pooling to lift joint plan-and-interval accuracy. I also showed how 16-bin timestamp rounding alone can flip which method wins.</span></a>
+        <b>OSEF: Video evidence for action plans&nbsp;↗</b><span>Two methods can trade places on a leaderboard just because someone rounded the timestamps. I checked 11 video sources and compared the rankings before and after rounding.</span></a>
         <a href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Heterogeneous 125B MoE Serving" data-sketch="heterogeneous-systems.svg" data-summary="24 GB GPU hot experts and 250 GiB DDR5 cold weights with 8-bit key-value caching, holding a 262K standby context behind a three-tier failover bus."><small>2026 · Local LLM serving &amp; systems · Spartina Technology</small>
-        <b>Heterogeneous 125B MoE Serving&nbsp;↗</b><span>Alongside Yingda Yu, I mapped hot 125B Mixture-of-Experts (MoE) weights into a 24 GB GPU with cold weights in 250 GiB DDR5 and 8-bit key-value caching. That held a 262K standby context after a 128 GiB host fell short, backed by a three-tier failover bus and zero-token worktree checks.</span></a>
+        <b>Heterogeneous 125B MoE Serving&nbsp;↗</b><span>Our model was too large for a single 24 GB graphics card. Yingda Yu and I kept the busiest parts on the card and the rest in system memory. That left room for a longer conversation.</span></a>
         <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude</span></div>
         {satellite_strip()}
       </div>

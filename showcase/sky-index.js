@@ -3,7 +3,7 @@ window.knowledgeNotes = [
   "url": "01-two-lifecycles.html",
   "title": "Indexing a report once",
   "part": "Reading financial reports",
-  "intro": "Imagine asking an AI report reader for NVIDIA’s fiscal 2025 revenue and getting a real figure from the wrong year. To trace how that happens, I index each filing once so later questions reuse the same passages. When a revised report arrives, I rebuild the index so every citation matches the searched copy.",
+  "intro": "How much did NVIDIA earn in sales last year? And the year before? Both answers sit in one table. A report reader can build a searchable index of the filing once and let both questions reuse the same passages. The tricky part is keeping each number under the right year, especially when a revised report arrives.",
   "next": [
    10,
    8,
@@ -111,7 +111,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-harness.html",
   "title": "A missing public answer",
   "part": "Memory and permissions",
-  "intro": "A prospective customer opens a company chat assistant and asks a straightforward question: “What does the starter plan cost?” The company already published a public FAQ page with that exact price, yet the welcome bot replies that it has no answer because three private memos outranked the public FAQ.",
+  "intro": "“What does the starter plan cost?” The answer sits on the public FAQ page. In this four-document example the assistant comes up empty because three private memos outranked the public FAQ.",
   "next": [
    12,
    13
@@ -211,7 +211,7 @@ window.knowledgeNotes = [
   "url": "agent-continue-blog.html",
   "title": "Behind a connected badge",
   "part": "Browser and email agents",
-  "intro": "When you run long multi-step tasks in a browser assistant, a Windows bridge connects that tab to local files and private Linux servers. You restart your laptop, the badge turns green, yet the assistant still cannot read a file. Something answered locally, so you need to know whether it is the right bridge version and whether it accepted the browser’s key.",
+  "intro": "You restart your laptop. The status light turns green, but the assistant in your browser still can’t open a file. That light tells you something on Windows answered. It leaves two questions open. Is it the right bridge version? Has it accepted the browser’s key?",
   "next": [
    24,
    23,
@@ -346,7 +346,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-techdocs.html",
   "title": "From a forum report to a documentation change",
   "part": "Support and review",
-  "intro": "A warehouse developer sets up a handheld barcode scanner to send inventory files to a server. The device screen asks for a destination, yet the official manual calls that box a “source file.” Showing writers that conflict was straightforward, while advising what address to type takes checking the right version.",
+  "intro": "You’re sending a file from a warehouse scanner to a server. The setup screen asks for a destination. The manual calls the same field a “source file.” Which address goes in the box? The answer starts with checking the right version.",
   "next": [
    35,
    37
@@ -397,7 +397,7 @@ window.knowledgeNotes = [
   "url": "blog-debate-engine.html",
   "title": "The objection that disappeared",
   "part": "Support and review",
-  "intro": "Click “Export report” twice when the button stalls and the server may launch two duplicate jobs. One automated reviewer catches that race between requests, yet GitHub shows zero warnings, so I traced the lone objection through the summary.",
+  "intro": "You click “Export report.” Nothing happens, so you click again. A minute later, two files arrive. In this example, one automated reviewer spotted that race between requests. GitHub still showed zero warnings. Where did the lone objection go?",
   "next": [
    14,
    40,

@@ -9,7 +9,7 @@ import sys
 
 # Only public sources. Team storefront work is scoped to our original viewer PRs.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("cf9fe457fc", "note previews, redirects and sky data"),
+    "1235357/agent-delivery-handbook": ("b3139c0030", "note previews, redirects and sky data"),
     "Spartina-Technology/agent-continue": ("002ffc3408", "bridge and scheduler, including standalone diagrams"),
     "1235357/weflow-harness": ("24577b5", "permissions, keyword cutoff and the browser sample"),
     "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),

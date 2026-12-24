@@ -1,5 +1,13 @@
 # Editing the portfolio and engineering notes
 
+## December 24 · What a visitor can verify
+
+The home page opens with one interrupted command. Its three short links lead to different actions, including checking a source and turning a phone case. If the interactive map cannot start, readers can still open those projects and the book.
+
+Five chapter openings were edited together in [the handbook](https://github.com/1235357/agent-delivery-handbook/commit/b3139c003012266998a1263d01fba57e08c389bd). The first chapter follows a revenue figure to its column heading. The next four changes cover a missing public price, a warning dropped from a review, contradictory scanner instructions and a green status light after a reboot. Six diagrams and their editable files were aligned with these explanations. The earlier count below describes a different review of the legacy articles.
+
+The 54 developer posts informed the Forge team’s questions. Its nine documentation findings came from a separate review. Keep those groups distinct in profiles, captions, résumés and presentations.
+
 ## Interactive orbits
 
 Open [the project map](https://1235357.github.io/#universe). The three stars group the work by theme. The homepage also has direct links to six featured projects. Keep all 16 case URLs, including the historical destination outside the active map.

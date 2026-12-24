@@ -1,7 +1,7 @@
 /* Planetary Horizon 3-column case desk, 5-role tags, 16 sandboxes, and Obsidian hovercards. */
 body.project-brief-page{
   --paper:var(--elevated);--canvas:var(--surface);--panel:var(--elevated);--soft:var(--surface);
-  --desk-bg:#f3f3ef;--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
+  --desk-bg:#f5f4f1;--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
   --ui:var(--font-reading);
   background:var(--desk-bg);font:410 1.055rem/1.62 var(--ui);color:var(--ink);
   overflow-x:clip;
@@ -35,7 +35,7 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
   min-width:0;background:transparent;border-radius:0;
 }
 
-/* Center reading sheet floating crisply above #f3f3ef planetary horizon wings. */
+/* Center reading sheet floating crisply above #f5f4f1 planetary horizon wings. */
 .project-brief-page main.portfolio-main{
   display:block;width:100%;max-width:56rem;min-width:0;margin:0;
   padding:0 clamp(1.35rem,3vw,2.75rem) 3.2rem;

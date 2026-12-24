@@ -3,9 +3,9 @@
 @font-face{font-family:Newsreader;src:url(newsreader-normal.woff2) format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url(newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
 :root{
-  --sheet:#fafaf8;--elevated:#fdfdfb;--surface:#f3f3ef;--surface-2:#ecece6;
-  --ink:#121417;--body:#252830;--blue:#002fa7;--blue-deep:#001f75;--blue-wash:#ebf0fc;
-  --line-subtle:#e4e4df;--line:#d5d5ce;--line-strong:#9e9e96;--gray:#555b68;
+  --sheet:#fbfaf8;--elevated:#fffefa;--surface:#f5f4f1;--surface-2:#eeedea;
+  --ink:#181715;--body:#2b2926;--blue:#002fa7;--blue-deep:#001f75;--blue-wash:#ebf0fc;
+  --line-subtle:#d8d6d2;--line:#c7c4c0;--line-strong:#aba9a4;--gray:#585653;
   --book:Newsreader,Georgia,serif;--mono:var(--font-code);
   --frame:min(76rem, 89vw);
   --role-c:#495163;--role-c-bg:#f2f3f6;--role-c-rule:#b6bcc8;

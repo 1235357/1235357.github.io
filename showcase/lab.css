@@ -1,8 +1,8 @@
 /* Preserve interactive controls, compact embeds and warning colors in each lab. */
 :root{
-  --bg:var(--sheet);--paper:var(--sheet);--canvas:#f3f3ef;--surface:var(--elevated);--card:var(--elevated);--panel:var(--elevated);
-  --code:#f3f3ef;--code-bg:var(--code);--text:var(--ink);--muted:var(--gray);
-  --accent:var(--blue);--accent-hover:var(--blue-deep);--line-subtle:#e4e4df;--border:var(--line);
+  --bg:var(--sheet);--paper:var(--sheet);--canvas:#f5f4f1;--surface:var(--elevated);--card:var(--elevated);--panel:var(--elevated);
+  --code:#f5f4f1;--code-bg:var(--code);--text:var(--ink);--muted:var(--gray);
+  --accent:var(--blue);--accent-hover:var(--blue-deep);--line-subtle:#d8d6d2;--border:var(--line);
   --tint:var(--blue-wash);--ui:var(--font-reading);--gutter:clamp(1.1rem,5vw,4rem);--max-w:75rem
 }
 body{background:var(--sheet);font-weight:420}
@@ -53,7 +53,7 @@ main .sl-seg-group{overflow:hidden}
 main :is(.nb-btn,.sl-btn,.workspace button){font-weight:570}
 main .workspace .panel{background:var(--elevated);border-color:var(--line-subtle)}
 main .workspace .eyebrow{color:var(--blue);font:500 .85rem/1.44 var(--mono);letter-spacing:.02em}
-body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f3f3ef;background:var(--sheet)}
+body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f5f4f1;background:var(--sheet)}
 .agent-continue-page .showcase-hero:not(:has(aside)){display:block}
 .agent-continue-page .portfolio-section :is(.methodology-grid,.education-grid){grid-template-columns:1fr;gap:0}
 .agent-continue-page .portfolio-section .methodology-card{background:none;padding:1.65rem 0;border:0;border-top:1px solid var(--line)}

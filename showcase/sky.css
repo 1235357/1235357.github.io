@@ -1,12 +1,12 @@
 /* Inline Paper-Craft 3D Knowledge Observatory with zero modal barrier. */
 .universe-observatory{
   --ease-out:cubic-bezier(.23,1,.32,1);
-  margin:clamp(1.2rem,2.6vw,2rem) 0 clamp(2.2rem,4vw,3.4rem);
+  margin:clamp(.6rem,1.25vw,1.2rem) 0 clamp(2.2rem,4vw,3.4rem);
   padding:clamp(1rem,2vw,1.5rem);
-  background:var(--elevated,#fdfdfb);
+  background:var(--elevated,#fffefa);
   border:1px solid var(--line);
   border-radius:.85rem;
-  box-shadow:0 12px 32px -24px rgba(18,20,23,.18),0 1px 3px rgba(18,20,23,.04);
+  box-shadow:none;
   scroll-margin-block-start:1rem;
 }
 .universe-anchor{display:block;height:0;scroll-margin-block-start:1rem}
@@ -96,7 +96,7 @@
   display:flex;
   flex-direction:column;
   background:
-    radial-gradient(circle at 50% 46%, #fdfdfb 0%, #f4f5f8 72%, #fafaf8 100%),
+    radial-gradient(circle at 50% 46%, #fffefa 0%, #f4f5f8 72%, #fbfaf8 100%),
     var(--sheet);
 }
 .system-slot,.system{
@@ -116,7 +116,7 @@
   flex-direction:column;
   gap:.32rem;
   padding:.46rem .62rem;
-  background:var(--elevated,#fdfdfb);
+  background:var(--elevated,#fffefa);
   border-bottom:1px solid var(--line);
 }
 .sky-story-top{
@@ -168,7 +168,7 @@
 }
 .sky-story-pills button:active{transform:scale(.97)}
 .sky-story-pills button[aria-pressed="true"]{
-  background:color-mix(in srgb,var(--story-color,#002fa7) 12%,var(--elevated,#fdfdfb));
+  background:color-mix(in srgb,var(--story-color,#002fa7) 12%,var(--elevated,#fffefa));
   border-color:var(--story-color,#002fa7);
   color:var(--ink);
   font-weight:600;
@@ -260,7 +260,7 @@
 }
 .sky-story-steps button:active{transform:scale(.97)}
 .sky-story-steps button[aria-current="step"]{
-  background:color-mix(in srgb,var(--story-color,#002fa7) 13%,var(--elevated,#fdfdfb));
+  background:color-mix(in srgb,var(--story-color,#002fa7) 13%,var(--elevated,#fffefa));
   border-color:var(--story-color,#002fa7);
   color:var(--ink);
   font-weight:600;
@@ -318,7 +318,7 @@
   padding:.38rem .66rem;
   border-radius:.38rem;
   background:var(--ink);
-  color:#fafaf8;
+  color:#fbfaf8;
   font:500 .86rem/1.38 var(--font-reading);
   box-shadow:0 8px 20px -8px rgba(18,20,23,.38);
 }
@@ -368,7 +368,7 @@
 .sky-tools .motion{margin-right:.2rem;min-width:3.6rem}
 .sky-tools .core-mode{
   border-color:var(--line);
-  background:var(--elevated,#fdfdfb);
+  background:var(--elevated,#fffefa);
   color:#2b3650;
   font:540 .78rem/1.2 var(--mono);
   padding:.34rem .58rem;
@@ -387,7 +387,7 @@
   margin-inline:.18rem;
   border-radius:999px;
   border:1px solid var(--line);
-  background:var(--elevated,#fdfdfb);
+  background:var(--elevated,#fffefa);
   color:#495163;
   font:520 .73rem/1.25 var(--mono);
   white-space:nowrap;
@@ -410,7 +410,7 @@
 @media(hover:hover) and (pointer:fine){
   .sky-tools button:enabled:hover{background:var(--blue-wash,#ebf0fc);border-color:#c5d1ee}
   .sky-tools .core-mode[aria-pressed="true"]:hover{background:#f2e7cf;border-color:#a57b2a;color:#6e440d}
-  .sky-tools .theater[aria-pressed="true"]:hover{background:#252830;border-color:#252830}
+  .sky-tools .theater[aria-pressed="true"]:hover{background:#2b2926;border-color:#2b2926}
 }
 
 /* Docked Obsidian Node Inspector: pinned top chrome + smooth scrollable details with clear scrollbar cue */
@@ -557,7 +557,7 @@
   border-radius:999px;
 }
 .sky-kind-pill{
-  background:color-mix(in srgb,var(--node-accent,#002fa7) 10%,var(--elevated,#fdfdfb));
+  background:color-mix(in srgb,var(--node-accent,#002fa7) 10%,var(--elevated,#fffefa));
   color:var(--node-accent,#002fa7);
   border:1px solid color-mix(in srgb,var(--node-accent,#002fa7) 32%,transparent);
 }
@@ -611,7 +611,7 @@
   border-radius:.25rem;
   text-align:center;
 }
-.sky-cue dd{margin:0;color:var(--body,#252830)}
+.sky-cue dd{margin:0;color:var(--body,#2b2926)}
 .sky-cue.is-c dt{background:var(--role-c-bg,#f2f3f6);color:var(--role-c,#495163)}
 .sky-cue.is-e dt{background:var(--role-e-bg,#faf1ef);color:var(--role-e,#9e3b28)}
 .sky-cue.is-d dt{background:var(--role-d-bg,#edf2fc);color:var(--role-d,#002fa7)}
@@ -639,11 +639,11 @@
 .sky-details a:active,.sky-details .sky-action-btn:active{transform:scale(.97)}
 .sky-details .go{
   background:var(--blue);
-  color:#fafaf8;
+  color:#fbfaf8;
   border:1px solid transparent;
 }
 .sky-details .sky-secondary-link,.sky-details .sky-action-btn{
-  background:var(--elevated,#fdfdfb);
+  background:var(--elevated,#fffefa);
   border:1px solid var(--line);
   color:var(--ink);
 }
@@ -807,3 +807,10 @@ html:has(#sky.is-theater){overflow:hidden}
   .sky-lenses,.sky-story-bar,.sky-tools,.sky-3d-badge,.sky-jump,.sky-window{display:none}
   .charted .orbits{display:block}
 }
+
+/* A usable map even when a deferred asset is unavailable. */
+.map-key {flex:0 0 auto;font:.86rem/1.45 var(--font-reading);margin-block:.3rem}
+.map-key summary {width:fit-content;cursor:pointer;color:var(--blue);padding:.25rem 0}
+.static-choices {display:grid;gap:.95rem;padding-block:1.25rem;line-height:1.5}
+.universe-observatory:has(.charted) .static-choices,
+.universe-observatory:not(:has(.charted)) :is(.sky-jump,.sky-details,.sky-lenses,.map-key,.sky-inspector header small){display:none}
