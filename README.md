@@ -1,30 +1,21 @@
-# Zhentong (Tony) Ye — Selected work
+# Zhentong (Tony) Ye · Selected work
 
-The [portfolio](https://1235357.github.io/) opens on four interactive work samples. Each planet leads to a project. The asteroids link to chapters in my [engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/).
+[Open the portfolio](https://1235357.github.io/) · [Explore the map](https://1235357.github.io/#universe) · [Read the engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/)
 
-Edit the four examples in `visual_resume.py` and the 15 résumé destinations in `case_copy.py`. Keep each editable Excalidraw drawing and its SVG export together under `showcase/`. The map uses the bundled MIT-licensed Rough.js for repeatable strokes. Change its speed via `clockRate` in `showcase/sky.js`. Regenerate chapter connections with `python refresh_sky.py PATH_TO_HANDBOOK`. Test the final output with `python -B -m unittest test_visual_resume`. [Editorial decisions](docs/visual-resume/edition-2/README.md) cover attribution and link behavior.
+A command stops. A search returns the wrong date. A number looks plausible, but comes from last year’s report. The six projects on my homepage let you change one condition and see how the answer changes.
 
-The landing page and project sheets share `showcase/paper.css`. The display face is [Newsreader](https://github.com/productiontype/Newsreader), supplied by `@fontsource-variable/newsreader` 5.3.1 in normal and italic Latin subsets, with its [SIL Open Font License](showcase/Newsreader-OFL.txt). Body text uses the bundled Atkinson Hyperlegible Next. The four home examples use illustrative inputs. The Agent Continue retry changes the example locally and leaves Linux untested.
+| Project | What to look for |
+| --- | --- |
+| [Agent Continue](https://1235357.github.io/projects/agent-continue.html) | A bridge can answer while a command is paused. Compare the sample report with the [scheduler and bridge guide](https://spartina-technology.github.io/agent-continue/). |
+| [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) | Switch teams in the [browser lab](https://1235357.github.io/weflow-harness/). Who can see the shipping date? The case also explains where the real keyword search cuts off. |
+| [Spartina Studio](https://1235357.github.io/projects/spartina-studio.html) | Rotate a phone case in the [customizer](https://studio.spartina.tech/customize). Our preview work covered lighting, controls and the raised camera rim in PRs #97–99. |
+| [Financial RAG](https://1235357.github.io/projects/financial-rag.html) | Trace a figure back to its year and denominator in the [PDF inspector](https://1235357.github.io/browser-rag/inspector.html). |
+| [OSEF](https://1235357.github.io/projects/osef-video-evidence.html) | Compare two ways of scoring the same video clip against the [preprint](https://arxiv.org/abs/2607.29401v3). |
+| [Forge × Zebra](https://1235357.github.io/projects/zebra-techdocs.html) | Our team reviewed 54 cases. The [archive](https://1235357.github.io/zebra-public-site-archive/) also lists three historical references and a separate set of nine documentation findings. See the [writer extension](https://1235357.github.io/zebra-public-site-archive/extension.html) for the checks that followed. |
 
-Start with the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) before changing the site.
+## How the two sites fit together
 
-- **Portfolio:** [1235357.github.io](https://1235357.github.io/)
-- **Engineering Notes:** [Engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/)
-- **Interactive Project Map:** [Selected work](https://1235357.github.io/#projects)
-- **Live Browser Labs:** [Systems Lab](https://1235357.github.io/browser-rag/systems-lab.html) · [8-Cell RAG Notebook](https://1235357.github.io/browser-rag/notebook.html) · [WebGPU PDF Inspector](https://1235357.github.io/browser-rag/inspector.html)
-
-## Engineering Notes
-
-The book opens with a personal observation. Linked phrases reveal a short preview and the right rail shows the outline, backlinks and outgoing links. Chapters are now maintained in [the independent reading repository](https://github.com/1235357/agent-delivery-handbook/tree/main/notes).
-
-| Part | Topic | Notes & Labs | Embedded Projects |
-| --- | --- | --- | --- |
-| **Part I** | Document RAG & Evidence Grounding | 10 notes + 2 labs | [NVIDIA Financial RAG](https://1235357.github.io/projects/financial-rag.html), [Browser RAG Inspector](https://1235357.github.io/projects/browser-rag-evidence-inspector.html) |
-| **Part II** | Scoped Context, RBAC & Multi-Agent Harnesses | 10 notes + 5-stage lab | [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) |
-| **Part III** | OS Tunnels, MCP Security & Desktop/Browser Bridges | 7 notes | [Agent Continue](https://1235357.github.io/projects/agent-continue.html), [Universal Email MCP](https://github.com/Spartina-Technology/universal-email-mcp) |
-| **Part IV** | Local LLM Serving, VRAM Math & Request Queues | 6 notes + Systems Lab | [Heterogeneous Strata Serving](https://1235357.github.io/projects/heterogeneous-systems.html), [Qwen2.5-3B Tool-Call Controller](https://1235357.github.io/projects/qwen-tool-call-controller.html) |
-| **Part V** | Precondition Gates, Multi-Agent Critique & Blind Evaluation | 9 notes | [Forge × Zebra](https://1235357.github.io/projects/zebra-techdocs.html), [CS 496 Agent](https://1235357.github.io/projects/cs496-support-evidence-gate.html), [DebateEngine](https://1235357.github.io/projects/debate-engine.html), [ReviewReceipt](https://1235357.github.io/projects/debate-engine.html#reviewreceipt-blind) |
-| **Part VI** | Multimodal Grounding, Walk-Forward Backtests & Scientific Craft | 9 notes | [OSEF arXiv v3](https://1235357.github.io/projects/osef-video-evidence.html), [LLaVA-GI](https://1235357.github.io/projects/llava-gi.html), [NewsPulse CS 310](https://1235357.github.io/projects/newspulse-cs310.html), [Academic Writing Skill](https://github.com/1235357/research-english-academic-paper-writing-guide) |
+The project pages use examples you can try locally. The [handbook](https://github.com/1235357/agent-delivery-handbook) owns the 51 chapters, previews and backlinks. The [map](https://1235357.github.io/#universe) connects those chapters to projects, browser labs and education. Older résumé links still open their original case pages.
 
 ## Interactive Browser Labs
 
@@ -63,10 +54,8 @@ Run the final build after the test suite. Compatibility tests exercise the origi
 
 ## Structure & Licensing
 
-- `visual_resume.py`, `publish_resume.py`, `showcase/` own the delivered portfolio. The older article compiler below supplies compatibility routes and lab dependencies. The live chapter source is in the handbook.
+Edit the homepage in `visual_resume.py` and case studies in `case_copy.py`. The public build composes them in `publish_resume.py`. The original article compiler preserves old links and lab dependencies. Publish chapter changes from the handbook, run `python refresh_sky.py PATH_TO_HANDBOOK` here, then review both generated indexes under `showcase/`.
 
-- `portfolio.json`, `portfolio.py`, `project_pages.py`, `resume_case_studies.py`: Homepage, 7 canonical project briefs, and 8 résumé case studies.
-- `project_paths.py`, `rag_reading.py`, `atlas.py`, `build.py`: Topic index (`GITBOOK_PARTS`), sidebar tree, interactive project map, and static site compiler.
-- `articles/`, `project_blogs/`, `agent-continue-blog.md`, `figures/`: 51 authored notes and editable Draw.io/SVG/PNG figures.
-- Maintainer workflow: see [docs/PORTFOLIO-HANDOFF.md](docs/PORTFOLIO-HANDOFF.md) and [docs/public-release-guide.md](docs/public-release-guide.md).
+Keep editable Excalidraw scenes beside their SVG exports. Check the [editorial handoff](docs/PORTFOLIO-HANDOFF.md) and [release guide](docs/public-release-guide.md) before publishing. The map uses MIT-licensed Rough.js. The display font is [Newsreader](https://github.com/productiontype/Newsreader) under the [SIL Open Font License](showcase/Newsreader-OFL.txt). Body text uses Atkinson Hyperlegible Next.
+
 - **License:** Original site code, notes, and authored figures are [MIT licensed](LICENSE). Third-party runtimes, fonts, Archify viewers, and model weights retain their respective notices under `assets/`, `figures/`, and `browser-rag/notices/`.

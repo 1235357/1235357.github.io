@@ -32,6 +32,17 @@ class UniverseGraphTest(unittest.TestCase):
         cls.js_text = UNIVERSE_JS.read_text(encoding='utf8')
         cls.exported = json.loads(cls.js_text.split(' = ', 1)[1].strip().rstrip(';'))
 
+    def test_case_study_artwork_matches_editable_labels(self):
+        # The decorative orbit has a separate layout. Case diagrams preserve text order.
+        for slug in sorted(path.stem for path in SHOWCASE.glob("*.excalidraw") if path != ORBIT_EXCALIDRAW):
+            with self.subTest(figure=slug):
+                scene = json.loads((SHOWCASE / (slug + ".excalidraw")).read_text(encoding="utf8"))
+                labels = [e["text"] for e in scene["elements"]
+                          if e["type"] == "text" and not e.get("isDeleted")]
+                exported = ET.parse(SHOWCASE / (slug + ".svg")).findall(".//{*}text")
+                self.assertTrue(labels)
+                self.assertEqual(labels, ["".join(node.itertext()) for node in exported])
+
     def test_universe_js_matches_builder_output(self):
         expected_js = bug.render_js(self.universe)
         self.assertEqual(self.js_text, expected_js, 'Regenerate showcase/universe-graph.js via build_universe_graph.py')
@@ -82,7 +93,7 @@ class UniverseGraphTest(unittest.TestCase):
                 self.assertLessEqual(n, len(self.notes))
 
         agents_cues = ' '.join(by_id['star-agents']['cues'].values())
-        for token in ('Agent Continue v6.0.0', 'WeFlow-Harness', '125B MoE', 'Qwen Controller'):
+        for token in ('Agent Continue v6.3.0', 'WeFlow-Harness', '125B MoE', 'Qwen Controller'):
             self.assertIn(token, agents_cues)
 
         frontend_cues = ' '.join(by_id['star-frontend']['cues'].values())
@@ -90,7 +101,7 @@ class UniverseGraphTest(unittest.TestCase):
             self.assertIn(token, frontend_cues)
 
         evidence_cues = ' '.join(by_id['star-evidence']['cues'].values())
-        for token in ('48-query RAG eval', 'arXiv:2607.29401v3', '57-case Zebra archive'):
+        for token in ('48-query RAG eval', 'arXiv:2607.29401v3', '57-entry Zebra register'):
             self.assertIn(token, evidence_cues)
         self.assertEqual(by_id['star-evidence'].get('secondaryClusters'), ['research'])
 
@@ -136,7 +147,7 @@ class UniverseGraphTest(unittest.TestCase):
             self.assertLessEqual(p['radius'], 0.065)
 
         ac = planets[0]
-        self.assertIn('v6.0.0 releases', ac['cues']['v'])
+        self.assertIn('v6.3.0 supports 8 chats', ac['cues']['v'])
         self.assertNotIn('v5.9.1', ac['cues']['v'])
 
     def test_satellites_tight_hill_spheres_and_spacing(self):

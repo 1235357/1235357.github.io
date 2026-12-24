@@ -139,7 +139,7 @@ export function assembleProvenanceContext(input) {
         'theme': 'ikb',
         'accent_bar': '#002fa7',
         'eyebrow': 'Browser automation · Windows and Linux',
-        'title': 'Agent Continue v5.9.1',
+        'title': 'Agent Continue v6.3.0',
         'subtitle': 'The extension says “connected,” but your command never reaches Linux. Which connection should you check first?',
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
@@ -154,7 +154,7 @@ export function assembleProvenanceContext(input) {
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('Agent Continue Site', 'https://spartina-technology.github.io/agent-continue/', False),
             ('6-Layer Explorer', '../agent-continue.html', False),
-            ('v5.9.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('v6.3.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy', '../agent-continue/privacy.html', False),
         ),
         'figure': {
@@ -270,7 +270,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'decisions': (
             (
                 '01 · Filter Roles Pre-Fusion',
-                'Apply SQL domain predicates before LIMIT and filter hybrid candidates before Reciprocal Rank Fusion (RRF) so restricted rows never leak.',
+                'The SQL path limits rooms in the query. The hybrid store intersects keyword hits with permitted IDs before combining ranks.',
                 'Verified across SQLite reference and Lab Stage 2.',
             ),
             (

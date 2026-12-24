@@ -2,10 +2,9 @@
 
 ## Interactive orbits
 
-Open [the sky](https://1235357.github.io/#sky) or [a chapter in context](https://1235357.github.io/#sky-23).
-The four fixed links are also the keyboard and script-free project navigation. The diagram is an illustration. Orbital distance and body size do not rank projects. Each of the 51 rocks corresponds to one published note. Orange curves lead into the current chapter and blue curves lead out. The comet follows the first outgoing link. Its motion follows an eccentric orbit. The planets rotate independently.
+Open [the project map](https://1235357.github.io/#universe). The three stars group the work by theme. The homepage also has direct links to six featured projects. Keep all 16 case URLs, including the historical destination outside the active map.
 
-After editing the public book, run `python network.py` in the handbook and `python refresh_sky.py PATH_TO_HANDBOOK` in this repo. Review the resulting `showcase/sky-index.js` with the chapter links. Keep chapter numbers stable for shared URLs. Run `python -m unittest test_visual_resume` and `python build.py`. Check pause and resume, reduced motion, zoom at the pointer, dragging, escape, direct links, selection and both sidebar actions on wide and narrow screens.
+After editing the book, run `python network.py` in the handbook and `python refresh_sky.py PATH_TO_HANDBOOK` here. Review `showcase/sky-index.js` and `showcase/universe-graph.js` together. Check links, keyboard access, zoom, reduced motion and the two side panels.
 
 A recruiter can land halfway down a case study from a résumé. A student can arrive from search without access to the software. Show each reader the problem, the author’s contribution and a way to check the result.
 
@@ -13,7 +12,7 @@ A recruiter can land halfway down a case study from a résumé. A student can ar
 
 [Design](visual-resume/design.md) · [Cold read](visual-resume/audit.md) · [Book](https://github.com/1235357/agent-delivery-handbook/tree/main/notes)
 
-1. Edit the four featured entries in visual_resume.py. Replace the weakest example for a particular skill when a more convincing project is ready. Keep historical case URLs, paper exhibits and anchors. Keep team and individual work distinguishable.
+1. Edit the six featured entries in visual_resume.py. Replace the weakest example for a particular skill when a more convincing project is ready. Keep historical case URLs, paper exhibits and anchors. Keep team and individual work distinguishable.
 2. Publish chapters from the handbook, run its network.py and check.py, then verify the destination before changing a portfolio link. Preserve publication filenames. No private imports, training prompts or quiz widgets. The separate lab can be explored on its own.
 3. Run python build.py for the composed local edition, python -m unittest discover and the lab tests. The release workflow builds with --public, checks the artifact, then publishes. Calling build.render_site directly only renders the underlying compatibility layer.
 4. Review desktop, narrow screens, Back and Forward, focus and each state. Keep source scenes beside their exported SVGs. The portfolio loads no drawing editor. The detailed figures and paper originals retain their own formats.

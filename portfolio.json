@@ -51,7 +51,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v5.9.1 Releases",
+    "label": "Agent Continue v6.3.0 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -223,7 +223,7 @@
           "href": "agent-continue.html"
         },
         {
-          "label": "v5.9.1 Releases",
+          "label": "v6.3.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -245,7 +245,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v5.9.1 Releases",
+          "label": "v6.3.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]

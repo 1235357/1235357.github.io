@@ -44,12 +44,12 @@ WORK = (
         subject='Cross-OS agent runtime',
         brief='agent-continue',
         chapter='blog-ac-03-l1-l6-recovery',
-        role='Creator and maintainer at Spartina Technology. I built a Manifest V3 browser extension, a Windows OpenSSH bridge, and a six-layer self-test (L1–L6) that pinpoints where a command stopped.',
+        role='I built Agent Continue to keep browser conversations moving. When a command stalls, the Windows bridge helps me check access before I investigate the remote machine.',
         question='Why did the command stop?',
         toggle=('Key rejected (403)', 'Paused lock (423)', 'SSH check'),
         states=(
-            ('Windows rejected the browser key.', 'The bridge answered 200 Ready, then pairing stopped at 403 Denied. OpenSSH and Linux never saw the command.'),
-            ('The key worked, then policy paused it.', 'Browser, relay, and pairing succeeded. Windows returned 423 Paused before OpenSSH ran.'),
+            ('Windows rejected the browser key.', 'Windows answered the health check. The next request failed at the key check, before Linux received a command.'),
+            ('The key worked, then policy paused it.', 'A paused bridge blocks the tool call with 423. The diagnostic report can still arrive with HTTP 200.'),
             ('Local hops passed; OpenSSH timed out.', 'Browser, relay, and Windows Bridge cleared their checks. The stall sits in the OpenSSH tunnel to Linux.'),
         ),
         link=('Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
@@ -57,10 +57,10 @@ WORK = (
         color='#002fa7',
         pigment='#dce6fa',
         tag_context='Green browser badges hide which cross-OS hop failed.',
-        tag_example='HTTP 200 Ready still stops at 403 key or 423 pause.',
-        tag_idea='Separate L1–L6 probes isolate each hop before retrying.',
-        tag_verified='Distinct 403, 423, and SSH checks on Windows and Linux.',
-        live_demo=('Architecture explorer', 'figures/agent-continue-architecture.html'),
+        tag_example='A health check can pass while a tool call is blocked.',
+        tag_idea='Check identity and pause state before retrying.',
+        tag_verified='Sample trace · the remote host needs a separate check.',
+        live_demo=('Bridge guide', 'https://spartina-technology.github.io/agent-continue/'),
         note_n=23,
         note_title='A running bridge and a rejected key',
     ),
@@ -70,11 +70,11 @@ WORK = (
         subject='Role-scoped chat permissions',
         brief='weflow-harness',
         chapter='blog-weflow-09-project-hint-and-scope',
-        role='Built on WeFlow by Yingda Yu and Spartina contributors (Apache-2.0). I added SQL role-based access control (RBAC) before hybrid ranking, plus syntax-tree (AST) merge checks and a five-stage browser lab.',
+        role='I added role checks and a five-stage browser lab to WeFlow, built by Yingda Yu and the Spartina contributors. Change roles to see which messages can support a reply.',
         question='Who can search a private chat?',
         toggle=('Client role', 'Packaging role', 'Admin role'),
         states=(
-            ('Only the public FAQ survives SQL pre-filtering.', 'Packaging and Training rooms drop out in SQLite before keyword and vector ranking ever run.'),
+            ('Only the public FAQ survives SQL pre-filtering.', 'In this example, the query excludes both team rooms. Only the delivery estimate can support a reply.'),
             ('Thursday is tentative; Training stays locked.', 'Only Public FAQ and Packaging enter hybrid ranking. Private onboarding dates never surface in second place.'),
             ('Two dates, two rooms.', 'Tuesday is an internal Training session. Thursday is Packaging’s proposed shipping date.'),
         ),
@@ -83,9 +83,9 @@ WORK = (
         color='#9e3b28',
         pigment='#f3ded9',
         tag_context='Workspace search mixes public FAQs with private team rooms.',
-        tag_example='Post-filter ranking lets private chats leak or crowd out hits.',
-        tag_idea='Apply SQL role filters before combined hybrid ranking runs.',
-        tag_verified='Dual-OS test suites and interactive 5-stage browser lab.',
+        tag_example='A keyword cutoff can hide a useful public answer.',
+        tag_idea='Combine only the hits the caller may read.',
+        tag_verified='Five-stage simulation · the case study explains the real search.',
         live_demo=('RBAC systems lab', 'browser-rag/systems-lab.html'),
         note_n=19,
         note_title='Two teams, two release dates',
@@ -174,20 +174,20 @@ WORK = (
         subject='Forward-deployed triage',
         brief='zebra-techdocs',
         chapter='blog-zebra-02-versioned-triage',
-        role='With our Northwestern Forge team (Dec 2026), I reviewed 54 developer forum questions and verified nine findings against live Zebra TechDocs. I then independently built a CS 496 three-valued precondition gate.',
+        role='Our Northwestern Forge team reviewed 54 developer questions and verified nine findings against Zebra TechDocs. Separately, I built a CS 496 three-valued precondition gate.',
         question='Does this guide match the scanner on the desk?',
         toggle=('Guide 11.2', 'Guide 15.0', 'Missing OS version'),
         states=(
             ('STOP: Guide 11.2 covers photo capture, not text recognition (OCR).', 'Across 54 developer questions and nine verified TechDocs findings, edition gaps pointed engineers to settings missing on their scanner.'),
             ('CITE: Release 15.0.90 meets the manual floor for text recognition.', 'DataWedge 15.0 adds free_form_ocr separately. Once typed rules pass, the CS 496 gate releases a cited candidate for review.'),
-            ('ASK: Caller gave 15.0 without the patch number.', 'Release 15.0.9 sits 81 patches below 15.0.90. The independent CS 496 gate halts drafting and asks for the third digit.'),
+            ('ASK: Caller gave 15.0 without the patch number.', 'The version 15.0 alone leaves the build unknown. The separate CS 496 prototype asks for the full version before drafting.'),
         ),
-        link=('57-case archive & report', 'https://1235357.github.io/zebra-public-site-archive/'),
+        link=('54 cases + 3 historical references', 'https://1235357.github.io/zebra-public-site-archive/'),
         cluster='rag',
         color='#334268',
         pigment='#e1e5f0',
         tag_context='Scanner settings shift quietly across DataWedge releases.',
-        tag_example='Build 15.0.9 shares prefix 15.0 yet sits 81 patches below 15.0.90.',
+        tag_example='The same 15.0 prefix can refer to different builds.',
         tag_idea='Run a three-valued ASK, STOP, or CITE check before drafting.',
         tag_verified='Forge 54 questions and 9 findings; offline CS 496 receipts.',
         live_demo=('CS 496 evidence gate', 'projects/cs496-support-evidence-gate.html'),
@@ -385,7 +385,7 @@ def replay(i):
           <li class="pass"><small>Browser</small><b><span>Ext<i> · </i></span>Sent</b></li>
           <li class="pass"><small>Relay</small><b><span>200<i> · </i></span>Key OK</b></li>
           <li class="pass" data-replay-bridge><small>Windows Bridge</small><b><span>200<i> · </i></span>Paired</b></li>
-          <li class="pass" data-replay-ssh><small>OpenSSH</small><b>Ready</b></li>
+          <li class="idle" data-replay-ssh><small>OpenSSH</small><b>Untested</b></li>
           <li class="idle" data-replay-linux><small>Linux</small><b>Untested</b></li>
         </ol>
       </div>
@@ -417,7 +417,7 @@ def diagram(i, state):
                 ('Browser', 'Ext · Sent', 'pass'),
                 ('Relay', '200 · Key OK', 'pass'),
                 ('Windows Bridge', '200 · Active', 'pass'),
-                ('OpenSSH', 'L5 · Timeout', 'stop'),
+                ('OpenSSH', 'SSH · Timeout', 'stop'),
                 ('Linux', 'Untested', 'idle'),
             )
         return '<ol class="route route-5">' + ''.join(
@@ -433,7 +433,7 @@ def diagram(i, state):
         )
         sql_pred, pack_open, train_open = scopes[state]
         return f'''<div class="rooms">
-        <div class="sql-gate"><small>SQL pre-filter · before hybrid ranking</small><code>{escape(sql_pred)}</code></div>
+        <div class="sql-gate"><small>Example SQL · allowed rooms</small><code>{escape(sql_pred)}</code></div>
         <div class="open"><b>Public FAQ</b><span>Order cutoff · Ranked</span></div>
         <div class="{"open" if pack_open else "blocked"}"><b>Packaging</b><span>{"Thursday · Proposed" if pack_open else "Dropped before ranking"}</span></div>
         <div class="{"open" if train_open else "blocked"}"><b>Training</b><span>{"Tuesday · Onboarding" if train_open else "Dropped before ranking"}</span></div>

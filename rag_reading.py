@@ -175,7 +175,7 @@ PROJECT_BLOG_REFERENCES = {
         ('projects/qwen-tool-call-controller.html', 'Qwen Tool-Call Case Study'),
     ),
     'agent-continue-blog': (
-        ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+        ('agent-continue.html', 'Agent Continue v6.3.0 Showcase'),
         ('projects/agent-continue.html', 'Open Project Brief'),
     ),
     'blog-weflow-harness': (
@@ -244,11 +244,11 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-ac-02-security-relay': (
         ('agent-continue-blog.html', 'Ch 01 · Browser-to-Linux bridge layers'),
-        ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+        ('agent-continue.html', 'Agent Continue v6.3.0 Showcase'),
     ),
     'blog-ac-03-l1-l6-recovery': (
         ('blog-ac-02-security-relay.html', 'Ch 02 · Where permission is checked'),
-        ('agent-continue.html', 'Agent Continue v5.9.1 Showcase'),
+        ('agent-continue.html', 'Agent Continue v6.3.0 Showcase'),
     ),
     'blog-ac-04-rollback-evidence': (
         ('blog-ac-03-l1-l6-recovery.html', 'Ch 03 · Diagnose the recovery layer'),

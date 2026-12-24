@@ -52,13 +52,13 @@ if (projects.length) {
       if (enabled) {
         if (mode === 0) {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Paired'; }
-          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').textContent = 'Ready'; }
+          if (sshNode) { sshNode.className = 'idle'; sshNode.querySelector('b').textContent = 'Untested'; }
           if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
           strong.textContent = 'After retry, Windows accepted the key.';
           tail.textContent = 'Linux still needs a separate check.';
         } else if (mode === 1) {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
-          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').textContent = 'Ready'; }
+          if (sshNode) { sshNode.className = 'idle'; sshNode.querySelector('b').textContent = 'Untested'; }
           if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
           strong.textContent = 'After you resumed commands, Windows cleared the pause lock.';
           tail.textContent = 'Linux still needs a separate check.';
@@ -66,8 +66,8 @@ if (projects.length) {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
           if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Tunnel up'; }
           if (linuxNode) { linuxNode.className = 'pass'; linuxNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Ready'; }
-          strong.textContent = 'After reconnecting OpenSSH, Linux answered the L6 probe.';
-          tail.textContent = 'All five cross-OS hops are now green.';
+          strong.textContent = 'In this example, a separate SSH check reached Linux.';
+          tail.textContent = 'The remote machine answered the test command.';
         }
       }
       if (enabled) {

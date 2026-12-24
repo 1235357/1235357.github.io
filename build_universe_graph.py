@@ -72,9 +72,9 @@ TRINARY_STARS = [
         ),
         'cues': {
             'c': 'Autonomous workflows fail silently when bridges hide failing hops, permissions run after ranking, or local models emit broken tool calls.',
-            'e': 'Across Agent Continue v6.0.0, WeFlow-Harness, 125B MoE Serving, and Qwen Controller, fail-closed boundaries isolate bridge keys, role scopes, VRAM/DDR5 tiers, and JSON schemas.',
+            'e': 'Across Agent Continue v6.3.0, WeFlow-Harness, 125B MoE Serving, and Qwen Controller, fail-closed boundaries isolate bridge keys, role scopes, VRAM/DDR5 tiers, and JSON schemas.',
             'd': 'Pair L1-L6 bridge probes, SQL RBAC pre-filtering, zero-token worktree failover gates, and Python schema refusal controllers.',
-            'v': 'Shipped through Agent Continue v6.0.0 releases, WeFlow-Harness Windows/Linux CI and 5-stage lab, 125B MoE Serving (24 GB GPU + 250 GiB DDR5), and Qwen Controller (0/7 to 7/7).',
+            'v': 'Shipped through Agent Continue v6.3.0 releases, WeFlow-Harness Windows/Linux CI and 5-stage lab, 125B MoE Serving (24 GB GPU + 250 GiB DDR5), and Qwen Controller (0/7 to 7/7).',
         },
     },
     {
@@ -132,7 +132,7 @@ TRINARY_STARS = [
             'c': 'Fluent outputs mislead when RAG drops a fiscal table row, a video benchmark hides split leakage, or support cites the wrong scanner build.',
             'e': 'Missing one row shifts a share from 75.84% to 83.69%, unsnapped timestamps invert video planner rankings, and DataWedge 11.2 lacks 15.0 OCR settings.',
             'd': 'Bind UTF-16 table spans, pool compatible probability mass across overlapping video clips, verify live vendor docs verbatim, and run 3-valued precondition gates.',
-            'v': 'Proven across the 64-doc 48-query RAG eval, first-author arXiv:2607.29401v3 (+2.40 to +6.79 pp across four dev cohorts), and the 57-case Zebra archive.',
+            'v': 'Compare the 64-doc 48-query RAG eval, first-author arXiv:2607.29401v3 (+2.40 to +6.79 pp across four dev cohorts), and the 57-entry Zebra register.',
         },
     },
 ]
@@ -172,13 +172,13 @@ PLANETS = [
         'question': 'Why did the browser say connected while Linux never ran the command?',
         'summary': (
             'Manifest V3 browser extension, Windows bridge over OpenSSH, and a six-layer '
-            'self-test (L1 to L6) that separates local bridge health, key pairing, pause locks, and remote execution.'
+            'diagnostic view covering browser, device, transport, identity, tools and revocation.'
         ),
         'cues': {
             'c': 'Multi-step browser agents lose trust when a green badge hides where a command stopped.',
-            'e': 'Windows returns HTTP 200 on health, then HTTP 403 on pairing or 423 on pause lock before Linux ever runs.',
-            'd': 'Six fail-closed probes pinpoint the exact failing hop instead of asking users to reinstall blindly.',
-            'v': '26 MCP tools (18 core + 8 toggleable desktop UIA tools) shipped through v6.0.0 releases.',
+            'e': 'Windows can return a report with HTTP 200 even when a paused tool request receives 423.',
+            'd': 'Read the individual checks in the report. A local pass leaves SSH untested.',
+            'v': 'Agent Continue v6.3.0 supports 8 chats per profile. The Windows bridge has 18 core and 8 optional desktop tools.',
         },
     },
     {
@@ -208,14 +208,14 @@ PLANETS = [
         'question': 'When two roles search the same chat phrase, who is allowed to see each room?',
         'summary': (
             'Built on Apache-2.0 WeFlow by Yingda Yu and Spartina contributors, adding role-based SQL '
-            'pre-filtering before hybrid ranking and a 34-tool role pruner. Verified across Windows/Linux '
+            'checks before rank fusion and a role filter for 34 tools. See the Windows/Linux '
             'tests and a five-stage browser lab.'
         ),
         'cues': {
             'c': 'Filtering private chats after ranking lets restricted snippets crowd out public answers or leak across teams.',
             'e': 'A ranking hint puts Packaging first while letting Training room dates slip into slot two.',
-            'd': 'Role-scoped SQL predicates run before LIMIT and Reciprocal Rank Fusion (RRF), paired with symmetric inbound/outbound scope checks.',
-            'v': 'Verified across Windows/Linux CI suites and the interactive 5-stage browser lab.',
+            'd': 'The demo illustrates a scoped query. The hybrid store checks its first 40 keyword hits against permitted IDs before combining ranks.',
+            'v': 'WeFlow-Harness v6.3.0 lists 34 tools. The browser lab illustrates how permission changes the shortlist.',
         },
     },
     {
@@ -362,7 +362,7 @@ PLANETS = [
             'c': 'Enterprise developers burn hours when keyword search opens instructions for a different DataWedge release.',
             'e': 'Guide 11.2 only describes photo capture, while Guide 15.0 adds free_form_ocr for shipping-label text.',
             'd': 'Anchor every documentation finding to verbatim captured vendor pages and separate forum review from error rates.',
-            'v': '54 forum questions triaged, 9 verified TechDocs findings linked in the public 57-case archive.',
+            'v': '54 forum cases + 3 historical references. The team verified 9 findings against TechDocs.',
         },
     },
 ]

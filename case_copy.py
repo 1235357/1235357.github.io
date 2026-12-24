@@ -65,7 +65,7 @@ def _wiki_planet(slug, label):
 CASES = {
     'agent-continue': (
         'Following a command from browser to Linux',
-        'People running multi-step AI tasks from a browser often see a green connected badge even when a command never reaches Linux. As creator and maintainer at Spartina Technology, I built a browser extension, a Windows OpenSSH bridge, and a six-layer self-test (L1 to L6). Distinct HTTP 403, 423, and skipped-probe statuses pinpoint the exact failing hop so users fix the real issue instead of reinstalling.',
+        'A browser can reach Windows while a command to Linux still fails. I built Agent Continue so I could tell whether to pair the browser again, resume a paused bridge, or check the remote connection.',
         'Windows rejects the browser key before anything reaches Linux, so pairing on Windows is the first place to check.',
     ),
     'artisk-agent-product': (
@@ -146,6 +146,20 @@ CASES = {
 }
 
 
+SOURCE_LINKS = {
+    'agent-continue': ('Check the scheduler tests for v6.3.0', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
+    'weflow-harness': ('See where the keyword limit applies', 'https://github.com/1235357/weflow-harness/blob/c94f446796/weflow/rag/engine.py#L445-L470'),
+    'zebra-techdocs': ('Explore the writer checks', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
+}
+
+
+def _source_link(slug: str) -> str:
+    if slug not in SOURCE_LINKS:
+        return ''
+    label, href = SOURCE_LINKS[slug]
+    return f'<p><a class="wiki" href="{escape(href)}">{escape(label)} ↗</a></p>'
+
+
 CASE_META = {
     'agent-continue': {
         'short_name': 'Agent Continue',
@@ -156,24 +170,24 @@ CASE_META = {
         'pigment': '#dce6fa',
         'question': 'Why did a green badge still fail?',
         'context_html': (
-            'People running browser AI tasks often see a green connected badge even when commands never reach Linux. '
-            'As creator and maintainer at Spartina Technology, I built a browser extension, a Windows OpenSSH bridge, and a six-layer self-test (L1 to L6) in '
+            'I wanted to know why a connected browser could leave a command waiting. '
+            'Yingda Yu added scheduling for up to eight chats per profile, with three dispatches at once. The optional Windows bridge has its own checks. I walk through one failure in '
             + _wiki_note('blog-ac-03-l1-l6-recovery.html', 'Chapter 23')
-            + '. Distinct HTTP 403, 423, and skipped-probe statuses isolate the exact failing hop alongside '
+            + '. For the separate question of whether a remote machine has capacity, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
-            + ' so users fix the real fault.'
+            + '.'
         ),
         'example_lead': (
             'A browser popup can show Windows connected while key pairing rejects the request or a pause lock holds the bridge. '
             'Without layer-specific codes, every stoppage looks like a broken Linux tunnel.'
         ),
         'idea_lead': (
-            'Split diagnostics into six checks from local bridge health (L1) through remote execution (L6) and read policy directly from disk. '
-            'Corrupt or paused policies fail closed, while skipped public probes stay marked untested.'
+            'A successful response from /ext/self-test tells you that the report arrived. Read the checks inside it. '
+            'A guarded request can return 423 while the report returns 200. A skipped discovery check leaves the public route untested.'
         ),
-        'fig2_caption': 'Six-layer diagnostic flow from browser extension through Windows bridge, policy lock, relay, and OpenSSH to Linux.',
+        'fig2_caption': 'Six diagnostic areas in v6.3.0. A remote SSH session requires its own check.',
         'compare_lead': 'Switch the bridge state below to see which layer stops the command and what fix the self-test points to.',
-        'verified_lead': 'Verified across 26 Model Context Protocol (MCP) tools (18 headless core plus 8 toggleable Windows controls), button-selection tests, and live self-test probes.',
+        'verified_lead': 'The bridge lists 18 core tools and eight optional desktop tools. These examples simulate three outcomes without opening a remote connection.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -186,23 +200,23 @@ CASE_META = {
             ('zebra-techdocs', 'Pre-flight device diagnostics'),
         ),
         'sandbox': {
-            'title': 'Try the L1 to L6 bridge self-test',
+            'title': 'Read a sample bridge report',
             'kind': 'route',
             'modes': (
                 {
                     'label': 'Key rejected (403)',
                     'steps': (
-                        ('L1 · Bridge', '200 · Ready', 'pass'),
-                        ('L2 · Pairing', '403 · Denied', 'stop'),
-                        ('L5 · Linux SSH', 'Not reached', 'idle'),
+                        ('L2 · Device', '200 · Ready', 'pass'),
+                        ('L4 · Identity', '403 · Denied', 'stop'),
+                        ('Remote SSH', 'Not reached', 'idle'),
                     ),
                     'strong': 'Windows rejected the browser key before anything reached Linux.',
                     'text': 'Re-pair the extension on Windows first instead of restarting SSH on Linux.',
                     'replay_label': 'Pair again in this example →',
                     'replay_steps': (
-                        ('L1 · Bridge', '200 · Ready', 'pass'),
-                        ('L2 · Pairing', 'OK · Paired', 'pass'),
-                        ('L5 · Linux SSH', 'Untested', 'idle'),
+                        ('L2 · Device', '200 · Ready', 'pass'),
+                        ('L4 · Identity', 'OK · Paired', 'pass'),
+                        ('Remote SSH', 'Untested', 'idle'),
                     ),
                     'replay_strong': 'After pairing, Windows accepted the key.',
                     'replay_text': 'Linux still needs its own probe so a local pass never masks a remote outage.',
@@ -210,32 +224,32 @@ CASE_META = {
                 {
                     'label': 'Paused lock (423)',
                     'steps': (
-                        ('L1 · Bridge', '200 · Ready', 'pass'),
-                        ('L2 · Pairing', 'OK · Paired', 'pass'),
-                        ('L3 · Policy', '423 · Paused', 'stop'),
-                        ('L6 · Linux', 'Held locally', 'idle'),
+                        ('L2 · Device', '200 · Ready', 'pass'),
+                        ('L4 · Identity', 'OK · Paired', 'pass'),
+                        ('L6 · Pause', '423 · Paused', 'stop'),
+                        ('Remote SSH', 'Held locally', 'idle'),
                     ),
                     'strong': 'The key passed, and the local pause lock held the command.',
                     'text': 'HTTP 423 separates an intentional pause from a dropped tunnel or bad key.',
                     'replay_label': 'Resume commands in this example →',
                     'replay_steps': (
-                        ('L1 · Bridge', '200 · Ready', 'pass'),
-                        ('L2 · Pairing', 'OK · Paired', 'pass'),
-                        ('L3 · Policy', 'Active', 'pass'),
-                        ('L6 · Linux', 'Ready', 'pass'),
+                        ('L2 · Device', '200 · Ready', 'pass'),
+                        ('L4 · Identity', 'OK · Paired', 'pass'),
+                        ('L6 · Pause', 'Active', 'pass'),
+                        ('Remote SSH', 'Untested', 'idle'),
                     ),
-                    'replay_strong': 'Resuming the bridge cleared the 423 lock immediately.',
-                    'replay_text': 'No reinstall or re-pairing was needed once the policy check passed.',
+                    'replay_strong': 'The pause is off in this example.',
+                    'replay_text': 'A fresh remote check would tell us whether Linux is reachable.',
                 },
                 {
                     'label': 'Local echo only',
                     'steps': (
-                        ('L1 · Bridge', '200 · Echo OK', 'pass'),
-                        ('L4 · Relay', 'Skipped', 'warn'),
-                        ('L5 · OpenSSH', '200 · Ready', 'pass'),
+                        ('L5 · Tools', 'Echo OK', 'pass'),
+                        ('L3 · Transport', 'Skipped', 'warn'),
+                        ('Remote SSH', 'Untested', 'idle'),
                     ),
-                    'strong': 'publicDiscovery.skipped flags every hop the probe did not run.',
-                    'text': 'Local echo and SSH passed, so test the Cloudflare OAuth relay separately when configured.',
+                    'strong': 'The local tool answered. Public discovery was skipped.',
+                    'text': 'Check the public endpoint separately if the client uses one. SSH remains untested.',
                 },
             ),
         },
@@ -247,7 +261,7 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'Who sees a private chat pre-rank?',
+        'question': 'Which room can answer the question?',
         'context_html': (
             'When an assistant searches personal and team chats, ranking private messages before filtering risks leaking restricted context or hiding public answers. '
             'Building on Apache-2.0 WeFlow by Yingda Yu and Spartina contributors, I engineered SQL role-based access control (RBAC) pre-filtering and symmetric scope checks in '
@@ -263,12 +277,12 @@ CASE_META = {
             'Ranking every room first lets private memos push valid public answers out of the top results.'
         ),
         'idea_lead': (
-            'Push caller role rules into SQLite before LIMIT and before hybrid Reciprocal Rank Fusion (RRF), and prune the 34-tool Model Context Protocol (MCP) catalog by role. '
-            'A monotonic provenance lock stops lower-trust model guesses from overwriting verified user facts.'
+            'The browser illustrates a query scoped to permitted rooms. The hybrid store checks keyword hits against permitted IDs before combining ranks. Its keyword search takes up to 40 hits first, so a permitted hit can still miss that cutoff. '
+            'A second filter narrows the tools shown to a role. The service must still check permission when a tool runs.'
         ),
-        'fig2_caption': 'Five-stage WeFlow-Harness pipeline: lazy edge adapters, symmetric scope ledger, pre-RRF SQLite RBAC, role tool pruner, and AST merge gate.',
+        'fig2_caption': 'The five stages of the browser lab trace one request from caller scope to approval.',
         'compare_lead': 'Switch the caller role below before searching for "release window" and watch which chat rooms survive pre-filtering.',
-        'verified_lead': 'Verified on dual-OS Windows and Linux test suites, SQLite reference queries, and the live zero-dependency 5-stage browser lab.',
+        'verified_lead': 'The lab uses sample rooms. The implementation below shows how the full-text and vector results are combined.',
         'notes': (
             ('blog-weflow-09-project-hint-and-scope.html', 'Two teams, two release dates', 19),
             ('blog-weflow-02-rbac-ledger.html', 'Permissions before ranking', 12),
@@ -767,7 +781,7 @@ CASE_META = {
         'question': 'Does this manual match the SKU?',
         'context_html': (
             'Developers troubleshooting Zebra scanners often land on manuals written for another DataWedge release or device model (SKU), burning hours on missing settings. '
-            'With my Northwestern Forge team (delivered Dec 2026), I reviewed 54 forum questions, verified nine separate findings on live Zebra TechDocs pages, and published the handoff portal in '
+            'Our Northwestern Forge team reviewed 54 forum questions and verified nine findings against Zebra TechDocs. We published our work in '
             + _wiki_note('blog-zebra-02-versioned-triage.html', 'Chapter 35')
             + '. That work later inspired my independent '
             + _wiki_planet('cs496-support-evidence-gate', 'CS 496 Evidence Gate')
@@ -783,7 +797,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Forge × Zebra workflow from 54 developer forum questions through live TechDocs verification to 9 source-pinned findings and the public portal.',
         'compare_lead': 'Switch between DataWedge Guide 11.2, Guide 15.0, and the 54-question vs. 9-finding audit split below.',
-        'verified_lead': 'Delivered Dec 2026 via the public Vercel portal, 4-page executive PDF, and archived vendor captures linked to live techdocs.zebra.com passages.',
+        'verified_lead': 'The register separates 54 forum cases from three historical references. The two-page decision brief lists next steps. The separate v0.61.0 browser extension includes eight writer checks that run without an AI key.',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
             ('blog-zebra-techdocs.html', 'From a forum report to a documentation change', 34),
@@ -1855,7 +1869,7 @@ def revise(text, slug, work):
         '<section class="passage" data-role="v" id="sec-verified">'
         '<header class="tagline"><span class="tag">Verified</span>'
         '<span class="tagline-hint">Measured results, design decisions &amp; code contract</span></header>'
-        f'<p class="passage-lead">{escape(meta["verified_lead"])}</p>'
+        f'<p class="passage-lead">{escape(meta["verified_lead"])}</p>{_source_link(slug)}'
         f'{summary_block}'
         f'{decisions_block}'
         f'{leftover_sections}'

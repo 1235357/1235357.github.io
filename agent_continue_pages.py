@@ -48,7 +48,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
     main_html = f'''
 <section class="personal-hero showcase-hero" aria-labelledby="ac-hero-title">
 <div>
-<p class="eyebrow">PART III · AGENT CONTINUE v5.9.1</p>
+<p class="eyebrow">PART III · AGENT CONTINUE v6.3.0</p>
 <h1 id="ac-hero-title">Agent Continue<span>.</span></h1>
 <p class="hero-intro">I built Agent Continue to let an AI assistant run tools on my Windows PC and reach a private Linux machine.</p>
 <p class="availability">When a task stalls, I can see where it stopped. Did the browser connect? Did Windows accept the key? Did the tool reply?</p>

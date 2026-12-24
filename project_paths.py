@@ -46,7 +46,7 @@ GITBOOK_PARTS = (
         'summary': 'Follow a browser request to a desktop tool and find out where the connection broke.',
         'project_ids': ('agent-continue', 'email-mcp'),
         'projects': (
-            ('Agent Continue v5.9.1', 'projects/agent-continue.html'),
+            ('Agent Continue v6.3.0', 'projects/agent-continue.html'),
             ('Universal Email MCP', 'blog-universal-email-mcp.html'),
         ),
         'labs': (
@@ -253,7 +253,7 @@ PROJECT_PATHS = (
         'id': 'agent-continue',
         'catalog_category': 'agents-mcp',
         'short': 'Agent Continue',
-        'label': 'Agent Continue v5.9.1 Bridge',
+        'label': 'Agent Continue v6.3.0 Bridge',
         'color': '#334268',
         'soft': '#eff2f8',
         'hub_href': 'agent-continue.html',
