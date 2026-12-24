@@ -8,9 +8,9 @@ const read = path => fs.readFileSync(new URL(path, root), 'utf8');
 const figures = fs.readdirSync(new URL('figures/', root))
   .filter(name => name.endsWith('.archify.html')).sort();
 const siteRoles = {
-  paper: '#fafaf8', panel: '#fdfdfb', ink: '#121417',
-  muted: '#555b68', accent: '#002fa7', line: '#d5d5ce',
-  code: '#f3f3ef', scope: '#7a4f0e',
+  paper: '#fbfaf8', panel: '#fffefa', ink: '#181715',
+  muted: '#585653', accent: '#002fa7', line: '#c7c4c0',
+  code: '#f5f4f1', scope: '#7d5612',
 };
 const archifyRoles = {
   paper: '#fafaf8', panel: '#ffffff', ink: '#0a0a0a',

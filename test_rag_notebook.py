@@ -57,7 +57,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertFalse((nb_dir / 'tests').exists(), 'Test suite directory must not enter dist')
 
         html = (nb_dir / 'notebook.html').read_text(encoding='utf-8')
-        self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+        self.assertIn('<meta name="theme-color" content="#fbfaf8">', html)
         self.assertNotIn('\u2197', html)
         self.assertRegex(html, r'href="notebook\.css\?v=[0-9a-f]{16}"')
         self.assertRegex(html, r'src="lab-presentation\.js\?v=[0-9a-f]{16}"')
@@ -110,7 +110,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         sl_src = ROOT / 'browser-rag' / 'systems-lab.html'
         self.assertTrue(sl_src.is_file(), 'Missing browser-rag/systems-lab.html')
         sl_html = (nb_dir / 'systems-lab.html').read_text(encoding='utf-8') if (nb_dir / 'systems-lab.html').is_file() else sl_src.read_text(encoding='utf-8')
-        self.assertIn('<meta name="theme-color" content="#fafaf8">', sl_html)
+        self.assertIn('<meta name="theme-color" content="#fbfaf8">', sl_html)
         self.assertNotRegex(sl_html, r'<[^>]+\bon[a-zA-Z]+\s*=')
         self.assertNotRegex(sl_html, r'<[^>]+\bstyle\s*=|<style\b')
         sl_csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', sl_html)
@@ -147,7 +147,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertNotIn('<a href="#computation-notebook">Notebook</a>', inspector)
         self.assertIn('class="sample-query-chip"', inspector)
         self.assertIn('id="instant-evidence-summary"', inspector)
-        self.assertIn('<meta name="theme-color" content="#fafaf8">', inspector)
+        self.assertIn('<meta name="theme-color" content="#fbfaf8">', inspector)
 
     def test_chapters_09_10_docs_tree_journal_and_breadcrumbs(self):
         expected_nav = ['Projects', 'Notebook RAG Lab', 'Engineering Blogs', 'Agent Continue']
@@ -177,7 +177,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
                 self.assertTrue(len(extractor.labels) >= 4, f'Unexpected nav on {rel}: {extractor.labels}')
                 self.assertIn('class="docs-tree"', html)
                 self.assertIn('class="reading-breadcrumb"', html)
-                self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+                self.assertIn('<meta name="theme-color" content="#fbfaf8">', html)
                 self.assertNotIn('\u2197', html)
 
         for project_blog in (
@@ -348,13 +348,13 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             self.assertNotIn('#1f5b42', css)
             self.assertNotIn('#1e6b4b', css)
             self.assertIn('#002fa7', css)
-            self.assertIn('#fafaf8', css)
+            self.assertIn('#fbfaf8', css)
         for path in self.dist.rglob('*.html'):
             if path.name.endswith('.archify.html'):
                 continue
             html = path.read_text(encoding='utf-8')
             if 'name="theme-color"' in html:
-                self.assertIn('<meta name="theme-color" content="#fafaf8">', html, str(path.relative_to(self.dist)))
+                self.assertIn('<meta name="theme-color" content="#fbfaf8">', html, str(path.relative_to(self.dist)))
                 self.assertNotIn('#f6f5f0', html, str(path.relative_to(self.dist)))
                 self.assertNotIn('#f5f1e8', html, str(path.relative_to(self.dist)))
 

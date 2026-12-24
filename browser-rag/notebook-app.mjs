@@ -1220,7 +1220,7 @@ function renderScoreBreakdownSvg(host, candidates) {
         svg.appendChild(rBm);
       }
       if (rW > 0.5) {
-        const rRerank = svgEl('rect', { x: (leftW + dW + bW).toFixed(1), y: y + 6, width: rW.toFixed(1), height: 18, rx: 2, fill: '#4f46e5' });
+        const rRerank = svgEl('rect', { x: (leftW + dW + bW).toFixed(1), y: y + 6, width: rW.toFixed(1), height: 18, rx: 2, fill: '#334268' });
         rRerank.appendChild(svgEl('title', {}, `Rerank delta: +${fmtNum(boost, 4)}`));
         svg.appendChild(rRerank);
       }
@@ -1232,7 +1232,7 @@ function renderScoreBreakdownSvg(host, candidates) {
       r1.appendChild(svgEl('title', {}, `Base rank score: ${fmtNum(basePart, 4)}`));
       svg.appendChild(r1);
       if (boostW > 0.5) {
-        const r2 = svgEl('rect', { x: (leftW + baseW).toFixed(1), y: y + 6, width: boostW.toFixed(1), height: 18, rx: 2, fill: '#4f46e5' });
+        const r2 = svgEl('rect', { x: (leftW + baseW).toFixed(1), y: y + 6, width: boostW.toFixed(1), height: 18, rx: 2, fill: '#334268' });
         r2.appendChild(svgEl('title', {}, `Rerank boost: +${fmtNum(boost, 4)}`));
         svg.appendChild(r2);
       }
@@ -1252,7 +1252,7 @@ function renderScoreBreakdownSvg(host, candidates) {
   svg.appendChild(svgEl('text', { x: leftW + 14, y: H - 9, 'font-size': 10, fill: '#525252' }, 'Dense RRF'));
   svg.appendChild(svgEl('rect', { x: leftW + 96, y: H - 18, width: 10, height: 10, rx: 2, fill: '#047857' }));
   svg.appendChild(svgEl('text', { x: leftW + 110, y: H - 9, 'font-size': 10, fill: '#525252' }, 'BM25 RRF'));
-  svg.appendChild(svgEl('rect', { x: leftW + 188, y: H - 18, width: 10, height: 10, rx: 2, fill: '#4f46e5' }));
+  svg.appendChild(svgEl('rect', { x: leftW + 188, y: H - 18, width: 10, height: 10, rx: 2, fill: '#334268' }));
   svg.appendChild(svgEl('text', { x: leftW + 202, y: H - 9, 'font-size': 10, fill: '#525252' }, 'Rerank Δ'));
   host.appendChild(svg);
 }
@@ -1272,7 +1272,7 @@ function renderRankSlopegraphSvg(host, ret) {
     { x: 270, label: 'BM25 Rank' },
     { x: 430, label: 'Fused Final' },
   ];
-  const colors = ['#002fa7', '#047857', '#4f46e5', '#c2410c', '#0e6b82', '#9333ea'];
+  const colors = ['#002fa7', '#047857', '#334268', '#c2410c', '#0e6b82', '#9333ea'];
   const maxRank = Math.max(8, ...cands.map(c => Math.max(c.rankDense || 1, c.rankBm25 || 1, c.rankHybrid || 1)));
   const mapY = r => 36 + ((Math.min(maxRank, Math.max(1, r)) - 1) / Math.max(1, maxRank - 1)) * (H - 58);
 
@@ -1394,7 +1394,7 @@ function renderTransformPanel(host, ret) {
       ['Baseline', Number(ts.baselineCosine || 0), '#737373'],
       ['Rewrite', Number(ts.rewriteCosine || 0), '#047857'],
       ['Multi-Query', Number(ts.multiQueryCosine || 0), '#002fa7'],
-      ['HyDE', Number(ts.hydeCosine || 0), '#4f46e5'],
+      ['HyDE', Number(ts.hydeCosine || 0), '#334268'],
     ];
     const maxC = Math.max(0.15, ...bars.map(b => b[1]));
     const sw = 680;
@@ -1725,7 +1725,7 @@ function renderBm25ContribSvg(host, indexResult, retrievalResult) {
     return;
   }
 
-  const palette = ['#002fa7', '#4f46e5', '#047857', '#0284c7', '#7a4f0e', '#c2410c', '#9333ea'];
+  const palette = ['#002fa7', '#334268', '#047857', '#0284c7', '#7a4f0e', '#c2410c', '#9333ea'];
   const rowH = 38;
   const W = 540;
   const leftW = 148;
@@ -1975,7 +1975,7 @@ function renderAttentionCurveSvg(host, ordered) {
 
   if (dotPts.length > 1) {
     const lineD = dotPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    svg.appendChild(svgEl('path', { d: lineD, fill: 'none', stroke: '#4f46e5', 'stroke-width': 2.2 }));
+    svg.appendChild(svgEl('path', { d: lineD, fill: 'none', stroke: '#334268', 'stroke-width': 2.2 }));
   }
 
   for (const p of dotPts) {
@@ -2212,7 +2212,7 @@ function renderEvalBucketsSvg(host, buckets) {
     { label: '[A] Miss', val: Number(buckets?.A_retrieval_miss || 0), fill: '#002fa7' },
     { label: '[B] Period Drift', val: Number(buckets?.B_period_drift || 0), fill: '#7a4f0e' },
     { label: '[C] Numeric Error', val: Number(buckets?.C_numeric_error || 0), fill: '#c2410c' },
-    { label: '[D] Refusal', val: Number(buckets?.D_refusal_mismatch || 0), fill: '#4f46e5' },
+    { label: '[D] Refusal', val: Number(buckets?.D_refusal_mismatch || 0), fill: '#334268' },
   ];
   const W = 540;
   const H = 195;
@@ -2377,7 +2377,7 @@ function renderTriadSvg(host, metrics) {
   const nodes = [
     { x: pts.top[0], y: pts.top[1] - 4, lbl: `Context Relevance: ${ctxRel.toFixed(1)}%`, col: '#002fa7' },
     { x: pts.left[0] - 12, y: pts.left[1] + 20, lbl: `Groundedness proxy: ${grounded.toFixed(1)}%`, col: '#047857' },
-    { x: pts.right[0] + 12, y: pts.right[1] + 20, lbl: `Answer-match proxy: ${ansMatch.toFixed(1)}%`, col: '#4f46e5' },
+    { x: pts.right[0] + 12, y: pts.right[1] + 20, lbl: `Answer-match proxy: ${ansMatch.toFixed(1)}%`, col: '#334268' },
   ];
   nodes.forEach(n => {
     svg.appendChild(svgEl('circle', { cx: n.x, cy: n.y > 100 ? pts.left[1] : pts.top[1], r: 7, fill: n.col, stroke: '#ffffff', 'stroke-width': 2 }));

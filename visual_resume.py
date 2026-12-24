@@ -274,7 +274,7 @@ def related(w, prefix=''):
 def masthead(prefix=''):
     return f"""<header class="masthead"><div class="wrap">
     <a class="signature" href="{prefix}index.html">
-      <img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">
+      <img src="{prefix}assets/portrait/zhentong-ye.jpg" width="32" height="32" alt="">
       <span>Zhentong <i>(Tony)</i> Ye</span></a>
     <nav aria-label="Main navigation">
       <a href="{prefix}index.html#universe">Universe</a>
@@ -659,31 +659,31 @@ def satellite_strip():
 # Each link still describes the task in plain text with CSS, motion or SVG disabled.
 def project_sketch(key):
     art = {
-        'command': """<path d="M7 17Q25 15 46 16L45 51L8 52Z" fill="#e1e9ff"/>
+        'command': """<path d="M7 17Q25 15 46 16L45 51L8 52Z" fill="#ebf0fc"/>
             <path d="M8 25L45 24M13 20h1m4 0h1m4 0h1M16 32l6 5-6 5m10 0h6"/>
             <path d="M48 35Q61 32 70 34" stroke-dasharray="3 4"/>
-            <path d="M79 15L103 17 101 52 79 51Z" fill="#fffdf7"/>
-            <path d="M84 24l13 1m-13 6h10m-10 7h10m-9 7h2" stroke="#48608a"/>
-            <g class="motif"><path d="M75 34C75 50 51 50 51 34C51 18 74 18 75 34Z" fill="#ffda9d"/>
-            <path d="M60 30v8m6-8v8" stroke-width="3"/></g>
-            <path d="M54 15l-3-6m10 5 2-8m6 10 5-6" stroke="#c37c23"/>""",
-        'table': """<path d="M17 8L49 5 59 13 64 55 22 60Z" fill="#eff8f1"/>
-            <path d="M49 6l1 9 9-1M24 18l18-2M25 26l27-3m-26 11 29-3m-27 10 27-3m-26 11 28-3M37 25l3 22M47 24l3 22" stroke="#448878" stroke-width="1.45"/>
-            <path d="M28 38l26-3" stroke="#ffca62" stroke-width="4" opacity=".8"/>
-            <g class="motif"><path d="M80 39l15 14-5 5-16-15" fill="#eab17d"/>
-            <path d="M85 29C85 51 50 52 49 30S83 5 85 29Z" fill="#c5e7dc"/>
-            <path d="M55 30Q57 18 68 18" stroke="white" stroke-width="2.7"/>
-            <path d="M61 35l12-12m-12 1h1m10 11h1" stroke-width="3" stroke="#265d52"/></g>""",
+            <path d="M79 15L103 17 101 52 79 51Z" fill="#fffefa"/>
+            <path d="M84 24l13 1m-13 6h10m-10 7h10m-9 7h2" stroke="#002fa7"/>
+            <g class="motif"><path d="M75 34C75 50 51 50 51 34C51 18 74 18 75 34Z" fill="#f8f3e7"/>
+            <path d="M60 30v8m6-8v8" stroke="#7d5612" stroke-width="3"/></g>
+            <path d="M54 15l-3-6m10 5 2-8m6 10 5-6" stroke="#9e3b28"/>""",
+        'table': """<path d="M17 8L49 5 59 13 64 55 22 60Z" fill="#edf6f3"/>
+            <path d="M49 6l1 9 9-1M24 18l18-2M25 26l27-3m-26 11 29-3m-27 10 27-3m-26 11 28-3M37 25l3 22M47 24l3 22" stroke="#155e4a" stroke-width="1.45"/>
+            <path d="M28 38l26-3" stroke="#7d5612" stroke-width="4" opacity=".35"/>
+            <g class="motif"><path d="M80 39l15 14-5 5-16-15" fill="#faf1ef"/>
+            <path d="M85 29C85 51 50 52 49 30S83 5 85 29Z" fill="#ebf0fc"/>
+            <path d="M55 30Q57 18 68 18" stroke="#fffefa" stroke-width="2.7"/>
+            <path d="M61 35l12-12m-12 1h1m10 11h1" stroke-width="3" stroke="#155e4a"/></g>""",
         'studio': """<g transform="rotate(18 55 34)"><g class="motif">
-            <rect x="40" y="6" width="33" height="55" rx="7" fill="#d77f66"/>
-            <rect x="36" y="5" width="32" height="54" rx="7" fill="#ffcfad"/>
-            <rect x="40" y="10" width="15" height="15" rx="4" fill="#fff8ea"/>
+            <rect x="40" y="6" width="33" height="55" rx="7" fill="#9e3b28"/>
+            <rect x="36" y="5" width="32" height="54" rx="7" fill="#faf1ef"/>
+            <rect x="40" y="10" width="15" height="15" rx="4" fill="#fffefa"/>
             <path d="M44.5 14h.2m6.1 6.5h.2" stroke-width="4.8"/>
-            <path d="M41 42l10-10m-9 18 20-20M48 53l14-14m-6 14 6-6" stroke="#ca7350" opacity=".72"/></g></g>
-            <path d="M32 23Q-6 33 28 45m-7-9 8 9-12 1M79 44Q109 34 81 23m7 9-8-9 12-1" stroke="#3955a4"/>
-            <path d="M26 7v10m-5-5h10m47 38v8m-4-4h8" stroke="#c68322"/>"""
+            <path d="M41 42l10-10m-9 18 20-20M48 53l14-14m-6 14 6-6" stroke="#9e3b28" opacity=".48"/></g></g>
+            <path d="M32 23Q-6 33 28 45m-7-9 8 9-12 1M79 44Q109 34 81 23m7 9-8-9 12-1" stroke="#002fa7"/>
+            <path d="M26 7v10m-5-5h10m47 38v8m-4-4h8" stroke="#7d5612"/>"""
     }
-    return ('<svg class="task-sketch" viewBox="0 0 110 66" fill="none" stroke="#23355b" '
+    return ('<svg class="task-sketch" viewBox="0 0 110 66" fill="none" stroke="#181715" '
             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
             + art[key] + '</svg>')
 
@@ -693,8 +693,8 @@ def home():
     return page('Zhentong (Tony) Ye · Applied AI & Frontend Engineering', f'''
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
-        <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Seeking a Summer 2027 internship</p>
-        <h1>I build tools for people <br>using <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
+        <p class="status">Northwestern MSCS · Seeking Summer 2027 internship</p>
+        <h1>I build tools for people <br>using <em>AI agents.</em></h1>
         <p class="intro">I’m Tony, a computer science master’s student at Northwestern. When an agent stops halfway through a task, how do you know what ran? I built Agent Continue to help you find where it stopped.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the project map ↓</a>

@@ -12,12 +12,11 @@ body.folio{margin:0;background:var(--sheet);color:var(--ink);font:400 1rem/1.5 v
 .profile{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(17.5rem,.58fr);gap:1.1rem 2.4rem;align-items:center;padding-block:clamp(.85rem,1.7vw,1.35rem) clamp(.95rem,1.8vw,1.35rem)}
 .profile-copy{position:relative;z-index:1}
 .status,.actions,.colophon,.links,.switches,.toggle,.planet,.pair,.selection-head,.studio-presets,.studio-badges,.satellite-strip{display:flex;flex-wrap:wrap;align-items:center}
-.status{gap:.48rem;font-size:.93rem;color:var(--blue);font-weight:520}
-.status svg{width:1.25rem;stroke:var(--role-e);stroke-width:2.75;stroke-linecap:round}
+.status{font:560 .82rem/1.3 var(--font-reading);letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
 .profile h1{font-size:clamp(2.65rem,4.35vw,4.05rem);letter-spacing:-.043em;word-spacing:.045em;margin:.62rem 0 .78rem;line-height:1.01}
-.profile h1 em{font-weight:435;position:relative;color:var(--blue);white-space:nowrap}
-.profile h1 em svg{position:absolute;width:100%;height:.17em;left:0;bottom:-.145em;fill:none;stroke:var(--blue);stroke-width:2.65;stroke-linecap:round}
-.intro,.built{font-size:clamp(1rem,1.24vw,1.12rem);line-height:1.5;color:var(--body);max-width:58ch;text-wrap:pretty}
+.profile h1 em{font-style:italic;font-weight:450;color:var(--blue);white-space:nowrap}
+.intro{font:400 clamp(1.04rem,1.32vw,1.16rem)/1.58 var(--serif-prose);color:var(--body);max-width:52ch;text-wrap:pretty}
+.built{font-size:clamp(1rem,1.24vw,1.12rem);line-height:1.5;color:var(--body);max-width:58ch;text-wrap:pretty}
 .actions{gap:.55rem clamp(.78rem,1.3vw,1.2rem);margin-top:1rem;font-weight:535}
 .folio .cta,.folio .cta-secondary{
   padding:.66rem 1.06rem;border-radius:.38rem;line-height:1.3;font-weight:580;
@@ -411,7 +410,6 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
 @media(forced-colors:active){.planet[aria-current],.toggle button[aria-pressed=true],.picture .chosen{outline:3px solid Highlight}}
 @media print{.example[hidden]{display:block}.workbench{margin-top:1rem}.stage{display:block}.orbit,.toggle,.actions,.studio-controls{display:none}.example{break-inside:avoid}}
 
-body.folio{--sheet:#faf8ef;--elevated:#fffdf6;--surface:#f2f0e6;--ink:#18203b;--body:#354059;--blue:#2945a4;--line:#d9d5c7}
 .jump-work{display:grid;align-content:center}
 .jump-work a{display:grid;align-items:center;padding:.74rem .35rem;line-height:1.3;border-block-start:1px solid var(--line)}
 .jump-work a:last-child{border-block-end:1px solid var(--line)}

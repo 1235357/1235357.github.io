@@ -110,7 +110,7 @@ test('Cell 4: OSEF Compatible-Mass interval pooling flips naive MAP winner when 
 
 test('systems-lab.html obeys strict CSP, zero inline code, and swiss-ikb Qingzhi theme', () => {
   const html = read('browser-rag/systems-lab.html');
-  assert.match(html, /<meta name="theme-color" content="#fafaf8">/);
+  assert.match(html, /<meta name="theme-color" content="#fbfaf8">/);
   assert.doesNotMatch(html, /<[^>]+\bon[a-zA-Z]+\s*=/);
   assert.doesNotMatch(html, /<[^>]+\bstyle\s*=|<style\b/);
   assert.doesNotMatch(read('browser-rag/systems-lab.mjs'), /\binnerHTML\b/);

@@ -329,7 +329,7 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
     )
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fbfaf8">
 <title>Project map — Zhentong Ye</title>
 <meta name="description" content="Interactive map connecting 6 engineering topics, 13 projects, 51 notes, and live browser labs.">
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>

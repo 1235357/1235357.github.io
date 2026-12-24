@@ -119,7 +119,7 @@ def render_page(title, content, *, section='SERIES', outline='', public_release=
     return f'''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#fafaf8">
+<meta name="theme-color" content="#fbfaf8">
 {canonical_tag}<title>{escape(title)} — Zhentong Ye</title><link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}">
 <body class="reading-page {escape(page_class, quote=True)}" data-reading-section="{escape(section, quote=True)}"><a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="{path_prefix}index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ ENGINEERING NOTES</span></span></a>
@@ -234,6 +234,17 @@ def validate_local_references(output):
                 raise ValueError(f'Missing or escaping local reference in {path.name}: {reference}')
             if url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
                 raise ValueError(f'Missing HTML fragment in {path.name}: {reference}')
+
+
+def validate_no_escaped_html_links(output):
+    """Reject literal escaped anchor tags in emitted HTML prose (outside pre/code/script/style)."""
+    ignore = re.compile(r'<(pre|code|script|style)\b[^>]*>.*?</\1>', re.IGNORECASE | re.DOTALL)
+    escaped_anchor = re.compile(r'&lt;a\b|&lt;/a&gt;', re.IGNORECASE)
+    for path in sorted(output.rglob('*.html')):
+        stripped = ignore.sub('', path.read_text(encoding='utf-8'))
+        match = escaped_anchor.search(stripped)
+        if match:
+            raise ValueError(f'Escaped HTML link found in {path.relative_to(output)}: {match.group(0)}')
 
 
 def read_article_source(source):
@@ -1194,6 +1205,7 @@ def build(*, public_release=False, visual_resume=False):
             if sum(value[0] for value in manifest(stage, root).values() if value is not None) >= PUBLIC_SITE_MAX_BYTES:
                 raise ValueError('Public site reaches the 1 GB artifact budget')
         validate_local_references(stage)
+        validate_no_escaped_html_links(stage)
         if output.exists():
             if not output.is_dir():
                 raise ValueError(f'Build output is not a directory: {output}')

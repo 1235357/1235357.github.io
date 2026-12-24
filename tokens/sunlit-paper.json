@@ -6,43 +6,51 @@
       "$description": "Sunlit Paper 2.0 — archival paper ground with International Klein Blue and printmaking mineral accents.",
       "$type": "color",
       "sheet": {
-        "$value": "#fafaf8",
+        "$value": "#fbfaf8",
         "$description": "Primary page ground"
       },
       "elevated": {
-        "$value": "#fdfdfb",
+        "$value": "#fffefa",
         "$description": "Elevated card and reading paper surface"
       },
       "surface": {
-        "$value": "#f3f3ef",
+        "$value": "#f5f4f1",
         "$description": "Secondary panel, workbench, and sidebar canvas"
       },
+      "surface2": {
+        "$value": "#ecebe7",
+        "$description": "Recessed subtle surface and hover tint"
+      },
       "ink": {
-        "$value": "#121417",
+        "$value": "#181715",
         "$description": "Primary high-contrast heading and display ink"
       },
       "body": {
-        "$value": "#2c3038",
+        "$value": "#2b2926",
         "$description": "Long-form reading prose ink"
       },
       "muted": {
-        "$value": "#5a606d",
+        "$value": "#585653",
         "$description": "Secondary captions, metadata, and helper text"
       },
       "line": {
-        "$value": "#d5d5ce",
+        "$value": "#c7c4c0",
         "$description": "Primary hairline rule and border"
       },
       "lineSubtle": {
-        "$value": "#e6e6e1",
+        "$value": "#d8d6d2",
         "$description": "Subtle divider and table row border"
+      },
+      "lineStrong": {
+        "$value": "#aba9a4",
+        "$description": "Stronger structural rule and input border"
       },
       "accent": {
         "$value": "#002fa7",
         "$description": "International Klein Blue primary interactive accent"
       },
       "accentHover": {
-        "$value": "#001d6b",
+        "$value": "#001f75",
         "$description": "Deep Klein Blue hover and active state"
       },
       "accentSoft": {
@@ -50,71 +58,71 @@
         "$description": "Soft Klein Blue wash for highlights and callouts"
       },
       "ok": {
-        "$value": "#1f6354",
+        "$value": "#155e4a",
         "$description": "Printmaking celadon mineral green for verified and passing states"
       },
       "okSoft": {
-        "$value": "#eaf4f0",
+        "$value": "#edf6f3",
         "$description": "Soft celadon wash for verification callouts"
       },
       "warn": {
-        "$value": "#8c5a18",
+        "$value": "#7d5612",
         "$description": "Mineral ochre for caution and comparison cues"
       },
       "warnSoft": {
-        "$value": "#fbf4e4",
+        "$value": "#f8f3e7",
         "$description": "Soft ochre wash for warning callouts"
       },
       "danger": {
-        "$value": "#a84a28",
+        "$value": "#9e3b28",
         "$description": "Mineral terracotta for errors, refusals, and blocked states"
       },
       "dangerSoft": {
-        "$value": "#fbeee8",
+        "$value": "#faf1ef",
         "$description": "Soft terracotta wash for failure callouts"
       },
-      "violet": {
-        "$value": "#4e4480",
-        "$description": "Mineral slate-violet secondary category accent"
+      "context": {
+        "$value": "#495163",
+        "$description": "Mineral slate for context cues"
       },
-      "violetSoft": {
-        "$value": "#efedf7",
-        "$description": "Soft slate-violet wash"
+      "contextSoft": {
+        "$value": "#f2f3f6",
+        "$description": "Soft slate wash"
       }
     },
     "dark": {
       "$description": "Midnight Ink 2.0 — low-glare reading night theme paired with Sunlit Paper 2.0.",
       "$type": "color",
       "sheet": {
-        "$value": "#121417",
+        "$value": "#100f0d",
         "$description": "Primary night page ground"
       },
       "elevated": {
-        "$value": "#181b20",
+        "$value": "#161513",
         "$description": "Elevated night card and reading surface"
       },
       "surface": {
-        "$value": "#1c2027",
+        "$value": "#161513",
         "$description": "Secondary night panel and rail canvas"
       },
       "ink": {
-        "$value": "#eceae4",
+        "$value": "#f4f3ef",
         "$description": "Primary night display ink"
       },
       "body": {
-        "$value": "#d5d7dd",
+        "$value": "#e2e0da",
         "$description": "Long-form night reading prose ink"
       },
       "muted": {
-        "$value": "#9ca3b0",
+        "$value": "#b9b7b2",
         "$description": "Secondary night metadata and caption ink"
       },
       "line": {
-        "$value": "#2d323b",
+        "$value": "#393833",
         "$description": "Primary night hairline rule and border"
       },
       "lineSubtle": {
-        "$value": "#232830",
+        "$value": "#2f2e2a",
         "$description": "Subtle night divider"
       },
       "accent": {

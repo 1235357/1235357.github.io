@@ -94,17 +94,21 @@ def publish_drawings(root, stage, guard_path, masthead):
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf8">
 <title>Archived diagrams · Zhentong Ye</title>
 <link rel="stylesheet" href="../paper.css">
 <style>
-body{{margin:0;background:var(--sheet);color:var(--ink);font:1rem/1.55 var(--font-reading)}}
-main{{max-width:45rem;margin:3rem auto;padding:0 1.25rem 4rem;overflow-wrap:anywhere}}
-h1,h2,summary{{font:550 1.6rem/1.15 var(--book);margin:0}}
-h1{{font-size:clamp(2.15rem,6vw,3rem)}}
-section,details{{border-top:1px solid var(--line);padding:1.5rem 0}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--sheet);color:var(--ink);font:400 1rem/1.6 var(--font-reading)}}
+main{{max-width:52rem;margin:clamp(1.6rem,4vw,2.8rem) auto 4rem;padding:0 clamp(1rem,3vw,2rem);overflow-wrap:anywhere}}
+h1,h2,summary{{font:540 1.5rem/1.18 var(--book);letter-spacing:-.028em;margin:0;color:var(--ink)}}
+h1{{font-size:clamp(2.1rem,5.2vw,3rem);letter-spacing:-.04em;margin-bottom:.75rem}}
+main>p,section>p,details>p{{font:400 1.05rem/1.68 var(--serif-prose);color:var(--body);margin:.55rem 0 .85rem;max-width:66ch}}
+section,details{{border-top:1px solid var(--line);padding:1.45rem 0}}
 section:target{{border-color:var(--blue)}}
-summary{{cursor:pointer}}ul{{padding-left:1.25rem}}li{{margin-block:.55rem}}
-main a{{color:var(--blue);text-underline-offset:.17em}}
+summary{{cursor:pointer}}ul{{padding-left:1.25rem;margin:.5rem 0 0}}li{{margin-block:.5rem;color:var(--body)}}
+main a{{color:var(--blue);text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}}
+main a:hover{{text-decoration-color:currentColor}}
 </style></head><body>{masthead('../')}<main>
 <h1>Archived diagrams</h1>
 <p>Each drawing describes the version shown. Open the interactive view for the full route

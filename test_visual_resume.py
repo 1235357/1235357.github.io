@@ -276,3 +276,53 @@ class Delivery(unittest.TestCase):
             text = src.read_text(encoding='utf8')
             for frag in re.findall(r'href="(?:\.\./index\.html)?#(sky-[\w-]+)"', text):
                 self.assertIn(frag, home_ids, f'Missing #{frag} anchor in index.html (linked from {src.name})')
+
+    def test_sunlit_paper_v2_unification_and_escaped_html_gate(self):
+        # 1. No literal escaped anchor tags in Spartina Studio or anywhere in composed site.
+        spartina = self.read('projects/spartina-studio.html')
+        expected_wiki = (
+            '<a class="wiki" href="https://1235357.github.io/agent-delivery-handbook/notes/'
+            '06-evaluation-labels-before-scores.html#camera-rim" '
+            'data-peek-note="06-evaluation-labels-before-scores.html#camera-rim">'
+            'check what the picture can tell you</a>'
+        )
+        self.assertIn(expected_wiki, spartina)
+        self.assertNotIn('&lt;a', spartina)
+        build.validate_no_escaped_html_links(self.stage)
+
+        # Build-time gate rejects escaped links in prose, ignores pre/code/script/style.
+        with TemporaryDirectory(prefix='.dist-stage-esc-', dir=build.ROOT) as tmp:
+            probe = Path(tmp)
+            (probe / 'ok.html').write_text(
+                '<html><body><pre>&lt;a href="x"&gt;ok&lt;/a&gt;</pre>'
+                '<code>&lt;a&gt;</code><script>"&lt;a&gt;"</script></body></html>',
+                encoding='utf8',
+            )
+            build.validate_no_escaped_html_links(probe)
+            (probe / 'bad.html').write_text('<p>&lt;a class="wiki"&gt;bad&lt;/a&gt;</p>', encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'Escaped HTML link'):
+                build.validate_no_escaped_html_links(probe)
+
+        # 2. Zero rogue yellow-cream / off-palette hexes across active folio stylesheets & home.
+        forbidden = (
+            '#faf8ef', '#fffdf6', '#f2f0e6', '#2945a4', '#fbf8ef', '#f2efe4',
+            '#4f46e5', '#ffda9d', '#ffca62', '#ffcfad', '#fffdf7', '#fff8ea',
+            '#e1e9ff', '#448878', '#d77f66',
+        )
+        for name in ('index.html', 'paper.css', 'resume.css', 'sky.css', 'case.css', 'lab.css'):
+            low = self.read(name).lower()
+            for hx in forbidden:
+                self.assertNotIn(hx, low, f'{name} contains forbidden hex {hx}')
+
+        # 3. Source Serif 4 fonts copied & declared, unified masthead on figures/sources.html,
+        # and redundant spotlight/horizon-pill widgets removed from case-study wings.
+        for font_name in ('source-serif-4-latin-wght-normal.woff2', 'source-serif-4-latin-wght-italic.woff2'):
+            self.assertTrue((self.stage / 'assets' / 'typography' / font_name).read_bytes().startswith(b'wOF2'))
+        self.assertIn('Source Serif 4', self.read('paper.css'))
+        sources = self.read('figures/sources.html')
+        self.assertIn('class="masthead"', sources)
+        self.assertIn('../paper.css?v=', sources)
+        for path in (self.stage / 'projects').glob('*.html'):
+            html = path.read_text(encoding='utf8')
+            self.assertNotIn('tag-spotlight', html)
+            self.assertNotIn('horizon-pill', html)

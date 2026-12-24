@@ -351,7 +351,7 @@ CASE_META = {
         'example_lead': (
             'Turn the case a little. A bright line moves across the back and fades as the surface tilts away. The lip around the lens stays in the same place.'
         ),
-        'idea_lead': (
+        'idea_lead_html': (
             'I separated the checks for the viewer from the checks for the shape. A shadow can make the lip look taller even when its height stays the same. '
             'The handbook shows how to '
             + _wiki_note('06-evaluation-labels-before-scores.html#camera-rim', 'check what the picture can tell you')
@@ -1401,14 +1401,14 @@ def _horizon_planet_svg(slug, side, ringed=False):
         f'fill="none" stroke="var(--wing-ink)" stroke-opacity=".26" stroke-width="1.2"/>'
         f'<path d="M {cx - 56} {cy + 16} Q {cx} {cy + 28} {cx + 56} {cy + 12}" '
         f'fill="none" stroke="var(--wing-ink)" stroke-opacity=".22" stroke-width="1.15"/>'
-        f'<circle cx="{crater_x}" cy="{cy - 18}" r="6.5" fill="#fdfdfb" fill-opacity=".78"/>'
-        f'<circle cx="{crater2_x}" cy="{cy + 4}" r="3.2" fill="#fdfdfb" fill-opacity=".72"/>'
+        f'<circle cx="{crater_x}" cy="{cy - 18}" r="6.5" fill="#fffefa" fill-opacity=".78"/>'
+        f'<circle cx="{crater2_x}" cy="{cy + 4}" r="3.2" fill="#fffefa" fill-opacity=".72"/>'
         f'</g>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--wing-ink)" stroke-width="1.95"/>'
         f'<circle cx="{cx + (1 if side == "prev" else -1)}" cy="{cy - 1}" r="{r - 1.5}" '
         f'fill="none" stroke="var(--wing-ink)" stroke-opacity=".35" stroke-width="1"/>'
         f'{front_ring}'
-        f'<circle cx="{moon_x}" cy="{moon_y}" r="4.2" fill="#fdfdfb" stroke="var(--wing-ink)" stroke-width="1.45"/>'
+        f'<circle cx="{moon_x}" cy="{moon_y}" r="4.2" fill="#fffefa" stroke="var(--wing-ink)" stroke-width="1.45"/>'
         f'</svg>'
     )
 
@@ -1599,7 +1599,6 @@ def _render_wings_and_bars(slug, meta):
         '<span class="horizon-dir">← Orbit West</span>'
         f'<strong class="horizon-name">{escape(prev_meta["short_name"])}</strong>'
         f'<span class="horizon-q">{escape(prev_meta["question"])}</span>'
-        f'<span class="horizon-pill">{escape(prev_label)}</span>'
         '</div></a>'
         '<div class="wing-sticky">'
         '<nav class="planet-outline" aria-label="On this planet">'
@@ -1611,15 +1610,6 @@ def _render_wings_and_bars(slug, meta):
         '<li><a href="#sec-compare" data-role="t"><span class="role-dot" aria-hidden="true"></span>Try It</a></li>'
         '<li><a href="#sec-verified" data-role="v"><span class="role-dot" aria-hidden="true"></span>Verified</a></li>'
         '</ol>'
-        '<div class="tag-spotlight" role="group" aria-label="Spotlight sections by learning tag">'
-        '<span class="spotlight-label">Spotlight tag</span>'
-        '<div class="spotlight-pills">'
-        '<button type="button" data-filter-role="c" data-role="c" aria-pressed="false">Context</button>'
-        '<button type="button" data-filter-role="e" data-role="e" aria-pressed="false">Example</button>'
-        '<button type="button" data-filter-role="d" data-role="d" aria-pressed="false">Idea</button>'
-        '<button type="button" data-filter-role="t" data-role="t" aria-pressed="false">Try It</button>'
-        '<button type="button" data-filter-role="v" data-role="v" aria-pressed="false">Verified</button>'
-        '</div></div>'
         '<div class="local-constellation">'
         '<div class="wing-heading">Local constellation</div>'
         f'<div class="constellation-slot" data-constellation="{slug}" '
@@ -1640,7 +1630,6 @@ def _render_wings_and_bars(slug, meta):
         '<span class="horizon-dir">Orbit East →</span>'
         f'<strong class="horizon-name">{escape(next_meta["short_name"])}</strong>'
         f'<span class="horizon-q">{escape(next_meta["question"])}</span>'
-        f'<span class="horizon-pill">{escape(next_label)}</span>'
         '</div>'
         f'<div class="horizon-arc">{_horizon_planet_svg(next_slug, "next", next_meta.get("ringed", False))}</div></a>'
         '<div class="wing-sticky">'
@@ -1856,7 +1845,7 @@ def revise(text, slug, work):
         '<section class="passage" data-role="d" id="sec-idea">'
         '<header class="tagline"><span class="tag">Idea</span>'
         '<span class="tagline-hint">How the mechanism works</span></header>'
-        f'<p class="passage-lead">{escape(meta["idea_lead"])}</p>'
+        f'<p class="passage-lead">{meta["idea_lead_html"] if "idea_lead_html" in meta else escape(meta["idea_lead"])}</p>'
         f'{fig2_html}'
         f'{deep_figures_html}'
         '</section>'

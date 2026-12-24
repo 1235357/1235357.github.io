@@ -285,8 +285,8 @@
     const cx = 122, cy = 96;
     // Soft hand-inked orbital rings.
     svg.append(
-      el('ellipse', { cx, cy, rx: 64, ry: 42, fill: 'none', stroke: '#c7c1b0', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
-      el('ellipse', { cx, cy, rx: 94, ry: 65, fill: 'none', stroke: '#d6d0c0', 'stroke-width': 0.9 })
+      el('ellipse', { cx, cy, rx: 64, ry: 42, fill: 'none', stroke: '#c7c4c0', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
+      el('ellipse', { cx, cy, rx: 94, ry: 65, fill: 'none', stroke: '#d8d6d2', 'stroke-width': 0.9 })
     );
 
     const edgesGroup = el('g');
@@ -320,7 +320,7 @@
       if (anchor.dataset.caption) gLink.dataset.caption = anchor.dataset.caption;
       gLink.append(
         el('circle', { cx: x, cy: y, r: 6.6, fill, stroke: ink, 'stroke-width': 1.5 }),
-        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: '#fafaf8' })
+        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: '#fffefa' })
       );
       const label = el('text', {
         x: x,
@@ -344,14 +344,14 @@
 
       edgesGroup.append(el('line', {
         x1: cx, y1: cy, x2: x, y2: y,
-        stroke: '#7b879e', 'stroke-opacity': 0.42, 'stroke-width': 1, 'stroke-dasharray': '2.5 2.5',
+        stroke: '#585653', 'stroke-opacity': 0.36, 'stroke-width': 1, 'stroke-dasharray': '2.5 2.5',
       }));
 
       const gLink = el('a', { href: anchor.getAttribute('href') || (BOOK_BASE + url), class: 'mini-node' });
       gLink.dataset.peekNote = url;
       gLink.append(el('polygon', {
         points: `${x},${y - 5.2} ${x + 5.2},${y} ${x},${y + 5.2} ${x - 5.2},${y}`,
-        fill: '#fafaf8', stroke: '#002fa7', 'stroke-width': 1.35,
+        fill: '#fffefa', stroke: '#002fa7', 'stroke-width': 1.35,
       }));
       const label = el('text', {
         x: x,
@@ -372,13 +372,13 @@
         d: `M ${cx - 11} ${cy - 3} Q ${cx} ${cy + 3} ${cx + 11} ${cy - 4}`,
         fill: 'none', stroke: centerInk, 'stroke-opacity': 0.4, 'stroke-width': 1.1,
       }),
-      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: '#fafaf8' })
+      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: '#fffefa' })
     );
     const centerLabel = el('text', {
       x: cx,
       y: cy + 25,
       'text-anchor': 'middle',
-      style: 'font:640 10px/1.15 var(--ui);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:3.2px;stroke-linejoin:round',
+      style: 'font:640 10px/1.15 var(--ui);fill:var(--ink);paint-order:stroke;stroke:var(--desk-bg,#f5f4f1);stroke-width:3.2px;stroke-linejoin:round',
     });
     centerLabel.textContent = centerName;
     centerGroup.append(centerLabel);

@@ -151,7 +151,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
     )
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#fafaf8">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fbfaf8">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
 <meta name="description" content="{text(profile["intro"])}">
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">

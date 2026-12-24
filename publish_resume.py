@@ -188,7 +188,7 @@ def reading_surface(text, filename, prefix):
             sig = (
                 f'<a class="brand signature" href="{prefix}index.html" target="_top" '
                 f'aria-label="Zhentong (Tony) Ye · Portfolio Home">'
-                f'<img src="{prefix}assets/portrait/zhentong-ye.jpg" width="48" height="48" alt="">'
+                f'<img src="{prefix}assets/portrait/zhentong-ye.jpg" width="32" height="32" alt="">'
                 f'<span class="brand-copy"><span class="brand-name">Zhentong <i>(Tony)</i> Ye</span>'
                 f'{byline}</span></a>'
             )
@@ -300,6 +300,8 @@ def compose(root, stage, guard_path):
         archify = path.parent == stage / 'figures' and path.name.endswith('.archify.html')
         if archify:
             s = drawing_surface(s, path.name.removesuffix('.archify.html'))
+        if path == stage / 'figures' / 'sources.html' and 'paper.css' in versions:
+            s = s.replace('href="../paper.css"', f'href="../paper.css?v={versions["paper.css"]}"', 1)
         if archify or path == index or path.parent == stage / 'projects' or lab or explorer:
             s = re.sub(r'((?:data-sketch|data-peek-thumb|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"', new_link, s)

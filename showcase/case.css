@@ -1,4 +1,5 @@
 /* Planetary Horizon 3-column case desk, 5-role tags, 16 sandboxes, and Obsidian hovercards. */
+html:has(.planet-desk){scroll-padding-top:calc(var(--bar-size,3.9rem) + 1rem)}
 body.project-brief-page{
   --paper:var(--elevated);--canvas:var(--surface);--panel:var(--elevated);--soft:var(--surface);
   --desk-bg:#f5f4f1;--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
@@ -6,18 +7,23 @@ body.project-brief-page{
   background:var(--desk-bg);font:410 1.055rem/1.62 var(--ui);color:var(--ink);
   overflow-x:clip;
 }
-body.project-brief-page .masthead{background:var(--elevated);border-bottom:1px solid var(--line)}
-body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(100% - 2.4rem))}
+body.project-brief-page .masthead{
+  background:var(--surface);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:12;
+}
+body.project-brief-page .masthead .wrap{
+  border-bottom:0;width:100%;max-width:100rem;padding-inline:clamp(.9rem,2.4vw,3rem);
+}
 
 /* Compact orbital horizon bar: hidden on desktop >= 72rem, visible below 72rem. */
 .orbital-bar{display:none}
 
-/* 3-column Planetary Horizon Desk on desktop >= 72rem. */
+/* 3-column Planetary Horizon Desk on desktop >= 72rem, aligned to Engineering Notes 100rem / 52rem desk. */
 .planet-desk{
   display:grid;
-  grid-template-columns:minmax(14.5rem,1fr) minmax(0,56rem) minmax(14.5rem,1fr);
+  grid-template-columns:minmax(14rem,1fr) minmax(0,52rem) minmax(14rem,1fr);
   align-items:start;
-  max-width:112rem;
+  max-width:100rem;
   margin-inline:auto;
   overflow-x:clip;
 }
@@ -26,7 +32,7 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
 .project-brief-page aside.planet-wing{
   position:static;top:auto;align-self:stretch;grid-column:auto;grid-row:auto;
   max-height:none;overflow:visible;border-top:0;padding:0;margin:0;min-width:0;
-  color:var(--ink);font:430 .91rem/1.44 var(--ui);
+  color:var(--gray);font:430 .9rem/1.44 var(--ui);
 }
 .project-brief-page .planet-wing svg,
 .project-brief-page .case-sandbox svg,
@@ -37,170 +43,152 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
 
 /* Center reading sheet floating crisply above #f5f4f1 planetary horizon wings. */
 .project-brief-page main.portfolio-main{
-  display:block;width:100%;max-width:56rem;min-width:0;margin:0;
-  padding:0 clamp(1.35rem,3vw,2.75rem) 3.2rem;
+  display:block;width:100%;max-width:52rem;min-width:0;margin:0;
+  padding:clamp(1.85rem,3.5vw,3.35rem) clamp(1.35rem,3.8vw,4.2rem) 5rem;
   background:var(--elevated);
   border-inline:1px solid var(--line);
 }
 
-/* Left & Right Partial Hand-Drawn Planet Horizons peeking out of outer desk edges. */
+/* Left & Right Partial Hand-Drawn Planet Horizons softened into unboxed rail headers. */
 .horizon-planet{
   display:grid;align-items:center;gap:.45rem;
-  margin:1.35rem 0 .45rem;
+  margin:0;
   text-decoration:none;color:var(--ink);
-  background:linear-gradient(90deg,color-mix(in srgb,var(--wing-pigment,#dce6fa) 11%,var(--elevated)),var(--elevated) 64%);
-  border:1px solid var(--line);
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  box-shadow:none;
   overflow:clip;
-  transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease;
+  transition:background-color 150ms ease,color 150ms ease;
 }
 .horizon-planet.is-prev{
-  grid-template-columns:4.65rem minmax(0,1fr);
-  padding:.7rem .85rem .75rem 0;
-  border-left:0;border-radius:0 .8rem .8rem 0;
-  margin-right:.75rem;
+  grid-template-columns:4.3rem minmax(0,1fr);
+  padding:.9rem .95rem .9rem 0;
 }
 .horizon-planet.is-next{
-  grid-template-columns:minmax(0,1fr) 4.65rem;
-  padding:.7rem 0 .75rem .85rem;
-  border-right:0;border-radius:.8rem 0 0 .8rem;
-  margin-left:.75rem;
+  grid-template-columns:minmax(0,1fr) 4.3rem;
+  padding:.9rem 0 .9rem .95rem;
   text-align:right;
-  background:linear-gradient(270deg,color-mix(in srgb,var(--wing-pigment,#dce6fa) 11%,var(--elevated)),var(--elevated) 64%);
 }
-.horizon-arc{width:4.65rem;height:6.6rem;display:flex;align-items:center;overflow:clip}
-.horizon-arc svg{width:5.1rem;height:6.6rem;display:block;flex:none}
+.horizon-arc{width:4.3rem;height:5.8rem;display:flex;align-items:center;overflow:clip}
+.horizon-arc svg{width:4.65rem;height:5.8rem;display:block;flex:none}
 .horizon-planet.is-prev .horizon-arc svg{margin-left:-.35rem}
-.horizon-planet.is-next .horizon-arc svg{margin-left:-.1rem}
-.horizon-meta{display:grid;gap:.2rem;min-width:0}
-.horizon-dir{font:580 .73rem/1.3 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--wing-ink,var(--blue))}
-.horizon-name{font:580 1.08rem/1.18 var(--book);color:var(--ink);letter-spacing:-.02em}
+.horizon-planet.is-next .horizon-arc svg{margin-left:-.08rem}
+.horizon-meta{display:grid;gap:.18rem;min-width:0}
+.horizon-dir{font:560 .72rem/1.3 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--wing-ink,var(--blue))}
+.horizon-name{font:560 1.06rem/1.18 var(--book);color:var(--ink);letter-spacing:-.02em}
 .horizon-q{font:420 .8rem/1.35 var(--ui);color:var(--gray);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.horizon-pill{
-  justify-self:start;margin-top:.2rem;padding:.12rem .48rem;border-radius:999px;
-  font:560 .72rem/1.3 var(--ui);
-  color:var(--wing-ink,var(--blue));
-  background:color-mix(in srgb,var(--wing-pigment,#dce6fa) 22%,var(--elevated));
-  border:1px solid color-mix(in srgb,var(--wing-ink,var(--blue)) 24%,transparent);
-  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.horizon-planet.is-next .horizon-pill{justify-self:end}
 @media(hover:hover) and (pointer:fine){
-  .horizon-planet.is-prev:hover{transform:translateX(6px);border-color:var(--wing-ink,var(--blue));box-shadow:0 10px 24px -14px rgba(18,20,23,.22)}
-  .horizon-planet.is-next:hover{transform:translateX(-6px);border-color:var(--wing-ink,var(--blue));box-shadow:0 10px 24px -14px rgba(18,20,23,.22)}
+  .horizon-planet:hover{background:color-mix(in srgb,var(--blue-wash) 55%,transparent)}
+  .horizon-planet:hover .horizon-name{color:var(--wing-ink,var(--blue))}
 }
-.horizon-planet:active{transform:scale(.985)}
-.horizon-planet:focus-visible{outline:2.5px solid var(--wing-ink,var(--blue));outline-offset:2px}
+.horizon-planet:focus-visible{outline:2px solid var(--wing-ink,var(--blue));outline-offset:-2px}
 
 /* Sticky side rails inside left & right wings. */
 .wing-sticky{
-  position:sticky;top:.9rem;
-  padding:.8rem .95rem 2.2rem;
-  max-height:calc(100dvh - 1.2rem);
+  position:sticky;top:var(--bar-size,3.9rem);
+  padding:1.15rem 1rem 2.6rem;
+  max-height:calc(100dvh - var(--bar-size,3.9rem));
   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
 }
 .wing-heading{
-  font:600 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;
-  color:var(--gray);margin:0 0 .55rem;
+  font:590 .88rem/1.4 var(--ui);letter-spacing:0;text-transform:none;
+  color:var(--ink);margin:0 0 .5rem;
 }
-.wing-heading small{font-weight:450;text-transform:none;letter-spacing:0;opacity:.85}
+.wing-heading small{font-weight:430;color:var(--gray)}
 
-/* Left Wing: On This Planet outline, Tag Spotlight pills, and Mini Constellation. */
-.planet-outline{display:grid;gap:1.2rem}
-.outline-milestones{list-style:none;margin:0;padding:0;display:grid;gap:.18rem}
+/* Left Wing: On This Planet outline and unboxed Mini Constellation. */
+.planet-outline{display:grid;gap:1.15rem}
+.outline-milestones{list-style:none;margin:0;padding:0;display:grid;gap:.12rem}
 .outline-milestones a{
   display:flex;align-items:center;gap:.5rem;
-  padding:.38rem .52rem;border-radius:.38rem;
-  border-left:2px solid transparent;
-  color:var(--body);text-decoration:none;font:510 .89rem/1.32 var(--ui);
-  transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease;
+  padding:.46rem .55rem;border-radius:.36rem;
+  border:0;
+  color:var(--gray);text-decoration:none;font:430 .885rem/1.38 var(--ui);
+  transition:background-color 140ms ease,color 140ms ease;
 }
 .outline-milestones .role-dot{
-  width:.52rem;height:.52rem;border-radius:50%;flex:none;
-  background:var(--mark);box-shadow:0 0 0 2px color-mix(in srgb,var(--rule) 45%,transparent);
+  width:.46rem;height:.46rem;border-radius:50%;flex:none;
+  background:var(--mark);
 }
-.outline-milestones a:hover{background:rgba(18,20,23,.045);color:var(--ink)}
+.outline-milestones a:hover{background:var(--blue-wash);color:var(--blue)}
 .outline-milestones a[aria-current="location"]{
-  background:var(--elevated);color:var(--mark);font-weight:620;
-  border-left-color:var(--mark);box-shadow:0 1px 4px rgba(18,20,23,.06);
+  background:var(--blue-wash);color:var(--blue);font-weight:590;
+  box-shadow:none;
 }
 
-.tag-spotlight{padding-top:.95rem;border-top:1px solid var(--line)}
-.spotlight-label{display:block;font:580 .73rem/1.35 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gray);margin-bottom:.48rem}
-.spotlight-pills{display:flex;flex-wrap:wrap;gap:.35rem}
-.spotlight-pills button{
-  appearance:none;cursor:pointer;
-  padding:.26rem .56rem;border-radius:999px;
-  font:560 .78rem/1.3 var(--ui);
-  color:var(--mark);background:var(--elevated);
-  border:1px solid var(--rule);
-  transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease,transform 120ms ease;
-}
-.spotlight-pills button:hover{background:var(--wash)}
-.spotlight-pills button[aria-pressed="true"]{background:var(--mark);color:var(--elevated);border-color:var(--mark)}
-.spotlight-pills button:active{transform:scale(.96)}
-
-.local-constellation{padding-top:.95rem;border-top:1px solid var(--line)}
+.local-constellation{padding-top:1rem;border-top:1px solid var(--line)}
 .constellation-slot{
-  background:var(--elevated);border:1px solid var(--line);border-radius:.62rem;
-  padding:.35rem;overflow:hidden;
+  background:transparent;border:0;border-radius:0;
+  padding:.15rem 0;overflow:visible;
 }
 .constellation-slot svg{display:block;width:100%;height:auto}
 .constellation-slot .mini-node{cursor:pointer}
 .constellation-slot .mini-node text{
   font:560 9.6px/1.15 var(--ui);fill:var(--ink);
-  paint-order:stroke;stroke:var(--elevated);stroke-width:3px;stroke-linejoin:round;
+  paint-order:stroke;stroke:var(--desk-bg,#f5f4f1);stroke-width:3px;stroke-linejoin:round;
 }
 .constellation-slot .mini-node:hover circle,
 .constellation-slot .mini-node:focus-visible circle{stroke-width:2.3}
-.constellation-fallback{margin:.4rem;font-size:.8rem;color:var(--gray)}
+.constellation-fallback{margin:.4rem 0;font-size:.8rem;color:var(--gray)}
 
 /* Right Wing: Obsidian Knowledge Graph panel. */
-.planet-graph-panel{display:grid;gap:1.15rem}
-.graph-block+.graph-block{padding-top:.95rem;border-top:1px solid var(--line)}
-.graph-list{list-style:none;margin:0;padding:0;display:grid;gap:.32rem}
+.planet-graph-panel{display:grid;gap:1.1rem}
+.graph-block+.graph-block{padding-top:1rem;border-top:1px solid var(--line)}
+.graph-list{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}
 .graph-list a{
   display:flex;align-items:flex-start;gap:.5rem;
-  padding:.42rem .52rem;border-radius:.42rem;
-  text-decoration:none;color:var(--ink);background:transparent;
-  border:1px solid transparent;
-  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+  padding:.46rem .55rem;border-radius:.36rem;
+  text-decoration:none;color:var(--gray);background:transparent;
+  border:0;
+  transition:background-color 140ms ease,color 140ms ease;
 }
 .graph-list a:hover,.graph-list a:focus-visible{
-  background:var(--elevated);border-color:var(--line);color:var(--blue);
+  background:var(--blue-wash);color:var(--blue);
 }
 .note-links .note-num{
   flex:none;font:560 .72rem/1.45 var(--mono);color:var(--blue);
-  background:var(--blue-wash);padding:.06rem .34rem;border-radius:.26rem;margin-top:.06rem;
+  background:var(--blue-wash);padding:.06rem .34rem;border-radius:.25rem;margin-top:.06rem;
 }
-.note-links .note-title{font:480 .855rem/1.35 var(--ui);color:inherit}
+.note-links .note-title{font:440 .87rem/1.36 var(--ui);color:inherit}
 .planet-links .planet-dot{
-  flex:none;width:.82rem;height:.82rem;margin-top:.22rem;
+  flex:none;width:.78rem;height:.78rem;margin-top:.24rem;
   border-radius:47% 51% 50% 54%;
-  background:var(--dot-fill,#dce6fa);border:1.4px solid var(--dot-ink,var(--ink));
+  background:var(--dot-fill,#dce6fa);border:1.3px solid var(--dot-ink,var(--ink));
   box-shadow:inset -.16rem -.1rem var(--dot-ink,var(--blue));
 }
 .planet-links .conn-copy{display:grid;gap:.06rem;min-width:0}
-.planet-links strong{font:560 .88rem/1.28 var(--ui);color:inherit}
+.planet-links strong{font:550 .88rem/1.28 var(--ui);color:var(--ink)}
+.planet-links a:hover strong{color:var(--blue)}
 .planet-links small{font:430 .77rem/1.3 var(--ui);color:var(--gray)}
 
 .cosmic-cta{
-  display:flex;align-items:center;justify-content:center;gap:.55rem;
-  padding:.72rem .88rem;border-radius:.52rem;
-  background:var(--blue);color:var(--elevated);text-decoration:none;
-  font:560 .88rem/1.3 var(--ui);
-  box-shadow:0 6px 18px -10px rgba(0,47,167,.48);
-  transition:background-color 150ms ease,transform 140ms cubic-bezier(.23,1,.32,1);
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.55rem .72rem;border-radius:.45rem;
+  background:color-mix(in srgb,var(--blue) 8%,var(--elevated));
+  color:var(--blue);text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--blue) 24%,transparent);
+  font:580 .84rem/1.3 var(--ui);
+  box-shadow:none;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,transform 140ms cubic-bezier(.23,1,.32,1);
 }
-.cosmic-cta:hover{background:var(--ink);color:var(--elevated);text-decoration:none}
+.cosmic-cta:hover,.cosmic-cta:focus-visible{
+  background:var(--blue-wash);
+  border-color:color-mix(in srgb,var(--blue) 44%,transparent);
+  color:var(--blue-deep);
+  text-decoration:none;
+}
 .cosmic-cta:active{transform:scale(.97)}
 .cosmic-cta-orb{
-  width:.82rem;height:.82rem;border-radius:50%;flex:none;
-  background:radial-gradient(circle at 32% 32%,#f8ecd1,#c8963e 70%,#7d5612);
-  box-shadow:0 0 0 2px rgba(253,253,251,.32);
+  width:.56rem;height:.56rem;border-radius:50%;flex:none;
+  background:var(--blue);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent);
 }
 
 /* Hero styling inside the center reading sheet. */
-.project-brief-page .project-brief-hero{display:block;min-height:0;padding:clamp(1.8rem,3.6vw,2.85rem) 0 1.45rem;border-bottom:1px solid var(--line)}
+.project-brief-page .project-brief-hero{display:block;min-height:0;padding:0 0 1.45rem;border-bottom:1px solid var(--line)}
 .project-brief-page .project-brief-hero-copy{max-width:none;width:100%}
 .project-brief-page .brief-breadcrumb{color:var(--gray);margin:0 0 1rem;font:500 .88rem/1.5 var(--mono)}
 .project-brief-page .brief-breadcrumb a{font-weight:580;color:var(--blue);text-decoration:none}
@@ -241,7 +229,7 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
   border-inline-start:2px solid var(--mark);
   padding:.15rem 0 .25rem clamp(.95rem,1.9vw,1.4rem);
   margin:1.85rem 0;
-  scroll-margin-block-start:4.2rem;
+  scroll-margin-block-start:calc(var(--bar-size,3.9rem) + 1.2rem);
   border-radius:0 .45rem .45rem 0;
   transition:opacity 180ms ease,background-color 180ms ease,box-shadow 180ms ease;
 }
@@ -254,24 +242,24 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
 .planet-desk[data-spotlight] .passage:not(.lit):hover{opacity:.72}
 .project-brief-page header.tagline{
   display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;
-  gap:.42rem .68rem;margin:0 0 .72rem;padding:0;border-bottom:0;letter-spacing:normal;
+  gap:.35rem .65rem;margin:0 0 .72rem;padding:0;border-bottom:0;letter-spacing:normal;
   font:560 .86rem/1.4 var(--ui);color:var(--mark);
 }
 .tagline .tag{
-  display:inline-flex;align-items:center;gap:.36rem;
-  border:1px solid color-mix(in srgb,var(--rule) 65%,var(--line-subtle));background:var(--wash);
-  color:var(--mark);font:620 .79rem/1.3 var(--ui);letter-spacing:.01em;
-  border-radius:999px;padding:.14rem .58rem;
+  display:inline-flex;align-items:center;
+  padding:.16rem .46rem .13rem;
+  background:color-mix(in srgb,var(--rule) 22%,transparent);
+  border:0;border-radius:.25rem;
+  font:580 .78rem/1.3 var(--ui);color:var(--mark);
 }
-.tagline .tag::before{content:"";width:.44rem;height:.44rem;border-radius:50%;background:var(--mark)}
 .tagline-hint{color:var(--gray);font:450 .86rem/1.38 var(--ui)}
-.passage-lead{margin:0 0 1.05rem;max-width:68ch;font:410 1.045rem/1.58 var(--ui);color:var(--body);text-wrap:pretty}
+.passage-lead{margin:0 0 1.05rem;max-width:66ch;font:400 1.125rem/1.73 var(--serif-prose);color:var(--body);text-wrap:pretty}
 
 /* Context #project-scope & inline Obsidian .wiki links */
 .project-brief-page #project-scope{margin:0;padding:0;border:none}
 .project-brief-page .showcase-boundary{
-  background:none;border:0;padding:0;margin:0;max-width:68ch;
-  font:410 clamp(1.06rem,1.42vw,1.2rem)/1.58 var(--ui);color:var(--body);
+  background:none;border:0;padding:0;margin:0;max-width:66ch;
+  font:400 1.125rem/1.73 var(--serif-prose);color:var(--body);text-wrap:pretty;
 }
 .project-brief-page main a.wiki{
   color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,transparent);
@@ -516,8 +504,8 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
 .project-brief-page .project-decision-card{max-width:70ch;background:none;border:0;padding:1.1rem 0;gap:.45rem}
 .project-brief-page .project-decision-card+.project-decision-card{border-top:1px solid var(--line)}
 .project-brief-page .project-decision-card h3{font:540 1.42rem/1.24 var(--book);margin:0;color:var(--ink)}
-.project-brief-page .project-decision-card p{font:400 1.02rem/1.56 var(--ui);padding:0;margin:0;border:0;color:var(--body)}
-.project-brief-page .project-decision-card .methodology-practice{color:var(--gray)}
+.project-brief-page .project-decision-card p{font:400 1.125rem/1.73 var(--serif-prose);padding:0;margin:0;border:0;color:var(--body);text-wrap:pretty}
+.project-brief-page .project-decision-card .methodology-practice{color:var(--gray);font-size:1.02rem}
 
 .tech-drawer{
   margin:1.25rem 0 .2rem;
@@ -547,7 +535,7 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
 .pair strong{color:var(--blue);font-weight:550;margin-left:.4rem}
 .pair a:hover strong,.return:hover,.related-case:hover{text-decoration:underline;text-underline-offset:.2rem}
 .project-brief-page .portfolio-footer{
-  width:min(108rem,calc(100% - 2.4rem));margin:0 auto;
+  width:min(100rem,calc(100% - 2.4rem));margin:0 auto;
   border-top:1px solid var(--line);padding:1.3rem 0 1.8rem;font-size:.91rem;color:var(--gray);
 }
 
@@ -603,11 +591,12 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
 /* Responsive < 72rem: wings fold cleanly into compact Orbital Bar + collapsible Mobile Connections. */
 @media(max-width:71.99rem){
   body.project-brief-page{background:var(--elevated)}
+  body.project-brief-page .masthead{position:static;background:var(--sheet)}
   .planet-desk{display:block;max-width:none}
   .project-brief-page aside.planet-wing{display:none}
   .project-brief-page main.portfolio-main{
-    width:min(56rem,100%);margin:0 auto;border-inline:0;
-    padding:0 clamp(1rem,4vw,2rem) 2.5rem;
+    width:min(52rem,100%);margin:0 auto;border-inline:0;
+    padding:1.5rem clamp(1rem,4vw,2rem) 2.5rem;
   }
   .orbital-bar{
     display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.65rem;
@@ -626,8 +615,10 @@ body.project-brief-page .masthead .wrap{border-bottom:0;width:min(108rem,calc(10
   .orbital-bar-link.is-prev{justify-self:start}
   .orbital-bar-link.is-next{justify-self:end;text-align:right}
   .orbital-bar-hub{
-    justify-self:center;padding:.34rem .72rem;border-radius:999px;
-    background:var(--blue);color:var(--elevated) !important;font-weight:580;white-space:nowrap;
+    justify-self:center;padding:.32rem .7rem;border-radius:.45rem;
+    background:color-mix(in srgb,var(--blue) 8%,var(--elevated));
+    border:1px solid color-mix(in srgb,var(--blue) 24%,transparent);
+    color:var(--blue) !important;font-weight:580;white-space:nowrap;
   }
   .mobile-connections{
     display:block;margin:1.5rem 0 1.2rem;

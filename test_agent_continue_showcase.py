@@ -48,7 +48,7 @@ class AgentContinueShowcaseTest(unittest.TestCase):
                 self.assertNotIn('data-theme-toggle', html, 'Unified light policy forbids dark-mode toggle')
                 self.assertNotIn('data-accent-pick', html, 'Singular signature theme forbids color-switcher clutter')
                 self.assertIn('<meta name="color-scheme" content="light">', html)
-                self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+                self.assertIn('<meta name="theme-color" content="#fbfaf8">', html)
                 self.assertNotIn('data-theme="light"', html)
 
         self.assertIn('id="agent-continue"', home)
@@ -100,7 +100,7 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             self.assertNotIn('html[data-theme="dark"]', css)
             self.assertNotIn('html[data-accent=', css)
             self.assertIn('@media print', css)
-        self.assertIn('#fafaf8', style)
+        self.assertIn('#fbfaf8', style)
         self.assertIn('#ffffff', style)
         self.assertIn('#002fa7', style)
         for fig_name in ('agent-continue-architecture.html', 'forge-docs-workflow.html'):
@@ -108,7 +108,7 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             self.assertNotIn('[data-theme="dark"]', fig_html)
             self.assertNotIn('data-theme', fig_html)
             self.assertNotIn('prefers-color-scheme: dark', fig_html)
-            self.assertIn('#fafaf8', fig_html)
+            self.assertIn('#fbfaf8', fig_html)
             self.assertIn('#002fa7', fig_html)
             self.assertNotIn('[data-accent=', fig_html)
             self.assertIn('color-scheme: light', fig_html)

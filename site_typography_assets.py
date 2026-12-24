@@ -11,4 +11,7 @@ TYPOGRAPHY_FILES = {
     'AtkinsonHyperlegibleNext-OFL.txt': {'bytes': 4431, 'sha256': 'aca6a428580965d2297d1b718042dd427c2a9443ece3b0d02d758e161e0c4030'},
     'AtkinsonHyperlegibleMono-OFL.txt': {'bytes': 4436, 'sha256': '1ebb31cf7393164f20d10c1d48406cddb5314feff8465531cf1e4ba37e9dd740'},
     'atkinson.css': {'bytes': 853, 'sha256': '922640ff95ee8dee7cad6e683e49dcfbe86a90201f071097c04c4de389f2c565'},
+    'source-serif-4-latin-wght-normal.woff2': {'bytes': 50936, 'sha256': '382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a'},
+    'source-serif-4-latin-wght-italic.woff2': {'bytes': 51576, 'sha256': 'b4f56ddc9873487f1c9a3ad5bbce31982fe89b951f57e4604f62b4c8a540fb19'},
+    'SourceSerif4-OFL.txt': {'bytes': 4314, 'sha256': '18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3'},
 }

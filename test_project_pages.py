@@ -54,7 +54,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                 self.assertTrue(path.is_file(), f'Missing {rel}')
                 html = path.read_text(encoding='utf-8')
                 self.assertIn('<meta name="color-scheme" content="light">', html)
-                self.assertIn('<meta name="theme-color" content="#fafaf8">', html)
+                self.assertIn('<meta name="theme-color" content="#fbfaf8">', html)
                 self.assertNotIn('data-theme="light"', html)
                 self.assertNotIn('data-accent-pick', html)
                 self.assertNotIn('data-theme-toggle', html)
