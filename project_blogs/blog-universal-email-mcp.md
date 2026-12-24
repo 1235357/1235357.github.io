@@ -32,8 +32,8 @@ The [cloud worker](https://github.com/Spartina-Technology/universal-email-mcp/bl
 Follow the cloud path to the job store. If the worker stops, its replacement can read the last saved state. What if the provider accepted the email just before the worker stopped?
 
 <figure class="kunling-figure" id="universal-email-mcp-oauth-and-modes-figure">
-<div class="diagram-scroll-frame"><img src="figures/universal-email-mcp-oauth-and-modes.svg" alt="Universal Email Server separating 9-tool local stdio from 27-tool cloud Streamable HTTP with OAuth 2.1 PKCE and isolated Vercel deployment." loading="eager" decoding="async"></div>
-<figcaption>The desktop keeps drafts locally. The cloud worker records progress in Postgres. <a href="figures/universal-email-mcp-oauth-and-modes.svg">SVG →</a> · <a href="figures/universal-email-mcp-oauth-and-modes.drawio">Draw.io →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/universal-email-mcp-oauth-and-modes.svg" alt="An order update stays queued because the grant covers supplier A but excludes supplier B on Cc." loading="eager" decoding="async"></div>
+<figcaption>The assistant can access the cloud service. Its grant still excludes supplier B. <a href="figures/universal-email-mcp-oauth-and-modes.svg">SVG →</a> · <a href="figures/universal-email-mcp-oauth-and-modes.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <a id="tracing-a-prompt-injection-attack-across-the-json-rpc-wire"></a>
