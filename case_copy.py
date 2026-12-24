@@ -151,7 +151,7 @@ SOURCE_LINKS = {
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
     'agent-continue': ('Check the scheduler tests for v6.3.0', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
     'weflow-harness': ('See where the keyword limit applies', 'https://github.com/1235357/weflow-harness/blob/c94f446796/weflow/rag/engine.py#L445-L470'),
-    'zebra-techdocs': ('Explore the writer checks', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
+    'zebra-techdocs': ('See the ten-question replay', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
 }
 
 
@@ -782,8 +782,8 @@ CASE_META = {
         'pigment': '#e1e5f0',
         'question': 'Does this manual match the SKU?',
         'context_html': (
-            'Developers troubleshooting Zebra scanners often land on manuals written for another DataWedge release or device model (SKU), burning hours on missing settings. '
-            'Our Northwestern Forge team reviewed 54 forum questions and verified nine findings against Zebra TechDocs. We published our work in '
+            'A developer can follow the right scanner instructions for the wrong software version. The menu looks familiar, but a setting is missing. '
+            'Our Northwestern Forge team reviewed 54 forum questions and verified nine findings against Zebra TechDocs. I walk through one example in '
             + _wiki_note('blog-zebra-02-versioned-triage.html', 'Chapter 35')
             + '. That work later inspired my independent '
             + _wiki_planet('cs496-support-evidence-gate', 'CS 496 Evidence Gate')
@@ -794,12 +794,12 @@ CASE_META = {
             'DataWedge Guide 11.2 only lists photo capture, while Guide 15.0 introduces the text-recognition key under a nearly identical menu.'
         ),
         'idea_lead': (
-            'Use forum questions strictly as discovery inputs to inspect live manuals and pin each finding to its captured official TechDocs passage. '
-            'Keep the 54 forum cases separate from the nine verified documentation findings.'
+            'A forum question tells us where a developer got stuck. To suggest an edit, we had to find the conflicting lines in the right manual. '
+            'The team recorded the exact passage for each of the nine findings.'
         ),
         'fig2_caption': 'Forge × Zebra workflow from 54 developer forum questions through live TechDocs verification to 9 source-pinned findings and the public portal.',
         'compare_lead': 'Switch between DataWedge Guide 11.2, Guide 15.0, and the 54-question vs. 9-finding audit split below.',
-        'verified_lead': 'The register separates 54 forum cases from three historical references. The two-page decision brief lists next steps. The separate v0.61.0 browser extension includes eight writer checks that run without an AI key.',
+        'verified_lead': 'The register lists 54 forum cases and three historical references. In a separate ten-question replay, TechDocs Assistant v0.62.0 drafted six edits for review and left four questions open. You can replay the run or try eight local writing checks without an AI key.',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
             ('blog-zebra-techdocs.html', 'From a forum report to a documentation change', 34),

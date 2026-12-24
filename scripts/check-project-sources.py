@@ -9,11 +9,11 @@ import sys
 
 # Only public sources. Team storefront work is scoped to our original viewer PRs.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("4f66eac77f", "note previews, redirects and sky data"),
+    "1235357/agent-delivery-handbook": ("cf9fe457fc", "note previews, redirects and sky data"),
     "Spartina-Technology/agent-continue": ("002ffc3408", "bridge and scheduler, including standalone diagrams"),
     "1235357/weflow-harness": ("24577b5", "permissions, keyword cutoff and the browser sample"),
     "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),
-    "1235357/zebra-public-site-archive": ("eae8061", "report dates, case register and writer extension"),
+    "1235357/zebra-public-site-archive": ("9f1f3a41c0", "report dates, case register and writer extension"),
     "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),
     "1235357/debate-engine": ("e39cc22", "web demo, job API and review export"),
     "1235357/Interactive-Visual-Scheduler-Simulator": ("679cd22", "scheduler demo and project links"),
