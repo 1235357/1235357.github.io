@@ -29,6 +29,20 @@ class Delivery(unittest.TestCase):
     def read(self,name):
         return (self.stage/name).read_text(encoding='utf8')
 
+    def test_each_illustrated_shortcut_targets_a_distinct_demo(self):
+        import xml.etree.ElementTree as ET
+        html = self.read("index.html")
+        aside = html.split('<aside class="jump-work"', 1)[1].split('</aside>', 1)[0]
+        targets = re.findall(r'<a href="#([\w-]+)"', aside)
+        self.assertEqual(targets, ["agent-continue", "nvidia-rag", "spartina-studio"])
+        for key in targets:
+            self.assertIn(f'<section id="{key}" class="example ', html)
+        sketches = re.findall(r'<svg class="task-sketch".*?</svg>', aside, re.S)
+        self.assertEqual(len(set(sketches)), 3)
+        for svg in sketches:
+            self.assertEqual(ET.fromstring(svg).get("aria-hidden"), "true")
+        self.assertIn(".jump-work a", self.read("resume.js"))
+
     def test_current_bridge_figures_and_links(self):
         content = self.read("projects/agent-continue.html")
         self.assertIn('class="technical-figures"', content)

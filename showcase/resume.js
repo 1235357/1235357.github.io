@@ -97,7 +97,7 @@ if (projects.length) {
 
   // Only intercept links that target one of the six flagship workbench sections.
   const projectIds = new Set(projects.map(p => '#' + p.id));
-  for (const link of [...choices, ...document.querySelectorAll('[data-peer], .cta, .cta-secondary')]) {
+  for (const link of [...choices, ...document.querySelectorAll('[data-peer], .jump-work a, .cta, .cta-secondary')]) {
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
       if (!link.hash || !projectIds.has(link.hash)) return;
