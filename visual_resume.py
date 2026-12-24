@@ -656,7 +656,7 @@ def home():
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Seeking a Summer 2027 internship</p>
         <h1>I build tools<br>for <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. I build AI applications that let people check where an answer came from and decide what an agent should do next.</p>
+        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. I build AI applications and the interfaces people use to check a source, restart a task, or spot a mistake.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the 3D universe ↓</a>
           <a class="cta-secondary" href="#projects">Try interactive demos ↓</a>
@@ -667,7 +667,7 @@ def home():
       <aside class="jump-work" aria-label="Explore three projects">
         <a href="#agent-continue"><i></i><span><small>Agent Continue</small>Resume an interrupted task</span>↘</a>
         <a href="#nvidia-rag"><i></i><span><small>Financial RAG</small>Trace a figure to its source</span>↘</a>
-        <a href="#spartina-studio"><i></i><span><small>Spartina Studio</small>See how light changes a 3D model</span>↘</a>
+        <a href="#spartina-studio"><i></i><span><small>Spartina Studio</small>See my lighting work on a phone case</span>↘</a>
       </aside>
     </section>
     {observatory()}

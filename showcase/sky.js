@@ -2775,6 +2775,7 @@
 
   function setPaused(value) {
     paused = value;
+    if (paused) pauseStoryTour();
     if (playBtn) {
       playBtn.textContent = paused ? 'Play' : 'Pause';
       playBtn.setAttribute('aria-pressed', String(paused));
@@ -3533,6 +3534,7 @@
         reset3DView();
         break;
       case ' ':
+        if (e.repeat) { e.preventDefault(); return; }
         setPaused(!paused);
         break;
       case 'ArrowLeft':

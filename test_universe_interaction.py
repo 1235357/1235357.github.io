@@ -50,3 +50,18 @@ class UniverseInteraction(unittest.TestCase):
         self.assertIn("!sibling.inert", code)
         self.assertIn("theaterBackground.add(sibling)", code)
         self.assertIn("for (const sibling of theaterBackground) sibling.inert = false", code)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_pause_cancels_tour_until_explicit_restart(self):
+        subprocess.run(["node", "-e", r"""
+            const code = require('fs').readFileSync('sky.js','utf8');
+            const assert = require('node:assert/strict');
+            let paused=false, autoTour=true, tourElapsed=5, pressed='true';
+            const storyAutoBtn={setAttribute(k,v){pressed=v}}, playBtn=null, schedule=()=>{};
+            const fn = name => code.split('  function '+name+'(')[1].split('\n  }')[0];
+            const pauseStoryTour=eval('(function ('+fn('pauseStoryTour')+'})');
+            const setPaused=eval('(function ('+fn('setPaused')+'})');
+            setPaused(true);
+            setPaused(false);
+            assert.deepEqual([autoTour,tourElapsed,pressed],[false,0,'false']);
+        """], cwd=SHOWCASE, check=True, timeout=15)
