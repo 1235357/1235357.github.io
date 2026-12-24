@@ -482,9 +482,10 @@ window.knowledgeUniverse = {
    "color": "#155e4a",
    "pigment": "#d7ebe4",
    "labelInk": "#0f4738",
-   "chapter": "07-operational-receipts",
+   "chapter": "06-evaluation-labels-before-scores",
+   "chapterFragment": "#camera-rim",
    "notes": [
-    7
+    6
    ],
    "orbitR": 0.73,
    "inclination": 0.17,
@@ -504,7 +505,7 @@ window.knowledgeUniverse = {
     "d": "Combined Three.js physically based lighting, soft contact shadows, and parametric empty-case rims.",
     "v": "Live at studio.spartina.tech/customize with separate viewer-vs-mold regression checks."
    },
-   "chapterIndex": 7
+   "chapterIndex": 6
   },
   {
    "key": "nvidia-rag",

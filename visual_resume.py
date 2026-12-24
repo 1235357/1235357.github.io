@@ -27,6 +27,8 @@ class Work:
     live_demo: tuple[str, str] | None = None
     note_n: int = 1
     note_title: str = ''
+    note_fragment: str = ''
+    note_preview: str = ''
 
 
 CLUSTER_LABELS = {
@@ -95,26 +97,28 @@ WORK = (
         title='Spartina Studio',
         subject='3D WebGL & React UI',
         brief='spartina-studio',
-        chapter='07-operational-receipts',
+        chapter='06-evaluation-labels-before-scores',
         role='I worked on lighting, shadows and the shape of the camera rim in Spartina’s Three.js viewer. Rotate the case and watch the highlight move along its edge.',
-        question='Can shoppers inspect rims and glare before ordering?',
-        toggle=('Flat 2D mockup', '3D PBR + contact shadow', 'Camera-rim mold'),
+        question='How high is the rim around the camera?',
+        toggle=('Flat 2D mockup', 'Light and shadow', 'Rim shape'),
         states=(
             ('A flat back view hides edge depth and glare.', 'Without directional lighting or contact shadows, curved case edges and raised camera lips look flat.'),
-            ('PBR specular light and contact shadows ground the case.', 'Shoppers rotate the case smoothly to inspect material sheen, curved corners, and fallback states before ordering.'),
-            ('Parametric mold geometry stays tested apart from viewer polish.', 'Separate viewer and mold regression checks protect raised camera-rim lips when lighting changes.'),
+            ('The reflection moves as you turn the case.', 'Watch the light slide along the edge. The shape stays fixed.'),
+            ('Check the raised edge around the opening.', 'A change to the lighting should leave these dimensions alone.'),
         ),
         link=('Open live 3D studio', 'https://studio.spartina.tech/customize'),
         cluster='frontend',
         color='#155e4a',
         pigment='#d7ebe4',
-        tag_context='Flat 2D mockups hide raised camera lips, corners, and sheen.',
-        tag_example='Lighting tweaks can silently break camera-cutout geometry.',
-        tag_idea='Three.js PBR lighting paired with parametric camera-rim molds.',
-        tag_verified='Shipped in PRs #97–#99 with split viewer and mold checks.',
+        tag_context='A flat photo hides the height of the camera rim.',
+        tag_example='A longer shadow can make the same rim look taller.',
+        tag_idea='Check the shape separately from how the light hits it.',
+        tag_verified='Our team merged the viewer and rim changes in PRs #97–99.',
         live_demo=('Live 3D studio', 'https://studio.spartina.tech/customize'),
-        note_n=7,
-        note_title='Cancelling a browser request',
+        note_n=6,
+        note_title='Can a shadow tell you how high the rim is?',
+        note_fragment='#camera-rim',
+        note_preview='Move the light. The shadow changes length, even though the edge around the camera stays the same height.',
     ),
     Work(
         key='nvidia-rag',
@@ -613,19 +617,18 @@ def panel(i, w):
         for n, (a, b) in enumerate(w.states)
     )
     cluster_name = CLUSTER_LABELS.get(w.cluster, w.cluster)
-    note_url = f'{BOOK}{w.chapter}.html'
+    note_url = f'{BOOK}{w.chapter}.html{w.note_fragment}'
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
     <div class="story">
       <p class="index-no">0{i+1} / {escape(w.title)} <span class="cluster-pill">{escape(cluster_name)}</span></p>
       <h2 id="title-{i}" tabindex="-1">{escape(w.question)}</h2>
       <p class="built">{escape(w.role)}</p>
       {cue_strip(w)}
-      <p class="note-thread">Handbook note: <a class="wiki" href="{note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
+      <p class="note-thread"><a class="wiki" href="{note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}" data-summary="{escape(w.note_preview)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
       <div class="links">
         <a class="primary" href="projects/{w.brief}.html">Case study →</a>
         <a href="{w.link[1]}">{escape(w.link[0])} ↗</a>
         <a class="orbit-focus" href="#sky-{w.key}" data-sky-focus="{w.key}">Focus in 3D orbit ↑</a>
-        <a href="{note_url}">Notes ↗</a>
       </div>
     </div>
     <div class="workbench">

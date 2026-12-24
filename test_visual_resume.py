@@ -29,6 +29,11 @@ class Delivery(unittest.TestCase):
     def read(self,name):
         return (self.stage/name).read_text(encoding='utf8')
 
+    def test_camera_rim_points_to_the_actual_comparison(self):
+        dest = BOOK + '06-evaluation-labels-before-scores.html#camera-rim'
+        for page in ('index.html', 'projects/spartina-studio.html'):
+            self.assertIn('href="' + dest + '"', self.read(page))
+
     def test_each_illustrated_shortcut_targets_a_distinct_demo(self):
         import xml.etree.ElementTree as ET
         html = self.read("index.html")

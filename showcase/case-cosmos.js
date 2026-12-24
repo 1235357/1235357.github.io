@@ -492,7 +492,9 @@
       const href = anchor.getAttribute('href') || '#';
 
       if (noteUrl) {
-        const info = notesByUrl.get(noteUrl);
+        const info = noteUrl.endsWith('#camera-rim')
+          ? {num: 6, part: 'Checking shape and light', title: 'Can a shadow tell you how high the rim is?', intro: 'Move the light and the shadow changes length, even when the edge around the camera stays the same height.'}
+          : notesByUrl.get(noteUrl);
         pill.textContent = info ? `Ch. ${String(info.num).padStart(2, '0')} · ${info.part}` : 'Engineering Note';
         titleEl.textContent = info?.title || anchor.querySelector('.note-title')?.textContent?.trim() || anchor.textContent.trim();
         summaryEl.textContent = info?.intro || 'Open this handbook chapter for the full worked example and diagram.';

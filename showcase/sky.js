@@ -3026,7 +3026,7 @@
       }
       if (node.chapter) {
         const ch = el(actions, 'a', 'Read note ↗', 'sky-secondary-link');
-        ch.href = new URL(node.chapter + '.html', bookBase).href;
+        ch.href = new URL(node.chapter + '.html' + (node.chapterFragment || ''), bookBase).href;
       }
     } else if (node.kind === 'satellite' || node.kind === 'lab') {
       const openA = el(
@@ -3038,7 +3038,7 @@
       openA.href = node.href;
       if (node.chapter) {
         const ch = el(actions, 'a', 'Read note ↗', 'sky-secondary-link');
-        ch.href = new URL(node.chapter + '.html', bookBase).href;
+        ch.href = new URL(node.chapter + '.html' + (node.chapterFragment || ''), bookBase).href;
       }
     } else if (node.kind === 'note') {
       const ch = el(actions, 'a', 'Read chapter ' + String(node.noteNum).padStart(2, '0') + ' ↗', 'go');

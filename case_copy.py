@@ -344,29 +344,24 @@ CASE_META = {
         'question': 'Inspect a 3D case before ordering',
         'context_html': (
             'Shoppers viewing a flat 2D back mockup could not judge raised camera-rim lips, curved thermoplastic polyurethane (TPU) edges, or surface glare before ordering. '
-            'With Yingda Yu and the Spartina Technology team across PRs #97, #98, and #99, I contributed 3D physically based rendering (PBR) lighting, soft contact shadows, and parametric camera-opening mold details. '
-            'I also added smooth rotation, an editorial empty-card fallback, and split viewer-vs-mold checks on '
-            '<a class="wiki" href="https://studio.spartina.tech/customize">studio.spartina.tech/customize</a>, echoing UI discipline from '
-            + _wiki_planet('artisk-agent-product', 'Artisk Agent Product')
-            + ' and '
-            + _wiki_note('07-operational-receipts.html', 'Chapter 7')
-            + '.'
+            'On a product page, a shopper can see the opening around a phone camera. From straight above, it is hard to tell whether the edge is raised. '
+            'I worked with Yingda Yu and the team on lighting, soft shadows and the shape of that edge in the '
+            '<a class="wiki" href="https://studio.spartina.tech/customize">Spartina Studio viewer</a>.'
         ),
         'example_lead': (
-            'On a flat 2D product image, a glossy print looks identical to a matte finish and a raised camera bezel disappears. '
-            'Shoppers only discover rim height and edge sheen after the parcel arrives.'
+            'Turn the case a little. A bright line moves across the back and fades as the surface tilts away. The lip around the lens stays in the same place.'
         ),
         'idea_lead': (
-            'Render the case with 3D PBR lighting, soft contact shadows, and parametric camera-opening mold geometry, backed by selector hardening and an empty-card fallback. '
-            'Split viewer checks from mold-geometry checks so a lighting edit never hides a cutout bug.'
+            'I separated the checks for the viewer from the checks for the shape. A shadow can make the lip look taller even when its height stays the same. '
+            'The handbook shows how to '
+            + _wiki_note('06-evaluation-labels-before-scores.html#camera-rim', 'check what the picture can tell you')
+            + '.'
         ),
-        'fig2_caption': 'Spartina Studio 3D pipeline from phone-case SKU and artwork through Three.js PBR lighting, parametric camera-rim mold, and split viewer-vs-mold checks.',
-        'compare_lead': 'Flip between the flat 2D mockup, 3D PBR lighting, and camera-rim mold inspection, or drag the viewing angle slider.',
-        'verified_lead': 'Merged across PRs #97, #98, and #99 with Yingda Yu and the Spartina Technology team, protected by separate viewer and mold checks on studio.spartina.tech/customize.',
+        'fig2_caption': 'The selected case and artwork feed the Three.js viewer. The model defines the camera opening. The lights determine how clearly you can see it.',
+        'compare_lead': 'Start with the flat view, then rotate the case in the light and inspect the camera opening.',
+        'verified_lead': 'Our team merged the changes in PRs #97, #98 and #99. My contributions included the lighting, the shape around the camera, smooth rotation and a fallback for missing previews.',
         'notes': (
-            ('07-operational-receipts.html', 'Cancelling a browser request', 7),
-            ('blog-weflow-06-durable-draft.html', 'A draft survives a restart', 16),
-            ('blog-ac-04-rollback-evidence.html', 'The version that boots tomorrow', 24),
+            ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
         'connections': (
             ('artisk-agent-product', 'React & TypeScript UI craft'),
