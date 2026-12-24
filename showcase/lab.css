@@ -5,6 +5,12 @@
   --accent:var(--blue);--accent-hover:var(--blue-deep);--line-subtle:#d8d6d2;--border:var(--line);
   --tint:var(--blue-wash);--ui:var(--font-reading);--gutter:clamp(1.1rem,5vw,4rem);--max-w:75rem
 }
+html[data-paper="forest"]{
+  --bg:var(--sheet);--paper:var(--sheet);--canvas:#eff3ec;--surface:var(--elevated);--card:var(--elevated);--panel:var(--elevated);
+  --code:#f3f6f0;--code-bg:var(--code);--text:var(--ink);--muted:var(--gray);
+  --accent:var(--blue);--accent-hover:var(--blue-deep);--line-subtle:#e5ece3;--border:var(--line);
+  --tint:var(--blue-wash);
+}
 body{background:var(--sheet);color:var(--ink);font-weight:420}
 html.embedded-lab .lab-masthead,body.embedded-lab .lab-masthead{display:none}
 body>header.lab-masthead{
@@ -27,7 +33,7 @@ body>header .gz-brand-mark{display:none}
 body>header .lab-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:.12rem clamp(.55rem,1.05vw,1.05rem)}
 body>header .lab-navigation a{font:530 .88rem/1.25 var(--ui);color:var(--gray);min-height:2.4rem;padding-block:.42rem;white-space:nowrap;transition:color 140ms ease}
 body>header .lab-navigation a[aria-current="page"]{color:var(--blue);font-weight:600}
-body>header .lab-navigation a:last-child{color:var(--blue);font-weight:560}
+body>header .lab-navigation a:last-of-type{color:var(--blue);font-weight:560}
 @media(hover:hover){
   body>header .brand:hover .brand-name{text-decoration:none}
   .lab-navigation a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.22rem}
@@ -57,6 +63,7 @@ main :is(.nb-btn,.sl-btn,.workspace button){font-weight:570}
 main .workspace .panel{background:var(--elevated);border-color:var(--line-subtle)}
 main .workspace .eyebrow{color:var(--blue);font:500 .85rem/1.44 var(--mono);letter-spacing:.02em}
 body.agent-continue-page{--paper:var(--sheet);--accent:var(--blue);--surface:#f5f4f1;background:var(--sheet)}
+html[data-paper="forest"] body.agent-continue-page{--surface:#f3f6f0}
 .agent-continue-page .showcase-hero:not(:has(aside)){display:block}
 .agent-continue-page .portfolio-section :is(.methodology-grid,.education-grid){grid-template-columns:1fr;gap:0}
 .agent-continue-page .portfolio-section .methodology-card{background:none;padding:1.65rem 0;border:0;border-top:1px solid var(--line)}

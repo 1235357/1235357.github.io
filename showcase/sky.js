@@ -53,8 +53,18 @@
   const wrapAngle = a => ((a + PI) % TURN + TURN) % TURN - PI;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const INK = '#121417';
-  const PAPER = '#fafaf8';
+  let INK = '#181715';
+  let PAPER = '#fbfaf8';
+  let ELEVATED = '#fffefa';
+  let ACCENT = '#002fa7';
+  let ROLE_V = '#155e4a';
+  let ROLE_T = '#7d5612';
+  let ROLE_E = '#9e3b28';
+  let ROLE_C = '#495163';
+  let STAR_ACCENT_RGBA = 'rgba(0, 47, 167, 0.48)';
+  let STAR_WARM_RGBA = 'rgba(140, 90, 24, 0.48)';
+  let IS_FOREST = false;
+
   const FOCAL = 4.2;
   const DEFAULT_YAW = -0.24;
   const DEFAULT_PITCH = 0.62;
@@ -118,21 +128,29 @@
     x: 0, y: 0, zCam: 0, persp: 1, r: rawStars.length ? 12 : 24,
   };
 
-  const starNodes = rawStars.map((st, idx) => ({
-    ...st,
-    uid: st.id || st.key || ('star-' + idx),
-    idx,
-    kind: 'star',
-    symbol: st.symbol || ['α', 'β', 'γ'][idx] || '★',
-    shortLabel: st.shortLabel || st.title,
-    orbitRole: st.orbitRole || ['inner-a', 'inner-b', 'outer-c'][idx] || 'outer-c',
-    mass: Number.isFinite(st.mass) && st.mass > 0 ? st.mass : 1,
-    color: st.color || ['#002fa7', '#155e4a', '#8c5a18'][idx % 3],
-    pigment: st.pigment || ['#dce6fa', '#d7ebe4', '#f3e5c4'][idx % 3],
-    labelInk: st.labelInk || st.color || INK,
-    baseRadius: 0.036,
-    wx: 0, wy: 0, wz: 0, x: 0, y: 0, zCam: 0, persp: 1, r: 12,
-  }));
+  const starNodes = rawStars.map((st, idx) => {
+    const baseColor = st.color || ['#002fa7', '#155e4a', '#8c5a18'][idx % 3];
+    const basePigment = st.pigment || ['#dce6fa', '#d7ebe4', '#f3e5c4'][idx % 3];
+    const baseLabelInk = st.labelInk || baseColor;
+    return {
+      ...st,
+      uid: st.id || st.key || ('star-' + idx),
+      idx,
+      kind: 'star',
+      symbol: st.symbol || ['α', 'β', 'γ'][idx] || '★',
+      shortLabel: st.shortLabel || st.title,
+      orbitRole: st.orbitRole || ['inner-a', 'inner-b', 'outer-c'][idx] || 'outer-c',
+      mass: Number.isFinite(st.mass) && st.mass > 0 ? st.mass : 1,
+      baseColor,
+      basePigment,
+      baseLabelInk,
+      color: baseColor,
+      pigment: basePigment,
+      labelInk: baseLabelInk,
+      baseRadius: 0.036,
+      wx: 0, wy: 0, wz: 0, x: 0, y: 0, zCam: 0, persp: 1, r: 12,
+    };
+  });
 
   const planetNodes = universe.planets.map((p, idx) => ({
     ...p,
@@ -145,9 +163,45 @@
     basePhase: p.phase ?? (idx * 1.05 - 2.3),
     baseRadius: p.radius ?? 0.060,
     tilt: p.tilt ?? (idx % 2 ? -0.28 : 0.24),
+    baseColor: p.color,
+    basePigment: p.pigment,
+    baseLabelInk: p.labelInk || p.color,
     labelInk: p.labelInk || p.color,
     wx: 0, wy: 0, wz: 0, x: 0, y: 0, zCam: 0, persp: 1, r: 16, pAngle: 0,
   }));
+
+  function readPaperTokens() {
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+    IS_FOREST = document.documentElement.dataset.paper === 'forest';
+    INK = tok('--ink', '#181715');
+    PAPER = tok('--sheet', '#fbfaf8');
+    ELEVATED = tok('--elevated', '#fffefa');
+    ACCENT = tok('--blue', '#002fa7');
+    ROLE_V = tok('--role-v', '#155e4a');
+    ROLE_T = tok('--role-t', '#7d5612');
+    ROLE_E = tok('--role-e', '#9e3b28');
+    ROLE_C = tok('--role-c', '#495163');
+    STAR_ACCENT_RGBA = IS_FOREST ? 'rgba(29, 59, 42, 0.44)' : 'rgba(0, 47, 167, 0.48)';
+    STAR_WARM_RGBA = IS_FOREST ? 'rgba(184, 107, 30, 0.46)' : 'rgba(140, 90, 24, 0.48)';
+    const mapAccent = hex => (hex && hex.toLowerCase() === '#002fa7' ? ACCENT : hex);
+    const mapPigment = hex => (IS_FOREST && hex && hex.toLowerCase() === '#dce6fa' ? '#dce7dc' : hex);
+    for (const st of starNodes) {
+      st.color = mapAccent(st.baseColor);
+      st.pigment = mapPigment(st.basePigment);
+      st.labelInk = mapAccent(st.baseLabelInk);
+    }
+    for (const p of planetNodes) {
+      p.color = mapAccent(p.baseColor);
+      p.pigment = mapPigment(p.basePigment);
+      p.labelInk = mapAccent(p.baseLabelInk);
+    }
+    for (const st of storylines) {
+      if (!st._baseColor) st._baseColor = st.color || '#002fa7';
+      st.color = mapAccent(st._baseColor);
+    }
+  }
+  readPaperTokens();
 
   const satNodes = universe.satellites.map((s, idx) => ({
     ...s,
@@ -728,7 +782,7 @@
       const x = ((fx % width) + width) % width;
       const y = ((fy % height) + height) % height;
       if (i % 7) {
-        fillCircle(x, y, i % 3 ? 0.85 : 1.3, 'rgba(52, 62, 86, 0.26)');
+        fillCircle(x, y, i % 3 ? 0.85 : 1.3, IS_FOREST ? 'rgba(34, 53, 41, 0.24)' : 'rgba(52, 62, 86, 0.26)');
       } else {
         const s = width < 440 ? 3.5 : i % 2 ? 5.6 : 4.1;
         drawPath(
@@ -736,7 +790,7 @@
             [x, y - s], [x + 1, y - 1], [x + s * 0.72, y], [x + 1, y + 1],
             [x, y + s], [x - 1, y + 1], [x - s * 0.72, y], [x - 1, y - 1],
           ],
-          i % 14 === 0 ? 'rgba(140, 90, 24, 0.48)' : 'rgba(0, 47, 167, 0.48)',
+          i % 14 === 0 ? STAR_WARM_RGBA : STAR_ACCENT_RGBA,
           1,
           true
         );
@@ -872,8 +926,8 @@
     g.globalAlpha = alpha;
 
     if (active) {
-      strokeCircle(0, 0, r + 3.4, '#002fa7', 1.6);
-      strokeCircle(0, 0, r + 1.2, '#7d5612', 1.15);
+      strokeCircle(0, 0, r + 3.4, ACCENT, 1.6);
+      strokeCircle(0, 0, r + 1.2, ROLE_T, 1.15);
     } else {
       g.save();
       g.setLineDash([2, 2.2]);
@@ -1031,15 +1085,15 @@
         if (!dest) continue;
         const isMutual = inSet.has(peerIdx) && outSet.has(peerIdx);
         if (isMutual) {
-          arc3D(src, dest, '#9e3b28', 1.65, 0.18, false, 0.86);
-          arc3D(src, dest, '#002fa7', 1.45, 0.13, false, 0.86);
-          strokeCircle(dest.x, dest.y, dest.r + 3.2, '#002fa7', 1.4);
+          arc3D(src, dest, ROLE_E, 1.65, 0.18, false, 0.86);
+          arc3D(src, dest, ACCENT, 1.45, 0.13, false, 0.86);
+          strokeCircle(dest.x, dest.y, dest.r + 3.2, ACCENT, 1.4);
         } else if (inSet.has(peerIdx)) {
-          arc3D(dest, src, '#9e3b28', 1.5, 0.17, false, 0.84);
-          strokeCircle(dest.x, dest.y, dest.r + 2.8, '#9e3b28', 1.3);
+          arc3D(dest, src, ROLE_E, 1.5, 0.17, false, 0.84);
+          strokeCircle(dest.x, dest.y, dest.r + 2.8, ROLE_E, 1.3);
         } else {
-          arc3D(src, dest, '#002fa7', 1.5, 0.14, false, 0.84);
-          strokeCircle(dest.x, dest.y, dest.r + 2.8, '#002fa7', 1.3);
+          arc3D(src, dest, ACCENT, 1.5, 0.14, false, 0.84);
+          strokeCircle(dest.x, dest.y, dest.r + 2.8, ACCENT, 1.3);
         }
         ringedPeers.add(dest.uid);
       }
@@ -1089,7 +1143,7 @@
       const peer = byId.get(rel.peer);
       if (!peer) continue;
       const inLens = activeLens === 'all' || (matchesLens(src) && matchesLens(peer));
-      const color = rel.dir === 'in' ? '#9e3b28' : '#002fa7';
+      const color = rel.dir === 'in' ? ROLE_E : ACCENT;
       arc3D(src, peer, color, inLens ? 1.65 : 1.0, 0.19, !inLens, inLens ? 0.82 : 0.22);
       if (inLens) strokeCircle(peer.x, peer.y, peer.r + 3.8, color, 1.4);
       ringedPeers.add(peer.uid);
@@ -1500,7 +1554,7 @@
 
       if (selectedUid === 'sun' || hoverUid === 'sun') {
         fillCircle(0, 0, r + 4.5, PAPER);
-        strokeCircle(0, 0, r + 5.2, '#002fa7', 1.7);
+        strokeCircle(0, 0, r + 5.2, ACCENT, 1.7);
       }
 
       // Crisp draftsman Barycenter compass ring + 4 cardinal hairlines + 4-point warm gold/ink star.
@@ -1540,7 +1594,7 @@
 
     if (selectedUid === 'sun' || hoverUid === 'sun') {
       fillCircle(0, 0, r + 5, PAPER);
-      strokeCircle(0, 0, r + 5.5, '#002fa7', 1.8);
+      strokeCircle(0, 0, r + 5.5, ACCENT, 1.8);
     }
 
     g.save();
@@ -3700,6 +3754,26 @@
     }
   });
   document.addEventListener('visibilitychange', schedule);
+  function refreshPaperTokens() {
+    readPaperTokens();
+    if (storyPillsEl) {
+      const btns = [...storyPillsEl.querySelectorAll('button')];
+      storylines.forEach((st, idx) => {
+        if (btns[idx] && st.color) btns[idx].style.setProperty('--story-color', st.color);
+      });
+    }
+    const activeStory = storylines.find(st => st.id === activeStorylineId);
+    if (storyBar && activeStory?.color) storyBar.style.setProperty('--story-color', activeStory.color);
+    marks.clear();
+    paint();
+  }
+  window.addEventListener('sunlit:paperchange', refreshPaperTokens);
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(refreshPaperTokens).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-paper'],
+    });
+  }
   new IntersectionObserver(entries => {
     seen = entries[entries.length - 1].isIntersecting;
     schedule();

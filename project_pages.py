@@ -15,6 +15,36 @@ BRAND_MARK_HTML = (
     '</span>'
 )
 
+BRUSH_UNDERLINE_SVG = (
+    '<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true">'
+    '<path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg>'
+)
+
+PAPER_BOOT_SCRIPT = (
+    "<script>(function(){try{if(localStorage.getItem('sunlit-paper-variant')==='forest'){"
+    "document.documentElement.dataset.paper='forest';"
+    "var m=document.querySelector('meta[name=\"theme-color\"]');"
+    "if(m)m.setAttribute('content','#f8f9f5');"
+    "}}catch(e){}})();</script>"
+)
+
+PAPER_VARIANT_BUTTON = (
+    '<button type="button" class="paper-variant-btn" data-paper-toggle aria-pressed="false" '
+    'title="Switch paper ink: Sunlit Klein / Forest Ink">'
+    '<span class="paper-swatch" aria-hidden="true"></span>'
+    '<span class="paper-label">Forest ink</span></button>'
+)
+
+
+def _format_brief_h1(title):
+    words = title.split()
+    if len(words) >= 3:
+        head, tail = ' '.join(words[:-2]), ' '.join(words[-2:])
+        return f'{escape(head)} <em class="brush-accent">{escape(tail)}{BRUSH_UNDERLINE_SVG}</em>'
+    if len(words) == 2:
+        return f'{escape(words[0])} <em class="brush-accent">{escape(words[1])}{BRUSH_UNDERLINE_SVG}</em>'
+    return f'<em class="brush-accent">{escape(title)}{BRUSH_UNDERLINE_SVG}</em>'
+
 
 def render_main_navigation(*, path_prefix='', home_page=False, current=''):
     """Render the same destinations in every portfolio header."""
@@ -29,7 +59,7 @@ def render_main_navigation(*, path_prefix='', home_page=False, current=''):
     for key, label, href in destinations:
         current_attr = ' aria-current="true"' if key == current else ''
         links.append(f'<a href="{escape(href, quote=True)}"{current_attr}>{label}</a>')
-    return f'<nav aria-label="Main navigation">{"".join(links)}</nav>'
+    return f'<nav aria-label="Main navigation">{"".join(links)}{PAPER_VARIANT_BUTTON}</nav>'
 
 
 ARROW_DIAG_SVG = (
@@ -865,6 +895,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fbfaf8">
 <title>{escape(brief["title"])} — Project Brief — Zhentong Ye</title>
 <meta name="description" content="{escape(brief["subtitle"], quote=True)}">{social_metadata}
+{PAPER_BOOT_SCRIPT}
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page project-brief-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -876,7 +907,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="project-brief-hero-copy">
 <p class="brief-breadcrumb"><a href="../index.html#projects">Portfolio</a> / <span>Projects</span> / <span>{escape(brief["short_name"])}</span></p>
 <p class="eyebrow">{escape(brief["eyebrow"])}</p>
-<h1 id="brief-title">{escape(brief["title"])}</h1>
+<h1 id="brief-title">{_format_brief_h1(brief["title"])}</h1>
 <p class="hero-intro">{escape(brief["subtitle"])}</p>
 <p class="availability"><strong>{escape(brief["role"])}</strong> · {escape(brief["period"])}</p>
 <div class="hero-actions">{"".join(actions_html)}</div>

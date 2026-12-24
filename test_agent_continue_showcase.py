@@ -99,7 +99,19 @@ class AgentContinueShowcaseTest(unittest.TestCase):
         for css in (style, inspector):
             self.assertNotIn('html[data-theme="dark"]', css)
             self.assertNotIn('html[data-accent=', css)
+            self.assertNotIn('prefers-color-scheme: dark', css)
             self.assertIn('@media print', css)
+        for rel in (
+            'showcase/paper.css',
+            'showcase/resume.css',
+            'showcase/case.css',
+            'showcase/drawing.css',
+            'browser-rag/notebook.css',
+            'browser-rag/systems-lab.css',
+        ):
+            css = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertNotIn('html[data-theme="dark"]', css, rel)
+            self.assertNotIn('prefers-color-scheme: dark', css, rel)
         self.assertIn('#fbfaf8', style)
         self.assertIn('#ffffff', style)
         self.assertIn('#002fa7', style)
@@ -112,6 +124,13 @@ class AgentContinueShowcaseTest(unittest.TestCase):
             self.assertIn('#002fa7', fig_html)
             self.assertNotIn('[data-accent=', fig_html)
             self.assertIn('color-scheme: light', fig_html)
+        for archify in sorted((ROOT / 'figures').glob('*.archify.html')):
+            fig_html = archify.read_text(encoding='utf-8')
+            self.assertIn('data-theme="light"', fig_html, archify.name)
+            self.assertIn('<meta name="color-scheme" content="light">', fig_html, archify.name)
+            self.assertIn('color-scheme: light', fig_html, archify.name)
+            self.assertIn('.toolbar #btn-theme { display: none !important; }', fig_html, archify.name)
+            self.assertNotIn('prefers-color-scheme: dark', fig_html, archify.name)
 
 
 if __name__ == '__main__':

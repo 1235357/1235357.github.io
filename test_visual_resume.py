@@ -317,26 +317,61 @@ class Delivery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Escaped HTML link'):
                 build.validate_no_escaped_html_links(probe)
 
-        # 2. Zero rogue yellow-cream / off-palette hexes across active folio stylesheets & home.
+        # 2. Zero rogue yellow-cream / dark-mode / off-palette hexes across active folio stylesheets & home.
         forbidden = (
             '#faf8ef', '#fffdf6', '#f2f0e6', '#2945a4', '#fbf8ef', '#f2efe4',
             '#4f46e5', '#ffda9d', '#ffca62', '#ffcfad', '#fffdf7', '#fff8ea',
-            '#e1e9ff', '#448878', '#d77f66',
+            '#e1e9ff', '#448878', '#d77f66', '#100f0d', '#161513',
         )
-        for name in ('index.html', 'paper.css', 'resume.css', 'sky.css', 'case.css', 'lab.css'):
+        for name in ('index.html', 'paper.css', 'resume.css', 'sky.css', 'case.css', 'lab.css', 'drawing.css'):
             low = self.read(name).lower()
             for hx in forbidden:
                 self.assertNotIn(hx, low, f'{name} contains forbidden hex {hx}')
+            self.assertNotIn('prefers-color-scheme: dark', low, f'{name} contains dark media query')
+            self.assertNotIn('html[data-theme="dark"]', low, f'{name} contains dark theme selector')
 
         # 3. Source Serif 4 fonts copied & declared, unified masthead on figures/sources.html,
-        # and redundant spotlight/horizon-pill widgets removed from case-study wings.
+        # calligraphic H1 underlines, terracotta asterisk, Forest Ink toggle, and light-locked meta.
         for font_name in ('source-serif-4-latin-wght-normal.woff2', 'source-serif-4-latin-wght-italic.woff2'):
             self.assertTrue((self.stage / 'assets' / 'typography' / font_name).read_bytes().startswith(b'wOF2'))
-        self.assertIn('Source Serif 4', self.read('paper.css'))
+        paper_css = self.read('paper.css')
+        self.assertIn('Source Serif 4', paper_css)
+        self.assertIn('color-scheme:light', paper_css)
+        self.assertIn('html[data-paper="forest"]', paper_css)
+        self.assertIn('#f8f9f5', paper_css)
+        self.assertIn('#1d3b2a', paper_css)
+
+        home_html = self.read('index.html')
+        self.assertIn('<meta name="color-scheme" content="light">', home_html)
+        self.assertIn('M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5', home_html)
+        self.assertIn('class="brush-accent"', home_html)
+        self.assertIn('class="brush-underline"', home_html)
+        self.assertIn('class="paper-variant-btn"', home_html)
+        self.assertIn("sunlit-paper-variant", home_html)
+
         sources = self.read('figures/sources.html')
         self.assertIn('class="masthead"', sources)
         self.assertIn('../paper.css?v=', sources)
+        self.assertIn('../paper-variant.js?v=', sources)
+        self.assertIn('<meta name="color-scheme" content="light">', sources)
+        self.assertIn('class="brush-accent"', sources)
+        self.assertIn('class="paper-variant-btn"', sources)
+
+        for extra_page in ('agent-continue.html', 'agent-continue/index.html', 'agent-continue/privacy.html', 'browser-rag/index.html'):
+            eh = self.read(extra_page)
+            self.assertIn('class="brush-accent"', eh, extra_page)
+            self.assertIn('class="brush-underline"', eh, extra_page)
+            self.assertIn('class="paper-variant-btn"', eh, extra_page)
+
         for path in (self.stage / 'projects').glob('*.html'):
             html = path.read_text(encoding='utf8')
             self.assertNotIn('tag-spotlight', html)
             self.assertNotIn('horizon-pill', html)
+            self.assertIn('class="brush-accent"', html, path.name)
+            self.assertIn('class="brush-underline"', html, path.name)
+            self.assertIn('class="paper-variant-btn"', html, path.name)
+
+        tokens_data = json.loads((build.ROOT / 'tokens' / 'sunlit-paper.json').read_text(encoding='utf8'))
+        self.assertNotIn('dark', tokens_data['theme'])
+        self.assertEqual(tokens_data['theme']['forest']['sheet']['$value'], '#f8f9f5')
+        self.assertEqual(tokens_data['theme']['forest']['accent']['$value'], '#1d3b2a')

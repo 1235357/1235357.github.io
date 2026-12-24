@@ -5,7 +5,7 @@ import re
 from html import escape
 from case_copy import CASES, revise
 from diagram_archive import CASE_DRAWINGS, publish_drawings
-from visual_resume import WORK, BOOK, home, related, masthead
+from visual_resume import WORK, BOOK, PAPER_VARIANT_BUTTON, home, related, masthead
 
 ALIASES = {
     'osef': 'projects/osef-video-evidence.html',
@@ -28,6 +28,7 @@ def bridge(dest, title):
     suffix = '' if '#' in dest else '+location.search+location.hash'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>{title}</title><meta name="robots" content="noindex">
 <link rel="canonical" href="{dest}">
 <script>location.replace({json.dumps(dest)}{suffix})</script>
@@ -161,7 +162,8 @@ def drawing_surface(text, slug):
 
 def reading_surface(text, filename, prefix):
     """Keep lab controls and runtime markup intact while aligning standalone pages."""
-    sheets = ''.join(f'<link rel="stylesheet" href="{prefix}{name}.css">' for name in ('paper', 'lab'))
+    variant_script = f'<script src="{prefix}paper-variant.js"></script>' if filename in {'index.html', 'inspector.html', 'notebook.html', 'systems-lab.html'} else ''
+    sheets = variant_script + ''.join(f'<link rel="stylesheet" href="{prefix}{name}.css">' for name in ('paper', 'lab'))
     if '</head>' in text:
         text = text.replace('</head>', sheets + '</head>', 1)
     else:
@@ -204,6 +206,7 @@ def reading_surface(text, filename, prefix):
                     f'<a href="{BOOK}" target="_top">Engineering notes</a>'
                     f'<a href="{prefix}index.html#universe" target="_top">3D Universe</a>'
                     f'<a href="{prefix}index.html" target="_top">Portfolio →</a>'
+                    f'{PAPER_VARIANT_BUTTON}'
                     f'</nav>'
                 )
                 hdr = re.sub(
@@ -229,7 +232,7 @@ def compose(root, stage, guard_path):
 
     for name in (
         'newsreader-normal.woff2', 'newsreader-italic.woff2', 'Newsreader-OFL.txt',
-        'paper.css', 'lab.css', 'drawing.css',
+        'paper.css', 'paper-variant.js', 'lab.css', 'drawing.css',
         'inter.woff2', 'Inter-OFL.txt',
         'resume.css', 'resume.js', 'case.css', 'case-cosmos.js', 'peek.css',
         'rough.js', 'rough-license.txt',
@@ -300,8 +303,11 @@ def compose(root, stage, guard_path):
         archify = path.parent == stage / 'figures' and path.name.endswith('.archify.html')
         if archify:
             s = drawing_surface(s, path.name.removesuffix('.archify.html'))
-        if path == stage / 'figures' / 'sources.html' and 'paper.css' in versions:
-            s = s.replace('href="../paper.css"', f'href="../paper.css?v={versions["paper.css"]}"', 1)
+        if path == stage / 'figures' / 'sources.html':
+            if 'paper.css' in versions:
+                s = s.replace('href="../paper.css"', f'href="../paper.css?v={versions["paper.css"]}"', 1)
+            if 'paper-variant.js' in versions:
+                s = s.replace('src="../paper-variant.js"', f'src="../paper-variant.js?v={versions["paper-variant.js"]}"', 1)
         if archify or path == index or path.parent == stage / 'projects' or lab or explorer:
             s = re.sub(r'((?:data-sketch|data-peek-thumb|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"', new_link, s)

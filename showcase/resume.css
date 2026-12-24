@@ -12,9 +12,15 @@ body.folio{margin:0;background:var(--sheet);color:var(--ink);font:400 1rem/1.5 v
 .profile{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(17.5rem,.58fr);gap:1.1rem 2.4rem;align-items:center;padding-block:clamp(.85rem,1.7vw,1.35rem) clamp(.95rem,1.8vw,1.35rem)}
 .profile-copy{position:relative;z-index:1}
 .status,.actions,.colophon,.links,.switches,.toggle,.planet,.pair,.selection-head,.studio-presets,.studio-badges,.satellite-strip{display:flex;flex-wrap:wrap;align-items:center}
-.status{font:560 .82rem/1.3 var(--font-reading);letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
-.profile h1{font-size:clamp(2.65rem,4.35vw,4.05rem);letter-spacing:-.043em;word-spacing:.045em;margin:.62rem 0 .78rem;line-height:1.01}
-.profile h1 em{font-style:italic;font-weight:450;color:var(--blue);white-space:nowrap}
+.status{gap:.48rem;font:560 .84rem/1.3 var(--font-reading);letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.status svg{width:1.15rem;height:1.15rem;flex:none;fill:none;stroke:var(--role-e);stroke-width:2.75;stroke-linecap:round}
+.profile h1{font-size:clamp(2.65rem,4.35vw,4.05rem);letter-spacing:-.043em;word-spacing:.045em;margin:.62rem 0 .88rem;line-height:1.03}
+h1 em.brush-accent,.profile h1 em{font-style:italic;font-weight:445;color:var(--blue);position:relative;display:inline-block;white-space:nowrap}
+h1 em.brush-accent svg,.profile h1 em svg{position:absolute;left:-0.02em;bottom:-0.19em;width:103%;height:0.18em;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.55;stroke-linecap:round}
+@media(max-width:420px){
+  h1 em.brush-accent,.profile h1 em{max-width:100%;white-space:normal}
+  h1 em.brush-accent svg,.profile h1 em svg{left:0;width:100%}
+}
 .intro{font:400 clamp(1.04rem,1.32vw,1.16rem)/1.58 var(--serif-prose);color:var(--body);max-width:52ch;text-wrap:pretty}
 .built{font-size:clamp(1rem,1.24vw,1.12rem);line-height:1.5;color:var(--body);max-width:58ch;text-wrap:pretty}
 .actions{gap:.55rem clamp(.78rem,1.3vw,1.2rem);margin-top:1rem;font-weight:535}

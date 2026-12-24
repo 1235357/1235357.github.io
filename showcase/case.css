@@ -2,7 +2,7 @@
 html:has(.planet-desk){scroll-padding-top:calc(var(--bar-size,3.9rem) + 1rem)}
 body.project-brief-page{
   --paper:var(--elevated);--canvas:var(--surface);--panel:var(--elevated);--soft:var(--surface);
-  --desk-bg:#f5f4f1;--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
+  --desk-bg:var(--surface);--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
   --ui:var(--font-reading);
   background:var(--desk-bg);font:410 1.055rem/1.62 var(--ui);color:var(--ink);
   overflow-x:clip;
@@ -194,8 +194,19 @@ body.project-brief-page .masthead .wrap{
 .project-brief-page .brief-breadcrumb a{font-weight:580;color:var(--blue);text-decoration:none}
 .project-brief-page .brief-breadcrumb a:hover{text-decoration:underline;text-underline-offset:.2em}
 .project-brief-page .project-brief-hero h1{
-  font:490 clamp(2.2rem,4.2vw,3.75rem)/1.04 var(--book);
-  letter-spacing:-.042em;margin:0 0 .85rem;text-wrap:balance;color:var(--ink);
+  font:490 clamp(2.2rem,4.2vw,3.75rem)/1.06 var(--book);
+  letter-spacing:-.042em;margin:0 0 .95rem;text-wrap:balance;color:var(--ink);
+}
+h1 em.brush-accent,.profile h1 em{
+  font-style:italic;font-weight:445;color:var(--blue);position:relative;display:inline-block;white-space:nowrap;
+}
+h1 em.brush-accent svg,.profile h1 em svg{
+  position:absolute;left:-0.02em;bottom:-0.19em;width:103%;height:0.18em;overflow:visible;
+  pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.55;stroke-linecap:round;
+}
+@media(max-width:420px){
+  h1 em.brush-accent,.profile h1 em{max-width:100%;white-space:normal}
+  h1 em.brush-accent svg,.profile h1 em svg{left:0;width:100%}
 }
 .project-brief-page .eyebrow,.project-brief-page #project-scope .section-heading{display:none}
 .project-brief-page .project-brief-hero .availability{font:435 .98rem/1.45 var(--ui);margin:0;padding:0;border:0;max-width:none;color:var(--gray)}

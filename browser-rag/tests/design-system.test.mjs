@@ -132,9 +132,53 @@ test('profile, articles and lab retain the same semantic colors and UI family', 
   assert.equal(notebook['--ui'], 'var(--font-reading)');
   assertRoles(declarations(style, ':root'), {code: '--soft', scope: '--scope-ink'}, 'reading', siteRoles);
   assertRoles(lab, {code: '--code', scope: '--warm'}, 'lab', siteRoles);
-  for (const path of ['build.py', 'portfolio.py', 'browser-rag/inspector.html', 'browser-rag/notebook.html']) {
+  for (const path of ['build.py', 'portfolio.py', 'browser-rag/inspector.html', 'browser-rag/notebook.html', 'browser-rag/systems-lab.html']) {
     assert.match(read(path), /<meta name="color-scheme" content="light">/, path);
   }
+});
+
+test('sunlit-paper.json replaces dark mode with optional Forest Ink light variant and zero dark hexes', () => {
+  const raw = read('tokens/sunlit-paper.json');
+  assert.doesNotMatch(raw, /Midnight Ink|#100f0d|#161513|#faf8ef/i);
+  const tokens = JSON.parse(raw);
+  assert.equal(tokens.theme.dark, undefined, 'dark theme object must be purged');
+  assert.equal(tokens.theme.light.sheet.$value, '#fbfaf8');
+  assert.equal(tokens.theme.light.accent.$value, '#002fa7');
+  assert.equal(tokens.theme.forest.sheet.$value, '#f8f9f5');
+  assert.equal(tokens.theme.forest.elevated.$value, '#ffffff');
+  assert.equal(tokens.theme.forest.surface.$value, '#f3f6f0');
+  assert.equal(tokens.theme.forest.surface2.$value, '#eff3ec');
+  assert.equal(tokens.theme.forest.ink.$value, '#18261d');
+  assert.equal(tokens.theme.forest.body.$value, '#223529');
+  assert.equal(tokens.theme.forest.muted.$value, '#5b6d62');
+  assert.equal(tokens.theme.forest.accent.$value, '#1d3b2a');
+  assert.equal(tokens.theme.forest.accentHover.$value, '#13281c');
+  assert.equal(tokens.theme.forest.accentSoft.$value, '#e8efe6');
+  assert.equal(tokens.theme.forest.line.$value, '#dce3da');
+  assert.equal(tokens.theme.forest.lineSubtle.$value, '#e5ece3');
+  assert.equal(tokens.theme.forest.lineStrong.$value, '#c5d1c3');
+  assert.equal(tokens.theme.forest.ok.$value, '#1b6e3d');
+  assert.equal(tokens.theme.forest.warn.$value, '#b86b1e');
+  assert.equal(tokens.theme.forest.danger.$value, '#9e3b28');
+  assert.equal(tokens.theme.forest.context.$value, '#4a5d52');
+
+  for (const cssPath of [
+    'showcase/paper.css',
+    'style.css',
+    'browser-rag/inspector.css',
+    'browser-rag/notebook.css',
+    'browser-rag/systems-lab.css',
+  ]) {
+    const css = read(cssPath);
+    assert.doesNotMatch(css, /prefers-color-scheme\s*:\s*dark|html\[data-theme="dark"\]/i, cssPath);
+    assert.match(css, /html\[data-paper="forest"\]/, cssPath);
+    assert.match(css, /#f8f9f5/, cssPath);
+    assert.match(css, /#1d3b2a/, cssPath);
+    assert.match(css, /h1\s+em\.brush-accent/, cssPath);
+  }
+  const drawingCss = read('showcase/drawing.css');
+  assert.doesNotMatch(drawingCss, /html\[data-theme="dark"\]/i);
+  assert.match(drawingCss, /color-scheme:\s*light/);
 });
 
 test('every tracked figure carries the shared light palette and interface policy', () => {

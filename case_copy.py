@@ -2,7 +2,38 @@
 from html import escape
 import re
 
-from visual_resume import BOOK
+from visual_resume import BOOK, BRUSH_UNDERLINE_SVG
+
+CASE_H1_ACCENTS = {
+    'agent-continue': 'browser to Linux',
+    'artisk-agent-product': 'four specialists',
+    'browser-rag-evidence-inspector': 'the right PDF',
+    'cs496-support-evidence-gate': 'suggesting a fix',
+    'debate-engine': 'change a review?',
+    'financial-rag': 'financial answer',
+    'heterogeneous-systems': 'a large model',
+    'llava-gi': 'repeated images',
+    'newspulse-cs310': 'yesterday’s news',
+    'osef-video-evidence': 'an action plan',
+    'qwen-tool-call-controller': 'call a tool',
+    'spartina-studio': '3D phone case',
+    'weflow-harness': 'a private chat',
+    'wku-ecommerce-agent': 'busy days',
+    'wku-overseas-lead-qualification': 'a second look?',
+    'zebra-techdocs': 'Zebra guide',
+}
+
+
+def _format_case_h1(title, slug):
+    phrase = CASE_H1_ACCENTS.get(slug)
+    if phrase and phrase in title:
+        before, after = title.split(phrase, 1)
+        return (
+            f'{escape(before)}'
+            f'<em class="brush-accent">{escape(phrase)}{BRUSH_UNDERLINE_SVG}</em>'
+            f'{escape(after)}'
+        )
+    return escape(title)
 
 ORBIT_ORDER = (
     'agent-continue',
@@ -1685,7 +1716,8 @@ def revise(text, slug, work):
             flags=re.S,
         )
     text = re.sub(r'<title>.*?</title>', f'<title>{title_esc} · Zhentong Ye</title>', text, count=1)
-    text = re.sub(r'(<h1[^>]*>).*?</h1>', lambda m: m[1] + title_esc + '</h1>', text, count=1, flags=re.S)
+    h1_html = _format_case_h1(title, slug)
+    text = re.sub(r'(<h1[^>]*>).*?</h1>', lambda m: m[1] + h1_html + '</h1>', text, count=1, flags=re.S)
     text = re.sub(r'<p class="(?:hero-intro|case-path-link)">.*?</p>', '', text, flags=re.S)
     text = text.replace('Practicum contributor (Forge) &amp; author (CS 496)', 'Northwestern Forge contributor · CS 496 prototype author')
     text = text.replace('Builder · Zhentong Ye', 'Independent project')

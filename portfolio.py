@@ -1,6 +1,6 @@
 """Public personal homepage; authored copy is separate from the static builder."""
 from html import escape
-from project_pages import BRAND_MARK_HTML, render_main_navigation
+from project_pages import BRAND_MARK_HTML, PAPER_BOOT_SCRIPT, render_main_navigation
 from atlas import render_atlas_stage
 from rag_reading import CHAPTERS
 
@@ -154,6 +154,7 @@ def render_home(profile, *, public_release=False, stylesheet_href='style.css', d
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fbfaf8">
 <title>{text(profile['name'])} — AI projects &amp; engineering</title>
 <meta name="description" content="{text(profile["intro"])}">
+{PAPER_BOOT_SCRIPT}
 <link rel="stylesheet" href="{text(stylesheet_href)}"></head><body class="portfolio-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header portfolio-header" data-portfolio-home><a class="wordmark" href="index.html">{BRAND_MARK_HTML}<span class="wordmark-text">ZHENTONG YE <span>/ {label}</span></span></a>

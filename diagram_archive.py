@@ -4,6 +4,7 @@ import json
 from xml.etree import ElementTree as ET
 
 from editable_diagrams import interactive_scene
+from visual_resume import BRUSH_UNDERLINE_SVG, PAPER_BOOT_SCRIPT
 
 
 CASE_DRAWINGS = {
@@ -94,15 +95,18 @@ def publish_drawings(root, stage, guard_path, masthead):
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#fbfaf8">
 <title>Archived diagrams · Zhentong Ye</title>
+{PAPER_BOOT_SCRIPT}
 <link rel="stylesheet" href="../paper.css">
+<script defer src="../paper-variant.js"></script>
 <style>
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--sheet);color:var(--ink);font:400 1rem/1.6 var(--font-reading)}}
 main{{max-width:52rem;margin:clamp(1.6rem,4vw,2.8rem) auto 4rem;padding:0 clamp(1rem,3vw,2rem);overflow-wrap:anywhere}}
 h1,h2,summary{{font:540 1.5rem/1.18 var(--book);letter-spacing:-.028em;margin:0;color:var(--ink)}}
-h1{{font-size:clamp(2.1rem,5.2vw,3rem);letter-spacing:-.04em;margin-bottom:.75rem}}
+h1{{font-size:clamp(2.1rem,5.2vw,3rem);letter-spacing:-.04em;margin-bottom:.85rem}}
 main>p,section>p,details>p{{font:400 1.05rem/1.68 var(--serif-prose);color:var(--body);margin:.55rem 0 .85rem;max-width:66ch}}
 section,details{{border-top:1px solid var(--line);padding:1.45rem 0}}
 section:target{{border-color:var(--blue)}}
@@ -110,7 +114,7 @@ summary{{cursor:pointer}}ul{{padding-left:1.25rem;margin:.5rem 0 0}}li{{margin-b
 main a{{color:var(--blue);text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}}
 main a:hover{{text-decoration-color:currentColor}}
 </style></head><body>{masthead('../')}<main>
-<h1>Archived diagrams</h1>
+<h1>Archived <em class="brush-accent">diagrams{BRUSH_UNDERLINE_SVG}</em></h1>
 <p>Each drawing describes the version shown. Open the interactive view for the full route
 or choose a panel for one step. Download the Excalidraw file to edit the labels, boxes and arrows.</p>
 <p><a href="#two-lifecycles">Financial reports</a> · <a href="#reader-owned-rag">Browser lab</a> ·

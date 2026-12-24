@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Sunlit Paper 2.0 (light) and Midnight Ink 2.0 (dark) design tokens shared across the engineering portfolio, interactive browser labs, and field notes.",
+  "$description": "Sunlit Paper 2.0 (Klein default) and Sunlit Paper · Forest Ink (optional light variant) design tokens shared across the engineering portfolio, interactive browser labs, and field notes.",
   "theme": {
     "light": {
       "$description": "Sunlit Paper 2.0 — archival paper ground with International Klein Blue and printmaking mineral accents.",
@@ -90,64 +90,92 @@
         "$description": "Soft slate wash"
       }
     },
-    "dark": {
-      "$description": "Midnight Ink 2.0 — low-glare reading night theme paired with Sunlit Paper 2.0.",
+    "forest": {
+      "$description": "Sunlit Paper · Forest Ink — optional botanical light paper variant paired with Sunlit Paper · Klein.",
       "$type": "color",
       "sheet": {
-        "$value": "#100f0d",
-        "$description": "Primary night page ground"
+        "$value": "#f8f9f5",
+        "$description": "Primary botanical paper ground"
       },
       "elevated": {
-        "$value": "#161513",
-        "$description": "Elevated night card and reading surface"
+        "$value": "#ffffff",
+        "$description": "Elevated card and reading paper surface"
       },
       "surface": {
-        "$value": "#161513",
-        "$description": "Secondary night panel and rail canvas"
+        "$value": "#f3f6f0",
+        "$description": "Secondary panel, workbench, and sidebar canvas"
+      },
+      "surface2": {
+        "$value": "#eff3ec",
+        "$description": "Recessed subtle surface and hover tint"
       },
       "ink": {
-        "$value": "#f4f3ef",
-        "$description": "Primary night display ink"
+        "$value": "#18261d",
+        "$description": "Primary high-contrast heading and display ink"
       },
       "body": {
-        "$value": "#e2e0da",
-        "$description": "Long-form night reading prose ink"
+        "$value": "#223529",
+        "$description": "Long-form reading prose ink"
       },
       "muted": {
-        "$value": "#b9b7b2",
-        "$description": "Secondary night metadata and caption ink"
+        "$value": "#5b6d62",
+        "$description": "Secondary captions, metadata, and helper text"
       },
       "line": {
-        "$value": "#393833",
-        "$description": "Primary night hairline rule and border"
+        "$value": "#dce3da",
+        "$description": "Primary hairline rule and border"
       },
       "lineSubtle": {
-        "$value": "#2f2e2a",
-        "$description": "Subtle night divider"
+        "$value": "#e5ece3",
+        "$description": "Subtle divider and table row border"
+      },
+      "lineStrong": {
+        "$value": "#c5d1c3",
+        "$description": "Stronger structural rule and input border"
       },
       "accent": {
-        "$value": "#8ab0ff",
-        "$description": "Luminous Klein Blue accent on dark surfaces"
+        "$value": "#1d3b2a",
+        "$description": "Deep Forest Ink primary interactive accent"
       },
       "accentHover": {
-        "$value": "#c2d6ff",
-        "$description": "Bright Klein Blue hover state on dark surfaces"
+        "$value": "#13281c",
+        "$description": "Deep Forest Ink hover and active state"
       },
       "accentSoft": {
-        "$value": "#212b3d",
-        "$description": "Soft blue night highlight wash"
+        "$value": "#e8efe6",
+        "$description": "Soft botanical sage wash for highlights and callouts"
       },
       "ok": {
-        "$value": "#6fc7ae",
-        "$description": "Celadon green on dark surfaces"
+        "$value": "#1b6e3d",
+        "$description": "Botanical green for verified and passing states"
+      },
+      "okSoft": {
+        "$value": "#eaf5ee",
+        "$description": "Soft botanical green wash for verification callouts"
       },
       "warn": {
-        "$value": "#e5be73",
-        "$description": "Warm ochre on dark surfaces"
+        "$value": "#b86b1e",
+        "$description": "Warm amber ochre for caution and comparison cues"
+      },
+      "warnSoft": {
+        "$value": "#f8f1e7",
+        "$description": "Soft amber wash for warning callouts"
       },
       "danger": {
-        "$value": "#e8957e",
-        "$description": "Terracotta coral on dark surfaces"
+        "$value": "#9e3b28",
+        "$description": "Mineral terracotta for errors, refusals, and blocked states"
+      },
+      "dangerSoft": {
+        "$value": "#faf1ef",
+        "$description": "Soft terracotta wash for failure callouts"
+      },
+      "context": {
+        "$value": "#4a5d52",
+        "$description": "Slate-pine neutral for context cues"
+      },
+      "contextSoft": {
+        "$value": "#eff3f0",
+        "$description": "Soft slate-pine wash"
       }
     }
   },

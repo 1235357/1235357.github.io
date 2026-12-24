@@ -4,6 +4,26 @@ from html import escape
 
 BOOK = 'https://1235357.github.io/agent-delivery-handbook/notes/'
 
+BRUSH_UNDERLINE_SVG = (
+    '<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true">'
+    '<path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg>'
+)
+
+PAPER_BOOT_SCRIPT = (
+    "<script>(function(){try{if(localStorage.getItem('sunlit-paper-variant')==='forest'){"
+    "document.documentElement.dataset.paper='forest';"
+    "var m=document.querySelector('meta[name=\"theme-color\"]');"
+    "if(m)m.setAttribute('content','#f8f9f5');"
+    "}}catch(e){}})();</script>"
+)
+
+PAPER_VARIANT_BUTTON = (
+    '<button type="button" class="paper-variant-btn" data-paper-toggle aria-pressed="false" '
+    'title="Switch paper ink: Sunlit Klein / Forest Ink">'
+    '<span class="paper-swatch" aria-hidden="true"></span>'
+    '<span class="paper-label">Forest ink</span></button>'
+)
+
 
 @dataclass(frozen=True)
 class Work:
@@ -281,7 +301,8 @@ def masthead(prefix=''):
       <a href="{prefix}index.html#projects">Work</a>
       <a href="{prefix}index.html#background">Experience</a>
       <a href="{prefix}index.html#labs">Labs</a>
-      <a href="{BOOK}">Engineering notes ↗</a></nav>
+      <a href="{BOOK}">Engineering notes ↗</a>
+      {PAPER_VARIANT_BUTTON}</nav>
     </div></header>"""
 
 
@@ -289,8 +310,10 @@ def page(title, body):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>{escape(title)}</title><meta name="theme-color" content="#fbfaf8">
 <meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Explore my AI and frontend work. Trace a stalled command, check a figure against its source, or turn a 3D phone case in the light.">
+{PAPER_BOOT_SCRIPT}
 <link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css"><link rel="stylesheet" href="sky.css">
 <noscript><style>.toggle,.switches,.studio-controls{{display:none}}</style></noscript>
@@ -693,8 +716,8 @@ def home():
     return page('Zhentong (Tony) Ye · Applied AI & Frontend Engineering', f'''
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
-        <p class="status">Northwestern MSCS · Seeking Summer 2027 internship</p>
-        <h1>I build tools for people <br>using <em>AI agents.</em></h1>
+        <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Northwestern MSCS · Seeking Summer 2027 internship</p>
+        <h1>I build tools for people <br>using <em class="brush-accent">AI agents.{BRUSH_UNDERLINE_SVG}</em></h1>
         <p class="intro">I’m Tony, a computer science master’s student at Northwestern. When an agent stops halfway through a task, how do you know what ran? I built Agent Continue to help you find where it stopped.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the project map ↓</a>

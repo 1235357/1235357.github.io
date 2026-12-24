@@ -5,8 +5,9 @@
 @font-face{font-family:"Source Serif 4";src:url("assets/typography/source-serif-4-latin-wght-normal.woff2") format("woff2");font-style:normal;font-weight:200 900;font-display:swap}
 @font-face{font-family:"Source Serif 4";src:url("assets/typography/source-serif-4-latin-wght-italic.woff2") format("woff2");font-style:italic;font-weight:200 900;font-display:swap}
 :root{
-  --sheet:#fbfaf8;--elevated:#fffefa;--surface:#f5f4f1;--surface-2:#ecebe7;
-  --ink:#181715;--body:#2b2926;--gray:#585653;
+  color-scheme:light;
+  --sheet:#fbfaf8;--paper:#fbfaf8;--elevated:#fffefa;--surface:#f5f4f1;--canvas:#f5f4f1;--surface-2:#ecebe7;
+  --ink:#181715;--body:#2b2926;--gray:#585653;--muted:#585653;
   --blue:#002fa7;--blue-deep:#001f75;--blue-wash:#ebf0fc;
   --line:#c7c4c0;--line-subtle:#d8d6d2;--line-strong:#aba9a4;
   --book:Newsreader,Georgia,serif;--serif-prose:"Source Serif 4",Georgia,serif;--mono:var(--font-code);
@@ -17,6 +18,29 @@
   --role-v:#155e4a;--role-v-bg:#edf6f3;--role-v-rule:#84bfa9;
   --role-c:#495163;--role-c-bg:#f2f3f6;--role-c-rule:#b6bcc8;
   --ease-out:cubic-bezier(0.23,1,0.32,1);
+}
+html[data-paper="forest"]{
+  color-scheme:light;
+  --sheet:#f8f9f5;--paper:#f8f9f5;--elevated:#ffffff;--surface:#f3f6f0;--canvas:#eff3ec;--surface-2:#eff3ec;
+  --ink:#18261d;--body:#223529;--gray:#5b6d62;--muted:#5b6d62;
+  --blue:#1d3b2a;--blue-deep:#13281c;--blue-wash:#e8efe6;
+  --line:#dce3da;--line-subtle:#e5ece3;--line-strong:#c5d1c3;
+  --role-d:#1f5378;--role-d-bg:#eaf1f6;--role-d-rule:#9bb8ce;
+  --role-v:#1b6e3d;--role-v-bg:#eaf5ee;--role-v-rule:#8ec4a3;
+  --role-t:#b86b1e;--role-t-bg:#f8f1e7;--role-t-rule:#d9b38c;
+  --role-e:#9e3b28;--role-e-bg:#faf1ef;--role-e-rule:#d99b8e;
+  --role-c:#4a5d52;--role-c-bg:#eff3f0;--role-c-rule:#b5c2ba;
+}
+h1 em.brush-accent,.profile h1 em{
+  font-style:italic;font-weight:445;color:var(--blue);position:relative;display:inline-block;white-space:nowrap;
+}
+h1 em.brush-accent svg,.profile h1 em svg{
+  position:absolute;left:-0.02em;bottom:-0.19em;width:103%;height:0.18em;overflow:visible;
+  pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.55;stroke-linecap:round;
+}
+@media(max-width:420px){
+  h1 em.brush-accent,.profile h1 em{max-width:100%;white-space:normal}
+  h1 em.brush-accent svg,.profile h1 em svg{left:0;width:100%}
 }
 .wrap{width:var(--frame);margin-inline:auto}
 .portfolio-page,.reading-page{--ink:inherit;--line:inherit}
@@ -42,10 +66,25 @@
   text-decoration:none;padding-block:.42rem;white-space:nowrap;
   transition:color 140ms ease;
 }
-.masthead nav a:last-child{color:var(--blue)}
+.masthead nav a:last-of-type{color:var(--blue)}
 .masthead nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.25em}
-.masthead nav a:last-child:hover{color:var(--blue-deep)}
+.masthead nav a:last-of-type:hover{color:var(--blue-deep)}
 .masthead .signature:hover{text-decoration:none}
+.paper-variant-btn{
+  appearance:none;display:inline-flex;align-items:center;gap:.38rem;
+  padding:.26rem .58rem;min-height:1.9rem;border-radius:999px;
+  border:1px solid var(--line);background:var(--elevated);color:var(--gray);
+  font:530 .79rem/1.2 var(--font-reading);cursor:pointer;white-space:nowrap;flex:none;
+  transition:border-color 140ms ease,color 140ms ease,background-color 140ms ease,transform 120ms ease;
+}
+.paper-variant-btn:hover{border-color:var(--blue);color:var(--ink);background:var(--blue-wash)}
+.paper-variant-btn:active{transform:scale(0.97)}
+.paper-variant-btn .paper-swatch{
+  width:9px;height:9px;border-radius:50%;flex:none;
+  background:#1d3b2a;border:1px solid rgba(24,23,21,.22);
+  transition:background-color 140ms ease;
+}
+html[data-paper="forest"] .paper-variant-btn .paper-swatch{background:#002fa7}
 @media(max-width:52rem){
   :root{--frame:calc(100% - 2rem)}
   .masthead .wrap{flex-wrap:wrap;min-height:0;gap:.12rem .75rem;padding:.42rem 0 .28rem}
@@ -53,6 +92,7 @@
   .masthead .signature img{width:1.75rem;height:1.75rem;flex:0 0 1.75rem}
   .masthead nav{gap:.08rem .68rem;flex-wrap:wrap;width:100%;justify-content:flex-start}
   .masthead nav a{font-size:.82rem;min-height:2.35rem;display:inline-flex;align-items:center}
+  .paper-variant-btn{min-height:2.1rem;padding:.24rem .54rem;font-size:.77rem}
 }
 @media(max-width:24rem){:root{--frame:calc(100% - 1.5rem)}.masthead nav{gap:.08rem .58rem}.masthead nav a{font-size:.79rem}}
-@media print{.masthead nav{display:none}}
+@media print{.masthead nav,.paper-variant-btn{display:none}}

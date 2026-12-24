@@ -75,16 +75,58 @@ const measureSameOriginFrame = iframe => {
   } catch {}
 };
 
-// Single Qingzhi light theme: clear legacy overrides.
+// Light-locked Sunlit Paper policy: clear legacy dark/accent overrides and bind optional Klein <-> Forest toggle.
 if (document.documentElement?.dataset && canInspectManagedFrames) {
+  const PAPER_STORAGE_KEY = 'sunlit-paper-variant';
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('portfolioTheme');
       localStorage.removeItem('portfolioAccent');
+      if (localStorage.getItem(PAPER_STORAGE_KEY) === 'forest') {
+        document.documentElement.dataset.paper = 'forest';
+      }
     }
   } catch {}
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.accent;
+
+  const getPaperVariant = () => (document.documentElement.dataset.paper === 'forest' ? 'forest' : 'klein');
+  const syncPaperButtons = variant => {
+    const isForest = variant === 'forest';
+    const meta = document.querySelector?.('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isForest ? '#f8f9f5' : '#fbfaf8');
+    for (const btn of document.querySelectorAll('.paper-variant-btn, [data-paper-toggle]')) {
+      btn.setAttribute('aria-pressed', String(isForest));
+      const label = btn.querySelector?.('.paper-label');
+      if (label) label.textContent = isForest ? 'Klein ink' : 'Forest ink';
+    }
+  };
+  const applyPaperVariant = (variant, persist = true) => {
+    const next = variant === 'forest' ? 'forest' : 'klein';
+    if (next === 'forest') document.documentElement.dataset.paper = 'forest';
+    else delete document.documentElement.dataset.paper;
+    if (persist) {
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem(PAPER_STORAGE_KEY, next); } catch {}
+    }
+    syncPaperButtons(next);
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('sunlit:paperchange', { detail: { variant: next } }));
+    }
+  };
+  syncPaperButtons(getPaperVariant());
+  if (!window.__sunlitPaperBound) {
+    window.__sunlitPaperBound = true;
+    document.addEventListener?.('click', event => {
+      const btn = event.target?.closest?.('.paper-variant-btn, [data-paper-toggle]');
+      if (!btn) return;
+      applyPaperVariant(getPaperVariant() === 'forest' ? 'klein' : 'forest');
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === PAPER_STORAGE_KEY) {
+        applyPaperVariant(event.newValue === 'forest' ? 'forest' : 'klein', false);
+      }
+    });
+  }
 }
 
 // Project card headers use zero-CPU static Sunlit Paper Swiss dot-matrix CSS art (no canvas loop).

@@ -638,7 +638,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     )
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">PART I · DOCUMENT RAG FIELD GUIDE</p>
-<h1 id="guide-title">From a document<br>to an answer<br><em>you can inspect.</em></h1>
+<h1 id="guide-title">From a document<br>to an answer<br><em class="brush-accent">you can inspect.<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
 <p class="rag-intro">Work one financial RAG example from raw filing to verified answer, then compare how access scopes, product versions, and serving routes reuse the same checks.</p>
 <div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start Ch 01</a><a href="#reading-path">Five-step path</a>''' + evidence_jump + '''</div>
 <p class="rag-meta">5 core notes · 5 deeper dives''' + notebook_summary_line + '''</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Python repo:</strong> BGE evidence-only baseline; TF-IDF retrieval and optional table-cell lookup, not generated answers.</p></div>

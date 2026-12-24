@@ -41,6 +41,49 @@
     return bodiesBySlug.get(idOrSlug) || bodiesById.get(idOrSlug) || null;
   }
 
+  // 0. Paper variant toggle ('klein' default | 'forest') shared across origin.
+  function initPaperVariantToggle() {
+    const STORAGE_KEY = 'sunlit-paper-variant';
+    const root = document.documentElement;
+    const getVariant = () => (root?.dataset?.paper === 'forest' ? 'forest' : 'klein');
+    const syncButtons = variant => {
+      const isForest = variant === 'forest';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isForest ? '#f8f9f5' : '#fbfaf8');
+      for (const btn of document.querySelectorAll('.paper-variant-btn, [data-paper-toggle]')) {
+        btn.setAttribute('aria-pressed', String(isForest));
+        const label = btn.querySelector('.paper-label');
+        if (label) label.textContent = isForest ? 'Klein ink' : 'Forest ink';
+      }
+    };
+    const applyVariant = (variant, persist = true) => {
+      const next = variant === 'forest' ? 'forest' : 'klein';
+      if (root?.dataset) {
+        if (next === 'forest') root.dataset.paper = 'forest';
+        else delete root.dataset.paper;
+      }
+      if (persist) {
+        try { if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, next); } catch {}
+      }
+      syncButtons(next);
+      window.dispatchEvent(new CustomEvent('sunlit:paperchange', { detail: { variant: next } }));
+    };
+    syncButtons(getVariant());
+    if (!window.__sunlitPaperBound) {
+      window.__sunlitPaperBound = true;
+      document.addEventListener('click', event => {
+        const btn = event.target?.closest?.('.paper-variant-btn, [data-paper-toggle]');
+        if (!btn) return;
+        applyVariant(getVariant() === 'forest' ? 'klein' : 'forest');
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === STORAGE_KEY) {
+          applyVariant(event.newValue === 'forest' ? 'forest' : 'klein', false);
+        }
+      });
+    }
+  }
+
   // 1. Hydrate all inline interactive Condition-Shift Sandboxes.
   function initSandboxes() {
     const sandboxes = [...document.querySelectorAll('.case-sandbox[data-sandbox]')];
@@ -268,8 +311,17 @@
       return node;
     };
 
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (name, fb) => cs.getPropertyValue(name).trim() || fb;
+    const accentInk = tok('--blue', '#002fa7');
+    const elevatedBg = tok('--elevated', '#fffefa');
+    const lineInk = tok('--line', '#c7c4c0');
+    const lineSubtleInk = tok('--line-subtle', '#d8d6d2');
+    const grayInk = tok('--gray', '#585653');
+
     const centerName = shortPlanetLabel(slug, slot.dataset.planetName || slug);
-    const centerInk = slot.dataset.planetColor || '#002fa7';
+    const rawCenterInk = slot.dataset.planetColor || '#002fa7';
+    const centerInk = rawCenterInk.toLowerCase() === '#002fa7' ? accentInk : rawCenterInk;
     const centerFill = slot.dataset.planetPigment || '#a4bdff';
 
     // Gather up to 3 connected planets and up to 3 linked notes from the rendered graph panel.
@@ -285,8 +337,8 @@
     const cx = 122, cy = 96;
     // Soft hand-inked orbital rings.
     svg.append(
-      el('ellipse', { cx, cy, rx: 64, ry: 42, fill: 'none', stroke: '#c7c4c0', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
-      el('ellipse', { cx, cy, rx: 94, ry: 65, fill: 'none', stroke: '#d8d6d2', 'stroke-width': 0.9 })
+      el('ellipse', { cx, cy, rx: 64, ry: 42, fill: 'none', stroke: lineInk, 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
+      el('ellipse', { cx, cy, rx: 94, ry: 65, fill: 'none', stroke: lineSubtleInk, 'stroke-width': 0.9 })
     );
 
     const edgesGroup = el('g');
@@ -302,7 +354,8 @@
       const targetSlug = anchor.dataset.peekPlanet || '';
       const body = resolveBody(targetSlug);
       const dotEl = anchor.querySelector('.planet-dot');
-      const ink = body?.color || dotEl?.style.getPropertyValue('--dot-ink') || '#002fa7';
+      const rawInk = body?.color || dotEl?.style.getPropertyValue('--dot-ink') || '#002fa7';
+      const ink = rawInk.toLowerCase() === '#002fa7' ? accentInk : rawInk;
       const fill = body?.pigment || dotEl?.style.getPropertyValue('--dot-fill') || '#a4bdff';
       const rawTitle = anchor.querySelector('strong')?.textContent?.trim() || targetSlug;
       const shortTitle = shortPlanetLabel(targetSlug, rawTitle);
@@ -320,7 +373,7 @@
       if (anchor.dataset.caption) gLink.dataset.caption = anchor.dataset.caption;
       gLink.append(
         el('circle', { cx: x, cy: y, r: 6.6, fill, stroke: ink, 'stroke-width': 1.5 }),
-        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: '#fffefa' })
+        el('circle', { cx: x - 2, cy: y - 2, r: 1.4, fill: elevatedBg })
       );
       const label = el('text', {
         x: x,
@@ -344,14 +397,14 @@
 
       edgesGroup.append(el('line', {
         x1: cx, y1: cy, x2: x, y2: y,
-        stroke: '#585653', 'stroke-opacity': 0.36, 'stroke-width': 1, 'stroke-dasharray': '2.5 2.5',
+        stroke: grayInk, 'stroke-opacity': 0.36, 'stroke-width': 1, 'stroke-dasharray': '2.5 2.5',
       }));
 
       const gLink = el('a', { href: anchor.getAttribute('href') || (BOOK_BASE + url), class: 'mini-node' });
       gLink.dataset.peekNote = url;
       gLink.append(el('polygon', {
         points: `${x},${y - 5.2} ${x + 5.2},${y} ${x},${y + 5.2} ${x - 5.2},${y}`,
-        fill: '#fffefa', stroke: '#002fa7', 'stroke-width': 1.35,
+        fill: elevatedBg, stroke: accentInk, 'stroke-width': 1.35,
       }));
       const label = el('text', {
         x: x,
@@ -372,7 +425,7 @@
         d: `M ${cx - 11} ${cy - 3} Q ${cx} ${cy + 3} ${cx + 11} ${cy - 4}`,
         fill: 'none', stroke: centerInk, 'stroke-opacity': 0.4, 'stroke-width': 1.1,
       }),
-      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: '#fffefa' })
+      el('circle', { cx: cx - 4.2, cy: cy - 4.2, r: 2.3, fill: elevatedBg })
     );
     const centerLabel = el('text', {
       x: cx,
@@ -564,9 +617,11 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   }
 
+  initPaperVariantToggle();
   initSandboxes();
   initSpotlightAndOutline();
   enrichGraphPanels();
   renderLocalConstellation();
   initObsidianPeek();
+  window.addEventListener('sunlit:paperchange', renderLocalConstellation);
 })();

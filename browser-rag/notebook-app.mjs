@@ -2937,7 +2937,50 @@ function setupControls(sourceExample) {
   }
 }
 
+function initPaperVariantToggle() {
+  const STORAGE_KEY = 'sunlit-paper-variant';
+  const root = document.documentElement;
+  if (!root?.dataset) return;
+  const getVariant = () => (root.dataset.paper === 'forest' ? 'forest' : 'klein');
+  const syncButtons = variant => {
+    const isForest = variant === 'forest';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isForest ? '#f8f9f5' : '#fbfaf8');
+    for (const btn of document.querySelectorAll('.paper-variant-btn, [data-paper-toggle]')) {
+      btn.setAttribute('aria-pressed', String(isForest));
+      const label = btn.querySelector('.paper-label');
+      if (label) label.textContent = isForest ? 'Klein ink' : 'Forest ink';
+    }
+  };
+  const applyVariant = (variant, persist = true) => {
+    const next = variant === 'forest' ? 'forest' : 'klein';
+    if (next === 'forest') root.dataset.paper = 'forest';
+    else delete root.dataset.paper;
+    if (persist) { try { localStorage.setItem(STORAGE_KEY, next); } catch {} }
+    syncButtons(next);
+    window.dispatchEvent(new CustomEvent('sunlit:paperchange', { detail: { variant: next } }));
+  };
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'forest') root.dataset.paper = 'forest';
+    else if (stored === 'klein') delete root.dataset.paper;
+  } catch {}
+  syncButtons(getVariant());
+  if (!window.__sunlitPaperBound) {
+    window.__sunlitPaperBound = true;
+    document.addEventListener('click', event => {
+      const btn = event.target?.closest?.('.paper-variant-btn, [data-paper-toggle]');
+      if (!btn) return;
+      applyVariant(getVariant() === 'forest' ? 'klein' : 'forest');
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === STORAGE_KEY) applyVariant(event.newValue === 'forest' ? 'forest' : 'klein', false);
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initPaperVariantToggle();
   initEmbedMode();
   const params = new URLSearchParams(window.location.search);
   const sourceExample = params.get('collection') === PROJECT_SOURCE_COLLECTION.id

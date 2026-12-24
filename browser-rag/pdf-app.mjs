@@ -16,11 +16,55 @@ import {createRetrievalInspectionView} from './retrieval-inspection-view.mjs';
 import {createSampleFinancialPdfFile} from './sample-financial-pdf.mjs';
 import {DEFAULT_RRF_K,computeReciprocalRankFusion,rankBm25Candidates} from './bm25-retrieval.mjs';
 
-function syncAccentFromHost(_window,document){
+function syncAccentFromHost(window,document){
+  const STORAGE_KEY='sunlit-paper-variant';
   const rootEl=document?.documentElement;
   if(!rootEl||typeof rootEl.dataset!=='object')return;
   rootEl.dataset.theme='light';
   delete rootEl.dataset.accent;
+  const getVariant=()=>rootEl.dataset.paper==='forest'?'forest':'klein';
+  const syncButtons=variant=>{
+    const isForest=variant==='forest';
+    const meta=typeof document.querySelector==='function'?document.querySelector('meta[name="theme-color"]'):null;
+    if(meta)meta.setAttribute('content',isForest?'#f8f9f5':'#fbfaf8');
+    if(typeof document.querySelectorAll!=='function')return;
+    for(const btn of document.querySelectorAll('.paper-variant-btn, [data-paper-toggle]')){
+      btn.setAttribute('aria-pressed',String(isForest));
+      const label=typeof btn.querySelector==='function'?btn.querySelector('.paper-label'):null;
+      if(label)label.textContent=isForest?'Klein ink':'Forest ink';
+    }
+  };
+  const applyVariant=(variant,persist=true)=>{
+    const next=variant==='forest'?'forest':'klein';
+    if(next==='forest')rootEl.dataset.paper='forest';
+    else delete rootEl.dataset.paper;
+    if(persist){try{window?.localStorage?.setItem(STORAGE_KEY,next);}catch{}}
+    syncButtons(next);
+    if(typeof window?.dispatchEvent==='function'&&typeof window?.CustomEvent==='function'){
+      window.dispatchEvent(new window.CustomEvent('sunlit:paperchange',{detail:{variant:next}}));
+    }
+  };
+  try{
+    const stored=window?.localStorage?.getItem(STORAGE_KEY);
+    if(stored==='forest')rootEl.dataset.paper='forest';
+    else if(stored==='klein')delete rootEl.dataset.paper;
+  }catch{}
+  syncButtons(getVariant());
+  if(window&&!window.__sunlitPaperBound){
+    window.__sunlitPaperBound=true;
+    if(typeof document.addEventListener==='function'){
+      document.addEventListener('click',event=>{
+        const btn=event.target?.closest?.('.paper-variant-btn, [data-paper-toggle]');
+        if(!btn)return;
+        applyVariant(getVariant()==='forest'?'klein':'forest');
+      });
+    }
+    if(typeof window.addEventListener==='function'){
+      window.addEventListener('storage',event=>{
+        if(event.key===STORAGE_KEY)applyVariant(event.newValue==='forest'?'forest':'klein',false);
+      });
+    }
+  }
 }
 function installFrameAutoHeight(window,document){
   let isEmbedded=false;

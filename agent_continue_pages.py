@@ -1,6 +1,6 @@
 """Dedicated Agent Continue showcase, public extension home, and privacy pages."""
 from html import escape
-from project_pages import BRAND_MARK_HTML, render_main_navigation
+from project_pages import BRAND_MARK_HTML, BRUSH_UNDERLINE_SVG, PAPER_BOOT_SCRIPT, render_main_navigation
 
 
 def _page_shell(title, description, *, path_prefix='', stylesheet_href='style.css',
@@ -12,6 +12,7 @@ def _page_shell(title, description, *, path_prefix='', stylesheet_href='style.cs
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fbfaf8">
 <title>{escape(title)} — Zhentong Ye</title>
 <meta name="description" content="{escape(description, quote=True)}">
+{PAPER_BOOT_SCRIPT}
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page agent-continue-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -49,7 +50,7 @@ def render_agent_continue_showcase(*, public_release=False, stylesheet_href='sty
 <section class="personal-hero showcase-hero" aria-labelledby="ac-hero-title">
 <div>
 <p class="eyebrow">PART III · AGENT CONTINUE v6.3.0</p>
-<h1 id="ac-hero-title">Agent Continue<span>.</span></h1>
+<h1 id="ac-hero-title">Agent <em class="brush-accent">Continue.{BRUSH_UNDERLINE_SVG}</em></h1>
 <p class="hero-intro">I built Agent Continue to let an AI assistant run tools on my Windows PC and reach a private Linux machine.</p>
 <p class="availability">When a task stalls, I can see where it stopped. Did the browser connect? Did Windows accept the key? Did the tool reply?</p>
 <div class="hero-actions">
@@ -140,7 +141,7 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
 <section class="personal-hero showcase-hero" aria-labelledby="ac-sub-title">
 <div>
 <p class="eyebrow">AGENT CONTINUE · EXTENSION PORTAL</p>
-<h1 id="ac-sub-title">Agent Continue<span> Home</span></h1>
+<h1 id="ac-sub-title">Agent Continue <em class="brush-accent">Home{BRUSH_UNDERLINE_SVG}</em></h1>
 <p class="hero-intro">Run multi-step prompts across ChatGPT, Gemini, and Claude, with an optional local bridge to Windows tools and private Linux hosts.</p>
 <div class="hero-actions">
 <a class="primary-link" href="../agent-continue.html">Architecture &amp; Setup <span>→</span></a>
@@ -188,11 +189,11 @@ def render_agent_continue_home(*, public_release=False, stylesheet_href='../styl
 
 def render_agent_continue_privacy(*, public_release=False, stylesheet_href='../style.css',
                                   demo_script_href='../portfolio-demo.mjs'):
-    main_html = '''
+    main_html = f'''
 <section class="personal-hero showcase-hero" aria-labelledby="ac-priv-title">
 <div>
 <p class="eyebrow">AGENT CONTINUE · PRIVACY</p>
-<h1 id="ac-priv-title">Privacy<span> &amp; Trust</span></h1>
+<h1 id="ac-priv-title">Privacy <em class="brush-accent">&amp; Trust{BRUSH_UNDERLINE_SVG}</em></h1>
 <p class="hero-intro">When you send a prompt, it goes to the AI service you chose. Agent Continue stores the queue in your browser.</p>
 <div class="hero-actions">
 <a class="primary-link" href="index.html">Extension Portal <span>→</span></a>

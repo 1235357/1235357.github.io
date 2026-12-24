@@ -1,6 +1,6 @@
 """Dynamic Graphical Mind-Map / System Atlas Navigator GUI (atlas.html + embedded stage)."""
 from html import escape
-from project_pages import BRAND_MARK_HTML, render_main_navigation
+from project_pages import BRAND_MARK_HTML, BRUSH_UNDERLINE_SVG, PAPER_BOOT_SCRIPT, render_main_navigation
 from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS
 
 
@@ -275,10 +275,11 @@ def render_atlas_stage(*, path_prefix='', current_key='', available_pages=None,
     cards_block = '' if compact else f'<div class="atlas-pillar-grid">{"".join(fallback_groups)}</div>'
 
     heading_tag = 'h2' if compact else 'h1'
+    heading_inner = 'Project map' if compact else f'Project <em class="brush-accent">map{BRUSH_UNDERLINE_SVG}</em>'
     return f'''<section class="atlas-stage{" is-compact" if compact else ""}" data-atlas-root aria-labelledby="atlas-stage-title">
 <div class="atlas-head">
   <div>
-    <{heading_tag} id="atlas-stage-title">Project map</{heading_tag}>
+    <{heading_tag} id="atlas-stage-title">{heading_inner}</{heading_tag}>
     <p class="atlas-subtitle">Choose a project to see its articles. Select Compare projects to explore two approaches side by side.</p>
   </div>
   <div class="atlas-head-actions">{full_link}</div>
@@ -332,6 +333,7 @@ def render_atlas_page(*, public_release=False, stylesheet_href='style.css',
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#fbfaf8">
 <title>Project map — Zhentong Ye</title>
 <meta name="description" content="Interactive map connecting 6 engineering topics, 13 projects, 51 notes, and live browser labs.">
+{PAPER_BOOT_SCRIPT}
 <link rel="stylesheet" href="{escape(stylesheet_href, quote=True)}"></head>
 <body class="portfolio-page atlas-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
