@@ -335,7 +335,7 @@ def observatory():
                 </div>
               </div>
               <div class="sky-window" hidden>
-                <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll inside to zoom, drag to tilt in 3D, Shift+drag or arrow keys to pan, plus and minus to zoom, zero to reset, space to pause."></canvas>
+                <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll inside to zoom, drag to tilt in 3D, arrow keys to rotate, Shift+drag or Shift+arrow keys to pan, plus and minus to zoom, zero to reset zoom, R to reset the view, space to pause."></canvas>
                 <div class="sky-hint" hidden></div>
                 <div class="sky-3d-badge" aria-hidden="true">Scroll inside to zoom · Drag to tilt 3D · Click any star or planet</div>
               </div>
@@ -656,7 +656,7 @@ def home():
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Seeking a Summer 2027 internship</p>
         <h1>I build tools<br>for <em>AI agents.<svg viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-        <p class="intro">I’m Tony, a Northwestern MSCS student building AI agent applications end to end. I pair retrieval, permissions, and runtime checks with React, TypeScript, and 3D WebGL interfaces people can inspect and trust.</p>
+        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. I build AI applications that let people check where an answer came from and decide what an agent should do next.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the 3D universe ↓</a>
           <a class="cta-secondary" href="#projects">Try interactive demos ↓</a>
@@ -664,22 +664,16 @@ def home():
           <a href="{PROFILE}">LinkedIn ↗</a>
         </div>
       </div>
-      <aside class="hero-ledger" aria-label="Portfolio overview">
-        <div class="ledger-row"><b>6</b><span>Flagship systems with interactive demos below</span></div>
-        <div class="ledger-row"><b>51</b><span>Linked engineering notes in the open handbook</span></div>
-        <div class="ledger-row"><b>3D</b><span>Tilt, filter, and trace every connection live</span></div>
-        <div class="ledger-legend" aria-hidden="true">
-          <span style="--dot:#002fa7">Agents</span>
-          <span style="--dot:#155e4a">Frontend &amp; 3D</span>
-          <span style="--dot:#334268">RAG &amp; Triage</span>
-          <span style="--dot:#7d5612">Research</span>
-        </div>
+      <aside class="jump-work" aria-label="Explore three projects">
+        <a href="#agent-continue"><i></i><span><small>Agent Continue</small>Resume an interrupted task</span>↘</a>
+        <a href="#nvidia-rag"><i></i><span><small>Financial RAG</small>Trace a figure to its source</span>↘</a>
+        <a href="#spartina-studio"><i></i><span><small>Spartina Studio</small>See how light changes a 3D model</span>↘</a>
       </aside>
     </section>
     {observatory()}
     <section id="projects" aria-label="Selected work">
       <header class="selection">
-        <div class="selection-head"><h2>Selected work</h2><small>Six flagship systems · switch planets or test each condition</small></div>
+        <div class="selection-head"><h2>Selected work</h2><small>Choose a project to try it</small></div>
         {index_links()}
       </header>
       <div class="stage" id="demo">{panels}</div>

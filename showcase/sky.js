@@ -2854,7 +2854,11 @@
         }
       });
     }
+    // Replacing the step buttons during keyboard or pointer exploration loses the target.
+    storyStepsEl?.addEventListener('focusin', pauseStoryTour);
+    storyStepsEl?.addEventListener('pointerenter', pauseStoryTour);
     if (storyAutoBtn) {
+      storyAutoBtn.disabled = reduced.matches;
       storyAutoBtn.addEventListener('click', () => {
         dismissBadge();
         autoTour = !autoTour;
@@ -3281,9 +3285,25 @@
   }
 
   // In-place theater full-view toggle (zero modal dialog trap!).
+  // Remember only the siblings this overlay disabled, leaving other inert regions alone.
+  const theaterBackground = new Set();
   function toggleTheater(force) {
     const next = typeof force === 'boolean' ? force : !observatory.classList.contains('is-theater');
     observatory.classList.toggle('is-theater', next);
+    if (next) {
+      for (let pane = observatory; pane && pane !== document.body; pane = pane.parentElement) {
+        for (const sibling of pane.parentElement.children) {
+          if (sibling !== pane && sibling instanceof HTMLElement && !sibling.inert) {
+            sibling.inert = true;
+            theaterBackground.add(sibling);
+          }
+        }
+      }
+      theaterBtn?.focus({ preventScroll: true });
+    } else {
+      for (const sibling of theaterBackground) sibling.inert = false;
+      theaterBackground.clear();
+    }
     if (theaterBtn) {
       theaterBtn.setAttribute('aria-pressed', String(next));
       theaterBtn.textContent = next ? 'Exit full view' : 'Full view';
@@ -3482,6 +3502,8 @@
 
   // Context-aware wheel routing: always zoom smoothly inside the 3D canvas while leaving page & inspector scroll free.
   canvas.addEventListener('wheel', e => {
+    // Reserve modified wheel / trackpad pinch for browser magnification.
+    if (e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     dismissBadge();
     pauseStoryTour();
@@ -3669,6 +3691,7 @@
   }
 
   reduced.addEventListener('change', e => {
+    if (storyAutoBtn) storyAutoBtn.disabled = e.matches;
     if (e.matches) {
       setPaused(true);
       pauseStoryTour();
