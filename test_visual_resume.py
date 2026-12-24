@@ -34,6 +34,16 @@ class Delivery(unittest.TestCase):
         for page in ('index.html', 'projects/spartina-studio.html'):
             self.assertIn('href="' + dest + '"', self.read(page))
 
+    def test_case_and_demo_open_the_same_passage(self):
+        home = self.read('index.html')
+        for work in WORK:
+            with self.subTest(project=work.brief):
+                expected = BOOK + work.chapter + '.html' + work.note_fragment
+                case = self.read('projects/' + work.brief + '.html')
+                actions = re.findall(r'<a href="([^"]+)">Read my notes ↗</a>', case)
+                self.assertEqual(actions, [expected])
+                self.assertIn('href="' + expected + '"', home)
+
     def test_each_illustrated_shortcut_targets_a_distinct_demo(self):
         import xml.etree.ElementTree as ET
         html = self.read("index.html")

@@ -73,7 +73,7 @@ def case(text, work):
             f'<div class="hero-actions">'
             f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
             f'{extra_cta}'
-            f'<a href="{BOOK}{work.chapter}.html">Read my notes ↗</a>'
+            f'<a href="{work.note_url}">Read my notes ↗</a>'
             f'<details><summary>More links</summary><div>'
         )
         text = re.sub(

@@ -30,6 +30,10 @@ class Work:
     note_fragment: str = ''
     note_preview: str = ''
 
+    @property
+    def note_url(self) -> str:
+        return f'{BOOK}{self.chapter}.html{self.note_fragment}'
+
 
 CLUSTER_LABELS = {
     'agents': 'Agents',
@@ -617,14 +621,13 @@ def panel(i, w):
         for n, (a, b) in enumerate(w.states)
     )
     cluster_name = CLUSTER_LABELS.get(w.cluster, w.cluster)
-    note_url = f'{BOOK}{w.chapter}.html{w.note_fragment}'
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
     <div class="story">
       <p class="index-no">0{i+1} / {escape(w.title)} <span class="cluster-pill">{escape(cluster_name)}</span></p>
       <h2 id="title-{i}" tabindex="-1">{escape(w.question)}</h2>
       <p class="built">{escape(w.role)}</p>
       {cue_strip(w)}
-      <p class="note-thread"><a class="wiki" href="{note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}" data-summary="{escape(w.note_preview)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
+      <p class="note-thread"><a class="wiki" href="{w.note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}" data-summary="{escape(w.note_preview)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
       <div class="links">
         <a class="primary" href="projects/{w.brief}.html">Case study →</a>
         <a href="{w.link[1]}">{escape(w.link[0])} ↗</a>
