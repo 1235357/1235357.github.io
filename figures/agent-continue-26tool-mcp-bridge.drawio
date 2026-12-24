@@ -43,7 +43,7 @@
         <mxCell id="e2" source="c2" target="c3" value="local" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#4f46e5;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" source="c3" target="c4" value="Windows policy" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="e3" source="c3" target="c4" value="Windows&lt;br&gt;policy" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;strokeColor=#ff6b35;strokeWidth=2.2;fontSize=13;fontStyle=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="964" y="326" />
