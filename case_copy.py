@@ -70,8 +70,8 @@ CASES = {
     ),
     'artisk-agent-product': (
         'One case history for four specialists',
-        'When a customer case moved between specialists at Artisk, switching screens forced teams to re-read notes and ask customers to repeat themselves. During my summer software engineering internship at Artisk Inc., I built four React and TypeScript views carrying structured case state across handoffs. I also modeled a 180-node, 571-edge concept graph, and my teammates and I wrote 41 checks blocking unsupported claims.',
-        'Each specialist sees the same case through a different view. My teammates and I wrote 41 checks for the app structure and citations.',
+        'I built four React and TypeScript views at Artisk so specialists could share a customer’s case history.',
+        'Suppose a customer says, “I already sent the documents.” If the next specialist sees that note, they can ask when the documents were sent instead of asking for them again.',
     ),
     'browser-rag-evidence-inspector': (
         'Keeping search highlights on the right PDF',
@@ -411,24 +411,18 @@ CASE_META = {
         'pigment': '#d7ebe4',
         'question': 'One case history across four views',
         'context_html': (
-            'When a customer case moved between specialists at Artisk, switching screens forced teams to re-read notes and repeat questions. '
-            'During my summer software engineering internship at Artisk Inc., I built four React and TypeScript specialist views that carry structured case state across handoffs. '
-            'I also modeled a 180-node, 571-edge concept graph, and my teammates and I wrote 41 checks blocking uncited claims alongside '
-            + _wiki_planet('financial-rag', 'Financial RAG')
-            + ' and '
-            + _wiki_planet('spartina-studio', 'Spartina Studio')
-            + '.'
+            'Imagine explaining a problem to one person and hearing the same question from the next. '
+            'At Artisk, the first specialist had already taken notes. The next screen needed to show them. '
+            'During my internship, I built four views in React and TypeScript so each specialist could pick up where the last one left off.'
         ),
-        'example_lead': (
-            'When each specialist opens a disconnected screen, intake notes stay behind in the first tab and recommendations arrive without traceable evidence.'
-        ),
+        'example_lead': 'Follow a case from intake to follow-up. At each handoff, look for the answer the customer gave at the start.',
         'idea_lead': (
-            'Forward one typed case payload across all four React and TypeScript views and ground recommendations in a 180-node, 571-edge concept graph. '
-            'A citation schema gate blocks unsupported claims before they render.'
+            'All four views read the same case history. I also modeled how related concepts connect so a specialist could trace a recommendation back to its source. '
+            'A separate check keeps a draft with a missing citation ID off the screen.'
         ),
-        'fig2_caption': 'Four React/TypeScript specialist views backed by the 180-node, 571-edge concept graph and 41 team architecture and citation checks.',
-        'compare_lead': 'Switch between siloed screens, shared case state, and an uncited recommendation to see how the handoff guard behaves.',
-        'verified_lead': 'Delivered during my Summer 2026 internship at Artisk Inc. (private repository); verified by 41 team architecture and citation checks across the 180-node, 571-edge graph.',
+        'fig2_caption': 'The four views share one case. The graph links 180 nodes through 571 connections.',
+        'compare_lead': 'Compare what the next specialist sees with and without shared notes. Then try a draft with a missing citation.',
+        'verified_lead': 'My teammates and I wrote 41 checks covering the app’s structure and citation rules. Artisk keeps the code private. The examples here illustrate how the handoff works.',
         'notes': (
             ('05-generation-is-not-verification.html', 'When the citation changes the answer', 5),
             ('02-contracts-before-services.html', 'A refusal and a timeout', 2),
@@ -451,29 +445,29 @@ CASE_META = {
                         ('3 · Advisory', 'Customer re-asked', 'stop'),
                         ('4 · Follow-up', 'Uncited draft', 'warn'),
                     ),
-                    'strong': 'Every screen boundary drops earlier answers and invites unsupported guesses.',
-                    'text': 'Specialists spend minutes piecing together history that the previous view already captured.',
+                    'strong': 'The second specialist has to ask the same question.',
+                    'text': 'The answer is still on the intake screen, out of sight of the next specialist.',
                 },
                 {
                     'label': 'Shared state + graph',
                     'steps': (
-                        ('1 · Intake', 'Typed payload', 'pass'),
-                        ('2 · Triage', 'State forwarded', 'pass'),
-                        ('3 · Advisory', '180 nodes · 571 edges', 'pass'),
-                        ('4 · Follow-up', '41 checks · PASS', 'pass'),
+                        ('1 · Intake', 'Answer saved', 'pass'),
+                        ('2 · Triage', 'Answer visible', 'pass'),
+                        ('3 · Advisory', 'History available', 'pass'),
+                        ('4 · Follow-up', 'History visible', 'pass'),
                     ),
                     'strong': 'All four React and TypeScript views read the same structured case history.',
-                    'text': 'The typed concept graph keeps recommendations inspectable across handoffs.',
+                    'text': 'The next specialist can ask a follow-up question right away.',
                 },
                 {
                     'label': 'Uncited claim blocked',
                     'steps': (
                         ('Graph query', '21 relations · 68 concepts', 'pass'),
                         ('Draft card', 'Missing citation ID', 'warn'),
-                        ('Citation guard', 'Blocked pre-UI', 'stop'),
+                        ('Citation guard', 'Draft withheld', 'stop'),
                     ),
-                    'strong': 'The citation schema halts unsupported recommendations before display.',
-                    'text': 'My teammates and I wrote 41 checks to enforce both app structure and citation integrity.',
+                    'strong': 'The draft is missing its citation ID.',
+                    'text': 'A valid ID lets someone find the source. They still need to check whether it supports the recommendation.',
                 },
             ),
         },

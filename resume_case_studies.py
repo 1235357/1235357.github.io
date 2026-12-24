@@ -96,7 +96,7 @@ RESUME_CASE_STUDIES = (
             (
                 'Continuous case handoffs',
                 'Built four React/TypeScript specialist views forwarding structured context payloads between screens.',
-                'Eliminated state loss across workflow stages.',
+                'Each view can display answers recorded during intake.',
             ),
             (
                 'Typed knowledge graph',
@@ -105,11 +105,11 @@ RESUME_CASE_STUDIES = (
             ),
             (
                 'Citation guard',
-                'Enforced a citation schema blocking unsupported recommendations before downstream use.',
-                'Verified by 41 architecture and citation tests.',
+                'Checked for a citation ID before showing a recommendation.',
+                'A missing ID keeps the draft off the screen.',
             ),
         ),
-        'boundary': 'During my software engineering internship at Artisk Inc., I built the four React/TypeScript specialist views that carry structured case state across handoffs, modeled the 180-node / 571-edge concept graph, and wrote 41 architecture and citation checks with the team. Enforcing citation schemas before downstream display adds validation overhead but blocks unsupported recommendations; Artisk retains the private source repository.',
+        'boundary': 'I built the four specialist views and modeled the concept graph. My teammates and I wrote 41 checks covering the app’s structure and citation rules. Artisk keeps the source code private.',
     },
     {
         'slug': 'spartina-studio',
