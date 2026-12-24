@@ -23,7 +23,11 @@ The Model Context Protocol (MCP) lets an assistant call tools on a mail server. 
 | --- | --- | --- |
 | **MCP tools** | 9 core read/draft/send | 27 (adds OAuth, durable jobs, grants) |
 | **Persistence** | Local draft store | Cloud database + worker queue |
-| **Send fence** | Send flags + single-use SHA-256 approval | Approval + grants + `UNKNOWN` crash state |
+| **Send fence** | Send flags + single-use SHA-256 approval | Approval for one job or a matching `auto_send` grant |
+
+Suppose a team lets its cloud assistant send order updates to one supplier. A colleague adds another supplier to Cc. Can the assistant still send the update on its own?
+
+The [cloud worker](https://github.com/Spartina-Technology/universal-email-mcp/blob/163adcfc387a484d600db3f307d92334e57efcdc/src/engine/jobs.ts#L294-L319) can use approval for that job or an active grant that permits automatic sending. The [grant check](https://github.com/Spartina-Technology/universal-email-mcp/blob/163adcfc387a484d600db3f307d92334e57efcdc/src/engine/grants.ts#L249-L270) includes To, Cc and Bcc. If the only grant covers the first supplier, the worker needs separate approval before sending to both.
 
 Follow the cloud path to the job store. If the worker stops, its replacement can read the last saved state. What if the provider accepted the email just before the worker stopped?
 
@@ -81,7 +85,7 @@ Both the 9-tool local stdio server and the 27-tool cloud HTTP server share the b
 
 <figure class="kunling-figure" id="email-mcp-9stdio-27cloud-figure">
 <div class="diagram-scroll-frame"><img src="figures/email-mcp-9stdio-27cloud-router.svg" alt="Universal Email MCP 9-tool local stdio vs 27-tool cloud HTTP router" loading="eager" decoding="async"></div>
-<figcaption>Both routes check approval before handing the message to a provider. <a href="figures/email-mcp-9stdio-27cloud-router.svg">SVG →</a> · <a href="figures/email-mcp-9stdio-27cloud-router.drawio">Draw.io →</a></figcaption>
+<figcaption>A desktop approval covers one draft. A cloud grant can cover several jobs within its scope. <a href="figures/email-mcp-9stdio-27cloud-router.svg">SVG →</a> · <a href="figures/email-mcp-9stdio-27cloud-router.drawio">Draw.io →</a></figcaption>
 </figure>
 
 Try the draft lock in the [Systems Lab](browser-rag/systems-lab.html). [Chapter 2](blog-email-02-sha256-approval.html) explains why an edit invalidates approval. [Chapter 3](blog-email-03-oauth-cloud-deploy.html) follows a cloud sign-in through OAuth and PKCE.
