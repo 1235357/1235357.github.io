@@ -60,7 +60,7 @@ node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/
 
 The test checks the saved pointers and release files. To find out which process answered, the Windows installer gained a separate release ID check. The linked CI run covers PowerShell 5.1 and 7. To check whether a connected client survives an upgrade, keep a client connected and try a request after the switch.
 
-- Overview: [Agent Continue brief](projects/agent-continue.html), [6-layer showcase](agent-continue.html), and [v5.9.1 release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1).
+- Overview: [Agent Continue brief](projects/agent-continue.html), [6-layer showcase](agent-continue.html), and [v6.3.0 release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v6.3.0).
 - Implementation and CI checks: dual-pointer swap logic in [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs#L596-L808), rollback tests in [`immutable-upgrade.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/immutable-upgrade.test.mjs#L211-L317), installer readback notes in [`bridge/README.md`](https://github.com/Spartina-Technology/agent-continue/blob/24947e58d184251ec5b4889327b19db2fb25367a/bridge/README.md#L39-L54), and the [Windows PowerShell CI run](https://github.com/Spartina-Technology/agent-continue/actions/runs/48757975447).
 
 ## What if power fails mid-swap? {#quick-unseen-self-check}

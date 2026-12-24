@@ -37,7 +37,7 @@ Trace each route in the diagram until you reach the Windows process. That’s wh
 
 <figure class="kunling-figure" id="ac-security-relay-figure">
 <div class="diagram-scroll-frame"><img src="figures/ac-mv3-gemini-guard-26tools.svg" alt="The browser checks page consent separately. Relayed HTTP and managed stdio requests reach a shared Windows tool policy, which applies pause and Computer Use settings." loading="eager" decoding="async"></div>
-<figcaption>Relayed HTTP and managed stdio both converge on the Windows policy evaluator (global pause first, tool capability second), while browser card consent remains an independent check. <a href="figures/ac-mv3-gemini-guard-26tools.svg">SVG →</a> · <a href="figures/ac-mv3-gemini-guard-26tools.drawio">Draw.io →</a></figcaption>
+<figcaption>Relayed HTTP and managed stdio both converge on the Windows policy evaluator (global pause first, tool capability second), while browser card consent remains an independent check. <a href="figures/ac-mv3-gemini-guard-26tools.svg">SVG →</a> · <a href="figures/ac-mv3-gemini-guard-26tools.excalidraw">Excalidraw →</a></figcaption>
 </figure>
 
 <a id="why-the-18-core-8-toggleable-computer-use-split-matters"></a>

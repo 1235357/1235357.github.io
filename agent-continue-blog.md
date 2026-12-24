@@ -1,6 +1,6 @@
 <a id="designing-agent-continue-v591-6-layer-health-diagnostics-multi-channel-relays-and-security-unified-mcp-control"></a>
 
-# Agent Continue v5.9.1: What a Connected Badge Can Tell You
+# Agent Continue: What a Connected Badge Can Tell You
 
 You restart your Windows laptop in the morning. The status badge in your browser turns green—the extension reached a process listening on your computer. You ask your assistant to read a local file, and the request still fails.
 
@@ -118,22 +118,22 @@ You can trace that decision tree without any private server. Suppose you inspect
 Inside L5, the bridge divides its 26 desktop tools into two groups: **18 core** tools for files, shells, pseudo-terminals (**PTY**), and SSH, plus **8 toggleable** Windows UI Automation (**UIA**) Computer Use tools that stay disabled unless you turn them on. That split also matches how Windows sessions behave: a shell or file command can still run on a locked PC, whereas clicking a button or inspecting a window requires an unlocked interactive desktop—and `POST /ext/self-test` isolates that difference directly by probing `echo` alongside `windows_status`. The diagram below shows how browser capture, local stdio, and SSH jump-host routes all pass through that single local policy boundary.
 
 <figure class="kunling-figure" id="agent-continue-26tool-bridge-figure">
-<div class="diagram-scroll-frame"><img src="figures/agent-continue-26tool-mcp-bridge.svg" alt="Agent Continue v5.9.1 26-tool MCP bridge separating 18 core lifecycle tools and 8 toggleable Computer Use UIA tools across Chrome MV3, Native Messaging stdio, and OpenSSH tunnels" loading="eager" decoding="async"></div>
-<figcaption>Tool boundary separating <code>18 core</code> lifecycle tools from 8 optional Computer Use UIA tools, with browser capture, native stdio, and SSH jump-host routes all evaluated by one Windows policy gate. <a href="figures/agent-continue-26tool-mcp-bridge.svg">SVG →</a> · <a href="figures/agent-continue-26tool-mcp-bridge.drawio">Draw.io →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/agent-continue-26tool-mcp-bridge.svg" alt="A queued browser tab and a separate permission check for Windows tools" loading="eager" decoding="async"></div>
+<figcaption>A tab can queue work before a Windows tool is available. An echo alone cannot prove desktop access. <a href="figures/agent-continue-26tool-mcp-bridge.svg">SVG →</a> · <a href="figures/agent-continue-26tool-mcp-bridge.excalidraw">Excalidraw →</a></figcaption>
 </figure>
 
 When handing a broken session to another engineer—or picking it up after a break—a diagnostic receipt records only what was actually observed (channel, first failing layer, and pause state) while leaving untested layers open, as shown below.
 
 <figure class="kunling-figure" id="agent-continue-session-handoff-figure">
 <div class="diagram-scroll-frame"><img src="figures/agent-continue-session-handoff.svg" alt="A diagnostic handoff records which local, transport, identity and tool checks completed, the observed pause state, and the next check for the operator." loading="eager" decoding="async"></div>
-<figcaption>Diagnostic handoff structure: carry forward the active channel, the first failing L1–L6 layer, and the pause state while keeping untested layers explicitly marked open. <a href="figures/agent-continue-session-handoff.svg">SVG →</a> · <a href="figures/agent-continue-session-handoff.drawio">Draw.io →</a></figcaption>
+<figcaption>Diagnostic handoff structure: carry forward the active channel, the first failing L1–L6 layer, and the pause state while keeping untested layers explicitly marked open. <a href="figures/agent-continue-session-handoff.svg">SVG →</a> · <a href="figures/agent-continue-session-handoff.excalidraw">Excalidraw →</a></figcaption>
 </figure>
 
 Extending that separation to remote Linux GPU machines keeps private hosts off the public internet entirely. As the four-layer diagram below illustrates, network split-routing, transport tunnels, the MCP protocol (`18 core` + 8 toggleable tools), and server-side authorization stay independent instead of collapsing into one toggle.
 
 <figure class="kunling-figure" id="ac-4layer-derivation-figure">
 <div class="diagram-scroll-frame"><img src="figures/ac-4layer-workflow-derivation.svg" alt="Four-layer Windows-to-Linux derivation separating Network and Split-Route, Transport Tunnel, Streamable HTTP MCP Protocol, and OAuth/Policy Authorization across browser MV3, Windows bridge, and private Linux GPU nodes" loading="eager" decoding="async"></div>
-<figcaption>Four-layer Windows-to-Linux boundary: split-routing, transport tunnels, the MCP tool protocol (18 core plus 8 toggleable tools), and OAuth/policy authorization remain separate controls. <a href="figures/ac-4layer-workflow-derivation.svg">SVG →</a> · <a href="figures/ac-4layer-workflow-derivation.drawio">Draw.io →</a></figcaption>
+<figcaption>One possible route from a browser to Linux. The six diagnostic checks answer different questions. <a href="figures/ac-4layer-workflow-derivation.svg">SVG →</a> · <a href="figures/ac-4layer-workflow-derivation.excalidraw">Excalidraw →</a></figcaption>
 </figure>
 
 <a id="applied-in-my-project-agent-continue-v591"></a>
@@ -145,7 +145,7 @@ I created Agent Continue at Spartina Technology to keep browser automation, loca
 Those loopback fixtures verify local HTTP policy and tool execution on one machine; they do not prove live availability of a hosted relay. For the next steps, [Chapter 2](blog-ac-02-security-relay.html) traces how the shared policy gate stops stale tool calls, and [Chapter 3](blog-ac-03-l1-l6-recovery.html) walks through L1–L6 reboot triage.
 
 - Project overview and interactive explorer: [Agent Continue brief](projects/agent-continue.html), [6-layer showcase](agent-continue.html), [portal](agent-continue/index.html), and [privacy policy](agent-continue/privacy.html).
-- Release and source checks: [v5.9.1 release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1), shared policy call sites in [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1422-L1452) and [`windows-full-mcp.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/native/desktop-commander/windows-full-mcp.mjs#L2293-L2317), backup cooldown in [`public-endpoint.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/public-endpoint.mjs#L532-L550), and loopback probe tests in [`bridge.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/v5.9.1/bridge/bridge.test.mjs#L2503).
+- Current diagrams follow [v6.3.0](https://github.com/Spartina-Technology/agent-continue/releases/tag/v6.3.0). Earlier source checks: [v5.9.1 release](https://github.com/Spartina-Technology/agent-continue/releases/tag/v5.9.1), shared policy call sites in [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1422-L1452) and [`windows-full-mcp.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/native/desktop-commander/windows-full-mcp.mjs#L2293-L2317), backup cooldown in [`public-endpoint.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/public-endpoint.mjs#L532-L550), and loopback probe tests in [`bridge.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/v5.9.1/bridge/bridge.test.mjs#L2503).
 
 <a id="quick-unseen-self-check"></a>
 

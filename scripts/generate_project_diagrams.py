@@ -2659,8 +2659,12 @@ def _strict_node_and_pill_audit(stem: str, svg_text: str) -> list[str]:
 def main() -> None:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     all_errors: list[str] = []
+    generated = 0
     for builder in BUILDERS:
         doc = builder()
+        if doc.stem in renderer.HANDBOOK_STEMS:
+            continue
+        generated += 1
         drawio_path = FIGURES_DIR / f"{doc.stem}.drawio"
         svg_path = FIGURES_DIR / f"{doc.stem}.svg"
         drawio_xml = build_drawio_xml(doc)
@@ -2681,7 +2685,7 @@ def main() -> None:
         for err in all_errors:
             print(f"CHECK FAIL: {err}", file=sys.stderr)
         sys.exit(1)
-    print(f"CHECK PASS: {len(BUILDERS)} Clear-Paper v6 project diagrams verified clean (0 warnings, 0 collisions).")
+    print(f"CHECK PASS: {generated} Clear-Paper v6 project diagrams verified clean (0 warnings, 0 collisions).")
 
 
 if __name__ == "__main__":

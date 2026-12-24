@@ -32,7 +32,7 @@ Follow the arrows from the browser to the tool. At each step, ask what had to wo
 
 <figure class="kunling-figure" id="ac-l1-l6-recovery-figure">
 <div class="diagram-scroll-frame"><img src="figures/ac-l1-l6-reboot-ladder.svg" alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." loading="eager" decoding="async"></div>
-<figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="figures/ac-l1-l6-reboot-ladder.drawio">Draw.io →</a></figcaption>
+<figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="figures/ac-l1-l6-reboot-ladder.excalidraw">Excalidraw →</a></figcaption>
 </figure>
 
 <a id="2-why-immutable-versioned-releases-5s-extself-test-close-the-upgrade-race"></a>

@@ -138,7 +138,16 @@ class Delivery(unittest.TestCase):
                 parts = scene['elements']
                 self.assertEqual(len(parts), len({e['id'] for e in parts}))
                 self.assertTrue(any(e['type'] == 'text' for e in parts))
-                self.assertTrue(any(e['type'] == 'arrow' for e in parts))
+                if source.stem == 'ac-l1-l6-reboot-ladder':
+                    # Independent checks. A flow arrow would imply a prerequisite.
+                    labels = [e['text'] for e in parts if e['type'] == 'text']
+                    checks = ['Browser', 'Device', 'Transport', 'Identity', 'Tools', 'Pause or revoke']
+                    for i, label in enumerate(checks, 1):
+                        self.assertEqual(labels.count(f'L{i} / {label}'), 1)
+                    self.assertIn('Preserve an active pause.', labels)
+                    self.assertFalse(any(e['type'] == 'arrow' for e in parts))
+                else:
+                    self.assertTrue(any(e['type'] == 'arrow' for e in parts))
         explorer = self.read('figures/agent-continue-architecture.html')
         for text in (explorer, self.read('agent-continue.html')):
             self.assertIn('agent-continue-architecture.excalidraw', text)

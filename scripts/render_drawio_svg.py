@@ -46,6 +46,8 @@ LEGACY_BEIGE_RE = re.compile(r"#(?:f2f0e9|f5f1e8|faf7f0|eee8dc|f8f7f4|e8dcc8|f7f
 
 CONTAINER_PREFIXES = ("lane", "zone", "pool", "hdr", "ftr")
 CONTAINER_IDS = frozenset(("panel", "tiers", "legend", "title", "hdr_title", "hdr_sub", "ftr_legend"))
+# Published from the handbook. Keep the old Draw.io files for existing links.
+HANDBOOK_STEMS = ('ac-4layer-workflow-derivation', 'ac-l1-l6-reboot-ladder', 'ac-mv3-gemini-guard-26tools', 'agent-continue-26tool-mcp-bridge', 'agent-continue-session-handoff', 'universal-email-mcp-oauth-and-modes')
 LEGACY_UNMANAGED_STEMS = frozenset()
 OSEF_OWNED_STEMS = frozenset(("osef-compatible-mass-pooling", "osef-evidence-fusion"))
 
@@ -1900,6 +1902,8 @@ def compile_directory(
     outputs: list[Path] = []
     all_errors: list[str] = []
     for drawio_path in targets:
+        if drawio_path.stem in HANDBOOK_STEMS:
+            continue
         warnings: list[str] | None = [] if check else None
         svg_text = render_drawio_to_svg(
             drawio_path,

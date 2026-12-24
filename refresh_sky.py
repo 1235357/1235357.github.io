@@ -21,6 +21,18 @@ def snapshot(path):
 
 if __name__ == '__main__':
     root = Path(__file__).resolve().parent
+    # Compare shared public diagrams before updating the reading index.
+    handbook = Path(sys.argv[1])/'notes/figures'
+    if not handbook.is_dir():
+        raise FileNotFoundError(handbook)
+    mismatches = []
+    for local in sorted((root/'figures').iterdir()):
+        peer = handbook/local.name
+        if local.suffix in {'.svg', '.excalidraw'} and peer.is_file():
+            if local.read_text(encoding='utf8') != peer.read_text(encoding='utf8'):
+                mismatches.append(local.name)
+    if mismatches:
+        raise ValueError('Review differing handbook diagrams: ' + ', '.join(mismatches))
     sky_index = root/'showcase/sky-index.js'
     sky_index.write_text(snapshot(Path(sys.argv[1])),encoding='utf8',newline='\n')
     write_universe_graph(sky_index, root/'showcase/universe-graph.js')
