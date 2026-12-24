@@ -23,6 +23,10 @@ The project pages use examples you can try locally. The [handbook](https://githu
 - **8-Cell Jupyter RAG Notebook (`browser-rag/notebook.html`)**: 64-document, 48-query interactive RAG pipeline (UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, SQL tables, claim checks).
 - **Local PDF / WebGPU Inspector (`browser-rag/inspector.html`)**: Client-side PDF.js 6.4.299 parsing, BM25 lexical recall, and optional WebGPU MiniLM / Qwen2.5-0.5B inference with pinned SHA-256 assets—zero document upload.
 
+## Checking for upstream changes
+
+Run `python scripts/check-project-sources.py` with GitHub CLI before a release. It compares eight public repositories with the commits used for these case studies and links to each new diff. Exit code 1 means a project changed. Exit code 2 means a source could not be checked. Review the actual behavior, the demo, the captions and the editable diagrams before changing a reference. A team's new feature may be outside the work described here.
+
 ## Local Build & Verification
 
 Requires Python 3.13+ and Node.js 24+:

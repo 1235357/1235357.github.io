@@ -28,7 +28,7 @@ window.knowledgeUniverse = {
    "c": "Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude) anchoring three mutually orbiting engineering pillars.",
    "e": "AI systems break at boundaries: agent permissions leak after ranking, flat mockups hide 3D geometry, and ungrounded answers cite the wrong cell or clip.",
    "d": "Couples Star α (Agents & Runtime), Star β (Frontend, 3D & WebGL), and Star γ (Evidence, RAG & Research) around one inspectable barycenter.",
-   "v": "3 core stars, 16 case studies, 51 linked engineering notes, 3 browser labs, 4 curated career storylines, and first-author arXiv research."
+   "v": "3 core stars, 15 active projects, 1 archived case, 51 linked engineering notes, 3 browser labs, 4 curated career storylines, and first-author arXiv research."
   }
  },
  "trinaryStars": [

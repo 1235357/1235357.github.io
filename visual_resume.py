@@ -308,7 +308,7 @@ def observatory():
       <div class="sky-head">
         <div class="sky-head-copy">
           <h2>Knowledge universe</h2>
-          <span class="sky-count"><span class="sky-stat">3 stars</span><span class="sky-stat">16 projects</span><span class="sky-stat">51 notes</span><span class="sky-stat">4 storylines</span></span>
+          <span class="sky-count"><span class="sky-stat">3 stars</span><span class="sky-stat">15 active projects</span><span class="sky-stat">51 notes</span><span class="sky-stat">4 storylines</span></span>
         </div>
         <div class="sky-lenses" role="group" aria-label="Filter constellation">
           <button type="button" data-lens="all" aria-pressed="true">All</button>

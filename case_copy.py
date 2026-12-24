@@ -147,6 +147,8 @@ CASES = {
 
 
 SOURCE_LINKS = {
+    'financial-rag': ('Compare two empty responses in the Python demo', 'https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42/README.md'),
+    'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
     'agent-continue': ('Check the scheduler tests for v6.3.0', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
     'weflow-harness': ('See where the keyword limit applies', 'https://github.com/1235357/weflow-harness/blob/c94f446796/weflow/rag/engine.py#L445-L470'),
     'zebra-techdocs': ('Explore the writer checks', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
@@ -510,7 +512,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Citation-grounded retrieval flow from PDF ingestion and UTF-16 offsets through hybrid BM25 + MiniLM WebGPU ranking to clickable PDF row highlights.',
         'compare_lead': 'Switch the fiscal year or drop Sovereign Cloud below to watch how the exact same table changes the verified share.',
-        'verified_lead': 'Evaluated on 64 financial documents and 48 notebook questions, backed by SHA-256 model checksums and 10 end-to-end engineering chapters.',
+        'verified_lead': 'The browser notebook uses 64 documents and 48 questions. The Python demo skips answer generation. Two requests can both return an empty answer with HTTP 200, even though only one found evidence. Check the citations and evidence_passed field.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
             ('03-ranking-is-not-confidence.html', 'The top hit had the wrong year', 3),
@@ -874,7 +876,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Three-valued precondition gate (MISSING -> Ask, FAILED -> Stop, MET -> Grounded Prompt) writing immutable offline JSON receipts.',
         'compare_lead': 'Change the technician’s supplied device details below to trigger ASK, STOP, or PASS.',
-        'verified_lead': 'Open-source Northwestern CS 496 Python prototype (cs496-evidence-agent) writing auditable local receipts with network calls disabled.',
+        'verified_lead': 'The Python prototype records the decision locally. A separate side panel prototype suggests passages from the same product and guide edition. A reviewer still needs to check the installed version.',
         'notes': (
             ('blog-cs496-evidence-agent.html', 'The right fix for a different device', 37),
             ('blog-cs496-02-audit-the-receipt.html', 'Following a sentence back to its source', 38),
