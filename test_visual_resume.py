@@ -196,7 +196,10 @@ class Delivery(unittest.TestCase):
         for marker in (
             'id="sky"',
             'class="sky-lenses"',
+            'class="sky-story-bar"',
             'class="sky-tools"',
+            'class="core-mode"',
+            'class="sky-lod-pill"',
             'class="tilt-reset"',
             'class="theater"',
             'class="sky-inspector"',
@@ -212,6 +215,8 @@ class Delivery(unittest.TestCase):
             self.assertTrue(item['next'])
             self.assertNotIn(n,item['next'])
         universe = json.loads(self.read('universe-graph.js').split(' = ', 1)[1].strip().rstrip(';'))
+        self.assertEqual(len(universe['trinaryStars']), 3)
+        self.assertEqual(len(universe['storylines']), 4)
         self.assertEqual(len(universe['planets']), 6)
         self.assertEqual([p['key'] for p in universe['planets']], [w.key for w in WORK])
         self.assertEqual(len(universe['satellites']), 14)
@@ -224,6 +229,8 @@ class Delivery(unittest.TestCase):
         self.assertIn('Reset zoom',page)
         # Every #sky-* target referenced from index.html or projects/*.html must exist in index.html.
         home_ids = set(re.findall(r'\bid="([^"]+)"', page))
+        for anchor_id in ('sky-sun', 'sky-star-agents', 'sky-star-frontend', 'sky-star-evidence'):
+            self.assertIn(anchor_id, home_ids)
         for src in [self.stage / 'index.html', *sorted((self.stage / 'projects').glob('*.html'))]:
             text = src.read_text(encoding='utf8')
             for frag in re.findall(r'href="(?:\.\./index\.html)?#(sky-[\w-]+)"', text):

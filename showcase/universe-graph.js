@@ -1,7 +1,9 @@
 window.knowledgeUniverse = {
- "version": 1,
+ "version": 2,
  "bookBase": "https://1235357.github.io/agent-delivery-handbook/notes/",
  "counts": {
+  "trinaryStars": 3,
+  "storylines": 4,
   "planets": 6,
   "satellites": 14,
   "activeProjects": 15,
@@ -9,7 +11,7 @@ window.knowledgeUniverse = {
   "labs": 3,
   "education": 2,
   "notes": 51,
-  "edges": 27
+  "edges": 34
  },
  "sun": {
   "id": "sun",
@@ -17,17 +19,284 @@ window.knowledgeUniverse = {
   "slug": "sun",
   "kind": "sun",
   "title": "Zhentong (Tony) Ye",
-  "subject": "T-Shaped AI Application & Frontend Engineer",
-  "summary": "Northwestern MSCS student building AI agent applications, forward-deployed workflows, and React / TypeScript / 3D WebGL interfaces.",
+  "subject": "Trinary Core Barycenter · Applied AI & Frontend",
+  "summary": "Northwestern MSCS student at the barycenter of three mutually orbiting engineering pillars: Cross-OS AI Agents & Local Serving (Star α), Frontend, 3D WebGL & Inspectable UI (Star β), and Cited Evidence, RAG & Research (Star γ).",
   "href": "#background",
   "color": "#7d5612",
   "pigment": "#f5e7c6",
   "cues": {
-   "c": "Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude).",
-   "d": "Connects retrieval, permissions, and runtime checks to the React, TypeScript, and 3D WebGL UIs people inspect.",
-   "v": "16 case studies, 51 linked engineering notes, 3 browser labs, and first-author arXiv research."
+   "c": "Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude) anchoring three mutually orbiting engineering pillars.",
+   "e": "AI systems break at boundaries: agent permissions leak after ranking, flat mockups hide 3D geometry, and ungrounded answers cite the wrong cell or clip.",
+   "d": "Couples Star α (Agents & Runtime), Star β (Frontend, 3D & WebGL), and Star γ (Evidence, RAG & Research) around one inspectable barycenter.",
+   "v": "3 core stars, 16 case studies, 51 linked engineering notes, 3 browser labs, 4 curated career storylines, and first-author arXiv research."
   }
  },
+ "trinaryStars": [
+  {
+   "id": "star-agents",
+   "key": "star-agents",
+   "slug": "star-agents",
+   "kind": "star",
+   "symbol": "α",
+   "shortLabel": "α · Agents",
+   "title": "Star α · AI Agents & Runtime",
+   "subject": "Cross-OS execution, permissions & local serving",
+   "cluster": "agents",
+   "secondaryClusters": [],
+   "color": "#002fa7",
+   "pigment": "#dce6fa",
+   "labelInk": "#00227a",
+   "href": "#agent-continue",
+   "orbitRole": "inner-a",
+   "mass": 0.36,
+   "notes": [
+    11,
+    13,
+    21,
+    23,
+    28,
+    32
+   ],
+   "summary": "Engineering pillar for cross-OS agent execution, pre-ranking SQL permissions, heterogeneous 125B MoE local serving, and deterministic tool-call controllers.",
+   "cues": {
+    "c": "Autonomous workflows fail silently when bridges hide failing hops, permissions run after ranking, or local models emit broken tool calls.",
+    "e": "Across Agent Continue v6.0.0, WeFlow-Harness, 125B MoE Serving, and Qwen Controller, fail-closed boundaries isolate bridge keys, role scopes, VRAM/DDR5 tiers, and JSON schemas.",
+    "d": "Pair L1-L6 bridge probes, SQL RBAC pre-filtering, zero-token worktree failover gates, and Python schema refusal controllers.",
+    "v": "Shipped through Agent Continue v6.0.0 releases, WeFlow-Harness Windows/Linux CI and 5-stage lab, 125B MoE Serving (24 GB GPU + 250 GiB DDR5), and Qwen Controller (0/7 to 7/7)."
+   }
+  },
+  {
+   "id": "star-frontend",
+   "key": "star-frontend",
+   "slug": "star-frontend",
+   "kind": "star",
+   "symbol": "β",
+   "shortLabel": "β · 3D & UI",
+   "title": "Star β · Frontend, 3D & WebGL",
+   "subject": "React, TypeScript, Three.js PBR & inspectable interfaces",
+   "cluster": "frontend",
+   "secondaryClusters": [],
+   "color": "#155e4a",
+   "pigment": "#d7ebe4",
+   "labelInk": "#0f4738",
+   "href": "#spartina-studio",
+   "orbitRole": "inner-b",
+   "mass": 0.34,
+   "notes": [
+    2,
+    4,
+    5,
+    7,
+    18
+   ],
+   "summary": "Engineering pillar turning complex models and workflows into inspectable React, TypeScript, and Three.js WebGL interfaces with explicit async state ownership.",
+   "cues": {
+    "c": "Flat mockups conceal raised 3D rims, siloed tools drop specialist context, and late async search results paint stale highlights onto the wrong document.",
+    "e": "Without separate viewer-vs-mold checks, shared typed handoff state, and per-document query IDs, visual regressions erode trust in AI outputs.",
+    "d": "Combine Three.js physically based lighting and parametric camera rims, typed React/TS specialist views, and stale-proof async PDF highlights.",
+    "v": "Delivered in Spartina Studio PRs #97-#99 (studio.spartina.tech/customize), Artisk Inc. views (4 specialist views, 41 checks), and the CS 381 PDF Inspector."
+   }
+  },
+  {
+   "id": "star-evidence",
+   "key": "star-evidence",
+   "slug": "star-evidence",
+   "kind": "star",
+   "symbol": "γ",
+   "shortLabel": "γ · Evidence",
+   "title": "Star γ · Evidence, RAG & Research",
+   "subject": "Table-bound citations, video pooling & device gates",
+   "cluster": "rag",
+   "secondaryClusters": [
+    "research"
+   ],
+   "color": "#8c5a18",
+   "pigment": "#f6ead0",
+   "labelInk": "#66400d",
+   "href": "#nvidia-rag",
+   "orbitRole": "outer-c",
+   "mass": 0.3,
+   "notes": [
+    1,
+    6,
+    9,
+    35,
+    37,
+    41,
+    43,
+    45
+   ],
+   "summary": "Engineering pillar anchoring answers to auditable evidence: atomic fiscal table spans, training-free video clip pooling, version-bound vendor manuals, and leak-free evaluation.",
+   "cues": {
+    "c": "Fluent outputs mislead when RAG drops a fiscal table row, a video benchmark hides split leakage, or support cites the wrong scanner build.",
+    "e": "Missing one row shifts a share from 75.84% to 83.69%, unsnapped timestamps invert video planner rankings, and DataWedge 11.2 lacks 15.0 OCR settings.",
+    "d": "Bind UTF-16 table spans, pool compatible probability mass across overlapping video clips, verify live vendor docs verbatim, and run 3-valued precondition gates.",
+    "v": "Proven across the 64-doc 48-query RAG eval, first-author arXiv:2607.29401v3 (+2.40 to +6.79 pp across four dev cohorts), and the 57-case Zebra archive."
+   }
+  }
+ ],
+ "storylines": [
+  {
+   "id": "story-cross-os",
+   "shortTitle": "Cross-OS Agents",
+   "title": "Cross-OS Agent Runtime",
+   "cluster": "agents",
+   "color": "#002fa7",
+   "caption": "Trace how a browser command crosses Windows and Linux safely: hop probes, SQL role filters, and pre-execution device gates.",
+   "steps": [
+    {
+     "id": "star-agents",
+     "badge": "1",
+     "label": "Core: Agents",
+     "edgeLabel": "Runtime spine"
+    },
+    {
+     "id": "agent-continue",
+     "badge": "2",
+     "label": "L1-L6 Bridge",
+     "edgeLabel": "Fail-closed hop checks"
+    },
+    {
+     "id": "weflow-harness",
+     "badge": "3",
+     "label": "SQL RBAC",
+     "edgeLabel": "Pre-ranking permissions"
+    },
+    {
+     "id": "forge-docs",
+     "badge": "4",
+     "label": "Device Triage",
+     "edgeLabel": "Versioned manuals"
+    },
+    {
+     "id": "cs496-support-evidence-gate",
+     "badge": "5",
+     "label": "3-Valued Gate",
+     "edgeLabel": "ASK / STOP / CITE"
+    }
+   ]
+  },
+  {
+   "id": "story-grounded-rag",
+   "shortTitle": "Cited RAG & Research",
+   "title": "Cited Tables & Video Evidence",
+   "cluster": "rag",
+   "color": "#1d4996",
+   "caption": "Follow how raw tables and video clips become trustworthy claims: column-bound spans, overlap pooling, and blind evaluation.",
+   "steps": [
+    {
+     "id": "star-evidence",
+     "badge": "1",
+     "label": "Core: Evidence",
+     "edgeLabel": "Grounded claims"
+    },
+    {
+     "id": "nvidia-rag",
+     "badge": "2",
+     "label": "Table RAG",
+     "edgeLabel": "Atomic fiscal rows"
+    },
+    {
+     "id": "lab-notebook",
+     "badge": "3",
+     "label": "48-Query Eval",
+     "edgeLabel": "Hybrid RRF trace"
+    },
+    {
+     "id": "osef-video",
+     "badge": "4",
+     "label": "Clip Pooling",
+     "edgeLabel": "Compatible-Mass IoU"
+    },
+    {
+     "id": "debate-engine",
+     "badge": "5",
+     "label": "Blind Review",
+     "edgeLabel": "Order-masked vote"
+    }
+   ]
+  },
+  {
+   "id": "story-3d-ui",
+   "shortTitle": "3D & Inspectable UI",
+   "title": "3D WebGL & Inspectable UI",
+   "cluster": "frontend",
+   "color": "#155e4a",
+   "caption": "See how complex models meet human eyes: Three.js PBR product lighting, typed React handoffs, and stale-proof PDF highlights.",
+   "steps": [
+    {
+     "id": "star-frontend",
+     "badge": "1",
+     "label": "Core: 3D & UI",
+     "edgeLabel": "Visual craft"
+    },
+    {
+     "id": "spartina-studio",
+     "badge": "2",
+     "label": "3D PBR & Molds",
+     "edgeLabel": "Camera-rim depth"
+    },
+    {
+     "id": "artisk-agent-product",
+     "badge": "3",
+     "label": "4-View Handoff",
+     "edgeLabel": "Shared case history"
+    },
+    {
+     "id": "browser-rag-evidence-inspector",
+     "badge": "4",
+     "label": "Async PDF Gate",
+     "edgeLabel": "Cancel stale runs"
+    },
+    {
+     "id": "lab-inspector",
+     "badge": "5",
+     "label": "WebGPU Viewer",
+     "edgeLabel": "UTF-16 cell jump"
+    }
+   ]
+  },
+  {
+   "id": "story-local-models",
+   "shortTitle": "Local Serving & Guardrails",
+   "title": "Local Models & Guardrails",
+   "cluster": "research",
+   "color": "#9e3b28",
+   "caption": "Explore local model engineering under tight hardware and data rules: 24 GB MoE offload, JSON tool controllers, and leak-free splits.",
+   "steps": [
+    {
+     "id": "star-agents",
+     "badge": "1",
+     "label": "Core: Runtime",
+     "edgeLabel": "Local hardware"
+    },
+    {
+     "id": "heterogeneous-systems",
+     "badge": "2",
+     "label": "125B MoE Offload",
+     "edgeLabel": "24 GB GPU + 250 GiB DDR5"
+    },
+    {
+     "id": "qwen-tool-call-controller",
+     "badge": "3",
+     "label": "3B Schema Gate",
+     "edgeLabel": "0/7 to 7/7 tool accuracy"
+    },
+    {
+     "id": "llava-gi",
+     "badge": "4",
+     "label": "VQA Split Audit",
+     "edgeLabel": "Duplicate frame check"
+    },
+    {
+     "id": "newspulse-cs310",
+     "badge": "5",
+     "label": "Walk-Forward",
+     "edgeLabel": "Strict temporal cutoff"
+    }
+   ]
+  }
+ ],
  "clusters": {
   "all": {
    "label": "All orbits",
@@ -36,7 +305,7 @@ window.knowledgeUniverse = {
    "pitch": 0.62
   },
   "agents": {
-   "label": "Agents & runtime",
+   "label": "Agents & Runtime",
    "color": "#002fa7",
    "yaw": -0.58,
    "pitch": 0.56
@@ -48,13 +317,13 @@ window.knowledgeUniverse = {
    "pitch": 0.52
   },
   "rag": {
-   "label": "RAG & triage",
+   "label": "RAG & Triage",
    "color": "#334268",
    "yaw": 0.85,
    "pitch": 0.64
   },
   "research": {
-   "label": "Video & research",
+   "label": "Video & Research",
    "color": "#7d5612",
    "yaw": -1.02,
    "pitch": 0.6
@@ -64,7 +333,7 @@ window.knowledgeUniverse = {
   "Reading financial reports": {
    "cluster": "rag",
    "parent": "nvidia-rag",
-   "orbitR": 0.655,
+   "orbitR": 0.94,
    "inclination": -0.17,
    "ascNode": 3.5,
    "color": "#3b6659"
@@ -72,7 +341,7 @@ window.knowledgeUniverse = {
   "Memory and permissions": {
    "cluster": "agents",
    "parent": "weflow-harness",
-   "orbitR": 0.505,
+   "orbitR": 0.66,
    "inclination": -0.21,
    "ascNode": 1.3,
    "color": "#7c4d42"
@@ -80,7 +349,7 @@ window.knowledgeUniverse = {
   "Browser and email agents": {
    "cluster": "agents",
    "parent": "agent-continue",
-   "orbitR": 0.365,
+   "orbitR": 0.52,
    "inclination": 0.17,
    "ascNode": 0.3,
    "color": "#3b557d"
@@ -88,7 +357,7 @@ window.knowledgeUniverse = {
   "Running models locally": {
    "cluster": "agents",
    "parent": "heterogeneous-systems",
-   "orbitR": 0.535,
+   "orbitR": 0.8,
    "inclination": 0.24,
    "ascNode": 1.9,
    "color": "#4f566b"
@@ -96,7 +365,7 @@ window.knowledgeUniverse = {
   "Support and review": {
    "cluster": "rag",
    "parent": "forge-docs",
-   "orbitR": 0.925,
+   "orbitR": 1.205,
    "inclination": -0.14,
    "ascNode": 5.6,
    "color": "#4a5d8a"
@@ -104,7 +373,7 @@ window.knowledgeUniverse = {
   "Video, data and writing": {
    "cluster": "research",
    "parent": "osef-video",
-   "orbitR": 0.805,
+   "orbitR": 1.075,
    "inclination": 0.22,
    "ascNode": 4.8,
    "color": "#7a5e2f"
@@ -135,11 +404,11 @@ window.knowledgeUniverse = {
     26,
     27
    ],
-   "orbitR": 0.3,
-   "inclination": 0.16,
+   "orbitR": 0.45,
+   "inclination": 0.13,
    "ascNode": 0.2,
-   "phase": 2.75,
-   "radius": 0.068,
+   "phase": 0.35,
+   "radius": 0.056,
    "tilt": 0.26,
    "href": "projects/agent-continue.html",
    "sketch": "agent-continue.svg",
@@ -150,7 +419,7 @@ window.knowledgeUniverse = {
     "c": "Multi-step browser agents lose trust when a green badge hides where a command stopped.",
     "e": "Windows returns HTTP 200 on health, then HTTP 403 on pairing or 423 on pause lock before Linux ever runs.",
     "d": "Six fail-closed probes pinpoint the exact failing hop instead of asking users to reinstall blindly.",
-    "v": "26 MCP tools (18 core + 8 toggleable desktop UIA tools) shipped through v5.9.1 releases."
+    "v": "26 MCP tools (18 core + 8 toggleable desktop UIA tools) shipped through v6.0.0 releases."
    },
    "chapterIndex": 23
   },
@@ -181,11 +450,11 @@ window.knowledgeUniverse = {
     19,
     20
    ],
-   "orbitR": 0.44,
-   "inclination": -0.22,
-   "ascNode": 1.4,
-   "phase": -0.85,
-   "radius": 0.071,
+   "orbitR": 0.59,
+   "inclination": -0.15,
+   "ascNode": 1.25,
+   "phase": 2.75,
+   "radius": 0.058,
    "tilt": -0.34,
    "href": "projects/weflow-harness.html",
    "sketch": "weflow-harness.svg",
@@ -217,11 +486,11 @@ window.knowledgeUniverse = {
    "notes": [
     7
    ],
-   "orbitR": 0.58,
-   "inclination": 0.26,
-   "ascNode": 2.5,
-   "phase": 1.92,
-   "radius": 0.074,
+   "orbitR": 0.73,
+   "inclination": 0.17,
+   "ascNode": 2.35,
+   "phase": 5.15,
+   "radius": 0.06,
    "tilt": 0.22,
    "hasPrism": true,
    "href": "projects/spartina-studio.html",
@@ -263,11 +532,11 @@ window.knowledgeUniverse = {
     9,
     10
    ],
-   "orbitR": 0.72,
-   "inclination": -0.18,
-   "ascNode": 3.7,
-   "phase": 4.12,
-   "radius": 0.078,
+   "orbitR": 0.87,
+   "inclination": -0.14,
+   "ascNode": 3.45,
+   "phase": 1.27,
+   "radius": 0.063,
    "tilt": -0.32,
    "ringed": true,
    "href": "projects/financial-rag.html",
@@ -304,11 +573,11 @@ window.knowledgeUniverse = {
     50,
     51
    ],
-   "orbitR": 0.86,
-   "inclination": 0.21,
-   "ascNode": 4.9,
-   "phase": 3.42,
-   "radius": 0.074,
+   "orbitR": 1.01,
+   "inclination": 0.16,
+   "ascNode": 4.55,
+   "phase": 3.67,
+   "radius": 0.06,
    "tilt": 0.25,
    "hasIntervals": true,
    "href": "projects/osef-video-evidence.html",
@@ -344,11 +613,11 @@ window.knowledgeUniverse = {
     35,
     36
    ],
-   "orbitR": 0.99,
-   "inclination": -0.15,
-   "ascNode": 5.8,
-   "phase": 2.57,
-   "radius": 0.072,
+   "orbitR": 1.14,
+   "inclination": -0.12,
+   "ascNode": 5.6,
+   "phase": 6.07,
+   "radius": 0.058,
    "tilt": -0.21,
    "href": "projects/zebra-techdocs.html",
    "sketch": "zebra-techdocs.svg",
@@ -378,9 +647,9 @@ window.knowledgeUniverse = {
     "agents"
    ],
    "parent": "spartina-studio",
-   "moonOrbitR": 0.135,
+   "moonOrbitR": 0.082,
    "moonPhase": 0.45,
-   "moonInc": 0.36,
+   "moonInc": 0.16,
    "summary": "Summer 2026 software engineering internship: built four React/TypeScript specialist views that carry structured customer case state across handoffs, backed by a 180-node, 571-edge concept graph and 41 architecture and citation tests written with the team.",
    "href": "projects/artisk-agent-product.html",
    "sketch": "artisk-agent-product.svg",
@@ -405,9 +674,9 @@ window.knowledgeUniverse = {
    "cluster": "agents",
    "secondaryClusters": [],
    "parent": "weflow-harness",
-   "moonOrbitR": 0.14,
+   "moonOrbitR": 0.084,
    "moonPhase": 0.35,
-   "moonInc": 0.38,
+   "moonInc": 0.16,
    "summary": "With Yingda Yu at Spartina Technology, mapped hot 125B sparse experts into 24 GB GPU video memory with cold weights in 250 GiB DDR5 and 8-bit KV caching. Clients route across three-tier failover behind zero-token worktree gates.",
    "href": "projects/heterogeneous-systems.html",
    "sketch": "heterogeneous-systems.svg",
@@ -438,9 +707,9 @@ window.knowledgeUniverse = {
     "research"
    ],
    "parent": "weflow-harness",
-   "moonOrbitR": 0.132,
-   "moonPhase": 2.45,
-   "moonInc": -0.34,
+   "moonOrbitR": 0.078,
+   "moonPhase": 2.44,
+   "moonInc": -0.16,
    "summary": "Solo Northwestern CS 461 project wrapping frozen Qwen2.5-3B-Instruct in a Python schema and refusal controller, lifting the seven-task fixed suite from 0/7 to 7/7 and diagnosing planning errors on 7/10 extension tasks.",
    "href": "projects/qwen-tool-call-controller.html",
    "sketch": "qwen-tool-call-controller.svg",
@@ -467,9 +736,9 @@ window.knowledgeUniverse = {
     "rag"
    ],
    "parent": "nvidia-rag",
-   "moonOrbitR": 0.145,
-   "moonPhase": 0.3,
-   "moonInc": 0.32,
+   "moonOrbitR": 0.088,
+   "moonPhase": 0.25,
+   "moonInc": 0.14,
    "summary": "Individual Northwestern CS 381 project splitting status projection, record-pane lifetime, and query bindings into three modules with per-document and per-query IDs so late async results drop cleanly.",
    "href": "projects/browser-rag-evidence-inspector.html",
    "sketch": "browser-rag-evidence-inspector.svg",
@@ -496,9 +765,9 @@ window.knowledgeUniverse = {
     "agents"
    ],
    "parent": "forge-docs",
-   "moonOrbitR": 0.138,
+   "moonOrbitR": 0.08,
    "moonPhase": 0.8,
-   "moonInc": 0.35,
+   "moonInc": 0.16,
    "summary": "Independent Northwestern CS 496 Python prototype evaluating hardware, OS, and memory preconditions with three-valued logic before prompting, asking for missing specs or halting on mismatches with offline JSON receipts.",
    "href": "projects/cs496-support-evidence-gate.html",
    "sketch": "cs496-support-evidence-gate.svg",
@@ -526,9 +795,9 @@ window.knowledgeUniverse = {
     "agents"
    ],
    "parent": "forge-docs",
-   "moonOrbitR": 0.145,
-   "moonPhase": 3.9,
-   "moonInc": -0.32,
+   "moonOrbitR": 0.086,
+   "moonPhase": 3.94,
+   "moonInc": -0.16,
    "summary": "Co-authored DebateEngine (PyPI v0.2.0) with JerryshuaiwuDong for Pydantic-typed multi-agent critique preserving minority dissent and SARIF export, and independently built ReviewReceipt in React/TS/Hono for order-masked blind voting.",
    "href": "projects/debate-engine.html",
    "sketch": "debate-engine.svg",
@@ -557,9 +826,9 @@ window.knowledgeUniverse = {
     "research"
    ],
    "parent": "nvidia-rag",
-   "moonOrbitR": 0.142,
-   "moonPhase": 2.05,
-   "moonInc": -0.36,
+   "moonOrbitR": 0.084,
+   "moonPhase": 1.82,
+   "moonInc": -0.14,
    "summary": "Northwestern CS 310 team project: wrote the Python walk-forward backtest fitting strictly on prior dates against an always-up baseline, built the stage-validated CLI, and published a standalone static fixture demo.",
    "href": "projects/newspulse-cs310.html",
    "sketch": "newspulse-cs310.svg",
@@ -584,9 +853,9 @@ window.knowledgeUniverse = {
    "cluster": "research",
    "secondaryClusters": [],
    "parent": "osef-video",
-   "moonOrbitR": 0.136,
+   "moonOrbitR": 0.08,
    "moonPhase": 1.55,
-   "moonInc": 0.38,
+   "moonInc": 0.16,
    "summary": "Wenzhou-Kean research collaborator: prepared Kvasir-VQA pairs, audited train/validation splits for duplicate endoscopy frames, and ran PyTorch PEFT LoRA evaluations on LLaVA-13B alongside teammate Lareina2441, who hosts the public repo and weights.",
    "href": "projects/llava-gi.html",
    "sketch": "llava-gi.svg",
@@ -613,9 +882,9 @@ window.knowledgeUniverse = {
     "agents"
    ],
    "parent": "spartina-studio",
-   "moonOrbitR": 0.138,
-   "moonPhase": 3.55,
-   "moonInc": -0.34,
+   "moonOrbitR": 0.084,
+   "moonPhase": 3.59,
+   "moonInc": -0.16,
    "summary": "Designed a weighted proof-of-concept scorecard separating product fit, buyer identity, and contact quality across five data providers, with a review dashboard, CSV templates, and human sign-off before sending outreach.",
    "href": "projects/wku-overseas-lead-qualification.html",
    "sketch": "wku-overseas-lead-qualification.svg",
@@ -641,9 +910,9 @@ window.knowledgeUniverse = {
     "rag"
    ],
    "parent": "weflow-harness",
-   "moonOrbitR": 0.136,
-   "moonPhase": 4.55,
-   "moonInc": 0.24,
+   "moonOrbitR": 0.082,
+   "moonPhase": 4.54,
+   "moonInc": 0.16,
    "summary": "Browser-native lab for switching user roles and comparing keyword vs. hybrid retrieval to verify that private chat rooms drop before ranking runs.",
    "href": "browser-rag/systems-lab.html",
    "chapter": "blog-weflow-02-rbac-ledger",
@@ -668,9 +937,9 @@ window.knowledgeUniverse = {
    "cluster": "rag",
    "secondaryClusters": [],
    "parent": "nvidia-rag",
-   "moonOrbitR": 0.14,
-   "moonPhase": 3.7,
-   "moonInc": 0.28,
+   "moonOrbitR": 0.086,
+   "moonPhase": 3.39,
+   "moonInc": 0.14,
    "summary": "Interactive browser notebook tracing a financial question from chunking and hybrid Reciprocal Rank Fusion (RRF) ranking across 64 documents to citation-verified answer drafts.",
    "href": "browser-rag/notebook.html",
    "chapter": "06-evaluation-labels-before-scores",
@@ -690,16 +959,16 @@ window.knowledgeUniverse = {
    "key": "lab-inspector",
    "slug": "lab-inspector",
    "kind": "lab",
-   "title": "PDF Inspector",
+   "title": "WebGPU PDF Lab",
    "subject": "WebGPU PDF citation viewer",
    "cluster": "frontend",
    "secondaryClusters": [
     "rag"
    ],
    "parent": "nvidia-rag",
-   "moonOrbitR": 0.144,
-   "moonPhase": 5.18,
-   "moonInc": -0.26,
+   "moonOrbitR": 0.09,
+   "moonPhase": 4.96,
+   "moonInc": -0.14,
    "summary": "Local-first WebGPU PDF viewer that indexes pages with UTF-16 character offsets and highlights the exact financial table cell behind any search result.",
    "href": "browser-rag/inspector.html",
    "chapter": "04-preserve-evidence-before-embedding",
@@ -724,9 +993,9 @@ window.knowledgeUniverse = {
    "cluster": "research",
    "secondaryClusters": [],
    "parent": "sun",
-   "moonOrbitR": 0.205,
-   "moonPhase": 0.65,
-   "moonInc": 0.56,
+   "moonOrbitR": 1.21,
+   "moonPhase": 0.95,
+   "moonInc": 0.09,
    "summary": "M.S. in Computer Science at Northwestern University (Expected June 2028), studying LLMs, Agent AI, scalable architectures, and software design while contributing to Forge × Zebra and CS 310 / 381 / 461 / 496 systems projects.",
    "href": "#background",
    "chapter": null,
@@ -751,9 +1020,9 @@ window.knowledgeUniverse = {
    "cluster": "research",
    "secondaryClusters": [],
    "parent": "sun",
-   "moonOrbitR": 0.205,
-   "moonPhase": 3.79,
-   "moonInc": -0.52,
+   "moonOrbitR": 1.21,
+   "moonPhase": 4.09,
+   "moonInc": -0.09,
    "summary": "B.A. in Mathematical Sciences (Data Analytics) with CS minor at Wenzhou-Kean University (2026, GPA 3.822/4.00, Magna Cum Laude), spanning applied ML, algorithms, LLaVA-GI research, and overseas lead qualification.",
    "href": "#background",
    "chapter": null,
@@ -802,6 +1071,89 @@ window.knowledgeUniverse = {
   }
  },
  "edges": [
+  {
+   "from": "star-agents",
+   "to": "agent-continue",
+   "fromSlug": "star-agents",
+   "toSlug": "agent-continue",
+   "label": "Cross-OS bridge & L1-L6 runtime",
+   "notes": [
+    21,
+    22,
+    23
+   ]
+  },
+  {
+   "from": "star-agents",
+   "to": "weflow-harness",
+   "fromSlug": "star-agents",
+   "toSlug": "weflow-harness",
+   "label": "Pre-ranking SQL RBAC & tool pruner",
+   "notes": [
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "from": "star-frontend",
+   "to": "spartina-studio",
+   "fromSlug": "star-frontend",
+   "toSlug": "spartina-studio",
+   "label": "Three.js PBR lighting & parametric molds",
+   "notes": [
+    7
+   ]
+  },
+  {
+   "from": "star-frontend",
+   "to": "nvidia-rag",
+   "fromSlug": "star-frontend",
+   "toSlug": "financial-rag",
+   "label": "Inspectable PDF citations & UTF-16 spans",
+   "notes": [
+    2,
+    4,
+    5,
+    7
+   ]
+  },
+  {
+   "from": "star-evidence",
+   "to": "nvidia-rag",
+   "fromSlug": "star-evidence",
+   "toSlug": "financial-rag",
+   "label": "Atomic table spans & 48-query eval",
+   "notes": [
+    1,
+    6,
+    9
+   ]
+  },
+  {
+   "from": "star-evidence",
+   "to": "osef-video",
+   "fromSlug": "star-evidence",
+   "toSlug": "osef-video-evidence",
+   "label": "Per-interval clip pooling & split audit",
+   "notes": [
+    43,
+    44,
+    45
+   ]
+  },
+  {
+   "from": "star-evidence",
+   "to": "forge-docs",
+   "fromSlug": "star-evidence",
+   "toSlug": "zebra-techdocs",
+   "label": "Version-bound manuals & 3-valued gates",
+   "notes": [
+    34,
+    35,
+    37
+   ]
+  },
   {
    "from": "agent-continue",
    "to": "weflow-harness",

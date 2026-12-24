@@ -30,27 +30,119 @@ SUN = {
     'slug': 'sun',
     'kind': 'sun',
     'title': 'Zhentong (Tony) Ye',
-    'subject': 'T-Shaped AI Application & Frontend Engineer',
+    'subject': 'Trinary Core Barycenter · Applied AI & Frontend',
     'summary': (
-        'Northwestern MSCS student building AI agent applications, '
-        'forward-deployed workflows, and React / TypeScript / 3D WebGL interfaces.'
+        'Northwestern MSCS student at the barycenter of three mutually orbiting engineering pillars: '
+        'Cross-OS AI Agents & Local Serving (Star α), Frontend, 3D WebGL & Inspectable UI (Star β), '
+        'and Cited Evidence, RAG & Research (Star γ).'
     ),
     'href': '#background',
     'color': '#7d5612',
     'pigment': '#f5e7c6',
     'cues': {
-        'c': 'Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude).',
-        'd': 'Connects retrieval, permissions, and runtime checks to the React, TypeScript, and 3D WebGL UIs people inspect.',
-        'v': '16 case studies, 51 linked engineering notes, 3 browser labs, and first-author arXiv research.',
+        'c': 'Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude) anchoring three mutually orbiting engineering pillars.',
+        'e': 'AI systems break at boundaries: agent permissions leak after ranking, flat mockups hide 3D geometry, and ungrounded answers cite the wrong cell or clip.',
+        'd': 'Couples Star α (Agents & Runtime), Star β (Frontend, 3D & WebGL), and Star γ (Evidence, RAG & Research) around one inspectable barycenter.',
+        'v': '3 core stars, 16 case studies, 51 linked engineering notes, 3 browser labs, 4 curated career storylines, and first-author arXiv research.',
     },
 }
 
+TRINARY_STARS = [
+    {
+        'id': 'star-agents',
+        'key': 'star-agents',
+        'slug': 'star-agents',
+        'kind': 'star',
+        'symbol': 'α',
+        'shortLabel': 'α · Agents',
+        'title': 'Star α · AI Agents & Runtime',
+        'subject': 'Cross-OS execution, permissions & local serving',
+        'cluster': 'agents',
+        'secondaryClusters': [],
+        'color': '#002fa7',
+        'pigment': '#dce6fa',
+        'labelInk': '#00227a',
+        'href': '#agent-continue',
+        'orbitRole': 'inner-a',
+        'mass': 0.36,
+        'notes': [11, 13, 21, 23, 28, 32],
+        'summary': (
+            'Engineering pillar for cross-OS agent execution, pre-ranking SQL permissions, '
+            'heterogeneous 125B MoE local serving, and deterministic tool-call controllers.'
+        ),
+        'cues': {
+            'c': 'Autonomous workflows fail silently when bridges hide failing hops, permissions run after ranking, or local models emit broken tool calls.',
+            'e': 'Across Agent Continue v6.0.0, WeFlow-Harness, 125B MoE Serving, and Qwen Controller, fail-closed boundaries isolate bridge keys, role scopes, VRAM/DDR5 tiers, and JSON schemas.',
+            'd': 'Pair L1-L6 bridge probes, SQL RBAC pre-filtering, zero-token worktree failover gates, and Python schema refusal controllers.',
+            'v': 'Shipped through Agent Continue v6.0.0 releases, WeFlow-Harness Windows/Linux CI and 5-stage lab, 125B MoE Serving (24 GB GPU + 250 GiB DDR5), and Qwen Controller (0/7 to 7/7).',
+        },
+    },
+    {
+        'id': 'star-frontend',
+        'key': 'star-frontend',
+        'slug': 'star-frontend',
+        'kind': 'star',
+        'symbol': 'β',
+        'shortLabel': 'β · 3D & UI',
+        'title': 'Star β · Frontend, 3D & WebGL',
+        'subject': 'React, TypeScript, Three.js PBR & inspectable interfaces',
+        'cluster': 'frontend',
+        'secondaryClusters': [],
+        'color': '#155e4a',
+        'pigment': '#d7ebe4',
+        'labelInk': '#0f4738',
+        'href': '#spartina-studio',
+        'orbitRole': 'inner-b',
+        'mass': 0.34,
+        'notes': [2, 4, 5, 7, 18],
+        'summary': (
+            'Engineering pillar turning complex models and workflows into inspectable React, '
+            'TypeScript, and Three.js WebGL interfaces with explicit async state ownership.'
+        ),
+        'cues': {
+            'c': 'Flat mockups conceal raised 3D rims, siloed tools drop specialist context, and late async search results paint stale highlights onto the wrong document.',
+            'e': 'Without separate viewer-vs-mold checks, shared typed handoff state, and per-document query IDs, visual regressions erode trust in AI outputs.',
+            'd': 'Combine Three.js physically based lighting and parametric camera rims, typed React/TS specialist views, and stale-proof async PDF highlights.',
+            'v': 'Delivered in Spartina Studio PRs #97-#99 (studio.spartina.tech/customize), Artisk Inc. views (4 specialist views, 41 checks), and the CS 381 PDF Inspector.',
+        },
+    },
+    {
+        'id': 'star-evidence',
+        'key': 'star-evidence',
+        'slug': 'star-evidence',
+        'kind': 'star',
+        'symbol': 'γ',
+        'shortLabel': 'γ · Evidence',
+        'title': 'Star γ · Evidence, RAG & Research',
+        'subject': 'Table-bound citations, video pooling & device gates',
+        'cluster': 'rag',
+        'secondaryClusters': ['research'],
+        'color': '#8c5a18',
+        'pigment': '#f6ead0',
+        'labelInk': '#66400d',
+        'href': '#nvidia-rag',
+        'orbitRole': 'outer-c',
+        'mass': 0.30,
+        'notes': [1, 6, 9, 35, 37, 41, 43, 45],
+        'summary': (
+            'Engineering pillar anchoring answers to auditable evidence: atomic fiscal table spans, '
+            'training-free video clip pooling, version-bound vendor manuals, and leak-free evaluation.'
+        ),
+        'cues': {
+            'c': 'Fluent outputs mislead when RAG drops a fiscal table row, a video benchmark hides split leakage, or support cites the wrong scanner build.',
+            'e': 'Missing one row shifts a share from 75.84% to 83.69%, unsnapped timestamps invert video planner rankings, and DataWedge 11.2 lacks 15.0 OCR settings.',
+            'd': 'Bind UTF-16 table spans, pool compatible probability mass across overlapping video clips, verify live vendor docs verbatim, and run 3-valued precondition gates.',
+            'v': 'Proven across the 64-doc 48-query RAG eval, first-author arXiv:2607.29401v3 (+2.40 to +6.79 pp across four dev cohorts), and the 57-case Zebra archive.',
+        },
+    },
+]
+
 CLUSTERS = {
     'all': {'label': 'All orbits', 'color': '#002fa7', 'yaw': -0.24, 'pitch': 0.62},
-    'agents': {'label': 'Agents & runtime', 'color': '#002fa7', 'yaw': -0.58, 'pitch': 0.56},
+    'agents': {'label': 'Agents & Runtime', 'color': '#002fa7', 'yaw': -0.58, 'pitch': 0.56},
     'frontend': {'label': 'Frontend & 3D', 'color': '#155e4a', 'yaw': 0.34, 'pitch': 0.52},
-    'rag': {'label': 'RAG & triage', 'color': '#334268', 'yaw': 0.85, 'pitch': 0.64},
-    'research': {'label': 'Video & research', 'color': '#7d5612', 'yaw': -1.02, 'pitch': 0.60},
+    'rag': {'label': 'RAG & Triage', 'color': '#334268', 'yaw': 0.85, 'pitch': 0.64},
+    'research': {'label': 'Video & Research', 'color': '#7d5612', 'yaw': -1.02, 'pitch': 0.60},
 }
 
 PLANETS = [
@@ -68,11 +160,11 @@ PLANETS = [
         'labelInk': '#00227a',
         'chapter': 'blog-ac-03-l1-l6-recovery',
         'notes': [21, 22, 23, 24, 25, 26, 27],
-        'orbitR': 0.30,
-        'inclination': 0.16,
-        'ascNode': 0.2,
-        'phase': 2.75,
-        'radius': 0.068,
+        'orbitR': 0.45,
+        'inclination': 0.13,
+        'ascNode': 0.20,
+        'phase': 0.35,
+        'radius': 0.056,
         'tilt': 0.26,
         'href': 'projects/agent-continue.html',
         'sketch': 'agent-continue.svg',
@@ -86,7 +178,7 @@ PLANETS = [
             'c': 'Multi-step browser agents lose trust when a green badge hides where a command stopped.',
             'e': 'Windows returns HTTP 200 on health, then HTTP 403 on pairing or 423 on pause lock before Linux ever runs.',
             'd': 'Six fail-closed probes pinpoint the exact failing hop instead of asking users to reinstall blindly.',
-            'v': '26 MCP tools (18 core + 8 toggleable desktop UIA tools) shipped through v5.9.1 releases.',
+            'v': '26 MCP tools (18 core + 8 toggleable desktop UIA tools) shipped through v6.0.0 releases.',
         },
     },
     {
@@ -103,11 +195,11 @@ PLANETS = [
         'labelInk': '#7a2919',
         'chapter': 'blog-weflow-09-project-hint-and-scope',
         'notes': [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
-        'orbitR': 0.44,
-        'inclination': -0.22,
-        'ascNode': 1.4,
-        'phase': -0.85,
-        'radius': 0.071,
+        'orbitR': 0.59,
+        'inclination': -0.15,
+        'ascNode': 1.25,
+        'phase': 2.75,
+        'radius': 0.058,
         'tilt': -0.34,
         'href': 'projects/weflow-harness.html',
         'sketch': 'weflow-harness.svg',
@@ -140,11 +232,11 @@ PLANETS = [
         'labelInk': '#0f4738',
         'chapter': '07-operational-receipts',
         'notes': [7],
-        'orbitR': 0.58,
-        'inclination': 0.26,
-        'ascNode': 2.5,
-        'phase': 1.92,
-        'radius': 0.074,
+        'orbitR': 0.73,
+        'inclination': 0.17,
+        'ascNode': 2.35,
+        'phase': 5.15,
+        'radius': 0.060,
         'tilt': 0.22,
         'hasPrism': True,
         'href': 'projects/spartina-studio.html',
@@ -177,11 +269,11 @@ PLANETS = [
         'labelInk': '#14356e',
         'chapter': '09-structured-data-rag',
         'notes': [1, 2, 3, 4, 5, 6, 8, 9, 10],
-        'orbitR': 0.72,
-        'inclination': -0.18,
-        'ascNode': 3.7,
-        'phase': 4.12,
-        'radius': 0.078,
+        'orbitR': 0.87,
+        'inclination': -0.14,
+        'ascNode': 3.45,
+        'phase': 1.27,
+        'radius': 0.063,
         'tilt': -0.32,
         'ringed': True,
         'href': 'projects/financial-rag.html',
@@ -214,11 +306,11 @@ PLANETS = [
         'labelInk': '#5e400b',
         'chapter': 'blog-osef-video-evidence',
         'notes': [43, 44, 45, 50, 51],
-        'orbitR': 0.86,
-        'inclination': 0.21,
-        'ascNode': 4.9,
-        'phase': 3.42,
-        'radius': 0.074,
+        'orbitR': 1.01,
+        'inclination': 0.16,
+        'ascNode': 4.55,
+        'phase': 3.67,
+        'radius': 0.060,
         'tilt': 0.25,
         'hasIntervals': True,
         'href': 'projects/osef-video-evidence.html',
@@ -251,11 +343,11 @@ PLANETS = [
         'labelInk': '#232e4a',
         'chapter': 'blog-zebra-02-versioned-triage',
         'notes': [34, 35, 36],
-        'orbitR': 0.99,
-        'inclination': -0.15,
-        'ascNode': 5.8,
-        'phase': 2.57,
-        'radius': 0.072,
+        'orbitR': 1.14,
+        'inclination': -0.12,
+        'ascNode': 5.60,
+        'phase': 6.07,
+        'radius': 0.058,
         'tilt': -0.21,
         'href': 'projects/zebra-techdocs.html',
         'sketch': 'zebra-techdocs.svg',
@@ -287,9 +379,9 @@ SATELLITES = [
         'cluster': 'frontend',
         'secondaryClusters': ['agents'],
         'parent': 'spartina-studio',
-        'moonOrbitR': 0.135,
+        'moonOrbitR': 0.082,
         'moonPhase': 0.45,
-        'moonInc': 0.36,
+        'moonInc': 0.16,
         'summary': (
             'Summer 2026 software engineering internship: built four React/TypeScript specialist views that '
             'carry structured customer case state across handoffs, backed by a 180-node, 571-edge concept graph '
@@ -314,9 +406,9 @@ SATELLITES = [
         'cluster': 'agents',
         'secondaryClusters': [],
         'parent': 'weflow-harness',
-        'moonOrbitR': 0.140,
+        'moonOrbitR': 0.084,
         'moonPhase': 0.35,
-        'moonInc': 0.38,
+        'moonInc': 0.16,
         'summary': (
             'With Yingda Yu at Spartina Technology, mapped hot 125B sparse experts into 24 GB GPU video '
             'memory with cold weights in 250 GiB DDR5 and 8-bit KV caching. Clients route across three-tier '
@@ -341,9 +433,9 @@ SATELLITES = [
         'cluster': 'agents',
         'secondaryClusters': ['research'],
         'parent': 'weflow-harness',
-        'moonOrbitR': 0.132,
-        'moonPhase': 2.45,
-        'moonInc': -0.34,
+        'moonOrbitR': 0.078,
+        'moonPhase': 2.44,
+        'moonInc': -0.16,
         'summary': (
             'Solo Northwestern CS 461 project wrapping frozen Qwen2.5-3B-Instruct in a Python schema and '
             'refusal controller, lifting the seven-task fixed suite from 0/7 to 7/7 and diagnosing planning '
@@ -368,9 +460,9 @@ SATELLITES = [
         'cluster': 'frontend',
         'secondaryClusters': ['rag'],
         'parent': 'nvidia-rag',
-        'moonOrbitR': 0.145,
-        'moonPhase': 0.30,
-        'moonInc': 0.32,
+        'moonOrbitR': 0.088,
+        'moonPhase': 0.25,
+        'moonInc': 0.14,
         'summary': (
             'Individual Northwestern CS 381 project splitting status projection, record-pane lifetime, and '
             'query bindings into three modules with per-document and per-query IDs so late async results drop cleanly.'
@@ -394,9 +486,9 @@ SATELLITES = [
         'cluster': 'rag',
         'secondaryClusters': ['agents'],
         'parent': 'forge-docs',
-        'moonOrbitR': 0.138,
+        'moonOrbitR': 0.080,
         'moonPhase': 0.80,
-        'moonInc': 0.35,
+        'moonInc': 0.16,
         'summary': (
             'Independent Northwestern CS 496 Python prototype evaluating hardware, OS, and memory preconditions '
             'with three-valued logic before prompting, asking for missing specs or halting on mismatches with offline JSON receipts.'
@@ -420,9 +512,9 @@ SATELLITES = [
         'cluster': 'research',
         'secondaryClusters': ['rag', 'agents'],
         'parent': 'forge-docs',
-        'moonOrbitR': 0.145,
-        'moonPhase': 3.90,
-        'moonInc': -0.32,
+        'moonOrbitR': 0.086,
+        'moonPhase': 3.94,
+        'moonInc': -0.16,
         'summary': (
             'Co-authored DebateEngine (PyPI v0.2.0) with JerryshuaiwuDong for Pydantic-typed multi-agent '
             'critique preserving minority dissent and SARIF export, and independently built ReviewReceipt '
@@ -447,9 +539,9 @@ SATELLITES = [
         'cluster': 'rag',
         'secondaryClusters': ['research'],
         'parent': 'nvidia-rag',
-        'moonOrbitR': 0.142,
-        'moonPhase': 2.05,
-        'moonInc': -0.36,
+        'moonOrbitR': 0.084,
+        'moonPhase': 1.82,
+        'moonInc': -0.14,
         'summary': (
             'Northwestern CS 310 team project: wrote the Python walk-forward backtest fitting strictly on '
             'prior dates against an always-up baseline, built the stage-validated CLI, and published a standalone static fixture demo.'
@@ -473,9 +565,9 @@ SATELLITES = [
         'cluster': 'research',
         'secondaryClusters': [],
         'parent': 'osef-video',
-        'moonOrbitR': 0.136,
+        'moonOrbitR': 0.080,
         'moonPhase': 1.55,
-        'moonInc': 0.38,
+        'moonInc': 0.16,
         'summary': (
             'Wenzhou-Kean research collaborator: prepared Kvasir-VQA pairs, audited train/validation splits '
             'for duplicate endoscopy frames, and ran PyTorch PEFT LoRA evaluations on LLaVA-13B alongside '
@@ -500,9 +592,9 @@ SATELLITES = [
         'cluster': 'frontend',
         'secondaryClusters': ['agents'],
         'parent': 'spartina-studio',
-        'moonOrbitR': 0.138,
-        'moonPhase': 3.55,
-        'moonInc': -0.34,
+        'moonOrbitR': 0.084,
+        'moonPhase': 3.59,
+        'moonInc': -0.16,
         'summary': (
             'Designed a weighted proof-of-concept scorecard separating product fit, buyer identity, and '
             'contact quality across five data providers, with a review dashboard, CSV templates, and '
@@ -529,9 +621,9 @@ SATELLITES = [
         'cluster': 'agents',
         'secondaryClusters': ['rag'],
         'parent': 'weflow-harness',
-        'moonOrbitR': 0.136,
-        'moonPhase': 4.55,
-        'moonInc': 0.24,
+        'moonOrbitR': 0.082,
+        'moonPhase': 4.54,
+        'moonInc': 0.16,
         'summary': (
             'Browser-native lab for switching user roles and comparing keyword vs. hybrid retrieval to '
             'verify that private chat rooms drop before ranking runs.'
@@ -554,9 +646,9 @@ SATELLITES = [
         'cluster': 'rag',
         'secondaryClusters': [],
         'parent': 'nvidia-rag',
-        'moonOrbitR': 0.140,
-        'moonPhase': 3.70,
-        'moonInc': 0.28,
+        'moonOrbitR': 0.086,
+        'moonPhase': 3.39,
+        'moonInc': 0.14,
         'summary': (
             'Interactive browser notebook tracing a financial question from chunking and hybrid Reciprocal Rank Fusion (RRF) '
             'ranking across 64 documents to citation-verified answer drafts.'
@@ -574,14 +666,14 @@ SATELLITES = [
         'key': 'lab-inspector',
         'slug': 'lab-inspector',
         'kind': 'lab',
-        'title': 'PDF Inspector',
+        'title': 'WebGPU PDF Lab',
         'subject': 'WebGPU PDF citation viewer',
         'cluster': 'frontend',
         'secondaryClusters': ['rag'],
         'parent': 'nvidia-rag',
-        'moonOrbitR': 0.144,
-        'moonPhase': 5.18,
-        'moonInc': -0.26,
+        'moonOrbitR': 0.090,
+        'moonPhase': 4.96,
+        'moonInc': -0.14,
         'summary': (
             'Local-first WebGPU PDF viewer that indexes pages with UTF-16 character offsets and highlights '
             'the exact financial table cell behind any search result.'
@@ -595,7 +687,7 @@ SATELLITES = [
         'question': 'Open a financial PDF locally and jump straight to the highlighted table cell.',
     },
 
-    # 2 Education beacons (orbiting Sun in a high-inclination inner crown)
+    # 2 Education beacons (orbiting Sun in an outer celestial compass crown)
     {
         'id': 'edu-nu',
         'key': 'edu-nu',
@@ -606,9 +698,9 @@ SATELLITES = [
         'cluster': 'research',
         'secondaryClusters': [],
         'parent': 'sun',
-        'moonOrbitR': 0.205,
-        'moonPhase': 0.65,
-        'moonInc': 0.56,
+        'moonOrbitR': 1.21,
+        'moonPhase': 0.95,
+        'moonInc': 0.09,
         'summary': (
             'M.S. in Computer Science at Northwestern University (Expected June 2028), studying LLMs, '
             'Agent AI, scalable architectures, and software design while contributing to Forge × Zebra '
@@ -632,9 +724,9 @@ SATELLITES = [
         'cluster': 'research',
         'secondaryClusters': [],
         'parent': 'sun',
-        'moonOrbitR': 0.205,
-        'moonPhase': 3.79,
-        'moonInc': -0.52,
+        'moonOrbitR': 1.21,
+        'moonPhase': 4.09,
+        'moonInc': -0.09,
         'summary': (
             'B.A. in Mathematical Sciences (Data Analytics) with CS minor at Wenzhou-Kean University '
             '(2026, GPA 3.822/4.00, Magna Cum Laude), spanning applied ML, algorithms, LLaVA-GI research, '
@@ -688,8 +780,51 @@ ARCHIVED = {
     },
 }
 
-# Rich bidirectional conceptual edges connecting planets, satellites, and note chapter indices (1..51).
+# Rich bidirectional conceptual edges connecting trinary stars, planets, satellites, and note chapter indices (1..51).
 EDGES = [
+    # 7 core trinary-star anchor edges
+    {
+        'from': 'star-agents',
+        'to': 'agent-continue',
+        'label': 'Cross-OS bridge & L1-L6 runtime',
+        'notes': [21, 22, 23],
+    },
+    {
+        'from': 'star-agents',
+        'to': 'weflow-harness',
+        'label': 'Pre-ranking SQL RBAC & tool pruner',
+        'notes': [11, 12, 13],
+    },
+    {
+        'from': 'star-frontend',
+        'to': 'spartina-studio',
+        'label': 'Three.js PBR lighting & parametric molds',
+        'notes': [7],
+    },
+    {
+        'from': 'star-frontend',
+        'to': 'nvidia-rag',
+        'label': 'Inspectable PDF citations & UTF-16 spans',
+        'notes': [2, 4, 5, 7],
+    },
+    {
+        'from': 'star-evidence',
+        'to': 'nvidia-rag',
+        'label': 'Atomic table spans & 48-query eval',
+        'notes': [1, 6, 9],
+    },
+    {
+        'from': 'star-evidence',
+        'to': 'osef-video',
+        'label': 'Per-interval clip pooling & split audit',
+        'notes': [43, 44, 45],
+    },
+    {
+        'from': 'star-evidence',
+        'to': 'forge-docs',
+        'label': 'Version-bound manuals & 3-valued gates',
+        'notes': [34, 35, 37],
+    },
     {
         'from': 'agent-continue',
         'to': 'weflow-harness',
@@ -854,12 +989,88 @@ EDGES = [
     },
 ]
 
+# Curated 5-step career storylines guiding readers through Tony's interconnected systems.
+STORYLINES = [
+    {
+        'id': 'story-cross-os',
+        'shortTitle': 'Cross-OS Agents',
+        'title': 'Cross-OS Agent Runtime',
+        'cluster': 'agents',
+        'color': '#002fa7',
+        'caption': (
+            'Trace how a browser command crosses Windows and Linux safely: '
+            'hop probes, SQL role filters, and pre-execution device gates.'
+        ),
+        'steps': [
+            {'id': 'star-agents', 'badge': '1', 'label': 'Core: Agents', 'edgeLabel': 'Runtime spine'},
+            {'id': 'agent-continue', 'badge': '2', 'label': 'L1-L6 Bridge', 'edgeLabel': 'Fail-closed hop checks'},
+            {'id': 'weflow-harness', 'badge': '3', 'label': 'SQL RBAC', 'edgeLabel': 'Pre-ranking permissions'},
+            {'id': 'forge-docs', 'badge': '4', 'label': 'Device Triage', 'edgeLabel': 'Versioned manuals'},
+            {'id': 'cs496-support-evidence-gate', 'badge': '5', 'label': '3-Valued Gate', 'edgeLabel': 'ASK / STOP / CITE'},
+        ],
+    },
+    {
+        'id': 'story-grounded-rag',
+        'shortTitle': 'Cited RAG & Research',
+        'title': 'Cited Tables & Video Evidence',
+        'cluster': 'rag',
+        'color': '#1d4996',
+        'caption': (
+            'Follow how raw tables and video clips become trustworthy claims: '
+            'column-bound spans, overlap pooling, and blind evaluation.'
+        ),
+        'steps': [
+            {'id': 'star-evidence', 'badge': '1', 'label': 'Core: Evidence', 'edgeLabel': 'Grounded claims'},
+            {'id': 'nvidia-rag', 'badge': '2', 'label': 'Table RAG', 'edgeLabel': 'Atomic fiscal rows'},
+            {'id': 'lab-notebook', 'badge': '3', 'label': '48-Query Eval', 'edgeLabel': 'Hybrid RRF trace'},
+            {'id': 'osef-video', 'badge': '4', 'label': 'Clip Pooling', 'edgeLabel': 'Compatible-Mass IoU'},
+            {'id': 'debate-engine', 'badge': '5', 'label': 'Blind Review', 'edgeLabel': 'Order-masked vote'},
+        ],
+    },
+    {
+        'id': 'story-3d-ui',
+        'shortTitle': '3D & Inspectable UI',
+        'title': '3D WebGL & Inspectable UI',
+        'cluster': 'frontend',
+        'color': '#155e4a',
+        'caption': (
+            'See how complex models meet human eyes: Three.js PBR product lighting, '
+            'typed React handoffs, and stale-proof PDF highlights.'
+        ),
+        'steps': [
+            {'id': 'star-frontend', 'badge': '1', 'label': 'Core: 3D & UI', 'edgeLabel': 'Visual craft'},
+            {'id': 'spartina-studio', 'badge': '2', 'label': '3D PBR & Molds', 'edgeLabel': 'Camera-rim depth'},
+            {'id': 'artisk-agent-product', 'badge': '3', 'label': '4-View Handoff', 'edgeLabel': 'Shared case history'},
+            {'id': 'browser-rag-evidence-inspector', 'badge': '4', 'label': 'Async PDF Gate', 'edgeLabel': 'Cancel stale runs'},
+            {'id': 'lab-inspector', 'badge': '5', 'label': 'WebGPU Viewer', 'edgeLabel': 'UTF-16 cell jump'},
+        ],
+    },
+    {
+        'id': 'story-local-models',
+        'shortTitle': 'Local Serving & Guardrails',
+        'title': 'Local Models & Guardrails',
+        'cluster': 'research',
+        'color': '#9e3b28',
+        'caption': (
+            'Explore local model engineering under tight hardware and data rules: '
+            '24 GB MoE offload, JSON tool controllers, and leak-free splits.'
+        ),
+        'steps': [
+            {'id': 'star-agents', 'badge': '1', 'label': 'Core: Runtime', 'edgeLabel': 'Local hardware'},
+            {'id': 'heterogeneous-systems', 'badge': '2', 'label': '125B MoE Offload', 'edgeLabel': '24 GB GPU + 250 GiB DDR5'},
+            {'id': 'qwen-tool-call-controller', 'badge': '3', 'label': '3B Schema Gate', 'edgeLabel': '0/7 to 7/7 tool accuracy'},
+            {'id': 'llava-gi', 'badge': '4', 'label': 'VQA Split Audit', 'edgeLabel': 'Duplicate frame check'},
+            {'id': 'newspulse-cs310', 'badge': '5', 'label': 'Walk-Forward', 'edgeLabel': 'Strict temporal cutoff'},
+        ],
+    },
+]
+
 # Maps each of the 6 handbook Parts to a 3D inclined asteroid belt & default cluster lens.
 PART_BELTS = {
     'Reading financial reports': {
         'cluster': 'rag',
         'parent': 'nvidia-rag',
-        'orbitR': 0.655,
+        'orbitR': 0.940,
         'inclination': -0.17,
         'ascNode': 3.5,
         'color': '#3b6659',
@@ -867,7 +1078,7 @@ PART_BELTS = {
     'Memory and permissions': {
         'cluster': 'agents',
         'parent': 'weflow-harness',
-        'orbitR': 0.505,
+        'orbitR': 0.660,
         'inclination': -0.21,
         'ascNode': 1.3,
         'color': '#7c4d42',
@@ -875,7 +1086,7 @@ PART_BELTS = {
     'Browser and email agents': {
         'cluster': 'agents',
         'parent': 'agent-continue',
-        'orbitR': 0.365,
+        'orbitR': 0.520,
         'inclination': 0.17,
         'ascNode': 0.3,
         'color': '#3b557d',
@@ -883,7 +1094,7 @@ PART_BELTS = {
     'Running models locally': {
         'cluster': 'agents',
         'parent': 'heterogeneous-systems',
-        'orbitR': 0.535,
+        'orbitR': 0.800,
         'inclination': 0.24,
         'ascNode': 1.9,
         'color': '#4f566b',
@@ -891,7 +1102,7 @@ PART_BELTS = {
     'Support and review': {
         'cluster': 'rag',
         'parent': 'forge-docs',
-        'orbitR': 0.925,
+        'orbitR': 1.205,
         'inclination': -0.14,
         'ascNode': 5.6,
         'color': '#4a5d8a',
@@ -899,7 +1110,7 @@ PART_BELTS = {
     'Video, data and writing': {
         'cluster': 'research',
         'parent': 'osef-video',
-        'orbitR': 0.805,
+        'orbitR': 1.075,
         'inclination': 0.22,
         'ascNode': 4.8,
         'color': '#7a5e2f',
@@ -920,6 +1131,14 @@ def build_universe(notes: list[dict] | None = None) -> dict:
         for idx, n in enumerate(notes, start=1)
     }
 
+    trinary_stars = []
+    for st in TRINARY_STARS:
+        item = dict(st)
+        for note_idx in item.get('notes', []):
+            if not (1 <= note_idx <= len(notes)):
+                raise ValueError(f'Invalid note index {note_idx} in trinary star {item["id"]}')
+        trinary_stars.append(item)
+
     planets = []
     for p in PLANETS:
         item = dict(p)
@@ -938,11 +1157,18 @@ def build_universe(notes: list[dict] | None = None) -> dict:
         item['chapterIndex'] = chapter_to_index[ch] if ch else None
         satellites.append(item)
 
-    key_to_slug = {p['key']: p['slug'] for p in planets}
+    key_to_slug = {st['id']: st['slug'] for st in trinary_stars}
+    for p in planets:
+        key_to_slug[p['key']] = p['slug']
     for s in satellites:
         key_to_slug[s['slug']] = s['slug']
 
-    valid_ids = {p['key'] for p in planets} | {s['slug'] for s in satellites} | {'sun'}
+    valid_ids = (
+        {p['key'] for p in planets}
+        | {s['slug'] for s in satellites}
+        | {st['id'] for st in trinary_stars}
+        | {'sun'}
+    )
     enriched_edges = []
     for edge in EDGES:
         if edge['from'] not in valid_ids or edge['to'] not in valid_ids:
@@ -959,6 +1185,25 @@ def build_universe(notes: list[dict] | None = None) -> dict:
             'notes': list(edge.get('notes', [])),
         })
 
+    step_keys = {'id', 'badge', 'label', 'edgeLabel'}
+    storylines = []
+    for story in STORYLINES:
+        item = dict(story)
+        validated_steps = []
+        for idx, step in enumerate(item.get('steps', []), start=1):
+            if set(step.keys()) != step_keys:
+                raise ValueError(f'Storyline {item["id"]} step {idx} keys mismatch: {step}')
+            if step['id'] not in valid_ids:
+                raise ValueError(f'Invalid storyline step id {step["id"]!r} in {item["id"]}')
+            validated_steps.append({
+                'id': step['id'],
+                'badge': step['badge'],
+                'label': step['label'],
+                'edgeLabel': step['edgeLabel'],
+            })
+        item['steps'] = validated_steps
+        storylines.append(item)
+
     # Verify orbitOrder covers exactly the 15 active projects (6 flagships + 9 project satellites).
     active_slugs = {p['slug'] for p in planets} | {
         s['slug'] for s in satellites if s['kind'] == 'satellite'
@@ -967,9 +1212,11 @@ def build_universe(notes: list[dict] | None = None) -> dict:
         raise ValueError(f'orbitOrder mismatch: expected {sorted(active_slugs)}, got {ORBIT_ORDER}')
 
     return {
-        'version': 1,
+        'version': 2,
         'bookBase': BOOK_BASE,
         'counts': {
+            'trinaryStars': len(trinary_stars),
+            'storylines': len(storylines),
             'planets': len(planets),
             'satellites': len(satellites),
             'activeProjects': len(ORBIT_ORDER),
@@ -980,6 +1227,8 @@ def build_universe(notes: list[dict] | None = None) -> dict:
             'edges': len(enriched_edges),
         },
         'sun': SUN,
+        'trinaryStars': trinary_stars,
+        'storylines': storylines,
         'clusters': CLUSTERS,
         'partBelts': PART_BELTS,
         'planets': planets,
@@ -1016,6 +1265,7 @@ if __name__ == '__main__':
     c = result['counts']
     print(
         f'Wrote {UNIVERSE_GRAPH_PATH.name}: '
+        f'{c["trinaryStars"]} trinary stars, {c["storylines"]} storylines, '
         f'{c["planets"]} planets, {c["satellites"]} satellites '
         f'({c["activeProjects"]} active / {c["totalProjects"]} total projects, '
         f'{c["labs"]} labs, {c["education"]} education), '

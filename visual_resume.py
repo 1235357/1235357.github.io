@@ -227,6 +227,10 @@ PROFILE = 'https://www.linkedin.com/in/tony-zhentong-ye/'
 SOURCE = 'https://github.com/1235357'
 
 SKY_ANCHORS = (
+    'sun',
+    'star-agents',
+    'star-frontend',
+    'star-evidence',
     'agent-continue',
     'weflow-harness',
     'spartina-studio',
@@ -304,7 +308,7 @@ def observatory():
       <div class="sky-head">
         <div class="sky-head-copy">
           <h2>Knowledge universe</h2>
-          <span class="sky-count">16 projects · 51 notes · 3 labs</span>
+          <span class="sky-count"><span class="sky-stat">3 stars</span><span class="sky-stat">16 projects</span><span class="sky-stat">51 notes</span><span class="sky-stat">4 storylines</span></span>
         </div>
         <div class="sky-lenses" role="group" aria-label="Filter constellation">
           <button type="button" data-lens="all" aria-pressed="true">All</button>
@@ -319,16 +323,29 @@ def observatory():
           <div class="system-slot">
             <div class="system">
               <img class="orbits" src="orbit.svg" alt="Illustrated 3D knowledge universe">
+              <div class="sky-story-bar" role="region" aria-label="Career storylines" hidden>
+                <div class="sky-story-top">
+                  <span class="sky-story-kicker">Storylines</span>
+                  <div class="sky-story-pills" role="group" aria-label="Choose a career storyline"></div>
+                  <button type="button" class="sky-story-auto" aria-pressed="true" title="Cycle storylines gently while idle">Auto-tour</button>
+                </div>
+                <div class="sky-story-caption-row">
+                  <p class="sky-story-caption"></p>
+                  <div class="sky-story-steps" aria-label="Storyline steps"></div>
+                </div>
+              </div>
               <div class="sky-window" hidden>
-                <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Drag to tilt in 3D, Shift+drag or arrow keys to pan, plus and minus to zoom, zero to reset, space to pause."></canvas>
+                <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll inside to zoom, drag to tilt in 3D, Shift+drag or arrow keys to pan, plus and minus to zoom, zero to reset, space to pause."></canvas>
                 <div class="sky-hint" hidden></div>
-                <div class="sky-3d-badge" aria-hidden="true">Drag to tilt 3D · Click any planet or note</div>
+                <div class="sky-3d-badge" aria-hidden="true">Scroll inside to zoom · Drag to tilt 3D · Click any star or planet</div>
               </div>
               <div class="sky-tools" role="group" aria-label="Universe controls" hidden>
                 <button type="button" class="motion">Pause</button>
+                <button type="button" class="core-mode" aria-pressed="false" title="Switch central three-body star choreography">Core: Trinary</button>
                 <button type="button" class="out" aria-label="Zoom out">−</button>
                 <button type="button" class="fit" aria-label="Reset zoom and position" title="Fit all orbits">100%</button>
                 <button type="button" class="in" aria-label="Zoom in">+</button>
+                <span class="sky-lod-pill" aria-live="polite">System view</span>
                 <button type="button" class="tilt-reset" aria-label="Reset 3D tilt">Reset 3D</button>
                 <button type="button" class="theater" aria-pressed="false">Full view</button>
               </div>
@@ -336,11 +353,13 @@ def observatory():
           </div>
         </div>
         <aside class="sky-inspector" aria-label="Selected universe node">
-          <header><h2>Node inspector</h2><small>Click any planet, satellite, or note</small></header>
+          <header><h2>Node inspector</h2><small>Click any star, planet, or note</small></header>
           <div class="sky-guide">
+            <span>Core · 3-Star System</span>
             <span>Planet · Flagship</span>
             <span>Satellite · Project / Lab</span>
             <span>Asteroid · Note</span>
+            <span>Education · Alma Mater</span>
             <span>Comet · Bridge</span>
           </div>
           <select class="sky-jump" aria-label="Jump to any project, lab, or chapter"></select>
