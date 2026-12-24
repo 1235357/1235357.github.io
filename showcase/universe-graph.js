@@ -138,11 +138,11 @@ window.knowledgeUniverse = {
  "storylines": [
   {
    "id": "story-cross-os",
-   "shortTitle": "Cross-OS Agents",
+   "shortTitle": "Agent tools",
    "title": "Cross-OS Agent Runtime",
    "cluster": "agents",
    "color": "#002fa7",
-   "caption": "Trace how a browser command crosses Windows and Linux safely: hop probes, SQL role filters, and pre-execution device gates.",
+   "caption": "A command stalls. Which machine saw it, and did it have permission to run?",
    "steps": [
     {
      "id": "star-agents",
@@ -178,11 +178,11 @@ window.knowledgeUniverse = {
   },
   {
    "id": "story-grounded-rag",
-   "shortTitle": "Cited RAG & Research",
+   "shortTitle": "Checking sources",
    "title": "Cited Tables & Video Evidence",
    "cluster": "rag",
    "color": "#1d4996",
-   "caption": "Follow how raw tables and video clips become trustworthy claims: column-bound spans, overlap pooling, and blind evaluation.",
+   "caption": "Follow a number back to a table, or a step back to a video clip.",
    "steps": [
     {
      "id": "star-evidence",
@@ -218,11 +218,11 @@ window.knowledgeUniverse = {
   },
   {
    "id": "story-3d-ui",
-   "shortTitle": "3D & Inspectable UI",
+   "shortTitle": "Interfaces",
    "title": "3D WebGL & Inspectable UI",
    "cluster": "frontend",
    "color": "#155e4a",
-   "caption": "See how complex models meet human eyes: Three.js PBR product lighting, typed React handoffs, and stale-proof PDF highlights.",
+   "caption": "Turn a case, hand off a customer question, or follow a link to the exact line in a PDF.",
    "steps": [
     {
      "id": "star-frontend",
@@ -258,11 +258,11 @@ window.knowledgeUniverse = {
   },
   {
    "id": "story-local-models",
-   "shortTitle": "Local Serving & Guardrails",
+   "shortTitle": "Local models",
    "title": "Local Models & Guardrails",
    "cluster": "research",
    "color": "#9e3b28",
-   "caption": "Explore local model engineering under tight hardware and data rules: 24 GB MoE offload, JSON tool controllers, and leak-free splits.",
+   "caption": "Where can a model run when it’s too large for the graphics card?",
    "steps": [
     {
      "id": "star-agents",
@@ -414,7 +414,7 @@ window.knowledgeUniverse = {
    "sketch": "agent-continue.svg",
    "repoUrl": "https://github.com/Spartina-Technology/agent-continue/releases",
    "question": "Why did the browser say connected while Linux never ran the command?",
-   "summary": "Manifest V3 browser extension, Windows bridge over OpenSSH, and a six-layer diagnostic view covering browser, device, transport, identity, tools and revocation.",
+   "summary": "When a browser task stalls, six checks show whether the command made it past Windows on its way to Linux.",
    "cues": {
     "c": "Multi-step browser agents lose trust when a green badge hides where a command stopped.",
     "e": "Windows can return a report with HTTP 200 even when a paused tool request receives 423.",
@@ -461,7 +461,7 @@ window.knowledgeUniverse = {
    "liveUrl": "https://1235357.github.io/weflow-harness/",
    "repoUrl": "https://github.com/1235357/weflow-harness",
    "question": "When two roles search the same chat phrase, who is allowed to see each room?",
-   "summary": "Built on Apache-2.0 WeFlow by Yingda Yu and Spartina contributors, adding role-based SQL checks before rank fusion and a role filter for 34 tools. See the Windows/Linux tests and a five-stage browser lab.",
+   "summary": "Three private messages can push a public answer out of the results. In my WeFlow lab, change the reader’s role to see what they can find.",
    "cues": {
     "c": "Filtering private chats after ranking lets restricted snippets crowd out public answers or leak across teams.",
     "e": "A ranking hint puts Packaging first while letting Training room dates slip into slot two.",
@@ -497,7 +497,7 @@ window.knowledgeUniverse = {
    "sketch": "spartina-studio.svg",
    "liveUrl": "https://studio.spartina.tech/customize",
    "question": "How can shoppers inspect raised camera rims, edge curves, and surface glare before ordering?",
-   "summary": "Collaborating with Yingda Yu and the Spartina Technology team across PRs #97 to #99, I contributed physically based 3D lighting, soft contact shadows, and parametric camera-rim mold details. Separate viewer and mold checks guard rendering polish and cutout geometry.",
+   "summary": "I worked with Yingda Yu and the Spartina team on lighting, shadows and camera rims. Turn the case to see how the reflection changes.",
    "cues": {
     "c": "Flat 2D back mockups hide raised camera-rim lips, curved edges, and real viewing-angle glare.",
     "e": "Without separate checks, lighting or UI tweaks can mask subtle camera-cutout mold regressions.",
@@ -544,7 +544,7 @@ window.knowledgeUniverse = {
    "liveUrl": "browser-rag/inspector.html",
    "repoUrl": "https://github.com/1235357/nvidia-financial-rag",
    "question": "Two fiscal years sit on the same table row: which cell backs the answer?",
-   "summary": "Python retrieval API and WebGPU browser PDF lab preserving exact page numbers and UTF-16 character offsets so every answer jumps straight to its highlighted source row.",
+   "summary": "A link to the right page can still point to the wrong year. Check a number against its column heading in the PDF.",
    "cues": {
     "c": "Financial tables share row labels across years and units, making unverified keyword hits risky.",
     "e": "Missing one division row shifts a computed revenue share from 75.84% to a misleading 83.69%.",
@@ -584,7 +584,7 @@ window.knowledgeUniverse = {
    "sketch": "osef-video-evidence.svg",
    "liveUrl": "https://arxiv.org/abs/2607.29401v3",
    "question": "Can a planner predict the steps and locate the exact video interval that proves them?",
-   "summary": "First-author preprint (arXiv:2607.29401v3) introducing per-interval conditioning and training-free Compatible-Mass pooling across overlapping clips. Raises joint plan-and-interval success by 2.40 to 6.79 percentage points across four dev cohorts.",
+   "summary": "A video step can span two clips. In my first-author study, I tested how the choice of timestamps affects which method wins.",
    "cues": {
     "c": "Whole-video summaries give conflicting clips in the same recording identical context.",
     "e": "In the text-only (no-video) ablation, 71.87% of plans are right while only 8.01% match video and span; 16-bin rounded timestamps yield +2.40 percentage points, whereas unsnapped original timestamps reverse the gap to -3.10 percentage points.",
@@ -624,7 +624,7 @@ window.knowledgeUniverse = {
    "liveUrl": "https://1235357.github.io/zebra-public-site-archive/",
    "repoUrl": "https://github.com/1235357/zebra-public-site-archive",
    "question": "How do you stop a developer from following a manual written for the wrong scanner build?",
-   "summary": "With the Northwestern Forge practicum team (Dec 2026), reviewed 54 developer forum questions, verified nine separate findings against live Zebra TechDocs, and published the public handoff portal.",
+   "summary": "Our team read 54 forum posts. In a separate review, we found nine wording conflicts in Zebra’s manuals. Follow one from a scanner screen to a proposed edit.",
    "cues": {
     "c": "Enterprise developers burn hours when keyword search opens instructions for a different DataWedge release.",
     "e": "Guide 11.2 only describes photo capture, while Guide 15.0 adds free_form_ocr for shipping-label text.",

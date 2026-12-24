@@ -313,8 +313,8 @@ def observatory():
         <div class="sky-lenses" role="group" aria-label="Filter constellation">
           <button type="button" data-lens="all" aria-pressed="true">All</button>
           <button type="button" data-lens="agents" aria-pressed="false">Agents</button>
-          <button type="button" data-lens="frontend" aria-pressed="false">Frontend &amp; 3D</button>
-          <button type="button" data-lens="rag" aria-pressed="false">RAG &amp; Triage</button>
+          <button type="button" data-lens="frontend" aria-pressed="false">3D &amp; UI</button>
+          <button type="button" data-lens="rag" aria-pressed="false">Search</button>
           <button type="button" data-lens="research" aria-pressed="false">Research</button>
         </div>
       </div>

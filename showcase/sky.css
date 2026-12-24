@@ -748,21 +748,14 @@ html:has(#sky.is-theater){overflow:hidden}
   .universe-observatory{padding:.75rem;border-radius:.68rem}
   .sky-head{gap:.48rem;padding-bottom:.68rem}
   .sky-head-copy,.sky-head-title{gap:.3rem .5rem;max-width:100%}
-  .sky-count{
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
-    max-width:100%;
-    font-size:.64rem;
-    padding:.16rem .42rem;
-    gap:.22rem;
-  }
+  .sky-count{display:none}
   .sky-count::-webkit-scrollbar{display:none}
   .sky-stat+.sky-stat::before{margin-right:.22rem}
-  .sky-lenses{flex-wrap:wrap;gap:.3rem}
-  .sky-lenses button{flex:1 0 auto;font-size:.78rem;padding:.3rem .42rem;min-height:2.15rem}
-  .sky-story-bar{padding:.5rem;gap:.4rem}
+  .sky-lenses{display:grid;grid-template-columns:repeat(6,1fr);width:100%;gap:.32rem}
+  .sky-lenses button{grid-column:span 2}
+  .sky-lenses button:nth-child(n+4){grid-column:span 3}
+  .sky-lenses button{font-size:.81rem;padding:.35rem .12rem;min-height:2.55rem;white-space:normal;line-height:1.12}
+  .sky-story-bar{order:3;padding:.5rem;gap:.4rem;border-top:1px solid var(--line);border-bottom:0}
   .sky-story-top{gap:.32rem}
   .sky-story-kicker{order:1}
   .sky-story-auto{order:2;margin-left:auto;font-size:.75rem;min-height:2rem}
