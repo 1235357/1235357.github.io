@@ -214,9 +214,11 @@
   display:flex;
   flex-wrap:wrap;
   align-items:center;
+  align-content:center;
   justify-content:space-between;
   gap:.28rem .6rem;
   min-width:0;
+  min-height:3.15rem;
 }
 .sky-story-caption{
   margin:0;
@@ -428,6 +430,24 @@
   padding:.92rem 1.05rem .75rem;
   overflow:hidden;
 }
+.sky-inspector::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:3.1rem;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(
+    to bottom,
+    color-mix(in srgb,var(--elevated) 0%,transparent) 0%,
+    color-mix(in srgb,var(--elevated) 48%,var(--surface)) 58%,
+    var(--surface) 100%
+  );
+  transition:opacity 180ms var(--ease-out);
+}
+.sky-inspector.has-more-below::after{opacity:1}
 .sky-inspector header{
   flex:none;
   display:flex;
@@ -787,6 +807,7 @@ html:has(#sky.is-theater){overflow:hidden}
     padding:.28rem .32rem;
     min-height:2.15rem;
   }
+  .sky-story-caption-row{min-height:0}
   .sky-story-caption{font-size:.82rem;line-height:1.4;flex-basis:100%}
   .sky-story-steps{width:100%;gap:.3rem}
   .sky-story-steps button{flex:1 1 auto}
@@ -805,7 +826,7 @@ html:has(#sky.is-theater){overflow:hidden}
   .sky-cue dt{width:fit-content}
 }
 @media(prefers-reduced-motion:reduce){
-  .sky-lenses button,.sky-tools button,.sky-story-pills button,.sky-story-auto,.sky-story-auto::before,.sky-story-steps button,.sky-details a,.sky-details .sky-action-btn,.sky-link-btn,.sky-3d-badge{transition:none}
+  .sky-lenses button,.sky-tools button,.sky-story-pills button,.sky-story-auto,.sky-story-auto::before,.sky-story-steps button,.sky-details a,.sky-details .sky-action-btn,.sky-link-btn,.sky-3d-badge,.sky-inspector::after{transition:none}
 }
 @media print{
   .universe-observatory{box-shadow:none}

@@ -75,6 +75,10 @@
   const CLOCK_RATE = 0.15;
   const TOUR_INTERVAL = 7.0;
   const STEP_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+  // Tilted 3D Lemniscate of Gerono (∞) sized to stay clear of inner planet orbits and sibling stars.
+  const FIG8_AX = 0.205;
+  const FIG8_AY = 0.028;
+  const FIG8_AZ = 0.072;
 
   // Precompute Rough.js shapes at a fixed scale so ink hatching never shimmers during motion.
   const pencil = window.rough?.canvas(canvas);
@@ -468,10 +472,11 @@
     if (mode === 'figure8') {
       const positions = starNodes.map((_, k) => {
         const phi = tVal * 0.95 + 0.88 + (k * TURN) / Math.max(1, count);
+        const s2 = sin(2 * phi);
         return {
-          wx: 0.210 * coreScale * sin(phi),
-          wy: 0.140 * coreScale * cos(phi),
-          wz: 0.090 * coreScale * sin(2 * phi),
+          wx: FIG8_AX * coreScale * sin(phi),
+          wy: FIG8_AY * coreScale * s2,
+          wz: FIG8_AZ * coreScale * s2,
         };
       });
       return { positions, cIn: { wx: 0, wy: 0, wz: 0 } };
@@ -663,8 +668,20 @@
       p.r = clamp(unit * p.baseRadius * p.persp, narrow ? 7.2 : 8, 38);
     }
 
+    // Keep projected moons/labs visibly clear of their parent disc even under pitch foreshortening.
+    function liftMoonFromParent(px, py, sx, sy, minSep) {
+      const dx = sx - px;
+      const dy = sy - py;
+      const d = Math.hypot(dx, dy);
+      if (d >= minSep) return { x: sx, y: sy };
+      if (d < 1e-4) return { x: px + minSep, y: py };
+      const k = minSep / d;
+      return { x: px + dx * k, y: py + dy * k };
+    }
+
     // 14 Satellites (moons, labs, and outer celestial-crown education beacons).
-    const moonZoomScale = 1 + clamp((cam.zoom - 1.05) * 0.34, 0, 0.65);
+    const moonZoomScale = 1 + clamp((cam.zoom - 1.0) * 0.28, 0, 0.65);
+    const moonGap = narrow ? 4.5 : 5.5;
     const eduLambdas = resolveEducationLongitudes(time, lambdas);
     for (const s of satNodes) {
       const parent = byId.get(s.parent) || sunNode;
@@ -672,7 +689,7 @@
       const localPhase = s.kind === 'education' && eduLambdas.has(s.uid)
         ? eduLambdas.get(s.uid) + s.moonAsc
         : s.moonPhase + time * speed;
-      const baseMoonR = s.parent === 'sun' ? s.moonR : Math.max(s.moonR, 0.098);
+      const baseMoonR = s.parent === 'sun' ? s.moonR : Math.max(s.moonR, 0.116);
       const effMoonR = s.parent === 'sun' ? baseMoonR : baseMoonR * moonZoomScale;
       const off = orbit3D(effMoonR, s.moonInc, s.moonAsc, localPhase);
       s.effMoonR = effMoonR;
@@ -681,6 +698,12 @@
       s.wz = parent.wz + off.wz;
       Object.assign(s, project3D(s.wx, s.wy, s.wz));
       s.r = clamp(unit * s.baseRadius * s.persp, 4.6, 18);
+      if (s.parent !== 'sun') {
+        const minSep = parent.r + s.r + moonGap;
+        const lifted = liftMoonFromParent(parent.x, parent.y, s.x, s.y, minSep);
+        s.x = lifted.x;
+        s.y = lifted.y;
+      }
     }
 
     // 51 Note Asteroids across 6 inclined Part belts.
@@ -818,24 +841,37 @@
 
   // Delicate dotted local Hill-sphere moon rings around parent planets that have moons/labs.
   function drawHillRings() {
+    const narrow = width < 460;
+    const moonGap = narrow ? 4.5 : 5.5;
     const byParent = new Map();
     for (const s of satNodes) {
       const parent = byId.get(s.parent);
       if (!parent || parent.kind !== 'planet') continue;
-      const cur = byParent.get(parent.uid) || { parent, r: 0 };
+      const cur = byParent.get(parent.uid) || { parent, r: 0, maxSatR: 0 };
       cur.r = Math.max(cur.r, s.effMoonR || s.moonR);
+      cur.maxSatR = Math.max(cur.maxSatR, s.r);
       byParent.set(parent.uid, cur);
     }
     const steps = 36;
-    for (const { parent, r } of byParent.values()) {
+    for (const { parent, r, maxSatR } of byParent.values()) {
       const focused = selectedUid === parent.uid || hoverUid === parent.uid;
       const match = matchesLens(parent);
       const alpha = focused ? 0.38 : match ? 0.22 : 0.06;
+      const minSep = parent.r + maxSatR + moonGap;
       const pts = [];
       for (let k = 0; k <= steps; k++) {
         const th = (k / steps) * TURN;
         const off = orbit3D(r, parent.inc, parent.asc, th);
-        pts.push(project3D(parent.wx + off.wx, parent.wy + off.wy, parent.wz + off.wz));
+        const pt = project3D(parent.wx + off.wx, parent.wy + off.wy, parent.wz + off.wz);
+        const dx = pt.x - parent.x;
+        const dy = pt.y - parent.y;
+        const d = Math.hypot(dx, dy);
+        if (d < minSep) {
+          const s = d > 1e-4 ? minSep / d : 1;
+          pt.x = parent.x + (d > 1e-4 ? dx * s : minSep);
+          pt.y = parent.y + (d > 1e-4 ? dy * s : 0);
+        }
+        pts.push(pt);
       }
       strokePolyline(pts, parent.color || '#6a7285', focused ? 1.15 : 0.85, alpha, [1.8, 3.6]);
     }
@@ -852,11 +888,12 @@
       const steps = 68;
       for (let k = 0; k <= steps; k++) {
         const th = (k / steps) * TURN;
+        const s2 = sin(2 * th);
         curvePts.push(
           project3D(
-            0.210 * coreScale * sin(th),
-            0.140 * coreScale * cos(th),
-            0.090 * coreScale * sin(2 * th)
+            FIG8_AX * coreScale * sin(th),
+            FIG8_AY * coreScale * s2,
+            FIG8_AZ * coreScale * s2
           )
         );
       }
@@ -2059,13 +2096,31 @@
 
   function segmentHitsBox(x1, y1, x2, y2, box) {
     const [l, t, r, b] = box;
-    for (let i = 1; i < 8; i++) {
-      const f = i / 8;
-      const px = x1 + (x2 - x1) * f;
-      const py = y1 + (y2 - y1) * f;
-      if (px >= l && px <= r && py >= t && py <= b) return true;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    let t0 = 0;
+    let t1 = 1;
+    const checks = [
+      [-dx, x1 - l],
+      [dx, r - x1],
+      [-dy, y1 - t],
+      [dy, b - y1],
+    ];
+    for (const [p, q] of checks) {
+      if (Math.abs(p) < 1e-8) {
+        if (q < 0) return false;
+      } else {
+        const u = q / p;
+        if (p < 0) {
+          if (u > t1) return false;
+          if (u > t0) t0 = u;
+        } else {
+          if (u < t0) return false;
+          if (u < t1) t1 = u;
+        }
+      }
     }
-    return false;
+    return t0 <= t1;
   }
 
   // Collision-aware label placement with 3-tier Semantic Zoom LOD:
@@ -2245,7 +2300,7 @@
       let chosen = null;
 
       // Stage 1: strictly icon-free local placement across radial distances (16 compass angles, avoiding all stars, planets, AND satellites/diamonds).
-      const stage1Scales = body.kind === 'planet' && narrow ? [0.92, 1.05, 1.32] : [1.0, 1.32];
+      const stage1Scales = body.kind === 'planet' && narrow ? [0.92, 1.08, 1.28, 1.50] : [1.0, 1.24, 1.50];
       for (const ringScale of stage1Scales) {
         for (const [ix, iy] of offsets) {
           const cx = clamp(
@@ -2266,40 +2321,20 @@
         if (chosen) break;
       }
 
-      // Stage 2: ONLY for narrow mobile flagship planets if all sat-clear local slots are exhausted.
-      if (!chosen && body.kind === 'planet' && narrow) {
-        for (const [ix, iy] of offsets.slice(0, 10)) {
-          const cx = clamp(
-            body.x + ix * (pad + (Math.abs(ix) > 0.18 ? half * 0.92 : 0)),
-            half + 3,
-            width - half - 3
-          );
-          const cy = clamp(
-            body.y + iy * (pad + (Math.abs(iy) > 0.18 ? high * 0.82 : 0)),
-            high + 3,
-            height - bottomPad - high - 2
-          );
-          if (clearHard(cx, cy, false)) {
-            chosen = { x: cx, y: cy, leader: false };
-            break;
-          }
-        }
-      }
-
-      // Stage 3: collision-free leader fallback for flagship planets (strictly enforces clean leaders before any fallback).
+      // Stage 2: compact sat-clear leader fallback for flagship planets before any relaxed placement.
       if (!chosen && allowLeader) {
         const allBoxes = [...coreBoxes, ...labelBoxes];
         const candidates = [];
-        for (const ringMul of [0.95, 1.30, 1.68, 2.10]) {
-          for (let k = 0; k < 16; k++) {
-            const ang = (k / 16) * TURN;
+        for (const ringMul of [0.95, 1.18, 1.42, 1.68, 2.0, 2.35]) {
+          for (let k = 0; k < 24; k++) {
+            const ang = (k / 24) * TURN;
             const cx = clamp(body.x + cos(ang) * (pad * ringMul + half * 0.85), half + 3, width - half - 3);
             const cy = clamp(body.y + sin(ang) * (pad * ringMul + high * 0.95), high + 3, height - bottomPad - high - 2);
             candidates.push([cx, cy]);
           }
         }
-        const xs = [body.x, body.x + prefX * (pad + half), body.x - prefX * (pad + half * 0.7), half + 4, width - half - 4];
-        const ys = [body.y + prefY * (pad + high), body.y - prefY * (pad + high), body.y, high + 4, height - bottomPad - high - 3];
+        const xs = [body.x, body.x + prefX * (pad + half), body.x - prefX * (pad + half * 0.7)];
+        const ys = [body.y + prefY * (pad + high), body.y - prefY * (pad + high), body.y];
         for (const [l, t, rB, bB] of allBoxes) {
           xs.push(l - half - 3, rB + half + 3);
           ys.push(t - high - 3, bB + high + 3);
@@ -2307,10 +2342,19 @@
         for (const cx of xs) {
           for (const cy of ys) candidates.push([cx, cy]);
         }
-        function pickBest(maxEdgeDist, requireSatClear, requireVoronoi = true, requireCleanLeader = true) {
+        const edgeCandidates = [
+          [body.x, high + 4],
+          [body.x, height - bottomPad - high - 3],
+          [half + 4, body.y],
+          [width - half - 4, body.y],
+          [half + 4, high + 4],
+          [width - half - 4, high + 4],
+        ];
+        function pickBest(maxEdgeDist, requireSatClear, requireVoronoi = true, requireCleanLeader = true, allowEdge = false) {
           let bestScore = Infinity;
           let best = null;
-          for (const [cx, cy] of candidates) {
+          const pool = allowEdge ? [...candidates, ...edgeCandidates] : candidates;
+          for (const [cx, cy] of pool) {
             if (!clearHard(cx, cy, requireSatClear, requireVoronoi)) continue;
             const lx = clamp(body.x, cx - half, cx + half);
             const ly = clamp(body.y, cy - high, cy + high);
@@ -2318,10 +2362,11 @@
             if (edgeDist > maxEdgeDist) continue;
             const crosses = leaderCrossesObstacle(body, cx, cy, half, high);
             if (requireCleanLeader && crosses) continue;
-            let score = (cx - body.x) ** 2 + (cy - body.y) ** 2;
+            const centerDist2 = (cx - body.x) ** 2 + (cy - body.y) ** 2;
+            let score = edgeDist * edgeDist * 2.4 + centerDist2 * 0.22;
             if (!requireSatClear && overlapsAny(cx, cy, half, high, satBoxes)) score += 18000;
-            if (Math.abs(rvy) > 16 && (cy - sunNode.y) * rvy < 0) score += 60000;
-            if (Math.abs(rvx) > 16 && (cx - sunNode.x) * rvx < 0) score += 35000;
+            if (Math.abs(rvy) > 16 && (cy - sunNode.y) * rvy < 0) score += 2800;
+            if (Math.abs(rvx) > 16 && (cx - sunNode.x) * rvx < 0) score += 1800;
             if (crosses) score += 1000000;
             if (score < bestScore) {
               bestScore = score;
@@ -2330,14 +2375,19 @@
           }
           return best;
         }
+        const capTight = narrow ? 58 : 72;
+        const capMed = narrow ? 82 : 108;
         chosen =
-          pickBest(narrow ? 72 : 120, true, true, true) ||
-          (narrow ? pickBest(72, false, true, true) : null) ||
-          pickBest(Infinity, true, true, true) ||
-          pickBest(Infinity, true, false, true) ||
-          pickBest(Infinity, false, false, true) ||
-          pickBest(Infinity, true, true, false) ||
-          pickBest(Infinity, false, false, false);
+          pickBest(capTight, true, true, true, false) ||
+          pickBest(capTight, true, false, true, false) ||
+          pickBest(capMed, true, true, true, false) ||
+          pickBest(capMed, true, false, true, false) ||
+          pickBest(capTight, true, false, false, false) ||
+          pickBest(capMed, true, false, false, false) ||
+          pickBest(narrow ? 115 : 150, true, false, true, false) ||
+          pickBest(Infinity, true, false, true, true) ||
+          pickBest(Infinity, true, false, false, true) ||
+          pickBest(Infinity, false, false, false, true);
       }
 
       if (!chosen) return false;
