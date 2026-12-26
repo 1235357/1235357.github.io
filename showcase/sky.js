@@ -2813,7 +2813,10 @@
     if (lastZoomTarget === cam.targetZoom) return;
     lastZoomTarget = cam.targetZoom;
     const pct = Math.round(cam.targetZoom * 100);
-    if (fitBtn) fitBtn.textContent = pct + '%';
+    if (fitBtn) {
+      fitBtn.textContent = pct + '%';
+      fitBtn.setAttribute('aria-description', 'Current zoom: ' + pct + '%.');
+    }
     if (outBtn) outBtn.disabled = cam.targetZoom <= MIN_ZOOM + 0.01;
     if (inBtn) inBtn.disabled = cam.targetZoom >= MAX_ZOOM - 0.01;
     canvas.classList.toggle('magnified', cam.targetZoom > 1.03);
@@ -3684,13 +3687,18 @@
     schedule();
   }
 
-  // In-place theater full-view toggle (zero modal dialog trap!).
+  // Fixed positioning takes the entire map out of the document flow.
+  // Keep the trigger's on-screen position even if the selection changes height.
+  let theaterReturnTop = null;
   // Remember only the siblings this overlay disabled, leaving other inert regions alone.
   const theaterBackground = new Set();
   function toggleTheater(force) {
     const next = typeof force === 'boolean' ? force : !observatory.classList.contains('is-theater');
+    if (next === observatory.classList.contains('is-theater')) return;
+    if (next && theaterBtn) theaterReturnTop = theaterBtn.getBoundingClientRect().top;
     observatory.classList.toggle('is-theater', next);
     if (next) {
+      observatory.scrollTop = 0;
       for (let pane = observatory; pane && pane !== document.body; pane = pane.parentElement) {
         for (const sibling of pane.parentElement.children) {
           if (sibling !== pane && sibling instanceof HTMLElement && !sibling.inert) {
@@ -3709,6 +3717,13 @@
       theaterBtn.textContent = next ? 'Exit full view' : 'Full view';
     }
     resize();
+    if (!next && theaterBtn && theaterReturnTop !== null) {
+      const rect = theaterBtn.getBoundingClientRect();
+      const top = clamp(theaterReturnTop, 8, Math.max(8, window.innerHeight - rect.height - 8));
+      // Settle the anchor synchronously. A project link may scroll to its demo next.
+      window.scrollBy({top: rect.top - top, behavior: 'instant'});
+      theaterReturnTop = null;
+    }
   }
 
   // Hit-testing in projected 2D screen coordinates (front-most bodies win).

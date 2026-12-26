@@ -64,6 +64,46 @@ class UniverseInteraction(unittest.TestCase):
             assert.equal(followUid,null);
         """], cwd=SHOWCASE, check=True, timeout=15)
 
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_full_view_reinstates_the_visible_map_control_after_reflow(self):
+        subprocess.run(["node", "-e", r"""
+            const assert = require("node:assert/strict");
+            const code = require("fs").readFileSync("sky.js", "utf8");
+            const source = code.slice(code.indexOf("  let theaterReturnTop"), code.indexOf("  // Hit-testing in projected"));
+            const document = {body: {children: []}};
+            const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+            class HTMLElement {}
+            const sibling = new HTMLElement(), frozen = new HTMLElement();
+            frozen.inert = true;
+            let fixed = false, position = 422, moves = 0;
+            const observatory = {parentElement:document.body,scrollTop:14,classList:{
+                contains(){return fixed;}, toggle(key,on){fixed=on;}
+            }};
+            document.body.children = [observatory,sibling,frozen];
+            const theaterBtn = {
+                setAttribute(){},focus(){},
+                getBoundingClientRect(){return {top:fixed?720:position,height:44};}
+            };
+            const window = {innerHeight:780,scrollBy({top,behavior}){
+                assert.equal(behavior,"instant"); position-=top; moves++;
+            }};
+            const resize=()=>{};
+            const toggle=eval("(()=>{"+source+";return toggleTheater})()");
+            toggle(true);
+            assert.equal(observatory.scrollTop,0);
+            assert.equal(sibling.inert,true);
+            position=2156;
+            toggle(false);
+            assert.equal(position,422);
+            assert.equal(sibling.inert,false);
+            assert.equal(frozen.inert,true);
+            toggle(true);toggle(true);
+            window.innerHeight=340;position=1500;
+            toggle(false);toggle(false);
+            assert.equal(position,288);
+            assert.equal(moves,2);
+        """], cwd=SHOWCASE, check=True, timeout=15)
+
     def test_overlay_input_contracts(self):
         code = (SHOWCASE / 'sky.js').read_text(encoding='utf8')
         wheel = code.split("canvas.addEventListener('wheel'", 1)[1].split('e.preventDefault()', 1)[0]

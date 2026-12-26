@@ -436,9 +436,11 @@ def observatory():
               <div class="sky-tools" role="group" aria-label="Universe controls" hidden>
                 <button type="button" class="motion">Pause</button>
                 <button type="button" class="core-mode" aria-pressed="false" title="Switch central three-body star choreography">Core: Trinary</button>
-                <button type="button" class="out" aria-label="Zoom out">−</button>
-                <button type="button" class="fit" aria-label="Reset zoom and position" title="Fit all orbits">100%</button>
-                <button type="button" class="in" aria-label="Zoom in">+</button>
+                <div class="sky-zoom" role="group" aria-label="Map zoom">
+                  <button type="button" class="out" aria-label="Zoom out">−</button>
+                  <button type="button" class="fit" aria-label="Reset zoom and position" title="Fit all orbits">100%</button>
+                  <button type="button" class="in" aria-label="Zoom in">+</button>
+                </div>
                 <span class="sky-lod-pill" aria-live="polite">System view</span>
                 <button type="button" class="tilt-reset" aria-label="Reset 3D tilt">Reset 3D</button>
                 <button type="button" class="theater" aria-pressed="false">Full view</button>

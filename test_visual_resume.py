@@ -333,6 +333,7 @@ class Delivery(unittest.TestCase):
             'class="sky-lenses"',
             'class="sky-story-bar"',
             'class="sky-tools"',
+            'class="sky-zoom" role="group" aria-label="Map zoom"',
             'class="core-mode"',
             'class="sky-lod-pill"',
             'class="tilt-reset"',

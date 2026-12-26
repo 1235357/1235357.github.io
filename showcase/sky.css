@@ -367,6 +367,7 @@
   background:var(--surface);
   color:var(--gray);
 }
+.sky-zoom{display:inline-flex;align-items:center;gap:inherit}
 .sky-tools button{
   border:1px solid transparent;
   background:transparent;
@@ -1032,7 +1033,31 @@ html:has(#sky.is-theater){overflow:hidden}
   .sky-story-steps button::after,.sky-story-steps button span+span,.sky-position{display:none}
   .sky-story-steps button{min-width:1.66rem;flex:1;justify-content:center;padding:.1rem;min-height:2.15rem}
   .sky-step-badge{font-size:1rem}
-  .sky-tools button{min-height:2.25rem}
+  .sky-tools:not([hidden]){
+    display:grid;
+    grid-template-areas:"motion core core level level" "zoom zoom zoom tilt view";
+    grid-template-columns:1.12fr 1fr 1fr 1.32fr 1.4fr;
+    gap:.15rem .12rem;
+    padding:.3rem .23rem;
+  }
+  .sky-tools .motion{grid-area:motion}
+  .sky-tools .core-mode{grid-area:core;text-wrap:balance;white-space:normal}
+  .sky-tools .sky-lod-pill{
+    grid-area:level;justify-self:center;justify-content:center;
+    white-space:normal;text-align:center;line-height:1.2;
+    margin:0;padding:.28rem .36rem;
+  }
+  .sky-tools .tilt-reset{grid-area:tilt}
+  .sky-tools .theater{grid-area:view}
+  .sky-tools .sky-zoom{
+    grid-area:zoom;display:grid;grid-template-columns:1fr 1.1fr 1fr;
+    background:var(--sheet);box-shadow:inset 0 0 0 1px var(--line-subtle,var(--line));border-radius:.5rem;
+  }
+  .sky-tools .sky-zoom .fit{border-inline:1px solid var(--line);border-radius:0;font-variant-numeric:tabular-nums}
+  .sky-tools:not([hidden]) button{min-width:0;min-height:2.75rem;padding:.13rem .05rem;margin:0;overflow-wrap:anywhere}
+  .sky-lenses button,.sky-lenses .sky-story-pills button,.sky-story-nav button,
+  .sky-story-steps button,.sky-story-auto,.sky-open-selection,.sky-back-map{min-height:2.75rem}
+  .sky-story-bar.has-path .sky-story-auto{padding-inline:.5rem}
   .sky-inspector{padding:.82rem}
   .sky-count{font-size:.8rem}
 }
