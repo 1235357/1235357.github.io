@@ -20,8 +20,9 @@ class Delivery(unittest.TestCase):
             lab=output/'browser-rag'
             lab.mkdir()
             for name in ('inspector','notebook','systems-lab'):
-                (lab/(name+'.html')).write_text(
-                    '<html><head><title>Example lab</title></head><body></body></html>', encoding='utf8')
+                # Read the real lab headers so the public navigation transforms are exercised.
+                source = root / 'browser-rag' / (name + '.html')
+                (lab / source.name).write_bytes(source.read_bytes())
         with patch.object(build, 'copy_browser_assets', laboratory_fixture):
             build.render_site(build.ROOT,cls.stage,public_release=True)
         compose(build.ROOT,cls.stage,build.guard_path)
@@ -220,6 +221,17 @@ class Delivery(unittest.TestCase):
             html = self.read('browser-rag/'+lab+'.html')
             self.assertLess(html.index('../paper.css?v='), html.index('../lab.css?v='))
             self.assertLess(html.index('../lab.css?v='), html.index('</head>'))
+            node, case = {
+                'systems-lab': ('lab-systems', 'weflow-harness'),
+                'notebook': ('lab-notebook', 'financial-rag'),
+                'inspector': ('lab-inspector', 'browser-rag-evidence-inspector'),
+            }[lab]
+            self.assertIn(f'href="../index.html#sky-{node}"', html)
+            self.assertIn(f'id="sky-{node}"', home)
+            self.assertIn(f'href="../projects/{case}.html"', html)
+        for demo in ('weflow-harness', 'debate-engine', 'Interactive-Visual-Scheduler-Simulator'):
+            self.assertIn(f'href="https://1235357.github.io/{demo}/"', home)
+        self.assertIn('Try the five-stage search lab', self.read('projects/weflow-harness.html'))
 
     def test_bridge(self):
         redirects=json.loads(self.read('gitbook-reader.json'))['urls']

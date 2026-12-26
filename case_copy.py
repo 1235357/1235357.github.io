@@ -180,7 +180,7 @@ CASES = {
 SOURCE_LINKS = {
     'financial-rag': ('Compare two empty responses in the Python demo', 'https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42/README.md'),
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
-    'agent-continue': ('Check the scheduler tests for v6.3.0', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
+    'agent-continue': ('Check the scheduler tests from the v6.3.0 release', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
     'weflow-harness': ('See where the keyword limit applies', 'https://github.com/1235357/weflow-harness/blob/c94f446796/weflow/rag/engine.py#L445-L470'),
     'zebra-techdocs': ('See the ten-question replay', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
 }
@@ -202,11 +202,11 @@ CASE_META = {
         'color': '#002fa7',
         'pigment': '#dce6fa',
         'question': 'Why did a green badge still fail?',
+        'example_label': 'A connected browser and a waiting command',
         'context_html': (
-            'I wanted to know why a connected browser could leave a command waiting. '
-            'Yingda Yu added scheduling for up to eight chats per profile, with three dispatches at once. The optional Windows bridge has its own checks. I walk through one failure in '
+            'The browser said it was connected, yet my command was still waiting. I built a Windows bridge with separate checks for identity, transport and tools. Yingda Yu added scheduling for up to eight chats per profile in the v6.3.0 release. '
             + _wiki_note('blog-ac-03-l1-l6-recovery.html', 'Chapter 23')
-            + '. For the separate question of whether a remote machine has capacity, see '
+            + ' walks through one failure. For a different cause of delays, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
@@ -218,7 +218,7 @@ CASE_META = {
             'A successful response from /ext/self-test tells you that the report arrived. Read the checks inside it. '
             'A guarded request can return 423 while the report returns 200. A skipped discovery check leaves the public route untested.'
         ),
-        'fig2_caption': 'Six diagnostic areas in v6.3.0. A remote SSH session requires its own check.',
+        'fig2_caption': 'This diagram follows the v6.3.0 release. A remote SSH session requires its own check.',
         'compare_lead': 'Switch the bridge state below to see which layer stops the command and what fix the self-test points to.',
         'verified_lead': 'The bridge lists 18 core tools and eight optional desktop tools. These examples simulate three outcomes without opening a remote connection.',
         'notes': (
@@ -295,18 +295,18 @@ CASE_META = {
         'color': '#9e3b28',
         'pigment': '#f3ded9',
         'question': 'Which room can answer the question?',
+        'example_label': 'Two dates in different rooms',
         'context_html': (
-            'When an assistant searches personal and team chats, ranking private messages before filtering risks leaking restricted context or hiding public answers. '
-            'Building on Apache-2.0 WeFlow by Yingda Yu and Spartina contributors, I engineered SQL role-based access control (RBAC) pre-filtering and symmetric scope checks in '
+            'A customer asks when the package ships. A private training date looks like a good match, but the customer cannot see that chat. I added role checks to WeFlow, built by Yingda Yu and the Spartina contributors. '
             + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Chapter 12')
-            + '. I also added a role-based tool pruner, abstract syntax tree (AST) merge gates, and a five-stage lab with '
+            + ' shows where access is checked. '
             + _wiki_note('blog-weflow-09-project-hint-and-scope.html', 'Chapter 19')
-            + ' and '
+            + ' and the five-stage browser lab follow the search. For a command that stops before it runs, see '
             + _wiki_planet('agent-continue', 'Agent Continue')
             + '.'
         ),
         'example_lead': (
-            'Two teams post two dates: a private training session on Tuesday and a packaging shipping plan on Thursday. '
+            'A private team schedules training for Tuesday. The packaging team proposes shipping on Thursday. '
             'Ranking every room first lets private memos push valid public answers out of the top results.'
         ),
         'idea_lead': (
@@ -373,11 +373,9 @@ CASE_META = {
         'color': '#155e4a',
         'pigment': '#d7ebe4',
         'question': 'Inspect a 3D case before ordering',
+        'example_label': 'The edge of the camera opening',
         'context_html': (
-            'Shoppers viewing a flat 2D back mockup could not judge raised camera-rim lips, curved thermoplastic polyurethane (TPU) edges, or surface glare before ordering. '
-            'On a product page, a shopper can see the opening around a phone camera. From straight above, it is hard to tell whether the edge is raised. '
-            'I worked with Yingda Yu and the team on lighting, soft shadows and the shape of that edge in the '
-            '<a class="wiki" href="https://studio.spartina.tech/customize">Spartina Studio viewer</a>.'
+            'A shopper looking straight down at a phone case can see the camera opening. It is much harder to tell whether the rim rises above the back. I worked with Yingda Yu and the Spartina team on the shape of that rim, the lighting and the soft shadows in the 3D preview.'
         ),
         'example_lead': (
             'Turn the case a little. A bright line moves across the back and fades as the surface tilts away. The lip around the lens stays in the same place.'
@@ -441,10 +439,9 @@ CASE_META = {
         'color': '#155e4a',
         'pigment': '#d7ebe4',
         'question': 'One case history across four views',
+        'example_label': 'A change of specialist',
         'context_html': (
-            'Imagine explaining a problem to one person and hearing the same question from the next. '
-            'At Artisk, the first specialist had already taken notes. The next screen needed to show them. '
-            'During my internship, I built four views in React and TypeScript so each specialist could pick up where the last one left off.'
+            'Imagine explaining an issue to one specialist and hearing the same question from the next. At Artisk, I worked on that handoff. The first specialist had already taken notes. During my internship, I built four React and TypeScript views that pass the case details on to the next specialist.'
         ),
         'example_lead': 'Follow a case from intake to follow-up. At each handoff, look for the answer the customer gave at the start.',
         'idea_lead': (
@@ -512,13 +509,13 @@ CASE_META = {
         'pigment': '#dde7f7',
         'ringed': True,
         'question': 'Which year sits above that figure?',
+        'example_label': 'One row, several fiscal years',
         'context_html': (
-            'Financial tables place several fiscal years on one row, so keyword search can return a real number from the wrong period. '
-            'I built a Python retrieval API and a browser-native WebGPU PDF lab that keep physical page numbers and UTF-16 character offsets across '
+            'A table can put three years of revenue on the same line. A search may find the right row and still return the wrong year. I built a Python retrieval API and a browser lab that keep the page and text position with each result. Start with '
             + _wiki_note('01-two-lifecycles.html', 'Chapter 1')
-            + ' to '
+            + ', check the table in '
             + _wiki_note('09-structured-data-rag.html', 'Chapter 9')
-            + '. Answer generation stays optional behind a refusal gate, paired with '
+            + ' or try the '
             + _wiki_planet('browser-rag-evidence-inspector', 'PDF Evidence Inspector')
             + '.'
         ),
@@ -595,13 +592,13 @@ CASE_META = {
         'color': '#1d4996',
         'pigment': '#dde7f7',
         'question': 'Keep stale search off the new PDF',
+        'example_label': 'A late reply from the first PDF',
         'context_html': (
-            'When a reader switches PDFs while a local search is running, a late async reply can paint highlights onto the wrong file. '
-            'For my Northwestern CS 381 project, I split status projection, record-pane lifetime, and query bindings into three modules following '
+            'Start a search in one PDF and switch to another before the result arrives. The old reply could highlight text in the new file. In my Northwestern CS 381 project, I gave each document and query an ID so the viewer could discard stale replies. '
             + _wiki_note('07-operational-receipts.html', 'Chapter 7')
-            + '. Tagging every document and query with an ID powers the inspector inside '
+            + ' follows the request. The same viewer is part of '
             + _wiki_planet('financial-rag', 'Financial RAG')
-            + ', verified by eight regression tests and a Windows Chromium check.'
+            + '.'
         ),
         'example_lead': (
             'Start a slow search in PDF A, switch to PDF B before it finishes, and two seconds later the old worker returns. '
@@ -659,15 +656,15 @@ CASE_META = {
         'color': '#7d5612',
         'pigment': '#efe3ca',
         'question': 'Which clip proves an action plan?',
+        'example_label': 'The right step at the wrong time',
         'context_html': (
-            'Procedure-planning models often predict plausible steps while failing to locate the video clip that proves those steps happened. '
-            'As first author of <a class="wiki" href="https://arxiv.org/abs/2607.29401v3">arXiv:2607.29401v3</a>, I audited 11 Cross-Video Scene Procedure Planning (CVSPP) sources, withheld the leaky GUIDE benchmark split, and designed Compatible-Mass clip pooling in '
+            'A model can name a step in a procedure and still point to the wrong video clip. As first author of arXiv:2607.29401v3, I checked 11 sources and designed a way to combine evidence from overlapping clips. '
             + _wiki_note('blog-osef-video-evidence.html', 'Chapter 43')
-            + '. Joint success rose +2.40 to +6.79 percentage points across four cohorts, sharing split-audit rigor with '
+            + ' explains the method. '
             + _wiki_note('blog-osef-03-reference-sensitivity.html', 'Chapter 45')
             + ' and '
             + _wiki_planet('llava-gi', 'LLaVA-GI')
-            + '.'
+            + ' show why the evaluation data matter.'
         ),
         'example_lead': (
             'In the text-only (no-video) ablation on three-step Narrated Instructional Videos (NIV), 71.87% named the right steps while only 8.01% matched the right clip. '
@@ -733,13 +730,13 @@ CASE_META = {
         'color': '#7d5612',
         'pigment': '#efe3ca',
         'question': 'Did one frame cross train and val?',
+        'example_label': 'The same frame in two datasets',
         'context_html': (
-            'Medical visual question answering (VQA) datasets often pair several questions with one clinical image, letting memorized frames leak into validation. '
-            'As a Wenzhou-Kean University collaborator, I prepared Kvasir-VQA pairs and audited train and validation splits for duplicate endoscopy frames in '
+            'One image can have several questions. If two of those questions land in different datasets, the model may have seen a validation image during training. At Wenzhou-Kean University I prepared the image–question pairs and checked for repeated frames. '
             + _wiki_note('blog-llava-gi.html', 'Chapter 46')
-            + '. Alongside teammate Lareina2441, who hosts the repo and weights, I ran parameter-efficient fine-tuning (PEFT) Low-Rank Adaptation (LoRA) evaluations traced in '
+            + ' explains the split. I ran evaluations with Lareina2441, who hosts the code and weights. See '
             + _wiki_note('blog-llava-gi-02-question-through-inference.html', 'Chapter 47')
-            + ' and '
+            + ' and the related evaluation work in '
             + _wiki_planet('osef-video-evidence', 'OSEF · arXiv v3')
             + '.'
         ),
@@ -801,13 +798,13 @@ CASE_META = {
         'color': '#334268',
         'pigment': '#e1e5f0',
         'question': 'Does this manual match the SKU?',
+        'example_label': 'A setting missing from a scanner',
         'context_html': (
-            'A developer can follow the right scanner instructions for the wrong software version. The menu looks familiar, but a setting is missing. '
-            'Our Northwestern Forge team reviewed 54 forum questions and verified nine findings against Zebra TechDocs. I walk through one example in '
+            'A developer can follow the instructions exactly and still miss a scanner setting. The guide may describe a different software version. Our Northwestern Forge team reviewed 54 forum posts and separately verified nine documentation findings. '
             + _wiki_note('blog-zebra-02-versioned-triage.html', 'Chapter 35')
-            + '. That work later inspired my independent '
+            + ' follows one case. I later built the '
             + _wiki_planet('cs496-support-evidence-gate', 'CS 496 Evidence Gate')
-            + ' prototype to catch version mismatches before prompting.'
+            + ' prototype as a separate course project.'
         ),
         'example_lead': (
             'A developer asks whether a scanner supports free-form optical character recognition (OCR). '
@@ -875,16 +872,15 @@ CASE_META = {
         'color': '#334268',
         'pigment': '#e1e5f0',
         'question': 'Ask or stop before guessing a fix?',
+        'example_label': 'A missing operating system version',
         'context_html': (
-            'Support assistants often return fluent steps written for another hardware model or operating system (OS) release, sending technicians down dead ends. '
-            'Independently of our '
+            'A technician asks about a feature but leaves out the operating system version. Drawing on '
             + _wiki_planet('zebra-techdocs', 'Forge × Zebra')
-            + ' practicum, I built this Northwestern CS 496 Python prototype to check product, OS, and memory preconditions before prompting. '
-            'Missing facts trigger one question, failed checks halt generation, and every run writes an offline receipt in '
+            + ', I built a separate Python prototype for Northwestern CS 496. It checks the device, operating system and memory before drafting a reply. '
             + _wiki_note('blog-cs496-evidence-agent.html', 'Chapter 37')
-            + ' and '
+            + ' walks through a missing fact. '
             + _wiki_note('blog-cs496-02-audit-the-receipt.html', 'Chapter 38')
-            + '.'
+            + ' shows the saved record.'
         ),
         'example_lead': (
             'A technician asks how to enable a feature on a TC52 handheld without naming the OS version. '
@@ -952,17 +948,17 @@ CASE_META = {
         'color': '#9e3b28',
         'pigment': '#f3ded9',
         'question': 'Fit a 125B MoE on one 24 GB GPU',
+        'example_label': 'A model larger than the graphics card',
         'context_html': (
-            'Running a sparse 125B Mixture-of-Experts (MoE) model on one 24 GB GPU hits out-of-memory crashes when contexts or media jobs fight for video memory (VRAM). '
-            'Alongside Yingda Yu at Spartina Technology, I mapped hot experts into 24 GB VRAM and cold weights into 250 GiB DDR5 standby memory in '
+            'Our 125B model could not fit on a single 24 GB graphics card. At Spartina Technology, Yingda Yu and I kept the most frequently used components on the card and the rest in system memory. '
             + _wiki_note('blog-strata-01-moe-offload.html', 'Chapter 28')
-            + '. A 128 GiB host fell 16.08 GiB short, so clients use a three-tier bus with 8-bit integer (INT8) caching in '
+            + ' explains that split. '
             + _wiki_note('blog-strata-04-request-admission.html', 'Chapter 31')
-            + '. Abstract syntax tree (AST) script gates also protect worktrees behind '
+            + ' follows the next request when memory runs low. Compare how '
             + _wiki_planet('weflow-harness', 'WeFlow-Harness')
             + ' and '
             + _wiki_planet('agent-continue', 'Agent Continue')
-            + '.'
+            + ' decide whether an action can proceed.'
         ),
         'example_lead': (
             'A 125B sparse model cannot fit inside 24 GB VRAM, and a 128 GiB host runs 16.08 GiB short when cold weights spill over. '
@@ -1028,14 +1024,13 @@ CASE_META = {
         'color': '#9e3b28',
         'pigment': '#f3ded9',
         'question': 'Help a frozen 3B model call tools',
+        'example_label': 'An invalid tool request',
         'context_html': (
-            'Small local models often emit broken JSON or invent missing tools when asked to call APIs directly. '
-            'For my solo Northwestern CS 461 project, I kept Qwen2.5-3B-Instruct frozen and built a Python controller validating schemas and enforcing refusals. '
-            'Fixed-suite accuracy rose from 0 / 7 to 7 / 7, complementing '
+            'A model can name an unavailable tool or leave out a required argument. In my Northwestern CS 461 project I kept the model unchanged and built a Python controller to check each proposed call. It passed the seven fixed cases. New tasks still exposed planning mistakes. See '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
-            + ' and tool pruning in '
+            + ' for the hardware constraints and '
             + _wiki_note('blog-weflow-03-mcp-pruner-ast.html', 'Chapter 13')
-            + '.'
+            + ' for tool selection.'
         ),
         'example_lead': (
             'Prompted directly, frozen Qwen2.5-3B-Instruct failed all seven fixed tasks with broken JSON or hallucinated tool names. '
@@ -1097,18 +1092,18 @@ CASE_META = {
         'color': '#334268',
         'pigment': '#e1e5f0',
         'question': 'Does answer order flip a review?',
+        'example_label': 'A disagreement behind a vote',
         'context_html': (
-            'Single-pass model judges often miss edge-case objections or quietly favor whichever answer appears first on the page. '
-            'With co-author JerryshuaiwuDong, I built DebateEngine (PyPI v0.2.0) to type critiques with Pydantic, preserve minority dissent, and export Static Analysis Results Interchange Format (SARIF) alerts in '
+            'A vote can hide a useful objection. JerryshuaiwuDong and I built DebateEngine to keep minority critiques alongside the verdict. '
             + _wiki_note('blog-debate-engine.html', 'Chapter 39')
-            + '. Independently, I built ReviewReceipt in React, TypeScript, and Hono to hide authors and swap order across raters in '
+            + ' shows what the reviewer sees. Separately, I built ReviewReceipt to hide author names and change answer order between reviewers. '
             + _wiki_note('blog-reviewreceipt-blind.html', 'Chapter 41')
-            + ', alongside '
+            + ' covers that comparison. See '
             + _wiki_planet('newspulse-cs310', 'NewsPulse')
-            + '.'
+            + ' for another way a comparison can go wrong.'
         ),
         'example_lead': (
-            'When a lone critic spots a real security edge case, a majority summary often smooths it away. '
+            'A majority summary can leave out the one critic who spotted a security risk. '
             'In side-by-side human ratings, showing the same answer first silently inflates its win rate.'
         ),
         'idea_lead': (
@@ -1175,13 +1170,13 @@ CASE_META = {
         'color': '#1d4996',
         'pigment': '#dde7f7',
         'question': 'Test a forecast without peeking',
+        'example_label': 'A forecast with a look ahead',
         'context_html': (
-            'Market sentiment demos often look impressive only because normalization or fitting peeks at future trading days. '
-            'For our Northwestern CS 310 team project, I wrote a walk-forward Python backtest fitting strictly on prior dates in '
+            'Could a prediction made on Monday use information from Tuesday? For our Northwestern CS 310 team project, I wrote the backtest so it could train only on earlier dates. '
             + _wiki_note('blog-newspulse-cs310.html', 'Chapter 48')
-            + '. I also built the stage-validated command-line pipeline and a static demo comparing runs against an always-up baseline in '
+            + ' compares the results with always predicting a rise. I also built the command-line workflow and static demo described in '
             + _wiki_note('blog-newspulse-02-keep-the-run-together.html', 'Chapter 49')
-            + ' and '
+            + '. For a separate evaluation issue, see '
             + _wiki_planet('osef-video-evidence', 'OSEF · arXiv v3')
             + '.'
         ),
@@ -1241,12 +1236,11 @@ CASE_META = {
         'color': '#155e4a',
         'pigment': '#d7ebe4',
         'question': 'Which sales leads merit follow-up?',
+        'example_label': 'A good match with a stale address',
         'context_html': (
-            'Export sales teams comparing buyer leads across five providers waste hours when stale emails or inflated contact counts bury a strong importer. '
-            'As Agent Engineer at Wenzhou-Kean University, I designed a weighted scorecard separating product fit, buyer identity, and contact quality. '
-            'I built the review dashboard, CSV templates, and customer relationship management (CRM) mappings demonstrated by the founder, pairing human sign-off from '
+            'A promising buyer may have an outdated email address. I designed a prototype scorecard at Wenzhou-Kean University that separates product fit, buyer identity and contact quality. I also built the dashboard and import templates for human review. '
             + _wiki_note('blog-email-02-sha256-approval.html', 'Chapter 26')
-            + ' with storefront work on '
+            + ' covers approval before sending. For the customer-facing side of product work, see '
             + _wiki_planet('spartina-studio', 'Spartina Studio')
             + '.'
         ),
@@ -1307,12 +1301,11 @@ CASE_META = {
         'color': '#7d5612',
         'pigment': '#efe3ca',
         'question': 'Why stockouts fool demand models',
+        'example_label': 'Zero sales on an empty shelf',
         'context_html': (
-            'Retail teams sharing one catalog across support, inventory, and copywriting hit quiet reorder errors when duplicate codes or stockouts distort demand models. '
-            'As AI Technical Lead at Wenzhou-Kean University, I defined the shared catalog search interface and audited nine product codes shared across channels. '
-            'I also designed a 50th, 80th, and 90th percentile (P50 / P80 / P90) walk-forward backtest alongside '
+            'Zero sales on Tuesday can mean the last unit sold on Monday. As AI Technical Lead at Wenzhou-Kean University, I defined the shared catalog search interface and checked nine product codes across channels. I also designed a backtest for reorder estimates. Compare the '
             + _wiki_planet('wku-overseas-lead-qualification', 'Overseas Lead Scorecard')
-            + ' and '
+            + ' and the time-based evaluation in '
             + _wiki_note('blog-newspulse-cs310.html', 'Chapter 48')
             + '.'
         ),
@@ -1675,7 +1668,7 @@ def _render_wings_and_bars(slug, meta):
 
     mobile_drawer = (
         '<details class="mobile-connections">'
-        '<summary>Linked notes, connected planets &amp; 3D orbit</summary>'
+        '<summary>Related projects and notes</summary>'
         '<div class="mobile-connections-body">'
         '<div class="graph-block">'
         '<div class="wing-heading">Linked Engineering Notes (Moons)</div>'
@@ -1857,20 +1850,20 @@ def revise(text, slug, work):
     five_sections = (
         '<section class="passage" data-role="c" id="sec-context">'
         '<header class="tagline"><span class="tag">Context</span>'
-        '<span class="tagline-hint">Who needed this &amp; what I built</span></header>'
+        '<span class="tagline-hint">The problem and my role</span></header>'
         f'{scope_block}'
         '</section>'
 
         '<section class="passage" data-role="e" id="sec-example">'
         '<header class="tagline"><span class="tag">Example</span>'
-        '<span class="tagline-hint">What breaks before the fix</span></header>'
+        f'<span class="tagline-hint">{escape(meta["example_label"])}</span></header>'
         f'<p class="passage-lead">{escape(meta["example_lead"])}</p>'
         f'{fig1_html}'
         '</section>'
 
         '<section class="passage" data-role="d" id="sec-idea">'
         '<header class="tagline"><span class="tag">Idea</span>'
-        '<span class="tagline-hint">How the mechanism works</span></header>'
+        '<span class="tagline-hint">How it works</span></header>'
         f'<p class="passage-lead">{meta["idea_lead_html"] if "idea_lead_html" in meta else escape(meta["idea_lead"])}</p>'
         f'{fig2_html}'
         f'{deep_figures_html}'
@@ -1878,14 +1871,14 @@ def revise(text, slug, work):
 
         '<section class="passage" data-role="t" id="sec-compare">'
         '<header class="tagline"><span class="tag">Try It</span>'
-        '<span class="tagline-hint">Flip a condition and watch what changes</span></header>'
+        '<span class="tagline-hint">Compare two outcomes</span></header>'
         f'<p class="passage-lead">{escape(meta["compare_lead"])}</p>'
         f'{_render_sandbox(slug, meta)}'
         '</section>'
 
         '<section class="passage" data-role="v" id="sec-verified">'
         '<header class="tagline"><span class="tag">Verified</span>'
-        '<span class="tagline-hint">Measured results, design decisions &amp; code contract</span></header>'
+        '<span class="tagline-hint">Results and limits</span></header>'
         f'<p class="passage-lead">{escape(meta["verified_lead"])}</p>{_source_link(slug)}'
         f'{summary_block}'
         f'{decisions_block}'

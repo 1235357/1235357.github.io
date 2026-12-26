@@ -96,3 +96,23 @@ html[data-paper="forest"] .paper-variant-btn .paper-swatch{background:#002fa7}
 }
 @media(max-width:24rem){:root{--frame:calc(100% - 1.5rem)}.masthead nav{gap:.08rem .58rem}.masthead nav a{font-size:.79rem}}
 @media print{.masthead nav,.paper-variant-btn{display:none}}
+/* Show the skip link only on keyboard focus, even when page transitions are disabled. */
+body > :is(a.skip-link,a.skip):not(:focus){
+  clip-path:inset(50%);
+  inline-size:1px;
+  block-size:1px;
+  overflow:hidden;
+  padding:0;
+  border:0;
+  white-space:nowrap;
+}
+body > :is(a.skip-link,a.skip):focus{
+  position:fixed;
+  inset:1rem auto auto 1rem;
+  z-index:100;
+  background:var(--sheet);
+  color:var(--ink);
+  outline:2px solid var(--blue);
+  transform:none;
+  opacity:1;
+}

@@ -169,7 +169,7 @@ export function assembleProvenanceContext(input) {
         'theme': 'ikb',
         'accent_bar': '#002fa7',
         'eyebrow': 'Browser automation · Windows and Linux',
-        'title': 'Agent Continue v6.3.0',
+        'title': 'Agent Continue',
         'subtitle': 'The extension says “connected,” but your command never reaches Linux. Which connection should you check first?',
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
@@ -184,7 +184,7 @@ export function assembleProvenanceContext(input) {
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('Agent Continue Site', 'https://spartina-technology.github.io/agent-continue/', False),
             ('Explore the bridge', '../agent-continue.html', False),
-            ('v6.3.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
+            ('Release history', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
             ('Privacy', '../agent-continue/privacy.html', False),
         ),
         'figure': {

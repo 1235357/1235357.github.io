@@ -96,7 +96,7 @@ WORK = (
         subject='Role-scoped chat permissions',
         brief='weflow-harness',
         chapter='blog-weflow-09-project-hint-and-scope',
-        role='I added role checks and a five-stage browser lab to WeFlow, built by Yingda Yu and the Spartina contributors. Change roles to see which messages can support a reply.',
+        role='Yingda Yu and the Spartina contributors built WeFlow. I added role checks and a browser lab where you can switch readers and see which messages they can use.',
         question='Who can search a private chat?',
         toggle=('Client role', 'Packaging role', 'Admin role'),
         states=(
@@ -215,9 +215,9 @@ WORK = (
         color='#334268',
         pigment='#e1e5f0',
         tag_context='Scanner settings shift quietly across DataWedge releases.',
-        tag_example='The same 15.0 prefix can refer to different builds.',
-        tag_idea='Run a three-valued ASK, STOP, or CITE check before drafting.',
-        tag_verified='Forge 54 questions and 9 findings; offline CS 496 receipts.',
+        tag_example='Two scanner builds can both start with 15.0.',
+        tag_idea='My separate CS 496 prototype checks the build before drafting.',
+        tag_verified='Forge reviewed 54 posts and reported nine documentation issues.',
         live_demo=('CS 496 evidence gate', 'projects/cs496-support-evidence-gate.html'),
         note_n=35,
         note_title='One scanner, two manuals',
@@ -259,6 +259,9 @@ SKY_ANCHORS = (
     'star-agents',
     'star-frontend',
     'star-evidence',
+    'lab-systems',
+    'lab-inspector',
+    'lab-notebook',
     'agent-continue',
     'weflow-harness',
     'spartina-studio',
@@ -339,13 +342,13 @@ def observatory():
       <div class="sky-head">
         <div class="sky-head-copy">
           <h2>Knowledge universe</h2>
-          <span class="sky-count"><span class="sky-stat">3 stars</span><span class="sky-stat">15 active projects</span><span class="sky-stat">51 notes</span><span class="sky-stat">4 storylines</span></span>
+          <span class="sky-count">Start with a star to explore related projects and notes.</span>
         </div>
-        <div class="sky-lenses" role="group" aria-label="Filter constellation">
+        <div class="sky-lenses" role="group" aria-label="Focus the map on a skill or see all projects">
           <button type="button" data-lens="all" aria-pressed="true">All</button>
-          <button type="button" data-lens="agents" aria-pressed="false">Agents</button>
-          <button type="button" data-lens="frontend" aria-pressed="false">3D &amp; UI</button>
-          <button type="button" data-lens="rag" aria-pressed="false">Search</button>
+          <button type="button" data-lens="agents" aria-pressed="false">α Trace a command</button>
+          <button type="button" data-lens="frontend" aria-pressed="false">β Inspect a design</button>
+          <button type="button" data-lens="rag" aria-pressed="false">γ Check a source</button>
           <button type="button" data-lens="research" aria-pressed="false">Research</button>
         </div>
       </div>
@@ -356,7 +359,7 @@ def observatory():
               <img class="orbits" src="orbit.svg" alt="Illustrated 3D knowledge universe">
               <div class="sky-story-bar" role="region" aria-label="Career storylines" hidden>
                 <div class="sky-story-top">
-                  <span class="sky-story-kicker">Storylines</span>
+                  <span class="sky-story-kicker">Follow a path</span>
                   <div class="sky-story-pills" role="group" aria-label="Choose a career storyline"></div>
                   <button type="button" class="sky-story-auto" aria-pressed="true" title="Cycle storylines gently while idle">Auto-tour</button>
                 </div>
@@ -366,9 +369,9 @@ def observatory():
                 </div>
               </div>
               <div class="sky-window" hidden>
-                <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll inside to zoom, drag to tilt in 3D, arrow keys to rotate, Shift+drag or Shift+arrow keys to pan, plus and minus to zoom, zero to reset zoom, R to reset the view, space to pause."></canvas>
+                <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll to zoom, continue scrolling at either limit to move the page, drag to tilt in 3D, arrow keys to rotate, Shift+drag or Shift+arrow keys to pan, plus and minus to zoom, zero to reset zoom, R to reset the view, space to pause."></canvas>
                 <div class="sky-hint" hidden></div>
-                <div class="sky-3d-badge" aria-hidden="true">Scroll inside to zoom · Drag to tilt 3D · Click any star or planet</div>
+                <div class="sky-3d-badge" aria-hidden="true">Scroll to zoom · Drag to tilt · Pick a star to follow a path</div>
               </div>
               <div class="sky-tools" role="group" aria-label="Universe controls" hidden>
                 <button type="button" class="motion">Pause</button>
@@ -384,13 +387,13 @@ def observatory():
           </div>
         </div>
         <aside class="sky-inspector" aria-label="Selected universe node">
-          <header><h2>Explore the map</h2><small>Choose a project or note</small></header>
+          <header><h2>Explore the map</h2><small>Choose a star, project or note</small></header>
           <details class="map-key"><summary>Map key</summary><div class="sky-guide">
-            <span>Core · 3-Star System</span>
-            <span>Planet · Flagship</span>
-            <span>Satellite · Project / Lab</span>
+            <span>Star · Engineering skill</span>
+            <span>Planet · Featured project</span>
+            <span>Moon · Project or lab</span>
             <span>Asteroid · Note</span>
-            <span>Education · Alma Mater</span>
+            <span>Beacon · Education</span>
             <span>Comet · Bridge</span>
           </div></details>
           <nav class="static-choices" aria-label="Direct project links"><a href="#agent-continue">Trace a stalled command →</a><a href="#nvidia-rag">Check a financial figure →</a><a href="#spartina-studio">Try a 3D preview →</a><a href="https://1235357.github.io/agent-delivery-handbook/notes/">Read the engineering notes ↗</a></nav>
@@ -674,7 +677,7 @@ def satellite_strip():
         for slug, label, href, svg, summary in SATELLITES
     )
     return f'''<div class="satellite-block">
-      <small class="satellite-heading">More planets in orbit</small>
+      <small class="satellite-heading">More case studies</small>
       <div class="satellite-strip" aria-label="Additional projects in orbit">{chips}</div>
     </div>'''
 
@@ -718,7 +721,7 @@ def home():
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Northwestern MSCS · Seeking Summer 2027 internship</p>
         <h1>I build tools for people <br>using <em class="brush-accent">AI agents.{BRUSH_UNDERLINE_SVG}</em></h1>
-        <p class="intro">I’m Tony, a computer science master’s student at Northwestern. When an agent stops halfway through a task, how do you know what ran? I built Agent Continue to help you find where it stopped.</p>
+        <p class="intro">I’m Tony. When a command stalls between Windows and Linux, how do you know what actually ran? I built Agent Continue to show which checks passed and where to look next.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the project map ↓</a>
           <a class="cta-secondary" href="#projects">Try the demos ↓</a>
@@ -753,6 +756,14 @@ def home():
         <b>Heterogeneous 125B MoE Serving&nbsp;↗</b><span>Our model was too large for a single 24 GB graphics card. Yingda Yu and I kept the busiest parts on the card and the rest in system memory. That left room for a longer conversation.</span></a>
         <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude</span></div>
         {satellite_strip()}
+        <div class="satellite-block">
+          <small class="satellite-heading">Interactive demos</small>
+          <div class="satellite-strip">
+            <a class="sat-chip" href="https://1235357.github.io/debate-engine/">DebateEngine · Compare critiques ↗</a>
+            <a class="sat-chip" href="https://1235357.github.io/weflow-harness/">WeFlow · Trace a chat search ↗</a>
+            <a class="sat-chip" href="https://1235357.github.io/Interactive-Visual-Scheduler-Simulator/">Simulate CPU scheduling ↗</a>
+          </div>
+        </div>
       </div>
     </section>
     <section id="labs" class="directory" aria-labelledby="labs-title">

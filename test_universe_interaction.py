@@ -52,6 +52,43 @@ class UniverseInteraction(unittest.TestCase):
         self.assertIn("for (const sibling of theaterBackground) sibling.inert = false", code)
 
     @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_wheel_hands_off_at_limits_and_fit_clears_pan(self):
+        subprocess.run(["node", "-e", r"""
+            const code = require('fs').readFileSync('sky.js','utf8').replace(/\r/g,'');
+            const assert = require('node:assert/strict');
+            const MIN_ZOOM=.68, MAX_ZOOM=3, height=500;
+            const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+            const dismissBadge=()=>{}, pauseStoryTour=()=>{}, canvasPoint=()=>({x:17,y:35});
+            const cam={targetZoom:1,targetPanX:50,targetPanY:-70};
+            let followUid='agent-continue', captured, anchor;
+            const setZoom=(zoom,x,y)=>{ cam.targetZoom=zoom; anchor=[x,y]; };
+            const body=code.split("canvas.addEventListener('wheel', ")[1].split(', { passive: false });')[0];
+            const handler=eval('('+body+')');
+            const wheel=(event)=>{
+              captured=false;
+              handler({deltaX:0,deltaY:90,deltaMode:0,cancelable:true,
+                preventDefault(){captured=true;},...event});
+              return captured;
+            };
+            for (const event of [{ctrlKey:true},{metaKey:true},{deltaX:100},{cancelable:false}])
+              assert.equal(wheel(event),false);
+            assert.equal(followUid,'agent-continue');
+            assert.ok(wheel({deltaY:-3,deltaMode:1}));
+            assert.ok(cam.targetZoom>1);
+            assert.equal(followUid,null);
+            assert.deepEqual(anchor,[17,35]);
+            cam.targetZoom=MAX_ZOOM;
+            assert.equal(wheel({deltaY:-1}),false);
+            assert.ok(wheel({deltaY:1}));
+            cam.targetZoom=MIN_ZOOM;
+            assert.equal(wheel({deltaY:10}),false);
+            followUid='sun';
+            const fit=eval('(function (){'+code.split('  function fitMap() {')[1].split('\n  }')[0]+'})');
+            fit();
+            assert.deepEqual([followUid,cam.targetPanX,cam.targetPanY,cam.targetZoom],[null,0,0,1]);
+        """], cwd=SHOWCASE, check=True, timeout=15)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
     def test_pause_cancels_tour_until_explicit_restart(self):
         subprocess.run(["node", "-e", r"""
             const code = require('fs').readFileSync('sky.js','utf8');

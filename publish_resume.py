@@ -70,6 +70,8 @@ def case(text, work):
             extra_cta = '<a href="https://arxiv.org/abs/2607.29401v3">arXiv v3 ↗</a>'
         elif work.brief == 'zebra-techdocs':
             extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open the case register &amp; report ↗</a>'
+        elif work.brief == 'weflow-harness':
+            extra_cta = '<a href="https://1235357.github.io/weflow-harness/">Try the five-stage search lab ↗</a>'
         actions = (
             f'<div class="hero-actions">'
             f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
@@ -216,7 +218,19 @@ def reading_surface(text, filename, prefix):
                     count=1,
                     flags=re.S,
                 )
-            return hdr
+            node, case, label = {
+                'notebook.html': ('lab-notebook', 'financial-rag', 'Financial RAG'),
+                'systems-lab.html': ('lab-systems', 'weflow-harness', 'WeFlow'),
+                'inspector.html': ('lab-inspector', 'browser-rag-evidence-inspector', 'PDF viewer'),
+            }[filename]
+            hdr = hdr.replace(
+                f'{prefix}projects/financial-rag.html" target="_top">← Financial RAG Case',
+                f'{prefix}projects/{case}.html" target="_top">← {label} case',
+            )
+            return hdr.replace(
+                f'{prefix}index.html#universe" target="_top">3D Universe',
+                f'{prefix}index.html#sky-{node}" target="_top">Locate on map',
+            )
 
         text = re.sub(r'<header(?:\s+class="site-header")?>.*?</header>', unify_lab_header, text, count=1, flags=re.S)
     if filename == 'agent-continue.html':

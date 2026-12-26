@@ -97,6 +97,7 @@
 }
 .sky-stage,.system-slot,.system{min-width:0;min-height:0}
 .sky-stage{
+  container-type:inline-size;
   display:flex;
   flex-direction:column;
   background:
@@ -300,7 +301,7 @@
   flex:1;
   position:relative;
   width:100%;
-  min-height:clamp(24rem,50vw,38rem);
+  min-height:clamp(23rem,44vw,34rem);
   overflow:hidden;
   isolation:isolate;
 }
@@ -608,6 +609,14 @@
 }
 
 /* Compact 《学习观》 #c/#e/#d/#v cues inside inspector as unboxed left-rule notes */
+.sky-explanation{margin:.7rem 0;border-block:1px solid var(--line)}
+.sky-explanation summary{
+  color:var(--ink);
+  cursor:pointer;
+  padding:.68rem .1rem;
+  font:550 .9rem/1.4 var(--sans,system-ui);
+}
+.sky-explanation summary:hover{text-decoration:underline;text-underline-offset:.2em}
 .sky-cues{
   margin:0 0 .7rem;
   padding:0;
@@ -827,6 +836,12 @@ html:has(#sky.is-theater){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   .sky-lenses button,.sky-tools button,.sky-story-pills button,.sky-story-auto,.sky-story-auto::before,.sky-story-steps button,.sky-details a,.sky-details .sky-action-btn,.sky-link-btn,.sky-3d-badge,.sky-inspector::after{transition:none}
+}
+@container (max-width: 42rem){
+  .sky-story-kicker{display:none}
+  .sky-story-steps{gap:.28rem}
+  .sky-story-steps button:not(:last-child){margin-right:0}
+  .sky-story-steps button:not(:last-child)::after{content:none}
 }
 @media print{
   .universe-observatory{box-shadow:none}

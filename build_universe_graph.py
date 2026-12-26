@@ -32,18 +32,16 @@ SUN = {
     'title': 'Zhentong (Tony) Ye',
     'subject': 'Trinary Core Barycenter · Applied AI & Frontend',
     'summary': (
-        'Northwestern MSCS student at the barycenter of three mutually orbiting engineering pillars: '
-        'Cross-OS AI Agents & Local Serving (Star α), Frontend, 3D WebGL & Inspectable UI (Star β), '
-        'and Cited Evidence, RAG & Research (Star γ).'
+        'I study computer science at Northwestern. Explore how an agent acts (α), what a person sees (β) and how they can check an answer (γ).'
     ),
     'href': '#background',
     'color': '#7d5612',
     'pigment': '#f5e7c6',
     'cues': {
-        'c': 'Northwestern MSCS (Expected June 2028) and Wenzhou-Kean BA Math (2026, Magna Cum Laude) anchoring three mutually orbiting engineering pillars.',
-        'e': 'AI systems break at boundaries: agent permissions leak after ranking, flat mockups hide 3D geometry, and ungrounded answers cite the wrong cell or clip.',
-        'd': 'Couples Star α (Agents & Runtime), Star β (Frontend, 3D & WebGL), and Star γ (Evidence, RAG & Research) around one inspectable barycenter.',
-        'v': '3 core stars, 15 active projects, 1 archived case, 51 linked engineering notes, 3 browser labs, 4 curated career storylines, and first-author arXiv research.',
+        'c': 'The handoff between people and software is where I look for mistakes.',
+        'e': 'A support answer can cite a real manual and still describe the wrong device.',
+        'd': 'Expose the input, the decision and the evidence so a person can spot a mismatch.',
+        'v': 'Open a project to see my role, the team’s work and the limits of each result.',
     },
 }
 
@@ -56,7 +54,7 @@ TRINARY_STARS = [
         'symbol': 'α',
         'shortLabel': 'α · Agents',
         'title': 'Star α · AI Agents & Runtime',
-        'subject': 'Cross-OS execution, permissions & local serving',
+        'subject': 'From a browser to a remote machine',
         'cluster': 'agents',
         'secondaryClusters': [],
         'color': '#002fa7',
@@ -67,14 +65,13 @@ TRINARY_STARS = [
         'mass': 0.36,
         'notes': [11, 13, 21, 23, 28, 32],
         'summary': (
-            'Engineering pillar for cross-OS agent execution, pre-ranking SQL permissions, '
-            'heterogeneous 125B MoE local serving, and deterministic tool-call controllers.'
+            'A command leaves a browser on Windows and stalls. Trace how far it got before deciding whether to retry.'
         ),
         'cues': {
-            'c': 'Autonomous workflows fail silently when bridges hide failing hops, permissions run after ranking, or local models emit broken tool calls.',
-            'e': 'Across Agent Continue v6.3.0, WeFlow-Harness, 125B MoE Serving, and Qwen Controller, fail-closed boundaries isolate bridge keys, role scopes, VRAM/DDR5 tiers, and JSON schemas.',
-            'd': 'Pair L1-L6 bridge probes, SQL RBAC pre-filtering, zero-token worktree failover gates, and Python schema refusal controllers.',
-            'v': 'Shipped through Agent Continue v6.3.0 releases, WeFlow-Harness Windows/Linux CI and 5-stage lab, 125B MoE Serving (24 GB GPU + 250 GiB DDR5), and Qwen Controller (0/7 to 7/7).',
+            'c': 'An acknowledgement can tell you that a message arrived. The job may still be waiting to run.',
+            'e': 'In this example, Agent Continue v6.3.0 checks the route to Linux. WeFlow-Harness checks which messages a reader can search.',
+            'd': 'Verify the condition that permits each step before moving to the next one.',
+            'v': 'Compare the hardware constraints in 125B MoE Serving with the seven fixed tasks in Qwen Controller.',
         },
     },
     {
@@ -85,7 +82,7 @@ TRINARY_STARS = [
         'symbol': 'β',
         'shortLabel': 'β · 3D & UI',
         'title': 'Star β · Frontend, 3D & WebGL',
-        'subject': 'React, TypeScript, Three.js PBR & inspectable interfaces',
+        'subject': 'What a user can see and inspect',
         'cluster': 'frontend',
         'secondaryClusters': [],
         'color': '#155e4a',
@@ -96,14 +93,13 @@ TRINARY_STARS = [
         'mass': 0.34,
         'notes': [2, 4, 5, 7, 18],
         'summary': (
-            'Engineering pillar turning complex models and workflows into inspectable React, '
-            'TypeScript, and Three.js WebGL interfaces with explicit async state ownership.'
+            'Turn a phone case to inspect its raised rim. Then switch PDFs while a search is running and check where the result lands.'
         ),
         'cues': {
-            'c': 'Flat mockups conceal raised 3D rims, siloed tools drop specialist context, and late async search results paint stale highlights onto the wrong document.',
-            'e': 'Without separate viewer-vs-mold checks, shared typed handoff state, and per-document query IDs, visual regressions erode trust in AI outputs.',
-            'd': 'Combine Three.js physically based lighting and parametric camera rims, typed React/TS specialist views, and stale-proof async PDF highlights.',
-            'v': 'Delivered in Spartina Studio PRs #97-#99 (studio.spartina.tech/customize), Artisk Inc. views (4 specialist views, 41 checks), and the CS 381 PDF Inspector.',
+            'c': 'A preview can look convincing while showing the wrong shape or an outdated result.',
+            'e': 'Changing the angle of the light reveals an edge that disappears in a flat view.',
+            'd': 'Let the viewer inspect the geometry. In a document viewer, tie each result to the file and query that produced it.',
+            'v': 'See Spartina Studio PRs #97-#99, the four specialist views at Artisk Inc. and the CS 381 PDF Inspector.',
         },
     },
     {
@@ -114,7 +110,7 @@ TRINARY_STARS = [
         'symbol': 'γ',
         'shortLabel': 'γ · Evidence',
         'title': 'Star γ · Evidence, RAG & Research',
-        'subject': 'Table-bound citations, video pooling & device gates',
+        'subject': 'From an answer back to its source',
         'cluster': 'rag',
         'secondaryClusters': ['research'],
         'color': '#8c5a18',
@@ -125,14 +121,13 @@ TRINARY_STARS = [
         'mass': 0.30,
         'notes': [1, 6, 9, 35, 37, 41, 43, 45],
         'summary': (
-            'Engineering pillar anchoring answers to auditable evidence: atomic fiscal table spans, '
-            'training-free video clip pooling, version-bound vendor manuals, and leak-free evaluation.'
+            'A financial report repeats the same row label across years. Check which column supports the answer, then see what changes when a row is missing.'
         ),
         'cues': {
-            'c': 'Fluent outputs mislead when RAG drops a fiscal table row, a video benchmark hides split leakage, or support cites the wrong scanner build.',
-            'e': 'Missing one row shifts a share from 75.84% to 83.69%, unsnapped timestamps invert video planner rankings, and DataWedge 11.2 lacks 15.0 OCR settings.',
-            'd': 'Bind UTF-16 table spans, pool compatible probability mass across overlapping video clips, verify live vendor docs verbatim, and run 3-valued precondition gates.',
-            'v': 'Compare the 64-doc 48-query RAG eval, first-author arXiv:2607.29401v3 (+2.40 to +6.79 pp across four dev cohorts), and the 57-entry Zebra register.',
+            'c': 'A citation can point to the right page but support the wrong number.',
+            'e': 'In the table example, two choices of denominator give 75.84% and 83.69%.',
+            'd': 'Keep enough context to recover the table cell, the video clip or the relevant manual version.',
+            'v': 'Compare the 48-query RAG eval, the four development cohorts in arXiv:2607.29401v3 and the 57-entry Zebra register.',
         },
     },
 ]
@@ -152,7 +147,7 @@ PLANETS = [
         'slug': 'agent-continue',
         'kind': 'planet',
         'title': 'Agent Continue',
-        'subject': 'Cross-OS agent runtime',
+        'subject': 'Trace a command across machines',
         'cluster': 'agents',
         'secondaryClusters': ['frontend'],
         'color': '#002fa7',
@@ -177,7 +172,7 @@ PLANETS = [
             'c': 'Multi-step browser agents lose trust when a green badge hides where a command stopped.',
             'e': 'Windows can return a report with HTTP 200 even when a paused tool request receives 423.',
             'd': 'Read the individual checks in the report. A local pass leaves SSH untested.',
-            'v': 'Agent Continue v6.3.0 supports 8 chats per profile. The Windows bridge has 18 core and 8 optional desktop tools.',
+            'v': 'In this case study, Agent Continue v6.3.0 supports 8 chats per profile. The Windows bridge has 18 core and 8 optional desktop tools.',
         },
     },
     {
@@ -186,7 +181,7 @@ PLANETS = [
         'slug': 'weflow-harness',
         'kind': 'planet',
         'title': 'WeFlow-Harness',
-        'subject': 'Agent permissions & RBAC',
+        'subject': 'Who can search a chat?',
         'cluster': 'agents',
         'secondaryClusters': ['rag'],
         'color': '#9e3b28',
@@ -221,7 +216,7 @@ PLANETS = [
         'slug': 'spartina-studio',
         'kind': 'planet',
         'title': 'Spartina Studio',
-        'subject': '3D WebGL & React UI',
+        'subject': 'Preview a phone case in 3D',
         'cluster': 'frontend',
         'secondaryClusters': [],
         'color': '#155e4a',
@@ -257,7 +252,7 @@ PLANETS = [
         'slug': 'financial-rag',
         'kind': 'planet',
         'title': 'Financial RAG',
-        'subject': 'Citation & table search',
+        'subject': 'Trace a figure to a table',
         'cluster': 'rag',
         'secondaryClusters': ['frontend'],
         'color': '#1d4996',
@@ -293,7 +288,7 @@ PLANETS = [
         'slug': 'osef-video-evidence',
         'kind': 'planet',
         'title': 'OSEF · arXiv v3',
-        'subject': 'Video evidence research',
+        'subject': 'Find the clip behind a prediction',
         'cluster': 'research',
         'secondaryClusters': [],
         'color': '#7d5612',
@@ -328,7 +323,7 @@ PLANETS = [
         'slug': 'zebra-techdocs',
         'kind': 'planet',
         'title': 'Forge × Zebra',
-        'subject': 'Forward-deployed triage',
+        'subject': 'Match a manual to a scanner',
         'cluster': 'rag',
         'secondaryClusters': ['agents'],
         'color': '#334268',
@@ -367,7 +362,7 @@ SATELLITES = [
         'slug': 'artisk-agent-product',
         'kind': 'satellite',
         'title': 'Artisk Inc.',
-        'subject': 'React/TS specialist handoffs',
+        'subject': 'Share a case between specialists',
         'cluster': 'frontend',
         'secondaryClusters': ['agents'],
         'parent': 'spartina-studio',
@@ -375,9 +370,7 @@ SATELLITES = [
         'moonPhase': 0.45,
         'moonInc': 0.16,
         'summary': (
-            'Summer 2026 software engineering internship: built four React/TypeScript specialist views that '
-            'carry structured customer case state across handoffs, backed by a 180-node, 571-edge concept graph '
-            'and 41 architecture and citation tests written with the team.'
+            'When a customer question moves between specialists, what should travel with it? My work at Artisk connected four views so the next person could pick up the thread.'
         ),
         'href': 'projects/artisk-agent-product.html',
         'sketch': 'artisk-agent-product.svg',
@@ -394,7 +387,7 @@ SATELLITES = [
         'slug': 'heterogeneous-systems',
         'kind': 'satellite',
         'title': 'Heterogeneous 125B MoE',
-        'subject': '24 GB GPU + 250 GiB DDR5 serving',
+        'subject': 'Fit a model on limited hardware',
         'cluster': 'agents',
         'secondaryClusters': [],
         'parent': 'weflow-harness',
@@ -402,9 +395,7 @@ SATELLITES = [
         'moonPhase': 0.35,
         'moonInc': 0.16,
         'summary': (
-            'With Yingda Yu at Spartina Technology, mapped hot 125B sparse experts into 24 GB GPU video '
-            'memory with cold weights in 250 GiB DDR5 and 8-bit KV caching. Clients route across three-tier '
-            'failover behind zero-token worktree gates.'
+            'The graphics card has 24 GB of memory. See which parts of a 125B model can stay there and which have to move to system memory.'
         ),
         'href': 'projects/heterogeneous-systems.html',
         'sketch': 'heterogeneous-systems.svg',
@@ -421,7 +412,7 @@ SATELLITES = [
         'slug': 'qwen-tool-call-controller',
         'kind': 'satellite',
         'title': 'Qwen Tool Controller',
-        'subject': 'Frozen 3B schema & refusal gate',
+        'subject': 'Check a proposed tool call',
         'cluster': 'agents',
         'secondaryClusters': ['research'],
         'parent': 'weflow-harness',
@@ -429,9 +420,7 @@ SATELLITES = [
         'moonPhase': 2.44,
         'moonInc': -0.16,
         'summary': (
-            'Solo Northwestern CS 461 project wrapping frozen Qwen2.5-3B-Instruct in a Python schema and '
-            'refusal controller, lifting the seven-task fixed suite from 0/7 to 7/7 and diagnosing planning '
-            'errors on 7/10 extension tasks.'
+            'My Python controller checked a model’s proposed tool calls. It passed all seven fixed tasks, but new tasks exposed planning errors.'
         ),
         'href': 'projects/qwen-tool-call-controller.html',
         'sketch': 'qwen-tool-call-controller.svg',
@@ -448,7 +437,7 @@ SATELLITES = [
         'slug': 'browser-rag-evidence-inspector',
         'kind': 'satellite',
         'title': 'PDF Evidence Inspector',
-        'subject': 'Async document ownership (CS 381)',
+        'subject': 'Keep a search tied to its PDF',
         'cluster': 'frontend',
         'secondaryClusters': ['rag'],
         'parent': 'nvidia-rag',
@@ -456,8 +445,7 @@ SATELLITES = [
         'moonPhase': 0.25,
         'moonInc': 0.14,
         'summary': (
-            'Individual Northwestern CS 381 project splitting status projection, record-pane lifetime, and '
-            'query bindings into three modules with per-document and per-query IDs so late async results drop cleanly.'
+            'Open another PDF while a search runs. I used document and query IDs to discard a late reply before it could highlight the wrong file.'
         ),
         'href': 'projects/browser-rag-evidence-inspector.html',
         'sketch': 'browser-rag-evidence-inspector.svg',
@@ -474,7 +462,7 @@ SATELLITES = [
         'slug': 'cs496-support-evidence-gate',
         'kind': 'satellite',
         'title': 'CS 496 Evidence Gate',
-        'subject': 'Three-valued device pre-check',
+        'subject': 'Check a device before giving advice',
         'cluster': 'rag',
         'secondaryClusters': ['agents'],
         'parent': 'forge-docs',
@@ -482,8 +470,7 @@ SATELLITES = [
         'moonPhase': 0.80,
         'moonInc': 0.16,
         'summary': (
-            'Independent Northwestern CS 496 Python prototype evaluating hardware, OS, and memory preconditions '
-            'with three-valued logic before prompting, asking for missing specs or halting on mismatches with offline JSON receipts.'
+            'My course prototype checks the device, operating system and memory first. A missing detail prompts a question. A mismatch stops the recommendation.'
         ),
         'href': 'projects/cs496-support-evidence-gate.html',
         'sketch': 'cs496-support-evidence-gate.svg',
@@ -500,7 +487,7 @@ SATELLITES = [
         'slug': 'debate-engine',
         'kind': 'satellite',
         'title': 'DebateEngine & ReviewReceipt',
-        'subject': 'Multi-agent critique & blind review',
+        'subject': 'Keep objections in a review',
         'cluster': 'research',
         'secondaryClusters': ['rag', 'agents'],
         'parent': 'forge-docs',
@@ -508,9 +495,7 @@ SATELLITES = [
         'moonPhase': 3.94,
         'moonInc': -0.16,
         'summary': (
-            'Co-authored DebateEngine (PyPI v0.2.0) with JerryshuaiwuDong for Pydantic-typed multi-agent '
-            'critique preserving minority dissent and SARIF export, and independently built ReviewReceipt '
-            'in React/TS/Hono for order-masked blind voting.'
+            'I co-authored DebateEngine to keep disagreements visible. In a separate app, ReviewReceipt, I hid the order of proposals for a blind vote.'
         ),
         'href': 'projects/debate-engine.html',
         'sketch': 'debate-engine.svg',
@@ -527,7 +512,7 @@ SATELLITES = [
         'slug': 'newspulse-cs310',
         'kind': 'satellite',
         'title': 'NewsPulse (CS 310)',
-        'subject': 'Walk-forward backtest & CLI',
+        'subject': 'Test a forecast against later data',
         'cluster': 'rag',
         'secondaryClusters': ['research'],
         'parent': 'nvidia-rag',
@@ -535,8 +520,7 @@ SATELLITES = [
         'moonPhase': 1.82,
         'moonInc': -0.14,
         'summary': (
-            'Northwestern CS 310 team project: wrote the Python walk-forward backtest fitting strictly on '
-            'prior dates against an always-up baseline, built the stage-validated CLI, and published a standalone static fixture demo.'
+            'For our team’s forecasting project, I trained on earlier dates only and compared each prediction with a simple baseline that always predicted a rise.'
         ),
         'href': 'projects/newspulse-cs310.html',
         'sketch': 'newspulse-cs310.svg',
@@ -553,7 +537,7 @@ SATELLITES = [
         'slug': 'llava-gi',
         'kind': 'satellite',
         'title': 'LLaVA-GI Medical VQA',
-        'subject': 'Endoscopy split audit & LoRA',
+        'subject': 'Look for repeated images',
         'cluster': 'research',
         'secondaryClusters': [],
         'parent': 'osef-video',
@@ -561,9 +545,7 @@ SATELLITES = [
         'moonPhase': 1.55,
         'moonInc': 0.16,
         'summary': (
-            'Wenzhou-Kean research collaborator: prepared Kvasir-VQA pairs, audited train/validation splits '
-            'for duplicate endoscopy frames, and ran PyTorch PEFT LoRA evaluations on LLaVA-13B alongside '
-            'teammate Lareina2441, who hosts the public repo and weights.'
+            'I checked whether the same frame appeared in both training and validation data and helped evaluate the model. My teammate hosts the code and weights.'
         ),
         'href': 'projects/llava-gi.html',
         'sketch': 'llava-gi.svg',
@@ -580,7 +562,7 @@ SATELLITES = [
         'slug': 'wku-overseas-lead-qualification',
         'kind': 'satellite',
         'title': 'Overseas Lead Scorecard',
-        'subject': 'Multi-provider buyer review UI',
+        'subject': 'Compare potential buyers',
         'cluster': 'frontend',
         'secondaryClusters': ['agents'],
         'parent': 'spartina-studio',
@@ -588,9 +570,7 @@ SATELLITES = [
         'moonPhase': 3.59,
         'moonInc': -0.16,
         'summary': (
-            'Designed a weighted proof-of-concept scorecard separating product fit, buyer identity, and '
-            'contact quality across five data providers, with a review dashboard, CSV templates, and '
-            'human sign-off before sending outreach.'
+            'I designed a prototype scorecard that separates product fit from contact quality. A person reviews each candidate before outreach.'
         ),
         'href': 'projects/wku-overseas-lead-qualification.html',
         'sketch': 'wku-overseas-lead-qualification.svg',
@@ -609,7 +589,7 @@ SATELLITES = [
         'slug': 'lab-systems',
         'kind': 'lab',
         'title': 'Systems Lab',
-        'subject': 'Interactive RBAC search sandbox',
+        'subject': 'Switch roles and compare results',
         'cluster': 'agents',
         'secondaryClusters': ['rag'],
         'parent': 'weflow-harness',
@@ -617,8 +597,7 @@ SATELLITES = [
         'moonPhase': 4.54,
         'moonInc': 0.16,
         'summary': (
-            'Browser-native lab for switching user roles and comparing keyword vs. hybrid retrieval to '
-            'verify that private chat rooms drop before ranking runs.'
+            'Change the reader’s role and compare the search results. Which conversations can enter the ranking at all?'
         ),
         'href': 'browser-rag/systems-lab.html',
         'chapter': 'blog-weflow-02-rbac-ledger',
@@ -634,7 +613,7 @@ SATELLITES = [
         'slug': 'lab-notebook',
         'kind': 'lab',
         'title': 'RAG Notebook',
-        'subject': '64-doc, 48-query evaluation',
+        'subject': 'Follow a question through 64 documents',
         'cluster': 'rag',
         'secondaryClusters': [],
         'parent': 'nvidia-rag',
@@ -642,8 +621,7 @@ SATELLITES = [
         'moonPhase': 3.39,
         'moonInc': 0.14,
         'summary': (
-            'Interactive browser notebook tracing a financial question from chunking and hybrid Reciprocal Rank Fusion (RRF) '
-            'ranking across 64 documents to citation-verified answer drafts.'
+            'Follow a question through 64 documents. Inspect the ranking and check the cited rows behind a draft answer.'
         ),
         'href': 'browser-rag/notebook.html',
         'chapter': '06-evaluation-labels-before-scores',
@@ -659,7 +637,7 @@ SATELLITES = [
         'slug': 'lab-inspector',
         'kind': 'lab',
         'title': 'WebGPU PDF Lab',
-        'subject': 'WebGPU PDF citation viewer',
+        'subject': 'Find a passage in a PDF',
         'cluster': 'frontend',
         'secondaryClusters': ['rag'],
         'parent': 'nvidia-rag',
@@ -667,8 +645,7 @@ SATELLITES = [
         'moonPhase': 4.96,
         'moonInc': -0.14,
         'summary': (
-            'Local-first WebGPU PDF viewer that indexes pages with UTF-16 character offsets and highlights '
-            'the exact financial table cell behind any search result.'
+            'Open a PDF and select a search result to see the exact passage on the page. The document stays in the browser.'
         ),
         'href': 'browser-rag/inspector.html',
         'chapter': '04-preserve-evidence-before-embedding',
@@ -694,9 +671,7 @@ SATELLITES = [
         'moonPhase': 0.95,
         'moonInc': 0.09,
         'summary': (
-            'M.S. in Computer Science at Northwestern University (Expected June 2028), studying LLMs, '
-            'Agent AI, scalable architectures, and software design while contributing to Forge × Zebra '
-            'and CS 310 / 381 / 461 / 496 systems projects.'
+            'M.S. in Computer Science, expected June 2028. My projects cover language models, software design and systems.'
         ),
         'href': '#background',
         'chapter': None,
@@ -720,9 +695,7 @@ SATELLITES = [
         'moonPhase': 4.09,
         'moonInc': -0.09,
         'summary': (
-            'B.A. in Mathematical Sciences (Data Analytics) with CS minor at Wenzhou-Kean University '
-            '(2026, GPA 3.822/4.00, Magna Cum Laude), spanning applied ML, algorithms, LLaVA-GI research, '
-            'and overseas lead qualification.'
+            'B.A. in Mathematical Sciences with a computer science minor, 2026. I studied data analytics and worked on visual question answering.'
         ),
         'href': '#background',
         'chapter': None,
@@ -778,181 +751,181 @@ EDGES = [
     {
         'from': 'star-agents',
         'to': 'agent-continue',
-        'label': 'Cross-OS bridge & L1-L6 runtime',
+        'label': 'Trace a command from Windows to Linux',
         'notes': [21, 22, 23],
     },
     {
         'from': 'star-agents',
         'to': 'weflow-harness',
-        'label': 'Pre-ranking SQL RBAC & tool pruner',
+        'label': 'Check permissions before ranking messages',
         'notes': [11, 12, 13],
     },
     {
         'from': 'star-frontend',
         'to': 'spartina-studio',
-        'label': 'Three.js PBR lighting & parametric molds',
+        'label': 'Turn the case to see its raised rim',
         'notes': [7],
     },
     {
         'from': 'star-frontend',
         'to': 'nvidia-rag',
-        'label': 'Inspectable PDF citations & UTF-16 spans',
+        'label': 'Highlight the original passage in a PDF',
         'notes': [2, 4, 5, 7],
     },
     {
         'from': 'star-evidence',
         'to': 'nvidia-rag',
-        'label': 'Atomic table spans & 48-query eval',
+        'label': 'Match a figure with its row and year',
         'notes': [1, 6, 9],
     },
     {
         'from': 'star-evidence',
         'to': 'osef-video',
-        'label': 'Per-interval clip pooling & split audit',
+        'label': 'Find the clip that supports a prediction',
         'notes': [43, 44, 45],
     },
     {
         'from': 'star-evidence',
         'to': 'forge-docs',
-        'label': 'Version-bound manuals & 3-valued gates',
+        'label': 'Check the device version against the manual',
         'notes': [34, 35, 37],
     },
     {
         'from': 'agent-continue',
         'to': 'weflow-harness',
-        'label': 'Fail-closed access and policy gates',
+        'label': 'Stop a request if access is missing',
         'notes': [22, 13, 23],
     },
     {
         'from': 'agent-continue',
         'to': 'forge-docs',
-        'label': 'Fail-closed hop diagnostics',
+        'label': 'Find the first check that failed',
         'notes': [23, 35, 37],
     },
     {
         'from': 'agent-continue',
         'to': 'heterogeneous-systems',
-        'label': 'Zero-token local runtime checks',
+        'label': 'Check whether the machine can serve the model',
         'notes': [21, 31, 33],
     },
     {
         'from': 'weflow-harness',
         'to': 'nvidia-rag',
-        'label': 'Pre-ranking permission gate',
+        'label': 'Check which sources the reader can search',
         'notes': [11, 12, 3, 19],
     },
     {
         'from': 'weflow-harness',
         'to': 'heterogeneous-systems',
-        'label': 'Serving identity and worktree isolation',
+        'label': 'Check who is running a task and where',
         'notes': [14, 30, 33],
     },
     {
         'from': 'weflow-harness',
         'to': 'qwen-tool-call-controller',
-        'label': 'Schema-checked tool menus',
+        'label': 'Limit the tools an agent can choose',
         'notes': [13, 32],
     },
     {
         'from': 'weflow-harness',
         'to': 'lab-systems',
-        'label': 'Interactive RBAC verification',
+        'label': 'Change roles and compare search results',
         'notes': [11, 12, 19],
     },
     {
         'from': 'spartina-studio',
         'to': 'artisk-agent-product',
-        'label': '3D PBR and UI state ownership',
+        'label': 'See what changes when the view changes',
         'notes': [7],
     },
     {
         'from': 'spartina-studio',
         'to': 'browser-rag-evidence-inspector',
-        'label': 'Deterministic browser state and checks',
+        'label': 'Keep the view in sync with the selected item',
         'notes': [7, 2],
     },
     {
         'from': 'spartina-studio',
         'to': 'wku-overseas-lead-qualification',
-        'label': 'Reviewable front-end workflows',
+        'label': 'Review a product before making a decision',
         'notes': [18],
     },
     {
         'from': 'artisk-agent-product',
         'to': 'nvidia-rag',
-        'label': 'Citation schema before display',
+        'label': 'Check a citation before showing it',
         'notes': [5, 6],
     },
     {
         'from': 'nvidia-rag',
         'to': 'forge-docs',
-        'label': 'Source selection and passage grounding',
+        'label': 'Match the answer to the right source',
         'notes': [5, 9, 34, 35],
     },
     {
         'from': 'nvidia-rag',
         'to': 'browser-rag-evidence-inspector',
-        'label': 'Cancel stale async PDF searches',
+        'label': 'Discard replies from an earlier search',
         'notes': [2, 7],
     },
     {
         'from': 'nvidia-rag',
         'to': 'lab-inspector',
-        'label': 'UTF-16 PDF cell highlighting',
+        'label': 'Highlight the exact text in the PDF',
         'notes': [4, 5, 7],
     },
     {
         'from': 'nvidia-rag',
         'to': 'lab-notebook',
-        'label': '64-document hybrid evaluation',
+        'label': 'Compare searches across 64 documents',
         'notes': [1, 3, 6],
     },
     {
         'from': 'nvidia-rag',
         'to': 'newspulse-cs310',
-        'label': 'Temporal cutoff without leakage',
+        'label': 'Use only information available at the time',
         'notes': [8, 9, 48, 49],
     },
     {
         'from': 'osef-video',
         'to': 'llava-gi',
-        'label': 'Benchmark split and leakage audit',
+        'label': 'Look for examples that appear in both datasets',
         'notes': [44, 46, 47],
     },
     {
         'from': 'osef-video',
         'to': 'debate-engine',
-        'label': 'Scoring rules can flip winners',
+        'label': 'Change the scoring rule and compare rankings',
         'notes': [45, 41, 42],
     },
     {
         'from': 'osef-video',
         'to': 'nvidia-rag',
-        'label': 'Evidence spans behind every claim',
+        'label': 'Find the source behind a claim',
         'notes': [43, 5, 6],
     },
     {
         'from': 'forge-docs',
         'to': 'cs496-support-evidence-gate',
-        'label': 'Three-valued device check',
+        'label': 'Ask for the missing device details',
         'notes': [35, 37, 38],
     },
     {
         'from': 'forge-docs',
         'to': 'debate-engine',
-        'label': 'Order-masked review',
+        'label': 'Compare reviews without showing the authors',
         'notes': [36, 39, 41, 42],
     },
     {
         'from': 'cs496-support-evidence-gate',
         'to': 'qwen-tool-call-controller',
-        'label': 'Structured pre-generation refusal',
+        'label': 'Check for missing facts before drafting',
         'notes': [37, 38, 13],
     },
     {
         'from': 'newspulse-cs310',
         'to': 'osef-video',
-        'label': 'Strict evaluation boundary checks',
+        'label': 'Keep test data separate from training data',
         'notes': [48, 49, 45],
     },
     {
@@ -993,11 +966,11 @@ STORYLINES = [
             'A command stalls. Which machine saw it, and did it have permission to run?'
         ),
         'steps': [
-            {'id': 'star-agents', 'badge': '1', 'label': 'Core: Agents', 'edgeLabel': 'Runtime spine'},
-            {'id': 'agent-continue', 'badge': '2', 'label': 'L1-L6 Bridge', 'edgeLabel': 'Fail-closed hop checks'},
-            {'id': 'weflow-harness', 'badge': '3', 'label': 'SQL RBAC', 'edgeLabel': 'Pre-ranking permissions'},
-            {'id': 'forge-docs', 'badge': '4', 'label': 'Device Triage', 'edgeLabel': 'Versioned manuals'},
-            {'id': 'cs496-support-evidence-gate', 'badge': '5', 'label': '3-Valued Gate', 'edgeLabel': 'ASK / STOP / CITE'},
+            {'id': 'star-agents', 'badge': '1', 'label': 'Agents', 'edgeLabel': 'How a command reaches a machine'},
+            {'id': 'agent-continue', 'badge': '2', 'label': 'Trace a command', 'edgeLabel': 'Find the first failed check'},
+            {'id': 'weflow-harness', 'badge': '3', 'label': 'Check access', 'edgeLabel': 'Pre-ranking permissions'},
+            {'id': 'forge-docs', 'badge': '4', 'label': 'Find the manual', 'edgeLabel': 'Versioned manuals'},
+            {'id': 'cs496-support-evidence-gate', 'badge': '5', 'label': 'Check the device', 'edgeLabel': 'ASK / STOP / CITE'},
         ],
     },
     {
@@ -1010,11 +983,11 @@ STORYLINES = [
             'Follow a number back to a table, or a step back to a video clip.'
         ),
         'steps': [
-            {'id': 'star-evidence', 'badge': '1', 'label': 'Core: Evidence', 'edgeLabel': 'Grounded claims'},
-            {'id': 'nvidia-rag', 'badge': '2', 'label': 'Table RAG', 'edgeLabel': 'Atomic fiscal rows'},
-            {'id': 'lab-notebook', 'badge': '3', 'label': '48-Query Eval', 'edgeLabel': 'Hybrid RRF trace'},
-            {'id': 'osef-video', 'badge': '4', 'label': 'Clip Pooling', 'edgeLabel': 'Compatible-Mass IoU'},
-            {'id': 'debate-engine', 'badge': '5', 'label': 'Blind Review', 'edgeLabel': 'Order-masked vote'},
+            {'id': 'star-evidence', 'badge': '1', 'label': 'Evidence', 'edgeLabel': 'Grounded claims'},
+            {'id': 'nvidia-rag', 'badge': '2', 'label': 'Find the row', 'edgeLabel': 'Keep years and figures together'},
+            {'id': 'lab-notebook', 'badge': '3', 'label': 'Audit answers', 'edgeLabel': 'Compare how the results were ranked'},
+            {'id': 'osef-video', 'badge': '4', 'label': 'Match a clip', 'edgeLabel': 'Combine evidence from overlapping clips'},
+            {'id': 'debate-engine', 'badge': '5', 'label': 'Compare reviews', 'edgeLabel': 'Compare answers in different orders'},
         ],
     },
     {
@@ -1027,11 +1000,11 @@ STORYLINES = [
             'Turn a case, hand off a customer question, or follow a link to the exact line in a PDF.'
         ),
         'steps': [
-            {'id': 'star-frontend', 'badge': '1', 'label': 'Core: 3D & UI', 'edgeLabel': 'Visual craft'},
-            {'id': 'spartina-studio', 'badge': '2', 'label': '3D PBR & Molds', 'edgeLabel': 'Camera-rim depth'},
-            {'id': 'artisk-agent-product', 'badge': '3', 'label': '4-View Handoff', 'edgeLabel': 'Shared case history'},
-            {'id': 'browser-rag-evidence-inspector', 'badge': '4', 'label': 'Async PDF Gate', 'edgeLabel': 'Cancel stale runs'},
-            {'id': 'lab-inspector', 'badge': '5', 'label': 'WebGPU Viewer', 'edgeLabel': 'UTF-16 cell jump'},
+            {'id': 'star-frontend', 'badge': '1', 'label': 'Interfaces', 'edgeLabel': 'Visual craft'},
+            {'id': 'spartina-studio', 'badge': '2', 'label': 'Turn the case', 'edgeLabel': 'Camera-rim depth'},
+            {'id': 'artisk-agent-product', 'badge': '3', 'label': 'Pass on context', 'edgeLabel': 'Shared case history'},
+            {'id': 'browser-rag-evidence-inspector', 'badge': '4', 'label': 'Switch PDFs', 'edgeLabel': 'Cancel stale runs'},
+            {'id': 'lab-inspector', 'badge': '5', 'label': 'Try the viewer', 'edgeLabel': 'Jump to the matching text'},
         ],
     },
     {
@@ -1044,11 +1017,11 @@ STORYLINES = [
             'Where can a model run when it’s too large for the graphics card?'
         ),
         'steps': [
-            {'id': 'star-agents', 'badge': '1', 'label': 'Core: Runtime', 'edgeLabel': 'Local hardware'},
-            {'id': 'heterogeneous-systems', 'badge': '2', 'label': '125B MoE Offload', 'edgeLabel': '24 GB GPU + 250 GiB DDR5'},
-            {'id': 'qwen-tool-call-controller', 'badge': '3', 'label': '3B Schema Gate', 'edgeLabel': '0/7 to 7/7 tool accuracy'},
-            {'id': 'llava-gi', 'badge': '4', 'label': 'VQA Split Audit', 'edgeLabel': 'Duplicate frame check'},
-            {'id': 'newspulse-cs310', 'badge': '5', 'label': 'Walk-Forward', 'edgeLabel': 'Strict temporal cutoff'},
+            {'id': 'star-agents', 'badge': '1', 'label': 'Runtime', 'edgeLabel': 'Local hardware'},
+            {'id': 'heterogeneous-systems', 'badge': '2', 'label': 'Fit a model', 'edgeLabel': '24 GB GPU + 250 GiB DDR5'},
+            {'id': 'qwen-tool-call-controller', 'badge': '3', 'label': 'Check a tool call', 'edgeLabel': 'Compare seven fixed test cases'},
+            {'id': 'llava-gi', 'badge': '4', 'label': 'Audit data splits', 'edgeLabel': 'Duplicate frame check'},
+            {'id': 'newspulse-cs310', 'badge': '5', 'label': 'Test on later dates', 'edgeLabel': 'Train on earlier dates only'},
         ],
     },
 ]

@@ -72,8 +72,8 @@
   const MAX_PITCH = 1.38;
   const MIN_ZOOM = 0.68;
   const MAX_ZOOM = 4.5;
-  const CLOCK_RATE = 0.15;
-  const TOUR_INTERVAL = 7.0;
+  const CLOCK_RATE = 0.11;
+  const TOUR_INTERVAL = 14.0;
   const STEP_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
   // Tilted 3D Lemniscate of Gerono (∞) sized to stay clear of inner planet orbits and sibling stars.
   const FIG8_AX = 0.205;
@@ -440,7 +440,7 @@
 
   function computeUnit(zoomVal = cam.zoom, pitchVal = cam.pitch) {
     const vFactor = Math.max(0.66, sin(pitchVal) * 1.08 + 0.16);
-    const base = Math.min(width * 0.340, (height * 0.354) / vFactor);
+    const base = Math.min(width * 0.358, (height * 0.37) / vFactor);
     return Math.max(70, base) * zoomVal;
   }
 
@@ -2405,7 +2405,7 @@
       return true;
     }
 
-    // Tier 1 (Macro, always visible): all 6 Flagship Planet pills (zero overlaps).
+    // Leave space for the chosen path. A dimmed planet still reveals its name on hover.
     const sortedPlanets = [...planetNodes].sort((a, b) => {
       const aPrio = (a.uid === selectedUid ? 4 : 0) + (a.uid === hoverUid ? 2 : 0) + (matchesLens(a) ? 1 : 0);
       const bPrio = (b.uid === selectedUid ? 4 : 0) + (b.uid === hoverUid ? 2 : 0) + (matchesLens(b) ? 1 : 0);
@@ -2413,6 +2413,7 @@
       return a.zCam - b.zCam;
     });
     for (const p of sortedPlanets) {
+      if (nodeAlpha(p) < 0.5) continue;
       const weight = p.uid === selectedUid || p.uid === hoverUid ? '700' : '600';
       tryPlace(p, p.title, p.labelInk, baseSize, weight, true);
     }
@@ -2547,6 +2548,11 @@
         const [cx, cy] = clampPanValues(wantX, wantY, cam.zoom);
         cam.targetPanX = cx;
         cam.targetPanY = cy;
+        // There is no easing frame to finish the pan with reduced motion.
+        if (reduced.matches && (cam.panX !== cx || cam.panY !== cy)) {
+          snapCamera();
+          updatePositions();
+        }
       }
     }
 
@@ -2699,14 +2705,18 @@
     }
   }
 
+  let lastZoomTarget;
   function syncZoomControls() {
+    if (lastZoomTarget === cam.targetZoom) return;
+    lastZoomTarget = cam.targetZoom;
     const pct = Math.round(cam.targetZoom * 100);
     if (fitBtn) fitBtn.textContent = pct + '%';
     if (outBtn) outBtn.disabled = cam.targetZoom <= MIN_ZOOM + 0.01;
     if (inBtn) inBtn.disabled = cam.targetZoom >= MAX_ZOOM - 0.01;
     canvas.classList.toggle('magnified', cam.targetZoom > 1.03);
     if (lodPill) {
-      lodPill.textContent = getLodLabel(cam.targetZoom);
+      const level = getLodLabel(cam.targetZoom);
+      if (lodPill.textContent !== level) lodPill.textContent = level;
       lodPill.classList.toggle('is-mid', cam.targetZoom >= 1.28 && cam.targetZoom < 2.15);
       lodPill.classList.toggle('is-micro', cam.targetZoom >= 2.15);
     }
@@ -2801,13 +2811,14 @@
     tourElapsed = 0;
     renderStoryBar();
     if (opts.userTriggered && activeStorylineId) {
+      setLens('all');
       const story = getActiveStoryline();
       const firstStep = story?.steps?.[0];
       if (firstStep) {
         const firstUid = resolveUid(firstStep.id);
         const onStory = (story.steps || []).some(st => resolveUid(st.id) === selectedUid);
         if (firstUid && !onStory) {
-          selectNode(firstUid, { updateHash: false, fly: false, syncWork: true });
+          selectNode(firstUid, { updateHash: true, fly: true, zoom: 1, syncWork: true });
           return;
         }
       }
@@ -2829,6 +2840,13 @@
     syncZoomControls();
     paint();
     schedule();
+  }
+
+  function fitMap() {
+    followUid = null;
+    cam.targetPanX = 0;
+    cam.targetPanY = 0;
+    setZoom(1);
   }
 
   function reset3DView() {
@@ -2865,6 +2883,7 @@
     if (desiredZoom !== null) {
       cam.targetZoom = clamp(desiredZoom, MIN_ZOOM, MAX_ZOOM);
       followUid = cam.targetZoom > 1.05 ? node.uid : null;
+      if (!followUid) cam.targetPanX = cam.targetPanY = 0;
     } else if (cam.targetZoom > 1.05) {
       followUid = node.uid;
     } else {
@@ -2882,7 +2901,6 @@
     if (paused) pauseStoryTour();
     if (playBtn) {
       playBtn.textContent = paused ? 'Play' : 'Pause';
-      playBtn.setAttribute('aria-pressed', String(paused));
     }
     schedule();
   }
@@ -3046,10 +3064,10 @@
     updateGuideComet();
 
     const kindLabels = {
-      sun: starNodes.length ? 'Central Barycenter · 3-Star Core' : 'Center · T-Shaped Profile',
-      star: 'Trinary Core Star',
-      planet: 'Flagship Planet',
-      satellite: 'Satellite Project',
+      sun: 'About me',
+      star: 'Engineering skill',
+      planet: 'Featured project',
+      satellite: 'Related project',
       lab: 'Browser Lab',
       education: 'Education Beacon',
       note: 'Ch. ' + String(node.noteNum || 1).padStart(2, '0') + ' / ' + (node.part || ''),
@@ -3063,11 +3081,7 @@
     }
 
     el(detail, 'h3', node.kind === 'star' ? starTitleText(node) : node.title);
-    const subjectText = node.kind === 'sun' && starNodes.length
-      ? (coreMode === 'figure8'
-        ? 'Figure-8 Core Barycenter · Applied AI & Frontend'
-        : '3-Star Core Barycenter · Applied AI & Frontend')
-      : node.subject;
+    const subjectText = node.kind === 'sun' ? 'Applied AI and frontend engineering' : node.subject;
     if (subjectText) el(detail, 'p', subjectText, 'sky-subject');
     el(detail, 'p', node.kind === 'note' ? node.intro : node.summary, 'sky-summary');
 
@@ -3090,7 +3104,8 @@
 
     if (node.kind === 'star') {
       if (node.href) {
-        const anchorLink = el(actions, 'a', 'Explore flagship anchor →', 'go');
+        const project = byId.get(node.href.slice(1));
+        const anchorLink = el(actions, 'a', 'Try ' + (project?.title || 'a demo') + ' →', 'go');
         anchorLink.href = node.href;
         if (node.href.startsWith('#')) {
           const targetKey = node.href.slice(1);
@@ -3163,12 +3178,15 @@
 
     // Compact #c / #e / #d / #v learning cues when present.
     if (node.cues) {
-      const cueList = el(detail, 'dl', '', 'sky-cues');
+      const explanation = el(detail, 'details', '', 'sky-explanation');
+      el(explanation, 'summary', 'How it works and what to check');
+      explanation.addEventListener('toggle', syncInspectorScrollFade);
+      const cueList = el(explanation, 'dl', '', 'sky-cues');
       const cueMeta = [
         ['c', 'Context'],
         ['e', 'Example'],
         ['d', 'Idea'],
-        ['v', 'Verified'],
+        ['v', 'Evidence'],
       ];
       for (const [key, label] of cueMeta) {
         if (!node.cues[key]) continue;
@@ -3205,7 +3223,7 @@
     if (node.kind === 'note') {
       const owners = bodiesByNoteNum.get(node.noteNum) || [];
       addLinkList(
-        'Related stars, planets & satellites',
+        'Related skills and projects',
         owners.map(o => ({
           uid: o.uid,
           text: o.kind === 'star' ? starTitleText(o) : o.title,
@@ -3238,20 +3256,20 @@
     } else if (node.kind === 'sun') {
       if (starNodes.length) {
         addLinkList(
-          '3 Trinary core stars',
+          'Three ways to explore',
           starNodes.map(s => ({ uid: s.uid, text: starTitleText(s), sub: s.subject, badge: s.symbol })),
           'planets'
         );
       }
       addLinkList(
-        '6 Flagship planets',
+        'Featured projects',
         planetNodes.map(p => ({ uid: p.uid, text: p.title, sub: p.subject, badge: '→' })),
         'outgoing'
       );
     } else if (node.kind === 'star') {
       const connectedPlanets = getStarConnectedPlanets(node);
       addLinkList(
-        'Connected flagship planets',
+        'Projects to try',
         connectedPlanets.map(p => ({ uid: p.uid, text: p.title, sub: p.subject, badge: '→' })),
         'outgoing'
       );
@@ -3270,7 +3288,7 @@
       if (node.parent && byId.has(node.parent) && node.parent !== 'sun') {
         const parent = byId.get(node.parent);
         addLinkList(
-          'Orbits flagship planet',
+          'Featured project',
           [{ uid: parent.uid, text: parent.title, sub: parent.subject, badge: '↑' }],
           'planets'
         );
@@ -3279,7 +3297,7 @@
       if (node.kind === 'planet') {
         const moons = satNodes.filter(s => s.parent === node.uid);
         addLinkList(
-          'Satellites in local orbit',
+          'Related projects and labs',
           moons.map(m => ({ uid: m.uid, text: m.title, sub: m.subject, badge: m.kind === 'lab' ? 'Lab' : 'Moon' })),
           'planets'
         );
@@ -3300,7 +3318,7 @@
           badge: r.dir === 'in' ? '←' : '→',
         });
       }
-      addLinkList('Connected ideas & planets', peerItems, 'outgoing');
+      addLinkList('Follow the connection', peerItems, 'outgoing');
 
       const noteIds = [];
       if (node.chapterIndex) noteIds.push(node.chapterIndex);
@@ -3340,6 +3358,16 @@
     const node = byId.get(resolved);
     if (!node) return;
 
+    // A direct visit to a core star and a click on its filter follow the same path.
+    if (node.kind === 'star' && opts.fly) {
+      pauseStoryTour();
+      const startsHere = story => story?.steps?.[0]?.id === node.uid;
+      if (!startsHere(getActiveStoryline())) {
+        activeStorylineId = storylines.find(startsHere)?.id || null;
+        renderStoryBar();
+      }
+    }
+    if (!matchesLens(node) && opts.fly) setLens('all');
     selectedUid = resolved;
     if (menu) menu.value = resolved;
 
@@ -3362,22 +3390,28 @@
     }
   }
 
-  // Constellation lens filter (auto-focuses matching primary flagship planet when switching lenses).
-  function applyLens(lens) {
-    pauseStoryTour();
+  function setLens(lens) {
     activeLens = universe.clusters?.[lens] ? lens : 'all';
     for (const btn of lensBtns) {
       btn.setAttribute('aria-pressed', String(btn.dataset.lens === activeLens));
     }
-    if (activeLens !== 'all') {
-      const cur = byId.get(selectedUid);
-      if (!cur || cur.cluster !== activeLens) {
-        const matchPlanet = planetNodes.find(p => p.cluster === activeLens) || planetNodes.find(matchesLens);
-        if (matchPlanet) {
-          selectNode(matchPlanet.uid, { updateHash: false, fly: false, syncWork: true });
-        }
-      }
+  }
+
+  function applyLens(lens) {
+    dismissBadge();
+    pauseStoryTour();
+    setLens(lens);
+    // A field starts on its star. Research is a subset with a concrete project.
+    const focus = activeLens === 'all' ? sunNode
+      : starNodes.find(st => st.cluster === activeLens) ||
+        planetNodes.find(p => p.cluster === activeLens) || planetNodes.find(matchesLens);
+    if (focus) {
+      const path = storylines.find(st => st.steps?.some(step => step.id === focus.uid));
+      activeStorylineId = path?.id || null;
+      renderStoryBar();
+      selectNode(focus.uid, { updateHash: true, fly: false });
     }
+    fitMap();
     const cfg = universe.clusters?.[activeLens];
     if (cfg) {
       followUid = null;
@@ -3599,23 +3633,26 @@
     if (body && body.uid !== 'comet') {
       selectNode(body.uid, { updateHash: true, fly: true, zoom: cam.targetZoom < 1.65 ? 1.85 : 1 });
     } else if (cam.targetZoom > 1.1) {
-      setZoom(1);
+      fitMap();
     } else {
       setZoom(1.65, pt.x, pt.y);
     }
   });
 
-  // Context-aware wheel routing: always zoom smoothly inside the 3D canvas while leaving page & inspector scroll free.
+  // Consume vertical wheel movement only while the canvas can zoom in that direction.
   canvas.addEventListener('wheel', e => {
-    // Reserve modified wheel / trackpad pinch for browser magnification.
     if (e.ctrlKey || e.metaKey) return;
+    if (!e.cancelable || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(120, height * 0.5) : 1;
+    const step = clamp(e.deltaY * scale, -360, 360);
+    const zoom = clamp(cam.targetZoom * Math.exp(-step * 0.0020), MIN_ZOOM, MAX_ZOOM);
+    if (zoom === cam.targetZoom) return;
     e.preventDefault();
     dismissBadge();
     pauseStoryTour();
+    followUid = null;
     const pt = canvasPoint(e);
-    const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(120, height * 0.5) : 1;
-    const step = clamp(e.deltaY * scale, -360, 360);
-    setZoom(cam.targetZoom * Math.exp(-step * 0.0020), pt.x, pt.y);
+    setZoom(zoom, pt.x, pt.y);
   }, { passive: false });
 
   // Keyboard navigation on focused canvas.
@@ -3630,8 +3667,7 @@
         setZoom(cam.targetZoom / 1.35);
         break;
       case '0':
-        followUid = null;
-        setZoom(1);
+        fitMap();
         break;
       case 'r':
       case 'R':
@@ -3698,7 +3734,7 @@
   }
   if (outBtn) outBtn.addEventListener('click', () => { pauseStoryTour(); setZoom(cam.targetZoom / 1.38); });
   if (inBtn) inBtn.addEventListener('click', () => { pauseStoryTour(); setZoom(cam.targetZoom * 1.38); });
-  if (fitBtn) fitBtn.addEventListener('click', () => { followUid = null; setZoom(1); });
+  if (fitBtn) fitBtn.addEventListener('click', fitMap);
   if (tiltBtn) tiltBtn.addEventListener('click', reset3DView);
   if (theaterBtn) theaterBtn.addEventListener('click', () => toggleTheater());
   for (const btn of lensBtns) {
@@ -3773,8 +3809,8 @@
     }
     if (badge3d) {
       badge3d.textContent = width < 460
-        ? 'Pinch zoom · Drag tilt · Tap node'
-        : 'Scroll inside to zoom · Drag to tilt 3D · Click any star or planet';
+        ? 'Pinch to zoom · Drag to tilt · Tap a star'
+        : 'Scroll to zoom · Drag to tilt · Pick a star to follow a path';
     }
     const inspectorHint = inspector?.querySelector('header small');
     if (inspectorHint) {
