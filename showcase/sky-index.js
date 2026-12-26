@@ -28,7 +28,7 @@ window.knowledgeNotes = [
   "url": "03-ranking-is-not-confidence.html",
   "title": "The top hit had the wrong year",
   "part": "Reading financial reports",
-  "intro": "A search for quarterly revenue at the fictional Horizon Photonics ranks an annual sales note first. Even with the right table in view, one column heading separates a division’s sales from the company total.",
+  "intro": "How did first-quarter revenue change from fiscal 2025 to fiscal 2026 for Horizon Photonics and its Compute division? Search turns up an annual note first. Even after we find the right quarter, the row label still matters.",
   "next": [
    4,
    12,
@@ -91,9 +91,10 @@ window.knowledgeNotes = [
   "url": "09-structured-data-rag.html",
   "title": "Arithmetic on the wrong rows",
   "part": "Reading financial reports",
-  "intro": "One division’s share of revenue drops from 83.69% to 75.84% without a dollar of sales changing. In this sample report, a third row changes the denominator.",
+  "intro": "How much of Horizon Photonics’ revenue came from Data Center Compute in fiscal 2025? With two divisions in view, the answer looks like 83.69%. Include a third row and it falls to 75.84%. Every sale in this fictional report stays the same.",
   "next": [
    5,
+   3,
    8
   ]
  },
@@ -356,7 +357,7 @@ window.knowledgeNotes = [
   "url": "blog-zebra-02-versioned-triage.html",
   "title": "One scanner, two manuals",
   "part": "Support and review",
-  "intro": "A scanner can photograph a shipping label. Can it also read the printed letters? Two editions of the manual list different options, so the first detail to check is the installed build.",
+  "intro": "Imagine a shipping label marked AB12. The operator can see those four characters in a photo. Can the scanner put them into an order form? A developer’s forum post names the manual they read. We still need the software version on the scanner.",
   "next": [
    37,
    34
@@ -377,9 +378,10 @@ window.knowledgeNotes = [
   "url": "blog-cs496-evidence-agent.html",
   "title": "The right fix for a different device",
   "part": "Support and review",
-  "intro": "A technician reports version 15.0, while the manual requires at least 15.0.90. Until the final patch component arrives, the support assistant holds the instructions rather than guessing.",
+  "intro": "In our Forge × Zebra review, a missing version left a support question open. I built a separate prototype for CS 496. One test sets a minimum version of 15.0.90. What should the assistant do when a caller reports only “15.0”?",
   "next": [
    34,
+   35,
    38
   ]
  },

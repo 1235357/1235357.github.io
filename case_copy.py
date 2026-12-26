@@ -2,7 +2,7 @@
 from html import escape
 import re
 
-from visual_resume import BOOK, BRUSH_UNDERLINE_SVG, WEFLOW_READERS, WEFLOW_SEARCH, weflow_rooms
+from visual_resume import BOOK, BRUSH_UNDERLINE_SVG, WEFLOW_READERS, WEFLOW_SEARCH, ZEBRA_GUIDES, weflow_rooms
 
 CASE_H1_ACCENTS = {
     'agent-continue': 'browser to Linux',
@@ -172,7 +172,7 @@ CASES = {
     'zebra-techdocs': (
         'Finding the right Zebra guide for a scanner',
         'Compare manuals',
-        'Guide 15.0 adds a text recognition setting absent from Guide 11.2, so each answer checks the installed build first.',
+        'The two tables differ. Neither tells us which DataWedge build runs on the scanner.',
     ),
 }
 
@@ -819,24 +819,34 @@ CASE_META = {
         'color': '#334268',
         'pigment': '#e1e5f0',
         'question': 'Does the guide match the scanner?',
-        'example_label': 'A setting missing from a scanner',
+        'example_label': 'A setting missing from a manual',
         'context_html': (
-            'When a scanner setting is missing, check whether '
-            + _wiki_note('blog-zebra-02-versioned-triage.html', 'the guide covers another release')
-            + '. Our Northwestern Forge team checked those reports. I later built a separate '
+            'A developer needs to read the words on a shipping label. The scanner can take a photo. '
+            'Can it return the text? I helped our Northwestern Forge team check '
+            + _wiki_note('blog-zebra-02-versioned-triage.html', 'what the manuals actually say')
+            + '. I later built a separate '
             + _wiki_planet('cs496-support-evidence-gate', 'CS 496 prototype')
-            + '.'
+            + ' to check device requirements before drafting advice.'
         ),
         'example_lead': (
-            'A developer wants to read text with a scanner. The DataWedge 11.2 guide lists '
-            'photo capture. The 15.0 guide also lists a separate setting for reading text.'
+            'The developer cited the 11.2 guide. I’d ask, “Which DataWedge build does the scanner show?” '
+            'Even one edition of the manual can cover several software updates. I’d check the release notes '
+            'for that exact build before recommending a setting.'
         ),
         'idea_lead': (
             'The forum showed where developers got stuck. Our team checked each proposed '
             'edit against the matching manual and saved the passage behind each finding.'
         ),
         'fig2_caption': 'The register tracks developer questions and verified documentation issues separately.',
-        'compare_lead': 'Check where the setting appears, then compare the two groups of records.',
+        'further_reading': (
+            'Look for <code>selected_workflow_name</code> in Zebra’s two tables. '
+            'Only the 15.0 table lists <code>free_form_ocr</code> alongside <code>free_form_capture</code>.'
+            '<span class="notice-sources">'
+            '<a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">11.2 Set Config table ↗</a>'
+            '<a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">15.0 Set Config table ↗</a>'
+            '</span>'
+        ),
+        'compare_lead': 'Keep the same scanner and switch guides. Which settings appear in each table?',
         'verified_lead': 'The team reviewed 54 forum cases, kept three older references for context and verified nine documentation findings by hand. The Dec 26 census counted 682 distinct Zebra threads, including 599 confirmed mobile computing software threads. A separate scan of 104 affected TechDocs pages found 3,887 raw conflict markers. The earlier v0.62.0 replay produced six drafts for review and left four questions open.',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
@@ -849,29 +859,11 @@ CASE_META = {
             ('debate-engine', 'Audit trails & review receipts'),
         ),
         'sandbox': {
-            'title': 'A scanner setting across releases',
+            'title': 'Can this scanner read the words on a label?',
             'kind': 'rooms',
             'modes': (
-                {
-                    'label': 'Guide 11.2',
-                    'query': 'DataWedge 11.2 · Set Config reference',
-                    'rows': (
-                        ('Photo capture', 'free_form_capture · Listed', 'open'),
-                        ('Text recognition', 'Not listed in Guide 11.2', 'blocked'),
-                    ),
-                    'strong': 'Guide 11.2 documents free_form_capture for photo capture only.',
-                    'text': 'Because free_form_ocr is absent from this edition, recommending OCR requires confirming a newer release first.',
-                },
-                {
-                    'label': 'Guide 15.0',
-                    'query': 'DataWedge 15.0 · Set Config reference',
-                    'rows': (
-                        ('Photo capture', 'free_form_capture · Listed', 'open'),
-                        ('Text recognition', 'free_form_ocr · Listed in 15.0', 'open'),
-                    ),
-                    'strong': 'This page lists a separate text recognition setting.',
-                    'text': 'Check the installed release before recommending the setting.',
-                },
+                *ZEBRA_GUIDES,
+                # Preserve existing links to the project register at #case-state-2.
                 {
                     'label': 'Case register',
                     'query': 'Northwestern Forge · v1.0.1 & Dec 2026 baseline',

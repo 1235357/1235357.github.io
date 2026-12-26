@@ -629,12 +629,12 @@ window.knowledgeUniverse = {
    "liveUrl": "https://1235357.github.io/zebra-public-site-archive/",
    "liveLabel": "Browse support cases",
    "repoUrl": "https://github.com/1235357/zebra-public-site-archive",
-   "question": "How do you stop a developer from following a manual written for the wrong scanner build?",
+   "question": "Can this scanner read the words on a shipping label?",
    "summary": "Our Forge team traced 54 support questions back to the guides developers used. We verified nine documentation issues by hand.",
    "cues": {
-    "c": "Enterprise developers burn hours when keyword search opens instructions for a different DataWedge release.",
-    "e": "Guide 11.2 only describes photo capture, while Guide 15.0 adds free_form_ocr for shipping-label text.",
-    "d": "Anchor every documentation finding to verbatim captured vendor pages and separate forum review from error rates.",
+    "c": "A developer cited the 11.2 guide but left out the scanner’s software version.",
+    "e": "Both tables list photo capture. Only the 15.0 table lists a separate setting for reading text.",
+    "d": "Ask for the installed DataWedge build and check its release notes before suggesting a setting.",
     "v": "The Dec 26 audit covered 682 forum threads. A separate scan found 3,887 raw conflict markers on 104 TechDocs pages."
    },
    "chapterIndex": 35

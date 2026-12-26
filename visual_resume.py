@@ -88,6 +88,43 @@ def weflow_rooms(state):
     )
 
 
+# The forum post names a guide, but never reports the scanner's installed build.
+# Both pages compare the selected_workflow_name rows in the Set Config tables.
+ZEBRA_SCANNER = 'Same scanner · DataWedge build unknown'
+ZEBRA_GUIDES = (
+    {
+        'label': 'Guide 11.2',
+        'query': ZEBRA_SCANNER,
+        'rows': (
+            ('Photo capture', 'free_form_capture', 'open'),
+            ('Text recognition', 'Not listed in this table', 'blocked'),
+        ),
+        'strong': 'The 11.2 table lists a way to take a photo.',
+        'text': 'Did the writer leave out the text setting, or does the software lack it? This table alone can’t tell us.',
+    },
+    {
+        'label': 'Guide 15.0',
+        'query': ZEBRA_SCANNER,
+        'rows': (
+            ('Photo capture', 'free_form_capture', 'open'),
+            ('Text recognition', 'free_form_ocr', 'open'),
+        ),
+        'strong': 'The 15.0 table lists both settings.',
+        'text': 'Optical character recognition (OCR) turns a photo into text. We still need the scanner’s full software version to check whether it supports OCR.',
+    },
+)
+ZEBRA_DEMO = (*ZEBRA_GUIDES, {
+    'label': 'Ask for the build',
+    'query': ZEBRA_SCANNER,
+    'rows': (
+        ('Guide the developer cited', '11.2', 'open'),
+        ('Text recognition on this scanner', 'Unconfirmed', 'blocked'),
+    ),
+    'strong': 'Which DataWedge build does the scanner show?',
+    'text': 'I’d check the full version number against the matching manual and release notes before suggesting a setting.',
+})
+
+
 WORK = (
     Work(
         key='agent-continue',
@@ -224,25 +261,22 @@ WORK = (
         subject='Forward-deployed triage',
         brief='zebra-techdocs',
         chapter='blog-zebra-02-versioned-triage',
-        role='Our Northwestern Forge team followed 54 support questions back to the guides developers used. We verified nine documentation issues by hand.',
-        question='Does this guide match the scanner on the desk?',
-        toggle=('Guide 11.2', 'Guide 15.0', 'Missing OS version'),
-        states=(
-            ('STOP: Guide 11.2 covers photo capture, not text recognition (OCR).', 'A camera can take a picture without reading the letters in it. I would check which guide covers text recognition on this scanner before suggesting a setting.'),
-            ('CITE: Release 15.0.90 meets the manual floor for text recognition.', 'DataWedge 15.0 adds free_form_ocr separately. Once typed rules pass, the CS 496 gate releases a cited candidate for review.'),
-            ('ASK: Caller gave 15.0 without the patch number.', 'Major-minor 15.0 spans multiple patch floors, so the separate CS 496 prototype asks for the full build before drafting.'),
-        ),
+        role='I helped our Northwestern Forge team trace support questions to the manuals developers used. In a separate CS 496 project, I built a prototype that checks device requirements before drafting advice.',
+        question='Can this scanner read the words on a label?',
+        toggle=tuple(mode['label'] for mode in ZEBRA_DEMO),
+        states=tuple((mode['strong'], mode['text']) for mode in ZEBRA_DEMO),
         link=('v1.0.1 Archive · 682-thread census & 54 cases', 'https://1235357.github.io/zebra-public-site-archive/'),
         cluster='rag',
         color='#334268',
         pigment='#e1e5f0',
-        tag_context='Scanner settings shift quietly across DataWedge releases.',
-        tag_example='Two scanner builds can both start with 15.0.',
-        tag_idea='My separate CS 496 prototype checks the build before drafting.',
-        tag_verified='The Dec 26 census covered 682 forum threads. A separate scan found 3,887 conflict markers on 104 TechDocs pages.',
+        tag_context='An app needs to copy the words from a shipping label.',
+        tag_example='The developer cited the 11.2 guide but left out the installed software version.',
+        tag_idea='Compare the manuals, then ask which version runs on the scanner.',
+        tag_verified='Our team reviewed 54 forum cases and verified nine documentation issues by hand.',
         live_demo=('CS 496 evidence gate', 'projects/cs496-support-evidence-gate.html'),
         note_n=35,
         note_title='One scanner, two manuals',
+        note_preview='The developer needs text. One manual lists a photo setting, and the other lists a separate way to read the letters.',
     ),
 )
 
@@ -626,24 +660,15 @@ def diagram(i, state):
           <div class="osef-summary"><span>Frozen model weights · 0.5 overlap ratio</span><span>Rounding convention alone flips winner</span></div>
         </div>'''
 
-    # i == 5: Forge x Zebra + CS 496 three-valued precondition gate
-    if state == 0:
-        return '''<div class="rooms">
-        <div class="gate-bar is-stop"><small>CS 496 gate</small><strong>STOP · UNMET</strong><span>Guide 11.2 lacks text recognition</span></div>
-        <div class="open"><b>Photo capture</b><code>free_form_capture</code></div>
-        <div class="blocked"><b>Text OCR</b><code>Not listed in 11.2</code></div>
-        <div class="gate-foot">Forge · 54 cases reviewed by hand · 9 verified findings</div></div>'''
-    if state == 1:
-        return '''<div class="rooms">
-        <div class="gate-bar is-cite"><small>CS 496 gate</small><strong>CITE · MET</strong><span>Build 15.0.90 &gt;= floor</span></div>
-        <div class="open"><b>Photo capture</b><code>free_form_capture</code></div>
-        <div class="open"><b>Text OCR</b><code>free_form_ocr</code></div>
-        <div class="gate-foot">Cited candidate released for human sign-off · offline JSON receipt</div></div>'''
-    return '''<div class="rooms">
-    <div class="gate-bar is-ask"><small>CS 496 gate</small><strong>ASK · UNKNOWN</strong><span>Missing 3rd digit</span></div>
-    <div class="blocked"><b>Reported build</b><code>15.0 (15.0.9 &lt; 15.0.90)</code></div>
-    <div class="blocked"><b>Model draft</b><code>Blocked · clarify patch</code></div>
-    <div class="gate-foot">CLARIFY_PRECONDITION_STATE · zero network calls</div></div>'''
+    # i == 5: Changing the manual never changes the reported device facts.
+    mode = ZEBRA_DEMO[state]
+    rows = ''.join(
+        f'<div class="{status}"><b>{escape(name)}</b><code>{escape(value)}</code></div>'
+        for name, value, status in mode['rows']
+    )
+    return f'''<div class="rooms">
+    <div class="gate-bar is-ask"><small>{escape(mode['label'])}</small><strong>{escape(mode['query'])}</strong></div>
+    {rows}</div>'''
 
 
 def cue_strip(w):
@@ -671,7 +696,8 @@ def panel(i, w):
         for n, (a, b) in enumerate(w.states)
     )
     cluster_name = CLUSTER_LABELS.get(w.cluster, w.cluster)
-    switch_label = {'agent-continue': 'Starting condition', 'weflow-harness': 'Who’s asking?'}.get(w.key, 'Switch condition')
+    switch_label = {'agent-continue': 'Starting condition', 'weflow-harness': 'Who’s asking?',
+                    'forge-docs': 'Compare manuals'}.get(w.key, 'Switch condition')
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
     <div class="story">
       <p class="index-no">0{i+1} / {escape(w.title)} <span class="cluster-pill">{escape(cluster_name)}</span></p>

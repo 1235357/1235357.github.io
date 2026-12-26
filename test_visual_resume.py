@@ -237,6 +237,35 @@ class Delivery(unittest.TestCase):
             self.assertIn(f'href="https://1235357.github.io/{demo}/"', home)
         self.assertIn('Search as a client or salesperson', self.read('projects/weflow-harness.html'))
 
+    def test_zebra_switches_manuals_without_changing_the_scanner(self):
+        home = self.read('index.html').split('<section id="forge-docs"', 1)[1].split('</section>', 1)[0]
+        case = self.read('projects/zebra-techdocs.html')
+        comparison = case.split('data-sandbox="zebra-techdocs"', 1)[1].split('</figure>', 1)[0]
+        for block, attribute in ((home, 'data-state'), (comparison, 'data-sb-state')):
+            self.assertIn('aria-live="polite"', block)
+            for claim in ('15.0.90', 'UNMET', 'CITE', 'Missing OS version', 'CS 496 gate'):
+                self.assertNotIn(claim, block)
+            for i, edition in enumerate(('11.2', '15.0')):
+                with self.subTest(page=attribute, edition=edition):
+                    panel = block.split(f'{attribute}="{i}"', 1)[1].split('</p>', 1)[0]
+                    self.assertIn('Same scanner', panel)
+                    self.assertIn('DataWedge build unknown', panel)
+                    self.assertIn(edition, panel)
+                    self.assertIn('free_form_capture', panel)
+                    self.assertEqual('free_form_ocr' in panel, i == 1)
+                    self.assertEqual('Not listed' in panel, i == 0)
+        follow_up = home.split('data-state="2"', 1)[1].split('</p>', 1)[0]
+        self.assertIn('Which DataWedge build', follow_up)
+        self.assertIn('release notes', follow_up)
+        self.assertIn('DataWedge build unknown', follow_up)
+        # A saved case-study link to the register must keep its original meaning.
+        register = comparison.split('id="case-state-2"', 1)[1]
+        self.assertIn('54 curated Forge cases', register)
+        self.assertIn('9 verified TechDocs findings', register)
+        self.assertIn('href="cs496-support-evidence-gate.html"', case)
+        for version in ('11-2', '15-0'):
+            self.assertIn(f'href="https://techdocs.zebra.com/datawedge/{version}/guide/api/setconfig/#workflowinputparameters"', case)
+
     def test_weflow_examples_show_the_same_rooms_and_separate_search_paths(self):
         import xml.etree.ElementTree as ET
         home = self.read('index.html').split('<section id="weflow-harness"', 1)[1].split('</section>', 1)[0]
