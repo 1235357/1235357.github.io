@@ -490,6 +490,7 @@ async function ingestLocalFile(file) {
     state.spanDocId = id;
     state.selectedPageIdx = 0;
     state.collection = 'all';
+    syncPublicCollection();
     const colSel = document.getElementById('nb-collection');
     if (colSel) colSel.value = 'all';
     runAllCells();
@@ -507,8 +508,55 @@ function makeOriginalSourceLink(source) {
   return link;
 }
 
+// Keep shareable links on the selected public collection. Never put free-form
+// queries, local filenames or document contents in the address.
+function syncPublicCollection() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const url = new URL(location.href);
+  if (isPublicProjectCollection()) {
+    url.searchParams.set('collection', PROJECT_SOURCE_COLLECTION.id);
+    const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.query === state.query);
+    if (note && note.id !== PROJECT_SOURCE_DOCUMENTS[0].id) url.searchParams.set('source', note.id);
+    else url.searchParams.delete('source');
+  } else {
+    if (state.collection !== 'all' && CORPUS_COLLECTIONS.some(item => item.id === state.collection)) {
+      url.searchParams.set('collection', state.collection);
+    } else url.searchParams.delete('collection');
+    url.searchParams.delete('source');
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+function renderReadingGuide(sourceMode) {
+  const primary = document.getElementById('nb-primary-trace');
+  const textCollection = !sourceMode && !['all', 'financial'].includes(state.collection);
+  const example = document.getElementById('nb-source-example');
+  const handoff = PROJECT_SOURCE_DOCUMENTS.find(note => note.id === example.dataset.source);
+  const weflow = sourceMode && state.query === handoff?.query;
+  document.getElementById('nb-question-guide').textContent = sourceMode
+    ? weflow ? 'Which saved version can the next person read when work moves to another chat?'
+      : 'What would you need to see in the original project to trust this answer?'
+    : 'How much of a company’s revenue came from one division? Follow a figure back to its column.';
+  document.getElementById('nb-first-run-title').textContent = sourceMode ? 'Follow the evidence' : 'Trace one answer';
+  document.getElementById('nb-example-guide').textContent = sourceMode
+    ? weflow ? 'Start with the WeFlow handoff. Open the linked test to see what stays in the first room.'
+      : 'Open a search result, then follow its link to the original file. Check the version and the surrounding lines.'
+    : 'The first example uses a sample report. Open WeFlow to see which version of a conversation supports a reply.';
+  document.getElementById('nb-draft-guide').textContent = sourceMode
+    ? 'Compare a claim with the original file.' : 'Match the numbers to the cited rows.';
+  if (textCollection) {
+    document.getElementById('nb-question-guide').textContent = 'Which passage answers your question?';
+    document.getElementById('nb-example-guide').textContent = 'Compare the highest ranked passages with the words in your question.';
+    document.getElementById('nb-draft-guide').textContent = 'Check what the passage supports.';
+  }
+  primary.href = sourceMode || textCollection ? '#cell-retrieval' : '#cell-structured';
+  primary.textContent = sourceMode || textCollection ? 'See ranked passages ↓' : 'Check the table ↓';
+  example.textContent = sourceMode ? 'Back to samples' : 'Open WeFlow';
+}
+
 function renderCell1() {
   const sourceMode = isPublicProjectCollection();
+  renderReadingGuide(sourceMode);
   document.getElementById('nb-disclaimer').textContent = sourceMode
     ? 'Public project source summaries. Follow the source links for the original evidence.'
     : CORPUS_DISCLAIMER;
@@ -592,6 +640,8 @@ function renderCell1() {
     tryQuery.addEventListener('click', () => {
       const input = document.getElementById('nb-query-input');
       state.query = activeDoc.query;
+      syncPublicCollection();
+      renderReadingGuide(true);
       state.inspectedChunkId = '';
       input.value = state.query;
       runFromRetrieval();
@@ -1814,6 +1864,35 @@ function renderMathProofs(host, candidates) {
   });
 }
 
+function showFirstProjectSource() {
+  const first = document.getElementById('nb-first-source');
+  const options = document.getElementById('nb-search-options');
+  const projects = isPublicProjectCollection();
+  const mode = projects ? 'projects' : 'samples';
+  // Keep the reader's controls open while they compare settings on this collection.
+  if (mode !== options.dataset.collection) {
+    options.open = !projects;
+    options.dataset.collection = mode;
+  }
+  first.hidden = !projects;
+  first.replaceChildren();
+  if (!projects) return;
+  const hit = state.retrievalResult.selectedCandidates[0];
+  const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.id === hit?.docId);
+  if (!note) {
+    first.textContent = 'No project passage matched. Try a project name or a shorter question.';
+    return;
+  }
+  const sourceLink = makeOriginalSourceLink(note.source);
+  sourceLink.textContent = 'Open the original source ↗';
+  sourceLink.setAttribute('aria-label', 'Open the original source for ' + note.title);
+  const lead = note.id === 'public-weflow-versioned-handoff'
+    ? 'The test saves two versions of a brief and retrieves the second. A separate check asks which conversation the reader can search.'
+    : note.source.section;
+  first.append(el('span', 'nb-hint', 'First result · Project notes'), el('h3', '', note.title),
+    el('p', '', lead), sourceLink);
+}
+
 function runCell4() {
   const t0 = performance.now();
   document.querySelectorAll('[data-mode]').forEach(btn => {
@@ -1832,6 +1911,8 @@ function runCell4() {
     periodFilter: isPublicProjectCollection() ? 'all' : state.periodFilter,
     collectionFilter: state.collection,
   });
+
+  showFirstProjectSource();
 
   // Update Cell 3 visuals coupled to active query
   const idfHost = document.getElementById('nb-query-idf-chips');
@@ -2325,6 +2406,9 @@ function runCell8() {
   });
 
   const m = state.evalResult?.metrics || {};
+  document.getElementById('nb-benchmark-scope').textContent = sourceMode
+    ? `These scores cover a separate set of ${EVAL_BENCHMARK.length} questions on ${documents.length} sample documents. The project notes above are outside this test.`
+    : `This run uses ${EVAL_BENCHMARK.length} sample questions across ${documents.length} documents.`;
   const kpiHost = document.getElementById('nb-eval-metrics');
   clear(kpiHost);
   const pin = state.pinnedEvalMetrics;
@@ -2467,6 +2551,7 @@ function setupControls(sourceExample) {
     colSel.appendChild(opt);
   }
   let questionBeforeSources = state.query;
+  let previousCollection = state.collection;
   if (sourceExample) {
     state.collection = PROJECT_SOURCE_COLLECTION.id;
     state.query = sourceExample.query;
@@ -2474,6 +2559,7 @@ function setupControls(sourceExample) {
   colSel.value = state.collection;
   function selectCollection(collection, example = PROJECT_SOURCE_DOCUMENTS[0]) {
     const wasSourceMode = isPublicProjectCollection();
+    if (!wasSourceMode) previousCollection = state.collection;
     state.collection = collection;
     state.inspectedChunkId = '';
     if (isPublicProjectCollection()) {
@@ -2483,11 +2569,18 @@ function setupControls(sourceExample) {
       state.query = questionBeforeSources;
     }
     document.getElementById('nb-query-input').value = state.query;
+    syncPublicCollection();
     runAllCells();
   }
 
   colSel.addEventListener('change', () => selectCollection(colSel.value, null));
   document.getElementById('nb-source-example').addEventListener('click', event => {
+    if (isPublicProjectCollection()) {
+      colSel.value = previousCollection;
+      selectCollection(previousCollection, null);
+      document.getElementById('nb-primary-trace').focus();
+      return;
+    }
     const handoff = PROJECT_SOURCE_DOCUMENTS.find(note => note.id === event.currentTarget.dataset.source);
     colSel.value = PROJECT_SOURCE_COLLECTION.id;
     state.mode = 'hybrid-rerank';
@@ -2517,6 +2610,7 @@ function setupControls(sourceExample) {
     state.documents = [...DOCUMENTS];
     state.tables = [...STRUCTURED_TABLES];
     state.collection = 'all';
+    syncPublicCollection();
     state.chunkSize = 360;
     state.overlap = 64;
     state.contextualHeaders = false;
@@ -2664,6 +2758,7 @@ function setupControls(sourceExample) {
   qInput.value = state.query;
   qInput.addEventListener('input', e => {
     state.query = e.target.value;
+    if (isPublicProjectCollection()) renderReadingGuide(true);
     runFromRetrieval();
   });
 
@@ -2820,18 +2915,29 @@ function setupControls(sourceExample) {
       a.setAttribute('aria-current', match ? 'true' : 'false');
     });
   };
-  const syncFromHash = () => {
+  const syncFromHash = (initial = false) => {
     const hashId = window.location.hash.replace(/^#/, '');
     if (hashId) {
       highlightRail(hashId);
       const target = document.getElementById(hashId);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
+      if (target) {
+        if (initial && target.matches('.nb-cell')) target.focus({ preventScroll: true });
+        const instant = initial || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
+      }
     } else {
       highlightRail('cell-corpus');
     }
   };
-  window.addEventListener('hashchange', syncFromHash);
-  syncFromHash();
+  window.addEventListener('hashchange', () => syncFromHash());
+  // The tables above Cell 4 do not exist until the first run. A premature
+  // scroll leaves a reloaded phone-sized page several sections too high.
+  if (location.hash) {
+    const initialHash = location.hash;
+    window.addEventListener('load', () => requestAnimationFrame(() => {
+      if (location.hash === initialHash) syncFromHash(true);
+    }), { once: true });
+  } else syncFromHash();
 
   if (typeof window.IntersectionObserver === 'function') {
     const obs = new window.IntersectionObserver(
@@ -2896,6 +3002,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initPaperVariantToggle();
   initEmbedMode();
   const params = new URLSearchParams(window.location.search);
+  const initialCollection = CORPUS_COLLECTIONS.find(entry => entry.id === params.get('collection'));
+  if (initialCollection) state.collection = initialCollection.id;
   const sourceExample = params.get('collection') === PROJECT_SOURCE_COLLECTION.id
     ? PROJECT_SOURCE_DOCUMENTS.find(note => note.id === params.get('source')) || PROJECT_SOURCE_DOCUMENTS[0]
     : null;

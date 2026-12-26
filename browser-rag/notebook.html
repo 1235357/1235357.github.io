@@ -41,7 +41,7 @@
   <section class="nb-hero" aria-labelledby="nb-title">
     <div class="nb-hero-copy">
       <h1 id="nb-title">Follow a search from <em class="brush-accent">document to draft<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-    <p class="nb-hero-desc">How much of Horizon Photonics’ revenue came from Compute in 2025? Follow the figure back to the table.</p>
+    <p id="nb-question-guide" class="nb-hero-desc">How much of Horizon Photonics’ revenue came from Compute in 2025? Follow the figure back to the table.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">This notebook uses sample documents. The financial tables are fictional.</p>
   </section>
@@ -49,14 +49,14 @@
   <section class="nb-first-run" id="first-search" aria-labelledby="nb-first-run-title">
     <div>
       <h2 id="nb-first-run-title">Trace one answer</h2>
-      <p>The notebook starts on the 2025 report. Open WeFlow to see which version of a conversation supports a reply.</p>
-      <a class="nb-btn nb-btn-primary" href="#cell-structured">Check the table ↓</a>
+      <p id="nb-example-guide">The first example uses a sample report. Open WeFlow to see which version of a conversation supports a reply.</p>
+      <a id="nb-primary-trace" class="nb-btn nb-btn-primary" href="#cell-structured">Check the table ↓</a>
       <button id="nb-source-example" data-source="public-weflow-versioned-handoff" type="button" class="nb-btn">Open WeFlow</button>
     </div>
     <ol>
       <li><a href="#cell-retrieval">Find the source.</a> See which passage came first.</li>
       <li><a href="#cell-context">Shorten the prompt.</a> Watch which passages drop out.</li>
-      <li><a href="#cell-generation">Check the draft.</a> Match the numbers to the cited rows.</li>
+      <li><a href="#cell-generation">Check the draft.</a> <span id="nb-draft-guide">Match the numbers to the cited rows.</span></li>
     </ol>
   </section>
   <section id="nb-toolbar" class="nb-toolbar" aria-label="Notebook execution toolbar" tabindex="-1">
@@ -351,6 +351,9 @@
             <span>Active Query</span>
             <textarea id="nb-query-input" rows="2" placeholder="Enter a multi-document question..."></textarea>
           </label>
+          <aside id="nb-first-source" aria-label="First ranked project note" hidden></aside>
+          <details id="nb-search-options" open>
+          <summary>Search settings</summary>
           <div class="nb-retrieval-controls">
             <div class="nb-seg-group" role="group" aria-label="Retrieval mode">
               <button type="button" class="nb-seg-btn" data-mode="dense">Dense</button>
@@ -400,6 +403,7 @@
               <input id="nb-rrfk" type="range" min="10" max="100" step="5" value="60">
             </label>
           </div>
+          </details>
         </div>
 
         <div id="nb-rewrite-banner" class="nb-rewrite-banner"></div>
@@ -624,6 +628,7 @@
           </div>
         </header>
 
+        <p id="nb-benchmark-scope" class="nb-hint" role="note"></p>
         <div class="nb-eval-toolbar">
           <div class="nb-eval-actions">
             <button id="nb-pin-baseline" type="button" class="nb-btn nb-btn-sm">Pin Current Run as Baseline</button>
