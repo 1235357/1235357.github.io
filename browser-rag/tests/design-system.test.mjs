@@ -261,3 +261,10 @@ for (const name of figures) {
     }
   });
 }
+
+test('long labs open a deep link without animating past the introduction', () => {
+  for (const name of ['notebook', 'systems-lab']) {
+    const css = read('browser-rag/' + name + '.css');
+    assert.doesNotMatch(css, /(?:^|[;{\s])scroll-behavior\s*:\s*smooth\b/i);
+  }
+});

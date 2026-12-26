@@ -132,6 +132,46 @@ DRAWING_PATHS = {
 
 
 READABLE_SEQUENCES = {
+    'browser-operation': (
+        ('Search in the first PDF', 'The browser tags each request with the document it belongs to. Search PDF A, then open PDF B.'),
+        ('A reply arrives for A', 'The result still carries the identity of PDF A. The reader now shows B.'),
+        ('Keep B on screen', 'The browser discards the late reply. A newer reply for B still has to match the active request.'),
+    ),
+    'two-lifecycles': (
+        ('Prepare the report', 'The server reads the PDF and saves short passages along with their page numbers.'),
+        ('Save a search index', 'It turns each passage into a list of numbers and saves those lists so the next question can reuse them.'),
+        ('Ask a question', 'The server encodes the question, looks up nearby passages in the index and checks whether any score is high enough.'),
+    ),
+    'browser-native': (
+        ('Open a PDF', 'The file goes to a reader in this tab. A page with only a scanned image may yield no text.'),
+        ('Keep the page number', 'The browser breaks the text into passages. Each one keeps a reference to the page it came from.'),
+        ('Search the passages', 'The browser builds the search index locally. A reader can jump back from a result to the source page.'),
+    ),
+    'llava-gi': (
+        ('Keep the question with the image', 'Two rows can use the same frame. A question about the object and one about its location need different answers.'),
+        ('Generate one response', 'The model receives the image and a text prompt. The words it produces belong to this particular request.'),
+        ('Match the response to its row', 'Check the question ID before comparing the response with a reference. A matching image alone cannot identify the question.'),
+    ),
+    'osef-inference': (
+        ('Start with the whole plan', 'A recipe describes several actions in order. Two recordings can contain some of the same actions.'),
+        ('Find a likely stretch of video', 'Compare candidate segments against the ordered steps. A single familiar action may occur more than once.'),
+        ('Check what the clip covers', 'A clip can have the right name and still start too late. Compare the predicted interval with the reference timestamps.'),
+    ),
+    'reader-owned-rag': (
+        ('Read a local report', 'Choose a PDF that contains selectable text. Each passage retains a page number.'),
+        ('Look at the first results', 'Does the top passage mention the right year and line item? A high similarity score can hide a mismatch.'),
+        ('Read the draft against the page', 'If you enable local generation, compare each number in the draft with its row, column and unit in the PDF.'),
+    ),
+    'structured-income-selection': (
+        ('Find the end date', 'Quarterly and year-to-date columns can end on the same day.'),
+        ('Read the duration', 'Match the requested number of months before moving down the column to net income.'),
+        ('Keep the unit', 'The number needs the scale printed above the table. A table in millions and a table in dollars give the same digits different meanings.'),
+    ),
+    'corpus-startup': (
+        ('Which files belong together?', 'The settings name a group of source files and the index built from them.'),
+        ('Check the version', 'If someone replaces a report but leaves an old index, search results can point back to the wrong text.'),
+        ('Allow or stop startup', 'The server checks the declared inputs before serving queries. A mismatch calls for a matching set of files.'),
+    ),
     'owned-generation': (
         ('Start a draft', 'The browser gives this request its own worker.'),
         ('Follow the reply', 'The worker sends progress updates. Only one final result can end the request.'),
@@ -152,14 +192,14 @@ READABLE_SEQUENCES = {
 FIGURE_GUIDES = {
     'two-lifecycles': ('When does the server read the report?', 'The Python service can answer many questions from one saved index. Follow the report through indexing, then follow a question through search.'),
     'browser-native': ('An early design for reading a PDF in the browser', 'This drawing records the original proposal. The PDF lab shows which steps run in the browser today.'),
-    'browser-operation': ('Which reply belongs on screen?', 'Open a second document while the first is loading. Follow the two document IDs to see how the controller handles a late reply.'),
+    'browser-operation': ('Which reply belongs on screen?', 'Start a search in one PDF, then switch to another. The first search can finish last. Only the reply for the current document belongs on screen.'),
     'corpus-startup': ('When is the search index ready?', 'The server checks whether the index belongs to the files it was asked to serve. A mismatch stops startup.'),
     'owned-generation': ('What happens when you cancel a draft?', 'The worker may still have a reply in flight. Follow the request ID to see which draft the page can display.'),
     'reader-owned-rag': ('From one local PDF to a cited answer', 'Find the page where the browser reads the text. Then follow a passage through search and into the draft.'),
     'structured-income-selection': ('Which quarter does the number describe?', 'Two figures can share a date and cover different periods. Check the column heading before you use either figure.'),
     'table-cell-selection': ('One date, two income figures', 'A three-month total and a six-month total end on the same day. The row label alone cannot tell them apart.'),
     'osef-inference': ('Which clip supports the plan?', 'The model returns one segment for the whole sequence. Follow the evidence that overlapping clips contribute to that choice.'),
-    'llava-gi': ('What does the model see twice?', 'An image and a question travel through the model together. The team also checked whether similar frames appeared in more than one data split.'),
+    'llava-gi': ('Which question did the model answer?', 'One frame can appear beside several questions. Follow a single image and question through the model, then match the reply to the original pair.'),
 }
 
 
@@ -234,12 +274,13 @@ def drawing_surface(text, slug):
     files = (
         f'<div class="scene-files no-print"><a download href="{slug}.archify.excalidraw">'
         f'Edit in Excalidraw</a> · <a href="sources.html#{slug}">Archived diagrams</a></div>'
+        '<label class="scene-zoom no-print"><input type="checkbox" aria-controls="original-scene">'
+        '<span>Enlarge diagram for scrolling</span></label>'
     )
     text = re.sub(r'(</h1>\s*</div>(?:\s*<p class="subtitle">.*?</p>)?)',
-                  lambda match: match[0] + files, text, count=1, flags=re.S)
-    return text.replace('</head>', '<link rel="stylesheet" href="../drawing.css"></head>', 1).replace(
-        '<div class="header">', '<div class="header">' + guide, 1
-    )
+                  lambda match: match[0] + guide + files, text, count=1, flags=re.S)
+    text = text.replace('<div class="diagram-container"', '<div id="original-scene" class="diagram-container" tabindex="0" role="region" aria-label="Interactive diagram"', 1)
+    return text.replace('</head>', '<link rel="stylesheet" href="../drawing.css"></head>', 1)
 
 
 def reading_surface(text, filename, prefix):

@@ -14,6 +14,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import build
+from site_test_support import ReaderFixture
 
 
 def file_snapshot(root):
@@ -484,10 +485,9 @@ class StageStructure(HTMLParser):
             self.stack = self.stack[:len(self.stack) - 1 - self.stack[::-1].index(tag)]
 
 
-class NavigationTest(unittest.TestCase):
+class NavigationTest(ReaderFixture, unittest.TestCase):
     def test_lifecycles_opens_with_question_and_answer_status_before_architecture(self):
-        build.build()
-        article = (build.ROOT / 'dist' / '01-two-lifecycles.html').read_text(encoding='utf-8')
+        article = (self.dist / '01-two-lifecycles.html').read_text(encoding='utf-8')
         architecture_at = article.index('id="current-architecture"')
         opening = article[:architecture_at]
         question = "What was NVIDIA's annual revenue in FY2025?"
@@ -516,8 +516,7 @@ class NavigationTest(unittest.TestCase):
         for parents in parsed.heading_parents:
             self.assertIn('article', parents)
     def test_local_links_and_fragments_resolve(self):
-        build.build()
-        output = build.ROOT / 'dist'
+        output = self.dist
         pages = {}
         for path in output.glob('*.html'):
             parsed = PageReferences()
@@ -536,21 +535,19 @@ class NavigationTest(unittest.TestCase):
                         self.assertIn(unquote(url.fragment), pages[target].ids, reference)
 
     def test_editable_figure_sources_are_distributed_unchanged(self):
-        build.build()
         for source in (build.ROOT / 'figures').iterdir():
             if source.suffix not in {'.drawio', '.puml', '.svg', '.png'}:
                 continue
             name = source.name
             self.assertEqual((build.ROOT / 'figures' / name).read_bytes(),
-                             (build.ROOT / 'dist' / 'figures' / name).read_bytes())
-        article = (build.ROOT / 'dist' / '01-two-lifecycles.html').read_text(encoding='utf-8')
+                             (self.dist / 'figures' / name).read_bytes())
+        article = (self.dist / '01-two-lifecycles.html').read_text(encoding='utf-8')
         self.assertIn('href="figures/two-lifecycles.drawio"', article)
         self.assertIn('href="figures/two-lifecycles.puml"', article)
 
     def test_interactive_figures_and_license_notices_reach_the_static_site(self):
         # Dropping the viewer/spec or its bundled notices breaks local inspection.
         # Only named Archify outputs are public assets, not arbitrary JSON files.
-        build.build()
         names = [
             'two-lifecycles.archify.json', 'two-lifecycles.archify.html',
             'browser-native.archify.json', 'browser-native.archify.html',
@@ -561,14 +558,14 @@ class NavigationTest(unittest.TestCase):
         for name in names:
             with self.subTest(asset=name):
                 source = build.ROOT / 'figures' / name
-                target = build.ROOT / 'dist' / 'figures' / name
+                target = self.dist / 'figures' / name
                 self.assertTrue(target.is_file(), name)
                 self.assertEqual(source.read_bytes(), target.read_bytes())
         for stem in ('two-lifecycles', 'browser-native', 'browser-operation'):
             with self.subTest(private_receipt=stem):
-                self.assertFalse((build.ROOT / 'dist' / 'figures' /
+                self.assertFalse((self.dist / 'figures' /
                                   f'{stem}.archify.delivery.json').exists())
-        article = (build.ROOT / 'dist' / '02-contracts-before-services.html').read_text(encoding='utf-8')
+        article = (self.dist / '02-contracts-before-services.html').read_text(encoding='utf-8')
         self.assertIn('src="figures/browser-operation.archify.html?theme=light&amp;embed=1"', article)
         self.assertIn('href="figures/browser-operation.archify.json"', article)
         self.assertIn('not repository-provenance validation or PDF/model execution', article)
@@ -597,28 +594,25 @@ class NavigationTest(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_article_uses_its_filename_number(self):
-        build.build()
         for source in (build.ROOT / 'articles').glob('*.md'):
             number = source.stem.split('-', 1)[0]
-            output = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
+            output = (self.dist / (source.stem + '.html')).read_text(encoding='utf-8')
             self.assertIn(f'data-reading-section="{number}"', output)
 
     def test_generated_reading_links_use_supported_font_glyphs(self):
         # Manrope bundles U+2192, not U+2197. Cover the blog hub, journal mirror, and article template.
-        build.build()
         for hub_name in ('blog.html', 'journal.html'):
-            hub = (build.ROOT / 'dist' / hub_name).read_text(encoding='utf-8')
+            hub = (self.dist / hub_name).read_text(encoding='utf-8')
             for label in ('Open the lab', 'Read the API decisions', 'Read the execution-contract chapter'):
                 self.assertIn(label + ' →</a>', hub)
                 self.assertNotIn(label + ' ↗', hub)
         for source in (build.ROOT / 'articles').glob('*.md'):
-            article = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
+            article = (self.dist / (source.stem + '.html')).read_text(encoding='utf-8')
             self.assertIn('href="blog.html">Reading library</a>', article)
             self.assertNotIn('Series index ↗', article)
 
     def test_personal_entry_preserves_complete_journal_and_project_access(self):
-        build.build()
-        output = (build.ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
+        output = (self.dist / 'index.html').read_text(encoding='utf-8')
         self.assertIn('id="personal-title"', output)
         for project in (
             'nvidia-rag', 'agent-continue', 'weflow-harness', 'osef',
@@ -636,12 +630,12 @@ class NavigationTest(unittest.TestCase):
         self.assertNotIn('media.licdn.com', output)
         self.assertIn('class="portrait-photo" src="assets/portrait/zhentong-ye.jpg"', output)
         self.assertNotIn('portrait-monogram', output)
-        self.assertEqual((build.ROOT / 'dist' / 'assets' / 'portrait' / 'zhentong-ye.jpg').read_bytes(),
+        self.assertEqual((self.dist / 'assets' / 'portrait' / 'zhentong-ye.jpg').read_bytes(),
                          (build.ROOT / 'assets' / 'portrait' / 'zhentong-ye.jpg').read_bytes())
-        self.assertTrue((build.ROOT / 'dist' / 'assets' / 'portrait' / 'NOTICE.txt').is_file())
-        self.assertTrue((build.ROOT / 'dist' / 'portfolio-demo.mjs').is_file())
-        blog_hub = (build.ROOT / 'dist' / 'blog.html').read_text(encoding='utf-8')
-        journal = (build.ROOT / 'dist' / 'journal.html').read_text(encoding='utf-8')
+        self.assertTrue((self.dist / 'assets' / 'portrait' / 'NOTICE.txt').is_file())
+        self.assertTrue((self.dist / 'portfolio-demo.mjs').is_file())
+        blog_hub = (self.dist / 'blog.html').read_text(encoding='utf-8')
+        journal = (self.dist / 'journal.html').read_text(encoding='utf-8')
         self.assertIn('data-reading-section="SERIES"', blog_hub)
         self.assertIn('<link rel="canonical" href="blog.html">', journal)
         expected_cards = (
@@ -650,8 +644,8 @@ class NavigationTest(unittest.TestCase):
             + (1 if (build.ROOT / 'agent-continue-blog.md').is_file() else 0)
         )
         self.assertEqual(blog_hub.count('class="blog-post-card"'), expected_cards)
-        self.assertTrue((build.ROOT / 'dist' / 'atlas.html').is_file())
-        atlas_html = (build.ROOT / 'dist' / 'atlas.html').read_text(encoding='utf-8')
+        self.assertTrue((self.dist / 'atlas.html').is_file())
+        atlas_html = (self.dist / 'atlas.html').read_text(encoding='utf-8')
         self.assertIn('data-atlas-root', atlas_html)
         # The separate teaching repositories must not publish into the portfolio.
         for page in (output, atlas_html):
@@ -665,13 +659,12 @@ class NavigationTest(unittest.TestCase):
         for source in (build.ROOT / 'articles').glob('*.md'):
             self.assertIn(f'href="{source.stem}.html"', blog_hub)
             self.assertIn(f'href="{source.stem}.html"', journal)
-            article = (build.ROOT / 'dist' / (source.stem + '.html')).read_text(encoding='utf-8')
+            article = (self.dist / (source.stem + '.html')).read_text(encoding='utf-8')
             self.assertIn('href="blog.html">Reading library</a>', article)
 
     def test_article_has_generated_section_navigation(self):
         # Removing the generated outline should fail even if headings still render.
-        build.build()
-        article = (build.ROOT / 'dist' / '02-contracts-before-services.html').read_text(encoding='utf-8')
+        article = (self.dist / '02-contracts-before-services.html').read_text(encoding='utf-8')
         self.assertIn('aria-label="Article sections"', article)
         self.assertIn('href="#follow-one-http-request"', article)
         mobile_summary = '<summary>On this page<span class="mobile-outline-location"'
@@ -684,7 +677,7 @@ class NavigationTest(unittest.TestCase):
         )
         self.assertIn('name="mobile-reading-project"', article)
         self.assertIn('name="reading-project"', article)
-        index = (build.ROOT / 'dist' / 'index.html').read_text(encoding='utf-8')
+        index = (self.dist / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('aria-label="Article sections"', index)
 
 
@@ -971,7 +964,7 @@ class MainNavExtractor(HTMLParser):
             self.current.append(data)
 
 
-class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
+class PortfolioContractsAndAccessibilityTest(ReaderFixture, unittest.TestCase):
     def test_wcag_aa_accents_touch_targets_sticky_toc_and_motion(self):
         css = (build.ROOT / 'style.css').read_text(encoding='utf-8')
         forest = re.search(r':root\{[^}]*--accent:(#[0-9a-fA-F]{6})', css).group(1)
@@ -1032,8 +1025,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         self.assertIn('href="../index.html#projects" target="_top"', fg_html)
 
     def test_dist_enforces_unified_nav_accent_script_zero_tofu_arrows_and_zero_ip_leaks(self):
-        build.build()
-        dist = build.ROOT / 'dist'
+        dist = self.dist
         for legacy in ('agent-continue.html', 'agent-continue/index.html', 'agent-continue/privacy.html'):
             bridge = (dist / legacy).read_text(encoding='utf-8')
             self.assertIn('<nav aria-label="Agent Continue sections">', bridge)

@@ -5,7 +5,7 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 
-import build
+from site_test_support import ReaderFixture
 from project_pages import PROJECT_BRIEFS
 from resume_case_studies import RESUME_CASE_STUDIES
 
@@ -42,10 +42,9 @@ def _dist_pt_svg_path(px, py, d):
     return min(_dist_pt_seg(px, py, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) for i in range(len(pts) - 1))
 
 
-class ProjectPagesAndDiagramsTest(unittest.TestCase):
+class ProjectPagesAndDiagramsTest(ReaderFixture, unittest.TestCase):
     def test_all_seven_canonical_project_brief_pages_build_cleanly(self):
-        build.build()
-        dist = ROOT / 'dist'
+        dist = self.dist
         self.assertEqual(len(PROJECT_BRIEFS), 7)
         for brief in PROJECT_BRIEFS:
             rel = f'projects/{brief["slug"]}.html'
@@ -234,9 +233,7 @@ class ProjectPagesAndDiagramsTest(unittest.TestCase):
                     for j in range(i + 1, len(pills)):
                         self.assertFalse(_overlap(pills[i][1], pills[j][1]), f'{stem}: pill {pills[i][0]} overlaps {pills[j][0]}')
 
-        ac_blog = (build.ROOT / 'dist' / 'agent-continue-blog.html')
-        if not ac_blog.is_file():
-            build.build()
+        ac_blog = self.dist / 'agent-continue-blog.html'
         blog_html = ac_blog.read_text(encoding='utf-8')
         self.assertEqual(blog_html.count('class="subsystem-table"'), 2)
 

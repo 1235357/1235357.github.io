@@ -11,11 +11,11 @@ CASE_H1_ACCENTS = {
     'cs496-support-evidence-gate': 'suggesting a fix',
     'debate-engine': 'change a review?',
     'financial-rag': 'financial answer',
-    'heterogeneous-systems': 'graphics card',
+    'heterogeneous-systems': 'system memory',
     'llava-gi': 'medical dataset',
     'newspulse-cs310': 'yesterday’s news',
     'osef-video-evidence': 'an action plan',
-    'qwen-tool-call-controller': 'a calculation',
+    'qwen-tool-call-controller': 'calls Python',
     'spartina-studio': 'before ordering',
     'weflow-harness': 'in WeFlow?',
     'wku-ecommerce-agent': 'busy days',
@@ -99,7 +99,7 @@ CASES = {
         'Both fiscal years share one table row, so the column heading anchors which figure enters the ratio.',
     ),
     'heterogeneous-systems': (
-        'Running a large model on a 24 GiB graphics card',
+        'Sharing a 125B model between GPU and system memory',
         'Compare memory limits',
         'Keeping rarely used experts in 250 GiB system memory leaves room on the 24 GiB GPU for the active conversation.',
     ),
@@ -119,7 +119,7 @@ CASES = {
         'The prediction stays fixed. Moving the reference interval changes how much of the predicted clip counts as a match.',
     ),
     'qwen-tool-call-controller': (
-        'How Qwen plans a calculation',
+        'When Qwen calls Python',
         'Compare test runs',
         'The first two runs used the same seven tasks. The last used ten new ones. Tasks 4, 5 and 7 gave wrong answers without a single tool error.',
     ),
@@ -154,7 +154,7 @@ CASES = {
 WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/'
 
 SOURCE_LINKS = {
-    'financial-rag': ('Compare two empty responses in the Python demo', 'https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42/README.md'),
+    'financial-rag': ('See why the right page can give the wrong year', 'https://github.com/1235357/nvidia-financial-rag/blob/f5b2e34d726cdb8d7b5c1bbdfc20c8e714156d49/docs/fiscal-year-check.md'),
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
     'agent-continue': ('See the v6.3.0 scheduler tests', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
     'weflow-harness': ('Hybrid search · Python keyword step', WEFLOW_CODE + 'weflow/rag/engine.py#L443-L465'),
@@ -533,7 +533,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Search ranks passages by words and meaning. The viewer uses the saved positions to highlight the match.',
         'compare_lead': 'Switch fiscal years or omit Sovereign Cloud to see how column alignment and dropped rows alter Compute’s share.',
-        'verified_lead': 'The browser notebook evaluates 48 queries across 64 documents, and the Python API returns source passages with citations and an evidence_passed flag while keeping text generation optional.',
+        'verified_lead': 'The browser notebook checks 48 queries across 64 documents. For a single annual figure in a standard table, the Python service checks that the year, metric and amount come from the same entry.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
             ('03-ranking-is-not-confidence.html', 'Two percentages and four missing amounts', 3),
@@ -1002,19 +1002,19 @@ CASE_META = {
             'kind': 'route',
             'modes': (
                 {
-                    'label': '128 GiB host',
+                    'label': '128 GiB RAM',
                     'steps': (
                         ('GPU', '24 GiB', 'pass'),
-                        ('128 GiB host', '16.08 GiB short', 'stop'),
+                        ('128 GiB RAM', '16.08 GiB short', 'stop'),
                     ),
                     'strong': 'The sample budget falls 16.08 GiB short.',
                     'text': 'With 16 GiB set aside, 136 GiB remains for an estimated 152.08 GiB of weights.',
                 },
                 {
-                    'label': '250 GiB host',
+                    'label': '250 GiB RAM',
                     'steps': (
                         ('24 GiB GPU', 'Active experts and cache', 'pass'),
-                        ('250 GiB host', 'Less active experts', 'pass'),
+                        ('250 GiB RAM', 'Less active experts', 'pass'),
                     ),
                     'strong': 'A larger host makes room for less active experts.',
                     'text': 'The same estimate leaves 105.92 GiB free overall. Fetching weights from the host can still slow a reply.',
@@ -1038,7 +1038,7 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'Can every tool run and the answer still be wrong?',
+        'question': 'What did Qwen count only once?',
         'example_label': 'The cost of three books',
         'context_html': (
             'For Northwestern CS 461, I kept Qwen2.5-3B fixed and built a controller that lets the model '
@@ -1057,7 +1057,7 @@ CASE_META = {
             'Qwen can ask for a column, keep the result under a short name and pass that name to a second tool. Python checks each call and runs it. The decision to subtract a cost before or after multiplying still belongs to the model.'
         ),
         'fig2_caption': 'The controller checks the format and available tools. The task itself tells us whether the choice made sense.',
-        'compare_lead': 'Compare two ways to handle the same seven tasks. Then switch to ten new ones.',
+        'compare_lead': 'Qwen passed 0/7 with a direct prompt and 7/7 with the controller and Python tools. On ten new tasks it passed 7/10.',
         'verified_lead': 'I compared numeric answers with reference values using a 1% tolerance. A correct refusal also counted as a pass. I changed the tools and controller together, keeping the Qwen2.5-3B model fixed.',
         'notes': (
             ('qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7', 'One cost per item or per order?', 30),
@@ -1070,7 +1070,7 @@ CASE_META = {
             ('debate-engine', 'Schema-first validation'),
         ),
         'sandbox': {
-            'title': 'Calling a tool with Qwen2.5-3B',
+            'title': 'Qwen2.5-3B with and without tools',
             'kind': 'dots',
             'modes': (
                 {
@@ -1231,12 +1231,12 @@ CASE_META = {
                 {
                     'label': 'Full window',
                     'steps': (
-                        ('Fit the model', 'Include two future days', 'stop'),
+                        ('Fit the model', 'Include Tuesday to Friday', 'stop'),
                         ('Score Day t', 'Later data included', 'stop'),
                         ('Evaluation', 'Lookahead leakage', 'stop'),
                     ),
                     'strong': 'Later dates influence an earlier forecast.',
-                    'text': 'Fitting across the full week lets Tuesday through Friday headlines leak into Monday’s prediction.',
+                    'text': 'Using the whole week to fit the model gives Monday’s forecast four days of news that hadn’t happened yet.',
                 },
                 {
                     'label': 'Earlier dates only',

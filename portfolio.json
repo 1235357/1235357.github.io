@@ -16,8 +16,8 @@
     {
       "id": "rag-notebook",
       "title": "Interactive RAG Notebook",
-      "tab_label": "Jupyter RAG Notebook",
-      "subtitle": "Follow a question from document search to the final answer.",
+      "tab_label": "RAG Notebook",
+      "subtitle": "Follow a number from a sample report to a draft answer. Check the year and the source.",
       "src": "browser-rag/notebook.html?embed=1"
     },
     {

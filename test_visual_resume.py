@@ -375,6 +375,33 @@ class Delivery(unittest.TestCase):
             self.assertIn(BOOK,self.read(name))
         self.assertEqual(len(list((self.stage/'projects').glob('*.html'))),16)
 
+    def test_phone_diagrams_start_with_the_explanation_and_keep_the_original(self):
+        import publish_resume
+        self.assertEqual(set(publish_resume.DRAWING_PATHS), set(publish_resume.READABLE_SEQUENCES))
+        for slug in publish_resume.DRAWING_PATHS:
+            with self.subTest(slug=slug):
+                html = self.read(f'figures/{slug}.archify.html')
+                pos = [html.index(marker) for marker in (
+                    '<h1>', 'class="compact-route no-print"', '<summary>1 · ',
+                    f'href="{slug}.archify.excalidraw"', 'aria-controls="original-scene"',
+                    'id="original-scene" class="diagram-container" tabindex="0"',
+                )]
+                self.assertEqual(pos, sorted(pos))
+                self.assertEqual(html.count('id="original-scene"'), 1)
+
+    def test_three_comparisons_keep_their_denominators(self):
+        from case_copy import CASE_META
+        qwen = CASE_META['qwen-tool-call-controller']
+        headline = qwen['compare_lead']
+        for mode in qwen['sandbox']['modes']:
+            self.assertIn(f"{mode['passed']}/{mode['total']}", headline)
+        self.assertIn('direct prompt', headline)
+        self.assertIn('controller', headline)
+        self.assertIn('system memory', self.read('projects/heterogeneous-systems.html'))
+        window = CASE_META['newspulse-cs310']['sandbox']['modes'][0]
+        self.assertIn('Tuesday to Friday', window['steps'][0][1])
+        self.assertIn('four days', window['text'])
+
     def test_drawing_sources(self):
         from case_copy import CASES
         stems = ['orbit'] + [slug for slug in CASES] + [f'{slug}-flow' for slug in CASES]

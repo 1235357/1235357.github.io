@@ -6,7 +6,7 @@ from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID
 
 ATLAS_LABS = (
     ('lab-inspector', 'WebGPU PDF Inspector', 'browser-rag/inspector.html', '#002fa7', 'Load any local PDF and inspect UTF-16 spans + BM25/WebGPU retrieval.'),
-    ('lab-notebook', 'Jupyter RAG Notebook', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Run 8 live RAG cells over 64 docs and public project sources.'),
+    ('lab-notebook', 'RAG Notebook', 'browser-rag/notebook.html?collection=project_sources#cell-retrieval', '#002fa7', 'Search public project notes and follow a result to the original source.'),
     ('lab-systems', 'Systems Lab', 'browser-rag/systems-lab.html', '#c2410c', '4 live cells: SQL RBAC, MoE VRAM math, SHA-256 locks, and OSEF pooling.'),
     ('lab-ac', '6-Layer AC Explorer', 'figures/agent-continue-architecture.html', '#4f46e5', 'Inspect L1–L6 bridge auth, reboot recovery, and privilege stops.'),
 )

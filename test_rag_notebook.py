@@ -1,12 +1,14 @@
-"""Contracts for Jupyter RAG Notebook, 24 Anyscale diagrams, 3-column reading UI, Ch 09-10, Docs Tree, and Clear-Paper theme."""
+"""Contracts for the browser RAG Notebook, reading paths, diagrams and paper theme."""
 import re
 import sys
 import unittest
 from pathlib import Path
 
-import build
+from site_test_support import ReaderFixture
 from test_build import MainNavExtractor
 from project_paths import PROJECT_PATHS
+from publish_resume import reading_surface
+from visual_resume import home as visual_home
 
 ROOT = Path(__file__).resolve().parent
 
@@ -38,11 +40,66 @@ ANYSCALE_TWENTY_FOUR_STEMS = (
 )
 
 
-class RAGNotebookAndClearPaperTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        build.build()
-        cls.dist = ROOT / 'dist'
+class NotebookLandingTest(unittest.TestCase):
+    def test_visual_resume_and_lab_headers_point_to_the_actual_workspaces(self):
+        home = visual_home()
+        self.assertRegex(home, r'<a href="browser-rag/notebook\.html"[^>]*data-node="lab-notebook"'
+                               r'[^>]*data-title="Interactive RAG Notebook"[^>]*>Trace a search from document to draft')
+        self.assertNotIn('Jupyter', home)
+        labs = ('notebook.html', 'systems-lab.html', 'inspector.html')
+        for name in labs:
+            with self.subTest(lab=name):
+                raw = (ROOT / 'browser-rag' / name).read_text(encoding='utf-8')
+                rendered = reading_surface(raw, name, '../')
+                nav = rendered.split('aria-label="Labs and notes">', 1)[1].split('</nav>', 1)[0]
+                current = ' aria-current="page"' if name == 'notebook.html' else ''
+                self.assertIn(f'<a href="notebook.html" target="_top"{current}>RAG Notebook</a>', nav)
+                self.assertEqual(nav.count('aria-current="page"'), 1)
+                self.assertNotIn('Jupyter', rendered)
+
+    def test_eight_steps_have_real_controls_and_fixed_runners(self):
+        folder = ROOT / 'browser-rag'
+        html = (folder / 'notebook.html').read_text(encoding='utf-8')
+        app = (folder / 'notebook-app.mjs').read_text(encoding='utf-8')
+        expected = ['cell-corpus', 'cell-chunking', 'cell-vectors', 'cell-retrieval',
+                    'cell-context', 'cell-structured', 'cell-generation', 'cell-eval']
+        self.assertEqual(re.findall(r'<article class="nb-cell" id="([^"]+)"', html), expected)
+        self.assertEqual(re.findall(r'data-cell-link="([^"]+)"', html), expected)
+        self.assertEqual(re.findall(r'data-run-cell="(\d+)"', html), list('12345678'))
+        self.assertEqual(re.findall(r'<textarea id="([^"]+)"', html), ['nb-custom-text', 'nb-query-input'])
+        self.assertIn('href="#cell-structured">Check the table ↓</a>', html)
+        self.assertRegex(html, r'id="nb-source-example" data-source="public-weflow-versioned-handoff"'
+                               r'[^>]*>Open WeFlow</button>')
+        self.assertIn('selectCollection(PROJECT_SOURCE_COLLECTION.id, handoff)', app)
+        runners = app.split('const cellRunners = {', 1)[1].split('\n  };', 1)[0]
+        self.assertEqual(re.findall(r'^\s*(\d+): \(\) =>', runners, re.M), list('12345678'))
+        self.assertIn('cellRunners[n]?.()', app)
+        self.assertIn('cellRunners[cellNum]?.()', app)
+
+    def test_benchmark_counts_exclude_the_public_project_collection(self):
+        folder = ROOT / 'browser-rag'
+        source = (folder / 'notebook-corpus.mjs').read_text(encoding='utf-8')
+        app = (folder / 'notebook-app.mjs').read_text(encoding='utf-8')
+
+        def record_ids(name):
+            block = source.split(f'export const {name} = Object.freeze([', 1)[1].split('\n]);', 1)[0]
+            ids = re.findall(r"^    id: '([^']+)',", block, re.M)
+            self.assertEqual(len(ids), len(set(ids)), name)
+            return set(ids)
+
+        sample = record_ids('DOCUMENTS')
+        public = record_ids('PROJECT_SOURCE_DOCUMENTS')
+        self.assertEqual(len(sample), 64)
+        self.assertIn('public-weflow-versioned-handoff', public)
+        self.assertTrue(sample.isdisjoint(public))
+        self.assertEqual(record_ids('EVAL_BENCHMARK'), {f'eval-{n:02d}' for n in range(1, 49)})
+        cell = app.split('function runCell8() {', 1)[1].split('\n}', 1)[0]
+        self.assertIn('const documents = DOCUMENTS;', cell)
+        self.assertIn('runEvaluationBenchmark(documents, STRUCTURED_TABLES, EVAL_BENCHMARK, config)', cell)
+        self.assertIn("getElementById('nb-benchmark-scope')", cell)
+
+
+class RAGNotebookAndClearPaperTest(ReaderFixture, unittest.TestCase):
 
     def test_notebook_assets_csp_cells_and_zero_inline_code(self):
         nb_dir = self.dist / 'browser-rag'
@@ -127,7 +184,11 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         home = (self.dist / 'index.html').read_text(encoding='utf-8')
         self.assertIn('data-demo-id="rag-notebook"', home)
         self.assertIn('data-demo-src="browser-rag/notebook.html?embed=1"', home)
-        self.assertIn('>Jupyter RAG Notebook</button>', home)
+        self.assertRegex(home, r'<button [^>]*data-demo-id="rag-notebook" '
+                               r'data-demo-src="browser-rag/notebook\.html\?embed=1" '
+                               r'data-demo-title="Interactive RAG Notebook" [^>]*>RAG Notebook</button>')
+        self.assertIn('Follow a number from a sample report to a draft answer.', home)
+        self.assertNotIn('Jupyter', home)
         self.assertIn('data-demo-src="browser-rag/inspector.html"', home)
         self.assertIn('src="browser-rag/systems-lab.html?embed=1" loading="lazy"', home)
         self.assertIn('class="gz-art-badge"', home)
@@ -145,7 +206,8 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
 
         inspector = (self.dist / 'browser-rag' / 'inspector.html').read_text(encoding='utf-8')
         self.assertIn('<a href="index.html" target="_top">Reading guide</a>', inspector)
-        self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', inspector)
+        self.assertEqual(inspector.count('<a href="notebook.html" target="_top">RAG Notebook</a>'), 1)
+        self.assertNotIn('Jupyter', inspector)
         self.assertIn('<a href="../blog.html" target="_top">Blog</a>', inspector)
         self.assertNotIn('<a href="#computation-notebook">Notebook</a>', inspector)
         self.assertIn('class="sample-query-chip"', inspector)
@@ -247,6 +309,10 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         journal = (self.dist / 'journal.html').read_text(encoding='utf-8')
         self.assertIn('<link rel="canonical" href="blog.html">', journal)
         for hub in (blog_hub, journal):
+            self.assertIn('<a href="browser-rag/notebook.html">RAG Notebook</a>', hub)
+            self.assertIn('href="browser-rag/notebook.html?collection=project_sources#cell-retrieval">'
+                          'Search public project notes</a>', hub)
+            self.assertNotIn('Jupyter', hub)
             for anchor in ('id="blog-directory"', 'id="track-curriculum"', 'id="track-labs"', 'id="track-systems"'):
                 self.assertIn(anchor, hub)
             for label in ('Open the lab →', 'Read the API decisions →', 'Read the execution-contract chapter →'):
@@ -276,6 +342,12 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
 
         guide = (self.dist / 'browser-rag' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('src="../figures/00-rag-vs-finetuning-longcontext.svg"', guide)
+        self.assertIn('href="notebook.html">Open the RAG Notebook →</a>', guide)
+        self.assertNotIn('Jupyter', guide)
+        atlas = (self.dist / 'atlas.html').read_text(encoding='utf-8')
+        self.assertIn('browser-rag/notebook.html?collection=project_sources#cell-retrieval', atlas)
+        self.assertIn('RAG Notebook', atlas)
+        self.assertNotIn('Jupyter', atlas)
 
     def test_all_twenty_four_anyscale_diagrams_render_cleanly_and_embed_in_chapters(self):
         sys.path.insert(0, str(ROOT / 'scripts'))

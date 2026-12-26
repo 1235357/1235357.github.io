@@ -84,3 +84,20 @@ html:not([data-present="true"]) .container .header:has(.compact-route){padding-r
   .portfolio-bar .scene-links{display:grid;grid-template-columns:repeat(2,1fr)}
 }
 @media print{.portfolio-bar{display:none}}
+
+/* Open wide figures as a whole on phones. Readers can enlarge the original. */
+.scene-zoom {display:none}
+@media screen and (max-width:45rem) {
+  html:not([data-present="true"]):not([data-embed="true"]) .container:has(.diagram-container[data-wide-diagram="true"]) .scene-zoom {
+    order:4; display:flex;align-items:center;gap:.65rem;min-height:44px;
+    font:540 .94rem/1.35 system-ui,sans-serif;text-align:left;cursor:pointer;
+    margin:.05rem 0 .4rem; color:inherit;
+  }
+  .scene-zoom input{width:1.15rem;height:1.15rem;flex:none;accent-color:#002fa7}
+  .scene-zoom:focus-within{outline:2px solid currentColor;outline-offset:.15rem}
+  html:not([data-present="true"]):not([data-embed="true"]) .container:has(.scene-zoom input:not(:checked)) .diagram-container[data-wide-diagram="true"] > svg {
+    min-width:0; width:100%; max-width:100%;height:auto
+  }
+  #original-scene{scroll-behavior:auto}
+  #original-scene:focus-visible{outline:2px solid #002fa7;outline-offset:3px}
+}

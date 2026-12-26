@@ -63,7 +63,7 @@ CHAPTERS = {
 DOCS_TREE_GROUPS = (
     ('Overview & Labs', (
         ('RAG Field Guide', 'browser-rag/index.html', 'rag-guide'),
-        ('Jupyter RAG Notebook', 'browser-rag/notebook.html', 'rag-notebook'),
+        ('RAG Notebook', 'browser-rag/notebook.html', 'rag-notebook'),
         ('WebGPU PDF Lab', 'browser-rag/inspector.html', 'rag-lab'),
     )),
     ('Chapters 01–05 · Core Pipeline', (
@@ -93,32 +93,32 @@ EXAMPLE_THREADS = {
 READING_META = {
     '01-two-lifecycles': {
         'read_time': '9 min read',
-        'notebook': ('browser-rag/notebook.html#first-search', 'Run the first search'),
+        'notebook': ('browser-rag/notebook.html#first-search', 'Trace one answer'),
     },
     '02-contracts-before-services': {
         'read_time': '8 min read',
         'prereq': ('10-production-scalability.html', 'Ch 10 · Scaling ingestion and caches'),
-        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Query Pipeline'),
+        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Cell 4 · Inspect the search results'),
     },
     '03-ranking-is-not-confidence': {
         'read_time': '10 min read',
         'prereq': ('04-preserve-evidence-before-embedding.html', 'Ch 04 · Keeping passages tied to sources'),
-        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Open In [4] Search Ranking'),
+        'notebook': ('browser-rag/notebook.html#cell-retrieval', 'Cell 4 · Compare the rankings'),
     },
     '04-preserve-evidence-before-embedding': {
         'read_time': '9 min read',
         'prereq': ('01-two-lifecycles.html', 'Ch 01 · Two lifecycles'),
-        'notebook': ('browser-rag/notebook.html#cell-chunking', 'Open In [2] Passage Splitting'),
+        'notebook': ('browser-rag/notebook.html#cell-chunking', 'Cell 2 · See where the table breaks'),
     },
     '05-generation-is-not-verification': {
         'read_time': '10 min read',
         'prereq': ('03-ranking-is-not-confidence.html', 'Ch 03 · Search ranking and confidence'),
-        'notebook': ('browser-rag/notebook.html#cell-context', 'Open In [5] Context Order'),
+        'notebook': ('browser-rag/notebook.html#cell-context', 'Cell 5 · See which passages fit'),
     },
     '06-evaluation-labels-before-scores': {
         'read_time': '11 min read',
         'prereq': ('05-generation-is-not-verification.html', 'Ch 05 · Generation and citation checks'),
-        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Evaluation Lab'),
+        'notebook': ('browser-rag/notebook.html#cell-eval', 'Cell 8 · Check the sample questions'),
     },
     '07-operational-receipts': {
         'read_time': '9 min read',
@@ -128,17 +128,17 @@ READING_META = {
     '08-source-bound-startup': {
         'read_time': '7 min read',
         'prereq': ('07-operational-receipts.html', 'Ch 07 · Browser operations and receipts'),
-        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Open In [1] Document Snapshot'),
+        'notebook': ('browser-rag/notebook.html#cell-corpus', 'Cell 1 · Inspect the documents'),
     },
     '09-structured-data-rag': {
         'read_time': '7 min read',
         'prereq': ('06-evaluation-labels-before-scores.html', 'Ch 06 · Evaluation labels before scores'),
-        'notebook': ('browser-rag/notebook.html#cell-structured', 'Open In [6] Table Tool'),
+        'notebook': ('browser-rag/notebook.html#cell-structured', 'Cell 6 · Check the row and year'),
     },
     '10-production-scalability': {
         'read_time': '8 min read',
         'prereq': ('09-structured-data-rag.html', 'Ch 09 · Structured tables and tools'),
-        'notebook': ('browser-rag/notebook.html#cell-eval', 'Open In [8] Evaluation Lab'),
+        'notebook': ('browser-rag/notebook.html#cell-eval', 'Cell 8 · Explore the scaling example'),
     },
 }
 
@@ -150,11 +150,7 @@ PROJECT_BLOG_LINKS = tuple(
 )
 
 _LAB_LINKS = {
-    'rag': (
-        ('RAG Field Guide', 'browser-rag/index.html', 'rag-guide'),
-        ('Jupyter RAG Notebook', 'browser-rag/notebook.html', 'rag-notebook'),
-        ('WebGPU PDF Lab', 'browser-rag/inspector.html', 'rag-lab'),
-    ),
+    'rag': DOCS_TREE_GROUPS[0][1],
     'strata': (('Try the systems lab', 'browser-rag/systems-lab.html', 'systems-lab'),),
 }
 
@@ -473,7 +469,8 @@ def chapter_aids(slug, *, has_notebook=True):
 def guide_teaser():
     return ('<section class="guide-teaser" aria-label="Beginner RAG guide">'
             '<p class="reading-kicker">PART I · DOCUMENT RAG</p><h2>Start with the full picture.</h2>'
-            '<p>Ten structured notes, an 8-cell visual Jupyter notebook, and a local WebGPU PDF lab.</p>'
+            '<p>Follow a figure from a sample report to a draft answer in the RAG Notebook. '
+            'Open the WebGPU PDF Lab to check a passage in your own file.</p>'
             '<a class="reading-button" href="browser-rag/index.html">Open the RAG guide</a></section>')
 
 
@@ -579,7 +576,7 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     browser_scope = (
         'MiniLM retrieval + optional Qwen answer drafts in this public build.'
         if public_release else
-        'MiniLM retrieval; Qwen generation is disabled in this local build.'
+        'MiniLM retrieval. Qwen generation is disabled in this local build.'
     )
     model_scope = (
         'Embedding and generation run only on click (uncached generator weights total ~816 MB). Treat generated answers as drafts until checked.'
@@ -598,32 +595,38 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 </div></a></li>''')
     notebook_hero_card = (
         '<section class="rag-launch-card" aria-labelledby="rag-launch-title">'
-        '<p class="reading-kicker">INTERACTIVE JUPYTER RAG LAB · ZERO DOWNLOADS</p>'
-        '<h2 id="rag-launch-title">Follow a question through eight steps.</h2>'
-        '<p>Step through <strong>64 multi-domain documents</strong>: table-safe UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, edges-first ordering, SQL tables, claim checks, and <strong>48-query eval</strong> with raw intermediate JSON.</p>'
-        '<ol class="rag-launch-pills" aria-label="8 notebook pipeline cells">'
-        '<li><span>In [1]</span> Corpus (64 Docs)</li><li><span>In [2]</span> UTF-16 Chunking</li>'
-        '<li><span>In [3]</span> Vectors &amp; PCA</li><li><span>In [4]</span> Hybrid RRF</li>'
-        '<li><span>In [5]</span> Context Order</li><li><span>In [6]</span> SQL Table Tool</li>'
-        '<li><span>In [7]</span> Claim Check</li><li><span>In [8]</span> 48-Query Eval</li>'
+        '<p class="reading-kicker">RAG Notebook</p>'
+        '<h2 id="rag-launch-title">Which row supports the answer?</h2>'
+        '<p>Open the sample report and choose <strong>Check the table</strong>. '
+        'Follow the revenue figure back to its row and year. '
+        'Choose <strong>Open WeFlow</strong> to see which saved version of a conversation supports a reply.</p>'
+        '<p>Each of the eight cells runs a built-in step in your browser. '
+        'You can change the question and settings. The code is fixed.</p>'
+        '<ol class="rag-launch-pills" aria-label="Eight notebook cells">'
+        '<li><span>1</span> Choose documents</li><li><span>2</span> Split the text</li>'
+        '<li><span>3</span> Compare passages</li><li><span>4</span> Rank results</li>'
+        '<li><span>5</span> Select context</li><li><span>6</span> Check the table</li>'
+        '<li><span>7</span> Check the draft</li><li><span>8</span> Review the scores</li>'
         '</ol>'
         '<div class="reading-actions">'
-        '<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook (64 Docs) →</a>'
-        '<a class="reading-button reading-button-secondary" href="notebook.html#nb-source-example">Search public project notes</a><a class="reading-button reading-button-secondary" href="inspector.html">Open Local PDF / WebGPU Lab →</a>'
+        '<a class="reading-button" href="notebook.html">Open the RAG Notebook →</a>'
+        '<a class="reading-button reading-button-secondary" href="notebook.html#nb-source-example">Find the WeFlow example</a>'
+        '<a class="reading-button reading-button-secondary" href="inspector.html">Open the WebGPU PDF Lab →</a>'
         '</div>'
-        '<p class="rag-launch-note">No model runs on this page; notebook cells execute instantly in JS and WebGPU weights download only on click.</p>'
+        '<p class="rag-launch-note">Cell 8 checks 48 questions against 64 bundled sample documents. '
+        'Public project notes and files you add stay outside this test.</p>'
         '</section>'
         if has_notebook else ''
     )
-    notebook_hero_cta = ('<a class="reading-button" href="notebook.html">Launch 8-Cell Jupyter RAG Notebook →</a>'
-                         if has_notebook else '<a class="reading-button" href="../01-two-lifecycles.html">Start Ch 01</a>')
-    notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Explore 8-cell Jupyter Notebook →</a>'
+    notebook_hero_cta = ('<a class="reading-button" href="notebook.html">Open the RAG Notebook →</a>'
+                         if has_notebook else '')
+    notebook_practice_cta = (' <a class="reading-action-link" href="notebook.html">Open the RAG Notebook →</a>'
                              if has_notebook else '')
     evidence_track = render_evidence_routes(
         available_project_blogs, path_prefix='../', heading='Where else does retrieved evidence matter?',
     )
     evidence_jump = '<a href="#track-evidence">Compare real projects</a>' if evidence_track else ''
-    notebook_summary_line = (' · 64-doc 8-cell notebook' if has_notebook else '')
+    notebook_summary_line = (' · 8 interactive cells' if has_notebook else '')
     triad_figure = (
         '<figure class="kunling-figure" id="rag-vs-finetuning-longcontext-figure">'
         '<div class="diagram-scroll-frame">'
@@ -639,29 +642,29 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
     return '''<section class="rag-guide-hero" aria-labelledby="guide-title">
 <div class="rag-hero-copy"><p class="reading-kicker">PART I · DOCUMENT RAG FIELD GUIDE</p>
 <h1 id="guide-title">From a document<br>to an answer<br><em class="brush-accent">you can inspect.<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p class="rag-intro">Work one financial RAG example from raw filing to verified answer, then compare how access scopes, product versions, and serving routes reuse the same checks.</p>
+<p class="rag-intro">An assistant can cite the right page and still pick last year’s revenue. Follow one number from a sample table to a draft answer.</p>
 <div class="reading-actions">''' + notebook_hero_cta + '''<a class="reading-button reading-button-secondary" href="../01-two-lifecycles.html">Start Ch 01</a><a href="#reading-path">Five-step path</a>''' + evidence_jump + '''</div>
-<p class="rag-meta">5 core notes · 5 deeper dives''' + notebook_summary_line + '''</p><p class="runtime-summary"><strong>Browser lab:</strong> ''' + browser_scope + '''<br><strong>Python repo:</strong> BGE evidence-only baseline; TF-IDF retrieval and optional table-cell lookup, not generated answers.</p></div>
+<p class="rag-meta">5 core notes · 5 deeper dives''' + notebook_summary_line + '''</p><p class="runtime-summary"><strong>WebGPU PDF Lab</strong> · ''' + browser_scope + '''<br><strong>Python baseline</strong> · BGE retrieves passages. TF-IDF search also supports optional table lookup. This baseline returns evidence without generating answers.</p></div>
 <figure class="evidence-map" aria-labelledby="evidence-map-title">
 <figcaption id="evidence-map-title">THE IDEA IN THREE STAGES</figcaption>
 <ol><li><span class="map-number">01</span><div><strong>Your document</strong><p>Keep text bound to exact page offsets.</p><div class="map-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></li>
 <li><span class="map-number">02</span><div><strong>Retrieved passages</strong><p>Rank candidates for one query.</p><span class="map-tag">Source page + exact quote</span></div></li>
 <li><span class="map-number">03</span><div><strong>An answer draft</strong><p>Verify the claim against its source.</p><span class="map-tag map-warning">Check period &amp; unit</span></div></li></ol>
-<p class="map-caption">Concept map only. No model runs on this page.</p></figure></section>
+<p class="map-caption">Retrieval-augmented generation (RAG) uses passages found by a search to draft an answer. No model runs on this page.</p></figure></section>
 ''' + evidence_track + notebook_hero_card + '''
 
 <section class="source-exercise" aria-labelledby="source-exercise-title"><div><p class="reading-kicker">WARM-UP CHECK</p><h2 id="source-exercise-title">The right row.<br>The right year.</h2><p>A question asks for Net income for the year ended January 31, 2025. Which value answers it, and what unit must you keep?</p><p class="example-label">Fictional teaching example from Chapter 04.</p></div><div><div class="reading-table" role="region" aria-label="Fictional Net income table" tabindex="0"><p class="table-hint">Dollars in millions · scroll horizontally if needed</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Jan 31, 2025</th><th scope="col">Jan 31, 2024</th></tr></thead><tbody><tr><th scope="row">Net income</th><td>240</td><td>180</td></tr></tbody></table></div><details><summary>Check your reasoning</summary><p>For January 31, 2025, the table gives <strong>240 million dollars</strong>. The heading above 240 gives the date. The line above the table gives the unit.</p></details><details><summary>What changes if you ask for January 31, 2024?</summary><p>Move one column to the right on the same row. Net income was <strong>180 million dollars</strong>. A citation to this page would look identical for both answers. The column heading tells you which figure to use.</p><a href="../04-preserve-evidence-before-embedding.html">Follow this example through chunking</a></details></div></section>
 <section class="rag-guide-section" id="reading-path" aria-labelledby="path-title">
 <div class="guide-section-heading"><p class="reading-kicker">01 / FIVE-STEP READING ORDER</p><h2 id="path-title">One question. Five distinctions.</h2>
-<p>Follow this conceptual order on your first visit. Chapter numbers keep original order; these are reading steps, not the lab's operation stages.</p></div>
+<p>Read these five notes in the order below. Each keeps its original chapter number. The lab has its own sequence of steps.</p></div>
 <ol class="reading-path">''' + ''.join(cards) + '''</ol></section>
 <section class="rag-guide-section rag-practice" aria-labelledby="practice-title">
-<div><p class="reading-kicker">02 / LIVE WORKSPACES</p><h2 id="practice-title">Inspect every step live.</h2>
-<p>Run the 64-doc 8-cell Jupyter RAG Notebook with zero downloads, or parse a local PDF in the WebGPU lab.</p>
-<div class="reading-actions"><a class="reading-button" href="inspector.html">Open the browser lab</a>''' + notebook_practice_cta + '''</div></div>
-<ol class="practice-steps"><li><strong>Predict.</strong> Locate one answer sentence or compare BM25 vs. Dense ranks in the notebook.</li>
-<li><strong>Inspect.</strong> Build chunks and compare exact UTF-16 spans against the original page.</li>
-<li><strong>Verify.</strong> Check what survived extraction and what still requires period/unit validation.</li></ol>
+<div><p class="reading-kicker">02 / BROWSER LAB</p><h2 id="practice-title">Check a passage in a PDF.</h2>
+<p>Try a sample search in the WebGPU PDF Lab or choose a local file. Open a match on its original page.</p>
+<div class="reading-actions"><a class="reading-button" href="inspector.html">Open the WebGPU PDF Lab</a>''' + notebook_practice_cta + '''</div></div>
+<ol class="practice-steps"><li><strong>Find the row.</strong> Which number answers the question?</li>
+<li><strong>Open the page.</strong> Compare the highlighted passage with the column heading.</li>
+<li><strong>Check the unit.</strong> Does the report give dollars or millions of dollars?</li></ol>
 <p class="practice-boundary">''' + model_scope + '''</p></section>
 <section class="rag-guide-section" aria-labelledby="terms-title"><div class="guide-section-heading"><p class="reading-kicker">03 / CORE GLOSSARY</p><h2 id="terms-title">Key terms in plain language.</h2></div>
 <dl class="rag-glossary"><div><dt>Chunk</dt><dd>A source-mapped passage traceable to its exact page and UTF-16 offset.</dd></div>
@@ -674,8 +677,8 @@ def render_guide(*, public_release=False, has_notebook=True, has_triad_figure=Tr
 ''' + triad_figure + '''
 <div class="deeper-paths">
 <div><p class="reading-kicker">PILLAR 1 · QUALITY</p><h3>Ingestion, Hybrid Search &amp; Context</h3><p>Keep UTF-16 table spans intact, fuse BM25 + dense RRF, and order context edges-first.</p><a href="../04-preserve-evidence-before-embedding.html">Ch 04 · Data ingestion &amp; chunking</a><a href="../03-ranking-is-not-confidence.html">Ch 03 · Retrieval &amp; hybrid search</a><a href="../05-generation-is-not-verification.html">Ch 05 · Generation &amp; citations</a></div>
-<div><p class="reading-kicker">PILLAR 2 · EVALUATION</p><h3>Labels Before Scores &amp; Batch Ray</h3><p>Separate retrieval recall/NDCG from faithfulness rubrics and run offline Ray judges.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Try In [8] Automated Eval →</a>' if has_notebook else '') + '''</div>
-<div><p class="reading-kicker">PILLAR 3 · STRUCTURED DATA</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Route exact table arithmetic to deterministic SQL tools instead of chunk similarity.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Try In [6] SQL Table Tool →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 2 · EVALUATION</p><h3>Labels Before Scores &amp; Batch Ray</h3><p>Did the search find the right passage? Did the draft use it correctly? Score each question separately.</p><a href="../06-evaluation-labels-before-scores.html">Ch 06 · Evaluation &amp; batch Ray</a>''' + ('<a href="notebook.html#cell-eval">Cell 8 · Review the scores →</a>' if has_notebook else '') + '''</div>
+<div><p class="reading-kicker">PILLAR 3 · STRUCTURED DATA</p><h3>Tables, SQL Routing &amp; Schemas</h3><p>Check which rows, year and units entered the calculation.</p><a href="../09-structured-data-rag.html">Ch 09 · Structured data &amp; tools</a>''' + ('<a href="notebook.html#cell-structured">Cell 6 · Check the table →</a>' if has_notebook else '') + '''</div>
 <div><p class="reading-kicker">PILLAR 4 · PRODUCTION</p><h3>Ray Scaling, Caching &amp; Contracts</h3><p>Size CPU/GPU pipelines, KV prefix caches, HTTP error semantics, and digest-bound startup.</p><a href="../10-production-scalability.html">Ch 10 · Production scalability</a><a href="../02-contracts-before-services.html">Ch 02 · Service contracts</a><a href="../07-operational-receipts.html">Ch 07 · Browser operations</a><a href="../08-source-bound-startup.html">Ch 08 · Source-bound startup</a></div>
 </div></section>
 <section class="guide-evidence-note" aria-label="References"><h2>References &amp; all notes.</h2>

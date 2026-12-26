@@ -9,10 +9,10 @@ import sys
 
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("cb3d3794e0", "51 note previews, outgoing links and shared diagrams"),
+    "1235357/agent-delivery-handbook": ("613c592522", "51 note previews, outgoing links and shared diagrams"),
     "Spartina-Technology/agent-continue": ("16a95d8fb6", "v6.7.0 cross-browser scheduling, bridge checks and earlier scheduler diagrams"),
     "1235357/weflow-harness": ("bcfd82f5d3", "candidate cutoff, permission order and browser lab"),
-    "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),
+    "1235357/nvidia-financial-rag": ("f5b2e34", "annual facts and generated answers"),
     "1235357/zebra-public-site-archive": ("1312b0021a", "Dec 26 forum census, TechDocs page scan and curated cases"),
     "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),
     "1235357/debate-engine": ("124c0e661b", "reply counts, readable critiques and verdicts"),

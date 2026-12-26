@@ -7,6 +7,7 @@ window.knowledgeNotes = [
   "next": [
    10,
    8,
+   5,
    7,
    12,
    37,
@@ -185,7 +186,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-08-qualify-one-record.html",
   "title": "An empty score column",
   "part": "Memory and permissions",
-  "intro": "A sales report shows ten blank scores. The model wrote six complete entries before its reply cut off. How much of that work can the report save? The answer determines which companies need another review.",
+  "intro": "A sales team asks a model to score ten companies in one list. The reply cuts off midway through the seventh entry. Six entries are complete, yet all ten scores are blank in the report. Which companies need another review?",
   "next": [
    40,
    32,
@@ -440,7 +441,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-video-evidence.html",
   "title": "Finding the clip behind a plan",
   "part": "Video, data and writing",
-  "intro": "You are following a salmon recipe. The assistant lists the next steps. You press play and a different recording opens. A useful video answer needs the right moment in the right recording.",
+  "intro": "A video assistant picked clip 7 for a soap tutorial and again for a salmon recipe. The soap clip showed the right moment. The salmon clip came from the wrong video.",
   "next": [
    45,
    44
@@ -470,7 +471,7 @@ window.knowledgeNotes = [
   "url": "blog-llava-gi.html",
   "title": "A training image in the validation set",
   "part": "Video, data and writing",
-  "intro": "All 322 saved answers match a question. Sixteen questions refer to a single photograph that also appears in the training records. How many prompts use images outside that set?",
+  "intro": "Sixteen of the 322 validation questions in LLaVA-GI ask about a single photograph. Its image ID also appears in the training records. The other 306 questions refer to 18 image IDs absent from the training list.",
   "next": [
    47
   ]

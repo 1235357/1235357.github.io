@@ -14,11 +14,28 @@ import unittest
 from unittest.mock import patch
 
 
-ROOT = Path(__file__).resolve().parent
-SCRIPT = ROOT / 'browser-rag' / 'acceptance' / 'serve-generator-probe.py'
+from site_test_support import reader_fixture
+
+
+SOURCE = Path(__file__).resolve().parent
+SCRIPT = SOURCE / 'browser-rag' / 'acceptance' / 'serve-generator-probe.py'
 SPEC = importlib.util.spec_from_file_location('generator_probe_server', SCRIPT)
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
+
+
+def setUpModule():
+    """Run even in a fresh checkout, independently of which suite runs first."""
+    global ROOT
+    ROOT = reader_fixture(unittest.addModuleCleanup).parent
+    private = ROOT / "browser-rag"
+    (private / "acceptance").mkdir(parents=True)
+    source = SOURCE / "browser-rag"
+    for name in probe.DIAGNOSTICS:
+        shutil.copyfile(source / "acceptance" / name, private / "acceptance" / name)
+    for name in (*probe.SOURCE_MODULES, probe.PRIVATE_ENTRY_FILE, "embedding-assets.json"):
+        shutil.copyfile(source / name, private / name)
+
 
 REVISION = '22942cb7d7ba4cc81bb4673549ca4d4614469b5e'
 MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct'

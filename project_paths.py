@@ -19,7 +19,7 @@ GITBOOK_PARTS = (
             ('Browser RAG Evidence Inspector', 'projects/browser-rag-evidence-inspector.html'),
         ),
         'labs': (
-            ('Jupyter RAG Notebook', 'browser-rag/notebook.html'),
+            ('RAG Notebook', 'browser-rag/notebook.html'),
             ('WebGPU PDF Lab', 'browser-rag/inspector.html'),
         ),
     },

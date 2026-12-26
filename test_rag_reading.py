@@ -11,7 +11,10 @@ import markdown
 import build
 from atlas import CROSS_PROBLEM_EDGES, render_atlas_stage, render_project_picker
 from project_paths import PROJECT_PATHS
-from rag_reading import BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, render_guide
+from rag_reading import (
+    BEGINNER_PATH, CHAPTERS, DOCS_TREE_GROUPS, chapter_aids, guide_teaser,
+    render_docs_tree, render_guide,
+)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -60,6 +63,37 @@ class LatestProjectNoteTest(unittest.TestCase):
         self.assertEqual(links(hrefs, {}), {})
 
 
+class NotebookGuideTest(unittest.TestCase):
+    def test_guide_explains_the_fixed_steps_and_the_scope_of_the_scores(self):
+        for public in (False, True):
+            with self.subTest(public_release=public):
+                html = render_guide(public_release=public)
+                hero = html.split('<div class="reading-actions">', 1)[1].split('</div>', 1)[0]
+                self.assertTrue(hero.startswith(
+                    '<a class="reading-button" href="notebook.html">Open the RAG Notebook →</a>'
+                ))
+                self.assertIn('href="../01-two-lifecycles.html">Start Ch 01</a>', hero)
+                self.assertIn('href="#reading-path">Five-step path</a>', hero)
+                card = html.split('<section class="rag-launch-card"', 1)[1].split('</section>', 1)[0]
+                self.assertIn('Each of the eight cells runs a built-in step in your browser.', card)
+                self.assertIn('You can change the question and settings. The code is fixed.', card)
+                self.assertIn('Cell 8 checks 48 questions against 64 bundled sample documents.', card)
+                self.assertIn('Public project notes and files you add stay outside this test.', card)
+                self.assertEqual(re.findall(r'<li><span>(\d+)</span>', card), list('12345678'))
+                self.assertIn('href="notebook.html#nb-source-example">Find the WeFlow example</a>', card)
+                self.assertIn('href="notebook.html#cell-eval">Cell 8 · Review the scores', html)
+                self.assertIn('href="notebook.html#cell-structured">Cell 6 · Check the table', html)
+                self.assertNotRegex(html + guide_teaser(), r'(?i)jupyter|zero downloads|execute instantly|verified answer')
+
+    def test_guide_without_notebook_has_one_start_and_no_phantom_workspace(self):
+        html = render_guide(has_notebook=False)
+        self.assertEqual(html.count('>Start Ch 01</a>'), 1)
+        self.assertIn('href="inspector.html">Open the WebGPU PDF Lab</a>', html)
+        self.assertNotIn('rag-launch-card', html)
+        self.assertNotIn('8 interactive cells', html)
+        self.assertNotIn('notebook.html', html + render_docs_tree(has_notebook=False))
+
+
 class RAGReadingTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='.dist-stage-reading-test-', dir=ROOT)
@@ -104,11 +138,19 @@ class RAGReadingTest(unittest.TestCase):
         self.assertIn('Qwen', html)
         self.assertIn('BGE', html)
         self.assertIn('TF-IDF', html)
-        self.assertIn('not generated answers', html)
+        self.assertIn('This baseline returns evidence without generating answers.', html)
         self.assertIn('Fictional teaching example', html)
         self.assertIn('unseen financial questions', html)
         self.assertIn('class="rag-launch-card"', html)
-        self.assertIn('Launch 8-Cell Jupyter RAG Notebook (64 Docs)', html)
+        self.assertIn('href="notebook.html">Open the RAG Notebook →</a>', html)
+        self.assertIn('Cell 8 checks 48 questions against 64 bundled sample documents.', html)
+        self.assertIn('data-doc-key="rag-notebook">RAG Notebook</a>', html)
+        self.assertNotIn('Jupyter', html)
+        # The fixture has a notebook but no systems lab, so this is the single-card directory.
+        directory = (self.output / 'blog.html').read_text(encoding='utf-8')
+        self.assertIn('<div class="journal-lab-card"><h3>RAG Notebook</h3>', directory)
+        self.assertIn('href="browser-rag/notebook.html">Open the RAG Notebook →</a>', directory)
+        self.assertNotIn('Jupyter', directory)
         self.assertIn('loading="eager" decoding="async"', html)
         self.assertNotIn('loading="lazy"', html)
 
@@ -149,7 +191,8 @@ class RAGReadingTest(unittest.TestCase):
     def test_lab_has_a_way_back_to_the_reading_guide(self):
         html = (self.output / 'browser-rag/inspector.html').read_text(encoding='utf-8')
         self.assertIn('<a href="index.html" target="_top">Reading guide</a>', html)
-        self.assertIn('<a href="notebook.html" target="_top">Jupyter Notebook</a>', html)
+        self.assertEqual(html.count('<a href="notebook.html" target="_top">RAG Notebook</a>'), 1)
+        self.assertNotIn('Jupyter', html)
         self.assertIn('<a href="../blog.html" target="_top">Blog</a>', html)
 
     def test_curriculum_pages_render_docs_tree_and_breadcrumbs(self):
@@ -290,7 +333,9 @@ class RAGReadingTest(unittest.TestCase):
         ]
         self.assertEqual(sidebar_chapters, [f'{n:02d}' for n in range(1, 11)])
         html = render_guide()
-        self.assertIn("not the lab's operation stages", html)
+        self.assertIn('Each keeps its original chapter number. The lab has its own sequence of steps.', html)
+        self.assertEqual(re.findall(r'<a class="path-card" href="\.\./([^"]+)\.html">', html),
+                         list(BEGINNER_PATH))
         for n, slug in enumerate(BEGINNER_PATH[:-1]):
             self.assertIn(f'href="{BEGINNER_PATH[n + 1]}.html"', chapter_aids(slug)[1])
 

@@ -489,9 +489,10 @@ def render_site(root, output, *, public_release=False):
         if has_portfolio else ''
     )
     notebook_card = (
-        '<div class="journal-lab-card"><h3>Interactive 8-Cell Jupyter RAG Notebook</h3>'
-        '<p>Run 64 documents through table-safe chunking, 64-d vs 384-d vectors, Hybrid RRF, SQL tables, claim checks, and 48-query eval.</p>'
-        '<a class="reading-button" href="browser-rag/notebook.html">Launch Jupyter RAG Notebook →</a></div>'
+        '<div class="journal-lab-card"><h3>RAG Notebook</h3>'
+        '<p>Follow a figure from a sample report to a draft answer. '
+        'Change the question and rerun the search in your browser.</p>'
+        '<a class="reading-button" href="browser-rag/notebook.html">Open the RAG Notebook →</a></div>'
         if has_rag_notebook else ''
     )
     has_triad_figure = (output / 'figures' / '00-rag-vs-finetuning-longcontext.svg').is_file()
@@ -502,10 +503,10 @@ def render_site(root, output, *, public_release=False):
         + (
             '<ul><li><a href="browser-rag/systems-lab.html">Systems lab</a> '
             '— RBAC search, MoE VRAM math, SHA-256 draft locks, and OSEF pooling.</li>'
-            '<li><a href="browser-rag/notebook.html">8-Cell RAG notebook</a> '
-            '— chunking, Hybrid RRF, SQL tables, and 48-query evaluation.</li>'
+            '<li><a href="browser-rag/notebook.html">RAG Notebook</a> '
+            '— follow a figure from a sample report to a draft answer in eight interactive steps.</li>'
             '<li><a href="browser-rag/notebook.html?collection=project_sources#cell-retrieval">'
-            'Project-notes retrieval sandbox</a> — search notes linked straight to code and sources.</li></ul>'
+            'Search public project notes</a> — follow a result to the original code or test.</li></ul>'
             if has_systems_lab and has_rag_notebook else notebook_card
         )
         + (
@@ -872,7 +873,7 @@ def render_site(root, output, *, public_release=False):
             breadcrumb_items=guide_crumbs, docs_tree_html=guide_docs_tree), encoding='utf-8')
         inspector = output / 'browser-rag' / 'inspector.html'
         inspector_html = inspector.read_text(encoding='utf-8')
-        notebook_nav = '<a href="notebook.html" target="_top">Jupyter Notebook</a>' if has_rag_notebook else ''
+        notebook_nav = '<a href="notebook.html" target="_top">RAG Notebook</a>' if has_rag_notebook else ''
         blog_nav = '<a href="../blog.html" target="_top">Blog</a>' if has_portfolio else ''
         inspector_html = inspector_html.replace(
             '<nav class="lab-navigation" aria-label="Project navigation">',

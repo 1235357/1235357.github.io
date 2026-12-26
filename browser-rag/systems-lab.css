@@ -173,7 +173,7 @@ html[data-paper="forest"] .paper-variant-btn .paper-swatch { background: #002fa7
 :where(button, input, select, textarea, option, optgroup),
 svg :is(text, tspan) { font-family: var(--ui); }
 :where(code, kbd, samp) { font-family: var(--mono); }
-html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: auto; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.65 var(--ui); }
 ::selection { background: var(--tint); color: var(--text); }
 [hidden] { display: none !important; }
@@ -409,7 +409,6 @@ html.embedded-lab .sl-embed-links, body.embedded-lab .sl-embed-links { display: 
   .sl-split-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .sl-btn, .sl-seg-btn, .sl-jump-rail a { transition: none; }
   .sl-btn:enabled:active, .sl-seg-btn:active, .sl-jump-rail a:active { transform: none; }
 }

@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
+from site_test_support import ReaderFixture
 from project_paths import GITBOOK_PARTS, PROJECT_PATHS
 
 ROOT = Path(__file__).resolve().parent
@@ -46,11 +47,7 @@ class ScriptAndHandlerAudit(HTMLParser):
             self.script_bodies[-1].append(data)
 
 
-class XuexiguanWebReaderBuildTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        build.build()
-        cls.dist = ROOT / 'dist'
+class XuexiguanWebReaderBuildTest(ReaderFixture, unittest.TestCase):
 
     def test_gitbook_reader_json_schema_and_51_complete_units(self):
         manifest_path = self.dist / 'gitbook-reader.json'

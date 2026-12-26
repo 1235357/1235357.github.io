@@ -176,7 +176,8 @@ svg :is(text, tspan) { font-family: var(--ui); }
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  scroll-behavior: smooth;
+  /* Resume links should open the requested cell without traversing earlier cells. */
+  scroll-behavior: auto;
 }
 body {
   margin: 0;
@@ -1353,7 +1354,6 @@ select { min-width: 0; width: 100%; padding-right: 28px; text-overflow: ellipsis
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .nb-btn, .nb-seg-btn, .nb-jump-rail a, .nb-doc-pill { transition: none; }
   .nb-btn:enabled:active, .nb-seg-btn:active, .nb-jump-rail a:active, .nb-doc-pill:active { transform: none; }
 }

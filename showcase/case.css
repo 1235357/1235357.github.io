@@ -75,10 +75,10 @@ body.project-brief-page .masthead .wrap{
 .horizon-arc svg{width:4.65rem;height:5.8rem;display:block;flex:none}
 .horizon-planet.is-prev .horizon-arc svg{margin-left:-.35rem}
 .horizon-planet.is-next .horizon-arc svg{margin-left:-.08rem}
-.horizon-meta{display:grid;gap:.18rem;min-width:0}
+.horizon-meta{display:grid;gap:.18rem;min-width:0;overflow-wrap:anywhere}
 .horizon-dir{font:560 .72rem/1.3 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--wing-ink,var(--blue))}
 .horizon-name{font:560 1.06rem/1.18 var(--book);color:var(--ink);letter-spacing:-.02em}
-.horizon-q{font:420 .8rem/1.35 var(--ui);color:var(--gray);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.horizon-q{font:420 .8rem/1.35 var(--ui);color:var(--gray);text-wrap:pretty}
 @media(hover:hover) and (pointer:fine){
   .horizon-planet:hover{background:color-mix(in srgb,var(--blue-wash) 55%,transparent)}
   .horizon-planet:hover .horizon-name{color:var(--wing-ink,var(--blue))}
