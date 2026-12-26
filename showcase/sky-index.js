@@ -3,7 +3,7 @@ window.knowledgeNotes = [
   "url": "01-two-lifecycles.html",
   "title": "Indexing a report once",
   "part": "Reading financial reports",
-  "intro": "NVIDIA’s revenue row includes figures for both fiscal 2024 and fiscal 2025. A search tool can reuse that row for either year if it keeps each number under its heading. What happens when NVIDIA issues a revised report?",
+  "intro": "You ask a financial assistant how much revenue NVIDIA earned in fiscal 2025. Then you ask about 2024. Both answers sit in the same row of the annual report. How can the assistant reuse that row and still pick the right number each time?",
   "next": [
    10,
    8,
@@ -111,7 +111,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-harness.html",
   "title": "A missing public answer",
   "part": "Memory and permissions",
-  "intro": "“What does the starter plan cost?” The public FAQ gives the price. In this four-document example, three private memos outrank it and the customer sees an empty result.",
+  "intro": "“What does the starter plan cost?” The public FAQ has the answer, yet in a four-document index three private memos outrank it and the customer sees an empty result.",
   "next": [
    12,
    13
@@ -172,7 +172,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-07-context-in-a-real-workflow.html",
   "title": "A reply moves into a group chat",
   "part": "Memory and permissions",
-  "intro": "“Thursday approved” sounds like good news for Packaging. In this example, the room that supplied the answer belongs to a different project.",
+  "intro": "“Thursday approved” sounds like good news for Packaging, except the room that supplied that message belongs to another project.",
   "next": [
    19,
    15
@@ -300,7 +300,7 @@ window.knowledgeNotes = [
   "url": "qwen-serving-cutover.html",
   "title": "A fast reply from the standby model",
   "part": "Running models locally",
-  "intro": "In this example, local-default streams 55 tokens a second. The next question waits half a minute for its first word. Before comparing speeds, check which model answered each request.",
+  "intro": "local-default streams at 55 tokens a second, yet the next question waits half a minute for its first word. Before comparing speeds, check which model answered each request.",
   "next": [
    33,
    28,
@@ -377,7 +377,7 @@ window.knowledgeNotes = [
   "url": "blog-cs496-evidence-agent.html",
   "title": "The right fix for a different device",
   "part": "Support and review",
-  "intro": "A technician reports version 15.0. In this example, the manual requires at least 15.0.90. Until the technician supplies the last number, the support assistant cannot tell whether the instructions apply.",
+  "intro": "A technician reports version 15.0, while the manual requires at least 15.0.90. Until the final patch component arrives, the support assistant holds the instructions rather than guessing.",
   "next": [
    34,
    38
@@ -436,7 +436,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-video-evidence.html",
   "title": "Finding the clip behind a plan",
   "part": "Video, data and writing",
-  "intro": "A planner picks time bin 7 for both a soap tutorial and a salmon recipe. The first clip shows the steps. The second comes from the wrong video.",
+  "intro": "You’re following a salmon recipe. The video assistant lists the next steps and offers to show you how. You press play. It opens the wrong recording. How can we tell whether the assistant found the right moment in the right video?",
   "next": [
    45,
    44
@@ -446,7 +446,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-02-benchmark-audit.html",
   "title": "Recounting the videos",
   "part": "Video, data and writing",
-  "intro": "A collection contains 25,750 instructional videos. Only 9,986 come with native labels for the steps on screen. Which recordings can we use to check a planner’s predictions?",
+  "intro": "A five-step tutorial can show three different sequences of three steps. Play steps 1–3, then 2–4, then 3–5. That gives us three chances to check a planner, provided someone has marked where each step happens.",
   "next": [
    43,
    45
@@ -456,7 +456,7 @@ window.knowledgeNotes = [
   "url": "blog-osef-03-reference-sensitivity.html",
   "title": "Different scores for the same clips",
   "part": "Video, data and writing",
-  "intro": "Two planners keep the same predictions on the same instructional videos. Switching from exact timestamps to rounded intervals reverses their ranking. Which clips changed the outcome?",
+  "intro": "Imagine two editors marking the same step in a tutorial. One saves a short clip. The other starts later and keeps more footage. Which cut comes closer to the action? The answer depends on how we mark the action itself.",
   "next": [
    44,
    43
