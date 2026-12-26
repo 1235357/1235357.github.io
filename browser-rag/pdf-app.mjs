@@ -392,7 +392,7 @@ function showQuery(){
   queryMeta.append(element('span',query?`${query.counts.totalTokens} actual query token IDs · ${query.counts.dimensions} dimensions.`:
     'No query vector committed. Run an explicit question against accepted passage vectors.'));
   candidateMeta.append(element('span',retrieval?`${retrieval.returnedCount} sourced candidates · requested top K ${retrieval.requestedTopK} · query norm ${retrieval.queryNorm.toFixed(6)}. Inspect each source before drawing a conclusion.`:
-    'No candidates committed. An explicit query uses the retained passage vectors.'));
+    'No candidates committed. Open a passage to check the evidence before drafting an answer.'));
   // The metadata above owns the no-retrieval explanation. An accepted result,
   // including its actual count, still follows the artifact branch.
   if(retrieval){

@@ -102,3 +102,8 @@ class UniverseInteraction(unittest.TestCase):
             setPaused(false);
             assert.deepEqual([autoTour,tourElapsed,pressed],[false,0,'false']);
         """], cwd=SHOWCASE, check=True, timeout=15)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_projected_body_clearance(self):
+        subprocess.run(["node", "scripts/check-sky-projection.cjs"],
+                       cwd=SHOWCASE.parent, check=True, timeout=25)

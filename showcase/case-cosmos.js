@@ -110,13 +110,25 @@
       buttons.forEach((btn, i) => {
         btn.addEventListener('click', () => activate(i));
         btn.addEventListener('keydown', e => {
-          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
           e.preventDefault();
-          const next = (i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
+          const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1
+            : (i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
           activate(next);
           buttons[next].focus();
         });
       });
+
+      // A link to a particular comparison should also reveal its hidden panel.
+      function revealCondition() {
+        const index = states.findIndex(state => state.id && location.hash === '#' + state.id);
+        if (index < 0) return;
+        activate(index);
+        box.scrollIntoView({block: 'center'});
+      }
+      revealCondition();
+      window.addEventListener('hashchange', revealCondition);
 
       // Replay / reset button (e.g., Agent Continue pairing retry).
       for (const replayBtn of box.querySelectorAll('.sb-replay-btn')) {
@@ -142,6 +154,7 @@
         slider.addEventListener('input', () => {
           const deg = Number(slider.value) || 0;
           card.style.setProperty('--yaw', deg + 'deg');
+          card.style.setProperty('--glint', (50 - deg) + '%');
           if (out) out.textContent = deg + '°';
         });
       }
@@ -314,10 +327,10 @@
     const cs = getComputedStyle(document.documentElement);
     const tok = (name, fb) => cs.getPropertyValue(name).trim() || fb;
     const accentInk = tok('--blue', '#002fa7');
-    const elevatedBg = tok('--elevated', '#fffefa');
-    const lineInk = tok('--line', '#c7c4c0');
+    const elevatedBg = tok('--elevated', '#fffefc');
+    const lineInk = tok('--line', '#dfe2e4');
     const lineSubtleInk = tok('--line-subtle', '#d8d6d2');
-    const grayInk = tok('--gray', '#585653');
+    const grayInk = tok('--gray', '#56616f');
 
     const centerName = shortPlanetLabel(slug, slot.dataset.planetName || slug);
     const rawCenterInk = slot.dataset.planetColor || '#002fa7';
@@ -330,8 +343,8 @@
 
     const svg = el('svg', {
       viewBox: '0 0 244 194',
-      role: 'img',
-      'aria-label': 'Local constellation around ' + centerName,
+      role: 'group',
+      'aria-label': 'Projects and notes related to ' + centerName,
     });
 
     const cx = 122, cy = 96;
@@ -369,6 +382,8 @@
 
       const gLink = el('a', { href: anchor.getAttribute('href') || '#', class: 'mini-node' });
       gLink.dataset.peekPlanet = targetSlug;
+      gLink.setAttribute('aria-label', rawTitle);
+      gLink.append(el('circle', { cx: x, cy: y, r: 13, fill: 'transparent' }));
       if (anchor.dataset.peekThumb) gLink.dataset.peekThumb = anchor.dataset.peekThumb;
       if (anchor.dataset.caption) gLink.dataset.caption = anchor.dataset.caption;
       gLink.append(
@@ -402,6 +417,8 @@
 
       const gLink = el('a', { href: anchor.getAttribute('href') || (BOOK_BASE + url), class: 'mini-node' });
       gLink.dataset.peekNote = url;
+      gLink.setAttribute('aria-label', info?.title || anchor.textContent.trim());
+      gLink.append(el('circle', { cx: x, cy: y, r: 13, fill: 'transparent' }));
       gLink.append(el('polygon', {
         points: `${x},${y - 5.2} ${x + 5.2},${y} ${x},${y + 5.2} ${x - 5.2},${y}`,
         fill: elevatedBg, stroke: accentInk, 'stroke-width': 1.35,
@@ -442,13 +459,14 @@
 
   // 5. Obsidian .case-peek hovercards for planets, horizon wings, mini constellation, and handbook notes.
   function initObsidianPeek() {
-    const triggers = [...document.querySelectorAll('[data-peek-planet], [data-peek-note]')];
-    if (!triggers.length) return;
+    const trigger = '[data-peek-planet], [data-peek-note]';
+    if (!document.querySelector(trigger)) return;
 
     const card = document.createElement('aside');
     card.id = 'case-peek';
     card.className = 'case-peek';
-    card.setAttribute('role', 'tooltip');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-labelledby', 'case-peek-title');
     card.hidden = true;
 
     const body = document.createElement('div');
@@ -466,8 +484,10 @@
     head.append(pill, closeBtn);
 
     const titleEl = document.createElement('strong');
+    titleEl.id = 'case-peek-title';
     titleEl.className = 'case-peek-title';
     const summaryEl = document.createElement('p');
+    summaryEl.id = 'case-peek-summary';
     summaryEl.className = 'case-peek-summary';
     const thumbEl = document.createElement('img');
     thumbEl.className = 'case-peek-thumb';
@@ -538,7 +558,7 @@
       // Avoid double tooltips if resume.js peer-preview is visible.
       const legacyPeek = document.getElementById('peer-preview');
       if (legacyPeek) legacyPeek.hidden = true;
-      if (innerHeight < 420) return;
+      if (!anchor.isConnected || innerHeight < 420) return;
 
       const noteUrl = anchor.dataset.peekNote;
       const planetSlug = anchor.dataset.peekPlanet;
@@ -553,7 +573,7 @@
         summaryEl.textContent = info?.intro || 'Open this handbook chapter for the full worked example and diagram.';
         thumbEl.hidden = true;
         thumbEl.removeAttribute('src');
-        card.style.setProperty('--peek-accent', '#002fa7');
+        card.style.setProperty('--peek-accent', 'var(--blue)');
         jumpEl.href = href;
         jumpEl.textContent = 'Read chapter in Engineering Notes ↗';
       } else if (planetSlug) {
@@ -581,7 +601,8 @@
 
       if (active && active !== anchor) active.removeAttribute('aria-describedby');
       active = anchor;
-      anchor.setAttribute('aria-describedby', card.id);
+      anchor.setAttribute('aria-describedby', summaryEl.id);
+      body.scrollTop = 0;
       card.hidden = false;
       position(anchor);
     }
@@ -594,27 +615,61 @@
 
     function scheduleHide() {
       clearTimeout(timer);
-      timer = setTimeout(hide, 180);
+      timer = setTimeout(() => {
+        if (!card.contains(document.activeElement)) hide();
+      }, 180);
     }
 
-    for (const el of triggers) {
-      el.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'touch') scheduleShow(el);
-      });
-      el.addEventListener('pointerleave', scheduleHide);
-      el.addEventListener('focus', () => {
-        if (el.matches(':focus-visible')) show(el);
-      });
-      el.addEventListener('blur', scheduleHide);
-      el.addEventListener('click', hide);
+    // Theme changes replace the miniature map. Delegate the events so the new
+    // links still preview the correct case without binding another listener.
+    let returningFocus = false;
+    function dismiss() {
+      const origin = active;
+      const restore = card.contains(document.activeElement);
+      hide();
+      if (restore && origin?.isConnected) {
+        returningFocus = true;
+        origin.focus({preventScroll: true});
+        returningFocus = false;
+      }
     }
-
+    document.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch' && e.target.matches?.(trigger)
+          && !card.contains(document.activeElement)) scheduleShow(e.target);
+    }, true);
+    document.addEventListener('pointerleave', e => {
+      if (e.target.matches?.(trigger)) scheduleHide();
+    }, true);
+    document.addEventListener('focusin', e => {
+      clearTimeout(timer);
+      if (returningFocus || card.contains(e.target)) return;
+      if (e.target.matches?.(trigger) && e.target.matches(':focus-visible')) show(e.target);
+      else hide();
+    });
+    document.addEventListener('focusout', e => {
+      if (card.contains(e.target) || e.target === active) scheduleHide();
+    });
+    document.addEventListener('keydown', e => {
+      if (card.hidden) return;
+      if (e.key === 'Escape') dismiss();
+      if (e.key === 'ArrowDown' && e.target === active && !e.altKey && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        jumpEl.focus({preventScroll: true});
+      }
+    });
+    document.addEventListener('click', e => {
+      if (!card.contains(e.target)) hide();
+    });
     card.addEventListener('pointerenter', () => clearTimeout(timer));
     card.addEventListener('pointerleave', scheduleHide);
-    closeBtn.addEventListener('click', hide);
-    addEventListener('scroll', () => { if (!card.hidden) hide(); }, { passive: true });
-    for (const evt of ['resize', 'popstate', 'pagehide']) addEventListener(evt, hide, { passive: true });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    thumbEl.addEventListener('load', () => { if (active) position(active); });
+    closeBtn.addEventListener('click', dismiss);
+    addEventListener('scroll', () => {
+      if (!card.hidden && !card.contains(document.activeElement)) hide();
+    }, {passive: true});
+    for (const evt of ['resize', 'popstate', 'pagehide', 'sunlit:paperchange']) {
+      addEventListener(evt, hide, {passive: true});
+    }
   }
 
   initPaperVariantToggle();

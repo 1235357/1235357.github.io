@@ -1,0 +1,81 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const script = readFileSync(new URL('../../showcase/case-cosmos.js', import.meta.url), 'utf8');
+
+// Exercise the shipped script in a small controlled DOM. Browser layout and
+// assistive-technology behavior still need separate checks on the real page.
+function mount(hash = '') {
+  const events = {};
+  const buttons = Array.from({length: 3}, (_, index) => ({
+    handlers: {},
+    setAttribute(name, value) { this[name] = value; },
+    addEventListener(name, callback) { this.handlers[name] = callback; },
+    focus() { events.focus = index; },
+  }));
+  const primary = {hidden: false};
+  const replayPanel = {hidden: true};
+  const replay = {
+    dataset: {replayLabel: 'Play'},
+    closest() { return states[0]; },
+    addEventListener(name, callback) { this[name] = callback; },
+  };
+  const states = buttons.map((_, index) => ({
+    id: 'case-state-' + index,
+    hidden: index !== 0,
+    querySelector(selector) {
+      if (index !== 0) return null;
+      return {'.sb-primary': primary, '.sb-replay-panel': replayPanel, '.sb-replay-btn': replay}[selector];
+    },
+  }));
+  const box = {
+    querySelectorAll(selector) {
+      return {'[data-sb-btn]': buttons, '[data-sb-state]': states, '.sb-replay-btn': [replay]}[selector] || [];
+    },
+    scrollIntoView() { events.scrolled = true; },
+  };
+  const desk = {dataset: {}, querySelector: () => null, querySelectorAll: () => []};
+  const document = {
+    documentElement: {dataset: {}},
+    querySelector: selector => selector === '.planet-desk' ? desk : null,
+    querySelectorAll: selector => selector === '.case-sandbox[data-sandbox]' ? [box] : [],
+    addEventListener() {},
+  };
+  const location = {hash};
+  const window = {addEventListener(name, callback) { events[name] = callback; }};
+  runInNewContext(script, {window, document, location, matchMedia: () => ({matches: true})});
+  return {buttons, states, events, location, primary, replayPanel, replay};
+}
+
+test('a shared comparison fragment reveals exactly that panel and keeps keyboard focus on the chosen control', () => {
+  const {buttons, states, events, location} = mount('#case-state-2');
+  assert.equal(events.scrolled, true);
+  assert.deepEqual(states.map(p => p.hidden), [true, true, false]);
+  assert.deepEqual(buttons.map(p => p['aria-pressed']), ['false', 'false', 'true']);
+  const press = (index, key) => buttons[index].handlers.keydown({key, preventDefault() {}});
+  press(2, 'ArrowRight');
+  assert.equal(events.focus, 0);
+  press(0, 'End');
+  assert.equal(events.focus, 2);
+  press(2, 'Home');
+  assert.equal(events.focus, 0);
+  location.hash = '#case-state-1';
+  events.hashchange();
+  assert.deepEqual(states.map(p => p.hidden), [true, false, true]);
+  location.hash = '#project-summary';
+  events.hashchange();
+  assert.deepEqual(states.map(p => p.hidden), [true, false, true]);
+});
+
+test('a replay changes only the sample and resets on a change of condition', () => {
+  const {buttons, primary, replay, replayPanel} = mount();
+  replay.click();
+  assert.equal(primary.hidden, true);
+  assert.equal(replayPanel.hidden, false);
+  buttons[1].handlers.click();
+  assert.equal(primary.hidden, false);
+  assert.equal(replayPanel.hidden, true);
+  assert.equal(replay.textContent, 'Play');
+});

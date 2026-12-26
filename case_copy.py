@@ -96,83 +96,83 @@ def _wiki_planet(slug, label):
 CASES = {
     'agent-continue': (
         'Following a command from browser to Linux',
-        'A browser can reach Windows while a command to Linux still fails. I started Agent Continue so I could tell whether to pair the browser again, resume a paused bridge, or check the remote connection.',
-        'Windows rejects the browser key before anything reaches Linux, so pairing on Windows is the first place to check.',
+        'Check a command',
+        'Windows rejects the key before the command leaves for Linux.',
     ),
     'artisk-agent-product': (
         'One case history for four specialists',
-        'I built four React and TypeScript views at Artisk so specialists could share a customer’s case history.',
-        'Suppose a customer says, “I already sent the documents.” If the next specialist sees that note, they can ask when the documents were sent instead of asking for them again.',
+        'Follow a handoff',
+        'With the note in view, the specialist can ask for a date and spare the customer a second upload.',
     ),
     'browser-rag-evidence-inspector': (
         'Keeping search highlights on the right PDF',
-        'When a reader switches PDFs while a local search is still running, a late reply can paint highlights onto the wrong file. For my Northwestern CS 381 project, I split status projection, record-pane lifetime, and query bindings into three modules. Tagging every document and search with an ID lets eight regression tests and a Windows Chromium check confirm stale replies drop cleanly.',
-        'A reader switches to file B while the search in file A is still running. The old result arrives too late to change the screen.',
+        'Switch PDFs',
+        'File B is open when the reply for file A arrives. The viewer leaves B untouched.',
     ),
     'cs496-support-evidence-gate': (
         'Checking a device before suggesting a fix',
-        'Support assistants often return fluent steps written for the wrong hardware or operating system (OS) release, sending technicians down dead ends. Independently of our Forge practicum, I built this Northwestern CS 496 Python prototype to check product, OS, and memory preconditions before prompting. Missing facts trigger one question, failed checks halt generation, and each run writes an offline JSON receipt.',
+        'Change the version',
         'If the version is missing, the assistant asks for it. If the guide covers a different version, the assistant stops.',
     ),
     'debate-engine': (
         'Does the order of two answers change a review?',
-        'Single-pass model judges often miss edge-case objections or silently favor whichever answer appears first on the page. With co-author JerryshuaiwuDong, I built DebateEngine (PyPI v0.2.0) to type critiques with Pydantic, keep minority dissent, and export Static Analysis Results Interchange Format (SARIF) alerts. Independently, I built ReviewReceipt in React, TypeScript, and Hono to hide authors and swap answer order across raters.',
+        'Swap the answers',
         'The reviewer sees both answers in swapped order with authors hidden. Each vote maps back to the original answer before comparison.',
     ),
     'financial-rag': (
         'Finding the number behind a financial answer',
-        'Financial tables place several fiscal years on one row, so keyword search can pull a real figure from the wrong period. I built a Python retrieval API and a browser-native WebGPU PDF lab that preserve physical page numbers and UTF-16 character offsets. Answer generation stays optional behind a refusal gate, backed by a 64-document, 48-query notebook evaluation.',
+        'Change the year',
         'In this sample report, both years share a row. The column heading tells us which number to use.',
     ),
     'heterogeneous-systems': (
         'Running a large model on a 24 GB graphics card',
-        'Running a sparse 125-billion-parameter Mixture-of-Experts (MoE) model on one 24 GB GPU hits out-of-memory crashes when contexts or media jobs compete for video memory (VRAM). Alongside Yingda Yu at Spartina Technology, I mapped hot experts into 24 GB VRAM with cold weights in 250 GiB DDR5 standby memory. A 128 GiB host fell 16.08 GiB short, while the standby bus uses 8-bit integer (INT8) key-value caching to hold a 262K context behind zero-token script gates.',
+        'Compare memory limits',
         'Keeping rarely used experts in 250 GiB system memory leaves room on the 24 GB GPU for the active conversation.',
     ),
     'llava-gi': (
         'Finding repeated images in a medical dataset',
-        'Medical visual question answering (VQA) datasets often pair several questions with one clinical frame, so question-level splits leak memorized images into validation. As a Wenzhou-Kean University collaborator, I prepared Kvasir-VQA pairs and audited splits for duplicate endoscopy frames. Alongside teammate Lareina2441, who hosts the repo and weights, I ran memory-bounded parameter-efficient fine-tuning (PEFT) Low-Rank Adaptation (LoRA) evaluations on LLaVA-13B.',
+        'Track one image',
         'A new question can reuse a familiar endoscopy frame. Splitting the dataset by question alone hides that overlap.',
     ),
     'newspulse-cs310': (
         'Testing a forecast with yesterday’s news',
-        'Market sentiment demos often look strong only because normalization or model fitting peeks at future trading days. For our Northwestern CS 310 team project, I wrote a walk-forward Python backtest fitting strictly on prior dates before scoring decision-date headlines. I also built the stage-validated command-line tool and a standalone static demo that compares every run against an always-up baseline.',
+        'Move the cutoff',
         'At each cutoff the model sees only earlier dates. Moving the cutoff forward one trading day at a time prevents lookahead leakage.',
     ),
     'osef-video-evidence': (
         'OSEF finds the video clips behind an action plan',
-        'Procedure-planning models often predict plausible steps while failing to locate the actual video clip that proves those steps happened. As first author of arXiv:2607.29401v3, I audited 11 Cross-Video Scene Procedure Planning (CVSPP) sources, withheld the leaky GUIDE benchmark split, and designed training-free Compatible-Mass clip pooling. Joint plan-and-interval success rose by +2.40 to +6.79 percentage points across four cohorts, while fixed-prediction checks showed 16-bin rounded timestamps give +2.40 versus −3.10 on unsnapped original times.',
+        'Compare clip scores',
         'The prediction stays fixed. Moving the reference interval changes how much of the predicted clip counts as a match.',
     ),
     'qwen-tool-call-controller': (
         'Helping Qwen choose and call a tool',
-        'Small local language models often emit broken JSON or invent missing tools when asked to call APIs directly. For my solo Northwestern CS 461 project, I kept Qwen2.5-3B-Instruct frozen and built a Python controller checking schemas and enforcing structured refusals. Fixed-suite accuracy rose from 0 / 7 to 7 / 7, while ten new tasks surfaced three planning errors where valid calls picked the wrong tool.',
+        'Compare test runs',
         'With the controller, Qwen passed all seven original tests and seven of ten new ones. Even a well-formed request can name the wrong tool.',
     ),
     'spartina-studio': (
         'Inspecting a custom 3D phone case before ordering',
-        'Shoppers viewing a flat 2D phone-case mockup could not judge raised camera-rim lips, curved rigid or thermoplastic polyurethane (TPU) edges, or glare before ordering. Working with Yingda Yu and the Spartina Technology team across PRs #97, #98, and #99, I added 3D physically based rendering (PBR) lighting, soft contact shadows, and parametric camera-opening mold details. I also added smooth rotation, an editorial empty-card fallback, and separate viewer-vs-mold checks on https://studio.spartina.tech/customize.',
-        'Replacing a flat back view with a 3D PBR viewer and parametric camera-rim mold lets shoppers inspect rims and glare, protected by separate viewer and mold checks.',
+        'Tilt the case',
+        'The raised lip is easier to see at an angle.',
     ),
     'weflow-harness': (
         'Who can see a private chat in WeFlow?',
-        'When an assistant searches personal and team chats, ranking private messages first and filtering them later risks leaking restricted context. Building on Apache-2.0 WeFlow by Yingda Yu and Spartina contributors, I engineered SQL role-based access control (RBAC) pre-filtering and symmetric scope checks before Reciprocal Rank Fusion (RRF). I also built a role-based tool pruner, abstract syntax tree (AST) merge gates, and a five-stage browser lab.',
+        'Switch roles',
         'With access to the packaging chat, the assistant sees Thursday’s proposed shipping date. The private training message stays locked.',
     ),
     'wku-ecommerce-agent': (
         'Planning stock for unusually busy days',
-        'Retail teams sharing one catalog across support, inventory, and copywriting hit quiet reorder errors when duplicate codes or stockout days distort demand models. As AI Technical Lead at Wenzhou-Kean University, I defined the shared catalog search interface and audited nine product codes shared across channels. I also designed a 50th, 80th, and 90th percentile (P50 / P80 / P90) walk-forward backtest flagging stockouts and promotions separately.',
+        'Check a forecast',
         'A well-calibrated 90th percentile forecast should cover demand about nine times in ten. The dots illustrate that target.',
     ),
     'wku-overseas-lead-qualification': (
         'Which sales leads deserve a second look?',
-        'Export sales teams comparing buyer leads across five providers lose hours when stale emails or inflated contact counts bury a strong importer. As Agent Engineer at Wenzhou-Kean University, I built a weighted scorecard separating product fit, buyer identity, and contact quality. I also built the review dashboard, CSV templates, and customer relationship management (CRM) mappings demonstrated by the founder, keeping source links and human sign-off on every draft.',
+        'Compare two lists',
         'A strong product match can arrive with an outdated email address. The scorecard keeps those checks separate.',
     ),
     'zebra-techdocs': (
         'Finding the right Zebra guide for a scanner',
-        'Developers troubleshooting Zebra scanners often land on manuals written for another DataWedge release or device model (SKU), wasting hours on missing settings. With my Northwestern Forge team (delivered Dec 2026), I reviewed 54 forum questions, verified nine separate findings on live Zebra TechDocs pages, and published the handoff portal. Each finding links to its captured vendor passage, and the work later inspired my independent CS 496 prototype.',
-        'The newer guide adds a text recognition setting. That version mismatch later inspired my separate CS 496 prototype.',
+        'Compare manuals',
+        'The newer guide lists a text recognition setting. That alone cannot tell us what the installed scanner supports.',
     ),
 }
 
@@ -201,25 +201,28 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#002fa7',
         'pigment': '#dce6fa',
-        'question': 'Why did a green badge still fail?',
+        'question': 'Why is the command waiting?',
         'example_label': 'A connected browser and a waiting command',
         'context_html': (
-            'The browser said it was connected, yet my command was still waiting. I started the extension and worked with coding agents on the Windows bridge. It checks access, the connection and the requested tool separately. Yingda Yu added scheduling for up to eight chats per profile in the v6.3.0 release. '
-            + _wiki_note('blog-ac-03-l1-l6-recovery.html', 'Chapter 23')
-            + ' walks through one failure. For a different cause of delays, see '
+            'The browser said “connected,” but my command was still waiting. I started the extension and worked with coding agents on the Windows bridge to show '
+            + _wiki_note('blog-ac-03-l1-l6-recovery.html', 'where a command stopped')
+            + '.'
+        ),
+        'further_reading': (
+            'Yingda Yu added scheduling for up to eight chats per profile in v6.3.0. For a different kind of delay, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
         'example_lead': (
-            'A browser popup can show Windows connected while key pairing rejects the request or a pause lock holds the bridge. '
-            'Without layer-specific codes, every stoppage looks like a broken Linux tunnel.'
+            'A green light means the browser can reach Windows. The command '
+            'can still stop there if the key is wrong or the bridge is paused.'
         ),
         'idea_lead': (
-            'A successful response from /ext/self-test tells you that the report arrived. Read the checks inside it. '
-            'A guarded request can return 423 while the report returns 200. A skipped discovery check leaves the public route untested.'
+            'A 200 response means the self-test report arrived. Look inside it. The command '
+            'can still return 423, and a skipped check leaves the remote connection untested.'
         ),
         'fig2_caption': 'This diagram follows the v6.3.0 release. A remote SSH session requires its own check.',
-        'compare_lead': 'Switch the bridge state below to see which layer stops the command and what fix the self-test points to.',
+        'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
         'verified_lead': 'The bridge lists 18 core tools and eight optional desktop tools. These examples simulate three outcomes without opening a remote connection.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
@@ -233,7 +236,7 @@ CASE_META = {
             ('zebra-techdocs', 'Pre-flight device diagnostics'),
         ),
         'sandbox': {
-            'title': 'Read a sample bridge report',
+            'title': 'Read a bridge report',
             'kind': 'route',
             'modes': (
                 {
@@ -244,7 +247,7 @@ CASE_META = {
                         ('Remote SSH', 'Not reached', 'idle'),
                     ),
                     'strong': 'Windows rejected the browser key before anything reached Linux.',
-                    'text': 'Re-pair the extension on Windows first instead of restarting SSH on Linux.',
+                    'text': 'Check the extension pairing on Windows first.',
                     'replay_label': 'Pair again in this example →',
                     'replay_steps': (
                         ('L2 · Device', '200 · Ready', 'pass'),
@@ -255,7 +258,7 @@ CASE_META = {
                     'replay_text': 'Linux still needs its own probe so a local pass never masks a remote outage.',
                 },
                 {
-                    'label': 'Paused lock (423)',
+                    'label': 'Paused (423)',
                     'steps': (
                         ('L2 · Device', '200 · Ready', 'pass'),
                         ('L4 · Identity', 'OK · Paired', 'pass'),
@@ -297,24 +300,27 @@ CASE_META = {
         'question': 'Which room can answer the question?',
         'example_label': 'Two dates in different rooms',
         'context_html': (
-            'A customer asks when the package ships. A private training date looks like a good match, but the customer cannot see that chat. I added role checks to WeFlow, built by Yingda Yu and the Spartina contributors. '
-            + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Chapter 12')
-            + ' shows where access is checked. '
-            + _wiki_note('blog-weflow-09-project-hint-and-scope.html', 'Chapter 19')
-            + ' and the five-stage browser lab follow the search. For a command that stops before it runs, see '
+            'Two internal chats mention a release. A customer can read only the public FAQ. I added '
+            + _wiki_note('blog-weflow-02-rbac-ledger.html', 'role checks')
+            + ' to WeFlow, built by Yingda Yu and the Spartina contributors.'
+        ),
+        'further_reading': (
+            'Follow '
+            + _wiki_note('blog-weflow-09-project-hint-and-scope.html', 'one search through the room checks')
+            + ' or see how '
             + _wiki_planet('agent-continue', 'Agent Continue')
-            + '.'
+            + ' checks a command.'
         ),
         'example_lead': (
-            'A private team schedules training for Tuesday. The packaging team proposes shipping on Thursday. '
-            'Ranking every room first lets private memos push valid public answers out of the top results.'
+            'Training starts Tuesday. Shipping may start Thursday. Both messages '
+            'mention a release. Only one answers the customer’s question.'
         ),
         'idea_lead': (
-            'The browser illustrates a query scoped to permitted rooms. The hybrid store checks keyword hits against permitted IDs before combining ranks. Its keyword search takes up to 40 hits first, so a permitted hit can still miss that cutoff. '
-            'A second filter narrows the tools shown to a role. The service must still check permission when a tool runs.'
+            'WeFlow checks which rooms the caller can read before it combines search rankings. Keyword search returns up to 40 '
+            'hits first, so a permitted match can still fall outside that list. Tools check permissions again when they run.'
         ),
-        'fig2_caption': 'The five stages of the browser lab trace one request from caller scope to approval.',
-        'compare_lead': 'Switch the caller role below before searching for "release window" and watch which chat rooms survive pre-filtering.',
+        'fig2_caption': 'The browser lab follows a search from the caller’s role to a request for approval.',
+        'compare_lead': 'Keep the search the same and change who asks.',
         'verified_lead': 'The lab uses sample rooms. The implementation below shows how the full-text and vector results are combined.',
         'notes': (
             ('blog-weflow-09-project-hint-and-scope.html', 'Two teams, two release dates', 19),
@@ -328,39 +334,39 @@ CASE_META = {
             ('heterogeneous-systems', 'Spartina local agent stack'),
         ),
         'sandbox': {
-            'title': 'Search "release window" under three caller roles',
+            'title': 'Search for “release window”',
             'kind': 'rooms',
             'modes': (
                 {
-                    'label': 'Client role',
-                    'query': 'SQL WHERE domain IN ("public_client") · pre-RRF',
+                    'label': 'Client',
+                    'query': 'Visible to a customer',
                     'rows': (
                         ('Public FAQ', 'Starter plan shipping: 3 to 5 business days', 'open'),
-                        ('Packaging room', 'Dropped before ranking', 'blocked'),
-                        ('Training room', 'Dropped before ranking', 'blocked'),
+                        ('Packaging room', 'Outside this role', 'blocked'),
+                        ('Training room', 'Outside this role', 'blocked'),
                     ),
-                    'strong': 'The sample SQL query excludes both team rooms.',
-                    'text': 'The public FAQ stays rank #1 instead of being displaced by higher-scoring internal memos.',
+                    'strong': 'Only the public FAQ is visible.',
+                    'text': 'The customer can see the usual shipping window.',
                 },
                 {
-                    'label': 'Packaging role',
-                    'query': 'SQL WHERE domain IN ("public_client", "packaging") · pre-RRF',
+                    'label': 'Packaging team',
+                    'query': 'Internal rooms visible to packaging',
                     'rows': (
                         ('Packaging room', 'Thursday · Proposed shipping date', 'open'),
-                        ('Training room', 'Locked · Excluded pre-RRF', 'blocked'),
+                        ('Training room', 'Outside this role', 'blocked'),
                     ),
-                    'strong': 'Thursday is tentative, and the training chat stays invisible.',
-                    'text': 'Only authorized packaging context enters hybrid BM25 plus dense fusion.',
+                    'strong': 'Thursday is a proposal.',
+                    'text': 'The training date stays private.',
                 },
                 {
-                    'label': 'Dev / Admin role',
-                    'query': 'SQL WHERE domain IN (all 4 role tiers) · pre-RRF',
+                    'label': 'Developer or admin',
+                    'query': 'Internal rooms visible to this administrator',
                     'rows': (
                         ('Packaging room', 'Thursday · Proposed shipping date', 'open'),
                         ('Training room', 'Tuesday · Onboarding session', 'open'),
                     ),
-                    'strong': 'Two dates, two distinct rooms with provenance labels kept intact.',
-                    'text': 'Because room scope rides with each row, the assistant does not blend Tuesday training with Thursday shipping.',
+                    'strong': 'Both dates are visible.',
+                    'text': 'Room labels distinguish Tuesday’s training from Thursday’s shipment.',
                 },
             ),
         },
@@ -375,10 +381,10 @@ CASE_META = {
         'question': 'Inspect a 3D case before ordering',
         'example_label': 'The edge of the camera opening',
         'context_html': (
-            'A shopper looking straight down at a phone case can see the camera opening. It is much harder to tell whether the rim rises above the back. I worked with Yingda Yu and the Spartina team on the shape of that rim, the lighting and the soft shadows in the 3D preview.'
+            'How far does the camera rim rise above the back? Yingda Yu, the Spartina team and I worked on the shape, lighting and shadows that help a shopper see the edge.'
         ),
         'example_lead': (
-            'Turn the case a little. A bright line moves across the back and fades as the surface tilts away. The lip around the lens stays in the same place.'
+            'Tilt the case. The bright reflection moves across the back. The lip around the lens stays in place.'
         ),
         'idea_lead_html': (
             'I separated the checks for the viewer from the checks for the shape. A shadow can make the lip look taller even when its height stays the same. '
@@ -386,9 +392,9 @@ CASE_META = {
             + _wiki_note('06-evaluation-labels-before-scores.html#camera-rim', 'check what the picture can tell you')
             + '.'
         ),
-        'fig2_caption': 'The selected case and artwork feed the Three.js viewer. The model defines the camera opening. The lights determine how clearly you can see it.',
-        'compare_lead': 'Start with the flat view, then rotate the case in the light and inspect the camera opening.',
-        'verified_lead': 'Our team merged the changes in PRs #97, #98 and #99. My contributions included the lighting, the shape around the camera, smooth rotation and a fallback for missing previews.',
+        'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
+        'compare_lead': 'Tilt the sketch to see how the reflection changes.',
+        'verified_lead': 'Our team merged PRs #97, #98 and #99. I worked on lighting, the camera rim, rotation and a fallback for missing previews.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
@@ -398,35 +404,35 @@ CASE_META = {
             ('wku-overseas-lead-qualification', 'Commerce & storefront workflows'),
         ),
         'sandbox': {
-            'title': 'Inspect the 3D phone-case finish & camera-rim mold',
+            'title': 'Inspect the camera opening',
             'kind': 'case3d',
             'modes': (
                 {
-                    'label': 'Flat 2D mockup',
-                    'mode_id': 'flat',
-                    'yaw': 0,
-                    'pitch': 0,
-                    'badges': (('Preview', '2D back sprite', 'warn'), ('Rim depth', 'Hidden', 'stop'), ('Glare cue', 'None', 'idle')),
-                    'strong': 'A flat back view hides raised camera rims, curved edges, and surface glare.',
-                    'text': 'Shoppers cannot tell rigid polycarbonate from curved TPU edges before ordering.',
-                },
-                {
-                    'label': '3D PBR + soft shadow',
+                    'label': 'Lighting and shadow',
                     'mode_id': 'pbr',
                     'yaw': -22,
                     'pitch': 9,
-                    'badges': (('PR #97', 'PBR + contact shadow', 'pass'), ('Rotation', 'Smooth spring', 'pass'), ('Viewer check', 'PASS', 'pass')),
-                    'strong': 'PBR lighting and a soft contact shadow reveal finish glare across angles.',
-                    'text': 'Smooth rotation transitions and an editorial empty-card fallback keep the customizer calm even before art loads.',
+                    'badges': (('PR #97', 'Lighting and shadow', 'pass'), ('Preview', 'Illustration', 'idle')),
+                    'strong': 'The highlight moves as you tilt the preview.',
+                    'text': 'This sketch illustrates the effect. The live studio renders the full model.',
                 },
                 {
-                    'label': 'Camera-rim mold check',
+                    'label': 'Flat view',
+                    'mode_id': 'flat',
+                    'yaw': 0,
+                    'pitch': 0,
+                    'badges': (('View', 'Flat artwork', 'idle'), ('Rim depth', 'Hidden', 'warn')),
+                    'strong': 'The opening is visible from above.',
+                    'text': 'This view hides the depth of the rim.',
+                },
+                {
+                    'label': 'Camera rim',
                     'mode_id': 'mold',
                     'yaw': 20,
                     'pitch': 12,
-                    'badges': (('PR #98/#99', 'Parametric rim lip', 'pass'), ('Viewer check', 'PASS (isolated)', 'pass'), ('Mold check', 'PASS (isolated)', 'pass')),
-                    'strong': 'Viewer rendering and parametric camera-cutout mold checks run independently.',
-                    'text': 'Separating both suites ensures lighting or selector polish can never silently mask a mold-geometry regression.',
+                    'badges': (('PRs #98–99', 'Camera opening', 'pass'), ('Preview', 'Illustration', 'idle')),
+                    'strong': 'A bright edge can make a low rim look tall.',
+                    'text': 'Separate tests check the viewer and the shape of the opening.',
                 },
             ),
         },
@@ -441,15 +447,15 @@ CASE_META = {
         'question': 'One case history across four views',
         'example_label': 'A change of specialist',
         'context_html': (
-            'Imagine explaining an issue to one specialist and hearing the same question from the next. At Artisk, I worked on that handoff. The first specialist had already taken notes. During my internship, I built four React and TypeScript views that pass the case details on to the next specialist.'
+            'Imagine a customer explaining the same issue to four specialists. During my Artisk internship, I built four React and TypeScript views that share the customer’s answers.'
         ),
-        'example_lead': 'Follow a case from intake to follow-up. At each handoff, look for the answer the customer gave at the start.',
+        'example_lead': 'The customer says, “I already sent the documents.” The next specialist needs to know when.',
         'idea_lead': (
-            'All four views read the same case history. I also modeled how related concepts connect so a specialist could trace a recommendation back to its source. '
-            'A separate check keeps a draft with a missing citation ID off the screen.'
+            'All four views read the same case history. I linked related concepts so specialists could '
+            'trace a recommendation to its source. A separate check blocks drafts that lack a citation ID.'
         ),
-        'fig2_caption': 'The four views share one case. The graph links 180 nodes through 571 connections.',
-        'compare_lead': 'Compare what the next specialist sees with and without shared notes. Then try a draft with a missing citation.',
+        'fig2_caption': 'The four views share one case history. The graph connects 180 nodes through 571 links.',
+        'compare_lead': 'Change what the second specialist can see. Then remove a citation.',
         'verified_lead': 'My teammates and I wrote 41 checks covering the app’s structure and citation rules. Artisk keeps the code private. The examples here illustrate how the handoff works.',
         'notes': (
             ('05-generation-is-not-verification.html', 'When the citation changes the answer', 5),
@@ -462,11 +468,11 @@ CASE_META = {
             ('debate-engine', 'Structured review schemas'),
         ),
         'sandbox': {
-            'title': 'Trace one customer case across four specialist views',
+            'title': 'Follow a customer handoff',
             'kind': 'route',
             'modes': (
                 {
-                    'label': 'Siloed screens',
+                    'label': 'Separate notes',
                     'steps': (
                         ('1 · Intake', 'Notes saved locally', 'pass'),
                         ('2 · Triage', 'Context dropped', 'stop'),
@@ -477,18 +483,18 @@ CASE_META = {
                     'text': 'The answer is still on the intake screen, out of sight of the next specialist.',
                 },
                 {
-                    'label': 'Shared state + graph',
+                    'label': 'Shared history',
                     'steps': (
                         ('1 · Intake', 'Answer saved', 'pass'),
                         ('2 · Triage', 'Answer visible', 'pass'),
                         ('3 · Advisory', 'History available', 'pass'),
                         ('4 · Follow-up', 'History visible', 'pass'),
                     ),
-                    'strong': 'All four React and TypeScript views read the same structured case history.',
-                    'text': 'The next specialist can ask a follow-up question right away.',
+                    'strong': 'The answer follows the case.',
+                    'text': 'The next specialist can ask a follow-up question.',
                 },
                 {
-                    'label': 'Uncited claim blocked',
+                    'label': 'Missing citation',
                     'steps': (
                         ('Graph query', '21 relations · 68 concepts', 'pass'),
                         ('Draft card', 'Missing citation ID', 'warn'),
@@ -511,25 +517,28 @@ CASE_META = {
         'question': 'Which year sits above that figure?',
         'example_label': 'One row, several fiscal years',
         'context_html': (
-            'A table can put three years of revenue on the same line. A search may find the right row and still return the wrong year. I built a Python retrieval API and a browser lab that keep the page and text position with each result. Start with '
-            + _wiki_note('01-two-lifecycles.html', 'Chapter 1')
-            + ', check the table in '
-            + _wiki_note('09-structured-data-rag.html', 'Chapter 9')
-            + ' or try the '
-            + _wiki_planet('browser-rag-evidence-inspector', 'PDF Evidence Inspector')
+            'A single row lists revenue for two years. I built a Python retrieval API and a browser lab that keep the '
+            + _wiki_note('01-two-lifecycles.html', 'original page')
+            + ' with each result so a reader can check the '
+            + _wiki_note('09-structured-data-rag.html', 'column heading')
             + '.'
         ),
+        'further_reading': (
+            'The '
+            + _wiki_planet('browser-rag-evidence-inspector', 'PDF Evidence Inspector')
+            + ' keeps the highlight attached to the open document.'
+        ),
         'example_lead': (
-            'Ask for revenue share and a text chunker can slice off the year header or drop a third division row. '
-            'Real numbers from the filing then produce the wrong year or an inflated percentage.'
+            'To find Compute’s share, divide its revenue by the total '
+            'for the same year. Lose one division and the total shrinks.'
         ),
         'idea_lead': (
-            'Separate offline indexing from online verification and save physical page numbers with UTF-16 offsets on every chunk. '
-            'Keeping text generation optional lets readers inspect the highlighted PDF row directly.'
+            'The index stores each passage with its PDF page and character positions. Clicking a result '
+            'takes you back to the row so you can check the heading and add up the other divisions.'
         ),
-        'fig2_caption': 'Citation-grounded retrieval flow from PDF ingestion and UTF-16 offsets through hybrid BM25 + MiniLM WebGPU ranking to clickable PDF row highlights.',
-        'compare_lead': 'Switch the fiscal year or drop Sovereign Cloud below to watch how the exact same table changes the verified share.',
-        'verified_lead': 'The browser notebook uses 64 documents and 48 questions. The Python demo skips answer generation. Two requests can both return an empty answer with HTTP 200, even though only one found evidence. Check the citations and evidence_passed field.',
+        'fig2_caption': 'Search ranks passages by words and meaning. The viewer uses the saved positions to highlight the match.',
+        'compare_lead': 'In this sample report, change the year or leave out the Cloud division.',
+        'verified_lead': 'The browser notebook compares 48 questions across 64 documents. The Python demo returns sources without generating an answer. Check the citations and evidence_passed field to see whether it found support.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
             ('03-ranking-is-not-confidence.html', 'The top hit had the wrong year', 3),
@@ -542,44 +551,44 @@ CASE_META = {
             ('zebra-techdocs', 'Source-pinned document verification'),
         ),
         'sandbox': {
-            'title': 'Check the column heading and denominator completeness',
+            'title': 'Compute’s share of revenue',
             'kind': 'table_share',
             'modes': (
                 {
-                    'label': 'Jan 2025 · Full table',
+                    'label': 'Jan 2025',
                     'col': 0,
                     'dropped': False,
                     'share_pct': '75.84%',
                     'share_w': '75.84%',
                     'other_w': '14.78%',
-                    'eq': '$11,240 ÷ $14,820 = 75.84%',
+                    'eq': '$11,240 ÷ $14,820',
                     'vals': ('$11,240M', '$2,190M', '$1,390M'),
-                    'strong': 'Data Center Compute is 75.84% of fiscal 2025 revenue ($11,240M of $14,820M).',
-                    'text': 'Keeping both column headings and all three rows preserves the unit ($ millions) and the true denominator.',
+                    'strong': 'The full table totals $14,820 million.',
+                    'text': 'All three divisions count toward the total.',
                 },
                 {
-                    'label': 'Jan 2024 · Same row',
+                    'label': 'Jan 2024',
                     'col': 1,
                     'dropped': False,
                     'share_pct': '69.39%',
                     'share_w': '69.39%',
                     'other_w': '19.23%',
-                    'eq': '$6,530 ÷ $9,410 = 69.39%',
+                    'eq': '$6,530 ÷ $9,410',
                     'vals': ('$6,530M', '$1,810M', '$1,070M'),
-                    'strong': 'One column earlier shifts Compute to $6,530M and 69.39% of $9,410M.',
-                    'text': 'UTF-16 offsets let readers jump to the PDF row and confirm which fiscal year sits above the cell.',
+                    'strong': 'The 2024 figure sits one column to the right.',
+                    'text': 'Both the numerator and total come from that column.',
                 },
                 {
-                    'label': 'Dropped 3rd row',
+                    'label': 'Omit Cloud in 2025',
                     'col': 0,
                     'dropped': True,
                     'share_pct': '83.69%',
                     'share_w': '83.69%',
                     'other_w': '16.31%',
-                    'eq': '$11,240 ÷ $13,430 = 83.69% (missing Cloud)',
+                    'eq': '$11,240 ÷ $13,430',
                     'vals': ('$11,240M', '$2,190M', '$1,390M'),
-                    'strong': 'Omitting Sovereign Cloud inflates the computed share from 75.84% to 83.69%.',
-                    'text': 'Every number came from the filing, yet dropping one row turned valid arithmetic into a wrong answer.',
+                    'strong': 'The result rises from 75.84% to 83.69%.',
+                    'text': 'The Compute figure stayed the same. The missing Cloud row shrank the total by $1,390 million.',
                 },
             ),
         },
@@ -594,23 +603,26 @@ CASE_META = {
         'question': 'Keep stale search off the new PDF',
         'example_label': 'A late reply from the first PDF',
         'context_html': (
-            'Start a search in one PDF and switch to another before the result arrives. The old reply could highlight text in the new file. In my Northwestern CS 381 project, I gave each document and query an ID so the viewer could discard stale replies. '
-            + _wiki_note('07-operational-receipts.html', 'Chapter 7')
-            + ' follows the request. The same viewer is part of '
+            'A late search result could highlight the wrong PDF. In my Northwestern CS 381 project, I gave each document and search '
+            + _wiki_note('07-operational-receipts.html', 'an ID')
+            + ' so the viewer could ignore stale replies.'
+        ),
+        'further_reading': (
+            'The same viewer is part of '
             + _wiki_planet('financial-rag', 'Financial RAG')
             + '.'
         ),
         'example_lead': (
-            'Start a slow search in PDF A, switch to PDF B before it finishes, and two seconds later the old worker returns. '
-            'Without an explicit owner check, PDF A’s highlights land on PDF B.'
+            'Even within one PDF, a slow search for “revenue” can finish after a '
+            'newer search for “costs”. The file name alone cannot tell them apart.'
         ),
         'idea_lead': (
-            'Bind every screen update to an active document ID and query epoch across three isolated modules. '
-            'Any late response whose ID no longer matches the open pane drops silently at the view boundary.'
+            'Each reply carries two IDs. The viewer checks the open document and '
+            'the latest search. Both must match before it draws a highlight.'
         ),
-        'fig2_caption': 'Three-module browser ownership boundary checking active document ID and query epoch before committing highlights.',
-        'compare_lead': 'Switch from PDF A to PDF B while Search #1 is still running and compare what lands on screen.',
-        'verified_lead': 'Verified by 8 lifecycle and ownership regression cases plus a native Windows Chromium smoke check on a two-page PDF fixture.',
+        'fig2_caption': 'The file can change while the search runs. The search can also change while the file stays open.',
+        'compare_lead': 'Compare what happens when the viewer checks the IDs and when it skips the check.',
+        'verified_lead': 'Eight regression tests cover stale replies and changes to the viewer. A separate Windows Chromium check used a two-page sample PDF.',
         'notes': (
             ('07-operational-receipts.html', 'Cancelling a browser request', 7),
             ('02-contracts-before-services.html', 'A refusal and a timeout', 2),
@@ -622,28 +634,28 @@ CASE_META = {
             ('artisk-agent-product', 'Typed view boundary contracts'),
         ),
         'sandbox': {
-            'title': 'Switch PDFs while Search #1 is still in flight',
+            'title': 'Two searches in flight',
             'kind': 'route',
             'modes': (
                 {
-                    'label': 'No query ID check',
+                    'label': 'Accept every reply',
                     'steps': (
-                        ('PDF A · Search #1', 'Slow worker finishes', 'warn'),
+                        ('PDF A · Search #1', 'Reply still pending', 'warn'),
                         ('Active pane', 'Switched to PDF B', 'pass'),
                         ('Screen update', 'Stale highlights on PDF B', 'stop'),
                     ),
-                    'strong': 'A late async reply overwrites the active document with stale highlights.',
-                    'text': 'Because the UI trusted whichever promise resolved last, the wrong file looked cited.',
+                    'strong': 'The viewer draws the wrong highlights.',
+                    'text': 'An old reply from A arrives after B opens.',
                 },
                 {
-                    'label': 'Doc + query ID guard',
+                    'label': 'Check both IDs',
                     'steps': (
-                        ('Reply (doc_1, q_1)', 'Arrives 2s late', 'warn'),
-                        ('Boundary check', 'Active is (doc_2, q_2)', 'pass'),
-                        ('Active PDF B', 'Clean · stale reply dropped', 'pass'),
+                        ('Reply for PDF A', 'Arrives 2s late', 'warn'),
+                        ('Open document', 'PDF B · Search #2', 'pass'),
+                        ('Active PDF B', 'Old reply ignored', 'pass'),
                     ),
-                    'strong': 'The boundary drops (doc_1, q_1) silently while PDF B stays untouched.',
-                    'text': 'All 8 ownership regression tests and the Windows Chromium smoke check verify this guard.',
+                    'strong': 'PDF B stays unchanged.',
+                    'text': 'The reply belongs to an earlier search in a different file.',
                 },
             ),
         },
@@ -658,25 +670,28 @@ CASE_META = {
         'question': 'Which clip proves an action plan?',
         'example_label': 'The right step at the wrong time',
         'context_html': (
-            'A model can name a step in a procedure and still point to the wrong video clip. As first author of arXiv:2607.29401v3, I checked 11 sources and designed a way to combine evidence from overlapping clips. '
-            + _wiki_note('blog-osef-video-evidence.html', 'Chapter 43')
-            + ' explains the method. '
-            + _wiki_note('blog-osef-03-reference-sensitivity.html', 'Chapter 45')
-            + ' and '
+            'A model can name the right steps and point to the wrong clip. As first author of the OSEF preprint, I designed a way to '
+            + _wiki_note('blog-osef-video-evidence.html', 'combine evidence from overlapping clips')
+            + '.'
+        ),
+        'further_reading': (
+            'I also checked '
+            + _wiki_note('blog-osef-03-reference-sensitivity.html', 'how the reference times changed the score')
+            + '. The '
             + _wiki_planet('llava-gi', 'LLaVA-GI')
-            + ' show why the evaluation data matter.'
+            + ' project covers a different evaluation risk.'
         ),
         'example_lead': (
-            'In the text-only (no-video) ablation on three-step Narrated Instructional Videos (NIV), 71.87% named the right steps while only 8.01% matched the right clip. '
-            'Holding full-model predictions fixed, 16-bin rounded timestamps gave a +2.40 percentage-point lead, whereas unsnapped original timestamps reversed that gap to −3.10.'
+            'In a three-step video test, a model given only text named the right '
+            'steps 71.87% of the time. Only 8.01% of cases also matched the clip.'
         ),
         'idea_lead': (
-            'Condition the plan adapter on each candidate interval separately instead of summarizing the whole video once. '
-            'Then sum probability mass across overlapping spans in the same video that agree on the exact ordered plan.'
+            'Two overlapping clips from the same video can support the same sequence. OSEF adds their scores '
+            'before choosing a plan. A plan with two close contenders can overtake the strongest single clip.'
         ),
-        'fig2_caption': 'OSEF architecture from start-goal query and multi-video pool through interval lattice, per-interval E2P adapter, and training-free Compatible-Mass pooling.',
-        'compare_lead': 'Compare single-span decoding, Compatible-Mass overlap pooling, and 16-bin rounded vs. unsnapped original timestamps on fixed predictions.',
-        'verified_lead': 'Audited across 11 video sources (25,750 eligible T=3 videos; GUIDE split withheld after flagging 933/1,291 pairs) with +2.40 to +6.79 percentage-point joint-success gain at Intersection over Union (IoU) 0.5.',
+        'fig2_caption': 'Each clip gets a score for its proposed steps. Only overlapping clips with the same ordered steps can pool their scores.',
+        'compare_lead': 'Compare the sample scores. Then see how rounding the reference times changes a measured result.',
+        'verified_lead': 'Across four development cohorts, joint success rose by 2.40 to 6.79 percentage points at an intersection-over-union threshold of 0.5. The audit covered 25,750 eligible three-step videos. We withheld the GUIDE split after flagging 933 of 1,291 pairs.',
         'notes': (
             ('blog-osef-video-evidence.html', 'Finding the clip behind a plan', 43),
             ('blog-osef-02-benchmark-audit.html', 'Recounting the videos', 44),
@@ -684,40 +699,42 @@ CASE_META = {
         ),
         'connections': (
             ('llava-gi', 'Dataset split & leakage auditing'),
-            ('newspulse-cs310', 'Protocol-honest evaluation'),
+            ('newspulse-cs310', 'Compare evaluation methods'),
             ('financial-rag', 'Pinning answers to source spans'),
         ),
         'sandbox': {
-            'title': 'Compare single-clip decoding, Compatible-Mass pooling & 16-bin rounding',
+            'title': 'Which plan wins?',
             'kind': 'bars',
             'modes': (
                 {
-                    'label': 'Top-1 span only',
+                    'label': 'Single clip',
                     'bars': (
                         ('Plan B · single clip', '0.31', '31%', 'warn'),
                         ('Plan A · Video 1 clip 1', '0.30', '30%', 'idle'),
                         ('Plan A · Video 1 clip 2 (overlap)', '0.29', '29%', 'idle'),
                     ),
-                    'strong': 'Taking only the top single span picks Plan B (0.31) and splits Plan A’s evidence.',
-                    'text': 'Two overlapping spans in Video 1 that support the exact same action sequence compete against each other.',
+                    'strong': 'Plan B wins with 0.31.',
+                    'text': 'The two clips supporting A compete with each other.',
                 },
                 {
-                    'label': 'Compatible-Mass pooling',
+                    'label': 'Pool matching clips',
                     'bars': (
                         ('Plan A · pooled Video 1 overlap (0.30 + 0.29)', '0.59', '59%', 'pass'),
                         ('Plan B · single clip', '0.31', '31%', 'idle'),
                     ),
-                    'strong': 'Pooling overlapping same-video spans lifts Plan A to 0.59 with zero retraining.',
-                    'text': 'Across four dev cohorts (NIV, CrossTask, COIN), joint success rose by +2.40 to +6.79 percentage points.',
+                    'strong': 'Plan A wins with 0.59.',
+                    'text': 'The two overlapping clips support the same sequence, so their scores add up.',
                 },
                 {
-                    'label': '16-bin vs original times',
+                    'label': 'Reference times',
                     'bars': (
-                        ('Fixed predictions · 16-bin rounded ref', '+2.40 pts (29.33% vs 26.93%)', '64%', 'pass'),
-                        ('Same predictions · unsnapped original NIV', '−3.10 pts (16.32% vs 19.42%)', '34%', 'stop'),
+                        ('Rounded times · OSEF', '29.33%', '29.33%', 'pass'),
+                        ('Rounded times · baseline', '26.93%', '26.93%', 'idle'),
+                        ('Original times · OSEF', '16.32%', '16.32%', 'stop'),
+                        ('Original times · baseline', '19.42%', '19.42%', 'idle'),
                     ),
-                    'strong': '16-bin rounded timestamps give +2.40 percentage points, while unsnapped original times drop the same predictions to −3.10.',
-                    'text': 'Evaluating identical predictions under both references proves why timestamp rounding must be audited alongside model changes.',
+                    'strong': 'On NIV, the gap shifts from +2.40 to −3.10 percentage points.',
+                    'text': 'We scored the same predictions against reference times rounded to 16 bins and against the original times.',
                 },
             ),
         },
@@ -729,28 +746,31 @@ CASE_META = {
         'cluster': 'research',
         'color': '#7d5612',
         'pigment': '#efe3ca',
-        'question': 'Did one frame cross train and val?',
+        'question': 'Did the model see this frame before?',
         'example_label': 'The same frame in two datasets',
         'context_html': (
-            'One image can have several questions. If two of those questions land in different datasets, the model may have seen a validation image during training. At Wenzhou-Kean University I prepared the image–question pairs and checked for repeated frames. '
-            + _wiki_note('blog-llava-gi.html', 'Chapter 46')
-            + ' explains the split. I ran evaluations with Lareina2441, who hosts the code and weights. See '
-            + _wiki_note('blog-llava-gi-02-question-through-inference.html', 'Chapter 47')
-            + ' and the related evaluation work in '
-            + _wiki_planet('osef-video-evidence', 'OSEF · arXiv v3')
+            'Could the model have seen the image before? At Wenzhou-Kean University, I paired questions with images, '
+            + _wiki_note('blog-llava-gi.html', 'checked for repeated frames')
+            + ' and ran evaluations with Lareina2441.'
+        ),
+        'further_reading': (
+            'Follow '
+            + _wiki_note('blog-llava-gi-02-question-through-inference.html', 'one question through the model')
+            + ' or compare the video evaluation in '
+            + _wiki_planet('osef-video-evidence', 'OSEF')
             + '.'
         ),
         'example_lead': (
-            'One endoscopy frame can carry multiple questions about lesion location and size. '
-            'If one question lands in training and another in validation, the model scores high by recognizing the frame instead of generalizing.'
+            'Two questions ask about the size and location of the same feature. Put one '
+            'in training and one in validation, and the model sees the same image twice.'
         ),
         'idea_lead': (
-            'Group examples by clinical image before running LoRA adaptation (r=128, alpha=256) on memory-bounded GPUs. '
-            'Score adapted outputs against the base model with reproducible ROUGE-1 and CIDEr scripts while keeping non-clinical limits explicit.'
+            'Keep every question about a frame together. Then compare '
+            'the original and adapted models on the same held-out frames.'
         ),
-        'fig2_caption': 'Kvasir-VQA frame-overlap audit, memory-bounded PyTorch PEFT LoRA pipeline on LLaVA-13B, and reproducible text-overlap evaluation.',
-        'compare_lead': 'Toggle between splitting by question and grouping by clinical image frame below.',
-        'verified_lead': 'Public training code and LoRA weights hosted under teammate Lareina2441 on GitHub and Hugging Face; ROUGE-1 and CIDEr measure text agreement, separate from clinical validation.',
+        'fig2_caption': 'The check starts with image IDs. The evaluation compares generated wording with reference answers.',
+        'compare_lead': 'Follow frame 104 as the split changes.',
+        'verified_lead': 'Lareina2441 hosts the training code and adapter weights. ROUGE-1 and CIDEr measure agreement with reference text. Clinical accuracy would require separate evidence.',
         'notes': (
             ('blog-llava-gi.html', 'A training image in the validation set', 46),
             ('blog-llava-gi-02-question-through-inference.html', 'The question that reached the model', 47),
@@ -762,30 +782,30 @@ CASE_META = {
             ('qwen-tool-call-controller', 'Memory-bounded local model eval'),
         ),
         'sandbox': {
-            'title': 'Audit train/validation splits on multi-question endoscopy frames',
+            'title': 'Which images has the model seen?',
             'kind': 'rooms',
             'modes': (
                 {
                     'label': 'Split by question',
-                    'query': 'Random 80/20 split over (image, question) rows',
+                    'query': 'Example · Assign each question separately',
                     'rows': (
-                        ('Train · Frame #104 (Q1)', '"What abnormality is visible?"', 'open'),
-                        ('Val · Frame #104 (Q2)', 'Duplicate frame leaked across split', 'stop'),
-                        ('Score reliability', 'ROUGE-1 / CIDEr inflated by memorization', 'warn'),
+                        ('Training · Frame #104 (Q1)', '"What abnormality is visible?"', 'open'),
+                        ('Validation · Frame #104 (Q2)', 'Duplicate frame leaked across split', 'stop'),
+                        ('Score reliability', 'A familiar image could affect the score', 'warn'),
                     ),
-                    'strong': 'Question-level splitting leaks memorized clinical frames into validation.',
-                    'text': 'Validation metrics rise even when the model fails on unseen patients.',
+                    'strong': 'Frame 104 appears in both sets.',
+                    'text': 'An accurate answer here tells us little about how the model handles new images.',
                 },
                 {
-                    'label': 'Group by image frame',
-                    'query': 'Image-ID grouped split before LoRA fine-tuning',
+                    'label': 'Group by frame',
+                    'query': 'Example · Group questions by image ID',
                     'rows': (
-                        ('Train · Frame #104 (Q1, Q2)', 'All questions for frame kept together', 'open'),
-                        ('Val · Frame #209 (Q3)', 'Unseen clinical frame · 0 overlap', 'open'),
+                        ('Training · Frame #104 (Q1, Q2)', 'All questions for frame kept together', 'open'),
+                        ('Validation · Frame #209 (Q3)', 'A different image in this example', 'open'),
                         ('Metric boundary', 'ROUGE-1 / CIDEr = text overlap, not clinical diagnosis', 'warn'),
                     ),
-                    'strong': 'Grouping by frame keeps validation clean and keeps metric boundaries explicit.',
-                    'text': 'Adapted vs. base outputs stay directly comparable with reproducible inference scripts.',
+                    'strong': 'Frame 104 stays in training.',
+                    'text': 'This check detects repeated frames. Separate patient IDs would be needed to check for repeated patients.',
                 },
             ),
         },
@@ -797,26 +817,26 @@ CASE_META = {
         'cluster': 'rag',
         'color': '#334268',
         'pigment': '#e1e5f0',
-        'question': 'Does this manual match the SKU?',
+        'question': 'Does the guide match the scanner?',
         'example_label': 'A setting missing from a scanner',
         'context_html': (
-            'A developer can follow the instructions exactly and still miss a scanner setting. The guide may describe a different software version. Our Northwestern Forge team reviewed 54 forum posts and separately verified nine documentation findings. '
-            + _wiki_note('blog-zebra-02-versioned-triage.html', 'Chapter 35')
-            + ' follows one case. I later built the '
-            + _wiki_planet('cs496-support-evidence-gate', 'CS 496 Evidence Gate')
-            + ' prototype as a separate course project.'
+            'When a scanner setting is missing, check whether '
+            + _wiki_note('blog-zebra-02-versioned-triage.html', 'the guide covers another release')
+            + '. Our Northwestern Forge team checked those reports. I later built a separate '
+            + _wiki_planet('cs496-support-evidence-gate', 'CS 496 prototype')
+            + '.'
         ),
         'example_lead': (
-            'A developer asks whether a scanner supports free-form optical character recognition (OCR). '
-            'DataWedge Guide 11.2 only lists photo capture, while Guide 15.0 introduces the text-recognition key under a nearly identical menu.'
+            'A developer wants to read text with a scanner. The DataWedge 11.2 guide lists '
+            'photo capture. The 15.0 guide also lists a separate setting for reading text.'
         ),
         'idea_lead': (
-            'A forum question tells us where a developer got stuck. To suggest an edit, we had to find the conflicting lines in the right manual. '
-            'The team recorded the exact passage for each of the nine findings.'
+            'The forum showed where developers got stuck. Our team checked each proposed '
+            'edit against the matching manual and saved the passage behind each finding.'
         ),
-        'fig2_caption': 'Forge × Zebra workflow from 54 developer forum questions through live TechDocs verification to 9 source-pinned findings and the public portal.',
-        'compare_lead': 'Switch between DataWedge Guide 11.2, Guide 15.0, and the 54-question vs. 9-finding audit split below.',
-        'verified_lead': 'The register lists 54 forum cases and three historical references. In a separate ten-question replay, TechDocs Assistant v0.62.0 drafted six edits for review and left four questions open. You can replay the run or try eight local writing checks without an AI key.',
+        'fig2_caption': 'The register tracks developer questions and verified documentation issues separately.',
+        'compare_lead': 'Check where the setting appears, then compare the two groups of records.',
+        'verified_lead': 'The register contains 54 forum cases and three historical references. In a separate ten-question replay, TechDocs Assistant v0.62.0 drafted six edits for review and left four questions open.',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
             ('blog-zebra-techdocs.html', 'From a forum report to a documentation change', 34),
@@ -828,7 +848,7 @@ CASE_META = {
             ('debate-engine', 'Audit trails & review receipts'),
         ),
         'sandbox': {
-            'title': 'Compare DataWedge manuals & separate forum triage from doc findings',
+            'title': 'A scanner setting across releases',
             'kind': 'rooms',
             'modes': (
                 {
@@ -838,28 +858,28 @@ CASE_META = {
                         ('Photo capture', 'free_form_capture · Listed', 'open'),
                         ('Text recognition', 'Not listed in Guide 11.2', 'blocked'),
                     ),
-                    'strong': 'Guide 11.2 confirms photo capture and leaves text recognition unconfirmed.',
-                    'text': 'Recommending an OCR key on this release sends the developer to a missing menu.',
+                    'strong': 'This page documents photo capture.',
+                    'text': 'It leaves text recognition unconfirmed.',
                 },
                 {
                     'label': 'Guide 15.0',
                     'query': 'DataWedge 15.0 · Set Config reference',
                     'rows': (
                         ('Photo capture', 'free_form_capture · Listed', 'open'),
-                        ('Text recognition', 'free_form_ocr · Added in 15.0', 'open'),
+                        ('Text recognition', 'free_form_ocr · Listed in 15.0', 'open'),
                     ),
-                    'strong': 'Text recognition has its own setting in 15.0, so device release comes first.',
-                    'text': 'Pinning each finding to the exact vendor URL prevents quiet release drift.',
+                    'strong': 'This page lists a separate text recognition setting.',
+                    'text': 'Check the installed release before recommending the setting.',
                 },
                 {
-                    'label': '54 cases vs 9 findings',
-                    'query': 'Practicum accounting boundary · Dec 2026',
+                    'label': 'Case register',
+                    'query': 'Northwestern Forge · Dec 2026',
                     'rows': (
-                        ('54 developer forum questions', 'Discovery input: where to inspect docs', 'open'),
+                        ('54 developer forum questions', 'Where developers got stuck', 'open'),
                         ('9 verified TechDocs findings', 'Distinct issues confirmed on official pages', 'open'),
                     ),
-                    'strong': 'Keep 54 forum questions and 9 documentation findings separate.',
-                    'text': 'Dividing 9 by 54 would invent a misleading error rate across two different populations.',
+                    'strong': 'The counts answer different questions.',
+                    'text': 'A forum post can point to a problem without establishing a documentation error.',
                 },
             ),
         },
@@ -874,25 +894,28 @@ CASE_META = {
         'question': 'Ask or stop before guessing a fix?',
         'example_label': 'A missing operating system version',
         'context_html': (
-            'A technician asks about a feature but leaves out the operating system version. Drawing on '
+            'A technician knows the scanner model but leaves out the software version. Drawing on '
             + _wiki_planet('zebra-techdocs', 'Forge × Zebra')
-            + ', I built a separate Python prototype for Northwestern CS 496. It checks the device, operating system and memory before drafting a reply. '
-            + _wiki_note('blog-cs496-evidence-agent.html', 'Chapter 37')
-            + ' walks through a missing fact. '
-            + _wiki_note('blog-cs496-02-audit-the-receipt.html', 'Chapter 38')
-            + ' shows the saved record.'
+            + ', I built a separate Python prototype for Northwestern CS 496 that '
+            + _wiki_note('blog-cs496-evidence-agent.html', 'asks for missing details')
+            + '.'
+        ),
+        'further_reading': (
+            'The '
+            + _wiki_note('blog-cs496-02-audit-the-receipt.html', 'saved record')
+            + ' shows why the prototype asked, stopped or prepared a prompt.'
         ),
         'example_lead': (
-            'A technician asks how to enable a feature on a TC52 handheld without naming the OS version. '
-            'A standard retrieval-augmented generation (RAG) prompt grabs the newest manual and writes confident steps that fail on Android 11.'
+            'Suppose a guide requires Android 13 or later. A technician identifies '
+            'the handheld as a TC52 but leaves out its operating system.'
         ),
         'idea_lead': (
-            'Evaluate every candidate guide against three-valued preconditions (MISSING, FAILED, MET) before retrieval enters a prompt. '
-            'Write a local COMPLETE.json receipt logging network_called=false whenever the gate halts.'
+            'The prototype asks for missing details. It stops if a requirement fails. '
+            'Only a match lets it prepare a prompt with the relevant passages.'
         ),
-        'fig2_caption': 'Three-valued precondition gate (MISSING -> Ask, FAILED -> Stop, MET -> Grounded Prompt) writing immutable offline JSON receipts.',
-        'compare_lead': 'Change the technician’s supplied device details below to trigger ASK, STOP, or PASS.',
-        'verified_lead': 'The Python prototype records the decision locally. A separate side panel prototype suggests passages from the same product and guide edition. A reviewer still needs to check the installed version.',
+        'fig2_caption': 'The prototype saves its decision in a local JSON file, including whether it called the model.',
+        'compare_lead': 'Leave the version blank, then try Android 11 and Android 13.',
+        'verified_lead': 'The Python prototype records each decision locally. A separate side panel suggests passages from the same guide edition. A reviewer still checks the version on the device.',
         'notes': (
             ('blog-cs496-evidence-agent.html', 'The right fix for a different device', 37),
             ('blog-cs496-02-audit-the-receipt.html', 'Following a sentence back to its source', 38),
@@ -904,38 +927,38 @@ CASE_META = {
             ('weflow-harness', 'Filter before model ranking'),
         ),
         'sandbox': {
-            'title': 'Test the three-valued device precondition gate',
+            'title': 'A guide that requires Android 13',
             'kind': 'route',
             'modes': (
                 {
-                    'label': 'Missing OS version',
+                    'label': 'Version unknown',
                     'steps': (
                         ('Model: TC52', 'MET', 'pass'),
                         ('OS version', 'MISSING', 'warn'),
-                        ('Gate output', 'ASK · Request OS build', 'warn'),
+                        ('Decision', 'Ask for the version', 'warn'),
                     ),
-                    'strong': 'Missing facts trigger one focused follow-up question instead of a guess.',
-                    'text': 'Receipt logs model_inference_performed=false until the technician supplies the OS build.',
+                    'strong': 'Which Android version is installed?',
+                    'text': 'The prototype asks before calling the model.',
                 },
                 {
-                    'label': 'Incompatible OS (v11)',
+                    'label': 'Android 11',
                     'steps': (
                         ('Model: TC52', 'MET', 'pass'),
                         ('OS: Android 11', 'FAILED (needs 13+)', 'stop'),
-                        ('Gate output', 'STOP · Halted pre-LLM', 'stop'),
+                        ('Decision', 'Stop before calling the model', 'stop'),
                     ),
-                    'strong': 'A failed prerequisite stops before any language model drafts instructions.',
-                    'text': 'Incompatible release guides never enter the prompt, preventing plausible dead ends.',
+                    'strong': 'The sample guide requires Android 13 or later.',
+                    'text': 'The prototype stops before drafting instructions.',
                 },
                 {
-                    'label': 'All specs matched',
+                    'label': 'Android 13',
                     'steps': (
                         ('Model: TC52', 'MET', 'pass'),
                         ('OS: Android 13', 'MET', 'pass'),
-                        ('Gate output', 'PASS · Cite + COMPLETE.json', 'pass'),
+                        ('Decision', 'Prepare a cited prompt', 'pass'),
                     ),
-                    'strong': 'Only release-matched passages enter the prompt, paired with an offline receipt.',
-                    'text': 'Reviewers can trace every claim back to its source passage without re-running the model.',
+                    'strong': 'The guide matches the supplied details.',
+                    'text': 'The prototype records the selected passage for review.',
                 },
             ),
         },
@@ -947,30 +970,33 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'Fit a 125B MoE on one 24 GB GPU',
+        'question': 'Where do the remaining weights go?',
         'example_label': 'A model larger than the graphics card',
         'context_html': (
-            'Our 125B model could not fit on a single 24 GB graphics card. At Spartina Technology, Yingda Yu and I kept the most frequently used components on the card and the rest in system memory. '
-            + _wiki_note('blog-strata-01-moe-offload.html', 'Chapter 28')
-            + ' explains that split. '
-            + _wiki_note('blog-strata-04-request-admission.html', 'Chapter 31')
-            + ' follows the next request when memory runs low. Compare how '
-            + _wiki_planet('weflow-harness', 'WeFlow-Harness')
+            'Our 125B model was too large for one 24 GB graphics card. At Spartina Technology, Yingda Yu and I '
+            + _wiki_note('blog-strata-01-moe-offload.html', 'split the model')
+            + ' between the card and system memory.'
+        ),
+        'further_reading': (
+            'Follow '
+            + _wiki_note('blog-strata-04-request-admission.html', 'a request when memory runs low')
+            + ' or compare how '
+            + _wiki_planet('weflow-harness', 'WeFlow')
             + ' and '
             + _wiki_planet('agent-continue', 'Agent Continue')
-            + ' decide whether an action can proceed.'
+            + ' decide whether to proceed.'
         ),
         'example_lead': (
-            'A 125B sparse model cannot fit inside 24 GB VRAM, and a 128 GiB host runs 16.08 GiB short when cold weights spill over. '
-            'One giant prompt can also stall short chat turns unless standby tiers isolate traffic.'
+            'The graphics card holds the busiest parts of the model. Even after that split, the '
+            'estimated space needed for the rest exceeded a 128 GiB machine’s memory by 16.08 GiB.'
         ),
         'idea_lead': (
-            'Cache active experts and INT8 key-value states in 24 GB VRAM while pinning cold weights in 250 GiB DDR5, behind one three-tier OpenAI-compatible failover bus. '
-            'Spawn burst media workers on demand and verify worktrees with zero-token build, test, AST, and secret gates.'
+            'The model calls on different components, called experts, for each token. We keep '
+            'the busiest experts on the GPU. Reaching the rest in system memory can take longer.'
         ),
-        'fig2_caption': 'OpenAI-compatible 3-tier routing bus into 24 GB VRAM + 250 GiB DDR5 MoE standby, continuity pool, burst media, and zero-token script gates.',
-        'compare_lead': 'Compare the failing 128 GiB host, the 24 GB GPU + 250 GiB DDR5 standby node, and 3-tier failover below.',
-        'verified_lead': 'Holds a 262,144-token standby context limit on 24 GB VRAM + 250 GiB DDR5, with exit-code-0 build, test, AST, and secret gates verified across Part IV chapters.',
+        'fig2_caption': 'One endpoint routes requests across three tiers. The standby machine has 250 GiB of system memory alongside the 24 GB graphics card.',
+        'compare_lead': 'Compare two memory budgets, then follow the fallback route.',
+        'verified_lead': 'The standby configuration sets a 262,144-token context limit. That setting tells us how much text it allows. Response time still depends on the workload.',
         'notes': (
             ('blog-strata-01-moe-offload.html', 'Where the model weights live', 28),
             ('blog-strata-02-kv-mtp-262k.html', 'The cost of a longer conversation', 29),
@@ -983,35 +1009,35 @@ CASE_META = {
             ('agent-continue', 'Cross-OS local developer runtime'),
         ),
         'sandbox': {
-            'title': 'Compare host memory budgets & 3-tier failover routing',
-            'kind': 'bars',
+            'title': 'Where the model fits',
+            'kind': 'route',
             'modes': (
                 {
-                    'label': '24 GB GPU + 128 GiB host',
-                    'bars': (
-                        ('24 GB VRAM (saturated)', '24 / 24 GB', '100%', 'stop'),
-                        ('128 GiB DDR5 host', '16.08 GiB short · OOM', '100%', 'stop'),
+                    'label': '128 GiB host',
+                    'steps': (
+                        ('GPU', '24 GB', 'pass'),
+                        ('128 GiB host', '16.08 GiB short', 'stop'),
                     ),
-                    'strong': 'A 128 GiB DDR5 host runs 16.08 GiB short before the full MoE weight footprint fits.',
-                    'text': 'Trying to force cold weights into an undersized host crashes before serving a single turn.',
+                    'strong': 'The smaller host falls 16.08 GiB short.',
+                    'text': 'The remaining model weights exceed the available system memory.',
                 },
                 {
-                    'label': '24 GB GPU + 250 GiB standby',
-                    'bars': (
-                        ('24 GB VRAM (hot experts + INT8 KV)', 'Active hot cache', '82%', 'pass'),
-                        ('250 GiB DDR5 standby (cold weights)', 'Pinned · 262K limit', '66%', 'pass'),
+                    'label': '250 GiB host',
+                    'steps': (
+                        ('24 GB GPU', 'Active experts and cache', 'pass'),
+                        ('250 GiB host', 'Less active experts', 'pass'),
                     ),
-                    'strong': '24 GB VRAM plus 250 GiB DDR5 holds the 125B-A6B MoE online with a 262K context window.',
-                    'text': 'Keeping cold experts in system RAM frees GPU memory for active tokens, trading latency for capacity.',
+                    'strong': 'A larger host makes room for less active experts.',
+                    'text': 'Fetching them over the bus can add latency.',
                 },
                 {
-                    'label': '3-tier bus + 0-token gate',
-                    'bars': (
-                        ('Tier 1 -> Tier 2 (125B) -> Tier 3', 'Single /v1 endpoint', '90%', 'pass'),
-                        ('Worktree gate (build, test, AST, secrets)', 'Exit-0 required · 0 tokens', '100%', 'pass'),
+                    'label': 'Fallback route',
+                    'steps': (
+                        ('Client', 'One endpoint', 'pass'),
+                        ('Routing', 'Three service tiers', 'pass'),
                     ),
-                    'strong': 'Clients never reconfigure during failovers, and broken diffs fail at zero token cost.',
-                    'text': 'On-demand burst media workers also free GPU allocations immediately upon exit.',
+                    'strong': 'The client keeps one endpoint.',
+                    'text': 'The router can move a request to another tier without changing the address in the client.',
                 },
             ),
         },
@@ -1026,23 +1052,26 @@ CASE_META = {
         'question': 'Help a frozen 3B model call tools',
         'example_label': 'An invalid tool request',
         'context_html': (
-            'A model can name an unavailable tool or leave out a required argument. In my Northwestern CS 461 project I kept the model unchanged and built a Python controller to check each proposed call. It passed the seven fixed cases. New tasks still exposed planning mistakes. See '
+            'Qwen could name an unavailable tool. I kept the model unchanged and built a Python controller for Northwestern CS 461 to '
+            + _wiki_note('blog-weflow-03-mcp-pruner-ast.html', 'check each proposed call')
+            + '.'
+        ),
+        'further_reading': (
+            'See '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
-            + ' for the hardware constraints and '
-            + _wiki_note('blog-weflow-03-mcp-pruner-ast.html', 'Chapter 13')
-            + ' for tool selection.'
+            + ' for the hardware constraints.'
         ),
         'example_lead': (
-            'Prompted directly, frozen Qwen2.5-3B-Instruct failed all seven fixed tasks with broken JSON or hallucinated tool names. '
-            'Even after schema validation fixed syntax, three harder tasks still picked the wrong tool.'
+            'A request can be valid JSON and still name the wrong '
+            'tool. Three of the ten new tasks exposed that difference.'
         ),
         'idea_lead': (
-            'Treat the model as a proposal generator and keep execution in Python. '
-            'Validate every argument against the schema, return a clear refusal for missing tools, and log each result before the next turn.'
+            'Qwen proposes a call. Python checks the tool name and arguments before running '
+            'it, records the result and explains why it refused an unavailable tool.'
         ),
-        'fig2_caption': 'Python controller loop around frozen Qwen2.5-3B-Instruct: JSON schema check, refusal gate for missing tools, execution receipt, and planning audit.',
-        'compare_lead': 'Compare direct prompting, the Python controller on the fixed suite, and the 10-task extension set below.',
-        'verified_lead': 'Solo Northwestern CS 461 project with frozen Qwen2.5-3B-Instruct: 0 / 7 direct -> 7 / 7 with controller -> 7 / 10 on exploratory extension tasks.',
+        'fig2_caption': 'The controller checks the format and available tools. The task itself tells us whether the choice made sense.',
+        'compare_lead': 'Compare the same seven prompts with and without the controller. Then switch to ten new tasks.',
+        'verified_lead': 'I kept Qwen2.5-3B-Instruct unchanged. The controller passed all seven original cases and seven of ten new ones.',
         'notes': (
             ('blog-weflow-03-mcp-pruner-ast.html', 'The tools an assistant can see', 13),
             ('qwen-serving-cutover.html', 'A fast reply from the standby model', 30),
@@ -1054,32 +1083,32 @@ CASE_META = {
             ('debate-engine', 'Schema-first validation'),
         ),
         'sandbox': {
-            'title': 'Compare frozen Qwen2.5-3B across direct, fixed, and extension runs',
+            'title': 'Calling a tool with Qwen2.5-3B',
             'kind': 'dots',
             'modes': (
                 {
-                    'label': 'Direct prompt (0 / 7)',
+                    'label': 'Direct prompt',
                     'passed': 0,
                     'total': 7,
-                    'tag': 'Malformed JSON / invented tool names',
-                    'strong': 'Direct prompting passed 0 of 7 fixed tasks.',
-                    'text': 'Without a controller boundary, small formatting slips and missing-tool guesses crash execution.',
+                    'tag': 'No controller',
+                    'strong': 'The model missed all seven cases.',
+                    'text': 'Some responses used invalid JSON or named tools that did not exist.',
                 },
                 {
-                    'label': 'With controller (7 / 7)',
+                    'label': 'With controller',
                     'passed': 7,
                     'total': 7,
-                    'tag': 'Schema check + explicit refusal on missing tools',
-                    'strong': 'Keeping weights frozen, the Python controller lifted the fixed suite to 7 / 7.',
-                    'text': 'Valid calls execute and return logged results; unavailable tools produce a clear structured refusal.',
+                    'tag': 'Tool and argument checks',
+                    'strong': 'The same model passed the seven original cases.',
+                    'text': 'The controller checked each request and could refuse an unavailable tool.',
                 },
                 {
-                    'label': 'Extension set (7 / 10)',
+                    'label': 'New tasks',
                     'passed': 7,
                     'total': 10,
-                    'tag': '3 planning errors despite valid JSON',
-                    'strong': 'Seven of ten new tasks passed; three valid-JSON calls chose the wrong tool.',
-                    'text': 'Schema checks eliminate syntax failures, showing that tool selection still needs task-level evaluation.',
+                    'tag': 'Tool choice on new tasks',
+                    'strong': 'Three choices were wrong even though the JSON was valid.',
+                    'text': 'The remaining seven tasks passed.',
                 },
             ),
         },
@@ -1094,25 +1123,28 @@ CASE_META = {
         'question': 'Does answer order flip a review?',
         'example_label': 'A disagreement behind a vote',
         'context_html': (
-            'A vote can hide a useful objection. JerryshuaiwuDong and I built DebateEngine to keep minority critiques alongside the verdict. '
-            + _wiki_note('blog-debate-engine.html', 'Chapter 39')
-            + ' shows what the reviewer sees. Separately, I built ReviewReceipt to hide author names and change answer order between reviewers. '
-            + _wiki_note('blog-reviewreceipt-blind.html', 'Chapter 41')
-            + ' covers that comparison. See '
+            'JerryshuaiwuDong and I built '
+            + _wiki_note('blog-debate-engine.html', 'DebateEngine')
+            + ' to preserve objections alongside a verdict. I built '
+            + _wiki_note('blog-reviewreceipt-blind.html', 'ReviewReceipt')
+            + ' separately to see whether reviewers still agree when the answers switch places.'
+        ),
+        'further_reading': (
+            'Compare the time cutoff in '
             + _wiki_planet('newspulse-cs310', 'NewsPulse')
-            + ' for another way a comparison can go wrong.'
+            + ' for another example of how a comparison can change.'
         ),
         'example_lead': (
-            'A majority summary can leave out the one critic who spotted a security risk. '
-            'In side-by-side human ratings, showing the same answer first silently inflates its win rate.'
+            'The first reviewer chooses A and the second chooses B. If we '
+            'swapped the answers between reviews, the two people may agree.'
         ),
         'idea_lead': (
-            'Validate every critique claim with Pydantic v2 and keep minority dissent into Critique Implementation Score (CIS) and SARIF alerts. '
-            'In ReviewReceipt, enforce opposite display orders across raters and lock reveals until both ballots submit.'
+            'ReviewReceipt waits for both votes, then maps each position back to the original answer. '
+            'DebateEngine keeps a separate record of objections, including the ones the majority rejected.'
         ),
-        'fig2_caption': 'Two-track pipeline: Pydantic multi-agent critique into CIS and SARIF CI (left) alongside order-masked two-ballot blind reveal (right).',
-        'compare_lead': 'Switch between a single judge, order-swapped blind human voting, and CIS + SARIF export below.',
-        'verified_lead': 'Published as DebateEngine PyPI v0.2.0 + GitHub Action with JerryshuaiwuDong, paired with my solo ReviewReceipt web app at scopecheck-zye.app.space.',
+        'fig2_caption': 'The two tools preserve different details. One keeps minority objections. The other records what each reviewer actually saw.',
+        'compare_lead': 'Switch to the two reviewers and follow answer X through both ballots.',
+        'verified_lead': 'JerryshuaiwuDong and I released DebateEngine v0.2.0 on PyPI with a GitHub Action. I built ReviewReceipt separately.',
         'notes': (
             ('blog-debate-engine.html', 'The objection that disappeared', 39),
             ('blog-reviewreceipt-blind.html', 'The same answers in reverse order', 41),
@@ -1125,32 +1157,32 @@ CASE_META = {
             ('artisk-agent-product', 'React & TypeScript review UI'),
         ),
         'sandbox': {
-            'title': 'Compare single-judge drift against order-masked blind voting',
+            'title': 'Two votes for the same answer',
             'kind': 'rooms',
             'modes': (
                 {
-                    'label': 'Single LLM judge',
+                    'label': 'One judge',
                     'query': 'Unmasked single pass · Answer X shown first',
                     'rows': (
                         ('Position bias', 'Picks top option without order check', 'stop'),
                         ('Minority security risk', 'Dropped during consensus summary', 'stop'),
                     ),
-                    'strong': 'A single pass can favor screen position and erase the lone useful objection.',
-                    'text': 'Without schema tracking or order flips, reviewers cannot tell quality from layout bias.',
+                    'strong': 'A single verdict can hide an objection.',
+                    'text': 'One ordering gives no comparison for position effects.',
                 },
                 {
-                    'label': 'Blind /blind room',
-                    'query': 'order1 != order2 · identities locked until 2 ballots',
+                    'label': 'Two reviewers',
+                    'query': 'Names stay hidden until both reviewers vote',
                     'rows': (
-                        ('Rater 1 sees [X, Y]', 'Votes A -> mapped back to Answer X', 'open'),
-                        ('Rater 2 sees [Y, X]', 'Votes B -> mapped back to Answer X', 'open'),
-                        ('Reveal lock', 'Unlocked after 2 ballots · Consistent win', 'open'),
+                        ('Rater 1 sees [X, Y]', 'Chooses A · Answer X', 'open'),
+                        ('Rater 2 sees [Y, X]', 'Chooses B · Answer X', 'open'),
+                        ('Reveal lock', 'Opens after both votes', 'open'),
                     ),
-                    'strong': 'Both raters chose Answer X even after its screen position flipped.',
-                    'text': 'Mapping each vote back to the canonical answer cancels left/right position bias.',
+                    'strong': 'Both reviewers chose X.',
+                    'text': 'Swapping the order lets us compare their votes by answer. Two votes cannot rule out position bias.',
                 },
                 {
-                    'label': 'CIS + SARIF export',
+                    'label': 'Export objections',
                     'query': 'DebateEngine v0.2.0 · Pydantic v2 schema',
                     'rows': (
                         ('Minority dissent', 'Retained alongside verdict (critic ID stripped)', 'open'),
@@ -1172,25 +1204,28 @@ CASE_META = {
         'question': 'Test a forecast without peeking',
         'example_label': 'A forecast with a look ahead',
         'context_html': (
-            'Could a prediction made on Monday use information from Tuesday? For our Northwestern CS 310 team project, I wrote the backtest so it could train only on earlier dates. '
-            + _wiki_note('blog-newspulse-cs310.html', 'Chapter 48')
-            + ' compares the results with always predicting a rise. I also built the command-line workflow and static demo described in '
-            + _wiki_note('blog-newspulse-02-keep-the-run-together.html', 'Chapter 49')
-            + '. For a separate evaluation issue, see '
-            + _wiki_planet('osef-video-evidence', 'OSEF · arXiv v3')
+            'Could Monday’s forecast use Tuesday’s news? For our Northwestern CS 310 team, I wrote a '
+            + _wiki_note('blog-newspulse-cs310.html', 'backtest')
+            + ' that trains only on earlier dates, plus the '
+            + _wiki_note('blog-newspulse-02-keep-the-run-together.html', 'command-line workflow and demo')
             + '.'
         ),
+        'further_reading': (
+            'The '
+            + _wiki_planet('osef-video-evidence', 'OSEF')
+            + ' project shows how a different choice of reference times changes a score.'
+        ),
         'example_lead': (
-            'Compute sentiment z-scores across the whole month first, and Monday’s model quietly learns Friday’s rally. '
-            'The backtest chart climbs smoothly until live headlines arrive.'
+            'Suppose we compare Monday’s headlines with the average for '
+            'the whole week. Friday’s news now affects Monday’s score.'
         ),
         'idea_lead': (
-            'Move the cutoff forward one trading day at a time: fit on prior dates (< t), score decision-date headlines, and evaluate on day t + lag. '
-            'Check schemas between stages and compare against an always-up baseline.'
+            'Move forward one trading day at a time. Fit the model on earlier dates, score today’s '
+            'headlines and check the outcome later. Compare it with always predicting a rise.'
         ),
-        'fig2_caption': 'Walk-forward 3-stage pipeline (sentiment -> correlation -> signal) with strict < t fitting, schema checks, and always-up baseline.',
-        'compare_lead': 'Toggle between a leaky full-window split and a strict walk-forward cutoff below.',
-        'verified_lead': 'Reproducible via the standalone static fixture demo (newspulse-cs310-demo) and stage-validated CLI independently of our team AWS stack.',
+        'fig2_caption': 'Each stage checks its input before passing the result along. The training cutoff moves with the forecast date.',
+        'compare_lead': 'Move the cutoff and watch which dates enter training.',
+        'verified_lead': 'The static demo replays a sample. The command-line tool checks each stage and can run separately from our team’s AWS setup.',
         'notes': (
             ('blog-newspulse-cs310.html', 'The last headline before the cutoff', 48),
             ('blog-newspulse-02-keep-the-run-together.html', 'Keeping a backtest together', 49),
@@ -1202,28 +1237,28 @@ CASE_META = {
             ('debate-engine', 'Honest benchmark baselines'),
         ),
         'sandbox': {
-            'title': 'Compare a leaky window against a strict walk-forward cutoff',
+            'title': 'What was known on Monday?',
             'kind': 'route',
             'modes': (
                 {
-                    'label': 'Leaky split (peeks ahead)',
+                    'label': 'Full window',
                     'steps': (
-                        ('Scaler & fit', 'Uses Days t-3 .. t+2', 'stop'),
-                        ('Score Day t', 'Knows future volatility', 'stop'),
-                        ('Backtest lift', 'Artificially inflated', 'warn'),
+                        ('Fit the model', 'Include two future days', 'stop'),
+                        ('Score Day t', 'Later data included', 'stop'),
+                        ('Evaluation', 'Possible bias', 'warn'),
                     ),
-                    'strong': 'Fitting across future trading days hides leakage behind an impressive chart.',
-                    'text': 'In live markets, tomorrow’s mean and variance are unavailable when today’s signal runs.',
+                    'strong': 'Later dates influence an earlier forecast.',
+                    'text': 'Monday’s score depends on information that was unavailable on Monday.',
                 },
                 {
-                    'label': 'Walk-forward (< t only)',
+                    'label': 'Earlier dates only',
                     'steps': (
                         ('Fit (< t)', 'Prior trading days only', 'pass'),
-                        ('Score Day t', 'Decision-date headlines', 'pass'),
-                        ('Eval (t + lag)', 'Vs. always-up baseline', 'pass'),
+                        ('Score Day t', 'Today’s headlines', 'pass'),
+                        ('Check later', 'Vs. always-up baseline', 'pass'),
                     ),
-                    'strong': 'Each trading day sees strictly earlier history and faces an always-up baseline.',
-                    'text': 'Stage schema checks between sentiment, correlation, and signal catch partial caches before scoring.',
+                    'strong': 'Each forecast uses only earlier training dates.',
+                    'text': 'Always predicting a rise gives us a simple benchmark.',
                 },
             ),
         },
@@ -1238,23 +1273,26 @@ CASE_META = {
         'question': 'Which sales leads merit follow-up?',
         'example_label': 'A good match with a stale address',
         'context_html': (
-            'A promising buyer may have an outdated email address. I designed a prototype scorecard at Wenzhou-Kean University that separates product fit, buyer identity and contact quality. I also built the dashboard and import templates for human review. '
-            + _wiki_note('blog-email-02-sha256-approval.html', 'Chapter 26')
-            + ' covers approval before sending. For the customer-facing side of product work, see '
+            'An outdated address can hide a promising buyer. At Wenzhou-Kean University, I designed a scorecard that separates product fit, buyer identity and contact quality.'
+        ),
+        'further_reading': (
+            'The '
+            + _wiki_note('blog-email-02-sha256-approval.html', 'draft review')
+            + ' comes before sending. For the buyer’s view, see '
             + _wiki_planet('spartina-studio', 'Spartina Studio')
             + '.'
         ),
         'example_lead': (
-            'Two providers find the same importer: one lists ten outdated email addresses while the other lists one active buyer email. '
-            'A single blended score rewards raw volume and sends outreach to dead inboxes.'
+            'One provider lists ten outdated addresses for an importer. Another lists '
+            'one current address. Counting contacts puts the longer list first.'
         ),
         'idea_lead': (
-            'Score product fit, buyer identity, and contact freshness on three separate axes and preserve source URLs in every export. '
-            'Hold drafted multilingual quote requests behind human sign-off before sending.'
+            'Reviewers can check the buyer, the product fit and the contact details separately. Each '
+            'exported row links to its source. A person reviews the draft before it can go out.'
         ),
-        'fig2_caption': 'Five-provider lead ingestion into the separated 3-axis scorecard (product fit, buyer identity, contact quality), source-linked CSV export, and human outreach sign-off.',
-        'compare_lead': 'Compare a single blended contact score against the separated 3-axis scorecard on two providers below.',
-        'verified_lead': 'Built the proof-of-concept scorecard, review dashboard, CSV templates, and CRM field mappings demonstrated to stakeholders by the project founder across 5 providers.',
+        'fig2_caption': 'Records from five providers feed a shortlist. A source link lets reviewers check a contact before approving a draft.',
+        'compare_lead': 'Compare a ranking based on counts with a review of each contact.',
+        'verified_lead': 'I built the prototype dashboard, scorecard, CSV templates and field mappings. The project founder demonstrated the workflow to stakeholders.',
         'notes': (
             ('blog-email-02-sha256-approval.html', 'One word after approval', 26),
             ('blog-universal-email-mcp.html', 'A draft and a missing reply', 25),
@@ -1266,29 +1304,29 @@ CASE_META = {
             ('financial-rag', 'Source-pinned record inspection'),
         ),
         'sandbox': {
-            'title': 'Compare two data providers finding the same overseas buyer',
+            'title': 'One buyer, two contact lists',
             'kind': 'rooms',
             'modes': (
                 {
-                    'label': 'Blended count score',
+                    'label': 'Count addresses',
                     'query': 'Single score = product keywords + email count',
                     'rows': (
-                        ('Provider A (10 stale emails)', 'Ranked #1 · High volume hides bounces', 'stop'),
-                        ('Provider B (1 current email)', 'Ranked #2 · Buried despite clean contact', 'warn'),
+                        ('Provider A (10 stale emails)', 'First by count', 'stop'),
+                        ('Provider B (1 current email)', 'Second by count', 'warn'),
                     ),
-                    'strong': 'Rewarding raw contact volume promotes stale email lists over real buyers.',
-                    'text': 'Sales reps waste hours chasing bounced addresses or discarding strong importers.',
+                    'strong': 'Ten outdated addresses outrank one current address.',
+                    'text': 'The count hides whether anyone is reachable.',
                 },
                 {
-                    'label': 'Separated 3-axis scorecard',
+                    'label': 'Check each source',
                     'query': 'Product fit · Buyer identity · Contact quality (source kept)',
                     'rows': (
                         ('Product fit & identity', 'Strong match kept on shortlist with source URL', 'open'),
                         ('Contact quality', 'Provider B wins · Stale emails flagged separately', 'open'),
                         ('Outreach draft', 'Held for human sign-off before sending', 'open'),
                     ),
-                    'strong': 'A stale email never erases a high-fit buyer, and bad contacts never inflate product fit.',
-                    'text': 'Reviewers open the original source link, verify the buyer, and approve outreach manually.',
+                    'strong': 'Keep the buyer and flag the outdated addresses.',
+                    'text': 'A reviewer checks the current address before approving a draft.',
                 },
             ),
         },
@@ -1303,23 +1341,26 @@ CASE_META = {
         'question': 'Why stockouts fool demand models',
         'example_label': 'Zero sales on an empty shelf',
         'context_html': (
-            'Zero sales on Tuesday can mean the last unit sold on Monday. As AI Technical Lead at Wenzhou-Kean University, I defined the shared catalog search interface and checked nine product codes across channels. I also designed a backtest for reorder estimates. Compare the '
+            'An empty shelf can make a busy day look quiet. At Wenzhou-Kean University, I defined a shared catalog search and designed a backtest for reorder forecasts.'
+        ),
+        'further_reading': (
+            'Compare the '
             + _wiki_planet('wku-overseas-lead-qualification', 'Overseas Lead Scorecard')
-            + ' and the time-based evaluation in '
-            + _wiki_note('blog-newspulse-cs310.html', 'Chapter 48')
-            + '.'
+            + ' and how '
+            + _wiki_note('blog-newspulse-cs310.html', 'NewsPulse')
+            + ' checks forecasts against later results.'
         ),
         'example_lead': (
-            'A store sells its last unit on Monday and records zero sales on Tuesday. '
-            'A raw sales log treats Tuesday as zero customer demand, teaching the model to under-order on busy days.'
+            'A shop sells its last unit on Monday. Tuesday’s sales show '
+            'zero, even if customers came in looking for the item.'
         ),
         'idea_lead': (
-            'Share one catalog search layer across support, inventory, and copy while flagging nine duplicate product codes and stockout days before modeling. '
-            'Check how often observed demand stays at or below dated P50, P80, and P90 forecasts.'
+            'Flag days when the product sold out. Then compare each forecast with later demand where '
+            'it can be observed. A 90th percentile forecast should cover about nine days in ten.'
         ),
-        'fig2_caption': 'Shared catalog search, duplicate-code and stockout flagging, and P50 / P80 / P90 walk-forward quantile calibration.',
-        'compare_lead': 'Compare fitting on raw zero-sales logs against flagging stockouts and auditing P90 quantile coverage.',
-        'verified_lead': 'Audited 9 duplicate product IDs across 3 workflows (support, inventory, copy) with a dated P50 / P80 / P90 walk-forward evaluation design.',
+        'fig2_caption': 'A shared catalog keeps the same product code attached to support, stock and copywriting records.',
+        'compare_lead': 'These sample days illustrate the target. They do not measure a change in sales.',
+        'verified_lead': 'I checked nine product codes and designed a backtest for the 50th, 80th and 90th percentiles. The dots illustrate how to read coverage.',
         'notes': (
             ('blog-newspulse-cs310.html', 'The last headline before the cutoff', 48),
             ('06-evaluation-labels-before-scores.html', 'Where a score hides a mistake', 6),
@@ -1331,24 +1372,24 @@ CASE_META = {
             ('newspulse-cs310', 'Walk-forward backtest calibration'),
         ),
         'sandbox': {
-            'title': 'Check how stockout days skew demand forecasts',
+            'title': 'When the shelf is empty',
             'kind': 'dots',
             'modes': (
                 {
-                    'label': 'Raw log (stockout = 0)',
+                    'label': 'Sample forecast',
                     'passed': 6,
                     'total': 10,
-                    'tag': 'Stockout Tuesday treated as 0 demand · 9 duplicate codes unflagged',
-                    'strong': 'Treating stockout days as zero demand pulls reorder targets too low.',
-                    'text': 'Observed busy-day demand exceeds the forecast far more often than the target 1-in-10 rate.',
+                    'tag': 'Example · Days within the forecast',
+                    'strong': 'In this illustration, demand exceeds the forecast on four days.',
+                    'text': 'A store that sells out cannot record every purchase a customer wanted to make.',
                 },
                 {
-                    'label': 'Flagged stockout + P90',
+                    'label': 'Coverage target',
                     'passed': 9,
                     'total': 10,
-                    'tag': 'Stockouts & promos flagged · 9 duplicate codes audited · P90 target',
-                    'strong': 'A calibrated 90th percentile forecast covers demand about 9 periods in 10.',
-                    'text': 'Flagging stockouts, promotions, and duplicate product IDs keeps walk-forward calibration honest.',
+                    'tag': 'Target · Days within the forecast',
+                    'strong': 'The target is about nine days in ten.',
+                    'text': 'This is the coverage a 90th percentile forecast aims for. The backtest would measure actual coverage.',
                 },
             ),
         },
@@ -1475,15 +1516,15 @@ def _render_sandbox_state(kind, mode):
         v0, v1, v2 = mode['vals']
         return (
             '<div class="sb-table-wrap">'
-            '<table class="sb-table"><caption>Horizon Photonics · revenue by division ($ millions)</caption>'
-            '<thead><tr><th>Division</th><th>Jan 2025</th><th>Jan 2024</th></tr></thead>'
+            '<table class="sb-table"><caption>Sample · Horizon Photonics revenue ($ millions)</caption>'
+            f'<thead><tr><th scope="col">Division</th><th scope="col"{c0}>Jan 2025</th><th scope="col"{c1}>Jan 2024</th></tr></thead>'
             '<tbody>'
-            f'<tr><th>Data Center Compute</th><td{c0}>$11,240</td><td{c1}>$6,530</td></tr>'
-            '<tr><th>Networking</th><td>$2,190</td><td>$1,810</td></tr>'
-            f'<tr{row3_cls}><th>Sovereign Cloud</th><td>$1,390</td><td>$1,070</td></tr>'
+            f'<tr><th scope="row">Data Center Compute</th><td{c0}>$11,240</td><td{c1}>$6,530</td></tr>'
+            f'<tr><th scope="row">Networking</th><td{c0}>$2,190</td><td{c1}>$1,810</td></tr>'
+            f'<tr{row3_cls}><th scope="row">Sovereign Cloud</th><td{c0}>$1,390</td><td{c1}>$1,070</td></tr>'
             '</tbody></table>'
             '<div class="sb-share-block">'
-            f'<div class="sb-share-head"><span>{escape(mode["eq"])}</span><strong>{escape(mode["share_pct"])}</strong></div>'
+            f'<div class="sb-share-head"><span>{escape(mode["eq"])}</span><strong>= {escape(mode["share_pct"])}</strong></div>'
             '<div class="sb-share-bar" aria-hidden="true">'
             f'<span class="sb-seg-a" style="width:{mode["share_w"]}"></span>'
             f'<span class="sb-seg-b" style="width:{mode["other_w"]}"></span>'
@@ -1505,12 +1546,12 @@ def _render_sandbox_state(kind, mode):
         yaw = mode['yaw']
         pitch = mode['pitch']
         return (
-            f'<div class="sb-case3d is-{mid}" style="--yaw:{yaw}deg;--pitch:{pitch}deg">'
+            f'<div class="sb-case3d is-{mid}" style="--yaw:{yaw}deg;--pitch:{pitch}deg;--glint:{50-yaw}%">'
             '<div class="sb-stage3d">'
             '<div class="sb-phone-card">'
             '<div class="sb-camera-island"><span class="sb-lens"></span><span class="sb-lens"></span><span class="sb-lens"></span><span class="sb-rim-tag">Raised rim</span></div>'
             '<div class="sb-glare" aria-hidden="true"></div>'
-            '<div class="sb-phone-art"><span>Spartina Studio</span><small>3D PBR · TPU Edge</small></div>'
+            '<div class="sb-phone-art"><span>Spartina Studio</span><small>Case preview</small></div>'
             '</div>'
             '<div class="sb-contact-shadow" aria-hidden="true"></div>'
             '</div>'
@@ -1545,7 +1586,7 @@ def _render_sandbox_state(kind, mode):
         return (
             '<div class="sb-dots-panel">'
             f'<div class="sb-dots-head"><span>{escape(mode["tag"])}</span><b>{passed} / {total}</b></div>'
-            f'<div class="sb-dots" role="img" aria-label="{passed} of {total} passed">{dots}</div>'
+            f'<div class="sb-dots" aria-hidden="true">{dots}</div>'
             '</div>'
             f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
         )
@@ -1556,19 +1597,19 @@ def _render_sandbox_state(kind, mode):
 def _render_sandbox(slug, meta):
     sb = meta['sandbox']
     buttons = ''.join(
-        f'<button type="button" data-sb-btn="{i}" aria-pressed="{"true" if i == 0 else "false"}">'
+        f'<button type="button" data-sb-btn="{i}" aria-controls="case-state-{i}" aria-pressed="{"true" if i == 0 else "false"}">'
         f'{escape(m["label"])}</button>'
         for i, m in enumerate(sb['modes'])
     )
     states = ''.join(
-        f'<div class="sb-state" data-sb-state="{i}"{"" if i == 0 else " hidden"}>'
+        f'<div class="sb-state" id="case-state-{i}" data-sb-state="{i}"{"" if i == 0 else " hidden"}>'
         f'{_render_sandbox_state(sb["kind"], m)}</div>'
         for i, m in enumerate(sb['modes'])
     )
     return (
         f'<figure class="case-sandbox" data-sandbox="{slug}">'
         '<div class="sb-bar">'
-        f'<span class="sb-title">{escape(sb["title"])}</span>'
+        f'<span class="sb-title" id="case-demo-title">{escape(sb["title"])}</span>'
         f'<div class="sb-toggle" role="group" aria-label="Choose a condition">{buttons}</div>'
         '</div>'
         f'<div class="sb-body" aria-live="polite" aria-atomic="true">{states}</div>'
@@ -1586,7 +1627,7 @@ def _render_wings_and_bars(slug, meta):
         '<nav class="orbital-bar" aria-label="Planetary orbit navigation">'
         f'<a class="orbital-bar-link is-prev" href="{prev_slug}.html">'
         f'<span aria-hidden="true">←</span><span>{escape(prev_meta["short_nav"])}</span></a>'
-        f'<a class="orbital-bar-hub" href="{sky_href}">◎ 3D Orbit</a>'
+        f'<a class="orbital-bar-hub" href="{sky_href}">◎ Star map</a>'
         f'<a class="orbital-bar-link is-next" href="{next_slug}.html">'
         f'<span>{escape(next_meta["short_nav"])}</span><span aria-hidden="true">→</span></a>'
         '</nav>'
@@ -1614,22 +1655,22 @@ def _render_wings_and_bars(slug, meta):
         f'style="--wing-ink:{prev_meta["color"]};--wing-pigment:{prev_meta["pigment"]}">'
         f'<div class="horizon-arc">{_horizon_planet_svg(prev_slug, "prev", prev_meta.get("ringed", False))}</div>'
         '<div class="horizon-meta">'
-        '<span class="horizon-dir">← Orbit West</span>'
+        '<span class="horizon-dir">← Previous project</span>'
         f'<strong class="horizon-name">{escape(prev_meta["short_name"])}</strong>'
         f'<span class="horizon-q">{escape(prev_meta["question"])}</span>'
         '</div></a>'
         '<div class="wing-sticky">'
-        '<nav class="planet-outline" aria-label="On this planet">'
-        '<div class="wing-heading">On this planet</div>'
+        '<nav class="planet-outline" aria-label="On this page">'
+        '<div class="wing-heading">On this page</div>'
         '<ol class="outline-milestones">'
         '<li><a href="#sec-context" data-role="c"><span class="role-dot" aria-hidden="true"></span>Context</a></li>'
+        '<li><a href="#sec-compare" data-role="t"><span class="role-dot" aria-hidden="true"></span>Try it</a></li>'
         '<li><a href="#sec-example" data-role="e"><span class="role-dot" aria-hidden="true"></span>Example</a></li>'
         '<li><a href="#sec-idea" data-role="d"><span class="role-dot" aria-hidden="true"></span>Idea</a></li>'
-        '<li><a href="#sec-compare" data-role="t"><span class="role-dot" aria-hidden="true"></span>Try It</a></li>'
-        '<li><a href="#sec-verified" data-role="v"><span class="role-dot" aria-hidden="true"></span>Verified</a></li>'
+        '<li><a href="#sec-verified" data-role="v"><span class="role-dot" aria-hidden="true"></span>Evidence</a></li>'
         '</ol>'
         '<div class="local-constellation">'
-        '<div class="wing-heading">Local constellation</div>'
+        '<div class="wing-heading">Connections</div>'
         f'<div class="constellation-slot" data-constellation="{slug}" '
         f'data-planet-name="{escape(meta["short_nav"], quote=True)}" '
         f'data-planet-color="{meta["color"]}" data-planet-pigment="{meta["pigment"]}">'
@@ -1645,7 +1686,7 @@ def _render_wings_and_bars(slug, meta):
         f'data-caption="{escape(next_meta["question"], quote=True)}" '
         f'style="--wing-ink:{next_meta["color"]};--wing-pigment:{next_meta["pigment"]}">'
         '<div class="horizon-meta">'
-        '<span class="horizon-dir">Orbit East →</span>'
+        '<span class="horizon-dir">Next project →</span>'
         f'<strong class="horizon-name">{escape(next_meta["short_name"])}</strong>'
         f'<span class="horizon-q">{escape(next_meta["question"])}</span>'
         '</div>'
@@ -1653,16 +1694,16 @@ def _render_wings_and_bars(slug, meta):
         '<div class="wing-sticky">'
         '<div class="planet-graph-panel">'
         '<div class="graph-block">'
-        '<div class="wing-heading">Linked Engineering Notes <small>(Moons)</small></div>'
+        '<div class="wing-heading">Engineering Notes</div>'
         f'<ul class="graph-list note-links">{note_items}</ul>'
         '</div>'
         '<div class="graph-block">'
-        '<div class="wing-heading">Connected Planets <small>(Backlinks &amp; Outlinks)</small></div>'
+        '<div class="wing-heading">Related projects</div>'
         f'<ul class="graph-list planet-links">{conn_items}</ul>'
         '</div>'
         f'<a class="cosmic-cta" href="{sky_href}">'
         '<span class="cosmic-cta-orb" aria-hidden="true"></span>'
-        '<span>Explore in 3D Knowledge Universe ↗</span></a>'
+        '<span>Show on the star map ↗</span></a>'
         '</div></div></aside>'
     )
 
@@ -1671,16 +1712,16 @@ def _render_wings_and_bars(slug, meta):
         '<summary>Related projects and notes</summary>'
         '<div class="mobile-connections-body">'
         '<div class="graph-block">'
-        '<div class="wing-heading">Linked Engineering Notes (Moons)</div>'
+        '<div class="wing-heading">Engineering Notes</div>'
         f'<ul class="graph-list note-links">{note_items}</ul>'
         '</div>'
         '<div class="graph-block">'
-        '<div class="wing-heading">Connected Planets</div>'
+        '<div class="wing-heading">Related projects</div>'
         f'<ul class="graph-list planet-links">{conn_items}</ul>'
         '</div>'
         f'<a class="cosmic-cta" href="{sky_href}">'
         '<span class="cosmic-cta-orb" aria-hidden="true"></span>'
-        '<span>Explore in 3D Knowledge Universe ↗</span></a>'
+        '<span>Show on the star map ↗</span></a>'
         '</div></details>'
     )
 
@@ -1695,7 +1736,7 @@ def _pop_section(html, pattern):
 
 
 def revise(text, slug, work):
-    title, role, caption = CASES[slug]
+    title, demo_label, caption = CASES[slug]
     meta = CASE_META[slug]
     title_esc, caption_esc = escape(title), escape(caption)
     fig2_caption_esc = escape(meta['fig2_caption'])
@@ -1715,39 +1756,46 @@ def revise(text, slug, work):
     text = text.replace('Practicum contributor (Forge) &amp; author (CS 496)', 'Northwestern Forge contributor · CS 496 prototype author')
     text = text.replace('Builder · Zhentong Ye', 'Independent project')
 
-    if not work:
-        if slug in {'artisk-agent-product', 'qwen-tool-call-controller', 'wku-ecommerce-agent', 'wku-overseas-lead-qualification'}:
-            link = re.search(r'<div class="hero-actions">(.*?)</div>', text, re.S)
-            if link:
-                dest = re.search(r'href="([^"]+)"', link[1])[1]
-                label = {
-                    'artisk-agent-product': 'Related project · Search a financial report',
-                    'qwen-tool-call-controller': 'Related project · Running a large model locally',
-                    'wku-ecommerce-agent': 'Related project · Checking sales leads',
-                    'wku-overseas-lead-qualification': 'Related project · 3D product customization',
-                }[slug]
-                text = text.replace(link[0], '').replace(
-                    '<a class="return"',
-                    f'<a class="related-case" href="{dest}">{label} →</a><a class="return"',
-                    1,
-                )
+    # Every case can be opened from a résumé. Make the local example the first
+    # action, keeping the homepage example in the breadcrumb and the original
+    # references in the links menu.
+    local_demo = f'<a class="primary-link" href="#sec-compare">{demo_label} ↓</a>'
 
-        def more_links(m):
-            actions = re.findall(r'<a .*?</a>', m[1], re.S)
-            if not actions:
-                return m[0]
-            if slug == 'heterogeneous-systems':
-                actions.insert(0, '<a href="../blog-strata-01-moe-offload.html">Where the model fits →</a>')
-            if slug == 'osef-video-evidence':
-                actions.sort(key=lambda a: 'arxiv.org/abs/2607.29401v3' not in a)
-            first = re.sub(r' class="primary-link"', '', actions.pop(0))
-            first = re.sub(r'\s*<span>→</span>', ' →', first)
-            first = first.replace('<a ', '<a class="primary-link" ', 1)
-            first = re.sub(r'Read Part [IVX]+', 'Read my notes', first)
-            extra = '<details><summary>More links</summary><div>' + ''.join(actions) + '</div></details>' if actions else ''
-            return '<div class="hero-actions">' + first + extra + '</div>'
+    # The publisher nests archived links in a single <details> for featured
+    # work. Read both formats so each destination appears just once.
+    hero = re.search(r'<div class="hero-actions">((?:<details>.*?</details>|<a .*?</a>|\s+)*)</div>', text, re.S)
+    if not hero:
+        raise ValueError('Missing project links for ' + slug)
+    links = {}
+    for action in re.findall(r'<a .*?</a>', hero[1], re.S):
+        href = re.search(r'href="([^"]+)"', action)[1]
+        if work and href == f'../index.html#{work.key}':
+            continue
+        clean = re.sub(r' class="primary-link"', '', action)
+        clean = re.sub(r'\s*<span>→</span>', ' →', clean)
+        if not work:
+            clean = re.sub(r'Read Part [IVX]+', 'Read my notes', clean)
+        links.setdefault(href, clean)
 
-        text = re.sub(r'<div class="hero-actions">(.*?)</div>', more_links, text, count=1, flags=re.S)
+    related_label = {
+        'artisk-agent-product': 'Related project · Search a financial report',
+        'qwen-tool-call-controller': 'Related project · Running a large model locally',
+        'wku-ecommerce-agent': 'Related project · Checking sales leads',
+        'wku-overseas-lead-qualification': 'Related project · 3D product customization',
+    }.get(slug)
+    if related_label:
+        dest = next(iter(links))
+        del links[dest]
+        text = text.replace('<a class="return"',
+                            f'<a class="related-case" href="{dest}">{related_label} →</a><a class="return"', 1)
+    if slug == 'heterogeneous-systems':
+        links = {'../blog-strata-01-moe-offload.html': '<a href="../blog-strata-01-moe-offload.html">Where the model fits →</a>', **links}
+    if slug == 'financial-rag' and '../browser-rag/inspector.html' in links:
+        labs = '../browser-rag/inspector.html'
+        links = {labs: links[labs], **links}
+    first = links.pop(next(iter(links))) if links else ''
+    extra = '<details><summary>More links</summary><div>' + ''.join(links.values()) + '</div></details>' if links else ''
+    text = text.replace(hero[0], f'<div class="hero-actions">{local_demo}{first}{extra}</div>', 1)
 
     scope_block, text = _pop_section(text, r'<section [^>]*id="project-scope"[^>]*>.*?</section>')
     if scope_block:
@@ -1840,18 +1888,30 @@ def revise(text, slug, work):
     if decomp_block:
         tech_drawer_html = (
             '<details class="tech-drawer">'
-            '<summary>System components &amp; code contract</summary>'
+            '<summary>Implementation details</summary>'
             f'<div class="tech-drawer-body">{decomp_block}</div>'
             '</details>'
         )
 
     orbital_bar, left_wing, right_wing, mobile_drawer = _render_wings_and_bars(slug, meta)
 
+    further_reading = (
+        f'<p class="case-reading-links">{meta["further_reading"]}</p>'
+        if meta.get('further_reading') else ''
+    )
     five_sections = (
         '<section class="passage" data-role="c" id="sec-context">'
         '<header class="tagline"><span class="tag">Context</span>'
-        '<span class="tagline-hint">The problem and my role</span></header>'
+        '</header>'
         f'{scope_block}'
+        '</section>'
+
+        '<section class="passage" data-role="t" id="sec-compare" tabindex="-1" aria-labelledby="case-demo-title">'
+        '<header class="tagline"><span class="tag">Try it</span>'
+        f'<span class="tagline-hint">{escape(meta["compare_lead"])}</span></header>'
+        f'{_render_sandbox(slug, meta)}'
+        '<nav class="demo-exit" aria-label="Project sections">'
+        '<a href="#brief-title">↑ Project overview</a><a href="#sec-example">View diagram ↓</a></nav>'
         '</section>'
 
         '<section class="passage" data-role="e" id="sec-example">'
@@ -1865,19 +1925,12 @@ def revise(text, slug, work):
         '<header class="tagline"><span class="tag">Idea</span>'
         '<span class="tagline-hint">How it works</span></header>'
         f'<p class="passage-lead">{meta["idea_lead_html"] if "idea_lead_html" in meta else escape(meta["idea_lead"])}</p>'
-        f'{fig2_html}'
+        f'{fig2_html}{further_reading}'
         f'{deep_figures_html}'
         '</section>'
 
-        '<section class="passage" data-role="t" id="sec-compare">'
-        '<header class="tagline"><span class="tag">Try It</span>'
-        '<span class="tagline-hint">Compare two outcomes</span></header>'
-        f'<p class="passage-lead">{escape(meta["compare_lead"])}</p>'
-        f'{_render_sandbox(slug, meta)}'
-        '</section>'
-
         '<section class="passage" data-role="v" id="sec-verified">'
-        '<header class="tagline"><span class="tag">Verified</span>'
+        '<header class="tagline"><span class="tag">Evidence</span>'
         '<span class="tagline-hint">Results and limits</span></header>'
         f'<p class="passage-lead">{escape(meta["verified_lead"])}</p>{_source_link(slug)}'
         f'{summary_block}'

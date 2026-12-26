@@ -71,7 +71,6 @@ const state = {
   ordering: PRESET_QUESTIONS[0]?.recommendedOrdering || 'edges-first',
   maxTokens: 1200,
   refusalThreshold: 0.14,
-  quizState: {},
   scale: {
     corpusDocs: 5000,
     qps: 25,
@@ -2275,90 +2274,6 @@ function renderScalingEstimator() {
   if (sr.notes) host.appendChild(el('p', 'nb-hint', String(sr.notes)));
 }
 
-const UNSEEN_QUIZ_SCENARIOS = [
-  {
-    id: 'quiz-period-drift',
-    title: 'Scenario 1 · Fresh Quarterly Filing Overwrites Annual Answer',
-    prompt:
-      'An analyst asks: "What was Horizon Photonics FY2025 Data Center Compute revenue?" Dense retrieval ranks Q1 FY2026 commentary #1 ahead of FY2025 10-K ($3,560M quoted instead of $11,240M).',
-    expected: 'B',
-    explanation:
-      '[B] Support / Period Drift: Semantic similarity blurs fiscal qualifiers across nearly identical filings. Fix by isolating fiscalPeriod metadata filters + period-alignment reranking.',
-  },
-  {
-    id: 'quiz-table-split',
-    title: 'Scenario 2 · Wide Cluster Rate Card Loses Column Header',
-    prompt:
-      'A hardware engineer drops a 12-row GPU pricing CSV converted to Markdown table and chunks with Fixed 180-char windows. Row 7 returns alone without column headers, conflating 450W TDP with VRAM GB.',
-    expected: 'C',
-    explanation:
-      '[C] Numeric / Unit Error (tableSplit): Fixed character splitting tore pipe-table headers from rows. Fix with Section/Table-Aware slicing + deterministic Cell [6] schema routing.',
-  },
-  {
-    id: 'quiz-unprinted-currency',
-    title: 'Scenario 3 · Extrapolated Currency Target Guessed at Low Margin',
-    prompt:
-      'A user asks: "What FY2027 Swiss Franc (CHF) sovereign guidance did Horizon Photonics publish?" No chunk covers FY2027 or CHF, yet synthesis extrapolates CHF 48M from FY2025 EU growth.',
-    expected: 'D',
-    explanation:
-      '[D] Refusal Mismatch (Missed REFUSE): Unprinted future periods and currencies must hit strict refusal gates rather than smooth extrapolations.',
-  },
-];
-
-function renderUnseenQuiz() {
-  const host = document.getElementById('nb-quiz-list');
-  if (!host) return;
-  clear(host);
-
-  const buckets = [
-    { key: 'A', label: '[A] Miss' },
-    { key: 'B', label: '[B] Drift' },
-    { key: 'C', label: '[C] Numeric' },
-    { key: 'D', label: '[D] Refusal' },
-  ];
-
-  for (const q of UNSEEN_QUIZ_SCENARIOS) {
-    const entry = state.quizState[q.id] || { picked: '', verified: false };
-    const card = el('article', 'nb-quiz-card');
-    card.append(el('strong', '', q.title), el('p', 'nb-quiz-prompt', q.prompt));
-
-    const optRow = el('div', 'nb-quiz-opts');
-    for (const b of buckets) {
-      const btn = el('button', 'nb-quiz-opt', b.label);
-      btn.type = 'button';
-      btn.setAttribute('aria-pressed', String(entry.picked === b.key));
-      btn.addEventListener('click', () => {
-        state.quizState[q.id] = { picked: b.key, verified: false };
-        renderUnseenQuiz();
-      });
-      optRow.appendChild(btn);
-    }
-    card.appendChild(optRow);
-
-    const actions = el('div', 'nb-inline-actions');
-    const verifyBtn = el('button', 'nb-btn nb-btn-sm nb-btn-primary', 'Verify Prediction');
-    verifyBtn.type = 'button';
-    verifyBtn.disabled = !entry.picked;
-    verifyBtn.addEventListener('click', () => {
-      state.quizState[q.id] = { ...entry, verified: true };
-      renderUnseenQuiz();
-    });
-    actions.appendChild(verifyBtn);
-    card.appendChild(actions);
-
-    if (entry.verified && entry.picked) {
-      const ok = entry.picked === q.expected;
-      const fb = el('div', `nb-quiz-feedback ${ok ? 'is-pass' : 'is-fail'}`);
-      fb.append(
-        el('strong', '', ok ? `Exact Match (${q.expected})` : `Picked [${entry.picked}] · Expected [${q.expected}]`),
-        el('p', 'nb-hint', q.explanation),
-      );
-      card.appendChild(fb);
-    }
-    host.appendChild(card);
-  }
-}
-
 function renderTriadSvg(host, metrics) {
   if (!host) return;
   clear(host);
@@ -2480,7 +2395,6 @@ function runCell8() {
   }
   tbl.appendChild(tbody);
   tableHost.appendChild(tbl);
-  renderUnseenQuiz();
   writeJsonDrawer(8, {
     totalQuestions: qRows.length,
     metrics: state.evalResult?.metrics || null,
@@ -2615,7 +2529,6 @@ function setupControls(sourceExample) {
     state.hyde = false;
     state.multiQuery = false;
     state.inspectedChunkId = '';
-    state.quizState = {};
     state.maxTokens = 1200;
     state.refusalThreshold = 0.14;
     colSel.value = 'all';

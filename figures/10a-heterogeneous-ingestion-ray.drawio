@@ -7,7 +7,7 @@
         <mxCell id="hdr_title" value="Scalable RAG Ingestion — Ray Data Streaming CPU Split, GPU Embed &amp; Parquet Decouple" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontColor=#0a0a0a;fontFamily=Arial;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="20" y="10" width="940" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="pool_top" value="Ray Data Streaming Pipeline (Zero Idle GPUs Waiting on PDF Parse)" style="rounded=0;fillColor=none;strokeColor=#047857;strokeWidth=1.7;dashed=1;dashPattern=8 5;fontColor=#0a0a0a;fontSize=13;fontStyle=0;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;zonePill=Streaming DAG;zonePillFill=#ecfdf5;zonePillColor=#047857;html=1;container=1;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
+        <mxCell id="pool_top" value="Ray Data Streaming Pipeline (Parse and encode in batches)" style="rounded=0;fillColor=none;strokeColor=#047857;strokeWidth=1.7;dashed=1;dashPattern=8 5;fontColor=#0a0a0a;fontSize=13;fontStyle=0;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;zonePill=Streaming DAG;zonePillFill=#ecfdf5;zonePillColor=#047857;html=1;container=1;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
           <mxGeometry x="20" y="46" width="940" height="162" as="geometry" />
         </mxCell>
         <mxCell id="repo" value="Data Repo&lt;br&gt;(S3)" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0a0a0a;strokeWidth=1.8;fontColor=#0a0a0a;fontSize=14;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_top">
@@ -64,7 +64,7 @@
         <mxCell id="gpu1" value="&lt;font color=&quot;#002fa7&quot;&gt;GPU Worker #1&lt;/font&gt;&lt;br&gt;&lt;span style=&quot;font-size:12pt;color:#0a0a0a&quot;&gt;Model Pinned Once&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.3;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;cardAccent=#002fa7;cardAccentPos=top;icon=gpu;specChip=batch=64;fontFamily=Arial;fontStyle=0;" vertex="1" parent="pool_gpu">
           <mxGeometry x="22" y="56" width="198" height="104" as="geometry" />
         </mxCell>
-        <mxCell id="gpun" value="&lt;font color=&quot;#002fa7&quot;&gt;GPU Worker #N&lt;/font&gt;&lt;br&gt;&lt;span style=&quot;font-size:12pt;color:#0a0a0a&quot;&gt;Zero Reload I/O&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.3;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;cardAccent=#002fa7;cardAccentPos=top;icon=gpu;specChip=actors=4;fontFamily=Arial;fontStyle=0;" vertex="1" parent="pool_gpu">
+        <mxCell id="gpun" value="&lt;font color=&quot;#002fa7&quot;&gt;GPU Worker #N&lt;/font&gt;&lt;br&gt;&lt;span style=&quot;font-size:12pt;color:#0a0a0a&quot;&gt;Reuse model&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.3;fontColor=#0a0a0a;fontSize=14.5;align=center;verticalAlign=middle;shadow=0;cardAccent=#002fa7;cardAccentPos=top;icon=gpu;specChip=actors=4;fontFamily=Arial;fontStyle=0;" vertex="1" parent="pool_gpu">
           <mxGeometry x="246" y="56" width="198" height="104" as="geometry" />
         </mxCell>
       </root>

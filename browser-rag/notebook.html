@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Interactive RAG Notebook — Tony Ye</title>
+  <title>From a document to a draft · Zhentong Ye</title>
   <script src="lab-presentation.js"></script>
   <link rel="stylesheet" href="notebook.css">
   <script type="module" src="notebook-app.mjs"></script>
@@ -41,7 +41,7 @@
   <section class="nb-hero" aria-labelledby="nb-title">
     <div class="nb-hero-copy">
       <h1 id="nb-title">Follow a search from <em class="brush-accent">document to draft<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-    <p class="nb-hero-desc">Choose a question about revenue. Follow the search back to the table and check whether the year and the total match the draft.</p>
+    <p class="nb-hero-desc">How much of Horizon Photonics’ revenue came from Compute in 2025? Follow the figure back to the table.</p>
     </div>
     <p id="nb-disclaimer" class="nb-disclaimer" role="note">This notebook uses sample documents. The financial tables are fictional.</p>
   </section>
@@ -49,24 +49,25 @@
   <section class="nb-first-run" id="first-search" aria-labelledby="nb-first-run-title">
     <div>
       <h2 id="nb-first-run-title">Trace one answer</h2>
-      <p>The notebook opens on the sample FY2025 segment-revenue query (Horizon Photonics) below — or click below to load a WeFlow versioned-chat trace and see how permissioned retrieval keeps other teams’ conversations private.</p>
-      <button id="nb-source-example" data-source="public-weflow-versioned-handoff" type="button" class="nb-btn nb-btn-primary">Load WeFlow source example</button>
+      <p>The notebook starts on the 2025 report. Open WeFlow to see which version of a conversation supports a reply.</p>
+      <a class="nb-btn nb-btn-primary" href="#cell-structured">Check the table ↓</a>
+      <button id="nb-source-example" data-source="public-weflow-versioned-handoff" type="button" class="nb-btn">Open WeFlow</button>
     </div>
     <ol>
-      <li><a href="#cell-retrieval">Find the top passage.</a> Inspect the retrieved table rows and passages. Verify which fiscal-year column (or, in the WeFlow example, which room and revision) supports the answer.</li>
-      <li><a href="#cell-context">Check the prompt.</a> See which passages fit and which were left out as you lower the token budget.</li>
-      <li><a href="#cell-generation">Inspect the draft.</a> Check whether every number and citation in the draft matches the retrieved source; a high search rank alone never proves a calculation or access boundary.</li>
+      <li><a href="#cell-retrieval">Find the source.</a> See which passage came first.</li>
+      <li><a href="#cell-context">Shorten the prompt.</a> Watch which passages drop out.</li>
+      <li><a href="#cell-generation">Check the draft.</a> Match the numbers to the cited rows.</li>
     </ol>
   </section>
   <section id="nb-toolbar" class="nb-toolbar" aria-label="Notebook execution toolbar" tabindex="-1">
     <div class="nb-toolbar-controls">
-      <button id="nb-run-all" type="button" class="nb-btn nb-btn-primary">▶ Run All Cells</button>
+      <button id="nb-run-all" type="button" class="nb-btn nb-btn-primary">▶ Run all cells</button>
       <label class="nb-field">
         <span>Collection</span>
         <select id="nb-collection"></select>
       </label>
       <label class="nb-field nb-field-wide">
-        <span>Preset Question</span>
+        <span>Sample question</span>
         <select id="nb-preset"></select>
       </label>
       <button id="nb-reset" type="button" class="nb-btn">Reset</button>
@@ -105,12 +106,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 01 · MULTI-DOMAIN REFERENCE CORPUS</p>
-            <h2 id="h-cell-1">Corpus Explorer &amp; Live Document Ingestion</h2>
+            <p class="eyebrow">Cell 1 · Documents</p>
+            <h2 id="h-cell-1">What can the search read?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../01-two-lifecycles.html" target="_top">Ch 01 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="1">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="1">▶ Run cell</button>
           </div>
         </header>
 
@@ -119,13 +120,13 @@
 
         <div id="nb-dropzone" class="nb-dropzone" tabindex="0" aria-label="Local document drop zone">
           <div class="nb-dropzone-copy">
-            <strong>Bring Your Own File (100% Local in Browser RAM)</strong>
-            <span class="nb-hint">Drop <code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code>, or <code>.pdf</code> here — PDF.js worker loads locally with zero network upload.</span>
+            <strong>Try a file from this device</strong>
+            <span class="nb-hint">Drop <code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code>, or <code>.pdf</code> here. The file stays in your browser.</span>
           </div>
           <div class="nb-dropzone-actions">
             <label class="nb-btn nb-btn-sm nb-btn-primary nb-file-label">
               <input id="nb-file-upload" class="nb-sr-only" type="file" accept=".txt,.md,.markdown,.csv,.json,.pdf">
-              <span>Choose Local File…</span>
+              <span>Choose a file…</span>
             </label>
             <span id="nb-upload-status" class="nb-hint" role="status" aria-live="polite"></span>
           </div>
@@ -171,7 +172,7 @@
             <textarea id="nb-custom-text" rows="4" placeholder="Paste text or Markdown table rows to ingest cleanly and re-run all 8 cells..."></textarea>
           </label>
           <div class="nb-inline-actions">
-            <button id="nb-add-doc-btn" type="button" class="nb-btn nb-btn-primary">Add to Corpus &amp; Re-Run All</button>
+            <button id="nb-add-doc-btn" type="button" class="nb-btn nb-btn-primary">Add and rerun</button>
             <span id="nb-add-doc-msg" class="nb-hint" role="status" aria-live="polite"></span>
           </div>
         </details>
@@ -197,12 +198,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 02 · CHUNKING BOUNDARIES &amp; UTF-16 OFFSETS</p>
-            <h2 id="h-cell-2">Chunking Strategy &amp; Table-Integrity Highlighter</h2>
+            <p class="eyebrow">Cell 2 · Passages</p>
+            <h2 id="h-cell-2">Where does the table break?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../04-preserve-evidence-before-embedding.html" target="_top">Ch 04 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="2">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="2">▶ Run cell</button>
           </div>
         </header>
 
@@ -231,14 +232,14 @@
         <div class="nb-split-2">
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Chunk Length Distribution</h3>
+              <h3>Passage lengths</h3>
               <span class="nb-hint">UTF-16 units per chunk</span>
             </div>
             <div id="nb-chunk-hist" class="nb-svg-host"></div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Inline Span &amp; Overlap Highlighter</h3>
+              <h3>Where passages overlap</h3>
               <label class="nb-inline-select">
                 <span>Inspect doc</span>
                 <select id="nb-span-doc-select"></select>
@@ -269,12 +270,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 03 · 64-D L2 PROJECTION &amp; PCA GEOMETRY</p>
-            <h2 id="h-cell-3">Sparse IDF Weights &amp; 2D Vector Neighborhood</h2>
+            <p class="eyebrow">Cell 3 · Vectors</p>
+            <h2 id="h-cell-3">Which passages look alike?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../04-preserve-evidence-before-embedding.html" target="_top">Ch 04 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="3">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="3">▶ Run cell</button>
           </div>
         </header>
 
@@ -292,7 +293,7 @@
         <div class="nb-split-2">
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>64-d Normalized Vector Heatmap</h3>
+              <h3>The 64 features of each passage</h3>
               <span class="nb-hint">Query vs Top-3 Chunks · 3-Band Feature Matrix</span>
             </div>
             <div id="nb-vec-heatmap" class="nb-svg-host"></div>
@@ -300,7 +301,7 @@
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>2D PCA Vector Space &amp; Neighbor Rays</h3>
+              <h3>Nearby passages in two dimensions</h3>
               <span class="nb-hint">★ Query to Top-K candidates</span>
             </div>
             <div id="nb-pca-scatter" class="nb-svg-host"></div>
@@ -309,7 +310,7 @@
 
         <div class="nb-subcard nb-mt">
           <div class="nb-subcard-head">
-            <h3>Query vs. Top-K Cosine Dot-Product Heatbar</h3>
+            <h3>How close each passage is to the query</h3>
             <span class="nb-hint">Top semantic/feature dims contributing to q · c = cos(q, c)</span>
           </div>
           <div id="nb-cosine-dot-svg" class="nb-svg-host"></div>
@@ -336,12 +337,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 04 · QUERY EXPANSION, BM25 &amp; HYBRID RRF</p>
-            <h2 id="h-cell-4">Retrieval Race: Dense vs BM25 vs Hybrid + Rerank</h2>
+            <p class="eyebrow">Cell 4 · Search</p>
+            <h2 id="h-cell-4">How do the rankings change?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../03-ranking-is-not-confidence.html" target="_top">Ch 03 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="4">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="4">▶ Run cell</button>
           </div>
         </header>
 
@@ -408,14 +409,14 @@
         <div class="nb-split-2 nb-mt">
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Candidate Score Breakdown</h3>
+              <h3>What determined the score?</h3>
               <span class="nb-hint">Dense RRF · BM25 RRF · Rerank Δ</span>
             </div>
             <div id="nb-score-chart" class="nb-svg-host"></div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>BM25 Per-Term TF-IDF Contribution Chart</h3>
+              <h3>How each word affects the BM25 score</h3>
               <span class="nb-hint">Exact query-token IDF × TF saturation stack</span>
             </div>
             <div id="nb-bm25-contrib-svg" class="nb-svg-host"></div>
@@ -424,14 +425,14 @@
         <div class="nb-split-2 nb-mt">
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Rank-Flow Slopegraph (Dense vs BM25 → Fused)</h3>
+              <h3>From two rankings to one</h3>
               <span class="nb-hint">Visualizing RRF + Rerank rank reversals</span>
             </div>
             <div id="nb-rank-slopegraph" class="nb-svg-host"></div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Okapi BM25 TF-Saturation Curve (k1 &amp; b)</h3>
+              <h3>What repeating a word adds to its score</h3>
               <span class="nb-hint">Active k1 prevents single-keyword spam</span>
             </div>
             <div id="nb-bm25-saturation-svg" class="nb-svg-host"></div>
@@ -460,12 +461,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 05 · CONTEXT ORDERING &amp; TOKEN ACCOUNTING</p>
-            <h2 id="h-cell-5">Context Assembly &amp; Anti-Lost-in-the-Middle Attention</h2>
+            <p class="eyebrow">Cell 5 · Prompt</p>
+            <h2 id="h-cell-5">What fits in the prompt?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../05-generation-is-not-verification.html" target="_top">Ch 05 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="5">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="5">▶ Run cell</button>
           </div>
         </header>
 
@@ -483,7 +484,7 @@
         <div id="nb-context-stats" class="nb-chip-row"></div>
         <div class="nb-subcard">
           <div class="nb-subcard-head">
-            <h3>Stacked Token Budget Meter</h3>
+            <h3>Space left in the prompt</h3>
             <span id="nb-budget-summary" class="nb-hint"></span>
           </div>
           <div id="nb-token-meter" class="nb-svg-host"></div>
@@ -491,7 +492,7 @@
 
         <div class="nb-subcard nb-mt">
           <div class="nb-subcard-head">
-            <h3>KV Prefix Cache Reuse &amp; TTFT Savings Estimator</h3>
+            <h3>Estimated savings from reusing a prompt prefix</h3>
             <span id="nb-prefix-kv-summary" class="nb-hint">Static system + retrieved prefix vs dynamic query tail</span>
           </div>
           <div id="nb-prefix-kv-svg" class="nb-svg-host"></div>
@@ -500,7 +501,7 @@
         <div class="nb-split-2 nb-mt">
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>U-Shaped Attention Curve</h3>
+              <h3>Illustrative attention by position</h3>
               <span class="nb-hint">Slot placement across prompt window</span>
             </div>
             <div id="nb-attention-svg" class="nb-svg-host"></div>
@@ -508,7 +509,7 @@
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Slot Order &amp; Packed Evidence</h3>
+              <h3>Passages in prompt order</h3>
               <span class="nb-hint">Edges vs middle positions</span>
             </div>
             <div id="nb-context-slots" class="nb-slot-list"></div>
@@ -541,12 +542,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 06 · STRUCTURED DATA &amp; DETERMINISTIC TOOL ROUTING</p>
-            <h2 id="h-cell-6">Structured Table Lookup vs Naive Text Chunking</h2>
+            <p class="eyebrow">Cell 6 · Tables</p>
+            <h2 id="h-cell-6">Which row and year support the answer?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../09-structured-data-rag.html" target="_top">Ch 09 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="6">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="6">▶ Run cell</button>
           </div>
         </header>
 
@@ -573,12 +574,12 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 07 · GROUNDED SYNTHESIS &amp; CLAIM AUDIT</p>
-            <h2 id="h-cell-7">Grounded Draft, Abstention Gate &amp; Claim Verifier</h2>
+            <p class="eyebrow">Cell 7 · Draft</p>
+            <h2 id="h-cell-7">Which claims have a source?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../05-generation-is-not-verification.html" target="_top">Ch 05 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="7">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="7">▶ Run cell</button>
           </div>
         </header>
 
@@ -604,7 +605,7 @@
       </div>
     </article>
 
-    <!-- Cell 8: 20-Question Automated Eval & Production Scaling Estimator -->
+    <!-- Cell 8: 48-question evaluation and resource estimates -->
     <article class="nb-cell" id="cell-eval" tabindex="-1" aria-labelledby="h-cell-8">
       <div class="nb-gutter">
         <span class="in-prompt" id="prompt-8">In [8]:</span>
@@ -613,13 +614,13 @@
       <div class="nb-cell-body">
         <header class="nb-cell-header">
           <div>
-            <p class="eyebrow">STAGE 08 · EVALUATION TAXONOMY &amp; RAY SCALING ESTIMATOR</p>
-            <h2 id="h-cell-8">48-Question Evaluation Benchmark &amp; Production Ray Sizing</h2>
+            <p class="eyebrow">Cell 8 · Evaluation</p>
+            <h2 id="h-cell-8">How often does the search find support?</h2>
           </div>
           <div class="nb-cell-actions">
             <a class="nb-doc-link" href="../06-evaluation-labels-before-scores.html" target="_top">Ch 06</a>
             <a class="nb-doc-link" href="../10-production-scalability.html" target="_top">Ch 10 Docs →</a>
-            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="8">▶ Run Cell</button>
+            <button type="button" class="nb-btn nb-btn-sm" data-run-cell="8">▶ Run cell</button>
           </div>
         </header>
 
@@ -636,14 +637,14 @@
         <div class="nb-split-2 nb-mt">
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>4-Bucket Failure Breakdown</h3>
+              <h3>Where the search went wrong</h3>
               <span class="nb-hint">[A] Miss · [B] Period · [C] Numeric · [D] Refusal</span>
             </div>
             <div id="nb-eval-buckets" class="nb-svg-host"></div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>RAG Triad Proxies</h3>
+              <h3>Three estimates of answer quality</h3>
               <span class="nb-hint">Groundedness here averages table matching and refusal accuracy. Check source support in [7] Verify.</span>
             </div>
             <div id="nb-triad-svg" class="nb-svg-host"></div>
@@ -652,7 +653,7 @@
 
         <div class="nb-subcard nb-mt">
           <div class="nb-subcard-head">
-            <h3>Anyscale Production Scaling Estimator</h3>
+            <h3>Estimated resources at higher traffic</h3>
             <span class="nb-hint">Ray Data + Prefix Cache + KV Quantization</span>
           </div>
           <div class="nb-param-grid">
@@ -690,11 +691,24 @@
         </details>
 
         <section id="nb-unseen-quiz" class="nb-subcard nb-mt" aria-labelledby="h-quiz">
-          <div class="nb-subcard-head">
-            <h3 id="h-quiz">Pattern Transfer Drill · 3-Scenario Unseen Diagnostic Self-Check</h3>
-            <span class="nb-hint">Predict [A] Miss · [B] Drift · [C] Numeric · [D] Refusal before revealing trace</span>
+          <h3 id="h-quiz">Three ways a plausible answer can go wrong</h3>
+          <div id="nb-quiz-list" class="nb-examples">
+            <details>
+              <summary>The right company, the wrong year</summary>
+              <p>In the sample reports, Compute earned $3,560 million in one quarter of fiscal 2026. The full year of 2025 shows $11,240 million. A search for Compute can find either figure.</p>
+              <a href="#cell-retrieval">Check the reporting period in search results ↑</a>
+            </details>
+            <details>
+              <summary>A number without its heading</summary>
+              <p>Imagine seeing 450 in a graphics card table. The column heading says watts. If the row gets separated from the heading, a draft might report 450 gigabytes of memory.</p>
+              <a href="#cell-chunking">See where a passage ends ↑</a>
+            </details>
+            <details>
+              <summary>A forecast the report never made</summary>
+              <p>Past growth in Europe cannot establish a 2027 forecast in Swiss francs. A useful reply points out that the sample reports give no such figure.</p>
+              <a href="#cell-generation">Check which claims the draft can support ↑</a>
+            </details>
           </div>
-          <div id="nb-quiz-list" class="nb-quiz-grid"></div>
         </section>
 
         <details class="nb-json-drawer" data-json-cell="8">
@@ -713,8 +727,8 @@
 </main>
 
 <footer class="nb-footer">
-  <span>All retrieval math, chunking spans, and verification receipts run deterministically on this device via ES modules.</span>
-  <a href="inspector.html" target="_top">Inspect real local PDFs with WebGPU in Inspector →</a>
+  <span>The calculations run in your browser.</span>
+  <a href="inspector.html" target="_top">Open the PDF viewer →</a>
 </footer>
 </body>
 </html>

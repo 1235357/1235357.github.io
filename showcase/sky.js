@@ -35,6 +35,8 @@
   const storyCaptionEl = q('.sky-story-caption');
   const storyStepsEl = q('.sky-story-steps');
   const hint = q('.sky-hint');
+  const orbitScale = q('.sky-scale');
+  let scaleKey = '';
   const badge3d = q('.sky-3d-badge');
   const menu = q('select.sky-jump') || q('select');
   const detail = q('.sky-details');
@@ -67,12 +69,13 @@
 
   const FOCAL = 4.2;
   const DEFAULT_YAW = -0.24;
-  const DEFAULT_PITCH = 0.62;
-  const MIN_PITCH = 0.15;
+  const DEFAULT_PITCH = 0.72;
+  // An edge-on projection stacked the core underneath the planets.
+  const MIN_PITCH = 0.42;
   const MAX_PITCH = 1.38;
   const MIN_ZOOM = 0.68;
   const MAX_ZOOM = 4.5;
-  const CLOCK_RATE = 0.11;
+  const CLOCK_RATE = 0.06;
   const TOUR_INTERVAL = 14.0;
   const STEP_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
   // Tilted 3D Lemniscate of Gerono (∞) sized to stay clear of inner planet orbits and sibling stars.
@@ -383,8 +386,8 @@
   let paused = reduced.matches;
   let activeLens = 'all';
   let coreMode = 'trinary';
-  let activeStorylineId = storylines.length ? storylines[0].id : null;
-  let autoTour = storylines.length > 1 && !reduced.matches;
+  let activeStorylineId = null;
+  let autoTour = false;
   let tourElapsed = 0;
   let selectedUid = planetNodes[0].uid;
   let hoverUid = null;
@@ -439,7 +442,7 @@
   }
 
   function computeUnit(zoomVal = cam.zoom, pitchVal = cam.pitch) {
-    const vFactor = Math.max(0.66, sin(pitchVal) * 1.08 + 0.16);
+    const vFactor = Math.max(0.66, sin(pitchVal) * 1.03 + 0.145);
     const base = Math.min(width * 0.358, (height * 0.37) / vFactor);
     return Math.max(70, base) * zoomVal;
   }
@@ -521,7 +524,7 @@
     return st.symbol && !raw.includes(st.symbol) ? st.symbol + ' · ' + raw : raw;
   }
 
-  // Smooth pairwise circular-angle separation across all 6 flagship planets so zero pile-ups occur at any t >= 0.
+  // First distribute neighbours in world space, then check projected spacing.
   function resolvePlanetLongitudes(tVal) {
     const count = planetNodes.length;
     // Note: in orbit3D(a, inc, asc, phase), world ecliptic longitude atan2(wz, wx) is phase - asc.
@@ -543,6 +546,35 @@
           }
         }
       }
+    }
+    // At low pitch two distinct longitudes can project onto the same pixel.
+    // Move along the original ellipse using its projected tangent.
+    const at = (p, a) => {
+      const w = orbit3D(p.a, p.inc, p.asc, a + p.asc);
+      const q = project3D(w.wx, w.wy, w.wz);
+      return { ...q, r: clamp(unit * p.baseRadius * q.persp, 8, 38) };
+    };
+    for (let pass = 0; pass < 7; ++pass) {
+      const centers = planetNodes.map((p, i) => at(p, lambdas[i]));
+      const delta = planetNodes.map(() => 0);
+      const all = [...starNodes, ...centers];
+      let crowded = false;
+      for (let i = 0; i < count; ++i) {
+        const a = centers[i];
+        const next = at(planetNodes[i], lambdas[i] + .012);
+        for (const b of all) {
+          if (a === b) continue;
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const gap = Math.hypot(dx, dy);
+          const shortage = a.r + b.r + (width < 460 ? 9 : 20) - gap;
+          if (shortage <= 0) continue;
+          const tangent = (dx * (next.x - a.x) + dy * (next.y - a.y)) / (.012 * Math.max(1, gap));
+          delta[i] += shortage * tangent / (tangent * tangent + .035 * unit * unit);
+          crowded = true;
+        }
+      }
+      if (!crowded) break;
+      delta.forEach((d, i) => { lambdas[i] += clamp(.56 * d, -.09, .09); });
     }
     return lambdas;
   }
@@ -631,6 +663,15 @@
   // Update all 3D positions & projected screen coordinates.
   function updatePositions() {
     unit = computeUnit();
+    // Projected length in the plane through the centre.
+    const inner = planetNodes[0].a * unit;
+    const den = inner > 288 ? 8 : inner > 144 ? 4 : inner > 78 ? 2 : 1;
+    const length = Math.round(inner / den);
+    if (orbitScale && scaleKey !== length + '/' + den) {
+      scaleKey = length + '/' + den;
+      orbitScale.style.setProperty('--ruler', length + 'px');
+      orbitScale.firstElementChild.textContent = (den === 1 ? '' : '1/' + den + ' ') + 'Inner radius';
+    }
     const narrow = width < 460;
 
     // Central Barycenter reticle (or classic Sun fallback when trinaryStars is absent).
@@ -655,7 +696,7 @@
       }
     }
 
-    // 6 Flagship Planets with zero-pileup longitude separation.
+    // Project featured planets before placing satellites.
     const lambdas = resolvePlanetLongitudes(time);
     for (let i = 0; i < planetNodes.length; i++) {
       const p = planetNodes[i];
@@ -683,6 +724,7 @@
     const moonZoomScale = 1 + clamp((cam.zoom - 1.0) * 0.28, 0, 0.65);
     const moonGap = narrow ? 4.5 : 5.5;
     const eduLambdas = resolveEducationLongitudes(time, lambdas);
+    const occupied = [...starNodes, ...planetNodes];
     for (const s of satNodes) {
       const parent = byId.get(s.parent) || sunNode;
       const speed = s.kind === 'education' ? 0.14 : 0.28;
@@ -701,11 +743,59 @@
       if (s.parent !== 'sun') {
         const minSep = parent.r + s.r + moonGap;
         const lifted = liftMoonFromParent(parent.x, parent.y, s.x, s.y, minSep);
-        s.x = lifted.x;
-        s.y = lifted.y;
+        // Reserve space for the primary bodies before placing the moons.
+        let angle = Math.atan2(lifted.y - parent.y, lifted.x - parent.x);
+        const radius = Math.hypot(lifted.x - parent.x, lifted.y - parent.y);
+        for (let pass = 0; pass < 9; pass++) {
+          const ux = cos(angle), uy = sin(angle);
+          s.x = parent.x + radius * ux;
+          s.y = parent.y + radius * uy;
+          let turn = 0;
+          for (const other of occupied) {
+            if (other === parent) continue;
+            const dx = s.x - other.x, dy = s.y - other.y;
+            const gap = s.r + other.r + (narrow ? 2 : 4) - Math.hypot(dx, dy);
+            if (gap <= 0) continue;
+            const tangent = dy * ux - dx * uy;
+            turn += (tangent < 0 ? -1 : 1) * gap / radius;
+          }
+          if (Math.abs(turn) < .001) break;
+          angle += clamp(turn, -.38, .38);
+        }
       }
+      // A moon can be pinched between neighbours whose tangent corrections
+      // cancel. Search the nearest clear spot on its projected ring before
+      // considering a wider ring. Include the two education beacons.
+      const free = (x, y) => occupied.every(b => {
+        const gap = b.r + s.r + 1.5;
+        return (b.x-x) ** 2 + (b.y-y) ** 2 >= gap * gap;
+      });
+      if (!free(s.x, s.y)) {
+        const angle = Math.atan2(s.y-parent.y, s.x-parent.x);
+        const radius = Math.hypot(s.x-parent.x, s.y-parent.y);
+        const step = Math.min(.18, 3 / Math.max(1, radius));
+        search: for (let ring = 0; ring < 3; ++ring) {
+          const distance = radius + ring * (s.r + 2);
+          for (let k = 1; k <= Math.ceil(PI / step); ++k) {
+            for (const side of [-1, 1]) {
+              const theta = angle + side * k * step;
+              const x = parent.x + distance * cos(theta);
+              const y = parent.y + distance * sin(theta);
+              if (!free(x, y)) continue;
+              s.x = x;
+              s.y = y;
+              break search;
+            }
+          }
+        }
+      }
+      occupied.push(s);
     }
 
+    // Leave room around planets, moons and the active note. Occluded
+    // asteroids stay available from the chapter selector at every zoom.
+    const reserved = [...occupied, sunNode];
+    const activeNote = byId.get(hoverUid || selectedUid);
     // 51 Note Asteroids across 6 inclined Part belts.
     for (const n of noteNodes) {
       const omega = 0.064 / Math.pow(n.a, 1.35);
@@ -715,6 +805,14 @@
       n.wz = w.wz;
       Object.assign(n, project3D(w.wx, w.wy, w.wz));
       n.r = clamp(unit * n.baseRadius * n.persp, 2.5, 10.5);
+    }
+    if (activeNote?.kind === 'note') reserved.push(activeNote);
+    for (const n of noteNodes) {
+      n.occluded = n !== activeNote && n.uid !== selectedUid && reserved.some(b => {
+        const pad = b.kind === 'planet' ? 7 : 3;
+        return (n.x-b.x) ** 2 + (n.y-b.y) ** 2 < (n.r+b.r+pad) ** 2;
+      });
+      if (!n.occluded && n !== activeNote) reserved.push(n);
     }
 
     // Calm outer-belt 3D Comet so it stays clear of inner moon clusters and top mobile label corridors.
@@ -2148,10 +2246,10 @@
     const satBoxes = satEntries.map(s => s.box);
     const inViewNoteEntries = cam.zoom >= 2.15
       ? noteNodes
-        .filter(n => n.x >= -10 && n.x <= width + 10 && n.y >= -10 && n.y <= height + 10)
+        .filter(n => !n.occluded && n.x >= -10 && n.x <= width + 10 && n.y >= -10 && n.y <= height + 10)
         .map(n => ({ uid: n.uid, x: n.x, y: n.y, r: n.r + 2.5 }))
       : [];
-    const labelBoxes = [];
+    const labelBoxes = orbitScale ? [[0, 0, 135, 42]] : [];
     if (!hasInteracted && badge3d) {
       labelBoxes.push([0, height - bottomPad, Math.min(width, narrow ? width : 320), height]);
     }
@@ -2468,7 +2566,7 @@
       const candidateNotes = noteNodes
         .filter(
           n =>
-            !labelsAt.some(l => l.uid === n.uid) &&
+            !n.occluded && !labelsAt.some(l => l.uid === n.uid) &&
             matchesLens(n) &&
             n.x >= 18 && n.x <= width - 18 &&
             n.y >= 18 && n.y <= height - bottomPad - 12
@@ -2585,7 +2683,7 @@
       { kind: 'comet', node: comet, zCam: comet.zCam },
       ...planetNodes.map(node => ({ kind: 'planet', node, zCam: node.zCam })),
       ...satNodes.map(node => ({ kind: 'satellite', node, zCam: node.zCam })),
-      ...noteNodes.map(node => ({ kind: 'note', node, zCam: node.zCam })),
+      ...noteNodes.filter(n => !n.occluded).map(node => ({ kind: 'note', node, zCam: node.zCam })),
     ];
     queue.sort((a, b) => b.zCam - a.zCam);
 
@@ -2609,7 +2707,7 @@
 
     drawActiveStoryline(storyGeom, 'foreground');
     drawLabels();
-    targets = [...starNodes, ...planetNodes, ...satNodes, sunNode, comet, ...noteNodes];
+    targets = [...starNodes, ...planetNodes, ...satNodes, sunNode, comet, ...noteNodes.filter(n => !n.occluded)];
   }
 
   // Camera spring physics.
@@ -2682,8 +2780,7 @@
           tourElapsed = 0;
           const curIdx = storylines.findIndex(s => s.id === activeStorylineId);
           const nextStory = storylines[(curIdx + 1) % storylines.length];
-          activeStorylineId = nextStory.id;
-          renderStoryBar();
+          tourTo(nextStory);
         }
       }
     }
@@ -2746,6 +2843,10 @@
 
   function syncStoryStepActive() {
     if (!storyStepsEl) return;
+    const markers = storyStepsEl.querySelectorAll('button[data-step-uid]');
+    const position = q('.sky-position');
+    const at = [...markers].findIndex(b => b.dataset.stepUid === selectedUid);
+    if (position) position.textContent = at < 0 ? '' : (at + 1) + ' / ' + markers.length;
     for (const btn of storyStepsEl.querySelectorAll('button[data-step-uid]')) {
       if (btn.dataset.stepUid === selectedUid) btn.setAttribute('aria-current', 'step');
       else btn.removeAttribute('aria-current');
@@ -2756,6 +2857,10 @@
     if (!storyBar || !storylines.length) return;
     const active = getActiveStoryline();
 
+    storyBar.classList.toggle('has-path', !!active);
+    for (const btn of lensBtns) {
+      btn.setAttribute('aria-pressed', String(!active && btn.dataset.lens === activeLens));
+    }
     if (storyPillsEl) {
       for (const btn of storyPillsEl.querySelectorAll('button[data-story]')) {
         btn.setAttribute('aria-pressed', String(btn.dataset.story === activeStorylineId));
@@ -2768,7 +2873,9 @@
     if (!active) {
       storyBar.style.removeProperty('--story-color');
       if (storyCaptionEl) {
-        storyCaptionEl.textContent = 'Storyline overlay off · Pick any storyline above to trace a path across the 3D universe.';
+        storyCaptionEl.textContent = activeLens === 'research'
+          ? 'Select a research project to inspect its evidence.'
+          : 'Pick a star to follow a path, or open any planet.';
       }
       if (storyStepsEl) storyStepsEl.replaceChildren();
       return;
@@ -2791,6 +2898,7 @@
           : (step.badge || STEP_NUMERALS[idx] || String(idx + 1));
         el(btn, 'span', badgeText, 'sky-step-badge');
         el(btn, 'span', step.label || resolved);
+        btn.setAttribute('aria-label', (idx + 1) + ' · ' + step.label + (step.edgeLabel ? ' · ' + step.edgeLabel : ''));
         if (resolved === selectedUid) btn.setAttribute('aria-current', 'step');
         btn.addEventListener('click', () => {
           dismissBadge();
@@ -2801,30 +2909,23 @@
     }
   }
 
-  function selectStoryline(idOrNull, opts = {}) {
-    if (idOrNull === null || idOrNull === undefined || idOrNull === '') {
-      activeStorylineId = null;
-    } else {
-      const match = storylines.find(s => s.id === idOrNull);
-      activeStorylineId = match ? match.id : null;
-    }
+  // Only an explicit user selection writes a fragment. Keep the tour
+  // highlight and inspector together without replacing a shared URL.
+  function tourTo(story, direct = false) {
+    if (!story?.steps?.length) return;
+    setLens('all');
+    activeStorylineId = story.id;
     tourElapsed = 0;
     renderStoryBar();
-    if (opts.userTriggered && activeStorylineId) {
-      setLens('all');
-      const story = getActiveStoryline();
-      const firstStep = story?.steps?.[0];
-      if (firstStep) {
-        const firstUid = resolveUid(firstStep.id);
-        const onStory = (story.steps || []).some(st => resolveUid(st.id) === selectedUid);
-        if (firstUid && !onStory) {
-          selectNode(firstUid, { updateHash: true, fly: true, zoom: 1, syncWork: true });
-          return;
-        }
-      }
-    }
-    paint();
-    schedule();
+    const start = story.steps[direct ? 0 : Math.min(1, story.steps.length - 1)];
+    selectNode(start.id, { updateHash: direct, fly: false, syncWork: direct });
+    fitMap();
+  }
+
+  function selectStoryline(idOrNull) {
+    const path = storylines.find(st => st.id === idOrNull);
+    if (path) tourTo(path, true);
+    else applyLens('all');
   }
 
   function setZoom(nextZoom, anchorX = width * 0.5, anchorY = height * 0.5, instant = false) {
@@ -2961,7 +3062,9 @@
   if (storyBar && storyPillsEl && storylines.length) {
     storyPillsEl.replaceChildren();
     for (const st of storylines) {
-      const btn = el(storyPillsEl, 'button', st.shortTitle || st.title);
+      const symbols = { 'story-cross-os': 'α Tools', 'story-grounded-rag': 'γ Sources',
+        'story-3d-ui': 'β Interfaces', 'story-local-models': 'Local models' };
+      const btn = el(storyPillsEl, 'button', symbols[st.id] || st.shortTitle || st.title);
       btn.type = 'button';
       btn.dataset.story = st.id;
       btn.title = st.title || st.shortTitle || '';
@@ -2987,7 +3090,7 @@
         autoTour = !autoTour;
         tourElapsed = 0;
         if (autoTour) {
-          if (!activeStorylineId && storylines.length) activeStorylineId = storylines[0].id;
+          if (!activeStorylineId) tourTo(storylines[0]);
           if (paused && !reduced.matches) setPaused(false);
         }
         renderStoryBar();
@@ -3080,10 +3183,11 @@
       el(metaRow, 'span', universe.clusters[node.cluster].label, 'sky-cluster-pill');
     }
 
-    el(detail, 'h3', node.kind === 'star' ? starTitleText(node) : node.title);
+    const localPath = node.kind === 'star' && activeStorylineId === 'story-local-models';
+    el(detail, 'h3', localPath ? 'α · Local models' : node.kind === 'star' ? starTitleText(node) : node.title);
     const subjectText = node.kind === 'sun' ? 'Applied AI and frontend engineering' : node.subject;
     if (subjectText) el(detail, 'p', subjectText, 'sky-subject');
-    el(detail, 'p', node.kind === 'note' ? node.intro : node.summary, 'sky-summary');
+    el(detail, 'p', localPath ? 'How can a model that exceeds GPU memory serve a request? Follow the split between the graphics card and host memory.' : node.kind === 'note' ? node.intro : node.summary, 'sky-summary');
 
     // Primary action buttons placed immediately above the fold before detail cues.
     const actions = el(detail, 'div', '', 'sky-actions');
@@ -3103,7 +3207,10 @@
     }
 
     if (node.kind === 'star') {
-      if (node.href) {
+      if (localPath) {
+        const memory = byId.get('heterogeneous-systems');
+        if (memory) el(actions, 'a', 'See the memory split →', 'go').href = memory.href;
+      } else if (node.href) {
         const project = byId.get(node.href.slice(1));
         const anchorLink = el(actions, 'a', 'Try ' + (project?.title || 'a demo') + ' →', 'go');
         anchorLink.href = node.href;
@@ -3372,12 +3479,21 @@
         renderStoryBar();
       }
     }
-    if (!matchesLens(node) && opts.fly) setLens('all');
+    if ((node.kind === 'star' && opts.fly && activeLens !== 'all') || !matchesLens(node)) {
+      setLens('all');
+      renderStoryBar();
+    }
+    const route = getActiveStoryline();
+    if (route && !route.steps.some(step => resolveUid(step.id) === resolved)) {
+      activeStorylineId = null;
+      renderStoryBar();
+    }
     selectedUid = resolved;
     if (menu) menu.value = resolved;
 
     if (opts.updateHash) {
-      const hashVal = node.kind === 'note' ? '#sky-' + node.noteNum : '#sky-' + node.uid;
+      const hashVal = node.kind === 'star' && activeStorylineId === 'story-local-models'
+        ? '#sky-local-models' : node.kind === 'note' ? '#sky-' + node.noteNum : '#sky-' + node.uid;
       history.replaceState(null, '', hashVal);
     }
 
@@ -3412,7 +3528,7 @@
       : starNodes.find(st => st.cluster === activeLens) ||
         planetNodes.find(p => p.cluster === activeLens) || planetNodes.find(matchesLens);
     if (focus) {
-      const path = storylines.find(st => st.steps?.some(step => step.id === focus.uid));
+      const path = focus.kind === 'star' && storylines.find(st => st.steps?.[0]?.id === focus.uid);
       activeStorylineId = path?.id || null;
       renderStoryBar();
       selectNode(focus.uid, { updateHash: true, fly: false });
@@ -3422,7 +3538,7 @@
     if (cfg) {
       followUid = null;
       cam.targetYaw = cfg.yaw;
-      cam.targetPitch = cfg.pitch;
+      cam.targetPitch = clamp(cfg.pitch, MIN_PITCH, MAX_PITCH);
       if (reduced.matches) snapCamera();
     }
     paint();
@@ -3753,7 +3869,9 @@
     const match = hash.match(/^#(?:sky(?:-([\w-]+))?|universe)$/);
     if (match) {
       const token = match[1];
-      if (token) {
+      if (token === 'local-models') {
+        tourTo(storylines.find(path => path.id === 'story-local-models'), true);
+      } else if (token) {
         const targetUid = resolveUid(token);
         if (targetUid) {
           selectNode(targetUid, { updateHash: false, fly: true });
@@ -3816,7 +3934,7 @@
     if (badge3d) {
       badge3d.textContent = width < 460
         ? 'Pinch to zoom · Drag to tilt · Tap a star'
-        : 'Scroll to zoom · Drag to tilt · Pick a star to follow a path';
+        : 'Scroll to zoom · Drag to tilt';
     }
     const inspectorHint = inspector?.querySelector('header small');
     if (inspectorHint) {
@@ -3961,5 +4079,9 @@
   syncZoomControls();
   selectNode(selectedUid, { updateHash: false, fly: false, syncWork: false });
   syncFromHash(false);
+  // The project and chapter targets sit inside a hidden fallback list.
+  if (location.hash.startsWith('#sky-') && resolveUid(location.hash.slice(5))) {
+    observatory.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
   setPaused(paused);
 })();

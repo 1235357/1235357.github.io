@@ -338,17 +338,16 @@ def observatory():
     anchors = ''.join(f'<span id="sky-{k}"></span>' for k in SKY_ANCHORS)
     return f'''<section id="sky" class="universe-observatory" aria-label="Interactive 3D knowledge universe">
       <span id="universe" class="universe-anchor" aria-hidden="true"></span>
+      <span id="sky-local-models" class="universe-anchor" aria-hidden="true"></span>
       <div class="sky-anchors" hidden aria-hidden="true">{anchors}</div>
       <div class="sky-head">
         <div class="sky-head-copy">
           <h2>Knowledge universe</h2>
-          <span class="sky-count">Start with a star to explore related projects and notes.</span>
+          <span class="sky-count">6 projects · 51 notes</span>
         </div>
         <div class="sky-lenses" role="group" aria-label="Focus the map on a skill or see all projects">
           <button type="button" data-lens="all" aria-pressed="true">All</button>
-          <button type="button" data-lens="agents" aria-pressed="false">α Trace a command</button>
-          <button type="button" data-lens="frontend" aria-pressed="false">β Inspect a design</button>
-          <button type="button" data-lens="rag" aria-pressed="false">γ Check a source</button>
+          <div class="sky-story-pills" role="group" aria-label="Choose a project path"></div>
           <button type="button" data-lens="research" aria-pressed="false">Research</button>
         </div>
       </div>
@@ -358,20 +357,18 @@ def observatory():
             <div class="system">
               <img class="orbits" src="orbit.svg" alt="Illustrated 3D knowledge universe">
               <div class="sky-story-bar" role="region" aria-label="Career storylines" hidden>
-                <div class="sky-story-top">
-                  <span class="sky-story-kicker">Follow a path</span>
-                  <div class="sky-story-pills" role="group" aria-label="Choose a career storyline"></div>
-                  <button type="button" class="sky-story-auto" aria-pressed="true" title="Cycle storylines gently while idle">Auto-tour</button>
-                </div>
+                <button type="button" class="sky-story-auto" aria-pressed="false" title="Cycle through the four project paths">Auto-tour</button>
                 <div class="sky-story-caption-row">
                   <p class="sky-story-caption"></p>
+                  <span class="sky-position"></span>
                   <div class="sky-story-steps" aria-label="Storyline steps"></div>
                 </div>
               </div>
               <div class="sky-window" hidden>
                 <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll to zoom, continue scrolling at either limit to move the page, drag to tilt in 3D, arrow keys to rotate, Shift+drag or Shift+arrow keys to pan, plus and minus to zoom, zero to reset zoom, R to reset the view, space to pause."></canvas>
                 <div class="sky-hint" hidden></div>
-                <div class="sky-3d-badge" aria-hidden="true">Scroll to zoom · Drag to tilt · Pick a star to follow a path</div>
+                <div class="sky-scale" aria-hidden="true"><span></span></div>
+                <div class="sky-3d-badge" aria-hidden="true">Scroll to zoom · Drag to tilt</div>
               </div>
               <div class="sky-tools" role="group" aria-label="Universe controls" hidden>
                 <button type="button" class="motion">Pause</button>
@@ -387,7 +384,7 @@ def observatory():
           </div>
         </div>
         <aside class="sky-inspector" aria-label="Selected universe node">
-          <header><h2>Explore the map</h2><small>Choose a star, project or note</small></header>
+          <header><h2>Selection</h2></header>
           <details class="map-key"><summary>Map key</summary><div class="sky-guide">
             <span>Star · Engineering skill</span>
             <span>Planet · Featured project</span>
@@ -720,8 +717,8 @@ def home():
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Northwestern MSCS · Seeking Summer 2027 internship</p>
-        <h1>I build tools for people <br>using <em class="brush-accent">AI agents.{BRUSH_UNDERLINE_SVG}</em></h1>
-        <p class="intro">I’m Tony. When a command stalls between Windows and Linux, how do you know what actually ran? I started Agent Continue to help people see which checks passed and where to look next.</p>
+        <h1>I build AI tools <br>you can <em class="brush-accent">check.{BRUSH_UNDERLINE_SVG}</em></h1>
+        <p class="intro">I’m Tony Ye. A browser can say “connected” while a command is still stuck on Windows. I started Agent Continue to see which step needs attention.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the project map ↓</a>
           <a class="cta-secondary" href="#projects">Try the demos ↓</a>

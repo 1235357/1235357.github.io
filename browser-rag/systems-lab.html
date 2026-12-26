@@ -40,15 +40,15 @@
   <section class="sl-hero" aria-labelledby="sl-title">
     <div class="sl-hero-copy">
       <h1 id="sl-title">What changes when you let an agent see <em class="brush-accent">another chat?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-    <p class="sl-hero-desc">Switch from <code>public_client</code> to <code>project_member</code>. Compare the messages each reader can use to answer the same question.</p>
+    <p class="sl-hero-desc"><a href="#sl-cell-rbac">Switch from Customer to Project member</a> and see which messages the search can use.</p>
     </div>
-    <p class="sl-disclaimer" role="note">These examples run in your browser. Open the results to see each calculation.</p>
+    <p class="sl-disclaimer" role="note">Four browser examples use sample data. Nothing gets sent to a customer.</p>
   </section>
 
   <section id="sl-toolbar" class="sl-toolbar" aria-label="Computation lab toolbar" tabindex="-1">
     <div class="sl-toolbar-controls">
-      <button id="sl-run-all" type="button" class="sl-btn sl-btn-primary">▶ Run All 4 Cells</button>
-      <button id="sl-reset" type="button" class="sl-btn">Reset Defaults</button>
+      <button id="sl-run-all" type="button" class="sl-btn sl-btn-primary">▶ Run all four examples</button>
+      <button id="sl-reset" type="button" class="sl-btn">Reset</button>
     </div>
     <div class="sl-toolbar-meta">
       <span id="sl-kernel-status" class="sl-status-pill" role="status" aria-live="polite">Initializing systems lab...</span>
@@ -81,30 +81,30 @@
           <div>
             <p class="eyebrow">Cell 1</p>
             <h2 id="h-sl-1">Which messages can I read?</h2>
-            <a class="sl-doc-link" href="#sl-context-scope">Try the two-chat ranking experiment ↓</a>
+            <a class="sl-doc-link" href="#sl-context-scope">Compare two chats ↓</a>
           </div>
           <div class="sl-cell-actions">
-            <a class="sl-doc-link" href="../blog-weflow-harness.html" target="_top">WeFlow Docs →</a>
-            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="1" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+            <a class="sl-doc-link" href="../blog-weflow-harness.html" target="_top">Read about WeFlow →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="1" title="Run cell (Shift+Enter)">▶ Run again</button>
           </div>
         </header>
 
         <div class="sl-control-bar">
           <div class="sl-seg-group" role="group" aria-label="RBAC role tier">
-            <button type="button" class="sl-seg-btn" data-rbac-role="public_client" aria-pressed="true">public_client</button>
-            <button type="button" class="sl-seg-btn" data-rbac-role="project_member" aria-pressed="false">project_member</button>
-            <button type="button" class="sl-seg-btn" data-rbac-role="ops_reviewer" aria-pressed="false">ops_reviewer</button>
-            <button type="button" class="sl-seg-btn" data-rbac-role="owner" aria-pressed="false">owner</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="public_client" aria-pressed="true">Customer</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="project_member" aria-pressed="false">Project member</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="ops_reviewer" aria-pressed="false">Reviewer</button>
+            <button type="button" class="sl-seg-btn" data-rbac-role="owner" aria-pressed="false">Owner</button>
           </div>
           <div class="sl-seg-group" role="group" aria-label="RBAC enforcement mode">
-            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Filter roles before ranking</button>
-            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Rank first, filter afterward</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="pre_filter" aria-pressed="true">Check access first</button>
+            <button type="button" class="sl-seg-btn" data-rbac-mode="post_filter" aria-pressed="false">Rank first</button>
           </div>
         </div>
 
-        <div id="sl-rbac-kpis" class="sl-chip-row"></div>
+        <div role="status" aria-atomic="true" id="sl-rbac-kpis" class="sl-chip-row"></div>
         <div id="sl-rbac-sql" class="sl-sql-banner"></div>
-        <div id="sl-rbac-table" class="sl-table-wrap"></div>
+        <div role="region" aria-label="Ranked search results" tabindex="0" id="sl-rbac-table" class="sl-table-wrap"></div>
 
         <details class="sl-json-drawer">
           <summary>Inspect Raw Intermediate JSON · Cell [1]</summary>
@@ -113,7 +113,7 @@
 
         <section class="sl-subcard sl-context-compare" id="sl-context-scope" aria-labelledby="sl-context-title">
           <h3 id="sl-context-title">Can a better ranking keep a message private?</h3>
-          <p>Two sample chats mention a release window. Training says Tuesday. Packaging says Thursday. You can read only Packaging. Keep both room menus on Packaging and change the bonus from 2× to 4×. Which search still shows Tuesday?</p>
+          <p>Training says Tuesday. Packaging says Thursday. With access to Packaging alone, raising its ranking bonus can still leave Tuesday in the results. Compare the two searches to see why.</p>
           <form id="sl-context-form" class="sl-param-grid">
             <label class="sl-field"><span>Search words</span><input name="term" type="search" value="release window" maxlength="120"></label>
             <label class="sl-field"><span>Project preference</span><select name="hint"><option>Packaging</option><option>Training</option><option value="">None</option></select></label>
@@ -148,8 +148,9 @@
             <h2 id="h-sl-2">What fits in the model’s GPU memory?</h2>
           </div>
           <div class="sl-cell-actions">
-            <a class="sl-doc-link" href="../qwen-serving-cutover.html" target="_top">Serving Docs →</a>
-            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="2" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+            <a class="sl-doc-link" href="../projects/heterogeneous-systems.html" target="_top">Memory budgets →</a>
+            <a class="sl-doc-link" href="../qwen-serving-cutover.html" target="_top">Serving notes →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="2" title="Run cell (Shift+Enter)">▶ Run again</button>
           </div>
         </header>
 
@@ -176,7 +177,7 @@
         <div class="sl-split-2">
           <div class="sl-subcard">
             <div class="sl-subcard-head">
-              <h3>24,564 MiB RTX A5000 VRAM Budget Bar</h3>
+              <h3>RTX A5000 memory budget · 24,564 MiB</h3>
               <span id="sl-vram-caption" class="sl-hint">Weights + Hot Experts + Resident KV</span>
             </div>
             <div id="sl-strata-vram-svg" class="sl-svg-host"></div>
@@ -211,7 +212,7 @@
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../blog-universal-email-mcp.html" target="_top">Email MCP Docs →</a>
-            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="3" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="3" title="Run cell (Shift+Enter)">▶ Run again</button>
           </div>
         </header>
 
@@ -221,15 +222,15 @@
             <button type="button" class="sl-seg-btn" data-pruner-role="reviewer" aria-pressed="false">reviewer (16/34 tools)</button>
             <button type="button" class="sl-seg-btn" data-pruner-role="ops_admin" aria-pressed="false">ops_admin (34/34 tools)</button>
           </div>
-          <button id="sl-tamper-btn" type="button" class="sl-btn sl-btn-sm">Mutate 1 Char in Body (Test Tamper)</button>
-          <button id="sl-restore-draft-btn" type="button" class="sl-btn sl-btn-sm">Restore Approved Draft</button>
+          <button id="sl-tamper-btn" type="button" class="sl-btn sl-btn-sm">Change one character</button>
+          <button id="sl-restore-draft-btn" type="button" class="sl-btn sl-btn-sm">Restore the approved draft</button>
         </div>
 
         <div id="sl-pruner-kpis" class="sl-chip-row"></div>
         <div class="sl-split-2">
           <div class="sl-subcard">
             <div class="sl-subcard-head">
-              <h3>Pruned Tool Schema &amp; Prefix-Cache Stability</h3>
+              <h3>Tools available to this role</h3>
               <span class="sl-hint">Example list of tools shown to the agent</span>
             </div>
             <div id="sl-pruner-tools" class="sl-chip-row"></div>
@@ -277,12 +278,13 @@
             <h2 id="h-sl-4">When can two video intervals support the same plan?</h2>
           </div>
           <div class="sl-cell-actions">
-            <a class="sl-doc-link" href="../blog-osef-video-evidence.html" target="_top">OSEF Paper Walkthrough →</a>
-            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="4" title="Run cell (Shift+Enter)">▶ Run Cell</button>
+            <a class="sl-doc-link" href="../projects/osef-video-evidence.html" target="_top">Compare clip scores →</a>
+            <a class="sl-doc-link" href="../blog-osef-video-evidence.html" target="_top">Read about OSEF →</a>
+            <button type="button" class="sl-btn sl-btn-sm" data-run-cell="4" title="Run cell (Shift+Enter)">▶ Run again</button>
           </div>
         </header>
 
-        <p class="sl-hint">This exercise uses invented time windows and adjustable scores for one fixed action sequence. Raise the overlap cutoff to see when the two intervals from V1 stop pooling their scores.</p>
+        <p class="sl-hint">The clips are examples. Raise the overlap threshold to see when the two clips from video 1 stop sharing their scores.</p>
 
         <div class="sl-param-grid">
           <label class="sl-range-field">
@@ -317,8 +319,8 @@
 </main>
 
 <footer class="sl-footer">
-  <span>The four exercises use example inputs and run in your browser.</span>
-  <a href="notebook.html" target="_top">Open 8-Cell 64-Doc RAG Notebook →</a>
+  <span><a href="../projects/weflow-harness.html" target="_top">← WeFlow project</a></span>
+  <a href="notebook.html" target="_top">Open the search notebook →</a>
 </footer>
 </body>
 </html>

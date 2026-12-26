@@ -179,6 +179,12 @@ def reading_surface(text, filename, prefix):
             flags=re.S,
         )
     elif filename in {'inspector.html', 'notebook.html', 'systems-lab.html'}:
+        node, project, label = {
+            'notebook.html': ('lab-notebook', 'financial-rag', 'Financial RAG'),
+            'systems-lab.html': ('lab-systems', 'weflow-harness', 'WeFlow'),
+            'inspector.html': ('lab-inspector', 'browser-rag-evidence-inspector', 'PDF viewer'),
+        }[filename]
+
         def unify_lab_header(m):
             hdr = m.group(0)
             label_m = re.search(r'<span class="brand-name">(.*?)</span>', hdr, re.S)
@@ -198,41 +204,42 @@ def reading_surface(text, filename, prefix):
             )
             hdr = re.sub(r'^<header(?:\s+class="[^"]*")?>', '<header class="site-header lab-masthead">', hdr, count=1)
             hdr = re.sub(r'<a class="brand".*?</a>', lambda _: sig, hdr, count=1, flags=re.S)
-            if filename == 'inspector.html':
-                full_nav = (
-                    f'<nav class="lab-navigation" aria-label="Project navigation">'
-                    f'<a href="{prefix}projects/financial-rag.html" target="_top">← Financial RAG Case</a>'
-                    f'<a href="notebook.html" target="_top">RAG Notebook</a>'
-                    f'<a href="systems-lab.html" target="_top">Systems Lab</a>'
-                    f'<a href="inspector.html" target="_top" aria-current="page">WebGPU PDF Lab</a>'
-                    f'<a href="{BOOK}" target="_top">Engineering notes</a>'
-                    f'<a href="{prefix}index.html#universe" target="_top">3D Universe</a>'
-                    f'<a href="{prefix}index.html" target="_top">Portfolio →</a>'
-                    f'{PAPER_VARIANT_BUTTON}'
-                    f'</nav>'
-                )
-                hdr = re.sub(
-                    r'<nav class="lab-navigation".*?</nav>',
-                    lambda _: full_nav,
-                    hdr,
-                    count=1,
-                    flags=re.S,
-                )
-            node, case, label = {
-                'notebook.html': ('lab-notebook', 'financial-rag', 'Financial RAG'),
-                'systems-lab.html': ('lab-systems', 'weflow-harness', 'WeFlow'),
-                'inspector.html': ('lab-inspector', 'browser-rag-evidence-inspector', 'PDF viewer'),
-            }[filename]
-            hdr = hdr.replace(
-                f'{prefix}projects/financial-rag.html" target="_top">← Financial RAG Case',
-                f'{prefix}projects/{case}.html" target="_top">← {label} case',
+            labs = (
+                ('index.html', 'Reading guide'),
+                ('notebook.html', 'RAG Notebook'),
+                ('systems-lab.html', 'Systems Lab'),
+                ('inspector.html', 'WebGPU PDF Lab'),
             )
-            return hdr.replace(
-                f'{prefix}index.html#universe" target="_top">3D Universe',
-                f'{prefix}index.html#sky-{node}" target="_top">Locate on map',
+            lab_links = ''.join(
+                f'<a href="{href}" target="_top"' + (' aria-current="page"' if href == filename else '')
+                + f'>{text}</a>' for href, text in labs
             )
+            navigation = (
+                '<nav class="lab-navigation" aria-label="Labs and notes">'
+                f'{lab_links}<a href="{BOOK}" target="_top">Engineering notes</a>'
+                f'{PAPER_VARIANT_BUTTON}</nav>'
+            )
+            return re.sub(r'<nav class="lab-navigation".*?</nav>', lambda _: navigation, hdr, count=1, flags=re.S)
 
         text = re.sub(r'<header(?:\s+class="site-header")?>.*?</header>', unify_lab_header, text, count=1, flags=re.S)
+
+        # Only the visual portfolio adds the comparisons to project pages.
+        # Bare project links stay valid in the independent reading-site build.
+        if filename == 'systems-lab.html':
+            for slug in ('heterogeneous-systems', 'osef-video-evidence'):
+                href = f'href="{prefix}projects/{slug}.html'
+                text = text.replace(href + '"', href + '#sec-compare"')
+
+        # Compact embeds hide the global header. Keep the return path inside
+        # the workspace so the same three direct links remain in both views.
+        routes = (
+            '<nav class="lab-navigation lab-return" aria-label="Portfolio and project">'
+            f'<a href="{prefix}index.html" target="_top">← Portfolio home</a>'
+            f'<a href="{prefix}projects/{project}.html" target="_top">{label} project</a>'
+            f'<a href="{prefix}index.html#sky-{node}" target="_top">Locate on map</a>'
+            '</nav>'
+        )
+        text = re.sub(r'<main\b[^>]*>', lambda m: m[0] + routes, text, count=1)
     if filename == 'agent-continue.html':
         text = text.replace('PART III · AGENT CONTINUE v6.3.0', 'Agent Continue / Windows and Linux')
     if filename in {'agent-continue.html', 'index.html', 'privacy.html'}:

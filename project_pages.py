@@ -128,18 +128,18 @@ export function assembleProvenanceContext(input) {
         'decisions': (
             (
                 '01 · Find the row',
-                'I save the page number and the start and end of each passage. That lets me open the PDF at the words the search engine found.',
-                'Does the highlight land on net income or on a nearby row?',
+                'The search result includes the page number and the start and end of the matching passage.',
+                'Open the highlight to see which row it covers.',
             ),
             (
-                '02 · Check the column heading',
-                'Both years share the same row label. A keyword search can find “net income” even when the passage has lost the dates above the figures.',
-                'Trace the number up to its date. Then check the unit above the table.',
+                '02 · Read the heading',
+                'A search for net income can find a row even if the date headings were cut off.',
+                'Follow the figure up to the year, then check the unit above the table.',
             ),
             (
                 '03 · Change the year',
-                'Now ask for the year ended January 31, 2024. The same page still answers the question, but the number has to change.',
-                'If the answer stays the same, check whether the model received both column headings.',
+                'An earlier year can point to the very same page. The amount should come from a different column.',
+                'If the value stays the same, check which headings reached the model.',
             ),
         ),
         'extra_sections': (
@@ -174,9 +174,9 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('26 Tools (18+8)', '18 command-line tools and 8 desktop controls', '#002fa7'),
-            ('L1–L6 Probe', 'Check the bridge, pairing and command access', '#155e4a'),
-            ('Default relay', 'Cloudflare OAuth 2.1 + Tunnel stdio', '#9e3b28'),
+            ('26 tools', '18 core tools and 8 optional desktop controls', '#002fa7'),
+            ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
+            ('Default relay', 'Cloudflare Tunnel and OAuth 2.1', '#9e3b28'),
             ('Gemini access', 'Check for both Allow and Deny buttons', '#7d5612'),
         ),
         'actions': (
@@ -226,19 +226,19 @@ function syncPolicyFromDisk() {
         ),
         'decisions': (
             (
-                '01 · Which checks actually ran?',
-                'The connection report separates six checks. Run POST /ext/self-test without a public endpoint and look for publicDiscovery.skipped.',
-                'If the echo passes and publicDiscovery is skipped, you know the bridge answered locally. To check the public relay, repeat the test with its endpoint configured and inspect the discovery result.',
+                '01 · Which checks ran?',
+                'A local echo proves the bridge answered. Without a public endpoint, the POST /ext/self-test report can mark publicDiscovery.skipped as true.',
+                'Check the relay separately when discovery was skipped.',
             ),
             (
-                '02 · What can run on a locked desktop?',
-                'I separated the eight tools that interact with Windows from the 18 that work without a desktop.',
-                'A file operation can run over SSH even when the desktop is unavailable for mouse clicks.',
+                '02 · What needs an unlocked desktop?',
+                'The bridge separates eight desktop tools from 18 that work without one.',
+                'A file operation can run over SSH while the desktop is unavailable for mouse clicks.',
             ),
             (
-                '03 · Is this the right Allow button?',
-                'Imagine a toolbar and a permission prompt both show Allow. A search for the word alone could pick the toolbar.',
-                'The extension checks for reasons to refuse first. It looks for a visible Deny button beside Allow in the same prompt. The toolbar button alone fails that check. I used automated tests to check how the extension picks a button.',
+                '03 · Which Allow button?',
+                'Imagine a toolbar and a permission prompt both showing Allow. The extension looks for a visible Deny button beside Allow in the same prompt.',
+                'The toolbar button alone fails that check.',
             ),
         ),
         'extra_sections': (),
@@ -255,10 +255,10 @@ function syncPolicyFromDisk() {
         'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP Tools', 'Your role determines which tools you see', '#9e3b28'),
-            ('4-Tier RBAC', 'Only permitted hits enter rank fusion', '#002fa7'),
-            ('5-Stage Lab', 'Try the same search with different permissions', '#155e4a'),
-            ('10 Notes', 'Part II with diagrams', '#7d5612'),
+            ('34 MCP tools', 'Your role determines which tools you see', '#9e3b28'),
+            ('Four access levels', 'Only permitted results enter the combined ranking', '#002fa7'),
+            ('Five stages', 'Try the same search with different permissions', '#155e4a'),
+            ('10 notes', 'Part II with diagrams', '#7d5612'),
         ),
         'actions': (
             ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/?v=721f22e', True),
@@ -299,19 +299,19 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         ),
         'decisions': (
             (
-                '01 · Filter Roles Pre-Fusion',
-                'The SQL path limits rooms in the query. The hybrid store intersects keyword hits with permitted IDs before combining ranks.',
-                'Verified across SQLite reference and Lab Stage 2.',
+                '01 · Where does access get checked?',
+                'The SQL search limits the rooms it reads. The hybrid search checks each keyword hit against permitted IDs before combining its rank with the vector results.',
+                'Stage 2 of the search lab shows how the list changes with the caller.',
             ),
             (
-                '02 · Two-Way Scope & Zero-Import Edges',
-                'Decouple fragile desktop hooks via lazy envelopes and require symmetric inbound/outbound allowlists.',
-                'Verified on Linux & Windows CI and Lab Stage 1.',
+                '02 · What can cross the boundary?',
+                'A room has to allow messages in both directions. The service also waits until it needs the desktop tools to load them.',
+                'Stage 1 separates the room checks from the desktop connection.',
             ),
             (
-                '03 · RoleToolPruner & AST Merge Gates',
-                'Narrow the 34-tool catalog by role and scan cross-file call sites via AST before merging concurrent worktrees.',
-                'Verified by Python harness tests and Lab Stage 4.',
+                '03 · Why hide tools as well?',
+                'Showing only the tools a role needs makes the list shorter. The service still checks each request when it arrives.',
+                'Before merging parallel changes, a separate check follows calls across Python files.',
             ),
         ),
         'extra_sections': (),
@@ -334,10 +334,10 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'role': 'First author · Zhentong Ye et al.',
         'period': 'Sept 2025 – Present · arXiv v3',
         'metrics': (
-            ('+2.40–6.79 pp', 'Joint-success gain (IoU 0.5) on 4 dev cohorts', '#002fa7'),
-            ('11 Sources', '25,750 eligible CVSPP videos (T=3)', '#155e4a'),
-            ('71.87% vs 8.01%', 'NIV T=3 plan acc vs. joint success', '#9e3b28'),
-            ('7 Figures', '4 main + 3 supplement figures', '#7d5612'),
+            ('+2.40–6.79 pp', 'Joint success across four development groups', '#002fa7'),
+            ('11 video sources', '25,750 eligible three-step videos', '#155e4a'),
+            ('71.87% vs 8.01%', 'Correct plan versus correct plan and clip on three-step NIV', '#9e3b28'),
+            ('Seven figures', 'Four in the paper and three in the supplement', '#7d5612'),
         ),
         'actions': (
             ('Read Part VI', '../blog-osef-video-evidence.html', True),
@@ -360,7 +360,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             'heading': 'CVSPP inventory by source and label type',
             'caption': 'Counts 3-action windows per source; GUIDE is withheld after flagging 933/1,291 train–val pairs. OSEF v3 (CC BY 4.0).',
         },
-        'decisions_heading': 'Method, evaluation & scoring sensitivity',
+        'decisions_heading': 'How the scoring rule changed the result',
         'subsystems': (
             ('1', 'Start–Goal Query', 'Redacted start/goal + video pool', 'Joint retrieval & planning input', 'Grounds plans in video over priors'),
             ('2', 'Interval Lattice', 'Multi-video temporal spans', 'Tracks overlapping spans + IoU', 'Retains runner-up supporting clips'),
@@ -379,19 +379,19 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'decisions': (
             (
-                '01 · Which steps belong to this clip?',
-                'A long video can show several tasks. If we summarize the whole video once, two clips get the same context.',
-                'We give the model each candidate clip separately so it can predict a different sequence of steps for each one.',
+                '01 · What did this clip show?',
+                'Two tasks can appear in the same long video. A single summary would give both clips the same context.',
+                'The model receives each candidate clip separately.',
             ),
             (
-                '02 · When should two clips count together?',
-                'Two overlapping clips from the same video may show the same steps. We add their probabilities only when the full sequence matches, including the order.',
-                'Across three datasets, this change raised joint success by 2.40 to 6.79 percentage points without retraining the model.',
+                '02 · When do two scores add up?',
+                'The clips must overlap in one video and support the same steps in the same order.',
+                'We applied this rule to predictions from three datasets without retraining.',
             ),
             (
-                '03 · How often did we find the right moment too?',
-                'On three-step NIV examples, 71.87% of predictions got the steps right. Only 8.01% also picked the right video and enough of the right interval for the same reference.',
-                'We scored the same predictions twice. With reference times rounded to a 16-bin grid, our method led by 2.40 percentage points. With the original times, it trailed by 3.10.',
+                '03 · What counts as a match?',
+                'In the three-step NIV test, a correct plan also had to point to the right video and overlap the reference interval sufficiently to count as a joint success.',
+                'With reference times rounded to 16 bins, OSEF led by 2.40 percentage points. With the original times, it trailed by 3.10.',
             ),
         ),
         'extra_sections': (),
@@ -408,10 +408,10 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Practicum contributor (Forge) & author (CS 496)',
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
-            ('54 Forum Cases', 'Questions developers asked', '#002fa7'),
-            ('9 Findings', 'Verified techdocs.zebra.com links', '#155e4a'),
-            ('4-Tab Portal', 'Vercel showcase + 4-page PDF', '#9e3b28'),
-            ('Device check', 'CS 496 OS/SKU/RAM pre-check', '#7d5612'),
+            ('54 forum cases', 'Questions developers asked', '#002fa7'),
+            ('Nine findings', 'Each links to Zebra’s documentation', '#155e4a'),
+            ('Team handoff', 'Four-tab portal and four-page report', '#9e3b28'),
+            ('Separate CS 496 project', 'Device, software and memory checks', '#7d5612'),
         ),
         'actions': (
             ('57-Case Report & Archive', 'https://1235357.github.io/zebra-public-site-archive/', True),
@@ -450,19 +450,19 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'decisions': (
             (
-                '01 · Start with a support question',
-                'When a developer reports a missing setting, first identify the device and software version. Then look up the instructions for that combination.',
-                'Delivered Dec 2026 via Vercel portal and executive PDF.',
+                '01 · Reconstruct the setup',
+                'Start with the device and software version in the support question. The same menu can differ between releases.',
+                'Our team delivered the portal and a four-page report in December 2026.',
             ),
             (
-                '02 · Show the passage',
-                'A reviewer needs to know exactly which instruction could lead a developer astray. Each finding links back to the relevant Zebra page.',
-                'The archive preserves the wording we reviewed.',
+                '02 · Save the passage',
+                'Each finding links to a Zebra page. The archive keeps the wording our team reviewed.',
+                'That lets a reviewer compare a proposed edit with the original instruction.',
             ),
             (
-                '03 · Filter before drafting',
-                'In my CS 496 prototype, a passage for a different device can match every keyword. I check the model, operating system and memory requirements before the language model sees it.',
-                'Open-source Python prototype in cs496-evidence-agent.',
+                '03 · Check the device before drafting',
+                'My separate CS 496 prototype checks the device model, operating system and memory requirements before preparing a prompt.',
+                'Even a perfect keyword match can refer to the wrong device.',
             ),
         ),
         'extra_sections': (
@@ -492,10 +492,10 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Technical Co-Lead · Spartina Technology (with Yingda Yu)',
         'period': 'May 2026 – Present',
         'metrics': (
-            ('262,144 Tokens', 'Standby context window limit', '#155e4a'),
-            ('125B-A6B MoE', '24 GB VRAM + 250 GiB DDR5 + INT8 KV', '#002fa7'),
-            ('On-Demand', 'Burst media frees VRAM on exit', '#9e3b28'),
-            ('0-Token Gates', 'Exit-0 build, test, AST & secrets', '#7d5612'),
+            ('262,144 tokens', 'Standby context window limit', '#155e4a'),
+            ('125B-A6B model', '24 GB GPU, 250 GiB host, 8-bit cache', '#002fa7'),
+            ('Media workers', 'Release GPU memory on exit', '#9e3b28'),
+            ('Local checks', 'Build, tests, syntax tree and secrets', '#7d5612'),
         ),
         'actions': (
             ('WeFlow Brief', 'weflow-harness.html', True),
@@ -536,19 +536,19 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'decisions': (
             (
-                '01 · Heterogeneous MoE Offload',
-                'Cache hot experts in 24 GB VRAM, pin cold weights in 250 GiB DDR5, and quantize KV to INT8.',
-                '262K standby limit; alias audit in Part IV Ch 06.',
+                '01 · What stays on the card?',
+                'The GPU stores the busiest experts and a compact copy of the conversation cache. The other model weights stay in system memory.',
+                'Using 8-bit integers for the cache leaves more room for the conversation.',
             ),
             (
-                '02 · 0-Token Script Gates',
-                'Gate every agent worktree on exit-code 0 build, test, AST, and secret scans instead of LLM self-reports.',
-                'Rejects broken diffs deterministically pre-review.',
+                '02 · Which checks need a model?',
+                'A build and a test run can tell us whether code compiles and passes its tests. Each checkout also gets a syntax tree check and a scan for secrets.',
+                'A failing check stops the change before review.',
             ),
             (
-                '03 · On-Demand Burst Media',
-                'Spawn diffusion and vision workers only on job arrival and release allocations upon exit.',
-                'Co-developed with Yingda Yu on Spartina infra.',
+                '03 · When does a media job need the GPU?',
+                'A worker starts when an image or video request arrives. It releases its allocation when it exits.',
+                'Yingda Yu and I worked on this setup at Spartina.',
             ),
         ),
         'extra_sections': (),
@@ -565,10 +565,10 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Co-author (DebateEngine, with JerryshuaiwuDong) & builder (ReviewReceipt)',
         'period': '2026',
         'metrics': (
-            ('PyPI v0.2.0', 'Package + SARIF GitHub Action', '#155e4a'),
-            ('Pydantic v2', 'Typed claim/risk schemas', '#002fa7'),
-            ('Minority Kept', 'Dissent survives synthesis', '#9e3b28'),
-            ('Blind /blind', 'order1 != order2 + 2-ballot lock', '#7d5612'),
+            ('PyPI v0.2.0', 'Python package and GitHub Action', '#155e4a'),
+            ('Pydantic v2', 'Checks the structure of each claim', '#002fa7'),
+            ('Minority report', 'Keeps objections with the verdict', '#9e3b28'),
+            ('Two blind votes', 'Answer order changes between reviewers', '#7d5612'),
         ),
         'actions': (
             ('Live Demo', 'https://1235357.github.io/debate-engine/?v=31d0bfa', True),
@@ -605,19 +605,19 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
         ),
         'decisions': (
             (
-                '01 · Preserve Minority Dissent',
-                'Retain concrete anonymized objections alongside the judge verdict so consensus cannot erase edge-case risks.',
-                'Reproducible scoring walkthrough in Part V.',
+                '01 · The one objection worth keeping',
+                'A reviewer may spot a risk the others missed. DebateEngine saves the objection with the verdict and removes the critic’s ID.',
+                'The scoring example follows what happens to that objection.',
             ),
             (
-                '02 · Schema-First SARIF in CI',
-                'Export validated high-severity findings as standard SARIF alerts inside GitHub Code Scanning.',
-                'Published as PyPI v0.2.0 and GitHub Action.',
+                '02 · Where the reviewer sees it',
+                'The GitHub Action checks the structure of serious findings and exports them in SARIF, a format GitHub can display alongside code.',
+                'The package and Action share the same checks.',
             ),
             (
-                '03 · Counterbalance Blind Order',
-                'Mask identities server-side, flip display order across raters, and reveal only after two locked ballots.',
-                'Live React + Hono app at scopecheck-zye.app.space.',
+                '03 · What the two voters saw',
+                'ReviewReceipt hides author names and switches the order for the second reviewer. It waits until both votes are in before revealing the answers.',
+                'The React interface and Hono service keep each vote tied to its original answer.',
             ),
         ),
         'extra_sections': (
@@ -802,16 +802,16 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         if brief.get('secondary_figure') else ''
     )
 
-    receipt_exercise = ""
+    receipt_example = ""
     if brief["slug"] == "wku-ecommerce-agent":
-        receipt_exercise = """
-<h3>Would you count the second upload?</h3>
-<p>Practice case · A shop sells two mugs on receipt R1 and three on R2. The register uploads both receipts, loses its connection before the confirmation arrives and uploads them again. How many mugs should the assistant report?</p>
-<details><summary>Check your count</summary>
-<p>Five. Counting every row gives ten. Keeping just one row per product loses a real purchase. Match the store, receipt and line number to recognize the same sale on the second upload.</p>
-<p>Now R2 says four mugs. The receipt number is unchanged and there is no revision number. Would you change the total?</p>
-<details><summary>Compare the two versions of R2</summary>
-<p>Keep five as the last confirmed total and flag R2 for review. If the shop confirms the correction, replace three with four. The new total is six. The assistant should cite R1 and the corrected R2 so the manager can check what changed.</p></details></details>"""
+        receipt_example = """
+<details class="receipt-example">
+<summary>Example · A register uploads the same sale twice</summary>
+<p>A shop sells two mugs on receipt R1 and three on R2. The register loses its connection before it gets a reply, so it uploads both receipts again.</p>
+<p>Counting each upload gives ten mugs. Matching the store, receipt and line number preserves the two distinct purchases and gives five.</p>
+<p>If R2 returns with four mugs and no revision number, five remains the last confirmed total. A reviewer needs to check whether R2 was corrected.</p>
+<p>Once the store confirms the change, R1 and the corrected R2 account for six mugs.</p>
+</details>"""
     decisions_html = ''.join(
         '<article class="methodology-card project-decision-card">'
         f'<h3>{escape(head)}</h3>'
@@ -924,7 +924,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="section-heading"><p class="eyebrow">DESIGN DECISIONS</p>
 <h2 id="decisions-title">{escape(brief.get('decisions_heading', 'How the design works'))}</h2></div>
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
-{receipt_exercise}
+{receipt_example}
 </section>
 {extra_html}
 {archived_fig}{archived_subsystems}<section class="portfolio-section" id="project-scope" aria-label="Scope and attribution">
