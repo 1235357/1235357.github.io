@@ -51,7 +51,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v6.6.1 Releases",
+    "label": "Agent Continue v6.7.0 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -195,7 +195,7 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "v6.6.1 · MV3 extension · Windows bridge · Browser Resource Governor",
+      "phase": "v6.7.0 · Windows bridge · Cross-browser scheduling",
       "summary": "The browser says “connected.” Why didn’t Linux run the command?",
       "description": "The browser shows a green light, but the command never reaches Linux. Which connection did the browser actually check?",
       "details": [
@@ -223,7 +223,7 @@
           "href": "agent-continue.html"
         },
         {
-          "label": "v6.6.1 Releases",
+          "label": "v6.7.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -245,7 +245,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v6.6.1 Releases",
+          "label": "v6.7.0 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]
@@ -375,8 +375,8 @@
       "title": "Northwestern Forge × Zebra — Developer Documentation & AI Evaluation",
       "role": "Contributor · Northwestern The Forge",
       "period": "Fall 2026",
-      "phase": "Delivered Dec 2026 · v1.0.1 (682-thread census, 102 live merge conflicts) · 54 curated cases & 9 separate findings",
-      "summary": "Our Forge team reviewed 54 curated forum questions and verified nine separate documentation findings on Zebra TechDocs, then scaled v1.0.1 to a 682-thread census and 102 live TechDocs merge conflicts.",
+      "phase": "Dec 2026 · v1.0.1 · 54 curated cases · 9 verified findings",
+      "summary": "Our Forge team reviewed 54 curated forum questions and verified nine separate documentation findings on Zebra TechDocs. The Dec 26 census covered 682 threads. A separate scan found 3,887 raw conflict markers on 104 TechDocs pages.",
       "description": "Forge × Zebra practicum.",
       "details": [],
       "stack": [

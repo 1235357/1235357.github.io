@@ -69,7 +69,7 @@ TRINARY_STARS = [
         ),
         'cues': {
             'c': 'An acknowledgement can tell you that a message arrived. The job may still be waiting to run.',
-            'e': 'Agent Continue v6.6.1 isolates each hop from browser to Linux with an opt-in Browser Resource Governor, and WeFlow-Harness enforces room permissions before search ranking.',
+            'e': 'Agent Continue v6.7.0 coordinates browser tasks when memory runs low. WeFlow-Harness checks which rooms a reader can open before ranking results.',
             'd': 'Verify the condition that permits each step before moving to the next one.',
             'v': 'Compare the hardware constraints in 125B MoE Serving with the seven fixed tasks in Qwen Controller.',
         },
@@ -172,7 +172,7 @@ PLANETS = [
             'c': 'Multi-step browser agents lose trust when a green badge hides where a command stopped.',
             'e': 'Windows can return a report with HTTP 200 even when a paused tool request receives 423.',
             'd': 'Inspect each layer status inside the payload so a local pass stays separate from the remote SSH probe.',
-            'v': 'Shipped v6.6.1: Yingda Yu’s v6.3.0 scheduler runs 8 chats per profile (3 concurrent, 1,200 ms spacing), alongside 18 core + 8 desktop tools, v6.6.0 Browser Resource Governor, and v6.6.1 CLI pause guard.',
+            'v': 'In v6.7.0, browsers share memory pressure signals. Yingda Yu’s v6.3.0 scheduler runs 8 chats per profile, with up to three dispatches at once.',
         },
     },
     {
@@ -343,13 +343,13 @@ PLANETS = [
         'repoUrl': 'https://github.com/1235357/zebra-public-site-archive',
         'question': 'How do you stop a developer from following a manual written for the wrong scanner build?',
         'summary': (
-            'Our Forge team audited 54 curated forum posts and verified nine Zebra TechDocs findings, then scaled v1.0.1 to a 682-thread census and 102 live TechDocs merge conflicts.'
+            'Our Forge team traced 54 support questions back to the guides developers used. We verified nine documentation issues by hand.'
         ),
         'cues': {
             'c': 'Enterprise developers burn hours when keyword search opens instructions for a different DataWedge release.',
             'e': 'Guide 11.2 only describes photo capture, while Guide 15.0 adds free_form_ocr for shipping-label text.',
             'd': 'Anchor every documentation finding to verbatim captured vendor pages and separate forum review from error rates.',
-            'v': 'v1.0.1 (CWS pending review): 682-thread census and 102 live TechDocs merge conflicts, kept separate from the 54 curated cases (+ 3 historical references) and 9 manual findings.',
+            'v': 'The Dec 26 audit covered 682 forum threads. A separate scan found 3,887 raw conflict markers on 104 TechDocs pages.',
         },
     },
 ]

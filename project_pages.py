@@ -174,7 +174,7 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('v6.6.1 shipped', '18 core + 8 desktop tools, v6.6.0 Browser Resource Governor & CLI pause guard', '#002fa7'),
+            ('v6.7.0', '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
             ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
             ('Default relay', 'Cloudflare Tunnel and OAuth 2.1', '#9e3b28'),
             ('v6.3.0 scheduler', '8 chats/profile, 3 concurrent, 1.2 s spacing (by Yingda Yu)', '#7d5612'),
@@ -242,7 +242,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I started the extension and worked with coding agents on the Windows bridge through v6.6.1 (including the v6.6.0 opt-in Browser Resource Governor across Bridge/CLI/MCP/Logs UI and v6.6.1 unattended onboarding pause guard), while Yingda Yu built the v6.3.0 multi-chat scheduler (8 chats, 3 concurrent, 1,200 ms spacing). When a command stalls, layer-specific health and policy checks isolate the last passing hop and the first failing gate, keeping skipped probes distinct from live remote checks.',
+        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge. Yingda Yu built the multi-chat scheduler in v6.3.0. When several browsers share a computer, each sees only part of the workload. In v6.7.0 the bridge helps them stagger retries when the host runs low on memory.',
     },
     {
         'slug': 'weflow-harness',
@@ -408,14 +408,14 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Practicum contributor (Forge) & author (CS 496)',
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
-            ('682-thread census', 'v1.0.1 developer forum census & 102 live TechDocs merge conflicts', '#002fa7'),
-            ('54 cases · 9 findings', 'Curated Forge register (+3 historical refs) & separate manual TechDocs findings', '#155e4a'),
-            ('v1.0.1 extension', 'Firefox package & Chrome Web Store build (pending review)', '#9e3b28'),
+            ('682 forum threads', '599 matched the mobile software scope', '#002fa7'),
+            ('54 cases', 'The team reviewed 54 in depth. AI screened the other 545 in scope.', '#155e4a'),
+            ('104 TechDocs pages', '3,887 raw conflict markers in the Dec 26 scan', '#9e3b28'),
             ('Separate CS 496 project', 'Device, software and memory checks', '#7d5612'),
         ),
         'actions': (
-            ('57-Case Report & Archive', 'https://1235357.github.io/zebra-public-site-archive/', True),
-            ('Frozen Dec 2026 Vercel snapshot', 'https://zebra-techdocs-practicum.vercel.app/', False),
+            ('Read the Forge report', 'https://1235357.github.io/zebra-public-site-archive/', True),
+            ('Explore 682 forum threads', 'https://zebra-techdocs-practicum.vercel.app/', False),
             ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),
@@ -479,7 +479,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 ),
             },
         ),
-        'boundary': 'I helped the Northwestern Forge team audit 54 curated forum cases (+ three historical references), verify nine separate findings against Zebra TechDocs, and expand the v1.0.1 harness (Firefox package, Chrome Web Store pending review) to a 682-thread developer-forum census and 102 live TechDocs merge conflicts. I built the CS 496 Evidence Agent independently to catch device mismatches before drafting an answer.',
+        'boundary': 'I helped the Northwestern Forge team audit 54 forum cases and verify nine documentation findings. The wider Dec 26 census covered 682 Zebra threads, including 599 about mobile computing software. A separate scan found 3,887 raw conflict markers on 104 TechDocs pages. In my CS 496 project, I built an Evidence Agent to catch device mismatches before drafting an answer.',
     },
     {
         'slug': 'heterogeneous-systems',

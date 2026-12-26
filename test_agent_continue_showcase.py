@@ -52,7 +52,7 @@ class AgentContinueShowcaseTest(unittest.TestCase):
                 self.assertNotIn('data-theme="light"', html)
 
         self.assertIn('id="agent-continue"', home)
-        self.assertIn('v6.6.1', home)
+        self.assertIn('v6.7.0', home)
         self.assertIn('18 core', showcase)
         self.assertIn('8 toggleable', showcase)
         self.assertIn('/ext/self-test', showcase)

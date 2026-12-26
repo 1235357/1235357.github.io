@@ -45,6 +45,8 @@
   const detail = q('.sky-details');
   const guide = q('.sky-guide');
   const inspector = q('.sky-inspector');
+  const openSelection = q('.sky-open-selection');
+  const backToMap = q('.sky-back-map');
 
   const workLinks = [...document.querySelectorAll('a[data-pick]')];
   const workPanels = workLinks.map(a => document.getElementById(a.dataset.pick));
@@ -2231,9 +2233,9 @@
   function drawLabels() {
     labelsAt = [];
     const narrow = width < 460;
-    const baseSize = narrow ? clamp(width * 0.032, 10.8, 12.2) : clamp(width * 0.0185, 11.8, 14.8);
-    const satSize = narrow ? 9.8 : clamp(baseSize - 1.5, 10.5, 12.6);
-    const noteSize = narrow ? 9.2 : clamp(baseSize - 2.2, 9.8, 11.5);
+    const baseSize = narrow ? clamp(width * 0.036, 11.5, 13) : clamp(width * 0.0185, 12.5, 14.8);
+    const satSize = narrow ? 11.5 : clamp(baseSize - 1, 11.5, 13);
+    const noteSize = narrow ? 11.5 : clamp(baseSize - 1.5, 11.5, 12.5);
     const bottomPad = !hasInteracted && badge3d ? (narrow ? 44 : 40) : 6;
 
     // Hard obstacle circles/boxes: Barycenter, 3 Trinary Core Stars, 6 Flagship Planets, Comet, & active step badges.
@@ -2829,10 +2831,9 @@
       coreModeBtn.textContent = isFig8 ? 'Core: Figure-8 ∞' : 'Core: Trinary';
       coreModeBtn.setAttribute('aria-pressed', String(isFig8));
     }
-    const curNode = byId.get(selectedUid);
-    if (curNode && (curNode.kind === 'star' || curNode.kind === 'sun')) {
-      renderInspector(selectedUid);
-    }
+    // Keep the focused control in the DOM when changing the stars' paths.
+    const alternate = detail?.querySelector('.sky-action-btn');
+    if (alternate) alternate.textContent = coreMode === 'trinary' ? 'Switch to Figure-8 ∞' : 'Switch to Trinary';
     paint();
     schedule();
   }
@@ -2846,32 +2847,32 @@
 
   const STORY_STOP_CAPTIONS = {
     'story-cross-os': {
-      'star-agents': 'Star α anchors cross-OS agent execution and policy gates; step next to Agent Continue to trace where a stalled browser command stops.',
-      'agent-continue': 'Agent Continue v6.6.1 separates key rejection (403), pause lock (423), Browser Resource Governor limits, and SSH probes; next, WeFlow applies fail-closed policy to chat search.',
-      'weflow-harness': 'WeFlow filters private chat rooms in SQL before hybrid ranking runs; next, Forge × Zebra applies the same boundary discipline to versioned manuals.',
-      'forge-docs': 'Forge × Zebra separates the v1.0.1 682-thread census and 102 live merge conflicts from 54 curated posts and nine verified TechDocs findings; next, the CS 496 prototype enforces those version rules automatically.',
-      'cs496-support-evidence-gate': 'CS 496 Evidence Gate asks on missing builds and halts on unmet OS versions with local JSON receipts, closing the fail-closed runtime path.',
+      'star-agents': 'You send a command and nothing happens. How far did it get?',
+      'agent-continue': 'Agent Continue shows whether the machine rejected the key or someone paused the job.',
+      'weflow-harness': 'In WeFlow, two people can search for the same date. Their access determines which chats they see.',
+      'forge-docs': 'A technician finds the right manual. Does the advice still work on the device in front of them?',
+      'cs496-support-evidence-gate': 'When the software version is missing, the support prototype asks for it before giving advice.',
     },
     'story-grounded-rag': {
-      'star-evidence': 'Star γ anchors source-pinned retrieval and evaluation; step next to Financial RAG to bind table numbers to their fiscal-year headers.',
-      'nvidia-rag': 'Financial RAG keeps UTF-16 page spans and table headers intact so dropped rows cannot distort shares; next, inspect all 48 queries in the RAG Notebook.',
-      'lab-notebook': 'The 8-cell RAG Notebook traces hybrid BM25 and dense scores across 64 documents; next, OSEF extends span verification from text tables to video clips.',
-      'osef-video': 'OSEF pools overlapping clips (+2.40 to +6.79 pp) and audits 16-bin vs. raw timestamp reversals; next, DebateEngine tests how review order affects verdicts.',
-      'debate-engine': 'DebateEngine preserves minority dissent in SARIF while ReviewReceipt reveals order-masked blind ballots, completing the evidence-checking path.',
+      'star-evidence': 'A number comes with a citation. How can you tell if it’s the right number?',
+      'nvidia-rag': 'Follow a revenue figure up the column. The heading tells you which year it belongs to.',
+      'lab-notebook': 'See which passage comes first when you search by exact words, by meaning, or by both.',
+      'osef-video': 'Keep the video clip fixed. Rounding the timestamps can change whether it counts as a match.',
+      'debate-engine': 'Two reviewers disagree. Compare their votes before looking at the final decision.',
     },
     'story-3d-ui': {
-      'star-frontend': 'Star β anchors inspectable frontend and WebGL state; step next to Spartina Studio to see lighting and camera-rim geometry in 3D.',
-      'spartina-studio': 'Spartina Studio (PRs #97–#99) isolates Three.js viewer lighting from parametric mold checks; next, Artisk keeps structured state synced across four React views.',
-      'artisk-agent-product': 'Artisk passes one shared case history and citation-ID guard across four specialist screens; next, PDF Evidence Inspector guards async browser state.',
-      'browser-rag-evidence-inspector': 'CS 381 PDF Inspector tags each document and search with an ID so late replies never paint the wrong PDF; next, open the live WebGPU PDF Lab.',
-      'lab-inspector': 'WebGPU PDF Lab embeds local documents in the browser and jumps straight to highlighted source passages, completing the interface path.',
+      'star-frontend': 'A customer wants to see how high the camera rim sits. A front view hides the answer.',
+      'spartina-studio': 'Turn the phone case sideways. The light catches the raised edge around the camera.',
+      'artisk-agent-product': 'At Artisk, four specialists see the same case history as a customer’s question changes hands.',
+      'browser-rag-evidence-inspector': 'Switch PDFs while a search runs. A late answer should stay with the file you searched.',
+      'lab-inspector': 'Open a PDF in the browser lab and select a result to see its exact wording on the page.',
     },
     'story-local-models': {
-      'star-agents': 'Local inference starts with explicit resource budgets; step next to Heterogeneous 125B MoE to split weights across 24 GB VRAM and 250 GiB DDR5.',
-      'heterogeneous-systems': 'Hot GPU experts, 8-bit KV cache, and 250 GiB host RAM hold a 262K standby window; next, Qwen Controller constrains small local model tool calls.',
-      'qwen-tool-call-controller': 'A deterministic Python controller lifted frozen Qwen2.5-3B from 0/7 to 7/7 on fixed tasks; next, LLaVA-GI audits train-validation split hygiene.',
-      'llava-gi': 'LLaVA-GI groups Kvasir-VQA splits by endoscopy frame ID to block memorization leakage; next, NewsPulse enforces strict time cutoffs on market forecasts.',
-      'newspulse-cs310': 'NewsPulse fits strictly on earlier trading days against an always-up baseline, completing the local-model and evaluation-hygiene path.',
+      'star-agents': 'The model is larger than the graphics card’s memory. What can stay on the card?',
+      'heterogeneous-systems': 'See which parts of the model fit on the graphics card and which stay in system memory.',
+      'qwen-tool-call-controller': 'A smaller model needs help with tool calls. Compare seven tasks before and after adding checks.',
+      'llava-gi': 'A new question can hide a familiar image. Check whether the model saw that frame during training.',
+      'newspulse-cs310': 'For a forecast, the dividing line is time. Train on earlier trading days and test on later ones.',
     },
   };
 
@@ -2962,7 +2963,7 @@
       if (storyCaptionEl) {
         storyCaptionEl.textContent = activeLens === 'research'
           ? 'Select a research project to inspect its evidence.'
-          : 'Pick a star to follow a path, or open any planet.';
+          : 'Choose a star for a skill, a planet for a project or an asteroid for a note.';
       }
       if (storyStepsEl) storyStepsEl.replaceChildren();
       return;
@@ -3007,6 +3008,7 @@
     const start = story.steps[direct ? 0 : Math.min(1, story.steps.length - 1)];
     selectNode(start.id, { updateHash: direct, fly: false, syncWork: direct });
     fitMap();
+    if (direct) followUid = selectedUid;
   }
 
   function selectStoryline(idOrNull) {
@@ -3016,6 +3018,8 @@
   }
 
   function setZoom(nextZoom, anchorX = width * 0.5, anchorY = height * 0.5, instant = false) {
+    // A stationary mouse can still be over a different node after zooming.
+    if (hoverUid !== null) clearHover();
     const z = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
     const ratio = z / cam.targetZoom;
     const rawX = (cam.targetPanX + width * 0.5 - anchorX) * ratio + anchorX - width * 0.5;
@@ -3024,6 +3028,7 @@
     cam.targetZoom = z;
     cam.targetPanX = px;
     cam.targetPanY = py;
+    if (followUid && z <= 1.05) cam.targetPanX = cam.targetPanY = 0;
     if (instant || reduced.matches) snapCamera();
     syncZoomControls();
     paint();
@@ -3072,11 +3077,11 @@
       cam.targetZoom = clamp(desiredZoom, MIN_ZOOM, MAX_ZOOM);
       followUid = cam.targetZoom > 1.05 ? node.uid : null;
       if (!followUid) cam.targetPanX = cam.targetPanY = 0;
-    } else if (cam.targetZoom > 1.05) {
-      followUid = node.uid;
     } else {
-      cam.targetPanX = 0;
-      cam.targetPanY = 0;
+      // Remember an explicit pick even at 100%. Button and keyboard zoom will
+      // follow it. Wheel and drag deliberately take over the focal point.
+      followUid = node.uid;
+      if (cam.targetZoom <= 1.05) cam.targetPanX = cam.targetPanY = 0;
     }
     if (reduced.matches) snapCamera();
     syncZoomControls();
@@ -3183,6 +3188,9 @@
         e.preventDefault();
         stepStoryline(1);
       }
+      if (e.defaultPrevented && storyStepsEl?.contains(e.target)) {
+        storyStepsEl.querySelector('[aria-current="step"]')?.focus({ preventScroll: true });
+      }
     });
     if (storyAutoBtn) {
       storyAutoBtn.disabled = reduced.matches;
@@ -3251,6 +3259,24 @@
   }
 
   // Populate docked .sky-inspector panel.
+  function showSelection() {
+    pauseStoryTour();
+    clearHover();
+    const heading = detail?.querySelector('h3');
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const stacked = matchMedia('(max-width: 60rem)').matches;
+    inspector.scrollIntoView({ block: stacked ? 'start' : 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
+  }
+  openSelection?.addEventListener('click', showSelection);
+  backToMap?.addEventListener('click', () => {
+    canvas.focus({ preventScroll: true });
+    screen.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'instant' : 'smooth' });
+  });
+  // The automatic tour must not replace a link under a reader's pointer or focus.
+  inspector?.addEventListener('focusin', pauseStoryTour);
+  inspector?.addEventListener('pointerenter', pauseStoryTour);
+
   function updateGuideComet() {
     if (!guide) return;
     const spans = guide.querySelectorAll('span');
@@ -3285,7 +3311,9 @@
     }
 
     const localPath = node.kind === 'star' && activeStorylineId === 'story-local-models';
-    el(detail, 'h3', localPath ? 'α · Local models' : node.kind === 'star' ? starTitleText(node) : node.title);
+    const title = localPath ? 'α · Local models' : node.kind === 'star' ? starTitleText(node) : node.title;
+    el(detail, 'h3', title).tabIndex = -1;
+    if (openSelection) openSelection.querySelector('span').textContent = title;
     const subjectText = node.kind === 'sun' ? 'Applied AI and frontend engineering' : node.subject;
     if (subjectText) el(detail, 'p', subjectText, 'sky-subject');
     el(detail, 'p', localPath ? 'How can a model that exceeds GPU memory serve a request? Follow the split between the graphics card and host memory.' : node.kind === 'note' ? node.intro : node.summary, 'sky-summary');
@@ -3385,7 +3413,7 @@
     }
 
     // Compact #c / #e / #d / #v learning cues when present.
-    if (node.cues) {
+    if (node.cues && !localPath) {
       const explanation = el(detail, 'details', '', 'sky-explanation');
       el(explanation, 'summary', 'How it works and what to check');
       explanation.addEventListener('toggle', syncInspectorScrollFade);
@@ -3423,7 +3451,7 @@
         btn.addEventListener('click', () => {
           pauseStoryTour();
           selectNode(item.uid, { updateHash: true, fly: true });
-          menu?.focus({ preventScroll: true });
+          showSelection();
         });
       }
     }
@@ -3475,14 +3503,21 @@
         'outgoing'
       );
     } else if (node.kind === 'star') {
-      const connectedPlanets = getStarConnectedPlanets(node);
+      // The same star starts two paths. Only the local path's four projects
+      // explain its memory budget and the checks on its output.
+      const connectedPlanets = localPath
+        ? getActiveStoryline().steps.slice(1).map(s => byId.get(resolveUid(s.id))).filter(Boolean)
+        : getStarConnectedPlanets(node);
       addLinkList(
         'Projects to try',
         connectedPlanets.map(p => ({ uid: p.uid, text: p.title, sub: p.subject, badge: '→' })),
         'outgoing'
       );
 
-      const noteIds = (node.notes || []).filter(num => num >= 1 && num <= notes.length);
+      const sourceNotes = localPath
+        ? [...new Set(connectedPlanets.flatMap(project => project.notes || []))]
+        : node.notes || [];
+      const noteIds = sourceNotes.filter(num => num >= 1 && num <= notes.length);
       addLinkList(
         'Linked engineering notes',
         noteIds.slice(0, 6).map(num => ({
@@ -3590,6 +3625,7 @@
       renderStoryBar();
     }
     selectedUid = resolved;
+    if (!opts.fly) followUid = null;
     if (menu) menu.value = resolved;
 
     if (opts.updateHash) {
@@ -3822,6 +3858,7 @@
     lastMoveTs = nowTs;
 
     if (nowG.d && prevGesture.d) {
+      cam.velYaw = cam.velPitch = 0;
       setZoom(cam.targetZoom * (nowG.d / prevGesture.d), prevGesture.x, prevGesture.y, true);
       const [px, py] = clampPanValues(cam.targetPanX + dx, cam.targetPanY + dy, cam.targetZoom);
       cam.targetPanX = px;
@@ -3897,6 +3934,10 @@
   canvas.addEventListener('keydown', e => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     switch (e.key) {
+      case 'Enter':
+        e.preventDefault();
+        showSelection();
+        return;
       case '+':
       case '=':
         setZoom(cam.targetZoom * 1.35);
@@ -3947,6 +3988,11 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && hoverUid !== null) {
+      clearHover();
+      paint();
+      return;
+    }
     if (e.key === 'Escape' && observatory.classList.contains('is-theater')) {
       toggleTheater(false);
       theaterBtn?.focus({ preventScroll: true });
@@ -4040,6 +4086,7 @@
   // Sizing & visibility lifecycle.
   function resize() {
     const rect = screen.getBoundingClientRect();
+    if (hoverUid !== null) clearHover();
     const wasDefaultPitch = Math.abs(cam.targetPitch - getDefaultPitch()) < 0.01;
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
@@ -4049,8 +4096,9 @@
       cam.targetPitch = nextPitch;
     }
     if (badge3d) {
-      badge3d.textContent = width < 460
-        ? 'Pinch inside map to zoom · Drag to tilt 3D'
+      badge3d.textContent = matchMedia('(pointer: coarse)').matches
+        ? 'Swipe across to turn · Pinch to zoom'
+        : width < 460 ? 'Scroll to zoom · Drag to turn'
         : 'Scroll inside map to zoom · Drag to tilt 3D';
     }
     const inspectorHint = inspector?.querySelector('header small');

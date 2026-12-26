@@ -39,6 +39,31 @@ class UniverseInteraction(unittest.TestCase):
             assert.deepEqual(items.map(p => p.hidden), [false, true]);
         """], cwd=SHOWCASE, check=True, timeout=15)
 
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_button_zoom_after_picking_a_note_at_fit(self):
+        subprocess.run(["node", "-e", r"""
+            const code = require('fs').readFileSync('sky.js','utf8').replace(/\r/g,'');
+            const assert = require('node:assert/strict');
+            const MIN_ZOOM=.68, MAX_ZOOM=3, width=720, height=500;
+            const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)), clampPanValues=(x,y)=>[x,y];
+            const paint=()=>{}, schedule=()=>{}, syncZoomControls=()=>{}, reduced={matches:false};
+            const cam={targetZoom:1,targetPanX:0,targetPanY:0};
+            let followUid=null, hoverUid='old-note';
+            const clearHover=()=>{ hoverUid=null; };
+            const source=code.slice(code.indexOf('  function setZoom('),code.indexOf('  function setPaused('));
+            const api=eval(source+'\n;({flyToNode,setZoom,fitMap})');
+            api.flyToNode({kind:'note',uid:'note-11'});
+            api.setZoom(1.4);
+            assert.equal(followUid,'note-11');
+            assert.equal(hoverUid,null);
+            cam.targetPanX=52;
+            cam.targetPanY=-24;
+            api.setZoom(1);
+            assert.deepEqual([cam.targetPanX,cam.targetPanY],[0,0]);
+            api.fitMap();
+            assert.equal(followUid,null);
+        """], cwd=SHOWCASE, check=True, timeout=15)
+
     def test_overlay_input_contracts(self):
         code = (SHOWCASE / 'sky.js').read_text(encoding='utf8')
         wheel = code.split("canvas.addEventListener('wheel'", 1)[1].split('e.preventDefault()', 1)[0]

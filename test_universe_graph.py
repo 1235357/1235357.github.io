@@ -95,7 +95,7 @@ class UniverseGraphTest(unittest.TestCase):
                 self.assertLessEqual(n, len(self.notes))
 
         agents_cues = ' '.join(by_id['star-agents']['cues'].values())
-        for token in ('Agent Continue v6.6.1', 'WeFlow-Harness', '125B MoE', 'Qwen Controller'):
+        for token in ('Agent Continue v6.7.0', 'WeFlow-Harness', '125B MoE', 'Qwen Controller'):
             self.assertIn(token, agents_cues)
 
         frontend_cues = ' '.join(by_id['star-frontend']['cues'].values())
@@ -149,7 +149,7 @@ class UniverseGraphTest(unittest.TestCase):
             self.assertLessEqual(p['radius'], 0.065)
 
         ac = planets[0]
-        self.assertIn('v6.6.1', ac['cues']['v'])
+        self.assertIn('v6.7.0', ac['cues']['v'])
         self.assertIn('v6.3.0 scheduler runs 8 chats', ac['cues']['v'])
         self.assertNotIn('v5.9.1', ac['cues']['v'])
 
