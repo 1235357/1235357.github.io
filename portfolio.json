@@ -438,8 +438,8 @@
       "role": "Co-author · PyPI & GitHub Action (with JerryshuaiwuDong)",
       "period": "2026",
       "phase": "PyPI v0.2.0 · Typed critique, CIS & SARIF CI",
-      "summary": "Two models critique each other’s answers. The review shows which objections changed the final answer.",
-      "description": "Typed multi-agent critique.",
+      "summary": "Three reviewers check the same code. Follow a warning from the first reply to the final report.",
+      "description": "Which warnings reached the judge?",
       "details": [],
       "stack": [
         "Python",
@@ -457,7 +457,7 @@
         },
         {
           "label": "Demo",
-          "href": "https://1235357.github.io/debate-engine/?v=31d0bfa"
+          "href": "https://1235357.github.io/debate-engine/?v=1dbc5c8"
         },
         {
           "label": "GitHub",

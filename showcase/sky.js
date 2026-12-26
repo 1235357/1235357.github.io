@@ -2643,7 +2643,8 @@
     if (!width || !height) return;
     updatePositions();
 
-    if (followUid && cam.zoom > 1.05 && !activePointers.size) {
+    // While zooming back to the overview, keep the centered pan target set by setZoom.
+    if (followUid && cam.zoom > 1.05 && cam.targetZoom > 1.05 && !activePointers.size) {
       const target = byId.get(followUid);
       if (target) {
         const wantX = cam.panX + (width * 0.5 - target.x);

@@ -561,7 +561,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'accent_bar': '#334268',
         'eyebrow': 'PART V · CRITIQUE & BLIND EVALUATION',
         'title': 'DebateEngine v0.2.0 & ReviewReceipt',
-        'subtitle': 'How much does the order of two answers affect a review? Compare model critiques with blind human votes.',
+        'subtitle': 'Two reviewers pick different letters. See how they chose the same answer and follow the warning a vote can miss.',
         'role': 'Co-author (DebateEngine, with JerryshuaiwuDong) & builder (ReviewReceipt)',
         'period': '2026',
         'metrics': (
@@ -571,8 +571,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('Two blind votes', 'Answer order changes between reviewers', '#7d5612'),
         ),
         'actions': (
-            ('Live Demo', 'https://1235357.github.io/debate-engine/?v=31d0bfa', True),
-            ('Read Part V', '../blog-debate-engine.html', False),
+            ('Follow a review', 'https://1235357.github.io/debate-engine/?v=1dbc5c8', True),
+            ('Trace a missing warning', '../blog-debate-engine.html', False),
             ('ReviewReceipt Note', '../blog-reviewreceipt-blind.html', False),
             ('DebateEngine GitHub', 'https://github.com/1235357/debate-engine', False),
             ('ReviewReceipt App', 'https://scopecheck-zye.app.space/', False),
@@ -580,17 +580,17 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'figure': {
             'stem': 'debate-engine-architecture',
-            'heading': 'Typed critique & order-masked blind review',
-            'caption': 'Left: Pydantic critique rounds into CIS and SARIF export. Right: order-masked voting and ballot reveal.',
+            'heading': 'What the judge reads and what each voter saw',
+            'caption': 'On the left, follow a comment into the review summary. On the right, match the letters on each ballot to the answers behind them.',
             'requires_file': True,
         },
         'subsystems': (
             ('1', 'Claim Schema', 'debate_engine/schemas/', 'Typed area, evidence, severity', 'Blocks unstructured prose drift'),
             ('2', 'Debate Loop', 'orchestration/debate.py', 'Propose -> critique -> revise', 'Tracks exact claim changes'),
             ('3', 'Anonymizer', 'orchestration/base.py', 'Strips critic IDs; keeps dissent', 'Preserves minority warnings'),
-            ('4', 'CIS & SARIF', 'output/sarif.py · metrics.py', 'CIS uptake + SARIF alerts', 'Surfaces risks in PR CI'),
-            ('5', '/blind Room', 'src/actions/blind.ts', 'Complementary order1 != order2', 'Cancels left/right bias'),
-            ('6', 'Ballot Receipt', 'submitBlindVote · syncReceipt', 'Locks A/B/tie until 2 ballots', 'Exports tamper-evident mapping'),
+            ('4', 'CIS & SARIF', 'output/sarif.py · metrics.py', 'Revision history and exported findings', 'Surfaces risks in PR CI'),
+            ('5', '/blind Room', 'src/actions/blind.ts', 'Complementary order1 != order2', 'Records which answer occupied each position'),
+            ('6', 'Ballot Receipt', 'submitBlindVote · syncReceipt', 'Locks A/B/tie until 2 ballots', 'Maps each vote back to its answer'),
         ),
         'contract_snippet': (
             'Order-masked /blind room & reveal contract',
@@ -607,12 +607,12 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
             (
                 '01 · The one objection worth keeping',
                 'A reviewer may spot a risk the others missed. DebateEngine saves the objection with the verdict and removes the critic’s ID.',
-                'Critique Implementation Score (CIS) tracks whether the revision resolves that objection.',
+                'The Conformity Impact Score counts changes that did not adopt a major or critical critique. To see whether a fix worked, rerun the failing example.',
             ),
             (
                 '02 · Where the reviewer sees it',
-                'The GitHub Action checks the structure of serious findings and exports them in SARIF, a format GitHub can display alongside code.',
-                'The package and Action share the same checks.',
+                'The exporter reads the judge’s list of critiques to produce a file GitHub can display alongside the code.',
+                'An objection listed only in the minority report stays out of that file.',
             ),
             (
                 '03 · What the two voters saw',
@@ -639,7 +639,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
                 ),
             },
         ),
-        'boundary': 'JerryshuaiwuDong and I built DebateEngine to track which reviewer suggestions made it into a revision. I built ReviewReceipt to ask a different question. If you hide the authors and swap the order of two answers, does the reviewer still pick the same one?',
+        'boundary': 'JerryshuaiwuDong and I built DebateEngine to track which reviewer suggestions made it into a revision. I built ReviewReceipt to ask a different question. If you hide the authors and swap the order of two answers, can two people choose different letters and agree?',
     },
 )
 

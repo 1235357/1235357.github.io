@@ -196,7 +196,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-debate-engine': (
         ('projects/debate-engine.html', 'DebateEngine Brief'),
-        ('https://1235357.github.io/debate-engine/?v=31d0bfa', 'Open Live Demo'),
+        ('https://1235357.github.io/debate-engine/?v=1dbc5c8', 'Follow a review'),
     ),
     'blog-reviewreceipt-blind': (
         ('projects/debate-engine.html#reviewreceipt-blind', 'ReviewReceipt Overview'),

@@ -15,7 +15,7 @@ REVIEWED = {
     "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),
     "1235357/zebra-public-site-archive": ("3e9d6c386a", "Dec 26 forum census, TechDocs page scan and curated cases"),
     "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),
-    "1235357/debate-engine": ("31d0bfa648", "negative input demo, MCP dependency and review export"),
+    "1235357/debate-engine": ("1dbc5c8c1f", "explicit vs automatic routing, partial replies and review export"),
     "1235357/Interactive-Visual-Scheduler-Simulator": ("a180eb40e9", "first-visit Basic Example and project links"),
 }
 

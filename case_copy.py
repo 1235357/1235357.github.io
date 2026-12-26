@@ -1122,8 +1122,8 @@ CASE_META = {
         'cluster': 'research',
         'color': '#334268',
         'pigment': '#e1e5f0',
-        'question': 'Does answer order flip a review?',
-        'example_label': 'A disagreement behind a vote',
+        'question': 'Did both reviewers pick the same answer?',
+        'example_label': 'What each reviewer saw',
         'context_html': (
             'JerryshuaiwuDong and I built '
             + _wiki_note('blog-debate-engine.html', 'DebateEngine')
@@ -1137,12 +1137,12 @@ CASE_META = {
             + ' for another example of how a comparison can change.'
         ),
         'example_lead': (
-            'The first reviewer chooses A and the second chooses B. If we '
-            'swapped the answers between reviews, the two people may agree.'
+            'One person picks A. The other picks B. Before you call that a disagreement, '
+            'look at the two screens. The second person saw the answers in reverse order.'
         ),
         'idea_lead': (
-            'ReviewReceipt waits for both votes, then maps each position back to the original answer. '
-            'DebateEngine keeps a separate record of objections, including the ones the majority rejected.'
+            'ReviewReceipt matches both votes to answer X. Now imagine a third reviewer spots a bug in X. '
+            'In DebateEngine, you can look for that warning in the minority report even when the judge favors X.'
         ),
         'fig2_caption': 'The two tools preserve different details. One keeps minority objections. The other records what each reviewer actually saw.',
         'compare_lead': 'Switch to the two reviewers and follow answer X through both ballots.',
@@ -1154,23 +1154,23 @@ CASE_META = {
             ('blog-reviewreceipt-02-no-winner.html', 'Agreement without a winner', 42),
         ),
         'connections': (
-            ('newspulse-cs310', 'Eliminating evaluation bias'),
+            ('newspulse-cs310', 'When a date changes the comparison'),
             ('qwen-tool-call-controller', 'Typed Pydantic / JSON contracts'),
             ('artisk-agent-product', 'React & TypeScript review UI'),
         ),
         'sandbox': {
-            'title': 'Two votes for the same answer',
+            'title': 'Follow answer X',
             'kind': 'rooms',
             'modes': (
                 {
                     'label': 'One judge',
-                    'query': 'Unmasked single pass · Answer X shown first',
+                    'query': 'One person sees X first and Y second.',
                     'rows': (
-                        ('Position bias', 'Picks top option without order check', 'stop'),
-                        ('Minority security risk', 'Dropped during consensus summary', 'stop'),
+                        ('Position A', 'Answer X · chosen', 'open'),
+                        ('Position B', 'Answer Y', 'stop'),
                     ),
-                    'strong': 'A single unmasked verdict hides both minority dissent and display-order effects.',
-                    'text': 'Without a swapped second pass, position preference and answer quality stay confounded.',
+                    'strong': 'The first vote goes to X.',
+                    'text': 'Did the reviewer prefer X, or just pick the first answer? Switch to Two reviewers to see the second ballot.',
                 },
                 {
                     'label': 'Two reviewers',
@@ -1181,17 +1181,17 @@ CASE_META = {
                         ('Reveal lock', 'Opens after both votes', 'open'),
                     ),
                     'strong': 'Both reviewers selected Answer X across opposite display orders.',
-                    'text': 'Mapping positions A and B back to canonical answers aligns both blind ballots; measuring systematic position bias aggregates results across paired rooms.',
+                    'text': 'The letters differ because X moved. To measure how often people favor the first position, we would need more pairs.',
                 },
                 {
                     'label': 'Export objections',
-                    'query': 'DebateEngine v0.2.0 · Pydantic v2 schema',
+                    'query': 'A reviewer warns that a repeat click could send the same request twice.',
                     'rows': (
-                        ('Minority dissent', 'Retained alongside verdict (critic ID stripped)', 'open'),
-                        ('CIS & SARIF alert', 'Tracks fixed objections in GitHub Code Scanning', 'open'),
+                        ('Minority report', 'The warning survives here', 'open'),
+                        ('Judge’s critique list', 'The warning is missing here', 'stop'),
                     ),
-                    'strong': 'High-severity objections stay visible in PR CI until a revision actually resolves them.',
-                    'text': 'Critique Implementation Score measures revision uptake instead of prose politeness.',
+                    'strong': 'The exported file leaves out this warning.',
+                    'text': 'The exporter reads the judge’s list. A warning kept only in a minority report never reaches the code scanner.',
                 },
             ),
         },
