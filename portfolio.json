@@ -283,8 +283,8 @@
           "href": "blog-weflow-harness.html"
         },
         {
-          "label": "5-stage lab",
-          "href": "https://1235357.github.io/weflow-harness/lab/?v=32265ef"
+          "label": "Search the cost sheet",
+          "href": "https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher"
         },
         {
           "label": "Guide",
@@ -309,8 +309,8 @@
           "href": "blog-weflow-harness.html"
         },
         {
-          "label": "5-stage lab",
-          "href": "https://1235357.github.io/weflow-harness/lab/?v=32265ef"
+          "label": "Switch chats in WeFlow",
+          "href": "https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher"
         }
       ]
     },

@@ -5,6 +5,8 @@ import base64
 import json
 from pathlib import Path
 
+from project_paths import WEFLOW_CHATS_URL
+
 ROOT = Path(__file__).resolve().parent
 SHOWCASE = ROOT / 'showcase'
 SKY_INDEX_PATH = SHOWCASE / 'sky-index.js'
@@ -197,8 +199,8 @@ PLANETS = [
         'tilt': -0.34,
         'href': 'projects/weflow-harness.html',
         'sketch': 'weflow-harness.svg',
-        'liveUrl': 'https://1235357.github.io/weflow-harness/lab/?v=32265ef',
-        'liveLabel': 'Five-stage lab',
+        'liveUrl': WEFLOW_CHATS_URL,
+        'liveLabel': 'Switch chats in WeFlow',
         'repoUrl': 'https://github.com/1235357/weflow-harness',
         'question': 'Who can see the shipping date?',
         'summary': (

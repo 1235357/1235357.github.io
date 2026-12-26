@@ -230,10 +230,12 @@ class Delivery(unittest.TestCase):
             self.assertIn(f'id="sky-{node}"', home)
             self.assertIn(f'href="../projects/{case}.html"', html)
         for page in (home, self.read('projects/weflow-harness.html')):
-            self.assertRegex(page, r'href="https://1235357\.github\.io/weflow-harness/lab/\?v=[0-9a-f]+"')
+            self.assertIn('href="https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher"', page)
+            self.assertNotIn('weflow-harness/lab/?v=32265ef', page)
+        self.assertIn('href="https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher"', home)
         for demo in ('debate-engine', 'Interactive-Visual-Scheduler-Simulator'):
             self.assertIn(f'href="https://1235357.github.io/{demo}/"', home)
-        self.assertIn('Try the five-stage search lab', self.read('projects/weflow-harness.html'))
+        self.assertIn('Search as a client or salesperson', self.read('projects/weflow-harness.html'))
 
     def test_weflow_examples_show_the_same_rooms_and_separate_search_paths(self):
         import xml.etree.ElementTree as ET

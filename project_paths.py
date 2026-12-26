@@ -1,5 +1,8 @@
 """Canonical topic parts and project reading paths for the engineering notes."""
 
+WEFLOW_CHATS_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher'
+WEFLOW_SEARCH_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher'
+
 # Six topic groups organizing all 51 engineering notes and linked projects.
 GITBOOK_PARTS = (
     {
@@ -33,7 +36,7 @@ GITBOOK_PARTS = (
             ('WeFlow-Harness', 'projects/weflow-harness.html'),
         ),
         'labs': (
-            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef'),
+            ('Search the cost sheet', WEFLOW_SEARCH_URL),
         ),
     },
     {

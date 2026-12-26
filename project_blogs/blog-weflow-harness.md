@@ -106,7 +106,7 @@ A different problem arises when two workers claim the last available slot at onc
 
 Yingda Yu and the Spartina contributors built the core WeFlow architecture (`6a967e3`, package `6.3.0`). I built the verification harness, Windows and Ubuntu CI checks, architecture diagrams, and browser labs so every boundary can be tested without private servers.
 
-You can test role-scoped search directly in your browser using the [Five-Stage Lab](https://1235357.github.io/weflow-harness/lab/?v=32265ef) or the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac), or run the SQLite Full-Text Search (**FTS5**) and provenance-lock test locally:
+In the [cost sheet search](https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher), switch from client to sales and keep the same search words. The [Systems Lab](browser-rag/systems-lab.html#sl-cell-rbac) shows which records each reader can use. The local test below checks SQLite full-text search and whether a model suggestion can replace a user’s fact.
 
 ```bash
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_rbac_rag_4tier_and_provenance_lock

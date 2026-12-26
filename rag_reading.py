@@ -1,7 +1,7 @@
 """Additive reading aids and engineering notes navigation."""
 from html import escape
 
-from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS
+from project_paths import CROSS_PROBLEM_EDGES, GITBOOK_PARTS, PART_BY_PROJECT_ID, PROJECT_PATHS, WEFLOW_SEARCH_URL
 
 try:
     from xuexiguan_web_data import XGR_UNIT_DATA, get_unit_reader_data
@@ -180,7 +180,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-weflow-harness': (
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        ('https://1235357.github.io/weflow-harness/lab/?v=32265ef', 'Launch Live 5-Stage Lab'),
+        (WEFLOW_SEARCH_URL, 'Search the cost sheet'),
     ),
     'blog-osef-video-evidence': (
         ('projects/osef-video-evidence.html', 'OSEF (arXiv v3) Brief'),

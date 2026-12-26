@@ -6,6 +6,7 @@ from html import escape
 from case_copy import CASES, revise
 from diagram_archive import CASE_DRAWINGS, publish_drawings
 from visual_resume import WORK, BOOK, PAPER_VARIANT_BUTTON, home, related, masthead
+from project_paths import WEFLOW_SEARCH_URL
 
 ALIASES = {
     'osef': 'projects/osef-video-evidence.html',
@@ -71,7 +72,7 @@ def case(text, work):
         elif work.brief == 'zebra-techdocs':
             extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open the case register &amp; report ↗</a>'
         elif work.brief == 'weflow-harness':
-            extra_cta = '<a href="https://1235357.github.io/weflow-harness/lab/?v=32265ef">Try the five-stage search lab ↗</a>'
+            extra_cta = f'<a href="{WEFLOW_SEARCH_URL}">Search as a client or salesperson ↗</a>'
         actions = (
             f'<div class="hero-actions">'
             f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'

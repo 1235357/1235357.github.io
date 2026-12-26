@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from html import escape
 
+from project_paths import WEFLOW_CHATS_URL, WEFLOW_SEARCH_URL
+
 BOOK = 'https://1235357.github.io/agent-delivery-handbook/notes/'
 
 BRUSH_UNDERLINE_SVG = (
@@ -123,7 +125,7 @@ WORK = (
         question='Who can see the shipping date?',
         toggle=tuple(reader[0] for reader in WEFLOW_READERS),
         states=tuple(reader[2:] for reader in WEFLOW_READERS),
-        link=('Five-stage lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef'),
+        link=('Switch chats in WeFlow', WEFLOW_CHATS_URL),
         cluster='agents',
         color='#9e3b28',
         pigment='#f3ded9',
@@ -783,7 +785,7 @@ def home():
           <small class="satellite-heading">Interactive demos</small>
           <div class="satellite-strip">
             <a class="sat-chip" href="https://1235357.github.io/debate-engine/">DebateEngine · Compare critiques ↗</a>
-            <a class="sat-chip" href="https://1235357.github.io/weflow-harness/lab/?v=32265ef">WeFlow · Trace a chat search ↗</a>
+            <a class="sat-chip" href="{WEFLOW_SEARCH_URL}">WeFlow · Search the cost sheet ↗</a>
             <a class="sat-chip" href="https://1235357.github.io/Interactive-Visual-Scheduler-Simulator/">Simulate CPU scheduling ↗</a>
           </div>
         </div>

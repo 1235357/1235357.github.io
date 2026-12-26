@@ -142,7 +142,8 @@ class UniverseGraphTest(unittest.TestCase):
         )
         labels = [planet['liveLabel'] for planet in planets if planet.get('liveUrl')]
         self.assertEqual(len(set(labels)), 5)
-        self.assertIn('Five-stage lab', labels)
+        self.assertIn('Switch chats in WeFlow', labels)
+        self.assertEqual(planets[1]['liveUrl'], 'https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher')
         self.assertIn('Read the preprint', labels)
         radii = [p['orbitR'] for p in planets]
         self.assertEqual(radii, [0.45, 0.59, 0.73, 0.87, 1.01, 1.14])
