@@ -2103,7 +2103,7 @@ function runCell6() {
   host.appendChild(riskCard);
 
   const okCard = el('section', sr.matched ? 'nb-card-verified' : 'nb-subcard');
-  okCard.appendChild(el('h3', '', sr.matched ? `Deterministic query_financial_table · ${sr.tableTitle}` : 'No Structured Table Route Triggered'));
+  okCard.appendChild(el('h3', '', sr.matched ? `${(sr.selectedPeriods || [sr.fiscalPeriod]).join(' and ')} · ${sr.selectedColumns[0]}` : sr.refusalReason ? 'Check the table heading' : 'No matching table'));
   if (sr.matched) {
     const chips = el('div', 'nb-chip-row');
     chips.append(
@@ -2120,12 +2120,12 @@ function runCell6() {
     }
     if (Array.isArray(sr.matchedRows) && sr.matchedRows.length) {
       const sample = sr.matchedRows[0];
-      const cols = Array.isArray(sample) ? sample.map((_, idx) => `Col ${idx + 1}`) : Object.keys(sample);
+      const cols = sr.selectedColumns || Object.keys(sample);
       const qToks = String(state.query || '').split(/[^A-Za-z0-9.%$-]+/).filter(t => t.length >= 2);
       okCard.appendChild(renderSimpleTable(cols, sr.matchedRows, { highlightTokens: qToks }));
     }
   } else {
-    okCard.appendChild(el('p', 'nb-hint', 'This query focuses on unstructured engineering prose or abstention rather than a multi-year numeric table.'));
+    okCard.appendChild(el('p', 'nb-hint', sr.refusalReason || 'Look at the retrieved passages for this question.'));
   }
   host.appendChild(okCard);
   writeJsonDrawer(6, state.structuredResult || { matched: false });

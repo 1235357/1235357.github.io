@@ -801,16 +801,14 @@ export function buildVectorIndex(chunksInput) {
 }
 
 function detectExplicitPeriodMention(query) {
-  const q = String(query || '').toLowerCase();
-  const matches = [];
-  if (/\bq1[\s-]*fy\s*2026\b/i.test(q)) matches.push('Q1 FY2026');
-  if (/\bq1[\s-]*fy\s*2025\b/i.test(q)) matches.push('Q1 FY2025');
-  if (/\bfy\s*2027\b/i.test(q)) matches.push('FY2027');
-  if (/\bq4[\s-]*fy\s*2026\b/i.test(q)) matches.push('Q4 FY2026');
-  if (/\bfy\s*2025\b/i.test(q) && !/\bq1[\s-]*fy\s*2025\b/i.test(q)) matches.push('FY2025');
-  if (/\bfy\s*2024\b/i.test(q)) matches.push('FY2024');
-  if (/\bfy\s*2023\b/i.test(q)) matches.push('FY2023');
-  return matches;
+  // Capture the quarter and year together so Q1 FY25 never counts as a full year too.
+  const pattern = /\b(?:(q[1-4])[\s-]*)?(?:fy[\s-]*(20\d{2}|\d{2})|(20\d{2}))\b/gi;
+  const periods = new Set();
+  for (const [, quarter, fy, year] of String(query || '').matchAll(pattern)) {
+    const digits = fy || year;
+    periods.add((quarter ? quarter.toUpperCase() + ' ' : '') + 'FY' + (digits.length === 2 ? '20' + digits : digits));
+  }
+  return [...periods];
 }
 
 function rewriteQueryText(query, enableRewrite) {
@@ -1636,7 +1634,7 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     'Naive RAG embeds flattened table lines without locking column headers to fiscal periods; arithmetic sums, percentage shares, and cross-year comparisons frequently drift.';
 
   const unanswerableMatches = matchUnanswerableMarkers(q);
-  if (!q || unanswerableMatches.length > 0) {
+  const decline = (reason) => {
     return {
       matched: false,
       tableId: null,
@@ -1645,12 +1643,14 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
       pageNumber: null,
       fiscalPeriod: null,
       unit: null,
-      sqlEquivalent: '-- Abstained: unprinted fiscal period, foreign currency, or schema outside verified tables',
+      refusalReason: reason,
+      sqlEquivalent: '-- ' + reason,
       matchedRows: [],
       computedMetrics: [],
       naiveRagRisk: defaultRisk,
     };
-  }
+  };
+  if (!q || unanswerableMatches.length > 0) return decline('No matching period, currency or field in this table.');
 
   const qTokens = new Set(safeLexicalTokens(qLower));
   const mentionedPeriods = detectExplicitPeriodMention(qLower);
@@ -1671,16 +1671,17 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
       if (tblTokens.has(qt)) score += 1;
     }
 
-    if (mentionedPeriods.length && tbl.fiscalPeriod) {
-      if (mentionedPeriods.includes(tbl.fiscalPeriod)) score += 4;
-      else if (tbl.fiscalPeriod !== 'Reference' && tbl.fiscalPeriod !== 'Custom') score -= 3;
+    // Rank the subject first. A year cannot turn a missing segment into another table.
+    const periodHeaders = (tbl.columns || []).slice(1).flatMap(detectExplicitPeriodMention);
+    if (mentionedPeriods.length && (periodHeaders.length || /^FY|^Q[1-4]/.test(tbl.fiscalPeriod))) {
+      if (mentionedPeriods.every(p => periodHeaders.includes(p) || (!periodHeaders.length && tbl.fiscalPeriod === p))) score += 2;
     }
 
     if (tbl.id === 'tbl-segment-fy2025' && /\b(segment|share|compute|edge|sovereign)\b/i.test(qLower)) score += 4;
     if (tbl.id === 'tbl-income-fy2025' && /\b(net income|gross profit|cost of revenue|operating income|consolidated)\b/i.test(qLower)) score += 3;
     if (tbl.id === 'tbl-balance-fy2025' && /\b(cash|net cash|debt obligations|free cash flow|liquidity)\b/i.test(qLower)) score += 5;
     if (tbl.id === 'tbl-region-fy2025' && /\b(north america|europe|asia|geographic|region|mix)\b/i.test(qLower)) score += 5;
-    if (tbl.id === 'tbl-q1-fy2026' && /\bq1\b/i.test(qLower)) score += 5;
+    if (tbl.id === 'tbl-q1-fy2026' && /\bq1\b/i.test(qLower) && !/\b(net income|gross profit|cash|debt|cost of revenue)\b/i.test(qLower)) score += 6;
     if (tbl.id === 'tbl-debt-schedule' && /\b(tranches?|senior notes|series [ab]|cleanroom term|maturity|coupon|debt)\b/i.test(qLower)) score += 6;
     if (tbl.id === 'tbl-rag-vs-ft' && /\b(fine-tuning|lora|long-context|freshness|rag vs)\b/i.test(qLower)) score += 6;
     if (tbl.id === 'tbl-gpu-serving' && /\b(ttft|prefix cache|prefix router|serving|ray)\b/i.test(qLower)) score += 4;
@@ -1722,12 +1723,38 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     };
   }
 
-  const cols = bestTable.columns || [];
-  const labelCol = cols[0];
+  const originalCols = bestTable.columns || [];
+  const labelCol = originalCols[0];
+  const periodColumns = originalCols.slice(1).filter(col => detectExplicitPeriodMention(col).length === 1);
+  const isFinancial = /^(FY|Q[1-4])/.test(bestTable.fiscalPeriod);
+  const requested = mentionedPeriods.length ? mentionedPeriods : [bestTable.fiscalPeriod];
+  let cols = originalCols;
+  let allRows = bestTable.rows;
+  const rowDates = isFinancial ? allRows.map(row => detectExplicitPeriodMention(
+    Array.isArray(row) ? row[0] : row[labelCol],
+  )) : [];
+  const byYear = isFinancial && periodColumns.length > 0;
+  if (byYear) {
+    const matches = requested.map(p => periodColumns.filter(col => detectExplicitPeriodMention(col)[0] === p));
+    if (matches.some(list => list.length !== 1)) {
+      return decline(`Check the year and quarter. This table has columns for ${periodColumns.join(' and ')}.`);
+    }
+    // Keep the original labels and values together. Precomputed share and growth
+    // cells refer to the report year and would be misleading for a prior year.
+    cols = [labelCol, ...matches.flat()];
+    allRows = bestTable.rows.map(row => Object.fromEntries(cols.map(col => [
+      col, Array.isArray(row) ? row[originalCols.indexOf(col)] : row[col],
+    ])));
+    if (allRows.some(row => cols.slice(1).some(col => extractNumericVal(row[col]) === null))) {
+      return decline('A requested column has an empty or nonnumeric cell. Check the original table.');
+    }
+  } else if (isFinancial && requested.some(p => p !== bestTable.fiscalPeriod && !rowDates.some(periods => periods.includes(p)))) {
+    return decline(`This table covers ${bestTable.fiscalPeriod}. Check the period before using its figures.`);
+  }
+  const fiscalPeriod = byYear ? requested[0] : bestTable.fiscalPeriod;
   const valCol1 = cols[1];
   const valCol2 = cols[2];
 
-  const allRows = bestTable.rows;
   const numericVals1 = allRows.map((r) => extractNumericVal(Array.isArray(r) ? r[1] : r[valCol1]));
   const totalCol1 = numericVals1.every((v) => v !== null)
     ? numericVals1.reduce((a, b) => a + b, 0)
@@ -1736,19 +1763,30 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
   const matchedRows = allRows.filter((row) => {
     const labelVal = String(Array.isArray(row) ? row[0] : row[labelCol] ?? '').toLowerCase();
     const labelToks = safeLexicalTokens(labelVal);
-    return labelToks.some((t) => t.length >= 3 && qTokens.has(t));
+    return labelToks.some((t) => t.length >= 3 && !['and', 'the', 'for', 'with'].includes(t) && qTokens.has(t));
   });
-  const selectedRows = matchedRows.length ? matchedRows : allRows;
+  const exactRows = allRows.filter(row => {
+    const name = String(Array.isArray(row) ? row[0] : row[labelCol] ?? '').toLowerCase();
+    return name && qLower.includes(name);
+  });
+  const selectedRows = exactRows.length ? exactRows : matchedRows.length ? matchedRows : allRows;
 
   const computedMetrics = [];
-  if (bestTable.id === 'tbl-balance-fy2025') {
+  if (['tbl-income-fy2025', 'tbl-working-capital-fy2025'].includes(bestTable.id)) {
+    // Income and cost are different line items. Adding them would double-count.
+    for (const row of selectedRows) {
+      for (const col of cols.slice(1)) {
+        computedMetrics.push({ label: `${row[labelCol]} · ${col}`, value: String(row[col]), formula: 'Reported value' });
+      }
+    }
+  } else if (bestTable.id === 'tbl-balance-fy2025') {
     const cashRow = allRows.find((r) => String(r[labelCol]).toLowerCase().includes('cash and'));
     const debtRow = allRows.find((r) => String(r[labelCol]).toLowerCase().includes('debt'));
     const cash = cashRow ? extractNumericVal(cashRow[valCol1]) : null;
     const debt = debtRow ? extractNumericVal(debtRow[valCol1]) : null;
     if (cash !== null && debt !== null) {
       computedMetrics.push({
-        label: 'Net Cash (FY2025)',
+        label: `Net Cash (${fiscalPeriod})`,
         value: `$${(cash - debt).toLocaleString('en-US')}M`,
         formula: `${cash} - ${debt} = ${cash - debt} USD millions`,
       });
@@ -1818,7 +1856,7 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     });
   } else if (bestTable.id === 'tbl-capex-fy2025' && totalCol1 !== null) {
     computedMetrics.push({
-      label: 'Total FY2025 Capital Expenditures',
+      label: `Total ${fiscalPeriod} Capital Expenditures`,
       value: `$${totalCol1.toLocaleString('en-US')}M`,
       formula: `${numericVals1.join(' + ')} = ${totalCol1} USD millions`,
     });
@@ -1885,7 +1923,7 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
       if (v1 !== null && totalCol1 && totalCol1 > 0 && ['tbl-segment-fy2025', 'tbl-region-fy2025', 'tbl-q1-fy2026'].includes(bestTable.id)) {
         const sharePct = ((v1 / totalCol1) * 100).toFixed(2);
         computedMetrics.push({
-          label: `${fLabel} Share (${bestTable.fiscalPeriod})`,
+          label: `${fLabel} Share (${fiscalPeriod})`,
           value: `${sharePct}%`,
           formula: `(${v1} / ${totalCol1}) * 100 = ${sharePct}%`,
         });
@@ -1901,7 +1939,7 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
         const isFiscalPair =
           /(?:20\d{2}|FY\s*\d{2,4}|Q[1-4])/i.test(String(valCol1)) &&
           /(?:20\d{2}|FY\s*\d{2,4}|Q[1-4])/i.test(String(valCol2));
-        if (isFiscalPair) {
+        if (isFiscalPair && Number(fiscalPeriod.slice(-4)) === Number(detectExplicitPeriodMention(valCol2)[0]?.slice(-4)) + 1) {
           const yoy = (((v1 - v2) / v2) * 100).toFixed(2);
           computedMetrics.push({
             label: `${fLabel} YoY Growth`,
@@ -1920,8 +1958,13 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     }
   }
 
-  const sqlEquivalent =
-    `SELECT "${cols.join('", "')}"\n` +
+  // The denominator uses every division, even when one division is in focus.
+  const displayedRows = byYear && Array.isArray(bestTable.rows[0])
+    ? allRows.map(row => cols.map(col => row[col]))
+    : byYear ? allRows : selectedRows;
+  const sqlEquivalent = byYear
+    ? `SELECT "${cols.join('", "')}"\nFROM ${bestTable.id.replace(/-/g, '_')}\n-- All ${allRows.length} source rows, in ${bestTable.unit}`
+    : `SELECT "${cols.join('", "')}"\n` +
     `FROM ${bestTable.id.replace(/-/g, '_')}\n` +
     `WHERE fiscal_period = '${bestTable.fiscalPeriod}'` +
     (selectedRows.length < allRows.length
@@ -1934,10 +1977,12 @@ export function runStructuredTableLookup(tables = DEFAULT_STRUCTURED_TABLES, que
     tableTitle: bestTable.title,
     docId: bestTable.docId,
     pageNumber: bestTable.pageNumber,
-    fiscalPeriod: bestTable.fiscalPeriod,
+    fiscalPeriod,
+    selectedPeriods: isFinancial ? requested : [fiscalPeriod],
+    selectedColumns: cols,
     unit: bestTable.unit,
     sqlEquivalent,
-    matchedRows: selectedRows,
+    matchedRows: displayedRows,
     computedMetrics,
     naiveRagRisk:
       bestTable.id === 'tbl-q1-fy2026'
@@ -1985,8 +2030,16 @@ function firstCleanSentence(text) {
 }
 
 export function synthesizeAndVerifyDraft(orderedEvidence = [], structuredResult = null, query = '', options = {}) {
-  const evList = Array.isArray(orderedEvidence) ? orderedEvidence : [];
+  const evidence = Array.isArray(orderedEvidence) ? orderedEvidence : [];
   const q = String(query || '').trim();
+  const requested = detectExplicitPeriodMention(q);
+  // A report can give a consolidated amount in prose without supplying a segment table.
+  // Only return a passage in the requested period. Never invent a share from that text.
+  const proseOnly = structuredResult?.refusalReason && requested.length === 1 &&
+    !/\b(share|percentage|ratio|sum|calculate|compare|segment|division|compute|networking|sovereign)\b/i.test(q);
+  const evList = proseOnly
+    ? evidence.filter(ev => ev.fiscalPeriod === requested[0] && /\d/.test(ev.text || ''))
+    : evidence;
   const qLower = q.toLowerCase();
   const refusalThreshold = clamp(options?.refusalThreshold, 0, 1, 0.14);
 
@@ -2013,13 +2066,14 @@ export function synthesizeAndVerifyDraft(orderedEvidence = [], structuredResult 
   if (
     !q ||
     hasExplicitUnanswerable ||
+    (structuredResult?.refusalReason && !proseOnly) ||
     !evList.length ||
     totalTermOverlap === 0 ||
     maxConfidence < refusalThreshold
   ) {
-    const reason = hasExplicitUnanswerable
+    const reason = (!hasExplicitUnanswerable && structuredResult?.refusalReason) || (hasExplicitUnanswerable
       ? `The query requests data outside documented filing bounds (${unanswerableMatches.join(', ')}).`
-      : `Top evidence confidence (${maxConfidence.toFixed(3)}) fell below threshold (${refusalThreshold.toFixed(2)}) or lacked lexical support.`;
+      : `Top evidence confidence (${maxConfidence.toFixed(3)}) fell below threshold (${refusalThreshold.toFixed(2)}) or lacked lexical support.`);
     return {
       status: 'REFUSE',
       draftText: `Insufficient verified evidence to answer safely. ${reason} Abstained cleanly without guessing.`,
@@ -2076,16 +2130,20 @@ export function synthesizeAndVerifyDraft(orderedEvidence = [], structuredResult 
         : `Period mismatch: retrieved ${ev.fiscalPeriod} vs requested ${mentionedPeriods.join('/')}.`,
     });
 
-    draftSentences.push(`${snippet} [${cite}]`);
+    if (periodOk || !structuredResult?.selectedPeriods) draftSentences.push(`${snippet} [${cite}]`);
   }
 
   if (structuredResult?.matched && Array.isArray(structuredResult.computedMetrics) && structuredResult.computedMetrics.length) {
-    const topCite = topByRank[0]?.citationId || 'E1';
+    const tablePage = citations.find(c => c.docId === structuredResult.docId && c.pageNumber === structuredResult.pageNumber);
+    const topCite = tablePage?.citationId || `E${citations.length + 1}`;
+    if (!tablePage) citations.push({ citationId: topCite, chunkId: structuredResult.tableId,
+      docId: structuredResult.docId, pageNumber: structuredResult.pageNumber, fiscalPeriod: structuredResult.fiscalPeriod });
     const metricLine = structuredResult.computedMetrics
       .map((m) => `${m.label}: ${m.value} (${m.formula})`)
       .join('; ');
-    draftSentences.push(`Deterministic table verification (${structuredResult.tableTitle}): ${metricLine} [${topCite}].`);
-    const periodOk = !mentionedPeriods.length || structuredResult.fiscalPeriod === 'Reference' || mentionedPeriods.includes(structuredResult.fiscalPeriod);
+    draftSentences.push(`Table calculation for ${(structuredResult.selectedPeriods || [structuredResult.fiscalPeriod]).join(' and ')} (p. ${structuredResult.pageNumber}): ${metricLine} [${topCite}].`);
+    const periods = structuredResult.selectedPeriods || [structuredResult.fiscalPeriod];
+    const periodOk = structuredResult.fiscalPeriod === 'Reference' || mentionedPeriods.every(p => periods.includes(p));
     if (!periodOk) anyPeriodMismatch = true;
     claimChecks.push({
       claim: metricLine.slice(0, 140),
@@ -2440,7 +2498,7 @@ export function generateCodePreview(cellIndex, stateSnapshot = {}) {
       pythonCode:
 `table_hit = route_structured_table(schema_catalog, query)\nif table_hit.matched:\n    sql_df = sandbox_duckdb.execute(table_hit.sql_read_only)\n    receipt = verify_shares_and_sums(sql_df, unit=table_hit.unit)`,
       jsCode:
-`import { runStructuredTableLookup } from './notebook-engine.mjs';\nconst sr = runStructuredTableLookup(tables, query);\n// Enforces fiscalPeriod predicate + computes exact shares/sums cleanly`,
+`import { runStructuredTableLookup } from './notebook-engine.mjs';\nconst sr = runStructuredTableLookup(tables, query);\n// Check the requested column before calculating a share or total`,
     },
     7: {
       title: `Cell [7] Grounded Verification & Abstention (threshold=${threshold})`,

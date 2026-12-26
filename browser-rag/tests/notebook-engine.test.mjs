@@ -592,3 +592,51 @@ test('Phase 6 glass-box APIs: transformQueryPipeline, explainCandidateMath, comp
   assert.equal(emailMcp.matched, true);
   assert.equal(emailMcp.tableId, 'tbl-email-mcp-tools');
 });
+
+test('a fiscal year selects its own column, including short years and reordered input', () => {
+  const segment = STRUCTURED_TABLES.find(t => t.id === 'tbl-segment-fy2025');
+  const [label, current, previous] = segment.columns;
+  const alt = { ...segment, columns: [label, previous, current] };
+  for (const table of [segment, alt]) {
+    for (const year of ['FY2024', 'FY 2024', 'FY24', '2024']) {
+      const q = PRESET_QUESTIONS[0].query.replace('FY2025', year);
+      const result = runStructuredTableLookup([table], q);
+      assert.equal(result.fiscalPeriod, 'FY2024');
+      assert.deepEqual(result.matchedRows.map(row => row[previous]), [6530, 1810, 1070]);
+      assert.deepEqual(result.computedMetrics.map(m => m.value), ['$9,410M', '69.39%']);
+      assert.equal(result.matchedRows[0][current], undefined);
+      assert.equal(result.matchedRows[0]['Revenue Share %'], undefined);
+      assert.match(result.sqlEquivalent, /FY2024 \(\$M\)/);
+      assert.doesNotMatch(result.sqlEquivalent, /WHERE|FY2025/);
+    }
+    assert.equal(runStructuredTableLookup([table], PRESET_QUESTIONS[0].query).computedMetrics[1].value, '75.84%');
+  }
+  const missing = { ...segment, rows: segment.rows.map((row, i) => i === 2 ? { ...row, [current]: null } : row) };
+  assert.equal(runStructuredTableLookup([missing], PRESET_QUESTIONS[0].query).matched, false);
+  const cost = runStructuredTableLookup(STRUCTURED_TABLES, 'Cost of revenue in FY24?');
+  assert.deepEqual(cost.computedMetrics.map(m => m.value), ['3090']);
+});
+
+test('the requested column and the retrieved document period have separate checks', () => {
+  const index = buildVectorIndex(chunkDocuments(DOCUMENTS));
+  for (const y of ['FY2024', 'FY24', 'FY2023', 'Q4 FY2024', 'FY2025 and FY2023']) {
+    const q = PRESET_QUESTIONS[0].query.replace('FY2025', y);
+    const sr = runStructuredTableLookup(STRUCTURED_TABLES, q);
+    const hits = runRetrievalPipeline(index, q, { topK: 2, periodFilter: 'FY2025' });
+    const context = assemblePromptContext(hits.selectedCandidates, q);
+    const draft = synthesizeAndVerifyDraft(context.orderedEvidence, sr, q);
+    assert.doesNotMatch(draft.draftText, /75\.84%/);
+    if (['FY24', 'FY2024'].includes(y)) {
+      assert.equal(draft.status, 'PARTIAL');
+      assert.match(draft.draftText, /69\.39%/);
+      assert.equal(draft.claimChecks.at(-1).periodOk, true);
+      assert.ok(draft.claimChecks.some(c => !c.periodOk));
+    } else {
+      assert.equal(sr.matched, false);
+      assert.equal(draft.status, 'REFUSE');
+    }
+  }
+  const q1 = runStructuredTableLookup(STRUCTURED_TABLES, PRESET_QUESTIONS[0].query.replace('FY2025', 'Q1 FY2025'));
+  assert.equal(q1.fiscalPeriod, 'Q1 FY2025');
+  assert.equal(q1.computedMetrics[0].value, '$3,180M');
+});

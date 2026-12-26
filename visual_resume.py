@@ -171,12 +171,12 @@ WORK = (
         brief='financial-rag',
         chapter='09-structured-data-rag',
         role='A search can find the right table and still quote last year’s figure. I built a search service and a PDF viewer so readers can check the number against its column heading.',
-        question='Which table rows enter the denominator?',
-        toggle=('Jan 2025', 'Jan 2024', 'Missing 3rd row'),
+        question='How much of each dollar came from Compute?',
+        toggle=('FY2025', 'FY2024', 'Omit Cloud'),
         states=(
-            ('Data Center Compute is 75.84% of fiscal 2025 revenue.', 'All three divisions sum to $14,820M. The citation pins the exact Jan 2025 column heading and unit line.'),
-            ('One column earlier shifts Compute to $6,530M (69.39%).', 'The same row label pulls a real figure from the wrong fiscal year unless the column header travels with it.'),
-            ('Omitting Sovereign Cloud inflates the share to 83.69%.', 'Top-2 text chunks add Compute ($11,240M) and Networking ($2,190M) while dropping Cloud ($1,390M). That shrinks the denominator to $13,430M.'),
+            ('Compute brought in about 76 cents of every dollar.', 'In 2025, Compute earned $11,240 million. Add all three divisions in the same column to get $14,820 million.'),
+            ('A year earlier, Compute brought in 69 cents per dollar.', 'Move one column to the right. Both figures change. Compute earned $6,530 million out of $9,410 million.'),
+            ('Leave out Cloud and Compute suddenly looks bigger.', 'Compute earned the same amount. We left $1,390 million out of the total, so 83.69% describes just two divisions.'),
         ),
         link=('Open PDF lab', 'browser-rag/inspector.html'),
         cluster='rag',
@@ -547,7 +547,7 @@ def diagram(i, state):
             cloud_cls = ''
             col25_cls, col24_cls = 'chosen', ''
         elif state == 1:
-            share_pct, other_pct, cloud_pct = 69.39, 19.23, 11.38
+            share_pct, other_pct, cloud_pct = 69.39, 19.23, 11.37
             eq = '$6,530 ÷ $9,410 = 69.39%'
             cloud_cls = ''
             col25_cls, col24_cls = '', 'chosen'
@@ -557,12 +557,12 @@ def diagram(i, state):
             cloud_cls = 'omitted'
             col25_cls, col24_cls = 'chosen', ''
         return f'''<div class="fin-demo">
-          <table><caption>Horizon Photonics segment revenue · $ millions</caption>
-          <thead><tr><th>Division</th><th>Jan 2025</th><th>Jan 2024</th></tr></thead>
+          <table><caption>Horizon Photonics · sample figures in $ millions</caption>
+          <thead><tr><th scope="col">Division</th><th scope="col" class="{col25_cls}">FY2025</th><th scope="col" class="{col24_cls}">FY2024</th></tr></thead>
           <tbody>
-            <tr><th>Data Center Compute</th><td class="{col25_cls}">11,240</td><td class="{col24_cls}">6,530</td></tr>
-            <tr><th>Networking</th><td class="{col25_cls if state == 2 else ""}">2,190</td><td>1,810</td></tr>
-            <tr class="{cloud_cls}"><th>Sovereign Cloud</th><td>1,390</td><td>1,070</td></tr>
+            <tr><th scope="row">Data Center Compute</th><td class="{col25_cls}">11,240</td><td class="{col24_cls}">6,530</td></tr>
+            <tr><th scope="row">Networking</th><td class="{col25_cls}">2,190</td><td class="{col24_cls}">1,810</td></tr>
+            <tr class="{cloud_cls}"><th scope="row">Sovereign Cloud</th><td class="{col25_cls if not cloud_cls else ""}">1,390</td><td class="{col24_cls}">1,070</td></tr>
           </tbody></table>
           <div class="share-wrap">
             <div class="share-bar" aria-hidden="true">

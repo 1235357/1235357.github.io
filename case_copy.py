@@ -556,7 +556,7 @@ CASE_META = {
             'kind': 'table_share',
             'modes': (
                 {
-                    'label': 'Jan 2025',
+                    'label': 'FY2025',
                     'col': 0,
                     'dropped': False,
                     'share_pct': '75.84%',
@@ -565,10 +565,10 @@ CASE_META = {
                     'eq': '$11,240 ÷ $14,820',
                     'vals': ('$11,240M', '$2,190M', '$1,390M'),
                     'strong': 'The full table totals $14,820 million.',
-                    'text': 'All three divisions count toward the total.',
+                    'text': 'Compute, Networking and Cloud earned $11,240, $2,190 and $1,390 million respectively.',
                 },
                 {
-                    'label': 'Jan 2024',
+                    'label': 'FY2024',
                     'col': 1,
                     'dropped': False,
                     'share_pct': '69.39%',
@@ -577,7 +577,7 @@ CASE_META = {
                     'eq': '$6,530 ÷ $9,410',
                     'vals': ('$6,530M', '$1,810M', '$1,070M'),
                     'strong': 'The 2024 figure sits one column to the right.',
-                    'text': 'Both the numerator and total come from that column.',
+                    'text': 'Compute earned $6,530 million out of $9,410 million in total revenue.',
                 },
                 {
                     'label': 'Omit Cloud in 2025',
@@ -588,7 +588,7 @@ CASE_META = {
                     'other_w': '16.31%',
                     'eq': '$11,240 ÷ $13,430',
                     'vals': ('$11,240M', '$2,190M', '$1,390M'),
-                    'strong': 'The result rises from 75.84% to 83.69%.',
+                    'strong': '83.69% covers just two divisions.',
                     'text': 'The Compute figure stayed the same. The missing Cloud row shrank the total by $1,390 million.',
                 },
             ),
@@ -1518,8 +1518,8 @@ def _render_sandbox_state(kind, mode):
         v0, v1, v2 = mode['vals']
         return (
             '<div class="sb-table-wrap">'
-            '<table class="sb-table"><caption>Horizon Photonics segment revenue ($ millions)</caption>'
-            f'<thead><tr><th scope="col">Division</th><th scope="col"{c0}>Jan 2025</th><th scope="col"{c1}>Jan 2024</th></tr></thead>'
+            '<table class="sb-table"><caption>Horizon Photonics · sample figures in $ millions</caption>'
+            f'<thead><tr><th scope="col">Division</th><th scope="col"{c0}>FY2025</th><th scope="col"{c1}>FY2024</th></tr></thead>'
             '<tbody>'
             f'<tr><th scope="row">Data Center Compute</th><td{c0}>$11,240</td><td{c1}>$6,530</td></tr>'
             f'<tr><th scope="row">Networking</th><td{c0}>$2,190</td><td{c1}>$1,810</td></tr>'
