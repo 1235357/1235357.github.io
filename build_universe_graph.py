@@ -197,7 +197,7 @@ PLANETS = [
         'tilt': -0.34,
         'href': 'projects/weflow-harness.html',
         'sketch': 'weflow-harness.svg',
-        'liveUrl': 'https://1235357.github.io/weflow-harness/?v=98ed0dc',
+        'liveUrl': 'https://1235357.github.io/weflow-harness/?v=721f22e',
         'repoUrl': 'https://github.com/1235357/weflow-harness',
         'question': 'When two roles search the same chat phrase, who is allowed to see each room?',
         'summary': (

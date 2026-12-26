@@ -562,8 +562,27 @@
   scrollbar-color:#b9b9b0 transparent;
   scrollbar-gutter:stable;
   border-top:2px solid var(--blue);
-  padding:.72rem .55rem 2.75rem 0;
+  padding:0 .55rem 2.75rem 0;
 }
+.sky-details::before{
+  content:"";
+  display:block;
+  position:sticky;
+  top:0;
+  z-index:2;
+  height:2.4rem;
+  margin:0 -.55rem -1.68rem 0;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(
+    to bottom,
+    var(--surface) 0%,
+    color-mix(in srgb,var(--surface) 76%,transparent) 46%,
+    color-mix(in srgb,var(--surface) 0%,transparent) 100%
+  );
+  transition:opacity 180ms var(--ease-out);
+}
+.sky-inspector.has-more-above .sky-details::before{opacity:1}
 .sky-details::-webkit-scrollbar{width:7px}
 .sky-details::-webkit-scrollbar-track{background:rgba(18,20,23,.04);border-radius:999px}
 .sky-details::-webkit-scrollbar-thumb{background:#b9b9b0;border-radius:999px}
@@ -777,13 +796,15 @@ html:has(#sky.is-theater){overflow:hidden}
     overflow:visible;
   }
   .sky-details{overflow:visible;padding:.75rem 0 0}
+  .sky-details::before{display:none}
   #sky.is-theater .sky-shell{
     grid-template-columns:100%;
     grid-template-rows:minmax(0,56%) minmax(0,44%);
   }
   #sky.is-theater .sky-window{min-height:0}
   #sky.is-theater .sky-inspector{overflow:hidden;padding-bottom:.75rem}
-  #sky.is-theater .sky-details{overflow-y:auto;padding-bottom:2.25rem}
+  #sky.is-theater .sky-details{overflow-y:auto;padding:0 .55rem 2.25rem 0}
+  #sky.is-theater .sky-details::before{display:block}
 }
 @media(max-width:34rem){
   .universe-observatory{padding:1rem 0 0;border-radius:0}
@@ -835,7 +856,7 @@ html:has(#sky.is-theater){overflow:hidden}
   .sky-cue dt{width:fit-content}
 }
 @media(prefers-reduced-motion:reduce){
-  .sky-lenses button,.sky-tools button,.sky-story-pills button,.sky-story-auto,.sky-story-auto::before,.sky-story-steps button,.sky-details a,.sky-details .sky-action-btn,.sky-link-btn,.sky-3d-badge,.sky-inspector::after{transition:none}
+  .sky-lenses button,.sky-tools button,.sky-story-pills button,.sky-story-auto,.sky-story-auto::before,.sky-story-steps button,.sky-details a,.sky-details .sky-action-btn,.sky-link-btn,.sky-3d-badge,.sky-inspector::after,.sky-details::before{transition:none}
 }
 @container (max-width: 42rem){
   .sky-story-kicker{display:none}
@@ -845,7 +866,7 @@ html:has(#sky.is-theater){overflow:hidden}
 }
 @media print{
   .universe-observatory{box-shadow:none}
-  .sky-lenses,.sky-story-bar,.sky-tools,.sky-3d-badge,.sky-jump,.sky-window{display:none}
+  .sky-lenses,.sky-story-bar,.sky-tools,.sky-3d-badge,.sky-jump,.sky-window,.sky-inspector::after,.sky-details::before{display:none}
   .charted .orbits{display:block}
 }
 

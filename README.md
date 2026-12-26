@@ -7,7 +7,7 @@ A command stops. A search returns the wrong date. A number looks plausible, but 
 | Project | What to look for |
 | --- | --- |
 | [Agent Continue](https://1235357.github.io/projects/agent-continue.html) | A bridge can answer while a command is paused. Compare the sample report with the [scheduler and bridge guide](https://spartina-technology.github.io/agent-continue/). |
-| [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) | Switch teams in the [browser lab](https://1235357.github.io/weflow-harness/?v=98ed0dc). Who can see the shipping date? The case also explains where the real keyword search cuts off. |
+| [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) | Switch teams in the [browser lab](https://1235357.github.io/weflow-harness/?v=721f22e). Who can see the shipping date? The case also explains where the real keyword search cuts off. |
 | [Spartina Studio](https://1235357.github.io/projects/spartina-studio.html) | Rotate a phone case in the [customizer](https://studio.spartina.tech/customize). Our preview work covered lighting, controls and the raised camera rim in PRs #97–99. |
 | [Financial RAG](https://1235357.github.io/projects/financial-rag.html) | Trace a figure back to its year and denominator in the [PDF inspector](https://1235357.github.io/browser-rag/inspector.html). |
 | [OSEF](https://1235357.github.io/projects/osef-video-evidence.html) | Compare two ways of scoring the same video clip against the [preprint](https://arxiv.org/abs/2607.29401v3). |

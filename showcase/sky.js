@@ -3346,12 +3346,17 @@
     if (!inspector || !detail) return;
     const scrollable = detail.scrollHeight > detail.clientHeight + 4;
     const atBottom = detail.scrollTop + detail.clientHeight >= detail.scrollHeight - 4;
+    inspector.classList.toggle('has-more-above', scrollable && detail.scrollTop > 6);
     inspector.classList.toggle('has-more-below', scrollable && !atBottom);
   }
 
   if (detail) {
     detail.addEventListener('scroll', syncInspectorScrollFade, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(syncInspectorScrollFade).observe(detail);
+    }
   }
+  q('.map-key')?.addEventListener('toggle', syncInspectorScrollFade);
 
   function selectNode(uid, opts = {}) {
     const resolved = resolveUid(uid) || planetNodes[0].uid;
@@ -3395,6 +3400,7 @@
     for (const btn of lensBtns) {
       btn.setAttribute('aria-pressed', String(btn.dataset.lens === activeLens));
     }
+    syncInspectorScrollFade();
   }
 
   function applyLens(lens) {
