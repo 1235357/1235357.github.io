@@ -205,10 +205,10 @@ def _source_link(slug: str) -> str:
         '<tr><th scope="row">40</th><td>Found</td><td class="miss">Missing</td></tr></tbody></table>'
         '<p class="passage-lead">The lab searched the messages the customer could read. '
         'In the second Python run, all 40 places went to private messages. '
-        'The query leaves the order open, so a different batch can include the notice. '
+        'The query leaves the order open, so a different batch can include the notice.</p>'
+        '<p class="notice-sources">'
         + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Follow the notice through the search')
-        + '.</p>'
-        + f'<p class="notice-sources">{link}<a class="wiki" href="{browser}">Browser search ↗</a></p>'
+        + f'{link}<a class="wiki" href="{browser}">Browser search ↗</a></p>'
     )
 
 

@@ -422,7 +422,8 @@ h1 em.brush-accent svg,.profile h1 em svg{
 @media(max-width:365px){.project-brief-page .notice-check :is(th,td){padding-inline:.12rem;font-size:.83rem}}
 .project-brief-page .notice-check td.miss{font-weight:650;color:var(--role-e);background:var(--role-e-bg)}
 .notice-sources{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
-.notice-sources a{display:flex;align-items:center;min-height:44px;font:520 .95rem/1.4 var(--ui)}
+.notice-sources a{display:flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;font:520 .95rem/1.4 var(--ui)}
+.notice-sources a[data-peek-note]{flex-basis:100%;text-decoration:underline;text-underline-offset:.2em}
 .sb-rooms{background:var(--elevated);border:1px solid var(--line);border-radius:.46rem;padding:.65rem .85rem}
 .sb-query{display:block;font:520 .78rem/1.4 var(--mono);color:var(--gray);padding-bottom:.45rem;border-bottom:1px solid var(--line)}
 .sb-room{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.3rem .85rem;padding:.55rem 0;border-bottom:1px solid var(--line-subtle)}

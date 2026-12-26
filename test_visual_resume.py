@@ -242,6 +242,9 @@ class Delivery(unittest.TestCase):
         self.assertRegex(checks, r'\.notice-check\{[^}]*display:table\b')
         self.assertRegex(checks, r'\.notice-check :is\(th,td\)\{[^}]*min-width:0\b')
         case = self.read('projects/weflow-harness.html')
+        self.assertRegex(case, r'<p class="notice-sources"><a [^>]+data-peek-note="blog-weflow-02-rbac-ledger.html"')
+        self.assertRegex(checks, r'\.notice-sources a\{[^}]*display:flex[^}]*min-height:44px')
+        self.assertIn('.notice-sources a[data-peek-note]{flex-basis:100%', checks)
         for mode, count in enumerate((1, 2, 3)):
             with self.subTest(mode=mode):
                 front = home.split(f'data-state="{mode}"', 1)[1].split('<p class="explain">', 1)[0]
