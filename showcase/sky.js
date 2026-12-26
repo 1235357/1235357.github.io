@@ -3477,9 +3477,7 @@
     if (menu) menu.value = resolved;
 
     if (opts.updateHash) {
-      const hashVal = node.kind === 'star' && activeStorylineId === 'story-local-models'
-        ? '#sky-local-models' : node.kind === 'note' ? '#sky-' + node.noteNum : '#sky-' + node.uid;
-      history.replaceState(null, '', hashVal);
+      history.replaceState(history.state, '', skyBookmark(node));
     }
 
     if (node.kind === 'planet' && opts.syncWork !== false) {
@@ -3930,24 +3928,48 @@
     btn.addEventListener('click', () => applyLens(btn.dataset.lens));
   }
 
-  // Hash routing (#sky, #sky-<chapter>, #sky-<key|slug|star-*|sun>) + sync with Selected work below.
+  // The same project can be step 2 on one path and step 3 on another.
+  // Keep existing star and standalone links. Only path stops need a suffix.
+  function skyBookmark(node) {
+    const story = getActiveStoryline();
+    const token = node.kind === 'note' ? node.noteNum : node.uid;
+    if (story && node.kind === 'star' && story.id === 'story-local-models') return '#sky-local-models';
+    return '#sky-' + token + (story && node.kind !== 'star' ? '--' + story.id : '');
+  }
+
+  function readSkyBookmark(hash) {
+    const match = hash.match(/^#sky-([\w-]+)$/);
+    if (!match) return null;
+    const token = match[1];
+    if (token === 'local-models') {
+      const path = storylines.find(st => st.id === 'story-local-models');
+      return path?.steps?.length ? { uid: resolveUid(path.steps[0].id), path } : null;
+    }
+    const [name, pathId] = token.split('--');
+    const uid = resolveUid(name);
+    if (!uid) return null;
+    // A renamed path or a project that moved still opens its standalone card.
+    const path = storylines.find(st => st.id === pathId && token === name + '--' + st.id
+      && st.steps?.some(step => resolveUid(step.id) === uid));
+    return { uid, path };
+  }
+
   function syncFromHash(scrollIfSky = true) {
     const hash = location.hash;
     const match = hash.match(/^#(?:sky(?:-([\w-]+))?|universe)$/);
     if (match) {
-      const token = match[1];
-      if (token === 'local-models') {
-        tourTo(storylines.find(path => path.id === 'story-local-models'), true);
-      } else if (token) {
-        const targetUid = resolveUid(token);
-        if (targetUid) {
-          selectNode(targetUid, { updateHash: false, fly: true });
-        }
+      const stop = readSkyBookmark(hash);
+      if (stop) {
+        pauseStoryTour();
+        setLens('all');
+        activeStorylineId = stop.path?.id || null;
+        renderStoryBar();
+        selectNode(stop.uid, { updateHash: false, fly: true });
       }
       if (scrollIfSky) {
         observatory.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
       }
-      return;
+      return !!stop;
     }
     const clean = hash.replace(/^#/, '');
     if (clean) {
@@ -3980,6 +4002,9 @@
   const orbitNav = document.querySelector('.orbit');
   if (orbitNav) {
     new MutationObserver(() => {
+      // Restoring the work panel in the same history entry can notify us
+      // after the requested map stop (including a satellite) was restored.
+      if (readSkyBookmark(location.hash)?.uid === selectedUid) return;
       const curLink = workLinks.find(a => a.hasAttribute('aria-current'));
       if (curLink && curLink.dataset.pick && curLink.dataset.pick !== selectedUid && byId.has(curLink.dataset.pick)) {
         selectNode(curLink.dataset.pick, { updateHash: false, fly: false, syncWork: false });
@@ -4156,9 +4181,8 @@
   resize();
   syncZoomControls();
   selectNode(selectedUid, { updateHash: false, fly: false, syncWork: false });
-  syncFromHash(false);
   // The project and chapter targets sit inside a hidden fallback list.
-  if (location.hash.startsWith('#sky-') && resolveUid(location.hash.slice(5))) {
+  if (syncFromHash(false)) {
     observatory.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
   setPaused(paused);

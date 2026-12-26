@@ -202,7 +202,7 @@ CASE_META = {
             + '.'
         ),
         'further_reading': (
-            'The scheduler I built with coding agents handles up to eight chats per profile. It dispatches up to three at once and spaces requests to the same origin 1.2 seconds apart. What happens when two browsers on the same computer run out of memory together? In v6.7.0 the bridge coordinates when they can resume work. For a different kind of delay, see '
+            'The scheduler I built with coding agents handles up to eight chats per profile. It can pick up to three chats at once. After picking one, it waits at least 1.2 seconds before picking another for the same site. Quiet hours can still stop a selected chat before it sends a request. What happens when two browsers on the same computer run out of memory together? In v6.7.0 the bridge coordinates when they can resume work. For a different kind of delay, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
