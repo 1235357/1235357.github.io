@@ -63,6 +63,29 @@ CLUSTER_LABELS = {
 }
 
 
+# Illustrative readers, shared by the home comparison and the résumé deep link.
+# The Python role identifiers are documented separately on the case page.
+WEFLOW_SEARCH = 'When will my order ship?'
+WEFLOW_READERS = (
+    ('Customer', 1, 'The FAQ gives a range.', 'The customer still needs a confirmed shipping date.'),
+    ('Packaging', 2, 'Thursday is tentative.', 'The team can see the proposal. It still needs approval.'),
+    ('Both teams', 3, 'Tuesday is for training.', 'Opening one more chat adds a date that has nothing to do with shipping.'),
+)
+WEFLOW_MESSAGES = (
+    ('Public FAQ', 'Usually 3 to 5 business days'),
+    ('Packaging', 'Thursday · Proposed shipment'),
+    ('Training', 'Tuesday · Staff onboarding'),
+)
+
+
+def weflow_rooms(state):
+    visible = WEFLOW_READERS[state][1]
+    return tuple(
+        (name, message, 'open') if index < visible else (name, 'Private', 'blocked')
+        for index, (name, message) in enumerate(WEFLOW_MESSAGES)
+    )
+
+
 WORK = (
     Work(
         key='agent-continue',
@@ -93,28 +116,25 @@ WORK = (
     Work(
         key='weflow-harness',
         title='WeFlow-Harness',
-        subject='Role-scoped chat permissions',
+        subject='Chat permissions',
         brief='weflow-harness',
         chapter='blog-weflow-09-project-hint-and-scope',
-        role='Yingda Yu and the Spartina contributors built WeFlow. I added role checks and a browser lab where you can switch readers and see which messages they can use.',
-        question='Who can search a private chat?',
-        toggle=('Client role', 'Packaging role', 'Admin role'),
-        states=(
-            ('Only the public FAQ survives SQL pre-filtering.', 'The SQL role predicate drops both team rooms before hybrid ranking runs, leaving only the public shipping window.'),
-            ('Thursday is tentative; Training stays locked.', 'Only Public FAQ and Packaging enter hybrid ranking. Private onboarding dates never surface in second place.'),
-            ('Two dates, two rooms.', 'Tuesday is an internal Training session. Thursday is Packaging’s proposed shipping date.'),
-        ),
-        link=('5-Stage Lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef'),
+        role='I worked on search permissions and built a browser lab for WeFlow, a team assistant by Yingda Yu and the Spartina contributors.',
+        question='Who can see the shipping date?',
+        toggle=tuple(reader[0] for reader in WEFLOW_READERS),
+        states=tuple(reader[2:] for reader in WEFLOW_READERS),
+        link=('Five-stage lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef'),
         cluster='agents',
         color='#9e3b28',
         pigment='#f3ded9',
-        tag_context='Workspace search mixes public FAQs with private team rooms.',
-        tag_example='A keyword cutoff can hide a useful public answer.',
-        tag_idea='Combine only the hits the caller may read.',
-        tag_verified='Live 5-stage browser lab · SQL pre-filtering + RRF parity.',
-        live_demo=('RBAC systems lab', 'browser-rag/systems-lab.html'),
+        tag_context='A customer asks when an order will ship.',
+        tag_example='Two chats mention different dates.',
+        tag_idea='Check who can read each message before using it.',
+        tag_verified='The lab uses sample chats. The case traces a search in Python.',
+        live_demo=('Compare permissions', 'browser-rag/systems-lab.html'),
         note_n=19,
         note_title='Two teams, two release dates',
+        note_preview='A search can put the right chat first and still show a private message underneath.',
     ),
     Work(
         key='spartina-studio',
@@ -466,17 +486,14 @@ def diagram(i, state):
         ) + '</ol>'
 
     if i == 1:
-        scopes = (
-            ("role = 'client' -> ('public',)", False, False),
-            ("role = 'packaging' -> ('public', 'packaging')", True, False),
-            ("role = 'admin' -> ('public', 'packaging', 'training')", True, True),
+        rows = ''.join(
+            f'<div class="{status}"><b>{escape(room)}</b><span>{escape(message)}</span></div>'
+            for room, message, status in weflow_rooms(state)
         )
-        sql_pred, pack_open, train_open = scopes[state]
+        visible = WEFLOW_READERS[state][1]
         return f'''<div class="rooms">
-        <div class="sql-gate"><small>SQL pre-filter · allowed rooms</small><code>{escape(sql_pred)}</code></div>
-        <div class="open"><b>Public FAQ</b><span>Order cutoff · Ranked</span></div>
-        <div class="{"open" if pack_open else "blocked"}"><b>Packaging</b><span>{"Thursday · Proposed" if pack_open else "Dropped before ranking"}</span></div>
-        <div class="{"open" if train_open else "blocked"}"><b>Training</b><span>{"Tuesday · Onboarding" if train_open else "Dropped before ranking"}</span></div>
+        <div class="room-prompt"><small>Sample search · {visible} of {len(WEFLOW_MESSAGES)} sources visible</small>
+        <strong>{escape(WEFLOW_SEARCH)}</strong></div>{rows}
         </div>'''
 
     if i == 2:
@@ -652,6 +669,7 @@ def panel(i, w):
         for n, (a, b) in enumerate(w.states)
     )
     cluster_name = CLUSTER_LABELS.get(w.cluster, w.cluster)
+    switch_label = {'agent-continue': 'Starting condition', 'weflow-harness': 'Who’s asking?'}.get(w.key, 'Switch condition')
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
     <div class="story">
       <p class="index-no">0{i+1} / {escape(w.title)} <span class="cluster-pill">{escape(cluster_name)}</span></p>
@@ -666,7 +684,7 @@ def panel(i, w):
       </div>
     </div>
     <div class="workbench">
-      <div class="switches"><span>{"Starting condition" if i == 0 else "Switch condition"}</span>
+      <div class="switches"><span>{switch_label}</span>
         <div class="toggle" role="group" aria-label="Change the example">{buttons}</div>
       </div>
       <div class="results" aria-live="polite" aria-atomic="true">{snapshots}</div>
@@ -774,7 +792,7 @@ def home():
     <section id="labs" class="directory" aria-labelledby="labs-title">
       <h2 id="labs-title">Browser labs</h2>
       <div class="lab-list">
-        <a href="browser-rag/systems-lab.html" class="wiki-lab" data-node="lab-systems" data-kind="Lab" data-role="lab" data-title="Systems Lab · Role-Scoped Permissions" data-summary="Switch user roles live to test how SQL pre-filtering removes private chat rooms before hybrid ranking runs.">Compare search permissions <span><i class="lab-cue">Try It</i> Systems lab →</span></a>
+        <a href="browser-rag/systems-lab.html" class="wiki-lab" data-node="lab-systems" data-kind="Lab" data-role="lab" data-title="Systems Lab · Role-Scoped Permissions" data-summary="Compare two sample searches. Change who can read a chat, then change which result appears first.">Compare search permissions <span><i class="lab-cue">Try It</i> Systems lab →</span></a>
         <a href="browser-rag/notebook.html" class="wiki-lab" data-node="lab-notebook" data-kind="Lab" data-role="lab" data-title="Interactive RAG Notebook" data-summary="Trace 48 evaluation queries across 64 documents from keyword and dense search through structured table denominator checks.">Trace a search from document to draft <span><i class="lab-cue">Try It</i> Notebook →</span></a>
         <a href="browser-rag/inspector.html" class="wiki-lab" data-node="lab-inspector" data-kind="Lab" data-role="lab" data-title="WebGPU PDF Evidence Inspector" data-summary="Open a local PDF in your browser, search passages with WebGPU embeddings, and jump straight to the highlighted row.">Find a passage in a PDF <span><i class="lab-cue">Try It</i> PDF inspector →</span></a>
       </div>

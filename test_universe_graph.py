@@ -140,6 +140,10 @@ class UniverseGraphTest(unittest.TestCase):
             [p['key'] for p in planets],
             ['agent-continue', 'weflow-harness', 'spartina-studio', 'nvidia-rag', 'osef-video', 'forge-docs'],
         )
+        labels = [planet['liveLabel'] for planet in planets if planet.get('liveUrl')]
+        self.assertEqual(len(set(labels)), 5)
+        self.assertIn('Five-stage lab', labels)
+        self.assertIn('Read the preprint', labels)
         radii = [p['orbitR'] for p in planets]
         self.assertEqual(radii, [0.45, 0.59, 0.73, 0.87, 1.01, 1.14])
         for inner, outer in zip(radii, radii[1:]):

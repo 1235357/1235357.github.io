@@ -57,6 +57,18 @@ test('Cell 1: 4-Tier SQL RBAC pre-filter eliminates existence leaks vs broken po
   assert.ok(owner.ranked[0].provenanceRank >= 2);
 });
 
+test('Readers see the same permitted records in either order, even when private slots appear', () => {
+  for (const [role, total] of [['public_client', 2], ['project_member', 3], ['ops_reviewer', 4], ['owner', 6]]) {
+    const filtered = computeRbacRrf({role});
+    const all = computeRbacRrf({role, mode: 'post_filter'});
+    assert.equal(all.totalCorpusChunks, 6);
+    assert.equal(all.existenceLeaks, 6 - total);
+    assert.equal(filtered.ranked.length, total);
+    assert.equal(new Set(all.ranked.map(row => row.title)).size, all.totalCorpusChunks);
+    assert.deepEqual(filtered.ranked.map(row => row.id), all.ranked.filter(row => !row.leaked).map(row => row.id));
+  }
+});
+
 test('Cell 2: Strata 24GB VRAM + 250GB DDR5 MoE simulator computes budget and MTP-4 speedup', () => {
   const int8 = computeStrataMoe({ contextK: 262, hotExpertSlots: 192, kvDtype: 'INT8', mtpAcceptPct: 72 });
   assert.equal(int8.fitsVram, true);

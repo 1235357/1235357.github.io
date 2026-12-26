@@ -328,6 +328,22 @@ html.embedded-lab .sl-embed-links, body.embedded-lab .sl-embed-links { display: 
 .sl-chip-warn { border-color: var(--orange-ink); background: var(--orange-tint); color: var(--orange-ink); }
 .sl-chip-danger { border-color: var(--crimson); background: var(--crimson-tint); color: var(--crimson); }
 
+.sl-rbac-preview {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 6px 10px;
+  margin: 0; padding: 0; list-style: none; color: var(--text);
+}
+.sl-rbac-preview li {
+  display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px;
+  padding: 10px; background: var(--lime-tint); border-inline-start: 3px solid var(--lime-ink);
+  font: 500 15px/1.32 var(--ui); overflow-wrap: anywhere;
+}
+.sl-rbac-preview .sl-restricted { background: var(--crimson-tint); border-color: var(--crimson); }
+.sl-rbac-preview span { font: 550 .9rem/1.35 var(--mono); }
+.sl-rbac-preview small { font-size: .86rem; color: var(--lime-ink); }
+.sl-rbac-preview .sl-restricted small { color: var(--crimson); }
+#sl-cell-rbac .sl-seg-btn { min-height: 44px; }
+#sl-cell-rbac .sl-json-drawer { min-width: 0; margin-bottom: 12px; }
+#sl-cell-rbac .sl-json-drawer summary { padding-block: 13px; }
 .sl-sql-banner {
   margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent);
   background: var(--code); font: 550 14px/1.55 var(--mono); color: var(--text); overflow-x: auto;

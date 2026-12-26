@@ -226,6 +226,8 @@ def reading_surface(text, filename, prefix):
         # Only the visual portfolio adds the comparisons to project pages.
         # Bare project links stay valid in the independent reading-site build.
         if filename == 'systems-lab.html':
+            brief = f'href="{prefix}projects/weflow-harness.html'
+            text = text.replace(brief + '#decisions-title"', brief + '#sec-verified"')
             for slug in ('heterogeneous-systems', 'osef-video-evidence'):
                 href = f'href="{prefix}projects/{slug}.html'
                 text = text.replace(href + '"', href + '#sec-compare"')

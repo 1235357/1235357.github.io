@@ -459,14 +459,15 @@ window.knowledgeUniverse = {
    "href": "projects/weflow-harness.html",
    "sketch": "weflow-harness.svg",
    "liveUrl": "https://1235357.github.io/weflow-harness/lab/?v=32265ef",
+   "liveLabel": "Five-stage lab",
    "repoUrl": "https://github.com/1235357/weflow-harness",
-   "question": "When two roles search the same chat phrase, who is allowed to see each room?",
-   "summary": "Three private messages can push a public answer out of the results. In my WeFlow lab, change the reader’s role to see what they can find.",
+   "question": "Who can see the shipping date?",
+   "summary": "I built a browser lab for WeFlow. Switch readers to see which messages the assistant can use.",
    "cues": {
-    "c": "Filtering private chats after ranking lets restricted snippets crowd out public answers or leak across teams.",
-    "e": "A ranking hint puts Packaging first while letting Training room dates slip into slot two.",
-    "d": "SQL pre-filtering restricts rooms before hybrid ranking, and the engine validates its top 40 keyword hits against permitted IDs before rank fusion.",
-    "v": "WeFlow-Harness exposes 34 role-scoped tools and ships a five-stage browser lab showing how caller roles reshape the shortlist."
+    "c": "A customer asks when an order will ship.",
+    "e": "Packaging suggests Thursday. Training mentions Tuesday in a private chat.",
+    "d": "Changing which message ranks first leaves the other messages in the list.",
+    "v": "The lab searches sample messages. The Python case shows how a 40-match limit can hide a public notice."
    },
    "chapterIndex": 19
   },
@@ -497,6 +498,7 @@ window.knowledgeUniverse = {
    "href": "projects/spartina-studio.html",
    "sketch": "spartina-studio.svg",
    "liveUrl": "https://studio.spartina.tech/customize",
+   "liveLabel": "Live 3D studio",
    "question": "How can shoppers inspect raised camera rims, edge curves, and surface glare before ordering?",
    "summary": "I worked with Yingda Yu and the Spartina team on lighting, shadows and camera rims. Turn the case to see how the reflection changes.",
    "cues": {
@@ -543,6 +545,7 @@ window.knowledgeUniverse = {
    "href": "projects/financial-rag.html",
    "sketch": "financial-rag.svg",
    "liveUrl": "browser-rag/inspector.html",
+   "liveLabel": "Inspect a PDF",
    "repoUrl": "https://github.com/1235357/nvidia-financial-rag",
    "question": "Two fiscal years sit on the same table row: which cell backs the answer?",
    "summary": "A link to the right page can still point to the wrong year. Check a number against its column heading in the PDF.",
@@ -584,6 +587,7 @@ window.knowledgeUniverse = {
    "href": "projects/osef-video-evidence.html",
    "sketch": "osef-video-evidence.svg",
    "liveUrl": "https://arxiv.org/abs/2607.29401v3",
+   "liveLabel": "Read the preprint",
    "question": "Can a planner predict the steps and locate the exact video interval that proves them?",
    "summary": "A video step can span two clips. In my first-author study, I tested how the choice of timestamps affects which method wins.",
    "cues": {
@@ -623,6 +627,7 @@ window.knowledgeUniverse = {
    "href": "projects/zebra-techdocs.html",
    "sketch": "zebra-techdocs.svg",
    "liveUrl": "https://1235357.github.io/zebra-public-site-archive/",
+   "liveLabel": "Browse support cases",
    "repoUrl": "https://github.com/1235357/zebra-public-site-archive",
    "question": "How do you stop a developer from following a manual written for the wrong scanner build?",
    "summary": "Our Forge team traced 54 support questions back to the guides developers used. We verified nine documentation issues by hand.",

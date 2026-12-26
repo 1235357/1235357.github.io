@@ -171,14 +171,15 @@ h1 em.brush-accent svg,.profile h1 em svg{position:absolute;left:-0.02em;bottom:
 .try-again:hover{text-decoration:underline;text-underline-offset:.24rem}
 .replay .picture{margin-top:.85rem}
 
-/* 2 & 6. WeFlow SQL RBAC & Forge x Zebra gate diagrams */
+/* 2 & 6. WeFlow sample chats & Forge x Zebra gate diagrams */
 .rooms{display:grid;gap:.15rem}
 .rooms>div{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid var(--line)}
-.rooms .sql-gate{
+.rooms .room-prompt{
   display:grid;gap:.15rem;padding:.55rem .7rem;margin-bottom:.3rem;border-radius:.38rem;
   background:var(--elevated);border:1px solid var(--line);
 }
-.rooms .sql-gate code{font:520 .84rem/1.35 var(--mono);color:var(--key);overflow-wrap:anywhere}
+.rooms .room-prompt strong{font:600 1.02rem/1.35 var(--ui);color:var(--ink)}
+#weflow-harness .rooms .open b{color:var(--role-v)}
 .rooms .blocked{color:var(--gray);font-style:italic}
 .rooms code{font:480 .88rem var(--mono)}
 .rooms .gate-bar{

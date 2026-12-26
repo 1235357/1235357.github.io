@@ -235,6 +235,38 @@ class Delivery(unittest.TestCase):
             self.assertIn(f'href="https://1235357.github.io/{demo}/"', home)
         self.assertIn('Try the five-stage search lab', self.read('projects/weflow-harness.html'))
 
+    def test_weflow_examples_show_the_same_rooms_and_separate_search_paths(self):
+        import xml.etree.ElementTree as ET
+        home = self.read('index.html').split('<section id="weflow-harness"', 1)[1].split('</section>', 1)[0]
+        checks = self.read('case.css')
+        self.assertRegex(checks, r'\.notice-check\{[^}]*display:table\b')
+        self.assertRegex(checks, r'\.notice-check :is\(th,td\)\{[^}]*min-width:0\b')
+        case = self.read('projects/weflow-harness.html')
+        for mode, count in enumerate((1, 2, 3)):
+            with self.subTest(mode=mode):
+                front = home.split(f'data-state="{mode}"', 1)[1].split('<p class="explain">', 1)[0]
+                detail = case.split(f'data-sb-state="{mode}"', 1)[1].split('<p class="sb-explain">', 1)[0]
+                for block in (front, detail):
+                    self.assertIn(f'{count} of 3 sources visible', block)
+                    self.assertIn('3 to 5 business days', block)
+                    self.assertEqual('Thursday' in block, count >= 2)
+                    self.assertEqual('Tuesday' in block, count == 3)
+                    self.assertEqual(block.count('>Private<'), 3 - count)
+        self.assertIn('id="sec-verified"', case)
+        self.assertIn('projects/weflow-harness.html#sec-verified', self.read('browser-rag/systems-lab.html'))
+        self.assertIn('weflow/rag/engine.py#L443-L465', case)
+        self.assertIn('engines/retrieval-engine.mjs#L120-L150', case)
+        self.assertIn('>39</th><td>Found</td><td>Found</td>', case)
+        self.assertIn('>40</th><td>Found</td><td class="miss">Missing</td>', case)
+        for claim in ('RRF parity', 'top 40 keyword hits', 'SQL role predicate', 'ES parity modules'):
+            self.assertNotIn(claim, home + case + self.read('universe-graph.js'))
+        self.assertEqual(case.count('class="chat-paths"'), 2)
+        for name in ('weflow-harness', 'weflow-harness-flow'):
+            elements = json.loads(self.read(f'{name}.excalidraw'))['elements']
+            svg = ET.fromstring(self.read(f'{name}.svg'))
+            self.assertEqual([e['text'] for e in elements if e['type'] == 'text'],
+                             [node.text for node in svg.iter('{http://www.w3.org/2000/svg}text')])
+
     def test_bridge(self):
         redirects=json.loads(self.read('gitbook-reader.json'))['urls']
         self.assertEqual(len(redirects),51)

@@ -255,7 +255,7 @@ function syncPolicyFromDisk() {
         'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
         'period': '2026 – Present',
         'metrics': (
-            ('34 MCP tools', 'Your role determines which tools you see', '#9e3b28'),
+            ('34 tools', 'The lab can narrow the list to 11 read-only tools', '#9e3b28'),
             ('Four access levels', 'Only permitted results enter the combined ranking', '#002fa7'),
             ('Five stages', 'Try the same search with different permissions', '#155e4a'),
             ('10 notes', 'Part II with diagrams', '#7d5612'),
@@ -270,17 +270,17 @@ function syncPolicyFromDisk() {
         ),
         'figure': {
             'stem': 'weflow-harness-architecture',
-            'heading': '3-tier runtime: edges, scope ledger & RBAC retrieval',
+            'heading': 'From a chat message to a proposed action',
             'caption': 'Follow a question through the lab. Which conversations can the agent search? Which tools can it use? Change the role and compare the results.',
             'requires_file': True,
         },
         'subsystems': (
             ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Typed envelopes + PEP 562 lazy load', 'Isolates OS UI drift (<85 modules)'),
             ('2', 'Scope Ledger', 'weflow/power_context/', 'Symmetric inbound/outbound allowlist', 'Stops private/enterprise leakage'),
-            ('3', 'RBAC SQLite RAG', 'weflow/rag/rbac_hybrid_rag.py', 'SQL domain filter pre-LIMIT & Reciprocal Rank Fusion (RRF)', 'Blocks unauthorized rank leakage'),
-            ('4', 'Provenance Lock', 'weflow/rag/engine.py', 'BM25 + dense Reciprocal Rank Fusion (RRF) + monotonic rank', 'Stops AI overwriting user_fact'),
+            ('3', 'Keyword search', 'weflow/rag/rbac_hybrid_rag.py', 'The SQL query restricts access before it limits results', 'Private matches cannot fill the available slots'),
+            ('4', 'Hybrid search', 'weflow/rag/engine.py', 'Check up to 40 keyword matches against permitted IDs, then combine with vector results', 'Private matches stay out of the final ranking'),
             ('5', 'Pruner & AST Gate', 'context_cache.py · git_pool/', 'Role tool filter + static AST scan', 'Cuts tool errors & bad merges'),
-            ('6', '5-Stage Lab', 'weflow_site/', 'Zero-dep ES parity modules', 'In-browser audit of every gate'),
+            ('6', 'Browser lab', 'weflow_site/lab/', 'JavaScript compares words in permitted messages', 'Readers can check permissions with sample chats'),
         ),
         'contract_snippet': (
             'Role allowlist & monotonic provenance lock',
@@ -300,8 +300,8 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'decisions': (
             (
                 '01 · Where does access get checked?',
-                'The SQL search limits the rooms it reads. The hybrid search checks each keyword hit against permitted IDs before combining its rank with the vector results.',
-                'Stage 2 of the search lab shows how the list changes with the caller.',
+                'WeFlow has two Python search paths. The keyword-only module restricts the query to permitted rooms. The hybrid module first gathers up to 40 keyword matches across all rooms.',
+                'Both paths keep private results out. Only the second can lose an allowed result to that 40-match limit.',
             ),
             (
                 '02 · What can cross the boundary?',
@@ -310,12 +310,12 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ),
             (
                 '03 · Why hide tools as well?',
-                'Showing only the tools a role needs makes the list shorter. The service still checks each request when it arrives.',
-                'Before merging parallel worktree branches, a static AST gate traces symbol imports and call sites across Python modules.',
+                'The lab can hide tools that make changes. A direct call can still reach the tool’s handler.',
+                'To check what a caller can actually do, inspect the handler as well as the list.',
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Yingda Yu and the Spartina contributors built WeFlow under Apache-2.0. I built the browser lab and automated tests for Windows and Linux. The tests check that a message the reader cannot access drops out before the search engine combines its rankings. In the lab, you can follow one message through all five steps.',
+        'boundary': 'Yingda Yu and the Spartina contributors built WeFlow. I built a browser lab and automated checks for Windows and Linux. The lab uses sample messages to show which sources the assistant can read.',
     },
     {
         'slug': 'osef-video-evidence',

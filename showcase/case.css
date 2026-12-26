@@ -414,6 +414,15 @@ h1 em.brush-accent svg,.profile h1 em svg{
 .sb-replay-btn:hover{text-decoration:underline;text-underline-offset:.2em}
 
 /* Sandbox widget: Rooms / rows */
+/* Three short columns must stay together even on a 320px screen. */
+.project-brief-page .notice-check{display:table;width:100%;table-layout:fixed;margin:.65rem 0 1rem;white-space:normal;font:500 clamp(.88rem,1.5vw,1rem)/1.35 var(--ui);border-collapse:collapse}
+.project-brief-page .notice-check caption{text-align:left;font:600 1rem/1.4 var(--ui);color:var(--ink);padding:.45rem 0}
+.project-brief-page .notice-check :is(th,td){min-width:0;white-space:normal;word-break:normal;text-align:center;vertical-align:middle;overflow-wrap:anywhere;padding:.55rem .25rem;border-bottom:1px solid var(--line)}
+.project-brief-page .notice-check th:first-child{width:36%}
+@media(max-width:365px){.project-brief-page .notice-check :is(th,td){padding-inline:.12rem;font-size:.83rem}}
+.project-brief-page .notice-check td.miss{font-weight:650;color:var(--role-e);background:var(--role-e-bg)}
+.notice-sources{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+.notice-sources a{display:flex;align-items:center;min-height:44px;font:520 .95rem/1.4 var(--ui)}
 .sb-rooms{background:var(--elevated);border:1px solid var(--line);border-radius:.46rem;padding:.65rem .85rem}
 .sb-query{display:block;font:520 .78rem/1.4 var(--mono);color:var(--gray);padding-bottom:.45rem;border-bottom:1px solid var(--line)}
 .sb-room{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.3rem .85rem;padding:.55rem 0;border-bottom:1px solid var(--line-subtle)}
@@ -797,6 +806,21 @@ html:has(.sketch-dialog[open]){overflow:hidden}
   .sketch-scroll a{min-width:0}.sketch-scroll a::after{display:none}.sketch-scroll{overflow:visible}
 }
 
+.chat-paths{display:none}
+@media screen and (max-width:42rem){
+  .sketch:has(.chat-paths) .sketch-scroll{border:0;padding:0}
+  .sketch:has(.chat-paths) .sketch-scroll img{display:none}
+  .sketch:has(.chat-paths) .sketch-scroll a::after{
+    content:"Open full drawing ↗";display:flex;align-items:center;margin:0;min-height:44px;
+    padding:0 .65rem;font-size:.95rem;opacity:1;color:var(--blue);background:var(--blue-wash)
+  }
+  .chat-paths{display:grid;gap:.5rem;padding:0;margin:.7rem 0;font:460 1rem/1.4 var(--ui);color:var(--body)}
+  .chat-paths div,.chat-paths li{padding:.52rem .68rem;border-left:3px solid var(--role-d-rule);background:var(--role-d-bg)}
+  .chat-paths div:first-child{border-color:var(--role-e-rule);background:var(--role-e-bg)}
+  .chat-paths dt,.chat-paths b{font-weight:600;color:var(--ink)}
+  .chat-paths dd{margin:0}
+  ol.chat-paths{list-style-position:inside}
+}
 .phone-score{display:none}
 @media(max-width:39rem){
   .sketch:has(.phone-score) .sketch-scroll{display:none}

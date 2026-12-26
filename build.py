@@ -1000,11 +1000,13 @@ def copy_browser_assets(root, output, *, public_release=False):
                 copy(browser / name, target / name)
         sl_entry = target / 'systems-lab.html'
         sl_markup = sl_entry.read_text(encoding='utf-8')
-        sl_css_ref = 'href="systems-lab.css"'
-        if sl_markup.count(sl_css_ref) == 1 and (target / 'systems-lab.css').is_file():
-            sl_css_body = (target / 'systems-lab.css').read_bytes().replace(b'\r\n', b'\n')
-            sl_css_version = hashlib.sha256(sl_css_body).hexdigest()[:16]
-            sl_markup = sl_markup.replace(sl_css_ref, f'href="systems-lab.css?v={sl_css_version}"')
+        # The interactive result list and its renderer must be deployed together.
+        for attr, name in [('href', 'systems-lab.css'), ('src', 'systems-lab.mjs')]:
+            ref = f'{attr}="{name}"'
+            if sl_markup.count(ref) == 1 and (target / name).is_file():
+                body = (target / name).read_bytes().replace(b'\r\n', b'\n')
+                version = hashlib.sha256(body).hexdigest()[:16]
+                sl_markup = sl_markup.replace(ref, f'{attr}="{name}?v={version}"')
         sl_entry.write_text(sl_markup, encoding='utf-8')
     if public_release:
         copy_public_generation_assets(browser, target, root)

@@ -44,12 +44,12 @@ export const PROVENANCE_RANK = Object.freeze({
 });
 
 const RBAC_CORPUS_CHUNKS = Object.freeze([
-  Object.freeze({ id: 'chk-pub-01', domain: 'public_docs', provenance: 'verified', bm25Rank: 3, denseRank: 4, snippet: 'Public API rate limit is 120 req/min with OAuth 2.1 PKCE tokens.' }),
-  Object.freeze({ id: 'chk-pub-02', domain: 'public_docs', provenance: 'user_fact', bm25Rank: 4, denseRank: 3, snippet: 'Published SLA guarantees 99.9% uptime on read-only endpoints.' }),
-  Object.freeze({ id: 'chk-prj-01', domain: 'project_internal', provenance: 'verified', bm25Rank: 2, denseRank: 2, snippet: 'Internal Q2 rollout checklist requires dual-OS CI green before tag.' }),
-  Object.freeze({ id: 'chk-ops-01', domain: 'ops_audit', provenance: 'user_fact', bm25Rank: 1, denseRank: 2, snippet: 'Ops audit: failover circuit breaker trips after 3 consecutive 5xx.' }),
-  Object.freeze({ id: 'chk-own-01', domain: 'owner_private', provenance: 'user_fact', bm25Rank: 1, denseRank: 1, snippet: 'Owner-only billing contract & unreleased pricing negotiation notes.' }),
-  Object.freeze({ id: 'chk-own-02', domain: 'owner_private', provenance: 'ai_candidate', bm25Rank: 2, denseRank: 3, snippet: 'Draft AI synthesis of private personnel review (unverified).' }),
+  Object.freeze({ id: 'chk-pub-01', title: 'API request limit', domain: 'public_docs', provenance: 'verified', bm25Rank: 3, denseRank: 4, snippet: 'Public API rate limit is 120 req/min with OAuth 2.1 PKCE tokens.' }),
+  Object.freeze({ id: 'chk-pub-02', title: 'Service guarantee', domain: 'public_docs', provenance: 'user_fact', bm25Rank: 4, denseRank: 3, snippet: 'Published SLA guarantees 99.9% uptime on read-only endpoints.' }),
+  Object.freeze({ id: 'chk-prj-01', title: 'Release checklist', domain: 'project_internal', provenance: 'verified', bm25Rank: 2, denseRank: 2, snippet: 'Internal Q2 rollout checklist requires dual-OS CI green before tag.' }),
+  Object.freeze({ id: 'chk-ops-01', title: 'Outage report', domain: 'ops_audit', provenance: 'user_fact', bm25Rank: 1, denseRank: 2, snippet: 'Ops audit: failover circuit breaker trips after 3 consecutive 5xx.' }),
+  Object.freeze({ id: 'chk-own-01', title: 'Pricing notes', domain: 'owner_private', provenance: 'user_fact', bm25Rank: 1, denseRank: 1, snippet: 'Owner-only billing contract & unreleased pricing negotiation notes.' }),
+  Object.freeze({ id: 'chk-own-02', title: 'Draft staff review', domain: 'owner_private', provenance: 'ai_candidate', bm25Rank: 2, denseRank: 3, snippet: 'Draft AI synthesis of private personnel review (unverified).' }),
 ]);
 
 export function computeRbacRrf({ role = 'public_client', mode = 'pre_filter', rrfK = 60 } = {}) {
@@ -408,15 +408,23 @@ if (typeof document !== 'undefined') {
     const res = computeRbacRrf({ role: state.rbacRole, mode: state.rbacMode });
 
     const kpis = document.getElementById('sl-rbac-kpis');
+    const visible = res.ranked.length - res.existenceLeaks;
     kpis.replaceChildren(
-      chip(`Role: ${res.role}`, 'sl-chip-ikb'),
-      chip(`Allowed Domains: ${res.allowedDomains.join(', ')}`),
-      chip(`Scanned: ${res.scannedChunks}/${res.totalCorpusChunks} chunks`),
+      chip(visible + ' of ' + res.totalCorpusChunks + ' allowed', 'sl-chip-ikb'),
       chip(
-        res.existenceLeaks === 0 ? 'Existence Leaks: 0 (Fail-Closed)' : `EXISTENCE LEAK: ${res.existenceLeaks} private rows exposed!`,
+        res.existenceLeaks === 0 ? 'Only allowed messages appear' :
+          res.existenceLeaks + (res.existenceLeaks === 1 ? ' restricted result' : ' restricted results'),
         res.existenceLeaks === 0 ? 'sl-chip-ok' : 'sl-chip-danger',
       ),
     );
+    const preview = document.getElementById('sl-rbac-preview');
+    preview?.replaceChildren(...res.ranked.map((row, index) => {
+      const item = el('li', row.leaked ? 'sl-restricted' : '');
+      item.append(el('span', '', String(index + 1)),
+        el('strong', '', row.leaked ? 'Private message' : row.title),
+        el('small', '', row.leaked ? 'Restricted' : 'Allowed'));
+      return item;
+    }));
     document.getElementById('sl-rbac-sql').textContent = res.sqlPredicate;
 
     const tblHost = document.getElementById('sl-rbac-table');
@@ -634,6 +642,7 @@ if (typeof document !== 'undefined') {
     document.querySelectorAll('[data-run-cell]').forEach(btn => {
       btn.addEventListener('click', () => { const n = Number(btn.dataset.runCell); focusCell(n); runners[n]?.(); syncEmbedHeight(); });
     });
+    document.querySelectorAll('.sl-json-drawer').forEach(drawer => drawer.addEventListener('toggle', syncEmbedHeight));
     document.querySelectorAll('[data-rbac-role]').forEach(btn => btn.addEventListener('click', () => { state.rbacRole = btn.dataset.rbacRole; runCell1(); syncEmbedHeight(); }));
     document.querySelectorAll('[data-rbac-mode]').forEach(btn => btn.addEventListener('click', () => { state.rbacMode = btn.dataset.rbacMode; runCell1(); syncEmbedHeight(); }));
     document.querySelectorAll('[data-kv-dtype]').forEach(btn => btn.addEventListener('click', () => { state.kvDtype = btn.dataset.kvDtype; runCell2(); syncEmbedHeight(); }));

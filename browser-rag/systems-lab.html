@@ -81,9 +81,11 @@
           <div>
             <p class="eyebrow">Cell 1</p>
             <h2 id="h-sl-1">Which messages can I read?</h2>
+            <p class="sl-hint">A customer can open two of these six sample messages. What happens if the assistant ranks all six first?</p>
             <a class="sl-doc-link" href="#sl-context-scope">Compare two chats ↓</a>
           </div>
           <div class="sl-cell-actions">
+            <a class="sl-doc-link" href="../projects/weflow-harness.html#decisions-title" target="_top">Compare the Python search →</a>
             <a class="sl-doc-link" href="../blog-weflow-harness.html" target="_top">Read about WeFlow →</a>
             <button type="button" class="sl-btn sl-btn-sm" data-run-cell="1" title="Run cell (Shift+Enter)">▶ Run again</button>
           </div>
@@ -103,12 +105,16 @@
         </div>
 
         <div role="status" aria-atomic="true" id="sl-rbac-kpis" class="sl-chip-row"></div>
-        <div id="sl-rbac-sql" class="sl-sql-banner"></div>
-        <div role="region" aria-label="Ranked search results" tabindex="0" id="sl-rbac-table" class="sl-table-wrap"></div>
-
+        <ol id="sl-rbac-preview" class="sl-rbac-preview" aria-label="Sample results"></ol>
         <details class="sl-json-drawer">
-          <summary>Inspect Raw Intermediate JSON · Cell [1]</summary>
-          <pre id="sl-json-1" class="sl-json-pre"></pre>
+          <summary>How the six messages are ranked</summary>
+          <p class="sl-hint">This JavaScript example uses fixed keyword and similarity ranks. The sample SQL below illustrates the access rule.</p>
+          <div id="sl-rbac-sql" class="sl-sql-banner" tabindex="0"></div>
+          <div role="region" aria-label="Ranked search results" tabindex="0" id="sl-rbac-table" class="sl-table-wrap"></div>
+          <details class="sl-json-drawer">
+            <summary>View the sample data and scores</summary>
+            <pre id="sl-json-1" class="sl-json-pre"></pre>
+          </details>
         </details>
 
         <section class="sl-subcard sl-context-compare" id="sl-context-scope" aria-labelledby="sl-context-title">

@@ -3372,9 +3372,10 @@
       caseLink.href = node.href;
 
       if (node.liveUrl) {
-        const live = el(actions, 'a', node.key === 'spartina-studio' ? 'Live 3D studio ↗' : 'Live ↗', 'sky-secondary-link');
+        const separateTab = /^https?:/.test(node.liveUrl);
+        const live = el(actions, 'a', (node.liveLabel || 'Open project') + (separateTab ? ' ↗' : ' →'), 'sky-secondary-link');
         live.href = node.liveUrl;
-        if (/^https?:/.test(node.liveUrl)) {
+        if (separateTab) {
           live.target = '_blank';
           live.rel = 'noopener';
         }

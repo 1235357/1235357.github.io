@@ -121,7 +121,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-02-rbac-ledger.html",
   "title": "Permissions before ranking",
   "part": "Memory and permissions",
-  "intro": "Forty internal memos outrank the public help page for “retention policy.” A search that keeps the first forty hits and then removes private documents leaves the customer with nothing.",
+  "intro": "Imagine a customer who can open a delivery notice from a link. They copy the word “Wednesday” into search. The results are empty. Where did the notice go?",
   "next": [
    11
   ]

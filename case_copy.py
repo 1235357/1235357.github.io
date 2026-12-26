@@ -2,7 +2,7 @@
 from html import escape
 import re
 
-from visual_resume import BOOK, BRUSH_UNDERLINE_SVG
+from visual_resume import BOOK, BRUSH_UNDERLINE_SVG, WEFLOW_READERS, WEFLOW_SEARCH, weflow_rooms
 
 CASE_H1_ACCENTS = {
     'agent-continue': 'browser to Linux',
@@ -155,9 +155,9 @@ CASES = {
         'The raised lip is easier to see at an angle.',
     ),
     'weflow-harness': (
-        'Who can see a private chat in WeFlow?',
+        'Who can see the shipping date in WeFlow?',
         'Switch roles',
-        'With access to the packaging chat, the assistant sees Thursday’s proposed shipping date. The private training message stays locked.',
+        'If a search keeps just one result and Training takes that spot, removing the private message leaves the reader with nothing.',
     ),
     'wku-ecommerce-agent': (
         'Planning stock for unusually busy days',
@@ -177,11 +177,13 @@ CASES = {
 }
 
 
+WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/'
+
 SOURCE_LINKS = {
     'financial-rag': ('Compare two empty responses in the Python demo', 'https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42/README.md'),
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
     'agent-continue': ('Check Yingda Yu’s v6.3.0 scheduler tests', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
-    'weflow-harness': ('See where the keyword limit applies', 'https://github.com/1235357/weflow-harness/blob/c94f446796/weflow/rag/engine.py#L445-L470'),
+    'weflow-harness': ('Python keyword search', WEFLOW_CODE + 'weflow/rag/engine.py#L443-L465'),
     'zebra-techdocs': ('See the ten-question replay', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
 }
 
@@ -190,7 +192,24 @@ def _source_link(slug: str) -> str:
     if slug not in SOURCE_LINKS:
         return ''
     label, href = SOURCE_LINKS[slug]
-    return f'<p><a class="wiki" href="{escape(href)}">{escape(label)} ↗</a></p>'
+    link = f'<a class="wiki" href="{escape(href)}">{escape(label)} ↗</a>'
+    if slug != 'weflow-harness':
+        return f'<p>{link}</p>'
+    browser = WEFLOW_CODE + 'weflow_site/lab/engines/retrieval-engine.mjs#L120-L150'
+    return (
+        '<table class="notice-check">'
+        '<caption>One public notice, two searches</caption>'
+        '<thead><tr><th scope="col">Private messages</th><th scope="col">Browser lab</th>'
+        '<th scope="col">Python</th></tr></thead>'
+        '<tbody><tr><th scope="row">39</th><td>Found</td><td>Found</td></tr>'
+        '<tr><th scope="row">40</th><td>Found</td><td class="miss">Missing</td></tr></tbody></table>'
+        '<p class="passage-lead">The lab searched the messages the customer could read. '
+        'In the second Python run, all 40 places went to private messages. '
+        'The query leaves the order open, so a different batch can include the notice. '
+        + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Follow the notice through the search')
+        + '.</p>'
+        + f'<p class="notice-sources">{link}<a class="wiki" href="{browser}">Browser search ↗</a></p>'
+    )
 
 
 CASE_META = {
@@ -297,31 +316,36 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'Which room can answer the question?',
-        'example_label': 'Two dates in different rooms',
+        'question': 'Who can see the shipping date?',
+        'example_label': 'One slot, two chats',
         'context_html': (
-            'Two internal chats mention a release. A customer can read only the public FAQ. I added '
-            + _wiki_note('blog-weflow-02-rbac-ledger.html', 'role checks')
-            + ' to WeFlow, built by Yingda Yu and the Spartina contributors.'
+            'A customer wants a shipping date. Packaging has proposed Thursday, but that message is private. '
+            'I worked on '
+            + _wiki_note('blog-weflow-02-rbac-ledger.html', 'search permissions')
+            + ' and built a browser lab for WeFlow, a team assistant by Yingda Yu and the Spartina contributors.'
         ),
         'further_reading': (
-            'Follow '
-            + _wiki_note('blog-weflow-09-project-hint-and-scope.html', 'one search through the room checks')
-            + ' or see how '
+            'See how '
+            + _wiki_note('blog-weflow-09-project-hint-and-scope.html', 'a private message can still rank second')
+            + ' or follow a command through '
             + _wiki_planet('agent-continue', 'Agent Continue')
-            + ' checks a command.'
+            + '.'
         ),
         'example_lead': (
-            'Training starts Tuesday. Shipping may start Thursday. Both messages '
-            'mention a release. Only one answers the customer’s question.'
+            'Now picture an assistant with room for one result. Packaging can read the shipping proposal. '
+            'What happens if Tuesday’s training message takes that one spot?'
         ),
         'idea_lead': (
-            'WeFlow checks which rooms the caller can read before it combines search rankings. Keyword search returns up to 40 '
-            'hits first, so a permitted match can still fall outside that list. Tools check permissions again when they run.'
+            'The browser lab first sets aside messages the reader can’t open. '
+            'WeFlow’s Python search takes a different route. It collects up to 40 keyword matches across the index, '
+            'then keeps the ones the reader can open. A public message can miss the cut.'
         ),
-        'fig2_caption': 'The browser lab follows a search from the caller’s role to a request for approval.',
-        'compare_lead': 'Keep the search the same and change who asks.',
-        'verified_lead': 'Switch caller roles above to inspect SQL pre-filtering across public and internal rooms; the implementation breakdown below traces full-text and vector Reciprocal Rank Fusion (RRF) inside WeFlow.',
+        'fig2_caption': 'The five tabs use sample data to show what the assistant can read, remember and send.',
+        'compare_lead': 'Keep the question, change the reader.',
+        'verified_lead': (
+            'In a local test, every sample message contained “Wednesday.” A customer could read just one, '
+            'a delivery notice added last. Both searches used keywords alone.'
+        ),
         'notes': (
             ('blog-weflow-09-project-hint-and-scope.html', 'Two teams, two release dates', 19),
             ('blog-weflow-02-rbac-ledger.html', 'Permissions before ranking', 12),
@@ -334,40 +358,17 @@ CASE_META = {
             ('heterogeneous-systems', 'Spartina local agent stack'),
         ),
         'sandbox': {
-            'title': 'Search for “release window”',
+            'title': WEFLOW_SEARCH,
             'kind': 'rooms',
-            'modes': (
+            'modes': tuple(
                 {
-                    'label': 'Client',
-                    'query': 'Visible to a customer',
-                    'rows': (
-                        ('Public FAQ', 'Starter plan shipping: 3 to 5 business days', 'open'),
-                        ('Packaging room', 'Outside this role', 'blocked'),
-                        ('Training room', 'Outside this role', 'blocked'),
-                    ),
-                    'strong': 'Only the public FAQ is visible.',
-                    'text': 'The customer can see the usual shipping window.',
-                },
-                {
-                    'label': 'Packaging team',
-                    'query': 'Internal rooms visible to packaging',
-                    'rows': (
-                        ('Packaging room', 'Thursday · Proposed shipping date', 'open'),
-                        ('Training room', 'Outside this role', 'blocked'),
-                    ),
-                    'strong': 'Thursday is a proposal.',
-                    'text': 'The training date stays private.',
-                },
-                {
-                    'label': 'Developer or admin',
-                    'query': 'Internal rooms visible to this administrator',
-                    'rows': (
-                        ('Packaging room', 'Thursday · Proposed shipping date', 'open'),
-                        ('Training room', 'Tuesday · Onboarding session', 'open'),
-                    ),
-                    'strong': 'Both dates are visible.',
-                    'text': 'Room labels distinguish Tuesday’s training from Thursday’s shipment.',
-                },
+                    'label': label,
+                    'query': f'Sample search · {visible} of {len(weflow_rooms(i))} sources visible',
+                    'rows': weflow_rooms(i),
+                    'strong': lead,
+                    'text': note,
+                }
+                for i, (label, visible, lead, note) in enumerate(WEFLOW_READERS)
             ),
         },
     },
@@ -1840,6 +1841,23 @@ def revise(text, slug, work):
     leftover_sections = body.strip()
 
     compact = ''
+    flow_compact = ''
+    if slug == 'weflow-harness':
+        compact = (
+            '<dl class="chat-paths">'
+            '<div><dt>Take one result first</dt><dd>Tuesday → Private → Empty</dd></div>'
+            '<div><dt>Check access first</dt><dd>Packaging → Thursday proposed</dd></div>'
+            '</dl>'
+        )
+        flow_compact = (
+            '<ol class="chat-paths">'
+            '<li><b>Chats</b> Which room is asking?</li>'
+            '<li><b>Search</b> Which sources can it read?</li>'
+            '<li><b>Memory</b> Where did the fact come from?</li>'
+            '<li><b>Tools</b> Which actions appear?</li>'
+            '<li><b>Send</b> Has anyone approved the draft?</li>'
+            '</ol>'
+        )
     if slug in {'qwen-tool-call-controller', 'wku-ecommerce-agent'}:
         tests = slug == 'qwen-tool-call-controller'
         samples = (
@@ -1874,6 +1892,7 @@ def revise(text, slug, work):
         f'<a href="../{slug}-flow.svg" aria-label="Open the full system flow diagram">'
         f'<img src="../{slug}-flow.svg" alt="{fig2_caption_esc}"></a>'
         '</div>'
+        f'{flow_compact}'
         f'<figcaption>{fig2_caption_esc} <a download href="../{slug}-flow.excalidraw">Edit in Excalidraw ↓</a></figcaption>'
         '</figure>'
     )

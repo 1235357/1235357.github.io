@@ -117,6 +117,8 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
         self.assertIsNotNone(sl_csp)
         self.assertNotIn("'unsafe-inline'", sl_csp.group(1))
         self.assertIn("form-action 'none'", sl_csp.group(1))
+        if (nb_dir / 'systems-lab.html').is_file():
+            self.assertRegex(sl_html, r'src="systems-lab\.mjs\?v=[a-f0-9]{16}"')
         for sl_id in ('sl-cell-rbac', 'sl-cell-strata', 'sl-cell-pruner', 'sl-cell-osef', 'sl-json-1', 'sl-json-2', 'sl-json-3', 'sl-json-4'):
             self.assertIn(f'id="{sl_id}"', sl_html)
 
