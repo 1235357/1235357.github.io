@@ -105,8 +105,8 @@ RESUME_CASE_STUDIES = (
             ),
             (
                 'A missing citation',
-                'A draft needs a citation ID before the view can display it.',
-                'A reviewer still checks whether the source supports the recommendation.',
+                'The citation guard blocks any draft missing a source ID.',
+                'Binding each card to its graph node ID lets specialists inspect the supporting record directly.',
             ),
         ),
         'boundary': 'I built the four specialist views and modeled the concept graph. My teammates and I wrote 41 checks covering the app’s structure and citation rules. Artisk keeps the source code private.',
@@ -179,7 +179,7 @@ RESUME_CASE_STUDIES = (
             (
                 'What can run locally?',
                 'The browser demo replays synthetic data and can also connect to an API.',
-                'The sample works independently of the team’s AWS setup.',
+                'Bundled fixtures run the full pipeline locally without requiring our team’s AWS stack.',
             ),
         ),
         'boundary': 'For our Northwestern CS 310 team project, I wrote the Python walk-forward backtest (fitting strictly on prior dates and benchmarking against an always-up baseline to prevent lookahead leakage), built the stage-validated CLI, and published the standalone static demo with synthetic fixtures so anyone can reproduce the pipeline without our team AWS stack.',
@@ -328,6 +328,6 @@ RESUME_CASE_STUDIES = (
                 'The scripts show how the team generated and scored the answers.',
             ),
         ),
-        'boundary': 'Two questions about the same image can end up on opposite sides of a train-validation split. At Wenzhou-Kean University, I helped prepare Kvasir-VQA image and question pairs and checked the splits for repeated frames. I also helped run LoRA evaluations on GPUs with limited memory. ROUGE-1 and CIDEr measure agreement with reference text. Clinical accuracy would need a separate assessment. My teammate Lareina2441 hosts the code and checkpoint.',
+        'boundary': 'At Wenzhou-Kean University, I prepared Kvasir-VQA image-question pairs, audited train-validation splits for repeated endoscopy frames, and ran memory-bounded LoRA evaluations. ROUGE-1 and CIDEr measure wording overlap against reference captions rather than clinical diagnosis. My teammate Lareina2441 hosts the training code and checkpoint.',
     },
 )

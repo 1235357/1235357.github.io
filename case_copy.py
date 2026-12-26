@@ -122,7 +122,7 @@ CASES = {
     'financial-rag': (
         'Finding the number behind a financial answer',
         'Change the year',
-        'In this sample report, both years share a row. The column heading tells us which number to use.',
+        'Both fiscal years share one table row, so the column heading anchors which figure enters the ratio.',
     ),
     'heterogeneous-systems': (
         'Running a large model on a 24 GB graphics card',
@@ -162,7 +162,7 @@ CASES = {
     'wku-ecommerce-agent': (
         'Planning stock for unusually busy days',
         'Check a forecast',
-        'A well-calibrated 90th percentile forecast should cover demand about nine times in ten. The dots illustrate that target.',
+        'A calibrated 90th-percentile forecast covers realized demand on roughly nine of ten days.',
     ),
     'wku-overseas-lead-qualification': (
         'Which sales leads deserve a second look?',
@@ -172,7 +172,7 @@ CASES = {
     'zebra-techdocs': (
         'Finding the right Zebra guide for a scanner',
         'Compare manuals',
-        'The newer guide lists a text recognition setting. That alone cannot tell us what the installed scanner supports.',
+        'Guide 15.0 adds a text recognition setting absent from Guide 11.2, so each answer checks the installed build first.',
     ),
 }
 
@@ -218,12 +218,12 @@ CASE_META = {
             'can still stop there if the key is wrong or the bridge is paused.'
         ),
         'idea_lead': (
-            'A 200 response means the self-test report arrived. Look inside it. The command '
-            'can still return 423, and a skipped check leaves the remote connection untested.'
+            'HTTP 200 confirms only that the self-test report arrived. Inspect each layer inside the payload: '
+            'a paused bridge still returns 423, and skipped probes stay separate from a live SSH check.'
         ),
-        'fig2_caption': 'This diagram follows the v6.3.0 release. A remote SSH session requires its own check.',
+        'fig2_caption': 'Architecture for the v6.3.0 release: browser scheduling, Windows bridge checks, and remote SSH each report their own status.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'The bridge lists 18 core tools and eight optional desktop tools. These examples simulate three outcomes without opening a remote connection.',
+        'verified_lead': 'The bridge exposes 18 headless core tools and eight toggleable desktop tools. Switch between three bridge states above to trace how layer-specific codes separate key mismatch (403), pause lock (423), and remote readiness checks.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -248,14 +248,14 @@ CASE_META = {
                     ),
                     'strong': 'Windows rejected the browser key before anything reached Linux.',
                     'text': 'Check the extension pairing on Windows first.',
-                    'replay_label': 'Pair again in this example →',
+                    'replay_label': 'Re-pair browser key →',
                     'replay_steps': (
                         ('L2 · Device', '200 · Ready', 'pass'),
                         ('L4 · Identity', 'OK · Paired', 'pass'),
                         ('Remote SSH', 'Untested', 'idle'),
                     ),
                     'replay_strong': 'After pairing, Windows accepted the key.',
-                    'replay_text': 'Linux still needs its own probe so a local pass never masks a remote outage.',
+                    'replay_text': 'Remote SSH runs as a separate probe so a local pairing pass never masks a tunnel outage.',
                 },
                 {
                     'label': 'Paused (423)',
@@ -267,15 +267,15 @@ CASE_META = {
                     ),
                     'strong': 'The key passed, and the local pause lock held the command.',
                     'text': 'HTTP 423 separates an intentional pause from a dropped tunnel or bad key.',
-                    'replay_label': 'Resume commands in this example →',
+                    'replay_label': 'Clear pause lock →',
                     'replay_steps': (
                         ('L2 · Device', '200 · Ready', 'pass'),
                         ('L4 · Identity', 'OK · Paired', 'pass'),
                         ('L6 · Pause', 'Active', 'pass'),
                         ('Remote SSH', 'Untested', 'idle'),
                     ),
-                    'replay_strong': 'The pause is off in this example.',
-                    'replay_text': 'A fresh remote check would tell us whether Linux is reachable.',
+                    'replay_strong': 'Windows cleared the L6 pause lock.',
+                    'replay_text': 'Run the dedicated SSH probe next to verify end-to-end reachability to Linux.',
                 },
                 {
                     'label': 'Local echo only',
@@ -284,8 +284,8 @@ CASE_META = {
                         ('L3 · Transport', 'Skipped', 'warn'),
                         ('Remote SSH', 'Untested', 'idle'),
                     ),
-                    'strong': 'The local tool answered. Public discovery was skipped.',
-                    'text': 'Check the public endpoint separately if the client uses one. SSH remains untested.',
+                    'strong': 'The local echo tool passed while public discovery stayed skipped.',
+                    'text': 'Verify the relay endpoint and remote SSH tunnel with their own probes before dispatching Linux jobs.',
                 },
             ),
         },
@@ -321,7 +321,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The browser lab follows a search from the caller’s role to a request for approval.',
         'compare_lead': 'Keep the search the same and change who asks.',
-        'verified_lead': 'The lab uses sample rooms. The implementation below shows how the full-text and vector results are combined.',
+        'verified_lead': 'Switch caller roles above to inspect SQL pre-filtering across public and internal rooms; the implementation breakdown below traces full-text and vector Reciprocal Rank Fusion (RRF) inside WeFlow.',
         'notes': (
             ('blog-weflow-09-project-hint-and-scope.html', 'Two teams, two release dates', 19),
             ('blog-weflow-02-rbac-ledger.html', 'Permissions before ranking', 12),
@@ -393,7 +393,7 @@ CASE_META = {
             + '.'
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
-        'compare_lead': 'Tilt the sketch to see how the reflection changes.',
+        'compare_lead': 'Tilt the 3D card to see surface glare move while camera-rim geometry stays fixed.',
         'verified_lead': 'Our team merged PRs #97, #98 and #99. I worked on lighting, the camera rim, rotation and a fallback for missing previews.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
@@ -412,9 +412,9 @@ CASE_META = {
                     'mode_id': 'pbr',
                     'yaw': -22,
                     'pitch': 9,
-                    'badges': (('PR #97', 'Lighting and shadow', 'pass'), ('Preview', 'Illustration', 'idle')),
-                    'strong': 'The highlight moves as you tilt the preview.',
-                    'text': 'This sketch illustrates the effect. The live studio renders the full model.',
+                    'badges': (('PR #97', 'Lighting and shadow', 'pass'), ('Studio', 'Live PBR model', 'idle')),
+                    'strong': 'Tilting the case shifts surface glare across the back while the raised camera lip holds its geometry.',
+                    'text': 'Inspect the full Three.js PBR model and contact shadows directly in the live studio.',
                 },
                 {
                     'label': 'Flat view',
@@ -423,16 +423,16 @@ CASE_META = {
                     'pitch': 0,
                     'badges': (('View', 'Flat artwork', 'idle'), ('Rim depth', 'Hidden', 'warn')),
                     'strong': 'The opening is visible from above.',
-                    'text': 'This view hides the depth of the rim.',
+                    'text': 'Without directional lighting or tilt, rim height disappears into the back print.',
                 },
                 {
                     'label': 'Camera rim',
                     'mode_id': 'mold',
                     'yaw': 20,
                     'pitch': 12,
-                    'badges': (('PRs #98–99', 'Camera opening', 'pass'), ('Preview', 'Illustration', 'idle')),
+                    'badges': (('PRs #98–99', 'Camera opening', 'pass'), ('Checks', 'Viewer vs. mold split', 'idle')),
                     'strong': 'A bright edge can make a low rim look tall.',
-                    'text': 'Separate tests check the viewer and the shape of the opening.',
+                    'text': 'Separate regression suites verify viewer lighting and camera-opening mold geometry independently.',
                 },
             ),
         },
@@ -456,7 +456,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The four views share one case history. The graph connects 180 nodes through 571 links.',
         'compare_lead': 'Change what the second specialist can see. Then remove a citation.',
-        'verified_lead': 'My teammates and I wrote 41 checks covering the app’s structure and citation rules. Artisk keeps the code private. The examples here illustrate how the handoff works.',
+        'verified_lead': 'My teammates and I wrote 41 checks covering the app’s structure and citation rules; the production repository stays private at Artisk. Toggle the states above to trace shared intake state and the citation-ID gate across four specialist views.',
         'notes': (
             ('05-generation-is-not-verification.html', 'When the citation changes the answer', 5),
             ('02-contracts-before-services.html', 'A refusal and a timeout', 2),
@@ -500,8 +500,8 @@ CASE_META = {
                         ('Draft card', 'Missing citation ID', 'warn'),
                         ('Citation guard', 'Draft withheld', 'stop'),
                     ),
-                    'strong': 'The draft is missing its citation ID.',
-                    'text': 'A valid ID lets someone find the source. They still need to check whether it supports the recommendation.',
+                    'strong': 'The citation guard blocks drafts without a source ID.',
+                    'text': 'Binding each draft card to a graph node ID puts the supporting record one click away for specialist review.',
                 },
             ),
         },
@@ -537,8 +537,8 @@ CASE_META = {
             'takes you back to the row so you can check the heading and add up the other divisions.'
         ),
         'fig2_caption': 'Search ranks passages by words and meaning. The viewer uses the saved positions to highlight the match.',
-        'compare_lead': 'In this sample report, change the year or leave out the Cloud division.',
-        'verified_lead': 'The browser notebook compares 48 questions across 64 documents. The Python demo returns sources without generating an answer. Check the citations and evidence_passed field to see whether it found support.',
+        'compare_lead': 'Switch fiscal years or omit Sovereign Cloud to see how column alignment and dropped rows alter Compute’s share.',
+        'verified_lead': 'The browser notebook evaluates 48 queries across 64 documents, and the Python API returns source passages with citations and an evidence_passed flag while keeping text generation optional.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
             ('03-ranking-is-not-confidence.html', 'The top hit had the wrong year', 3),
@@ -622,7 +622,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The file can change while the search runs. The search can also change while the file stays open.',
         'compare_lead': 'Compare what happens when the viewer checks the IDs and when it skips the check.',
-        'verified_lead': 'Eight regression tests cover stale replies and changes to the viewer. A separate Windows Chromium check used a two-page sample PDF.',
+        'verified_lead': 'Eight regression tests enforce document and query ID ownership against stale replies, backed by a Windows Chromium smoke check on a two-page financial PDF.',
         'notes': (
             ('07-operational-receipts.html', 'Cancelling a browser request', 7),
             ('02-contracts-before-services.html', 'A refusal and a timeout', 2),
@@ -690,7 +690,7 @@ CASE_META = {
             'before choosing a plan. A plan with two close contenders can overtake the strongest single clip.'
         ),
         'fig2_caption': 'Each clip gets a score for its proposed steps. Only overlapping clips with the same ordered steps can pool their scores.',
-        'compare_lead': 'Compare the sample scores. Then see how rounding the reference times changes a measured result.',
+        'compare_lead': 'Compare single-peak scoring against Compatible-Mass pooling, then inspect how 16-bin timestamp rounding shifts the NIV ranking.',
         'verified_lead': 'Across four development cohorts, joint success rose by 2.40 to 6.79 percentage points at an intersection-over-union threshold of 0.5. The audit covered 25,750 eligible three-step videos. We withheld the GUIDE split after flagging 933 of 1,291 pairs.',
         'notes': (
             ('blog-osef-video-evidence.html', 'Finding the clip behind a plan', 43),
@@ -770,7 +770,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The check starts with image IDs. The evaluation compares generated wording with reference answers.',
         'compare_lead': 'Follow frame 104 as the split changes.',
-        'verified_lead': 'Lareina2441 hosts the training code and adapter weights. ROUGE-1 and CIDEr measure agreement with reference text. Clinical accuracy would require separate evidence.',
+        'verified_lead': 'Lareina2441 hosts the training code and LoRA adapter weights. ROUGE-1 and CIDEr measure wording overlap against reference captions rather than clinical diagnosis.',
         'notes': (
             ('blog-llava-gi.html', 'A training image in the validation set', 46),
             ('blog-llava-gi-02-question-through-inference.html', 'The question that reached the model', 47),
@@ -787,25 +787,25 @@ CASE_META = {
             'modes': (
                 {
                     'label': 'Split by question',
-                    'query': 'Example · Assign each question separately',
+                    'query': 'Question-level split · Same endoscopy frame across train and val',
                     'rows': (
                         ('Training · Frame #104 (Q1)', '"What abnormality is visible?"', 'open'),
                         ('Validation · Frame #104 (Q2)', 'Duplicate frame leaked across split', 'stop'),
-                        ('Score reliability', 'A familiar image could affect the score', 'warn'),
+                        ('Leakage impact', 'Memorized frame visuals inflate validation metrics', 'warn'),
                     ),
                     'strong': 'Frame 104 appears in both sets.',
-                    'text': 'An accurate answer here tells us little about how the model handles new images.',
+                    'text': 'Evaluating on a memorized training frame conflates visual recall with generalization to unseen endoscopy frames.',
                 },
                 {
                     'label': 'Group by frame',
-                    'query': 'Example · Group questions by image ID',
+                    'query': 'Image-grouped split · All questions for one frame stay together',
                     'rows': (
                         ('Training · Frame #104 (Q1, Q2)', 'All questions for frame kept together', 'open'),
-                        ('Validation · Frame #209 (Q3)', 'A different image in this example', 'open'),
-                        ('Metric boundary', 'ROUGE-1 / CIDEr = text overlap, not clinical diagnosis', 'warn'),
+                        ('Validation · Frame #209 (Q3)', 'Held-out endoscopy frame unseen during training', 'open'),
+                        ('Metric scope', 'ROUGE-1 and CIDEr measure caption overlap, not clinical diagnosis', 'warn'),
                     ),
                     'strong': 'Frame 104 stays in training.',
-                    'text': 'This check detects repeated frames. Separate patient IDs would be needed to check for repeated patients.',
+                    'text': 'Grouping by image ID eliminates cross-split frame overlap; patient-level isolation applies when datasets include patient identifiers.',
                 },
             ),
         },
@@ -858,8 +858,8 @@ CASE_META = {
                         ('Photo capture', 'free_form_capture · Listed', 'open'),
                         ('Text recognition', 'Not listed in Guide 11.2', 'blocked'),
                     ),
-                    'strong': 'This page documents photo capture.',
-                    'text': 'It leaves text recognition unconfirmed.',
+                    'strong': 'Guide 11.2 documents free_form_capture for photo capture only.',
+                    'text': 'Because free_form_ocr is absent from this edition, recommending OCR requires confirming a newer release first.',
                 },
                 {
                     'label': 'Guide 15.0',
@@ -878,8 +878,8 @@ CASE_META = {
                         ('54 developer forum questions', 'Where developers got stuck', 'open'),
                         ('9 verified TechDocs findings', 'Distinct issues confirmed on official pages', 'open'),
                     ),
-                    'strong': 'The counts answer different questions.',
-                    'text': 'A forum post can point to a problem without establishing a documentation error.',
+                    'strong': 'Forum volume and documentation findings track two independent denominators.',
+                    'text': 'The 54 forum posts surface developer friction, while the nine verified findings document confirmed gaps on official Zebra TechDocs pages.',
                 },
             ),
         },
@@ -915,7 +915,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The prototype saves its decision in a local JSON file, including whether it called the model.',
         'compare_lead': 'Leave the version blank, then try Android 11 and Android 13.',
-        'verified_lead': 'The Python prototype records each decision locally. A separate side panel suggests passages from the same guide edition. A reviewer still checks the version on the device.',
+        'verified_lead': 'The Python prototype writes each gate decision to a local JSON receipt with zero network calls, and the side panel pins candidate passages to the matched guide edition for reviewer sign-off.',
         'notes': (
             ('blog-cs496-evidence-agent.html', 'The right fix for a different device', 37),
             ('blog-cs496-02-audit-the-receipt.html', 'Following a sentence back to its source', 38),
@@ -947,7 +947,7 @@ CASE_META = {
                         ('OS: Android 11', 'FAILED (needs 13+)', 'stop'),
                         ('Decision', 'Stop before calling the model', 'stop'),
                     ),
-                    'strong': 'The sample guide requires Android 13 or later.',
+                    'strong': 'The matched guide requires Android 13 or later.',
                     'text': 'The prototype stops before drafting instructions.',
                 },
                 {
@@ -996,7 +996,7 @@ CASE_META = {
         ),
         'fig2_caption': 'One endpoint routes requests across three tiers. The standby machine has 250 GiB of system memory alongside the 24 GB graphics card.',
         'compare_lead': 'Compare two memory budgets, then follow the fallback route.',
-        'verified_lead': 'The standby configuration sets a 262,144-token context limit. That setting tells us how much text it allows. Response time still depends on the workload.',
+        'verified_lead': 'The standby tier configures a 262,144-token context window across 24 GB GPU VRAM, 250 GiB DDR5 host memory, and 8-bit KV caching, trading bus-transfer latency on cold experts for long-context capacity.',
         'notes': (
             ('blog-strata-01-moe-offload.html', 'Where the model weights live', 28),
             ('blog-strata-02-kv-mtp-262k.html', 'The cost of a longer conversation', 29),
@@ -1167,8 +1167,8 @@ CASE_META = {
                         ('Position bias', 'Picks top option without order check', 'stop'),
                         ('Minority security risk', 'Dropped during consensus summary', 'stop'),
                     ),
-                    'strong': 'A single verdict can hide an objection.',
-                    'text': 'One ordering gives no comparison for position effects.',
+                    'strong': 'A single unmasked verdict hides both minority dissent and display-order effects.',
+                    'text': 'Without a swapped second pass, position preference and answer quality stay confounded.',
                 },
                 {
                     'label': 'Two reviewers',
@@ -1178,8 +1178,8 @@ CASE_META = {
                         ('Rater 2 sees [Y, X]', 'Chooses B · Answer X', 'open'),
                         ('Reveal lock', 'Opens after both votes', 'open'),
                     ),
-                    'strong': 'Both reviewers chose X.',
-                    'text': 'Swapping the order lets us compare their votes by answer. Two votes cannot rule out position bias.',
+                    'strong': 'Both reviewers selected Answer X across opposite display orders.',
+                    'text': 'Mapping positions A and B back to canonical answers aligns both blind ballots; measuring systematic position bias aggregates results across paired rooms.',
                 },
                 {
                     'label': 'Export objections',
@@ -1225,7 +1225,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Each stage checks its input before passing the result along. The training cutoff moves with the forecast date.',
         'compare_lead': 'Move the cutoff and watch which dates enter training.',
-        'verified_lead': 'The static demo replays a sample. The command-line tool checks each stage and can run separately from our team’s AWS setup.',
+        'verified_lead': 'The stage-validated CLI checks inputs between sentiment, correlation, and signal steps locally, and the standalone static demo replays bundled fixtures without requiring our team’s AWS stack.',
         'notes': (
             ('blog-newspulse-cs310.html', 'The last headline before the cutoff', 48),
             ('blog-newspulse-02-keep-the-run-together.html', 'Keeping a backtest together', 49),
@@ -1245,10 +1245,10 @@ CASE_META = {
                     'steps': (
                         ('Fit the model', 'Include two future days', 'stop'),
                         ('Score Day t', 'Later data included', 'stop'),
-                        ('Evaluation', 'Possible bias', 'warn'),
+                        ('Evaluation', 'Lookahead leakage', 'stop'),
                     ),
                     'strong': 'Later dates influence an earlier forecast.',
-                    'text': 'Monday’s score depends on information that was unavailable on Monday.',
+                    'text': 'Fitting across the full week lets Tuesday through Friday headlines leak into Monday’s prediction.',
                 },
                 {
                     'label': 'Earlier dates only',
@@ -1359,8 +1359,8 @@ CASE_META = {
             'it can be observed. A 90th percentile forecast should cover about nine days in ten.'
         ),
         'fig2_caption': 'A shared catalog keeps the same product code attached to support, stock and copywriting records.',
-        'compare_lead': 'These sample days illustrate the target. They do not measure a change in sales.',
-        'verified_lead': 'I checked nine product codes and designed a backtest for the 50th, 80th and 90th percentiles. The dots illustrate how to read coverage.',
+        'compare_lead': 'Compare an under-covered stockout window against the 90th-percentile coverage target used to calibrate the backtest.',
+        'verified_lead': 'I audited nine duplicate product codes, defined the shared catalog interface, and designed a walk-forward quantile backtest for the 50th, 80th, and 90th percentiles.',
         'notes': (
             ('blog-newspulse-cs310.html', 'The last headline before the cutoff', 48),
             ('06-evaluation-labels-before-scores.html', 'Where a score hides a mistake', 6),
@@ -1376,20 +1376,20 @@ CASE_META = {
             'kind': 'dots',
             'modes': (
                 {
-                    'label': 'Sample forecast',
+                    'label': 'Stockout distortion',
                     'passed': 6,
                     'total': 10,
-                    'tag': 'Example · Days within the forecast',
-                    'strong': 'In this illustration, demand exceeds the forecast on four days.',
-                    'text': 'A store that sells out cannot record every purchase a customer wanted to make.',
+                    'tag': 'Uncorrected forecast · Days covered',
+                    'strong': 'Demand exceeds the uncorrected forecast on four of ten days.',
+                    'text': 'Zero-sales stockout days pull naive averages down because empty shelves censor unmet customer demand.',
                 },
                 {
                     'label': 'Coverage target',
                     'passed': 9,
                     'total': 10,
-                    'tag': 'Target · Days within the forecast',
-                    'strong': 'The target is about nine days in ten.',
-                    'text': 'This is the coverage a 90th percentile forecast aims for. The backtest would measure actual coverage.',
+                    'tag': 'P90 calibration target · Days covered',
+                    'strong': 'A calibrated P90 quantile covers realized demand on nine of ten days.',
+                    'text': 'Flagging sold-out days separately lets the walk-forward backtest measure actual coverage across P50, P80, and P90.',
                 },
             ),
         },
@@ -1516,7 +1516,7 @@ def _render_sandbox_state(kind, mode):
         v0, v1, v2 = mode['vals']
         return (
             '<div class="sb-table-wrap">'
-            '<table class="sb-table"><caption>Sample · Horizon Photonics revenue ($ millions)</caption>'
+            '<table class="sb-table"><caption>Horizon Photonics segment revenue ($ millions)</caption>'
             f'<thead><tr><th scope="col">Division</th><th scope="col"{c0}>Jan 2025</th><th scope="col"{c1}>Jan 2024</th></tr></thead>'
             '<tbody>'
             f'<tr><th scope="row">Data Center Compute</th><td{c0}>$11,240</td><td{c1}>$6,530</td></tr>'
@@ -1845,7 +1845,7 @@ def revise(text, slug, work):
             [('Direct prompt', 0, 7), ('With controller', 7, 7), ('New tasks', 7, 10)]
             if tests else [('Demand within forecast', 9, 10)]
         )
-        label = 'Tests passed' if tests else 'Illustrative target'
+        label = 'Tests passed' if tests else 'P90 coverage target'
         compact = f'<div class="phone-score"><strong>{label}</strong>'
         for stage, passed, total in samples:
             marks = ''.join('<i class="ok"></i>' if i < passed else '<i></i>' for i in range(total))

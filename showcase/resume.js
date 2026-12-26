@@ -110,30 +110,30 @@ if (projects.length) {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Paired'; }
           if (sshNode) { sshNode.className = 'idle'; sshNode.querySelector('b').textContent = 'Untested'; }
           if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
-          strong.textContent = 'After retry, Windows accepted the key.';
-          tail.textContent = 'Linux still needs a separate check.';
+          strong.textContent = 'Windows accepted the re-paired browser key.';
+          tail.textContent = 'Run the SSH probe next to verify Linux reachability.';
         } else if (mode === 1) {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
           if (sshNode) { sshNode.className = 'idle'; sshNode.querySelector('b').textContent = 'Untested'; }
           if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
-          strong.textContent = 'After you resumed commands, Windows cleared the pause lock.';
-          tail.textContent = 'Linux still needs a separate check.';
+          strong.textContent = 'Windows cleared the L6 pause lock.';
+          tail.textContent = 'Run the SSH probe next to verify Linux reachability.';
         } else {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
           if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Tunnel up'; }
           if (linuxNode) { linuxNode.className = 'pass'; linuxNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Ready'; }
-          strong.textContent = 'In this example, a separate SSH check reached Linux.';
-          tail.textContent = 'The remote machine answered the test command.';
+          strong.textContent = 'The OpenSSH probe reconnected to Linux.';
+          tail.textContent = 'All five hops cleared from browser to remote host.';
         }
       }
       if (enabled) {
-        retry.textContent = '↺ Reset example';
+        retry.textContent = '↺ Reset trace';
       } else if (mode === 0) {
-        retry.textContent = 'Pair again in this example →';
+        retry.textContent = 'Re-pair browser key →';
       } else if (mode === 1) {
-        retry.textContent = 'Resume commands in this example →';
+        retry.textContent = 'Clear pause lock →';
       } else {
-        retry.textContent = 'Reconnect OpenSSH in this example →';
+        retry.textContent = 'Reconnect OpenSSH tunnel →';
       }
     }
 

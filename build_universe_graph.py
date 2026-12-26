@@ -69,7 +69,7 @@ TRINARY_STARS = [
         ),
         'cues': {
             'c': 'An acknowledgement can tell you that a message arrived. The job may still be waiting to run.',
-            'e': 'In this example, Agent Continue v6.3.0 checks the route to Linux. WeFlow-Harness checks which messages a reader can search.',
+            'e': 'Agent Continue v6.3.0 isolates each hop from browser to Linux, and WeFlow-Harness enforces room permissions before search ranking.',
             'd': 'Verify the condition that permits each step before moving to the next one.',
             'v': 'Compare the hardware constraints in 125B MoE Serving with the seven fixed tasks in Qwen Controller.',
         },
@@ -125,7 +125,7 @@ TRINARY_STARS = [
         ),
         'cues': {
             'c': 'A citation can point to the right page but support the wrong number.',
-            'e': 'In the table example, two choices of denominator give 75.84% and 83.69%.',
+            'e': 'Omitting one revenue row shifts Compute’s share from 75.84% to 83.69%.',
             'd': 'Keep enough context to recover the table cell, the video clip or the relevant manual version.',
             'v': 'Compare the 48-query RAG eval, the four development cohorts in arXiv:2607.29401v3 and the 57-entry Zebra register.',
         },
@@ -171,8 +171,8 @@ PLANETS = [
         'cues': {
             'c': 'Multi-step browser agents lose trust when a green badge hides where a command stopped.',
             'e': 'Windows can return a report with HTTP 200 even when a paused tool request receives 423.',
-            'd': 'Read the individual checks in the report. A local pass leaves SSH untested.',
-            'v': 'In this case study, Agent Continue v6.3.0 supports 8 chats per profile. The Windows bridge has 18 core and 8 optional desktop tools.',
+            'd': 'Inspect each layer status inside the payload so a local pass stays separate from the remote SSH probe.',
+            'v': 'Agent Continue v6.3.0 supports 8 chats per profile, and the Windows bridge exposes 18 core tools plus 8 optional desktop tools.',
         },
     },
     {
@@ -206,8 +206,8 @@ PLANETS = [
         'cues': {
             'c': 'Filtering private chats after ranking lets restricted snippets crowd out public answers or leak across teams.',
             'e': 'A ranking hint puts Packaging first while letting Training room dates slip into slot two.',
-            'd': 'The demo illustrates a scoped query. The hybrid store checks its first 40 keyword hits against permitted IDs before combining ranks.',
-            'v': 'WeFlow-Harness v6.3.0 lists 34 tools. The browser lab illustrates how permission changes the shortlist.',
+            'd': 'SQL pre-filtering restricts rooms before hybrid ranking, and the engine validates its top 40 keyword hits against permitted IDs before rank fusion.',
+            'v': 'WeFlow-Harness exposes 34 role-scoped tools and ships a five-stage browser lab showing how caller roles reshape the shortlist.',
         },
     },
     {

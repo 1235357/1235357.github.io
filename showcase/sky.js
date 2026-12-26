@@ -31,6 +31,9 @@
   const lensBtns = qa('.sky-lenses [data-lens]');
   const storyBar = q('.sky-story-bar');
   const storyPillsEl = q('.sky-story-pills');
+  const storyNavEl = q('.sky-story-nav');
+  const storyPrevBtn = q('.sky-story-prev');
+  const storyNextBtn = q('.sky-story-next');
   const storyAutoBtn = q('.sky-story-auto');
   const storyCaptionEl = q('.sky-story-caption');
   const storyStepsEl = q('.sky-story-steps');
@@ -2841,16 +2844,97 @@
     if (storyAutoBtn) storyAutoBtn.setAttribute('aria-pressed', 'false');
   }
 
+  const STORY_STOP_CAPTIONS = {
+    'story-cross-os': {
+      'star-agents': 'Star α anchors cross-OS agent execution and policy gates; step next to Agent Continue to trace where a stalled browser command stops.',
+      'agent-continue': 'Agent Continue separates key rejection (403), pause lock (423), and SSH probes in v6.3.0; next, WeFlow applies fail-closed policy to chat search.',
+      'weflow-harness': 'WeFlow filters private chat rooms in SQL before hybrid ranking runs; next, Forge × Zebra applies the same boundary discipline to versioned manuals.',
+      'forge-docs': 'Forge × Zebra separates 54 developer forum posts from nine verified TechDocs findings; next, the CS 496 prototype enforces those version rules automatically.',
+      'cs496-support-evidence-gate': 'CS 496 Evidence Gate asks on missing builds and halts on unmet OS versions with local JSON receipts, closing the fail-closed runtime path.',
+    },
+    'story-grounded-rag': {
+      'star-evidence': 'Star γ anchors source-pinned retrieval and evaluation; step next to Financial RAG to bind table numbers to their fiscal-year headers.',
+      'nvidia-rag': 'Financial RAG keeps UTF-16 page spans and table headers intact so dropped rows cannot distort shares; next, inspect all 48 queries in the RAG Notebook.',
+      'lab-notebook': 'The 8-cell RAG Notebook traces hybrid BM25 and dense scores across 64 documents; next, OSEF extends span verification from text tables to video clips.',
+      'osef-video': 'OSEF pools overlapping clips (+2.40 to +6.79 pp) and audits 16-bin vs. raw timestamp reversals; next, DebateEngine tests how review order affects verdicts.',
+      'debate-engine': 'DebateEngine preserves minority dissent in SARIF while ReviewReceipt reveals order-masked blind ballots, completing the evidence-checking path.',
+    },
+    'story-3d-ui': {
+      'star-frontend': 'Star β anchors inspectable frontend and WebGL state; step next to Spartina Studio to see lighting and camera-rim geometry in 3D.',
+      'spartina-studio': 'Spartina Studio (PRs #97–#99) isolates Three.js viewer lighting from parametric mold checks; next, Artisk keeps structured state synced across four React views.',
+      'artisk-agent-product': 'Artisk passes one shared case history and citation-ID guard across four specialist screens; next, PDF Evidence Inspector guards async browser state.',
+      'browser-rag-evidence-inspector': 'CS 381 PDF Inspector tags each document and search with an ID so late replies never paint the wrong PDF; next, open the live WebGPU PDF Lab.',
+      'lab-inspector': 'WebGPU PDF Lab embeds local documents in the browser and jumps straight to highlighted source passages, completing the interface path.',
+    },
+    'story-local-models': {
+      'star-agents': 'Local inference starts with explicit resource budgets; step next to Heterogeneous 125B MoE to split weights across 24 GB VRAM and 250 GiB DDR5.',
+      'heterogeneous-systems': 'Hot GPU experts, 8-bit KV cache, and 250 GiB host RAM hold a 262K standby window; next, Qwen Controller constrains small local model tool calls.',
+      'qwen-tool-call-controller': 'A deterministic Python controller lifted frozen Qwen2.5-3B from 0/7 to 7/7 on fixed tasks; next, LLaVA-GI audits train-validation split hygiene.',
+      'llava-gi': 'LLaVA-GI groups Kvasir-VQA splits by endoscopy frame ID to block memorization leakage; next, NewsPulse enforces strict time cutoffs on market forecasts.',
+      'newspulse-cs310': 'NewsPulse fits strictly on earlier trading days against an always-up baseline, completing the local-model and evaluation-hygiene path.',
+    },
+  };
+
+  function stopCaptionFor(story, step) {
+    if (!story) return '';
+    const map = STORY_STOP_CAPTIONS[story.id];
+    const resolved = step ? (resolveUid(step.id) || String(step.id)) : '';
+    if (map && step) {
+      return map[step.id] || map[resolved] || step.edgeLabel || story.caption || story.title || '';
+    }
+    return step?.edgeLabel || story.caption || story.title || '';
+  }
+
   function syncStoryStepActive() {
-    if (!storyStepsEl) return;
-    const markers = storyStepsEl.querySelectorAll('button[data-step-uid]');
+    const active = getActiveStoryline();
     const position = q('.sky-position');
-    const at = [...markers].findIndex(b => b.dataset.stepUid === selectedUid);
-    if (position) position.textContent = at < 0 ? '' : (at + 1) + ' / ' + markers.length;
-    for (const btn of storyStepsEl.querySelectorAll('button[data-step-uid]')) {
+    if (!storyStepsEl || !active || !active.steps?.length) {
+      if (position) position.textContent = '';
+      if (storyNavEl) storyNavEl.hidden = true;
+      return;
+    }
+    const markers = [...storyStepsEl.querySelectorAll('button[data-step-uid]')];
+    const at = markers.findIndex(b => b.dataset.stepUid === selectedUid);
+    const total = markers.length || active.steps.length;
+    if (position) position.textContent = at < 0 ? '1 / ' + total : (at + 1) + ' / ' + total;
+    for (const btn of markers) {
       if (btn.dataset.stepUid === selectedUid) btn.setAttribute('aria-current', 'step');
       else btn.removeAttribute('aria-current');
     }
+    if (storyNavEl) storyNavEl.hidden = total < 2;
+    const activeIdx = at >= 0 ? at : 0;
+    const activeStep = active.steps[activeIdx];
+    if (storyCaptionEl) {
+      storyCaptionEl.textContent = stopCaptionFor(active, activeStep);
+    }
+    if (storyPrevBtn && total >= 2) {
+      const prevIdx = (activeIdx - 1 + total) % total;
+      const prevStep = active.steps[prevIdx];
+      const prevText = 'Previous step (' + (prevIdx + 1) + '/' + total + '): ' + (prevStep?.label || '');
+      storyPrevBtn.title = prevText;
+      storyPrevBtn.setAttribute('aria-label', prevText);
+    }
+    if (storyNextBtn && total >= 2) {
+      const nextIdx = (activeIdx + 1) % total;
+      const nextStep = active.steps[nextIdx];
+      const nextText = (nextIdx === 0 ? 'Back to step 1' : 'Next step (' + (nextIdx + 1) + '/' + total + ')')
+        + ': ' + (nextStep?.label || '');
+      storyNextBtn.title = nextText;
+      storyNextBtn.setAttribute('aria-label', nextText);
+    }
+  }
+
+  function stepStoryline(delta) {
+    const active = getActiveStoryline();
+    if (!active?.steps?.length) return;
+    dismissBadge();
+    pauseStoryTour();
+    const steps = active.steps;
+    const curIdx = steps.findIndex(step => (resolveUid(step.id) || String(step.id)) === selectedUid);
+    const nextIdx = curIdx < 0
+      ? (delta > 0 ? 0 : steps.length - 1)
+      : (curIdx + delta + steps.length) % steps.length;
+    selectNode(steps[nextIdx].id, { updateHash: true, fly: true });
   }
 
   function renderStoryBar() {
@@ -2872,6 +2956,9 @@
 
     if (!active) {
       storyBar.style.removeProperty('--story-color');
+      if (storyNavEl) storyNavEl.hidden = true;
+      const position = q('.sky-position');
+      if (position) position.textContent = '';
       if (storyCaptionEl) {
         storyCaptionEl.textContent = activeLens === 'research'
           ? 'Select a research project to inspect its evidence.'
@@ -2882,7 +2969,6 @@
     }
 
     storyBar.style.setProperty('--story-color', active.color || '#002fa7');
-    if (storyCaptionEl) storyCaptionEl.textContent = active.caption || active.title;
     if (storyStepsEl) {
       storyStepsEl.replaceChildren();
       const steps = active.steps || [];
@@ -2907,6 +2993,7 @@
         });
       });
     }
+    syncStoryStepActive();
   }
 
   // Only an explicit user selection writes a fragment. Keep the tour
@@ -3083,6 +3170,20 @@
     // Replacing the step buttons during keyboard or pointer exploration loses the target.
     storyStepsEl?.addEventListener('focusin', pauseStoryTour);
     storyStepsEl?.addEventListener('pointerenter', pauseStoryTour);
+    storyNavEl?.addEventListener('focusin', pauseStoryTour);
+    storyNavEl?.addEventListener('pointerenter', pauseStoryTour);
+    storyPrevBtn?.addEventListener('click', () => stepStoryline(-1));
+    storyNextBtn?.addEventListener('click', () => stepStoryline(1));
+    storyBar.addEventListener('keydown', e => {
+      if (!activeStorylineId || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepStoryline(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepStoryline(1);
+      }
+    });
     if (storyAutoBtn) {
       storyAutoBtn.disabled = reduced.matches;
       storyAutoBtn.addEventListener('click', () => {
@@ -4005,6 +4106,10 @@
       selectStoryline(idOrNull, { userTriggered: false });
       return window.__skyDebug.getSnapshot();
     },
+    stepStoryline(delta) {
+      stepStoryline(Number(delta) || 1);
+      return window.__skyDebug.getSnapshot();
+    },
     getSnapshot() {
       return {
         width,
@@ -4013,6 +4118,8 @@
         targetZoom: cam.targetZoom,
         coreMode,
         activeStorylineId,
+        selectedUid,
+        storyCaption: storyCaptionEl ? storyCaptionEl.textContent : '',
         autoTour,
         lodLabel: lodPill ? lodPill.textContent : getLodLabel(cam.zoom),
         sun: {

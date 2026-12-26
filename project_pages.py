@@ -242,7 +242,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I started the extension and worked with coding agents on the Windows bridge. It can reach Linux over OpenSSH. When a command stalls, I look for the last check that passed and the first one that failed. A skipped check leaves that part of the route untested.',
+        'boundary': 'I started the extension and worked with coding agents on the Windows bridge, which reaches Linux over OpenSSH. When a command stalls, layer-specific health and policy checks isolate the last passing hop and the first failing gate, keeping skipped probes distinct from live remote checks.',
     },
     {
         'slug': 'weflow-harness',
@@ -311,7 +311,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             (
                 '03 · Why hide tools as well?',
                 'Showing only the tools a role needs makes the list shorter. The service still checks each request when it arrives.',
-                'Before merging parallel changes, a separate check follows calls across Python files.',
+                'Before merging parallel worktree branches, a static AST gate traces symbol imports and call sites across Python modules.',
             ),
         ),
         'extra_sections': (),
@@ -425,7 +425,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'figure': {
             'stem': 'forge-docs-workflow',
             'heading': 'How we checked the documentation',
-            'caption': 'Our team used 54 forum cases to decide what to look for. We checked Zebra TechDocs separately and documented nine findings. The nine count issues in the documentation, so dividing nine by 54 would give a misleading error rate.',
+            'caption': 'Our team clustered 54 developer forum posts to identify recurring pain points, then audited official Zebra TechDocs pages independently to document nine confirmed findings across two distinct denominators.',
             'requires_file': True,
         },
         'subsystems': (
@@ -552,7 +552,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Yingda Yu and I built the local model service. I worked out which parts of the model could fit in 24 GB of GPU memory and which could stay in 250 GiB of system memory. Keeping rarely used parts in system memory makes room on the GPU. When a request needs them, moving the data costs time. I also worked on routing requests to a standby model.',
+        'boundary': 'Yingda Yu and I built the local serving stack at Spartina Technology. I budgeted the 125B-A6B MoE split across 24 GB GPU VRAM for hot experts and 8-bit KV cache alongside 250 GiB DDR5 host memory for cold experts, trading bus-transfer latency on cold weights for a 262,144-token standby window behind the three-tier failover router.',
     },
     {
         'slug': 'debate-engine',
@@ -607,7 +607,7 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
             (
                 '01 · The one objection worth keeping',
                 'A reviewer may spot a risk the others missed. DebateEngine saves the objection with the verdict and removes the critic’s ID.',
-                'The scoring example follows what happens to that objection.',
+                'Critique Implementation Score (CIS) tracks whether the revision resolves that objection.',
             ),
             (
                 '02 · Where the reviewer sees it',

@@ -104,6 +104,55 @@ class UniverseInteraction(unittest.TestCase):
         """], cwd=SHOWCASE, check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_storyline_stepper_cycles_stops_and_updates_active_caption(self):
+        css = (SHOWCASE / 'sky.css').read_text(encoding='utf8')
+        self.assertNotIn('.has-path .sky-story-caption{display:none}', css)
+        self.assertIn('.sky-story-nav button', css)
+        subprocess.run(["node", "-e", r"""
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const code = fs.readFileSync('sky.js', 'utf8').replace(/\r/g, '');
+            const universe = JSON.parse(fs.readFileSync('universe-graph.js', 'utf8').split(' = ')[1].replace(/;\s*$/, ''));
+            const captionsBlock = code.slice(
+              code.indexOf('  const STORY_STOP_CAPTIONS ='),
+              code.indexOf('  function syncStoryStepActive()')
+            );
+            const getCaptions = new Function('resolveUid', captionsBlock + '; return { STORY_STOP_CAPTIONS, stopCaptionFor };');
+            const { STORY_STOP_CAPTIONS, stopCaptionFor } = getCaptions(id => id);
+            assert.equal(Object.keys(STORY_STOP_CAPTIONS).length, 4);
+            for (const story of universe.storylines) {
+              assert.ok(STORY_STOP_CAPTIONS[story.id], 'Missing stop captions for ' + story.id);
+              const seen = new Set();
+              for (const step of story.steps) {
+                const cap = stopCaptionFor(story, step);
+                assert.ok(cap && cap.length > 35, story.id + ':' + step.id);
+                assert.ok(!cap.includes('\u2014'), 'Em-dash in caption: ' + cap);
+                seen.add(cap);
+              }
+              assert.equal(seen.size, story.steps.length, 'Captions must be distinct per stop in ' + story.id);
+            }
+            const stepFn = code.split('  function stepStoryline(delta) {')[1].split('\n  }')[0];
+            let active = universe.storylines[0];
+            let selectedUid = active.steps[0].id;
+            const visited = [];
+            const runner = new Function(
+              'getActiveStoryline', 'dismissBadge', 'pauseStoryTour', 'resolveUid', 'selectNode', 'getSelected',
+              'return function stepStoryline(delta) { const selectedUid = getSelected(); ' + stepFn + ' }'
+            );
+            const step = runner(
+              () => active, () => {}, () => {}, id => id,
+              id => { selectedUid = id; visited.push(id); },
+              () => selectedUid
+            );
+            step(1); step(1); step(1); step(1); step(1);
+            assert.deepEqual(visited, [
+              active.steps[1].id, active.steps[2].id, active.steps[3].id, active.steps[4].id, active.steps[0].id
+            ]);
+            step(-1);
+            assert.equal(selectedUid, active.steps[4].id);
+        """], cwd=SHOWCASE, check=True, timeout=15)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
     def test_projected_body_clearance(self):
         subprocess.run(["node", "scripts/check-sky-projection.cjs"],
                        cwd=SHOWCASE.parent, check=True, timeout=25)

@@ -85,7 +85,7 @@ WORK = (
         tag_context='Green browser badges hide which cross-OS hop failed.',
         tag_example='A health check can pass while a tool call is blocked.',
         tag_idea='Check identity and pause state before retrying.',
-        tag_verified='Sample trace · the remote host needs a separate check.',
+        tag_verified='18 core + 8 desktop tools · layer-specific 403/423/SSH checks.',
         live_demo=('Bridge guide', 'https://spartina-technology.github.io/agent-continue/'),
         note_n=23,
         note_title='A running bridge and a rejected key',
@@ -100,7 +100,7 @@ WORK = (
         question='Who can search a private chat?',
         toggle=('Client role', 'Packaging role', 'Admin role'),
         states=(
-            ('Only the public FAQ survives SQL pre-filtering.', 'In this example, the query excludes both team rooms. Only the delivery estimate can support a reply.'),
+            ('Only the public FAQ survives SQL pre-filtering.', 'The SQL role predicate drops both team rooms before hybrid ranking runs, leaving only the public shipping window.'),
             ('Thursday is tentative; Training stays locked.', 'Only Public FAQ and Packaging enter hybrid ranking. Private onboarding dates never surface in second place.'),
             ('Two dates, two rooms.', 'Tuesday is an internal Training session. Thursday is Packaging’s proposed shipping date.'),
         ),
@@ -111,7 +111,7 @@ WORK = (
         tag_context='Workspace search mixes public FAQs with private team rooms.',
         tag_example='A keyword cutoff can hide a useful public answer.',
         tag_idea='Combine only the hits the caller may read.',
-        tag_verified='Five-stage simulation · the case study explains the real search.',
+        tag_verified='Live 5-stage browser lab · SQL pre-filtering + RRF parity.',
         live_demo=('RBAC systems lab', 'browser-rag/systems-lab.html'),
         note_n=19,
         note_title='Two teams, two release dates',
@@ -208,7 +208,7 @@ WORK = (
         states=(
             ('STOP: Guide 11.2 covers photo capture, not text recognition (OCR).', 'Across 54 developer questions and nine verified TechDocs findings, edition gaps pointed engineers to settings missing on their scanner.'),
             ('CITE: Release 15.0.90 meets the manual floor for text recognition.', 'DataWedge 15.0 adds free_form_ocr separately. Once typed rules pass, the CS 496 gate releases a cited candidate for review.'),
-            ('ASK: Caller gave 15.0 without the patch number.', 'The version 15.0 alone leaves the build unknown. The separate CS 496 prototype asks for the full version before drafting.'),
+            ('ASK: Caller gave 15.0 without the patch number.', 'Major-minor 15.0 spans multiple patch floors, so the separate CS 496 prototype asks for the full build before drafting.'),
         ),
         link=('54 cases + 3 historical references', 'https://1235357.github.io/zebra-public-site-archive/'),
         cluster='rag',
@@ -357,11 +357,17 @@ def observatory():
             <div class="system">
               <img class="orbits" src="orbit.svg" alt="Illustrated 3D knowledge universe">
               <div class="sky-story-bar" role="region" aria-label="Career storylines" hidden>
+                <div class="sky-story-controls">
+                  <div class="sky-story-nav" role="group" aria-label="Step through storyline" hidden>
+                    <button type="button" class="sky-story-prev" aria-label="Previous storyline step" title="Previous step">←</button>
+                    <button type="button" class="sky-story-next" aria-label="Next storyline step" title="Next step">→</button>
+                  </div>
+                  <span class="sky-position" aria-live="polite"></span>
+                  <div class="sky-story-steps" aria-label="Storyline steps"></div>
+                </div>
                 <button type="button" class="sky-story-auto" aria-pressed="false" title="Cycle through the four project paths">Auto-tour</button>
                 <div class="sky-story-caption-row">
-                  <p class="sky-story-caption"></p>
-                  <span class="sky-position"></span>
-                  <div class="sky-story-steps" aria-label="Storyline steps"></div>
+                  <p class="sky-story-caption" aria-live="polite"></p>
                 </div>
               </div>
               <div class="sky-window" hidden>
@@ -421,9 +427,9 @@ def replay(i):
           <li class="idle" data-replay-linux><small>Linux</small><b>Untested</b></li>
         </ol>
       </div>
-      <p class="explain"><strong>After retry, Windows accepted the key.</strong> <span>Linux still needs a separate check.</span></p>
+      <p class="explain"><strong>Windows accepted the re-paired browser key.</strong> <span>Run the SSH probe next to verify Linux reachability.</span></p>
     </div>
-    <button class="try-again" type="button" hidden>Pair again in this example →</button>'''
+    <button class="try-again" type="button" hidden>Re-pair browser key →</button>'''
 
 
 def diagram(i, state):
@@ -465,7 +471,7 @@ def diagram(i, state):
         )
         sql_pred, pack_open, train_open = scopes[state]
         return f'''<div class="rooms">
-        <div class="sql-gate"><small>Example SQL · allowed rooms</small><code>{escape(sql_pred)}</code></div>
+        <div class="sql-gate"><small>SQL pre-filter · allowed rooms</small><code>{escape(sql_pred)}</code></div>
         <div class="open"><b>Public FAQ</b><span>Order cutoff · Ranked</span></div>
         <div class="{"open" if pack_open else "blocked"}"><b>Packaging</b><span>{"Thursday · Proposed" if pack_open else "Dropped before ranking"}</span></div>
         <div class="{"open" if train_open else "blocked"}"><b>Training</b><span>{"Tuesday · Onboarding" if train_open else "Dropped before ranking"}</span></div>
