@@ -227,7 +227,7 @@ function syncPolicyFromDisk() {
         'decisions': (
             (
                 '01 · Which checks actually ran?',
-                'I split the connection test into six checks. Run POST /ext/self-test without a public endpoint and look for publicDiscovery.skipped.',
+                'The connection report separates six checks. Run POST /ext/self-test without a public endpoint and look for publicDiscovery.skipped.',
                 'If the echo passes and publicDiscovery is skipped, you know the bridge answered locally. To check the public relay, repeat the test with its endpoint configured and inspect the discovery result.',
             ),
             (
@@ -242,7 +242,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I built the browser extension, the Windows bridge that calls Linux over OpenSSH, and the six connection checks. When a command stalls, I look for the last check that passed and the first one that failed. A skipped check leaves that part of the route untested.',
+        'boundary': 'I started the extension and worked with coding agents on the Windows bridge. It can reach Linux over OpenSSH. When a command stalls, I look for the last check that passed and the first one that failed. A skipped check leaves that part of the route untested.',
     },
     {
         'slug': 'weflow-harness',

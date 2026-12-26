@@ -70,7 +70,7 @@ WORK = (
         subject='Cross-OS agent runtime',
         brief='agent-continue',
         chapter='blog-ac-03-l1-l6-recovery',
-        role='I built Agent Continue to keep browser conversations moving. When a command stalls, the Windows bridge helps me check access before I investigate the remote machine.',
+        role='I started Agent Continue and worked with coding agents on its Windows bridge. When a command stalls, the Windows bridge helps me check access before I investigate the remote machine.',
         question='Why did the command stop?',
         toggle=('Key rejected (403)', 'Paused lock (423)', 'SSH check'),
         states=(
@@ -721,7 +721,7 @@ def home():
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Northwestern MSCS · Seeking Summer 2027 internship</p>
         <h1>I build tools for people <br>using <em class="brush-accent">AI agents.{BRUSH_UNDERLINE_SVG}</em></h1>
-        <p class="intro">I’m Tony. When a command stalls between Windows and Linux, how do you know what actually ran? I built Agent Continue to show which checks passed and where to look next.</p>
+        <p class="intro">I’m Tony. When a command stalls between Windows and Linux, how do you know what actually ran? I started Agent Continue to help people see which checks passed and where to look next.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the project map ↓</a>
           <a class="cta-secondary" href="#projects">Try the demos ↓</a>

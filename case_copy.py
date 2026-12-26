@@ -96,7 +96,7 @@ def _wiki_planet(slug, label):
 CASES = {
     'agent-continue': (
         'Following a command from browser to Linux',
-        'A browser can reach Windows while a command to Linux still fails. I built Agent Continue so I could tell whether to pair the browser again, resume a paused bridge, or check the remote connection.',
+        'A browser can reach Windows while a command to Linux still fails. I started Agent Continue so I could tell whether to pair the browser again, resume a paused bridge, or check the remote connection.',
         'Windows rejects the browser key before anything reaches Linux, so pairing on Windows is the first place to check.',
     ),
     'artisk-agent-product': (
@@ -204,7 +204,7 @@ CASE_META = {
         'question': 'Why did a green badge still fail?',
         'example_label': 'A connected browser and a waiting command',
         'context_html': (
-            'The browser said it was connected, yet my command was still waiting. I built a Windows bridge with separate checks for identity, transport and tools. Yingda Yu added scheduling for up to eight chats per profile in the v6.3.0 release. '
+            'The browser said it was connected, yet my command was still waiting. I started the extension and worked with coding agents on the Windows bridge. It checks access, the connection and the requested tool separately. Yingda Yu added scheduling for up to eight chats per profile in the v6.3.0 release. '
             + _wiki_note('blog-ac-03-l1-l6-recovery.html', 'Chapter 23')
             + ' walks through one failure. For a different cause of delays, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
