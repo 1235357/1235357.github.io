@@ -174,10 +174,10 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('26 tools', '18 core tools and 8 optional desktop controls', '#002fa7'),
+            ('v6.6.1 shipped', '18 core + 8 desktop tools, v6.6.0 Browser Resource Governor & CLI pause guard', '#002fa7'),
             ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
             ('Default relay', 'Cloudflare Tunnel and OAuth 2.1', '#9e3b28'),
-            ('Gemini access', 'Check for both Allow and Deny buttons', '#7d5612'),
+            ('v6.3.0 scheduler', '8 chats/profile, 3 concurrent, 1.2 s spacing (by Yingda Yu)', '#7d5612'),
         ),
         'actions': (
             ('Why a green light can mislead you', '../agent-continue-blog.html', True),
@@ -242,7 +242,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I started the extension and worked with coding agents on the Windows bridge, which reaches Linux over OpenSSH. When a command stalls, layer-specific health and policy checks isolate the last passing hop and the first failing gate, keeping skipped probes distinct from live remote checks.',
+        'boundary': 'I started the extension and worked with coding agents on the Windows bridge through v6.6.1 (including the v6.6.0 opt-in Browser Resource Governor across Bridge/CLI/MCP/Logs UI and v6.6.1 unattended onboarding pause guard), while Yingda Yu built the v6.3.0 multi-chat scheduler (8 chats, 3 concurrent, 1,200 ms spacing). When a command stalls, layer-specific health and policy checks isolate the last passing hop and the first failing gate, keeping skipped probes distinct from live remote checks.',
     },
     {
         'slug': 'weflow-harness',
@@ -408,9 +408,9 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Practicum contributor (Forge) & author (CS 496)',
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
-            ('54 forum cases', 'Questions developers asked', '#002fa7'),
-            ('Nine findings', 'Each links to Zebra’s documentation', '#155e4a'),
-            ('Team handoff', 'Four-tab portal and four-page report', '#9e3b28'),
+            ('682-thread census', 'v1.0.1 developer forum census & 102 live TechDocs merge conflicts', '#002fa7'),
+            ('54 cases · 9 findings', 'Curated Forge register (+3 historical refs) & separate manual TechDocs findings', '#155e4a'),
+            ('v1.0.1 extension', 'Firefox package & Chrome Web Store build (pending review)', '#9e3b28'),
             ('Separate CS 496 project', 'Device, software and memory checks', '#7d5612'),
         ),
         'actions': (
@@ -479,7 +479,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 ),
             },
         ),
-        'boundary': 'I helped the Northwestern Forge team review 54 forum cases, check nine findings against Zebra TechDocs and publish the portal. I built the CS 496 Evidence Agent independently to test whether software could catch a device mismatch before drafting an answer.',
+        'boundary': 'I helped the Northwestern Forge team audit 54 curated forum cases (+ three historical references), verify nine separate findings against Zebra TechDocs, and expand the v1.0.1 harness (Firefox package, Chrome Web Store pending review) to a 682-thread developer-forum census and 102 live TechDocs merge conflicts. I built the CS 496 Evidence Agent independently to catch device mismatches before drafting an answer.',
     },
     {
         'slug': 'heterogeneous-systems',

@@ -99,7 +99,7 @@ def case(text, work):
         r'<a href="../figures/\1.excalidraw" download="\1.excalidraw">Edit in Excalidraw ↓</a>',
         text,
     )
-    return text.replace('<span>Engineering notes.</span>', '').replace('v6.3.0 Releases', 'Releases')
+    return text.replace('<span>Engineering notes.</span>', '').replace('v6.6.1 Releases', 'Releases')
 
 
 # A short path through each drawing for screens too narrow for a whole sequence.
@@ -241,7 +241,7 @@ def reading_surface(text, filename, prefix):
         )
         text = re.sub(r'<main\b[^>]*>', lambda m: m[0] + routes, text, count=1)
     if filename == 'agent-continue.html':
-        text = text.replace('PART III · AGENT CONTINUE v6.3.0', 'Agent Continue / Windows and Linux')
+        text = text.replace('PART III · AGENT CONTINUE v6.6.1', 'Agent Continue v6.6.1 / Windows and Linux')
     if filename in {'agent-continue.html', 'index.html', 'privacy.html'}:
         text = text.replace('<span>Engineering notes.</span>', '')
     return text

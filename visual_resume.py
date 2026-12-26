@@ -70,7 +70,7 @@ WORK = (
         subject='Cross-OS agent runtime',
         brief='agent-continue',
         chapter='blog-ac-03-l1-l6-recovery',
-        role='I started Agent Continue and worked with coding agents on its Windows bridge. When a command stalls, the Windows bridge helps me check access before I investigate the remote machine.',
+        role='I started Agent Continue and worked with coding agents on its Windows bridge through v6.6.1 (v6.6.0 opt-in Browser Resource Governor across Bridge/CLI/MCP/Logs UI + v6.6.1 unattended onboarding and CLI pause guard), alongside Yingda Yu’s v6.3.0 multi-chat scheduler (8 chats, 3 concurrent, 1,200 ms spacing).',
         question='Why did the command stop?',
         toggle=('Key rejected (403)', 'Paused lock (423)', 'SSH check'),
         states=(
@@ -78,14 +78,14 @@ WORK = (
             ('The key worked, then policy paused it.', 'A paused bridge blocks the tool call with 423. The diagnostic report can still arrive with HTTP 200.'),
             ('Local hops passed; OpenSSH timed out.', 'Browser, relay, and Windows Bridge cleared their checks. The stall sits in the OpenSSH tunnel to Linux.'),
         ),
-        link=('Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
+        link=('v6.6.1 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
         cluster='agents',
         color='#002fa7',
         pigment='#dce6fa',
         tag_context='Green browser badges hide which cross-OS hop failed.',
         tag_example='A health check can pass while a tool call is blocked.',
         tag_idea='Check identity and pause state before retrying.',
-        tag_verified='18 core + 8 desktop tools · layer-specific 403/423/SSH checks.',
+        tag_verified='Shipped v6.6.1 · 18 core + 8 desktop tools · Browser Resource Governor + 403/423/SSH checks.',
         live_demo=('Bridge guide', 'https://spartina-technology.github.io/agent-continue/'),
         note_n=23,
         note_title='A running bridge and a rejected key',
@@ -202,22 +202,22 @@ WORK = (
         subject='Forward-deployed triage',
         brief='zebra-techdocs',
         chapter='blog-zebra-02-versioned-triage',
-        role='Our Northwestern Forge team read 54 forum posts to learn where developers got stuck. In a separate review, we found nine conflicts in the manuals. See one through a writer’s eyes.',
+        role='Our Northwestern Forge team audited 54 curated forum posts and verified nine separate conflicts on Zebra TechDocs, then scaled the v1.0.1 extension harness (Firefox package, Chrome Web Store pending review) to a 682-thread census and 102 live TechDocs merge conflicts.',
         question='Does this guide match the scanner on the desk?',
         toggle=('Guide 11.2', 'Guide 15.0', 'Missing OS version'),
         states=(
-            ('STOP: Guide 11.2 covers photo capture, not text recognition (OCR).', 'Across 54 developer questions and nine verified TechDocs findings, edition gaps pointed engineers to settings missing on their scanner.'),
+            ('STOP: Guide 11.2 covers photo capture, not text recognition (OCR).', 'Across the 54 curated Forge cases, nine manually verified TechDocs findings, and the v1.0.1 682-thread census with 102 live merge conflicts, edition gaps pointed engineers to settings missing on their scanner.'),
             ('CITE: Release 15.0.90 meets the manual floor for text recognition.', 'DataWedge 15.0 adds free_form_ocr separately. Once typed rules pass, the CS 496 gate releases a cited candidate for review.'),
             ('ASK: Caller gave 15.0 without the patch number.', 'Major-minor 15.0 spans multiple patch floors, so the separate CS 496 prototype asks for the full build before drafting.'),
         ),
-        link=('54 cases + 3 historical references', 'https://1235357.github.io/zebra-public-site-archive/'),
+        link=('v1.0.1 Archive · 682-thread census & 54 cases', 'https://1235357.github.io/zebra-public-site-archive/'),
         cluster='rag',
         color='#334268',
         pigment='#e1e5f0',
         tag_context='Scanner settings shift quietly across DataWedge releases.',
         tag_example='Two scanner builds can both start with 15.0.',
         tag_idea='My separate CS 496 prototype checks the build before drafting.',
-        tag_verified='Forge reviewed 54 posts and reported nine documentation issues.',
+        tag_verified='v1.0.1: 682-thread census & 102 live merge conflicts · 54 curated cases & 9 verified findings.',
         live_demo=('CS 496 evidence gate', 'projects/cs496-support-evidence-gate.html'),
         note_n=35,
         note_title='One scanner, two manuals',
@@ -374,7 +374,7 @@ def observatory():
                 <canvas tabindex="0" aria-label="Interactive 3D knowledge universe. Scroll to zoom, continue scrolling at either limit to move the page, drag to tilt in 3D, arrow keys to rotate, Shift+drag or Shift+arrow keys to pan, plus and minus to zoom, zero to reset zoom, R to reset the view, space to pause."></canvas>
                 <div class="sky-hint" hidden></div>
                 <div class="sky-scale" aria-hidden="true"><span></span></div>
-                <div class="sky-3d-badge" aria-hidden="true">Scroll to zoom · Drag to tilt</div>
+                <div class="sky-3d-badge" aria-hidden="true">Scroll inside map to zoom · Drag to tilt 3D</div>
               </div>
               <div class="sky-tools" role="group" aria-label="Universe controls" hidden>
                 <button type="button" class="motion">Pause</button>
@@ -611,7 +611,7 @@ def diagram(i, state):
         <div class="gate-bar is-stop"><small>CS 496 gate</small><strong>STOP · UNMET</strong><span>Guide 11.2 lacks text recognition</span></div>
         <div class="open"><b>Photo capture</b><code>free_form_capture</code></div>
         <div class="blocked"><b>Text OCR</b><code>Not listed in 11.2</code></div>
-        <div class="gate-foot">Forge practicum: 54 forum questions · 9 verified TechDocs findings</div></div>'''
+        <div class="gate-foot">Forge v1.0.1: 682-thread census · 102 live merge conflicts · 54 curated cases · 9 verified findings</div></div>'''
     if state == 1:
         return '''<div class="rooms">
         <div class="gate-bar is-cite"><small>CS 496 gate</small><strong>CITE · MET</strong><span>Build 15.0.90 &gt;= floor</span></div>

@@ -46,7 +46,7 @@ GITBOOK_PARTS = (
         'summary': 'Follow a browser request to a desktop tool and find out where the connection broke.',
         'project_ids': ('agent-continue', 'email-mcp'),
         'projects': (
-            ('Agent Continue v6.3.0', 'projects/agent-continue.html'),
+            ('Agent Continue v6.6.1', 'projects/agent-continue.html'),
             ('Universal Email MCP', 'blog-universal-email-mcp.html'),
         ),
         'labs': (
@@ -119,7 +119,7 @@ INDIVIDUAL_PATHS_PART_V = (
     ('zebra', 'Zebra TechDocs', 'Zebra TechDocs', '#002fa7', '#ebf0fc',
      'projects/zebra-techdocs.html', 'Map support reports to exact vendor guide editions and ranking replays.',
      'When should the guide change?', 'blog-zebra-techdocs',
-     'Our team reviewed 54 forum posts. See what we found when we checked nine examples against the live guides.'),
+     'Our team reviewed 54 curated forum posts and verified nine separate Zebra TechDocs findings, then scaled v1.0.1 to a 682-thread census and 102 live merge conflicts.'),
     ('cs496', 'CS 496 Evidence Agent', 'CS 496 Evidence Agent', '#1d4996', '#ebf0fc',
      'projects/cs496-support-evidence-gate.html', 'Enforce OS/SKU/RAM preconditions before prompting and audit receipts.',
      'Does the evidence apply to this device?', 'blog-cs496-evidence-agent',
@@ -253,7 +253,7 @@ PROJECT_PATHS = (
         'id': 'agent-continue',
         'catalog_category': 'agents-mcp',
         'short': 'Agent Continue',
-        'label': 'Agent Continue v6.3.0 Bridge',
+        'label': 'Agent Continue v6.6.1 Bridge',
         'color': '#334268',
         'soft': '#eff2f8',
         'hub_href': 'agent-continue.html',

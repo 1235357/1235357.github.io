@@ -156,3 +156,76 @@ class UniverseInteraction(unittest.TestCase):
     def test_projected_body_clearance(self):
         subprocess.run(["node", "scripts/check-sky-projection.cjs"],
                        cwd=SHOWCASE.parent, check=True, timeout=25)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_hover_popovers_and_sky_hint_never_clip_at_1440_or_390(self):
+        subprocess.run(["node", "-e", r"""
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const skyCode = fs.readFileSync('sky.js', 'utf8').replace(/\r/g, '');
+            const resumeCode = fs.readFileSync('resume.js', 'utf8').replace(/\r/g, '');
+            const cosmosCode = fs.readFileSync('case-cosmos.js', 'utf8').replace(/\r/g, '');
+
+            assert.ok(skyCode.includes('Scroll inside map to zoom · Drag to tilt 3D'));
+            assert.ok(resumeCode.includes("image.addEventListener('load'"));
+
+            const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+            const placeHintBody = skyCode.split('  function placeHint(pt) {')[1].split('\n  }\n')[0];
+            for (const [width, height] of [[1040, 560], [358, 328]]) {
+              const hint = { hidden: false, offsetWidth: 260, offsetHeight: 46, style: {} };
+              const placeHint = new Function('hint', 'width', 'height', 'clamp',
+                'return function placeHint(pt) {' + placeHintBody + '}'
+              )(hint, width, height, clamp);
+              for (const pt of [[2, 4], [width - 2, 4], [2, height - 2], [width - 2, height - 2], [width / 2, 16]]) {
+                placeHint({ x: pt[0], y: pt[1] });
+                const l = parseFloat(hint.style.left), t = parseFloat(hint.style.top);
+                assert.ok(l >= 8 && l + hint.offsetWidth <= width - 8, `sky-hint x clipped at ${width}x${height}: ${l}`);
+                assert.ok(t >= 8 && t + hint.offsetHeight <= height - 8, `sky-hint y clipped at ${width}x${height}: ${t}`);
+              }
+            }
+
+            const posCardBody = resumeCode.split('  function positionCard(link) {')[1].split('\n  }\n')[0];
+            for (const [vw, vh, sb] of [[1440, 900, 17], [390, 844, 0], [390, 844, 17]]) {
+              const effW = vw - sb;
+              const preview = {
+                offsetWidth: Math.min(392, effW - 24),
+                offsetHeight: 340,
+                dataset: {},
+                style: { setProperty() {} },
+              };
+              const doc = { documentElement: { clientWidth: effW, clientHeight: vh } };
+              const posCard = new Function('preview', 'document', 'innerWidth', 'innerHeight',
+                'return function positionCard(link) {' + posCardBody + '}'
+              )(preview, doc, vw, vh);
+              for (const rect of [
+                { left: 4, right: 90, top: 8, bottom: 28, width: 86 },
+                { left: effW - 40, right: effW - 4, top: vh - 26, bottom: vh - 4, width: 36 },
+                { left: 20, right: 200, top: vh - 60, bottom: vh - 36, width: 180 },
+              ]) {
+                posCard({ getBoundingClientRect: () => rect });
+                const l = parseFloat(preview.style.left), t = parseFloat(preview.style.top);
+                assert.ok(l >= 12 && l + preview.offsetWidth <= effW - 12 + 0.5, `resume peek x clipped at ${vw}x${vh} (sb=${sb}): ${l}`);
+                assert.ok(t >= 12 && t + preview.offsetHeight <= vh - 12 + 0.5, `resume peek y clipped at ${vw}x${vh} (sb=${sb}): ${t}`);
+              }
+            }
+
+            const posCaseBody = cosmosCode.split('    function position(anchor) {')[1].split('\n    }\n')[0];
+            for (const [vw, vh, sb] of [[1440, 900, 17], [390, 844, 0], [390, 844, 17]]) {
+              const effW = vw - sb;
+              const card = { offsetWidth: Math.min(368, effW - 24), offsetHeight: 310, dataset: {}, style: {} };
+              const doc = { documentElement: { clientWidth: effW, clientHeight: vh } };
+              const posCase = new Function('card', 'document', 'innerWidth', 'innerHeight',
+                'return function position(anchor) {' + posCaseBody + '}'
+              )(card, doc, vw, vh);
+              for (const [wing, rect] of [
+                ['.wing-prev', { left: 10, right: 210, top: 20, bottom: 52 }],
+                ['.wing-next', { left: effW - 210, right: effW - 10, top: vh - 40, bottom: vh - 10 }],
+                [null, { left: effW - 20, right: effW - 2, top: 6, bottom: 28 }],
+              ]) {
+                posCase({ closest: sel => sel === wing, getBoundingClientRect: () => rect });
+                const l = parseFloat(card.style.left), t = parseFloat(card.style.top);
+                assert.ok(l >= 12 && l + card.offsetWidth <= effW - 12 + 0.5, `case-peek x clipped at ${vw}x${vh} (sb=${sb}): ${l}`);
+                assert.ok(t >= 12 && t + card.offsetHeight <= vh - 12 + 0.5, `case-peek y clipped at ${vw}x${vh} (sb=${sb}): ${t}`);
+              }
+            }
+        """], cwd=SHOWCASE, check=True, timeout=15)

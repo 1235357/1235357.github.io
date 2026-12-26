@@ -320,7 +320,9 @@
   position:absolute;
   z-index:2;
   pointer-events:none;
-  max-width:min(18.5rem,86%);
+  box-sizing:border-box;
+  max-width:min(18.5rem,calc(100% - 16px));
+  overflow-wrap:anywhere;
   padding:.38rem .66rem;
   border-radius:.38rem;
   background:var(--ink);
@@ -338,15 +340,18 @@
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  padding:.3rem .65rem;
+  padding:.3rem .68rem;
   border-radius:999px;
-  background:rgba(253,253,251,.94);
+  background:color-mix(in srgb,var(--elevated,#fffefa) 92%,transparent);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
   border:1px solid var(--line);
+  box-shadow:0 2px 8px -2px rgba(24,23,21,.08);
   color:#495163;
-  font:500 .76rem/1.35 var(--mono);
-  transition:opacity 240ms var(--ease-out);
+  font:500 .75rem/1.35 var(--mono);
+  transition:opacity 320ms var(--ease-out),transform 320ms var(--ease-out);
 }
-.sky-3d-badge.is-dismissed{opacity:0}
+.sky-3d-badge.is-dismissed{opacity:0;transform:translateY(4px)}
 
 .sky-tools{
   display:flex;

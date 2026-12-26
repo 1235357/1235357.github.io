@@ -2847,9 +2847,9 @@
   const STORY_STOP_CAPTIONS = {
     'story-cross-os': {
       'star-agents': 'Star α anchors cross-OS agent execution and policy gates; step next to Agent Continue to trace where a stalled browser command stops.',
-      'agent-continue': 'Agent Continue separates key rejection (403), pause lock (423), and SSH probes in v6.3.0; next, WeFlow applies fail-closed policy to chat search.',
+      'agent-continue': 'Agent Continue v6.6.1 separates key rejection (403), pause lock (423), Browser Resource Governor limits, and SSH probes; next, WeFlow applies fail-closed policy to chat search.',
       'weflow-harness': 'WeFlow filters private chat rooms in SQL before hybrid ranking runs; next, Forge × Zebra applies the same boundary discipline to versioned manuals.',
-      'forge-docs': 'Forge × Zebra separates 54 developer forum posts from nine verified TechDocs findings; next, the CS 496 prototype enforces those version rules automatically.',
+      'forge-docs': 'Forge × Zebra separates the v1.0.1 682-thread census and 102 live merge conflicts from 54 curated posts and nine verified TechDocs findings; next, the CS 496 prototype enforces those version rules automatically.',
       'cs496-support-evidence-gate': 'CS 496 Evidence Gate asks on missing builds and halts on unmet OS versions with local JSON receipts, closing the fail-closed runtime path.',
     },
     'story-grounded-rag': {
@@ -3712,6 +3712,19 @@
     return best;
   }
 
+  function placeHint(pt) {
+    if (!hint || hint.hidden) return;
+    const pad = 8;
+    const hw = hint.offsetWidth || 0;
+    const hh = hint.offsetHeight || 0;
+    const left = clamp(pt.x - hw * 0.5, pad, Math.max(pad, width - hw - pad));
+    const preferAbove = pt.y >= hh + 24;
+    const rawTop = preferAbove ? pt.y - hh - 18 : pt.y + 18;
+    const top = clamp(rawTop, pad, Math.max(pad, height - hh - pad));
+    hint.style.left = Math.round(left) + 'px';
+    hint.style.top = Math.round(top) + 'px';
+  }
+
   function handleHover(pt) {
     const body = hitTest(pt);
     if (!body) {
@@ -3721,7 +3734,10 @@
       }
       return;
     }
-    if (hoverUid === body.uid) return;
+    if (hoverUid === body.uid) {
+      placeHint(pt);
+      return;
+    }
     hoverUid = body.uid;
     canvas.style.cursor = 'pointer';
 
@@ -3737,8 +3753,7 @@
         hint.textContent = body.title + (body.subject ? ' · ' + body.subject : '');
       }
       hint.hidden = false;
-      hint.style.left = clamp(pt.x - hint.offsetWidth * 0.5, 6, Math.max(6, width - hint.offsetWidth - 6)) + 'px';
-      hint.style.top = (pt.y > hint.offsetHeight + 28 ? pt.y - hint.offsetHeight - 20 : pt.y + 18) + 'px';
+      placeHint(pt);
     }
     schedule();
     paint();
@@ -3924,6 +3939,7 @@
         return;
     }
     e.preventDefault();
+    dismissBadge();
     pauseStoryTour();
     if (reduced.matches) snapCamera();
     paint();
@@ -3955,10 +3971,10 @@
       });
     }
   }
-  if (outBtn) outBtn.addEventListener('click', () => { pauseStoryTour(); setZoom(cam.targetZoom / 1.38); });
-  if (inBtn) inBtn.addEventListener('click', () => { pauseStoryTour(); setZoom(cam.targetZoom * 1.38); });
-  if (fitBtn) fitBtn.addEventListener('click', fitMap);
-  if (tiltBtn) tiltBtn.addEventListener('click', reset3DView);
+  if (outBtn) outBtn.addEventListener('click', () => { dismissBadge(); pauseStoryTour(); setZoom(cam.targetZoom / 1.38); });
+  if (inBtn) inBtn.addEventListener('click', () => { dismissBadge(); pauseStoryTour(); setZoom(cam.targetZoom * 1.38); });
+  if (fitBtn) fitBtn.addEventListener('click', () => { dismissBadge(); fitMap(); });
+  if (tiltBtn) tiltBtn.addEventListener('click', () => { dismissBadge(); reset3DView(); });
   if (theaterBtn) theaterBtn.addEventListener('click', () => toggleTheater());
   for (const btn of lensBtns) {
     btn.addEventListener('click', () => applyLens(btn.dataset.lens));
@@ -4034,8 +4050,8 @@
     }
     if (badge3d) {
       badge3d.textContent = width < 460
-        ? 'Pinch to zoom · Drag to tilt · Tap a star'
-        : 'Scroll to zoom · Drag to tilt';
+        ? 'Pinch inside map to zoom · Drag to tilt 3D'
+        : 'Scroll inside map to zoom · Drag to tilt 3D';
     }
     const inspectorHint = inspector?.querySelector('header small');
     if (inspectorHint) {

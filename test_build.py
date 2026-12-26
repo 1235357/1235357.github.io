@@ -831,7 +831,7 @@ class ProfileHierarchyTest(unittest.TestCase):
                    if element['tag'] == 'a' and element['attrs'].get('href') == release]
         self.assertEqual(len(matches), 1)
         link = matches[0]
-        self.assertEqual(''.join(link['text']), 'v6.3.0 Releases →')
+        self.assertEqual(''.join(link['text']), 'v6.6.1 Releases →')
         self.assertNotIn('https://github.com/1235357/agent-continue/releases', self.output)
         self.assertNotIn('/releases/tag/v3.0.11', self.output)
         self.assertTrue(any(ancestor['attrs'].get('id') == 'agent-continue'
@@ -846,7 +846,7 @@ class ProfileHierarchyTest(unittest.TestCase):
     def test_link_decoration_uses_a_glyph_in_the_bundled_font(self):
         # Manrope includes U+2192 but not U+2197; avoid a fallback tofu mark.
         self.assertNotIn('↗', self.output)
-        self.assertIn('v6.3.0 Releases →', self.output)
+        self.assertIn('v6.6.1 Releases →', self.output)
         self.assertIn('LinkedIn →', self.output)
 
     def test_forge_public_evidence_is_visible_and_evaluation_remains_pending(self):
@@ -861,9 +861,10 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.assertEqual(links[3]['attrs']['href'], 'blog-zebra-techdocs.html')
         content = ' '.join(card['text'])
         self.assertIn('Northwestern Forge × Zebra', content)
-        self.assertIn('Delivered Dec 2026 · 54 forum questions and 9 separate documentation findings', content)
-        self.assertIn('54 past questions from developers', content)
-        self.assertIn('In a separate check of Zebra TechDocs, we verified nine documentation issues.', content)
+        self.assertIn('Delivered Dec 2026 · v1.0.1 (682-thread census, 102 live merge conflicts) · 54 curated cases & 9 separate findings', content)
+        self.assertIn('54 curated forum questions', content)
+        self.assertIn('verified nine separate documentation findings on Zebra TechDocs', content)
+        self.assertIn('682-thread census and 102 live TechDocs merge conflicts', content)
 
     def test_methodology_full_detail_is_opt_in_and_keeps_attribution(self):
         disclosure = next(element for element in self.dom.elements

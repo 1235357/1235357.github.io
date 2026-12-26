@@ -597,7 +597,7 @@ h1 em.brush-accent svg,.profile h1 em svg{
 /* Obsidian .case-peek hovercard (with Emil Kowalski micro-polish). */
 .project-brief-page aside.case-peek{
   position:fixed;z-index:60;top:0;left:0;grid-column:auto;grid-row:auto;
-  width:min(23rem,calc(100vw - 24px));max-height:none;overflow:visible;
+  width:min(23rem,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:visible;
   padding:0;margin:0;
   background:var(--elevated);color:var(--ink);
   border:1px solid var(--line);border-top:2.5px solid var(--peek-accent,var(--blue));
@@ -610,7 +610,7 @@ h1 em.brush-accent svg,.profile h1 em svg{
 .case-peek[data-side="above"]::before{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px}
 .case-peek[data-side="right"]::before{content:"";position:absolute;top:0;bottom:0;left:-14px;width:14px}
 .case-peek[data-side="left"]::before{content:"";position:absolute;top:0;bottom:0;right:-14px;width:14px}
-.case-peek-body{padding:.88rem 1rem .82rem;max-height:min(68dvh,27rem);overflow-y:auto;overscroll-behavior:contain}
+.case-peek-body{padding:.88rem 1rem .82rem;max-height:min(68dvh,27rem,calc(100dvh - 28px));overflow-y:auto;overscroll-behavior:contain}
 .case-peek-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.42rem}
 .case-peek-pill{
   display:inline-flex;align-items:center;padding:.12rem .5rem;border-radius:999px;

@@ -1,7 +1,7 @@
 /* Origin-aware Obsidian hovercards for planets, satellites, labs, and book notes. */
 .peer-preview,.peek{
   position:fixed;z-index:45;box-sizing:border-box;
-  width:min(24.5rem,calc(100vw - 1.5rem));padding:0;
+  width:min(24.5rem,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:0;
   border:1px solid color-mix(in srgb,var(--line,#c7c4c0) 76%,var(--ink,#181715) 24%);
   border-radius:10px;
   color:var(--ink,#181715);background:var(--elevated,#fffefa);
@@ -16,7 +16,7 @@
 .peer-preview[data-side="above"]::before,.peek[data-side="above"]::before{content:"";position:absolute;left:-8px;right:-8px;bottom:-14px;height:14px}
 .peer-preview[data-side="right"]::before,.peek[data-side="right"]::before{content:"";position:absolute;top:-8px;bottom:-8px;left:-14px;width:14px}
 .peer-preview[data-side="left"]::before,.peek[data-side="left"]::before{content:"";position:absolute;top:-8px;bottom:-8px;right:-14px;width:14px}
-.peek-body{padding:.88rem 1rem .82rem;max-height:min(72dvh,30rem);overflow-y:auto;overscroll-behavior:contain;border-radius:inherit}
+.peek-body{padding:.88rem 1rem .82rem;max-height:min(68dvh,28rem,calc(100dvh - 28px));overflow-y:auto;overscroll-behavior:contain;border-radius:inherit}
 .peek-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.42rem}
 .peek-meta{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap;min-width:0}
 .peek-pill{

@@ -180,7 +180,7 @@ CASES = {
 SOURCE_LINKS = {
     'financial-rag': ('Compare two empty responses in the Python demo', 'https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42/README.md'),
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
-    'agent-continue': ('Check the scheduler tests from the v6.3.0 release', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
+    'agent-continue': ('Check Yingda Yu’s v6.3.0 scheduler tests (latest shipped: v6.6.1)', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
     'weflow-harness': ('See where the keyword limit applies', 'https://github.com/1235357/weflow-harness/blob/c94f446796/weflow/rag/engine.py#L445-L470'),
     'zebra-techdocs': ('See the ten-question replay', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
 }
@@ -209,7 +209,7 @@ CASE_META = {
             + '.'
         ),
         'further_reading': (
-            'Yingda Yu added scheduling for up to eight chats per profile in v6.3.0. For a different kind of delay, see '
+            'Yingda Yu added scheduling for up to eight chats per profile (3 concurrent dispatches, 1,200 ms per-origin spacing) in v6.3.0. Subsequent releases shipped the v6.6.0 opt-in Browser Resource Governor across Bridge, CLI, MCP, and Logs UI, plus v6.6.1 unattended onboarding and a fail-closed CLI pause guard. For a different kind of delay, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
@@ -221,9 +221,9 @@ CASE_META = {
             'HTTP 200 confirms only that the self-test report arrived. Inspect each layer inside the payload: '
             'a paused bridge still returns 423, and skipped probes stay separate from a live SSH check.'
         ),
-        'fig2_caption': 'Architecture for the v6.3.0 release: browser scheduling, Windows bridge checks, and remote SSH each report their own status.',
+        'fig2_caption': 'Architecture across v6.3.0 through v6.6.1: browser scheduling, Windows bridge checks, opt-in Browser Resource Governor, and remote SSH each report their own status.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'The bridge exposes 18 headless core tools and eight toggleable desktop tools. Switch between three bridge states above to trace how layer-specific codes separate key mismatch (403), pause lock (423), and remote readiness checks.',
+        'verified_lead': 'Shipped through v6.6.1: the bridge exposes 18 headless core tools, eight toggleable desktop tools, the v6.6.0 opt-in Browser Resource Governor across Bridge/CLI/MCP/Logs UI, and a v6.6.1 fail-closed CLI pause guard during unattended onboarding. Switch between three bridge states above to trace how layer-specific codes separate key mismatch (403), pause lock (423), and remote readiness checks.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -836,7 +836,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The register tracks developer questions and verified documentation issues separately.',
         'compare_lead': 'Check where the setting appears, then compare the two groups of records.',
-        'verified_lead': 'The register contains 54 forum cases and three historical references. In a separate ten-question replay, TechDocs Assistant v0.62.0 drafted six edits for review and left four questions open.',
+        'verified_lead': 'The initial Forge register tracks 54 curated forum cases, three historical references, and nine manually verified TechDocs findings on separate denominators. In v1.0.1 (Firefox package and Chrome Web Store build pending review), the research harness scaled to a 682-thread developer-forum census and 102 live TechDocs merge conflicts, alongside the earlier v0.62.0 ten-question replay (six drafts for review, four left open).',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
             ('blog-zebra-techdocs.html', 'From a forum report to a documentation change', 34),
@@ -873,13 +873,14 @@ CASE_META = {
                 },
                 {
                     'label': 'Case register',
-                    'query': 'Northwestern Forge · Dec 2026',
+                    'query': 'Northwestern Forge · v1.0.1 & Dec 2026 baseline',
                     'rows': (
-                        ('54 developer forum questions', 'Where developers got stuck', 'open'),
-                        ('9 verified TechDocs findings', 'Distinct issues confirmed on official pages', 'open'),
+                        ('682-thread census (v1.0.1)', 'Developer forum census · 102 live TechDocs merge conflicts', 'open'),
+                        ('54 curated Forge cases', 'Initial practicum register + 3 historical references', 'open'),
+                        ('9 verified TechDocs findings', 'Manually confirmed gaps on official pages', 'open'),
                     ),
-                    'strong': 'Forum volume and documentation findings track two independent denominators.',
-                    'text': 'The 54 forum posts surface developer friction, while the nine verified findings document confirmed gaps on official Zebra TechDocs pages.',
+                    'strong': 'Census volume, merge conflicts, curated cases, and manual findings track independent denominators.',
+                    'text': 'Keep each denominator separate rather than dividing 9 by 54 or 102 by 682: the 682-thread census and 54-case register map developer friction, while the 102 live merge conflicts and nine verified findings document edition gaps on official Zebra TechDocs pages.',
                 },
             ),
         },

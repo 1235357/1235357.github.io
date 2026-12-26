@@ -360,19 +360,24 @@ function attachSketches() {
 
   function positionCard(link) {
     const r = link.getBoundingClientRect();
-    const w = preview.offsetWidth;
-    const h = preview.offsetHeight;
+    const vw = document.documentElement.clientWidth || innerWidth;
+    const vh = document.documentElement.clientHeight || innerHeight;
     const pad = 12;
-    const left = Math.max(pad, Math.min(r.left, innerWidth - w - pad));
-    const above = r.top > h + 18;
-    const top = above ? Math.max(8, r.top - h - 10) : Math.min(innerHeight - h - 8, r.bottom + 10);
+    const w = Math.min(preview.offsetWidth || 340, Math.max(0, vw - pad * 2));
+    const h = Math.min(preview.offsetHeight || 160, Math.max(0, vh - pad * 2));
+    const left = Math.max(pad, Math.min(r.left, vw - w - pad));
+    const spaceAbove = r.top - pad - 10;
+    const spaceBelow = vh - r.bottom - pad - 10;
+    const above = spaceAbove >= h ? true : spaceBelow >= h ? false : spaceAbove >= spaceBelow;
+    const rawTop = above ? r.top - h - 10 : r.bottom + 10;
+    const top = Math.max(pad, Math.min(rawTop, vh - h - pad));
     const side = above ? 'above' : 'below';
     const triggerCenterX = r.left + r.width / 2;
-    const originX = Math.max(16, Math.min(w - 16, triggerCenterX - left));
+    const originX = Math.max(16, Math.min(Math.max(16, w - 16), triggerCenterX - left));
 
     preview.dataset.side = side;
-    preview.style.left = left + 'px';
-    preview.style.top = top + 'px';
+    preview.style.left = Math.round(left) + 'px';
+    preview.style.top = Math.round(top) + 'px';
     preview.style.setProperty('--peek-origin', `${Math.round(originX)}px ${above ? '100%' : '0%'}`);
   }
 
@@ -407,6 +412,11 @@ function attachSketches() {
     link.setAttribute('aria-describedby', preview.id);
     preview.hidden = false;
     positionCard(link);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (active === link && !preview.hidden) positionCard(link);
+      });
+    }
   }
 
   for (const link of links) {
@@ -437,6 +447,7 @@ function attachSketches() {
   preview.addEventListener('pointerleave', () => {
     closeTimer = setTimeout(() => hide(true), 160);
   });
+  image.addEventListener('load', () => { if (active && !preview.hidden) positionCard(active); });
   jump.addEventListener('click', () => hide(false));
   for (const event of ['scroll', 'resize', 'popstate', 'pagehide']) addEventListener(event, () => hide(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(false); });

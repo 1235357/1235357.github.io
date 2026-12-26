@@ -535,33 +535,37 @@
 
     function position(anchor) {
       const r = anchor.getBoundingClientRect();
-      const cw = card.offsetWidth || 340;
-      const ch = card.offsetHeight || 190;
+      const vw = document.documentElement.clientWidth || innerWidth;
+      const vh = document.documentElement.clientHeight || innerHeight;
       const pad = 12;
+      const cw = Math.min(card.offsetWidth || 340, Math.max(0, vw - pad * 2));
+      const ch = Math.min(card.offsetHeight || 190, Math.max(0, vh - pad * 2));
       let side = 'below';
       let left = r.left;
       let top = r.bottom + 10;
 
-      // Prefer side placement when triggered from left or right wings.
-      if (anchor.closest('.wing-prev')) {
+      // Prefer side placement when triggered from left or right wings and horizontal room permits.
+      if (anchor.closest('.wing-prev') && r.right + 12 + cw <= vw - pad) {
         side = 'right';
         left = r.right + 12;
-        top = Math.max(pad, Math.min(r.top, innerHeight - ch - pad));
-      } else if (anchor.closest('.wing-next')) {
+        top = Math.max(pad, Math.min(r.top, vh - ch - pad));
+      } else if (anchor.closest('.wing-next') && r.left - 12 - cw >= pad) {
         side = 'left';
         left = r.left - cw - 12;
-        top = Math.max(pad, Math.min(r.top, innerHeight - ch - pad));
+        top = Math.max(pad, Math.min(r.top, vh - ch - pad));
       } else {
-        if (r.top > ch + 20 && r.bottom + ch + 16 > innerHeight) {
+        const spaceAbove = r.top - pad - 10;
+        const spaceBelow = vh - r.bottom - pad - 10;
+        if (spaceAbove >= ch || (spaceBelow < ch && spaceAbove > spaceBelow)) {
           side = 'above';
           top = r.top - ch - 10;
         }
-        left = Math.max(pad, Math.min(r.left, innerWidth - cw - pad));
+        left = Math.max(pad, Math.min(r.left, vw - cw - pad));
       }
 
-      // Final viewport clamp so hovercards never clip off-screen.
-      left = Math.max(pad, Math.min(left, innerWidth - cw - pad));
-      top = Math.max(pad, Math.min(top, innerHeight - ch - pad));
+      // Final viewport clamp so hovercards never clip off-screen at 1440x900 or 390x844.
+      left = Math.max(pad, Math.min(left, vw - cw - pad));
+      top = Math.max(pad, Math.min(top, vh - ch - pad));
       card.dataset.side = side;
       card.style.left = Math.round(left) + 'px';
       card.style.top = Math.round(top) + 'px';
@@ -618,6 +622,11 @@
       body.scrollTop = 0;
       card.hidden = false;
       position(anchor);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (active === anchor && !card.hidden) position(anchor);
+        });
+      }
     }
 
     function scheduleShow(anchor) {
