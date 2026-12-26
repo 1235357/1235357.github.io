@@ -765,7 +765,7 @@ def home():
           <small class="satellite-heading">Interactive demos</small>
           <div class="satellite-strip">
             <a class="sat-chip" href="https://1235357.github.io/debate-engine/">DebateEngine · Compare critiques ↗</a>
-            <a class="sat-chip" href="https://1235357.github.io/weflow-harness/">WeFlow · Trace a chat search ↗</a>
+            <a class="sat-chip" href="https://1235357.github.io/weflow-harness/lab/?v=32265ef">WeFlow · Trace a chat search ↗</a>
             <a class="sat-chip" href="https://1235357.github.io/Interactive-Visual-Scheduler-Simulator/">Simulate CPU scheduling ↗</a>
           </div>
         </div>

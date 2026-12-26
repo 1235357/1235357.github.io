@@ -839,7 +839,8 @@ class ProfileHierarchyTest(unittest.TestCase):
         self.assertTrue(any(ancestor['attrs'].get('id') == 'projects'
                             for ancestor in link['ancestors']))
         self.assertFalse(any(ancestor['tag'] == 'details' for ancestor in link['ancestors']))
-        self.assertIn('https://1235357.github.io/weflow-harness/', self.output)
+        self.assertIn('https://1235357.github.io/weflow-harness/lab/', self.output)
+        self.assertNotIn('href="https://1235357.github.io/weflow-harness/"', self.output)
         self.assertIn('https://github.com/1235357/weflow-harness', self.output)
         self.assertNotIn('https://github.com/Spartina-Technology/weflow-harness', self.output)
 

@@ -71,7 +71,7 @@ def case(text, work):
         elif work.brief == 'zebra-techdocs':
             extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open the case register &amp; report ↗</a>'
         elif work.brief == 'weflow-harness':
-            extra_cta = '<a href="https://1235357.github.io/weflow-harness/">Try the five-stage search lab ↗</a>'
+            extra_cta = '<a href="https://1235357.github.io/weflow-harness/lab/?v=32265ef">Try the five-stage search lab ↗</a>'
         actions = (
             f'<div class="hero-actions">'
             f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'

@@ -229,7 +229,9 @@ class Delivery(unittest.TestCase):
             self.assertIn(f'href="../index.html#sky-{node}"', html)
             self.assertIn(f'id="sky-{node}"', home)
             self.assertIn(f'href="../projects/{case}.html"', html)
-        for demo in ('weflow-harness', 'debate-engine', 'Interactive-Visual-Scheduler-Simulator'):
+        for page in (home, self.read('projects/weflow-harness.html')):
+            self.assertRegex(page, r'href="https://1235357\.github\.io/weflow-harness/lab/\?v=[0-9a-f]+"')
+        for demo in ('debate-engine', 'Interactive-Visual-Scheduler-Simulator'):
             self.assertIn(f'href="https://1235357.github.io/{demo}/"', home)
         self.assertIn('Try the five-stage search lab', self.read('projects/weflow-harness.html'))
 
