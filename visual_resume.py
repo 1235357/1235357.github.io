@@ -726,7 +726,7 @@ def home():
       </div>
       <aside class="jump-work" aria-label="Explore three projects">
         <a href="#agent-continue">{project_sketch('command')}<span><small>Agent Continue</small>Trace a command that stalled</span>↘</a>
-        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow</small>See which chats an agent can read</span>↘</a>
+        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow</small>Check who can read a chat</span>↘</a>
         <a href="#qwen-tool-call-controller">{project_sketch('cost')}<span><small>Qwen Tool Controller</small>Spot the cost an agent missed</span>↘</a>
       </aside>
     </section>

@@ -9,7 +9,7 @@ import sys
 
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("0471e74b89", "51 note previews, outgoing links and shared diagrams"),
+    "1235357/agent-delivery-handbook": ("cb3d3794e0", "51 note previews, outgoing links and shared diagrams"),
     "Spartina-Technology/agent-continue": ("16a95d8fb6", "v6.7.0 cross-browser scheduling, bridge checks and earlier scheduler diagrams"),
     "1235357/weflow-harness": ("bcfd82f5d3", "candidate cutoff, permission order and browser lab"),
     "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),

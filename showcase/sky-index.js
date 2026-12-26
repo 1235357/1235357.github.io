@@ -26,7 +26,7 @@ window.knowledgeNotes = [
  },
  {
   "url": "03-ranking-is-not-confidence.html",
-  "title": "The top hit had the wrong year",
+  "title": "Two percentages and four missing amounts",
   "part": "Reading financial reports",
   "intro": "An analyst needs two years of first-quarter revenue for a company and its Compute division. The first search result says 6%. A second search finds the right quarter and says 14%. Where are the four dollar amounts, and which row belongs to the division?",
   "next": [
@@ -133,7 +133,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-03-mcp-pruner-ast.html",
   "title": "The tools an assistant can see",
   "part": "Memory and permissions",
-  "intro": "The meeting assistant may read a brief and check the time. Its menu also offers Send. The list is short enough to take a shortcut past the permission check.",
+  "intro": "The meeting assistant may read a brief and check the time. A shortcut for short menus also shows a Send button. Can the menu safely skip the permission check?",
   "next": [
    22
   ]
@@ -477,9 +477,9 @@ window.knowledgeNotes = [
  },
  {
   "url": "blog-llava-gi-02-question-through-inference.html",
-  "title": "The question that reached the model",
+  "title": "What did the second program receive?",
   "part": "Video, data and writing",
-  "intro": "A spreadsheet pairs “What color?” and “What shape?” with the same blue circle. Both rows look complete. To find out what the model received, follow the question past the program that wrote the spreadsheet.",
+  "intro": "A spreadsheet pairs “What color?” and “What shape?” with the same blue circle. Both rows look complete. The program that wrote those rows starts a second program to answer each question. How much of the question makes it across?",
   "next": [
    46
   ]

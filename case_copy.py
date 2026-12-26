@@ -536,7 +536,7 @@ CASE_META = {
         'verified_lead': 'The browser notebook evaluates 48 queries across 64 documents, and the Python API returns source passages with citations and an evidence_passed flag while keeping text generation optional.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
-            ('03-ranking-is-not-confidence.html', 'The top hit had the wrong year', 3),
+            ('03-ranking-is-not-confidence.html', 'Two percentages and four missing amounts', 3),
             ('04-preserve-evidence-before-embedding.html', 'Keeping the column heading', 4),
             ('01-two-lifecycles.html', 'Indexing a report once', 1),
         ),
@@ -769,7 +769,7 @@ CASE_META = {
         'verified_lead': 'Lareina2441 hosts the training code and LoRA adapter weights. ROUGE-1 and CIDEr measure wording overlap against reference captions rather than clinical diagnosis.',
         'notes': (
             ('blog-llava-gi.html', 'A training image in the validation set', 46),
-            ('blog-llava-gi-02-question-through-inference.html', 'The question that reached the model', 47),
+            ('blog-llava-gi-02-question-through-inference.html', 'What did the second program receive?', 47),
             ('blog-osef-02-benchmark-audit.html', 'Recounting the videos', 44),
         ),
         'connections': (
