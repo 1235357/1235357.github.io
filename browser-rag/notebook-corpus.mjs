@@ -1,16 +1,16 @@
-// Synthetic & educational 64-document 7-domain reference corpus for the
+// Project notes and fictional examples in seven domains for the
 // interactive 8-cell Jupyter-style Browser RAG Notebook.
 // Zero DOM dependencies. Not audited SEC filings.
 
 export const CORPUS_DISCLAIMER =
-  'Synthetic & educational multi-document reference corpus for interactive RAG inspection — not audited SEC filings.';
+  'Project notes sit beside simulations. The company, service targets and performance figures in the simulations are invented. The sample reports are not audited SEC filings.';
 
 export const CORPUS_COLLECTIONS = Object.freeze([
   Object.freeze({
     id: 'all',
     label: 'All Collections (64 Docs)',
     description:
-      'Complete 64-document reference corpus spanning Horizon Photonics filings, Anyscale production RAG guides, multi-agent systems, multimodal VQA/video grounding, GPU specs, governance policies, and agent MCP operations.',
+      'Explore 64 short documents. The sample company, timings and policies let you trace the steps of a search. Project notes link to their evidence separately.',
   }),
   Object.freeze({
     id: 'financial',
@@ -20,15 +20,15 @@ export const CORPUS_COLLECTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'anyscale',
-    label: 'Anyscale RAG Guides (10)',
+    label: 'RAG design examples (10)',
     description:
-      'Production RAG guides covering lifecycles, contextual headers, OCR dual-indexing, ColBERT late interaction, multi-hop decomposition, hybrid RRF, SQL tools, eval triad, and Ray scaling.',
+      'Illustrative search designs covering lifecycles, contextual headers, OCR dual-indexing, ColBERT late interaction, multi-hop decomposition, hybrid RRF, SQL tools, eval triad, and Ray scaling.',
   }),
   Object.freeze({
     id: 'systems',
     label: 'Agent & MCP Systems (11)',
     description:
-      'Sanitized system architectures covering L1–L6 diagnostics, SQL RBAC pre-filtering, DebateEngine SARIF critique, blind /blind adjudication, precondition gates, and MCP routers.',
+      'Follow an agent command, a document permission check, a missing critique or a request to send a draft.',
   }),
   Object.freeze({
     id: 'multimodal',
@@ -40,7 +40,7 @@ export const CORPUS_COLLECTIONS = Object.freeze([
     id: 'hardware',
     label: 'GPU & Eval Specs (6)',
     description:
-      'Heterogeneous CPU/GPU serving sizing, n-gram speculative decoding, quantization tradeoffs, cluster telemetry, RDMA fabric benchmarks, and browser WebGPU contracts.',
+      'Synthetic timing and memory data for comparing decoding strategies, device limits and network settings.',
   }),
   Object.freeze({
     id: 'policy',
@@ -52,11 +52,11 @@ export const CORPUS_COLLECTIONS = Object.freeze([
     id: 'agent_mcp_ops',
     label: 'Agent & MCP Operations (10)',
     description:
-      'Production agent operational contracts: least-privilege MCP tool fencing, 3-gate out-of-band SHA-256 approval, OAuth 2.1 PKCE isolation, SQLite WAL single-lease claims, dual-node LLM failover, and abstention gates.',
+      'Sample policies cover permissions, queues and outage handling. The email example traces a local approval through the public project.',
   }),
 ]);
 
-// A separate collection preserves the original synthetic corpus and benchmark inputs.
+// A separate collection keeps the source-linked questions out of the bundled benchmark.
 export const PROJECT_SOURCE_COLLECTION = Object.freeze({
   id: 'project_sources',
   label: 'Public project notes',
@@ -364,7 +364,7 @@ export const STRUCTURED_TABLES = Object.freeze([
 
   Object.freeze({
     id: 'tbl-gpu-serving',
-    title: 'Ray Serve LLM & Prefix Cache TTFT Benchmarks (24 GB GPU Profile)',
+    title: 'Serving a request on a 24 GB GPU · simulated times',
     docId: 'hw-gpu-serving-spec',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
@@ -447,20 +447,21 @@ export const STRUCTURED_TABLES = Object.freeze([
     unit: 'basis points (bps)',
     columns: Object.freeze(['Margin Bridge Driver', 'Impact (bps)', 'Cumulative GM %', 'Primary Cost Center']),
     rows: Object.freeze([
-      Object.freeze({ 'Margin Bridge Driver': 'FY2024 Baseline Gross Margin', 'Impact (bps)': 6640, 'Cumulative GM %': '66.40%', 'Primary Cost Center': 'Baseline baseline' }),
-      Object.freeze({ 'Margin Bridge Driver': 'Co-Packaged 800G Silicon Mix', 'Impact (bps)': 340, 'Cumulative GM %': '69.80%', 'Primary Cost Center': 'Data Center Fab' }),
-      Object.freeze({ 'Margin Bridge Driver': 'InP Wafer Epitaxy Yield Improvement', 'Impact (bps)': 190, 'Cumulative GM %': '71.70%', 'Primary Cost Center': 'Cleanroom Line 3' }),
-      Object.freeze({ 'Margin Bridge Driver': 'Substrate Freight Optimization', 'Impact (bps)': 65, 'Cumulative GM %': '72.35%', 'Primary Cost Center': 'Supply Logistics' }),
-      Object.freeze({ 'Margin Bridge Driver': 'Cleanroom Depreciation Step-Up', 'Impact (bps)': -115, 'Cumulative GM %': '71.20%', 'Primary Cost Center': 'Test Equipment' }),
-      Object.freeze({ 'Margin Bridge Driver': 'Sovereign Assembly Tariffs', 'Impact (bps)': -45, 'Cumulative GM %': '70.75%', 'Primary Cost Center': 'Customs Reserve' }),
-      Object.freeze({ 'Margin Bridge Driver': 'Optical Binning Scrap Offset', 'Impact (bps)': 35, 'Cumulative GM %': '71.10%', 'Primary Cost Center': 'QA Calibration' }),
-      Object.freeze({ 'Margin Bridge Driver': 'Warranty Reserve Adjustment', 'Impact (bps)': 30, 'Cumulative GM %': '71.40%', 'Primary Cost Center': 'Field Service' }),
+      Object.freeze({ 'Margin Bridge Driver': 'FY2024 Baseline Gross Margin', 'Impact (bps)': 0, 'Cumulative GM %': '67.16%', 'Primary Cost Center': 'Baseline' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Co-Packaged 800G Silicon Mix', 'Impact (bps)': 340, 'Cumulative GM %': '70.56%', 'Primary Cost Center': 'Data Center Fab' }),
+      Object.freeze({ 'Margin Bridge Driver': 'InP Wafer Epitaxy Yield Improvement', 'Impact (bps)': 190, 'Cumulative GM %': '72.46%', 'Primary Cost Center': 'Cleanroom Line 3' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Substrate Freight Optimization', 'Impact (bps)': 65, 'Cumulative GM %': '73.11%', 'Primary Cost Center': 'Supply Logistics' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Cleanroom Depreciation Step-Up', 'Impact (bps)': -115, 'Cumulative GM %': '71.96%', 'Primary Cost Center': 'Test Equipment' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Sovereign Assembly Tariffs', 'Impact (bps)': -45, 'Cumulative GM %': '71.51%', 'Primary Cost Center': 'Customs Reserve' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Optical Binning Scrap Offset', 'Impact (bps)': 35, 'Cumulative GM %': '71.86%', 'Primary Cost Center': 'QA Calibration' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Warranty Reserve Adjustment', 'Impact (bps)': 30, 'Cumulative GM %': '72.16%', 'Primary Cost Center': 'Field Service' }),
+      Object.freeze({ 'Margin Bridge Driver': 'Unallocated bridge difference', 'Impact (bps)': -16, 'Cumulative GM %': '72.00%', 'Primary Cost Center': 'Unassigned' }),
     ]),
   }),
 
   Object.freeze({
     id: 'tbl-backlog-quarterly',
-    title: 'Remaining Performance Obligation (RPO) & Shipped Backlog Progression',
+    title: 'Horizon Photonics FY2025 RPO by quarter end with recognition expected over the next 12 months',
     docId: 'fin-q4-fy2025-backlog',
     pageNumber: 1,
     fiscalPeriod: 'FY2025',
@@ -471,9 +472,6 @@ export const STRUCTURED_TABLES = Object.freeze([
       Object.freeze({ 'Quarter Horizon': 'Q2 FY2025 Ending', 'Booked Backlog ($M)': 4890, 'Recognized ($M)': 3340, 'Cancellation %': '0.3%' }),
       Object.freeze({ 'Quarter Horizon': 'Q3 FY2025 Ending', 'Booked Backlog ($M)': 5640, 'Recognized ($M)': 3980, 'Cancellation %': '0.2%' }),
       Object.freeze({ 'Quarter Horizon': 'Q4 FY2025 Ending', 'Booked Backlog ($M)': 6420, 'Recognized ($M)': 4590, 'Cancellation %': '0.2%' }),
-      Object.freeze({ 'Quarter Horizon': 'Spares Multi-Year Tranche', 'Booked Backlog ($M)': 980, 'Recognized ($M)': 240, 'Cancellation %': '0.1%' }),
-      Object.freeze({ 'Quarter Horizon': 'Edge Switch Commitment', 'Booked Backlog ($M)': 740, 'Recognized ($M)': 510, 'Cancellation %': '0.5%' }),
-      Object.freeze({ 'Quarter Horizon': 'Sovereign Optics Pool', 'Booked Backlog ($M)': 1150, 'Recognized ($M)': 620, 'Cancellation %': '0.0%' }),
     ]),
   }),
 
@@ -488,31 +486,24 @@ export const STRUCTURED_TABLES = Object.freeze([
     rows: Object.freeze([
       Object.freeze({ 'Retriever Architecture': 'BM25 Lexical Baseline', 'Recall@10 (%)': 72.4, 'p95 Rerank (ms)': 4.2, 'Index Overhead': '0.12x' }),
       Object.freeze({ 'Retriever Architecture': 'Bi-Encoder Dense (384-d)', 'Recall@10 (%)': 78.6, 'p95 Rerank (ms)': 6.5, 'Index Overhead': '1.00x' }),
-      Object.freeze({ 'Retriever Architecture': 'Hybrid RRF (k=60)', 'Recall@10 (%)': 86.2, 'p95 Rerank (ms)': 9.8, 'Index Overhead': '1.12x' }),
       Object.freeze({ 'Retriever Architecture': 'ColBERTv2 Late Interaction', 'Recall@10 (%)': 91.5, 'p95 Rerank (ms)': 24.0, 'Index Overhead': '4.80x' }),
       Object.freeze({ 'Retriever Architecture': 'Hybrid + Cross-Encoder Top-25', 'Recall@10 (%)': 93.8, 'p95 Rerank (ms)': 48.0, 'Index Overhead': '1.12x' }),
-      Object.freeze({ 'Retriever Architecture': 'Hybrid + ColBERT + Cross-Enc', 'Recall@10 (%)': 94.9, 'p95 Rerank (ms)': 58.5, 'Index Overhead': '4.80x' }),
-      Object.freeze({ 'Retriever Architecture': 'Naive Long-Context Full Scan', 'Recall@10 (%)': 68.0, 'p95 Rerank (ms)': 890.0, 'Index Overhead': '0.00x' }),
-      Object.freeze({ 'Retriever Architecture': 'Fine-Tuned Bi-Encoder MNRL', 'Recall@10 (%)': 88.9, 'p95 Rerank (ms)': 6.8, 'Index Overhead': '1.00x' }),
     ]),
   }),
 
   Object.freeze({
     id: 'tbl-weflow-rbac-tiers',
-    title: 'WeFlow-Harness 4-Tier SQL RBAC Domain Matrix & MCP Tool Surface',
+    title: 'WeFlow SQLite RBAC · Which roles can read a company document?',
     docId: 'sys-weflow-rbac-rag',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
-    unit: 'domain count / tool ceiling',
-    columns: Object.freeze(['Role Tier', 'Allowed Domains', 'Allowed MCP Tools', 'Provenance Ceiling']),
+    unit: 'eligible domains',
+    columns: Object.freeze(['Role Tier', 'Allowed Domains', 'Additional Domain', 'Can read private_company']),
     rows: Object.freeze([
-      Object.freeze({ 'Role Tier': 'client', 'Allowed Domains': 1, 'Allowed MCP Tools': 6, 'Provenance Ceiling': 'public_client' }),
-      Object.freeze({ 'Role Tier': 'welcoming', 'Allowed Domains': 2, 'Allowed MCP Tools': 11, 'Provenance Ceiling': 'welcoming_showcase' }),
-      Object.freeze({ 'Role Tier': 'sales', 'Allowed Domains': 3, 'Allowed MCP Tools': 19, 'Provenance Ceiling': 'private_company' }),
-      Object.freeze({ 'Role Tier': 'dev', 'Allowed Domains': 4, 'Allowed MCP Tools': 34, 'Provenance Ceiling': 'internal_dev' }),
-      Object.freeze({ 'Role Tier': 'verifier_ro', 'Allowed Domains': 4, 'Allowed MCP Tools': 11, 'Provenance Ceiling': 'WEFLOW_PURE_READ_TOOLS' }),
-      Object.freeze({ 'Role Tier': 'edge_adapter', 'Allowed Domains': 1, 'Allowed MCP Tools': 0, 'Provenance Ceiling': 'zero-import boundary' }),
-      Object.freeze({ 'Role Tier': 'audit_ledger', 'Allowed Domains': 4, 'Allowed MCP Tools': 3, 'Provenance Ceiling': 'user_fact immutable' }),
+      Object.freeze({ 'Role Tier': 'client', 'Allowed Domains': 1, 'Additional Domain': 'public_client', 'Can read private_company': 'No' }),
+      Object.freeze({ 'Role Tier': 'welcoming', 'Allowed Domains': 2, 'Additional Domain': 'welcoming_showcase', 'Can read private_company': 'No' }),
+      Object.freeze({ 'Role Tier': 'sales', 'Allowed Domains': 3, 'Additional Domain': 'private_company', 'Can read private_company': 'Yes' }),
+      Object.freeze({ 'Role Tier': 'dev', 'Allowed Domains': 4, 'Additional Domain': 'internal_dev', 'Can read private_company': 'Yes' }),
     ]),
   }),
 
@@ -535,20 +526,16 @@ export const STRUCTURED_TABLES = Object.freeze([
 
   Object.freeze({
     id: 'tbl-llava-gi-eval',
-    title: 'LLaVA-GI LoRA Adaptation Metrics Across Kvasir-VQA Research Splits',
+    title: 'LLaVA-GI · Kvasir-VQA validation and training image IDs',
     docId: 'mm-llava-gi-lora-vqa',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
-    unit: 'ROUGE-1 / CIDEr / BLEU-4',
-    columns: Object.freeze(['Model Checkpoint Regime', 'ROUGE-1', 'CIDEr', 'Template Drift Risk']),
+    unit: 'questions and images',
+    columns: Object.freeze(['Validation group', 'Questions', 'Distinct image IDs']),
     rows: Object.freeze([
-      Object.freeze({ 'Model Checkpoint Regime': 'Zero-Shot LLaVA-13B Base', 'ROUGE-1': 0.284, 'CIDEr': 0.412, 'Template Drift Risk': 'High generic hedge' }),
-      Object.freeze({ 'Model Checkpoint Regime': 'Prompted Few-Shot Base', 'ROUGE-1': 0.341, 'CIDEr': 0.568, 'Template Drift Risk': 'Moderate boilerplate' }),
-      Object.freeze({ 'Model Checkpoint Regime': 'LoRA r=16 Vision Frozen', 'ROUGE-1': 0.592, 'CIDEr': 1.840, 'Template Drift Risk': 'Low spatial grounding' }),
-      Object.freeze({ 'Model Checkpoint Regime': 'LoRA r=32 Projector Tuned', 'ROUGE-1': 0.648, 'CIDEr': 2.310, 'Template Drift Risk': 'Balanced entity match' }),
-      Object.freeze({ 'Model Checkpoint Regime': 'LoRA r=64 Full Attention', 'ROUGE-1': 0.664, 'CIDEr': 2.450, 'Template Drift Risk': 'Short-phrase overfit watch' }),
-      Object.freeze({ 'Model Checkpoint Regime': 'Polyp Counting Subset', 'ROUGE-1': 0.618, 'CIDEr': 2.120, 'Template Drift Risk': 'Non-clinical research only' }),
-      Object.freeze({ 'Model Checkpoint Regime': 'Tool/Instrument Localization', 'ROUGE-1': 0.671, 'CIDEr': 2.510, 'Template Drift Risk': 'Non-clinical research only' }),
+      Object.freeze({ 'Validation group': 'All validation', 'Questions': 322, 'Distinct image IDs': 19 }),
+      Object.freeze({ 'Validation group': 'Image ID present in training', 'Questions': 16, 'Distinct image IDs': 1 }),
+      Object.freeze({ 'Validation group': 'Image ID absent from training', 'Questions': 306, 'Distinct image IDs': 18 }),
     ]),
   }),
 
@@ -565,28 +552,20 @@ export const STRUCTURED_TABLES = Object.freeze([
       Object.freeze({ 'Decoding Strategy': 'Prompt Lookup N-Gram (k=3)', 'Mean Tokens/s': 41.2, 'Acceptance %': '68.4%', 'VRAM Ceiling (GB)': 18.4 }),
       Object.freeze({ 'Decoding Strategy': 'Draft Model + INT8 KV Cache', 'Mean Tokens/s': 53.8, 'Acceptance %': '74.1%', 'VRAM Ceiling (GB)': 19.6 }),
       Object.freeze({ 'Decoding Strategy': 'Hybrid MoE Hot-Expert VRAM + DDR5', 'Mean Tokens/s': 36.4, 'Acceptance %': '71.0%', 'VRAM Ceiling (GB)': 23.2 }),
-      Object.freeze({ 'Decoding Strategy': 'Constrained JSON Grammar Decode', 'Mean Tokens/s': 39.0, 'Acceptance %': '100.0%', 'VRAM Ceiling (GB)': 18.9 }),
-      Object.freeze({ 'Decoding Strategy': 'Medusa Multi-Head Speculative', 'Mean Tokens/s': 49.5, 'Acceptance %': '72.3%', 'VRAM Ceiling (GB)': 21.1 }),
-      Object.freeze({ 'Decoding Strategy': 'Cold Fallback CPU Only', 'Mean Tokens/s': 6.8, 'Acceptance %': '100.0%', 'VRAM Ceiling (GB)': 0.0 }),
     ]),
   }),
 
   Object.freeze({
     id: 'tbl-zebra-audit-counts',
-    title: 'Northwestern Forge × Zebra Source-Pinned Documentation Audit Partition',
+    title: 'Northwestern Forge × Zebra · Forum cases and manual findings',
     docId: 'pol-zebra-source-pinning',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
-    unit: 'audit cases / SHA receipts',
-    columns: Object.freeze(['Audit Workstream', 'Verified Cases', 'Source Pinned', 'Leaderboard Claimed']),
+    unit: 'separate counts',
+    columns: Object.freeze(['Audit Workstream', 'Count', 'Evidence']),
     rows: Object.freeze([
-      Object.freeze({ 'Audit Workstream': 'Retrospective Developer Forum Triage', 'Verified Cases': 54, 'Source Pinned': 'Forum threads', 'Leaderboard Claimed': 'Withheld' }),
-      Object.freeze({ 'Audit Workstream': 'Live TechDocs Manual Audit', 'Verified Cases': 9, 'Source Pinned': 'SHA-256 TechDocs', 'Leaderboard Claimed': 'Withheld' }),
-      Object.freeze({ 'Audit Workstream': 'Device OS Version Mismatches', 'Verified Cases': 14, 'Source Pinned': 'SDK Release Notes', 'Leaderboard Claimed': 'Withheld' }),
-      Object.freeze({ 'Audit Workstream': 'Deprecated API Parameter Checks', 'Verified Cases': 11, 'Source Pinned': 'REST Reference v4', 'Leaderboard Claimed': 'Withheld' }),
-      Object.freeze({ 'Audit Workstream': 'CS 496 Precondition Gate Tests', 'Verified Cases': 18, 'Source Pinned': 'COMPLETE.json', 'Leaderboard Claimed': 'No LLM inference' }),
-      Object.freeze({ 'Audit Workstream': 'Permission & Intent Regression', 'Verified Cases': 8, 'Source Pinned': 'Android 14 Guide', 'Leaderboard Claimed': 'Withheld' }),
-      Object.freeze({ 'Audit Workstream': 'Cross-Model Accuracy Ranking', 'Verified Cases': 0, 'Source Pinned': 'Out of scope', 'Leaderboard Claimed': 'Intentionally excluded' }),
+      Object.freeze({ 'Audit Workstream': 'Retrospective Developer Forum Triage', 'Count': 54, 'Evidence': 'Public forum cases' }),
+      Object.freeze({ 'Audit Workstream': 'Live TechDocs Manual Audit', 'Count': 9, 'Evidence': 'Findings in the versioned manuals' }),
     ]),
   }),
 
@@ -599,10 +578,10 @@ export const STRUCTURED_TABLES = Object.freeze([
     unit: 'USD millions / percentage',
     columns: Object.freeze(['Fiscal Quarter', 'Revenue ($M)', 'Gross Margin %', 'OpEx ($M)', 'Operating Income ($M)']),
     rows: Object.freeze([
-      Object.freeze({ 'Fiscal Quarter': 'Q1 FY2025', 'Revenue ($M)': 3180, 'Gross Margin %': '70.80%', 'OpEx ($M)': 980, 'Operating Income ($M)': 1271 }),
-      Object.freeze({ 'Fiscal Quarter': 'Q2 FY2025', 'Revenue ($M)': 3520, 'Gross Margin %': '71.50%', 'OpEx ($M)': 1030, 'Operating Income ($M)': 1487 }),
-      Object.freeze({ 'Fiscal Quarter': 'Q3 FY2025', 'Revenue ($M)': 3840, 'Gross Margin %': '72.30%', 'OpEx ($M)': 1090, 'Operating Income ($M)': 1686 }),
-      Object.freeze({ 'Fiscal Quarter': 'Q4 FY2025', 'Revenue ($M)': 4280, 'Gross Margin %': '73.10%', 'OpEx ($M)': 1150, 'Operating Income ($M)': 1976 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q1 FY2025', 'Revenue ($M)': 3180, 'Gross Margin %': '70.79%', 'OpEx ($M)': 980, 'Operating Income ($M)': 1271 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q2 FY2025', 'Revenue ($M)': 3520, 'Gross Margin %': '71.51%', 'OpEx ($M)': 1030, 'Operating Income ($M)': 1487 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q3 FY2025', 'Revenue ($M)': 3840, 'Gross Margin %': '72.29%', 'OpEx ($M)': 1090, 'Operating Income ($M)': 1686 }),
+      Object.freeze({ 'Fiscal Quarter': 'Q4 FY2025', 'Revenue ($M)': 4280, 'Gross Margin %': '73.04%', 'OpEx ($M)': 1150, 'Operating Income ($M)': 1976 }),
     ]),
   }),
 
@@ -640,32 +619,32 @@ export const STRUCTURED_TABLES = Object.freeze([
 
   Object.freeze({
     id: 'tbl-email-mcp-tools',
-    title: 'Universal Email MCP Tool Surface & Authentication Isolation Matrix',
+    title: 'Universal Email MCP · Local stdio and cloud HTTP tools',
     docId: 'sys-universal-email-mcp-surface',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
-    unit: 'tools / auth contract',
-    columns: Object.freeze(['Deployment Mode', 'Exposed Tools', 'Auth Boundary', 'Default Write Gate']),
+    unit: 'tools',
+    columns: Object.freeze(['Deployment Mode', 'Exposed Tools', 'Auth Boundary', 'Send approval']),
     rows: Object.freeze([
-      Object.freeze({ 'Deployment Mode': 'Local Stdio CLI Server', 'Exposed Tools': 9, 'Auth Boundary': 'OS Keyring + Local IMAP/SMTP', 'Default Write Gate': 'Draft-only unless confirm flag' }),
-      Object.freeze({ 'Deployment Mode': 'Cloud Streamable HTTP MCP', 'Exposed Tools': 27, 'Auth Boundary': 'OAuth 2.1 PKCE + Scoped Bearer', 'Default Write Gate': '3-Gate SHA-256 Out-of-Band' }),
-      Object.freeze({ 'Deployment Mode': 'Read-Only Triage Profile', 'Exposed Tools': 11, 'Auth Boundary': 'Read-Only OAuth Scope', 'Default Write Gate': 'Send & delete tools pruned' }),
+      Object.freeze({ 'Deployment Mode': 'Local Stdio CLI Server', 'Exposed Tools': 9, 'Auth Boundary': 'Process access', 'Send approval': 'Single-use approval for the draft' }),
+      Object.freeze({ 'Deployment Mode': 'Cloud Streamable HTTP MCP', 'Exposed Tools': 27, 'Auth Boundary': 'Configured bearer token or OAuth with PKCE', 'Send approval': 'Job approval or a matching auto_send grant' }),
     ]),
   }),
 
   Object.freeze({
     id: 'tbl-weflow-ops-slas',
-    title: 'WeFlow-Harness v6.5.0 Single-Main Runtime Operations & Heartbeat SLA Profile',
+    title: 'WeFlow thin edge · Heartbeat interval and request timeouts',
     docId: 'sys-weflow-v65-ops-harness',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
-    unit: 'seconds / MB / status',
-    columns: Object.freeze(['Operational Guard', 'Target Budget', 'Timeout / Ceiling', 'Fail-Closed Behavior']),
+    unit: 'seconds',
+    columns: Object.freeze(['Heartbeat setting', 'Seconds', 'Meaning']),
     rows: Object.freeze([
-      Object.freeze({ 'Operational Guard': 'Edge Heartbeat Watchdog', 'Target Budget': 15, 'Timeout / Ceiling': 45, 'Fail-Closed Behavior': 'Mark edge stale; pause outbound' }),
-      Object.freeze({ 'Operational Guard': 'Edge Bridge RAM Envelope', 'Target Budget': 1, 'Timeout / Ceiling': 4, 'Fail-Closed Behavior': 'No full-history DOM mirror' }),
-      Object.freeze({ 'Operational Guard': 'Single-Main Schema Parity Check', 'Target Budget': 2, 'Timeout / Ceiling': 10, 'Fail-Closed Behavior': 'Block deploy on drift' }),
-      Object.freeze({ 'Operational Guard': 'Admission 404 Reconcile Fence', 'Target Budget': 1, 'Timeout / Ceiling': 5, 'Fail-Closed Behavior': 'HOLD_UNKNOWN_NO_RESEND' }),
+      Object.freeze({ 'Heartbeat setting': 'Base interval', 'Seconds': 240, 'Meaning': 'Default interval' }),
+      Object.freeze({ 'Heartbeat setting': 'Recommended minimum', 'Seconds': 15, 'Meaning': 'Lower bound for a suggested interval' }),
+      Object.freeze({ 'Heartbeat setting': 'Recommended maximum', 'Seconds': 600, 'Meaning': 'Upper bound for a suggested interval' }),
+      Object.freeze({ 'Heartbeat setting': 'Readiness timeout', 'Seconds': 3, 'Meaning': 'Wait for the local status endpoint' }),
+      Object.freeze({ 'Heartbeat setting': 'Heartbeat POST timeout', 'Seconds': 8, 'Meaning': 'Wait for the heartbeat response' }),
     ]),
   }),
 
@@ -686,16 +665,16 @@ export const STRUCTURED_TABLES = Object.freeze([
 
   Object.freeze({
     id: 'tbl-oob-approval-gates',
-    title: '3-Gate Out-of-Band Approval & SHA-256 Draft Binding Protocol',
+    title: 'Universal Email MCP · Three checks in a local send',
     docId: 'ops-oob-approval-sha256',
     pageNumber: 1,
     fiscalPeriod: 'Reference',
-    unit: 'gate order / cryptographic check',
-    columns: Object.freeze(['Approval Gate', 'Required Artifact', 'Tamper Check', 'Max TTL (min)']),
+    unit: 'local draft and approval state',
+    columns: Object.freeze(['Approval Gate', 'What the program checks', 'When it stops']),
     rows: Object.freeze([
-      Object.freeze({ 'Approval Gate': 'Gate 1: Deterministic Draft Render', 'Required Artifact': 'Canonical UTF-8 preview + recipients', 'Tamper Check': 'Compute draft_sha256 digest', 'Max TTL (min)': 30 }),
-      Object.freeze({ 'Approval Gate': 'Gate 2: Out-of-Band Human Sign-Off', 'Required Artifact': 'Operator approval token outside LLM chat', 'Tamper Check': 'Verify signer identity & nonce', 'Max TTL (min)': 15 }),
-      Object.freeze({ 'Approval Gate': 'Gate 3: Pre-Send Digest Re-Hash', 'Required Artifact': 'Final outbound payload bytes', 'Tamper Check': 'Require final_sha256 === draft_sha256', 'Max TTL (min)': 5 }),
+      Object.freeze({ 'Approval Gate': 'Gate 1 · Policy', 'What the program checks': 'Sending enabled, provider capable', 'When it stops': 'Sending disabled or unsupported' }),
+      Object.freeze({ 'Approval Gate': 'Gate 2 · Draft', 'What the program checks': 'Draft status and recipients', 'When it stops': 'Already sent or disallowed recipient' }),
+      Object.freeze({ 'Approval Gate': 'Gate 3 · Approval', 'What the program checks': 'Unused, unexpired token for this account, draft and contentHash', 'When it stops': 'Missing, expired, used or mismatched approval' }),
     ]),
   }),
 
@@ -731,19 +710,25 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2023-P1',
         text:
           '# Horizon Photonics Corp. — Synthetic FY2023 Annual Summary\n' +
-          'Fiscal Year Ended January 29, 2023 (Synthetic Reference Filing — Not an audited SEC report).\n\n' +
-          'During FY2023, Horizon Photonics generated consolidated revenue of $6,120 million as initial 400-gigabit optical modules entered volume deployment across regional cloud providers and telecom aggregation sites.\n\n' +
-          'Consolidated cost of revenue totaled $2,300 million, yielding gross profit of $3,820 million and a consolidated gross margin of 62.4 percent (up 240 basis points from FY2022) on cleaner laser packaging yield.\n\n' +
-          'Operating expenses reflected disciplined SG&A scaling at $820 million while full-year operating income rose 55.7 percent to $2,040 million and net income closed at $1,680 million.\n\n' +
-          'Engineering headcount expanded by 19 percent in FY2023 as teams taped out first-generation silicon modulators and coherent DSP reference boards ahead of the 800G transition.\n\n' +
+          'Fiscal Year Ended January 29, 2023 (Synthetic Reference Filing — Not an audited SEC report).\n' +
+          '\n' +
+          'During FY2023, Horizon Photonics generated consolidated revenue of $6,120 million as initial 400-gigabit optical modules entered volume deployment across regional cloud providers and telecom aggregation sites.\n' +
+          '\n' +
+          'Cost of revenue totaled $2,300 million, leaving gross profit of $3,820 million. Gross margin rose from 60.0 percent in FY2022 ($2,690 million on $4,480 million) to 62.4 percent in FY2023. The unrounded ratios give a gain of 237.37 basis points.\n' +
+          '\n' +
+          'Operating expenses reflected disciplined SG&A scaling at $820 million while full-year operating income rose 55.7 percent to $2,040 million and net income closed at $1,680 million.\n' +
+          '\n' +
+          'Engineering headcount expanded by 19 percent in FY2023 as teams taped out first-generation silicon modulators and coherent DSP reference boards ahead of the 800G transition.\n' +
+          '\n' +
           '| Line Item | FY2023 ($M) | FY2022 ($M) | YoY Change |\n' +
           '| --- | ---: | ---: | ---: |\n' +
           '| Consolidated revenue | 6120 | 4480 | +36.6% |\n' +
           '| Gross profit | 3820 | 2690 | +42.0% |\n' +
           '| Research and development | 960 | 740 | +29.7% |\n' +
           '| Operating income | 2040 | 1310 | +55.7% |\n' +
-          '| Net income | 1680 | 1090 | +54.1% |\n\n' +
-          'Note: This FY2023 historical baseline precedes the 800G Data Center Compute ramp of FY2024 and FY2025.',
+          '| Net income | 1680 | 1090 | +54.1% |\n' +
+          '\n' +
+          'FY2023 precedes the 800G Data Center Compute ramp in FY2024 and FY2025.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -751,11 +736,15 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2023-P2',
         text:
           '## FY2023 Operating Segment Revenue & Liquidity\n' +
-          'In FY2023, Data Center Compute revenue reached $3,840 million (62.7 percent of consolidated revenue), Edge and Campus Networking contributed $1,510 million (24.7 percent), and Sovereign Cloud Systems delivered $770 million (12.6 percent).\n\n' +
-          'Edge and Campus deployments in FY2023 centered on pluggable SR4 and DR4 modules connecting regional enterprise campuses to hybrid storage clusters.\n\n' +
-          'Operating cash flow stood at $1,940 million in FY2023, ending the fiscal year with $3,310 million in cash and marketable securities against $2,120 million in long-term debt obligations ($1,190 million net cash).\n\n' +
-          'Capital expenditures totaled $390 million primarily for wafer test fixtures, automated optical coupling stations, and thermal chamber qualification benches.\n\n' +
-          'Period Verification Rule: FY2023 filings share nearly identical line-item vocabulary with FY2024 and FY2025 filings, creating lexical similarity traps. Retriever pipelines must verify the FY2023 header before quoting $6,120 million or 62.4 percent margin.',
+          'In FY2023, Data Center Compute revenue reached $3,840 million (62.7 percent of consolidated revenue), Edge and Campus Networking contributed $1,510 million (24.7 percent), and Sovereign Cloud Systems delivered $770 million (12.6 percent).\n' +
+          '\n' +
+          'Edge and Campus deployments in FY2023 centered on pluggable SR4 and DR4 modules connecting regional enterprise campuses to hybrid storage clusters.\n' +
+          '\n' +
+          'Operating cash flow stood at $1,940 million in FY2023, ending the fiscal year with $3,310 million in cash and marketable securities against $2,120 million in long-term debt obligations ($1,190 million net cash).\n' +
+          '\n' +
+          'Capital expenditures totaled $390 million primarily for wafer test fixtures, automated optical coupling stations, and thermal chamber qualification benches.\n' +
+          '\n' +
+          'These FY2023 figures cover a full year. Revenue of $6,120 million also appears in the prior-year column of the FY2024 report.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -763,11 +752,15 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2023-P3',
         text:
           '## FY2023 Backlog, Regional Mix & Foundry Baseline\n' +
-          'Backlog exiting FY2023 stood at $2,140 million for 400G optical engines across 14 regional cloud customers spanning North America, Western Europe, and Japan telecom carriers.\n\n' +
-          'Weighted average selling prices declined 4.2 percent sequentially as high-volume manufacturing shifted onto automated fiber-array assembly benches with dual-lane optical alignment.\n\n' +
-          'Research spending in FY2023 prioritized low-power CMOS laser drivers and wafer-level burn-in fixtures ahead of the FY2024 Data Center Compute inflection.\n\n' +
-          'Gross working capital days improved by 6 days sequentially following shorter foundry cycle times on mature 28nm analog laser controller wafers.\n\n' +
-          'Audited comparison baseline checks confirmed zero unamortized substrate prepayments outside recurring quarterly wafer reservation deposits in FY2023.',
+          'Backlog exiting FY2023 stood at $2,140 million for 400G optical engines across 14 regional cloud customers spanning North America, Western Europe, and Japan telecom carriers.\n' +
+          '\n' +
+          'Weighted average selling prices declined 4.2 percent sequentially as high-volume manufacturing shifted onto automated fiber-array assembly benches with dual-lane optical alignment.\n' +
+          '\n' +
+          'Research spending in FY2023 prioritized low-power CMOS laser drivers and wafer-level burn-in fixtures ahead of the FY2024 Data Center Compute inflection.\n' +
+          '\n' +
+          'Gross working capital days improved by 6 days sequentially following shorter foundry cycle times on mature 28nm analog laser controller wafers.\n' +
+          '\n' +
+          'The synthetic FY2023 schedule lists only recurring quarterly wafer reservation deposits as unamortized substrate prepayments.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -796,11 +789,16 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2024-P1',
         text:
           '# Horizon Photonics Corp. — Synthetic FY2024 Consolidated Financial Statements\n' +
-          'Fiscal Year Ended January 28, 2024 (Synthetic Reference Filing — Not an audited SEC report).\n\n' +
-          'Consolidated revenue expanded to $9,410 million in FY2024 (+53.8 percent compared with $6,120 million in FY2023), reflecting early volume shipments of 800G optical engines to AI training clusters.\n\n' +
-          'Cost of revenue was $3,090 million, producing gross profit of $6,320 million and expanding consolidated gross margin to 67.2 percent across multi-tenant data center builds.\n\n' +
-          'Research and development investment increased to $1,380 million, while operating income reached $3,650 million and net income totaled $3,020 million ($2.41 diluted EPS).\n\n' +
-          'Effective tax rate stabilized at 16.8 percent in FY2024 while weighted average diluted shares stood at 1,253 million following routine employee RSU settlement.\n\n' +
+          'Fiscal Year Ended January 28, 2024 (Synthetic Reference Filing — Not an audited SEC report).\n' +
+          '\n' +
+          'Consolidated revenue expanded to $9,410 million in FY2024 (+53.8 percent compared with $6,120 million in FY2023), reflecting early volume shipments of 800G optical engines to AI training clusters.\n' +
+          '\n' +
+          'Cost of revenue was $3,090 million, producing gross profit of $6,320 million and expanding consolidated gross margin to 67.2 percent across multi-tenant data center builds.\n' +
+          '\n' +
+          'Research and development investment increased to $1,380 million, while operating income reached $3,650 million and net income totaled $3,020 million ($2.41 diluted EPS).\n' +
+          '\n' +
+          'Effective tax rate stabilized at 16.8 percent in FY2024 while weighted average diluted shares stood at 1,253 million following routine employee RSU settlement.\n' +
+          '\n' +
           '| Consolidated Metric | FY2024 ($M) | FY2023 ($M) | YoY Change |\n' +
           '| --- | ---: | ---: | ---: |\n' +
           '| Consolidated revenue | 9410 | 6120 | +53.8% |\n' +
@@ -808,8 +806,9 @@ export const DOCUMENTS = Object.freeze([
           '| Gross profit | 6320 | 3820 | +65.4% |\n' +
           '| Research and development | 1380 | 960 | +43.8% |\n' +
           '| Operating income | 3650 | 2040 | +78.9% |\n' +
-          '| Net income | 3020 | 1680 | +79.8% |\n\n' +
-          'Comparative Note: FY2024 statements pair FY2024 alongside FY2023 only; FY2025 filings later revise comparative tables cleanly.',
+          '| Net income | 3020 | 1680 | +79.8% |\n' +
+          '\n' +
+          'The FY2024 report compares FY2024 with FY2023. The FY2025 report repeats these FY2024 amounts in its prior-year column.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -817,11 +816,15 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2024-P2',
         text:
           '## FY2024 Segment Mix & Balance Sheet\n' +
-          'Segment revenue in FY2024 comprised Data Center Compute at $6,530 million (69.4 percent share), Edge and Campus Networking at $1,810 million (19.2 percent share), and Sovereign Cloud Systems at $1,070 million (11.4 percent share).\n\n' +
-          'Cash and marketable securities ended FY2024 at $5,420 million against $1,890 million of long-term debt ($3,530 million net cash), generating $3,480 million in operating cash flow and $2,960 million in free cash flow.\n\n' +
-          'Debt principal reductions of $230 million lowered annual interest burden ahead of multi-region sovereign cloud backlog expansion.\n\n' +
-          'Customer concentration across the top two hyperscale cloud buyers measured 31 percent of FY2024 revenue (19 percent and 12 percent respectively).\n\n' +
-          'Wrong-Period Decoy Notice: Dense embeddings routinely assign high similarity to FY2024 passages when a user asks about FY2025 Data Center Compute or consolidated revenue. Never substitute FY2024 ($6,530M / $9,410M) for FY2025 ($11,240M / $14,820M).',
+          'Segment revenue in FY2024 comprised Data Center Compute at $6,530 million (69.4 percent share), Edge and Campus Networking at $1,810 million (19.2 percent share), and Sovereign Cloud Systems at $1,070 million (11.4 percent share).\n' +
+          '\n' +
+          'Cash and marketable securities ended FY2024 at $5,420 million against $1,890 million of long-term debt, leaving $3,530 million in net cash. Operating cash flow of $3,480 million less $520 million in capital expenditures left $2,960 million in free cash flow. There was no other cash investment deduction in FY2024.\n' +
+          '\n' +
+          'Debt principal reductions of $230 million lowered annual interest burden ahead of multi-region sovereign cloud backlog expansion.\n' +
+          '\n' +
+          'Customer concentration across the top two hyperscale cloud buyers measured 31 percent of FY2024 revenue (19 percent and 12 percent respectively).\n' +
+          '\n' +
+          'The period changes the share. Data Center Compute accounted for $6,530 million of $9,410 million in FY2024 and $11,240 million of $14,820 million in FY2025.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -829,10 +832,13 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2024-P3',
         text:
           '## FY2024 Inventory, Regional Split & Gross Margin Drivers\n' +
-          'Finished-goods inventory rose to $980 million at FY2024 year-end to support 800-gigabit optical ramps ahead of lead customer cluster turn-ups.\n\n' +
-          'Gross margin expansion from 62.4 percent in FY2023 to 67.2 percent in FY2024 stemmed from higher silicon photonics die yield and improved test-floor utilization across North American packaging facilities.\n\n' +
-          'Regional revenue in FY2024 reached $5,980 million in North America, $1,890 million in Europe & UK, and $1,540 million across Asia-Pacific deployments.\n\n' +
-          'Accounts receivable collections remained healthy at 38 days sales outstanding with zero material credit write-offs recorded across FY2024.',
+          'Finished-goods inventory rose to $980 million at FY2024 year-end to support 800-gigabit optical ramps ahead of lead customer cluster turn-ups.\n' +
+          '\n' +
+          'Gross margin expansion from 62.4 percent in FY2023 to 67.2 percent in FY2024 stemmed from higher silicon photonics die yield and improved test-floor utilization across North American packaging facilities.\n' +
+          '\n' +
+          'Regional revenue in FY2024 reached $5,980 million in North America, $1,890 million in Europe & UK, and $1,540 million across Asia-Pacific deployments.\n' +
+          '\n' +
+          'Consolidated days sales outstanding (DSO) averaged 51 days in FY2024. The company reported no material credit write-offs for the year.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -840,10 +846,13 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2024-P4',
         text:
           '## FY2024 Co-Packaged Optics Transition & Quality Yield Progression\n' +
-          'Pilot production of first-generation 800G optical switch modules scaled from 12,000 units in Q1 FY2024 to over 68,000 units per quarter by Q4 FY2024.\n\n' +
-          'Cleanroom automated test yield improved 420 basis points year over year in FY2024 after replacing manual optical splice stations with robotic laser welding.\n\n' +
-          'Operating expenses included $540 million of customer application engineering supporting liquid-cooled hyperscale switch blade integration across five cloud regions.\n\n' +
-          'Capital expenditures of $520 million funded high-density wafer burn-in ovens ahead of FY2025 Data Center Compute expansion.',
+          'Pilot production of first-generation 800G optical switch modules scaled from 12,000 units in Q1 FY2024 to over 68,000 units per quarter by Q4 FY2024.\n' +
+          '\n' +
+          'Cleanroom automated test yield improved 420 basis points year over year in FY2024 after replacing manual optical splice stations with robotic laser welding.\n' +
+          '\n' +
+          'Operating expenses included $540 million of customer application engineering supporting liquid-cooled hyperscale switch blade integration across five cloud regions.\n' +
+          '\n' +
+          'FY2024 capital expenditures totaled $520 million across four programs. Optical lithography testers cost $210 million, cleanroom optical benches $160 million, sovereign spares depots $95 million and reliability burn-in ovens $55 million.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -861,11 +870,16 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2025-P1',
         text:
           '# Horizon Photonics Corp. — Synthetic FY2025 Consolidated Statements of Income\n' +
-          'Fiscal Year Ended January 26, 2025 (Synthetic Reference Filing — Not an official SEC 10-K).\n\n' +
-          'Horizon Photonics designs photonic interconnects and compute acceleration modules. Consolidated revenue in FY2025 climbed to $14,820 million, up 57.49 percent from $9,410 million in FY2024, driven by Co-Packaged Optical Switch Assemblies across partner foundries.\n\n' +
-          'Consolidated gross profit rose to $10,670 million and consolidated gross margin expanded to 72.0 percent in FY2025 from 67.2 percent in FY2024, with diluted net income per share reaching $4.18 (versus $2.41 in FY2024).\n\n' +
-          'Operating income rose 75.89 percent to $6,420 million while full-year GAAP net income climbed to $5,310 million (+75.83 percent year over year), converting 35.8 percent of consolidated revenue into bottom-line profit.\n\n' +
-          'Research and development expense grew 33.33 percent to $1,840 million as optical designers completed first-pass tape-outs of 1.6-terabit coherent transceivers.\n\n' +
+          'Fiscal Year Ended January 26, 2025 (Synthetic Reference Filing — Not an official SEC 10-K).\n' +
+          '\n' +
+          'Horizon Photonics designs photonic interconnects and compute acceleration modules. Consolidated revenue in FY2025 climbed to $14,820 million, up 57.49 percent from $9,410 million in FY2024, driven by Co-Packaged Optical Switch Assemblies across partner foundries.\n' +
+          '\n' +
+          'Consolidated gross profit rose to $10,670 million and consolidated gross margin expanded to 72.0 percent in FY2025 from 67.2 percent in FY2024, with diluted net income per share reaching $4.18 (versus $2.41 in FY2024).\n' +
+          '\n' +
+          'Operating income rose 75.89 percent to $6,420 million while full-year GAAP net income climbed to $5,310 million (+75.83 percent year over year), converting 35.8 percent of consolidated revenue into bottom-line profit.\n' +
+          '\n' +
+          'Research and development expense grew 33.33 percent to $1,840 million as optical designers completed first-pass tape-outs of 1.6-terabit coherent transceivers.\n' +
+          '\n' +
           '| Line Item | FY2025 ($M) | FY2024 ($M) | YoY % |\n' +
           '| --- | ---: | ---: | ---: |\n' +
           '| Consolidated revenue | 14820 | 9410 | +57.49% |\n' +
@@ -873,8 +887,9 @@ export const DOCUMENTS = Object.freeze([
           '| Gross profit | 10670 | 6320 | +68.83% |\n' +
           '| Research and development | 1840 | 1380 | +33.33% |\n' +
           '| Operating income | 6420 | 3650 | +75.89% |\n' +
-          '| Net income | 5310 | 3020 | +75.83% |\n\n' +
-          'Note that comparative FY2025 ($14,820 million) and FY2024 ($9,410 million) columns share one table structure; structural chunking preserves column bindings.',
+          '| Net income | 5310 | 3020 | +75.83% |\n' +
+          '\n' +
+          'The left amount column gives FY2025 results. The right amount column repeats FY2024 results. Year-over-year growth uses the FY2024 amount as the denominator.',
         tables: Object.freeze([TABLES_BY_ID['tbl-income-fy2025']]),
       }),
       Object.freeze({
@@ -882,15 +897,20 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2025-P2',
         text:
           '## FY2025 Operating Segment Revenue Breakdown\n' +
-          'In FY2025, Data Center Compute revenue reached $11,240 million (+72.13 percent year over year from $6,530 million in FY2024), representing a 75.84 percent share of consolidated revenue ($14,820 million).\n\n' +
-          'Edge and Campus Networking delivered $2,190 million (+20.99 percent YoY from $1,810 million, 14.78 percent share), and Sovereign Cloud Systems added $1,390 million (+29.91 percent YoY from $1,070 million, 9.38 percent share).\n\n' +
-          'Sovereign Cloud Systems demand stemmed from national supercomputing center interconnects across European and allied Pacific research agencies.\n\n' +
+          'In FY2025, Data Center Compute revenue reached $11,240 million (+72.13 percent year over year from $6,530 million in FY2024), representing a 75.84 percent share of consolidated revenue ($14,820 million).\n' +
+          '\n' +
+          'Edge and Campus Networking delivered $2,190 million (+20.99 percent YoY from $1,810 million, 14.78 percent share), and Sovereign Cloud Systems added $1,390 million (+29.91 percent YoY from $1,070 million, 9.38 percent share).\n' +
+          '\n' +
+          'Sovereign Cloud Systems demand stemmed from national supercomputing center interconnects across European and allied Pacific research agencies.\n' +
+          '\n' +
           '| Operating Segment | FY2025 ($M) | FY2024 ($M) | YoY % | Revenue Share % |\n' +
           '| --- | ---: | ---: | ---: | ---: |\n' +
           '| Data Center Compute | 11240 | 6530 | +72.13% | 75.84% |\n' +
           '| Edge and Campus Networking | 2190 | 1810 | +20.99% | 14.78% |\n' +
-          '| Sovereign Cloud Systems | 1390 | 1070 | +29.91% | 9.38% |\n\n' +
-          'Scope rule: Data Center Compute ($11,240 million) is the largest individual operating segment, whereas consolidated revenue equals the exact three-segment sum ($11,240M + $2,190M + $1,390M = $14,820 million).\n\n' +
+          '| Sovereign Cloud Systems | 1390 | 1070 | +29.91% | 9.38% |\n' +
+          '\n' +
+          'The three segments together account for consolidated revenue of $14,820 million ($11,240M + $2,190M + $1,390M). The Data Center Compute share uses this total as its denominator.\n' +
+          '\n' +
           'Data Center Compute adoption accelerated behind 800-gigabit optical transceiver racks, liquid-cooled switch trays, and initial qualification deliveries of next-generation 1.6-terabit optical interconnect modules.',
         tables: Object.freeze([TABLES_BY_ID['tbl-segment-fy2025']]),
       }),
@@ -899,16 +919,20 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2025-P3',
         text:
           '## FY2025 Liquidity, Balance Sheet & Cash Flow Disclosures\n' +
-          'Horizon Photonics ended FY2025 with $8,950 million in cash and marketable securities and $1,620 million in long-term debt obligations, resulting in net cash of $7,330 million ($8,950M minus $1,620M, up from $3,530M in FY2024).\n\n' +
-          'Operating cash flow rose 61.21 percent to $5,610 million and free cash flow reached $4,790 million in FY2025 after $820 million in capital and test-facility investments.\n\n' +
-          'Treasury yields earned $290 million in interest income on short-duration government money-market instruments, offsetting fixed coupon payments comfortably.\n\n' +
+          'Horizon Photonics ended FY2025 with $8,950 million in cash and marketable securities and $1,620 million in long-term debt obligations, resulting in net cash of $7,330 million ($8,950M minus $1,620M, up from $3,530M in FY2024).\n' +
+          '\n' +
+          'Operating cash flow rose 61.21 percent to $5,610 million in FY2025. This synthetic report defines free cash flow as operating cash flow less capital expenditures and other cash investment. The FY2025 deductions total $820 million, comprising $740 million in capex and $80 million in other cash investment. That leaves $4,790 million in free cash flow.\n' +
+          '\n' +
+          'Short-term investments earned $290 million in interest income during FY2025.\n' +
+          '\n' +
           '| Balance Sheet & Cash Flow Item | FY2025 ($M) | FY2024 ($M) | YoY % |\n' +
           '| --- | ---: | ---: | ---: |\n' +
           '| Cash and marketable securities | 8950 | 5420 | +65.13% |\n' +
           '| Long-term debt obligations | 1620 | 1890 | -14.29% |\n' +
           '| Operating cash flow | 5610 | 3480 | +61.21% |\n' +
-          '| Free cash flow | 4790 | 2960 | +61.82% |\n\n' +
-          'Structured Arithmetic Audit: Net cash ($7,330M) is computed directly via deterministic subtraction (`Cash - LongTermDebt`) rather than unconstrained text generation.',
+          '| Free cash flow | 4790 | 2960 | +61.82% |\n' +
+          '\n' +
+          'For FY2024, the same definition gives $3,480M - $520M - $0M = $2,960M. Net cash compares two balances at year-end. Free cash flow measures activity during the year.',
         tables: Object.freeze([TABLES_BY_ID['tbl-balance-fy2025']]),
       }),
       Object.freeze({
@@ -916,9 +940,12 @@ export const DOCUMENTS = Object.freeze([
         label: 'FY2025-P4',
         text:
           '## FY2025 Risk Summary, Segment Unit Economics & Shareholder Returns\n' +
-          'Consolidated gross margin expansion to 72.0 percent in FY2025 reflected stronger 800-gigabit optical mix shift and automated wafer burn-in throughput gains.\n\n' +
-          'Stock-based compensation across optical architecture and embedded firmware engineering teams totaled $410 million during FY2025 (2.8 percent of consolidated revenue).\n\n' +
-          'Horizon Photonics repurchased $1,120 million of common equity in FY2025 under its authorized buyback program while maintaining $8,950 million cash liquidity.\n\n' +
+          'Consolidated gross margin expansion to 72.0 percent in FY2025 reflected stronger 800-gigabit optical mix shift and automated wafer burn-in throughput gains.\n' +
+          '\n' +
+          'Stock-based compensation across optical architecture and embedded firmware engineering teams totaled $410 million during FY2025 (2.8 percent of consolidated revenue).\n' +
+          '\n' +
+          'Horizon Photonics repurchased $1,120 million of common equity in FY2025 and ended the year with $8,950 million in cash and marketable securities.\n' +
+          '\n' +
           'Full-year FY2025 disclosures explicitly refrain from printing speculative FY2027 revenue targets or non-USD currency earnings guidance.',
         tables: Object.freeze([]),
       }),
@@ -937,9 +964,12 @@ export const DOCUMENTS = Object.freeze([
         label: 'OPS2025-P1',
         text:
           '# FY2025 Product Identifiers: CPO-800G & SKU-OPT-1600 Supply Disclosures\n' +
-          'Horizon Photonics ships two flagship optical interconnect product families inside Data Center Compute: Co-Packaged Optical Switch Assemblies (CPO-800G) and 1.6-terabit silicon photonics transceivers (SKU-OPT-1600).\n\n' +
-          'Exact SKU strings rarely tokenize cleanly inside generic sentence embeddings, making lexical BM25 plus hybrid RRF indispensable for hardware part lookup across multi-year technical disclosures.\n\n' +
-          'Foundry Bottlenecks in FY2025: Deliveries of CPO-800G and SKU-OPT-1600 depend on two specialized manufacturing bottlenecks: (1) high-density glass substrate interposer yield at partner wafer foundries, and (2) coherent digital signal processor (DSP) die allocation capped by advanced-packaging cleanroom slots.\n\n' +
+          'Horizon Photonics ships two flagship optical interconnect product families inside Data Center Compute: Co-Packaged Optical Switch Assemblies (CPO-800G) and 1.6-terabit silicon photonics transceivers (SKU-OPT-1600).\n' +
+          '\n' +
+          'Assembly schedules track the two product families separately, even when they share a foundry.\n' +
+          '\n' +
+          'Foundry Bottlenecks in FY2025: Deliveries of CPO-800G and SKU-OPT-1600 depend on two specialized manufacturing bottlenecks: (1) high-density glass substrate interposer yield at partner wafer foundries, and (2) coherent digital signal processor (DSP) die allocation capped by advanced-packaging cleanroom slots.\n' +
+          '\n' +
           'Partner wafer start reservations increased by 35 percent entering late FY2025 to relieve interposer backlogs on multi-reticle optical switch substrates.',
         tables: Object.freeze([]),
       }),
@@ -948,9 +978,12 @@ export const DOCUMENTS = Object.freeze([
         label: 'OPS2025-P2',
         text:
           '## Export Controls and Customer Concentration Risk (FY2025)\n' +
-          'Export-licensing rules governing sub-400nm coherent optical DSPs require destination-specific end-use verification for CPO-800G and SKU-OPT-1600 rack deliveries outside Tier-1 jurisdictions.\n\n' +
-          'Regulatory review shifts or bonded customs holds can defer recognized shipments across fiscal quarters even when factory acceptance testing has passed.\n\n' +
-          'Customer Concentration Risk: Two hyperscale cloud infrastructure buyers accounted for 38 percent of synthetic consolidated FY2025 revenue (22 percent and 16 percent individually), rising sharply from 31 percent combined concentration in FY2024.\n\n' +
+          'In this fictional scenario, Horizon requires destination-specific end-use verification for CPO-800G and SKU-OPT-1600 rack deliveries outside its Tier-1 markets.\n' +
+          '\n' +
+          'Regulatory review shifts or bonded customs holds can defer recognized shipments across fiscal quarters even when factory acceptance testing has passed.\n' +
+          '\n' +
+          'Customer Concentration Risk: Two hyperscale cloud infrastructure buyers accounted for 38 percent of synthetic consolidated FY2025 revenue (22 percent and 16 percent individually), rising sharply from 31 percent combined concentration in FY2024.\n' +
+          '\n' +
           'No single non-cloud enterprise or regional sovereign deployment exceeded 6 percent of consolidated revenue during FY2025.',
         tables: Object.freeze([]),
       }),
@@ -1009,12 +1042,18 @@ export const DOCUMENTS = Object.freeze([
         label: 'GEO2025-P2',
         text:
           '## Capital Expenditure & Operating Discipline (FY2025)\n' +
-          'Capital expenditures in FY2025 totaled $740 million (5.0 percent of consolidated revenue), concentrated in automated photonic wafer burn-in testers, cleanroom optical coupling benches, and sovereign assembly lines.\n\n' +
-          'SG&A expense remained disciplined at $2,410 million, enabling operating margin to expand from 38.8 percent in FY2024 to 43.3 percent in FY2025.\n\n' +
-          'Free cash flow conversion reached 90.2 percent of net income, funding expanded regional spares depots without increasing gross debt principal.\n\n' +
-          'Headcount additions stayed tightly weighted toward optical verification engineering and cleanroom test automation.\n\n' +
-          'Regional customer-support engineering hubs expanded spare optical module inventory across Europe and Asia-Pacific colocation depots throughout FY2025 to shorten replacement SLAs.\n\n' +
-          'Warranty return claims remained under 0.5 percent of shipped transceiver units across all three geographical sales territories during FY2025 following dual-lane optical testing.\n\n' +
+          'Capital expenditures totaled $740 million in FY2025, or 5.0 percent of consolidated revenue. The four programs covered optical lithography testers, cleanroom optical benches, sovereign spares depots and reliability burn-in ovens.\n' +
+          '\n' +
+          'SG&A expense of $2,410 million and R&D expense of $1,840 million brought operating expenses to $4,250 million. Operating margin rose from 38.8 percent in FY2024 to 43.3 percent in FY2025.\n' +
+          '\n' +
+          'Free cash flow of $4,790 million equaled 90.2 percent of $5,310 million in net income after the model deducted $740 million of capex and $80 million in other cash investment from operating cash flow.\n' +
+          '\n' +
+          'Headcount additions stayed tightly weighted toward optical verification engineering and cleanroom test automation.\n' +
+          '\n' +
+          'Regional customer-support engineering hubs expanded spare optical module inventory across Europe and Asia-Pacific colocation depots throughout FY2025 to shorten replacement SLAs.\n' +
+          '\n' +
+          'Warranty return claims remained under 0.5 percent of shipped transceiver units across all three geographical sales territories during FY2025 following dual-lane optical testing.\n' +
+          '\n' +
           'Long-horizon power and rack cooling allocations inside North American colocation campuses supported multi-year AI fabric expansions without cleanroom installation delays.',
         tables: Object.freeze([]),
       }),
@@ -1023,10 +1062,14 @@ export const DOCUMENTS = Object.freeze([
         label: 'GEO2025-P3',
         text:
           '## Disclosure Boundaries & Unreported Horizon Bounds\n' +
-          'Management did not publish audited FY2027 financial guidance, preferred-stock Q4 FY2026 dividend schedules, or Japanese Yen (JPY) denominated earnings targets anywhere in the FY2025 synthetic filings.\n\n' +
-          'Forward capital frameworks span rolling 4-quarter equipment commitments only, excluding speculative 24-month bottom-line profit forecasts.\n\n' +
-          'Retrieval and synthesis verification suites must refuse unanswerable questions asking for FY2027 figures or foreign-currency earnings not printed in tables.\n\n' +
-          'Audit review controls cross-check quarterly capital release authorizations against committed equipment vendor milestone schedules before capital deployment across cleanroom test facilities.\n\n' +
+          'Management did not publish audited FY2027 financial guidance, preferred-stock Q4 FY2026 dividend schedules, or Japanese Yen (JPY) denominated earnings targets anywhere in the FY2025 synthetic filings.\n' +
+          '\n' +
+          'Forward capital frameworks span rolling 4-quarter equipment commitments only, excluding speculative 24-month bottom-line profit forecasts.\n' +
+          '\n' +
+          'The contract schedules describe equipment commitments. They provide no basis for a foreign-currency earnings estimate.\n' +
+          '\n' +
+          'Audit review controls cross-check quarterly capital release authorizations against committed equipment vendor milestone schedules before capital deployment across cleanroom test facilities.\n' +
+          '\n' +
           'Quarterly capital expenditure budget reviews prioritize automated wafer burn-in and optical alignment capacity ahead of discretionary general facility expansion projects.',
         tables: Object.freeze([]),
       }),
@@ -1035,10 +1078,14 @@ export const DOCUMENTS = Object.freeze([
         label: 'GEO2025-P4',
         text:
           '## Working Capital Conversion & Sovereign Deployment Economics (FY2025)\n' +
-          'Regional collection terms averaged 38 days sales outstanding in North America versus 51 days across sovereign European research procurement frameworks.\n\n' +
-          'Consolidated cash conversion benefited from milestone prepayments attached to multi-quarter optical switch rack commitments spanning North America and Asia-Pacific.\n\n' +
-          'Disciplined working capital management preserved zero short-term commercial paper borrowings across all four fiscal quarters of FY2025.\n\n' +
-          'Incremental depreciation from cleanroom optical testers remained evenly absorbed through expanding Data Center Compute gross margins.\n\n' +
+          'FY2025 days sales outstanding (DSO) averaged 38 days for North America and 51 days for the European sovereign procurement group. Across all customers, FY2025 DSO averaged 44 days. Consolidated DSO was 51 days in FY2024.\n' +
+          '\n' +
+          'Consolidated cash conversion benefited from milestone prepayments attached to multi-quarter optical switch rack commitments spanning North America and Asia-Pacific.\n' +
+          '\n' +
+          'Disciplined working capital management preserved zero short-term commercial paper borrowings across all four fiscal quarters of FY2025.\n' +
+          '\n' +
+          'Incremental depreciation from cleanroom optical testers remained evenly absorbed through expanding Data Center Compute gross margins.\n' +
+          '\n' +
           'Geographic diversification cushioned regional grid turn-up timing swings while preserving strong operating cash generation across all four fiscal quarters.',
         tables: Object.freeze([]),
       }),
@@ -1057,16 +1104,21 @@ export const DOCUMENTS = Object.freeze([
         label: 'Q1FY26-P1',
         text:
           '# Horizon Photonics Corp. — Q1 FY2026 Interim Financial Results\n' +
-          'Three Months Ended April 27, 2025 (Q1 FY2026 Synthetic Filing — Distinct from 12-month FY2025).\n\n' +
-          'In Q1 FY2026, Horizon Photonics posted consolidated quarterly revenue of $4,480 million (+40.88 percent YoY versus $3,180 million in Q1 FY2025).\n\n' +
-          'Quarterly Data Center Compute revenue reached $3,560 million (79.46 percent of Q1 revenue, up 47.72 percent from $2,410 million in Q1 FY2025), while Edge and Campus Networking contributed $560 million and Sovereign Cloud Systems delivered $360 million.\n\n' +
-          'Sequential shipments across hyperscale fabrics benefited from reduced cleanroom queuing compared with Q4 FY2025 year-end maintenance.\n\n' +
+          'Three Months Ended April 27, 2025 (Q1 FY2026 Synthetic Filing — Distinct from 12-month FY2025).\n' +
+          '\n' +
+          'In Q1 FY2026, Horizon Photonics posted consolidated quarterly revenue of $4,480 million (+40.88 percent YoY versus $3,180 million in Q1 FY2025).\n' +
+          '\n' +
+          'Quarterly Data Center Compute revenue reached $3,560 million (79.46 percent of Q1 revenue, up 47.72 percent from $2,410 million in Q1 FY2025), while Edge and Campus Networking contributed $560 million and Sovereign Cloud Systems delivered $360 million.\n' +
+          '\n' +
+          'Sequential shipments across hyperscale fabrics benefited from reduced cleanroom queuing compared with Q4 FY2025 year-end maintenance.\n' +
+          '\n' +
           '| Q1 Segment | Q1 FY2026 ($M) | Q1 FY2025 ($M) | YoY % | Q1 Share % |\n' +
           '| --- | ---: | ---: | ---: | ---: |\n' +
           '| Data Center Compute | 3560 | 2410 | +47.72% | 79.46% |\n' +
           '| Edge and Campus Networking | 560 | 490 | +14.29% | 12.50% |\n' +
-          '| Sovereign Cloud Systems | 360 | 280 | +28.57% | 8.04% |\n\n' +
-          'Period Warning: Q1 FY2026 ($4,480 million consolidated, $3,560 million Data Center Compute) covers one 3-month quarter and must never be conflated with 12-month FY2025 totals ($14,820 million consolidated, $11,240 million compute).',
+          '| Sovereign Cloud Systems | 360 | 280 | +28.57% | 8.04% |\n' +
+          '\n' +
+          'The $4,480 million total covers Q1 FY2026. The same dollar amount in the FY2023 annual comparison covers all of FY2022. The annual FY2025 total was $14,820 million, including $11,240 million from Data Center Compute.',
         tables: Object.freeze([TABLES_BY_ID['tbl-q1-fy2026']]),
       }),
       Object.freeze({
@@ -1074,11 +1126,15 @@ export const DOCUMENTS = Object.freeze([
         label: 'Q1FY26-P2',
         text:
           '## Q1 FY2026 Profitability & Cash Position\n' +
-          'Q1 FY2026 consolidated gross margin reached 73.4 percent ($3,288 million gross profit) on improved wafer sort yields and automated test binning.\n\n' +
-          'R&D investment totaled $510 million for the quarter, operating income reached $2,020 million (45.1 percent operating margin), and quarterly net income reached $1,690 million.\n\n' +
-          'Cash and marketable securities rose to $9,520 million at quarter-end while long-term debt declined slightly to $1,580 million ($7,940 million net cash).\n\n' +
-          'Diluted quarterly earnings per share rose to $1.34 versus $0.92 in Q1 FY2025.\n\n' +
-          'Operating leverage across Q1 FY2026 lifted non-manufacturing EBITDA margin cleanly behind disciplined G&A expense scaling and zero debt issuance.',
+          'Q1 FY2026 consolidated gross margin reached 73.4 percent ($3,288 million gross profit) on improved wafer sort yields and automated test binning.\n' +
+          '\n' +
+          'R&D investment totaled $510 million for the quarter, operating income reached $2,020 million (45.1 percent operating margin), and quarterly net income reached $1,690 million.\n' +
+          '\n' +
+          'Cash and marketable securities rose to $9,520 million at quarter-end while long-term debt declined slightly to $1,580 million ($7,940 million net cash).\n' +
+          '\n' +
+          'Diluted quarterly earnings per share rose to $1.34 versus $0.92 in Q1 FY2025.\n' +
+          '\n' +
+          'The difference between quarterly gross profit and operating income was $1,268 million of operating expenses, including the $510 million of R&D.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1086,9 +1142,12 @@ export const DOCUMENTS = Object.freeze([
         label: 'Q1FY26-P3',
         text:
           '## Q1 FY2026 Working Capital & Product Ramp Disclosure\n' +
-          'Volume shipments of SKU-OPT-1600 began contributing 14 percent of Data Center Compute revenue in Q1 FY2026 following lead hyperscaler qualification closure.\n\n' +
-          'Operating cash flow for the three-month period reached $1,540 million against $210 million in capital expenditures, producing $1,330 million in quarterly free cash flow.\n\n' +
-          'Inventory turns accelerated to 5.4x annualized run-rate as silicon photonics transceiver trays cleared final burn-in.\n\n' +
+          'Volume shipments of SKU-OPT-1600 began contributing 14 percent of Data Center Compute revenue in Q1 FY2026 following lead hyperscaler qualification closure.\n' +
+          '\n' +
+          'Operating cash flow for Q1 FY2026 reached $1,540 million. The quarter had $210 million in capital expenditures and no other cash investment deduction, leaving $1,330 million in quarterly free cash flow.\n' +
+          '\n' +
+          'Inventory turns accelerated to 5.4x annualized run-rate as silicon photonics transceiver trays cleared final burn-in.\n' +
+          '\n' +
           'Quarterly filings contain no Q4 FY2026 preferred-stock dividend declarations or audited FY2027 targets.',
         tables: Object.freeze([]),
       }),
@@ -1097,10 +1156,14 @@ export const DOCUMENTS = Object.freeze([
         label: 'Q1FY26-P4',
         text:
           '## Q1 FY2026 Customer Mix, Backlog & Cleanroom Utilization\n' +
-          'Top-three hyperscale infrastructure buyers represented 41 percent of Q1 FY2026 quarterly bookings as cluster expansions shifted cleanly from 800G to 1.6T optical lanes.\n\n' +
-          'Fab and optical cleanroom utilization held steady at 91 percent during Q1 FY2026 following scheduled holiday calibration turnarounds completed cleanly in January.\n\n' +
-          'Warranty reserve ratios stayed under 0.6 percent of hardware sales thanks to stricter wafer-level optical burn-in screening implemented prior to volume release.\n\n' +
-          'Management reiterated that three-month Q1 FY2026 run-rates reflect early-year cluster commissioning and should not be summed blindly with full-year FY2025 ledgers.\n\n' +
+          'Top-three hyperscale infrastructure buyers represented 41 percent of Q1 FY2026 bookings. The 38 percent concentration figure for FY2025 measures the top two buyers by recognized annual revenue.\n' +
+          '\n' +
+          'Fab and optical cleanroom utilization held steady at 91 percent during Q1 FY2026 following scheduled holiday calibration turnarounds completed cleanly in January.\n' +
+          '\n' +
+          'Warranty reserve ratios stayed under 0.6 percent of hardware sales thanks to stricter wafer-level optical burn-in screening implemented prior to volume release.\n' +
+          '\n' +
+          'Management reiterated that three-month Q1 FY2026 run-rates reflect early-year cluster commissioning and should not be summed blindly with full-year FY2025 ledgers.\n' +
+          '\n' +
           'Customer transition velocity toward 1.6-terabit coherent optics remained ahead of initial FY2026 supply plan allocations throughout the quarter.',
         tables: Object.freeze([]),
       }),
@@ -1119,13 +1182,16 @@ export const DOCUMENTS = Object.freeze([
         label: 'DEBT2025-P1',
         text:
           '# Horizon Photonics Corp. — FY2025 Debt Tranches & Maturity Schedule\n' +
-          'Total long-term debt obligations at FY2025 fiscal year-end stood at $1,620 million across three fixed-rate instruments, down $270 million from $1,890 million in FY2024 through scheduled principal prepayments.\n\n' +
+          'Total long-term debt obligations at FY2025 fiscal year-end stood at $1,620 million across three fixed-rate instruments, down $270 million from $1,890 million in FY2024 through scheduled principal prepayments.\n' +
+          '\n' +
           '| Debt Facility | Principal ($M) | Prior Year ($M) | Coupon % | Maturity Year |\n' +
           '| --- | ---: | ---: | ---: | ---: |\n' +
           '| Senior Notes Series A | 640 | 740 | 4.10% | 2027 |\n' +
           '| Senior Notes Series B | 580 | 650 | 4.45% | 2029 |\n' +
-          '| Cleanroom Term Facility | 400 | 500 | 5.20% | 2028 |\n\n' +
-          'Weighted average coupon across the $1,620 million debt stack measured 4.50 percent, with Senior Notes Series A ($640 million) representing 39.51 percent of total debt.\n\n' +
+          '| Cleanroom Term Facility | 400 | 500 | 5.20% | 2028 |\n' +
+          '\n' +
+          'The principal-weighted coupon was 4.50 percent at year-end. Senior Notes Series A ($640 million) represented 39.51 percent of the $1,620 million total.\n' +
+          '\n' +
           'Senior Notes Series B ($580 million due 2029) and the Cleanroom Term Facility ($400 million due 2028) carry zero call penalties past 2026.',
         tables: Object.freeze([TABLES_BY_ID['tbl-debt-schedule']]),
       }),
@@ -1133,13 +1199,12 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 2,
         label: 'DEBT2025-P2',
         text:
-          '## Interest Covenants & Revolving Credit Liquidity (FY2025)\n' +
-          'Revolving credit covenants require net cash to remain above zero and interest coverage to exceed 8.0x operating income; Horizon Photonics closed FY2025 at 98x interest coverage with $7,330 million net cash.\n\n' +
-          'Unfunded revolving liquidity commitments added $750 million in undrawn investment-grade credit capacity maturing in FY2029 across four banking syndicates.\n\n' +
-          'Semi-annual interest disbursements remained fixed-rate without floating SOFR exposure across any long-term note tranche.\n\n' +
-          'Prepayment flexibility allows Horizon Photonics to retire Cleanroom Term Facility balances early without triggering make-whole yield penalties after mid-2026.\n\n' +
-          'Cross-currency working capital lines provide instantaneous settlement liquidity in USD, EUR, and GBP while keeping unhedged foreign balance-sheet translation variance minimal.\n\n' +
-          'Annual covenant compliance certificates filed with lending syndicates confirmed zero event-of-default waivers or debt-ratio amendments across all four FY2025 quarters.',
+          '## FY2025 coupon coverage and revolving credit\n' +
+          'The synthetic revolving credit agreement calls for positive net cash and an interest coverage ratio above 8.0x. Horizon ended FY2025 with $7,330 million of net cash and $750 million of undrawn credit maturing in FY2029.\n' +
+          '\n' +
+          'At year-end principal balances, the three fixed-rate instruments imply annual coupons of $26.24 million, $25.81 million and $20.80 million. That is $72.85 million a year.\n' +
+          '\n' +
+          "Using FY2025 operating income as a proxy for EBIT gives illustrative coupon coverage of $6,420M / $72.85M = 88.13x. The schedule omits actual interest expense and the lender's adjustments. It cannot establish audited interest coverage or covenant compliance.",
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -1147,8 +1212,10 @@ export const DOCUMENTS = Object.freeze([
         label: 'DEBT2025-P3',
         text:
           '## Foreign-Exchange Billing Mix & Hedging Guardrail (FY2025)\n' +
-          'Currency Exposure: 94 percent of FY2025 consolidated billings settled in USD ($13,931 million) directly matching domestic foundry contracts.\n\n' +
-          'The remaining 6 percent ($889 million) settled in EUR and GBP under rolling 90-day forward currency collars covering sovereign European research builds.\n\n' +
+          'In this synthetic FY2025 example, billings happened to total $14,820 million. Customers settled 94 percent in USD (about $13,931 million).\n' +
+          '\n' +
+          'Customers settled the other 6 percent (about $889 million) in EUR and GBP under rolling 90-day forward currency collars.\n' +
+          '\n' +
           'Zero percent settled in Japanese Yen (JPY), and management issued zero Yen-denominated profit targets in any FY2025 disclosure.',
         tables: Object.freeze([]),
       }),
@@ -1156,12 +1223,12 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 4,
         label: 'DEBT2025-P4',
         text:
-          '## Scheduled Principal Amortization & Investment-Grade Rating Profile (FY2025)\n' +
-          'No scheduled bond maturity falls due before FY2027, giving treasury operations multi-year cash allocation flexibility across wafer reservations and cleanroom expansion.\n\n' +
-          'Interest income earned on $8,950 million of cash and short-term Treasury securities exceeded gross interest expense on the $1,620 million debt stack throughout FY2025.\n\n' +
-          'Treasury policy limits counterparty money-market concentration to A-1/P-1 sovereign and short-duration U.S. government obligations under daily mark-to-market oversight.\n\n' +
-          'Leverage metrics closed FY2025 at 0.25x gross debt to operating income, maintaining investment-grade covenant headroom across all reporting periods.\n\n' +
-          'Treasury derivative disclosures confirm zero speculative currency positions outside 90-day forecasted EUR and GBP billing settlements.',
+          '## FY2025 debt maturities and liquidity\n' +
+          'Senior Notes Series A mature in 2027, the Cleanroom Term Facility in 2028 and Senior Notes Series B in 2029. Horizon reduced principal by $100 million, $100 million and $70 million respectively between FY2024 and FY2025.\n' +
+          '\n' +
+          'Gross debt of $1,620 million equaled 0.25x operating income of $6,420 million. Interest income of $290 million exceeded the $72.85 million annual coupon estimate based on closing balances. The example supplies no quarterly interest expense series.\n' +
+          '\n' +
+          'Treasury limits currency hedges to 90 days of expected EUR and GBP settlements.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -1414,9 +1481,9 @@ export const DOCUMENTS = Object.freeze([
         label: 'ANY-EVAL-P3',
         text:
           '## Ray Data Ingestion, Parquet Decoupling, Prefix Caching & Multi-Level Cache\n' +
-          'Heterogeneous Ray Data Pipelines stream elastic CPU parsing actors into stateful GPU embedding actors, saving Parquet checkpoints before idempotent bulk vector-DB ingestion so transient DB errors never waste GPU hours.\n\n' +
-          'Serving TTFT Optimization combines vLLM automatic prefix caching, static-before-dynamic prompt ordering, Ray Serve `PrefixCacheAffinityRouter`, FP8 quantization, and 2-4 token n-gram speculative decoding.\n\n' +
-          'Multi-Level Caching layers an Embedding Cache, Semantic Cache (`cos > 0.95` — always include fiscal years such as 2024 vs 2025 in cache keys!), and Generation Cache with CMS webhook purges.\n\n' +
+          'During ingestion, Ray Data sends pages from CPU parsers to GPU embedding actors. A Parquet checkpoint holds the vectors so a failed database write can retry without encoding the pages again.\n\n' +
+          'At request time, PrefixCacheAffinityRouter favors a replica with a matching prompt prefix. Reusing that prefix can shorten the time to first token (TTFT). The Parquet checkpoint matters to ingestion, a separate job.\n\n' +
+          'Reusing an embedding skips encoding. Reusing a complete answer needs the same question, qualifiers and evidence version, with a new access check. A common prompt prefix can save work even when the answers differ.\n\n' +
           'Version-stamped cache keys let teams cut over rebuilt vector indexes atomically without stale-read race windows.\n\n' +
           '### Elastic CPU-to-GPU Backpressure Pacing\n' +
           'Decoupling stateful Parquet embedding buffers between parsing actors and vector stores keeps expensive GPU queues saturated without losing crash progress.',
@@ -1520,15 +1587,15 @@ export const DOCUMENTS = Object.freeze([
         label: 'HW-SERVE-P1',
         text:
           '# Heterogeneous Ingestion Pools & LLM Serving TTFT Benchmarks\n' +
-          'Balanced RAG cluster sizing matches each stage to its compute bottleneck: CPU workers execute PDF decoding, OCR layout parsing, table serialization, and chunking (3-4 CPU workers per stateful GPU embedding actor prevents GPU idle stalls).\n\n' +
-          'On a 24 GB GPU + DDR5 host serving 1,500-2,048 token RAG prompts at 25 QPS, combining FP8 quantization (45 percent KV-cache memory saving vs FP16), stateful `PrefixCacheAffinityRouter` at 75 percent prefix hit rate, and 20 percent semantic bypass cuts Time To First Token (TTFT) from 680 ms down to 180 ms.\n\n' +
+          'This simulation starts after ingestion. A user asks about a filing and waits for the first token of an answer. The CPU has already parsed the pages and the GPU has encoded them.\n\n' +
+          'In this invented example, the wait falls from 680 ms to 290 ms when a prefix cache is available. The 180 ms row also changes precision, prefix routing and speculative decoding. The table cannot tell us what any one of those changes saved.\n\n' +
           '| Serving Configuration | Precision | Prefix Hit % | TTFT (ms) | KV Saving % |\n' +
           '| --- | --- | ---: | ---: | ---: |\n' +
           '| Baseline Stateless | FP16 | 0% | 680 | 0% |\n' +
           '| Prefix Cache Only | FP16 | 75% | 290 | 0% |\n' +
           '| FP8 + Prefix Router + Spec | FP8 | 75% | 180 | 45% |\n\n' +
-          'Prefix affinity routing eliminates redundant KV recomputation across replicas when concurrent analysts inspect shared FY2025 filings.\n\n' +
-          'PagedAttention blocks share system-prompt and corpus-evidence prefixes cleanly across concurrent analyst WebSockets without copying memory.',
+          'A router can prefer a replica that already holds the prefix. A busy replica may still make the next user wait.\n\n' +
+          'All three rows assume the model runs. A service returning an entire saved answer takes a different path.',
         tables: Object.freeze([TABLES_BY_ID['tbl-gpu-serving']]),
       }),
       Object.freeze({
@@ -1995,10 +2062,9 @@ export const DOCUMENTS = Object.freeze([
         label: 'POL-CACHE-P1',
         text:
           '# Semantic Cache Stale-Read Hazards & Mandatory Year-Qualifier Keys\n' +
-          'Semantic caching matches new user queries against stored embeddings when cosine similarity exceeds 0.95.\n\n' +
-          'However, queries differing only by a single qualifier—such as "FY2024 Data Center revenue" versus "FY2025 Data Center revenue"—exceed 0.97 embedding similarity while demanding completely different answers.\n\n' +
-          'Mandatory Qualifier Rule: Any semantic cache key MUST include extracted fiscal periods, region filters, and RBAC tenant scope hashes, OR bypass semantic cache completely when temporal qualifiers differ.\n\n' +
-          'High semantic cache thresholds never compensate for mismatched fiscal period metadata or outdated document revisions.',
+          'A high cosine score can suggest a saved answer. It cannot say which column the reader needs.\n\n' +
+          'FY2024 Data Center revenue and FY2025 Data Center revenue share most of their words. Their similarity depends on the encoder and its index. Even identical wording can refer to different periods when the dates come from a filter.\n\n' +
+          'First check the current permission. In this example, reuse requires the same question, entity, measure, reporting period and duration, unit, report revision and reader scope. If a required detail is missing, clarify it before returning a number.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -2063,17 +2129,23 @@ export const DOCUMENTS = Object.freeze([
         label: 'CAPEX25-P1',
         text:
           '# FY2025 Capital Expenditure & Test Capacity Allocation Schedule\n' +
-          'Horizon Photonics deployed $740 million of capital expenditures across cleanroom metrology, optical test capacity, and regional sovereign spares depots during FY2025 (up from $520 million in FY2024).\n\n' +
+          'Horizon Photonics spent $740 million on four capital programs in FY2025, up from $520 million in FY2024. The first three programs account for $670 million. Reliability Burn-In Ovens add the remaining $70 million.\n' +
+          '\n' +
           '| Capital Allocation Program | FY2025 ($M) | FY2024 ($M) | Capex Share % |\n' +
           '| --- | ---: | ---: | ---: |\n' +
           '| Optical Lithography Testers | 310 | 210 | 41.89% |\n' +
           '| Cleanroom Optical Benches | 220 | 160 | 29.73% |\n' +
           '| Sovereign Spares Depots | 140 | 95 | 18.92% |\n' +
-          '| Reliability Burn-In Ovens | 70 | 55 | 9.46% |\n\n' +
-          'Optical Lithography Testers absorbed $310 million (41.89 percent of FY2025 capex) to expand automated wafer-level waveguide alignment throughput ahead of hyperscale builds.\n\n' +
-          'Cleanroom Optical Benches ($220 million, 29.73 percent) and Sovereign Spares Depots ($140 million, 18.92 percent) scaled assembly capacity while keeping Reliability Burn-In Ovens disciplined at $70 million.\n\n' +
-          'Consolidated capital allocation ratios prioritized automated alignment throughput across existing Taiwan and Singapore cleanrooms over brick-and-mortar shell construction during FY2025.\n\n' +
-          'Scheduled equipment installation milestones kept incremental manufacturing wafer-sort turnaround under ten business days during Q4 FY2025 optical switch volume acceleration runs.\n\n' +
+          '| Reliability Burn-In Ovens | 70 | 55 | 9.46% |\n' +
+          '\n' +
+          'Optical Lithography Testers absorbed $310 million (41.89 percent of FY2025 capex) to expand automated wafer-level waveguide alignment throughput ahead of hyperscale builds.\n' +
+          '\n' +
+          'Cleanroom Optical Benches ($220 million) and Sovereign Spares Depots ($140 million) accounted for 29.73 percent and 18.92 percent of FY2025 capex. Reliability Burn-In Ovens accounted for 9.46 percent.\n' +
+          '\n' +
+          'Consolidated capital allocation ratios prioritized automated alignment throughput across existing Taiwan and Singapore cleanrooms over brick-and-mortar shell construction during FY2025.\n' +
+          '\n' +
+          'Scheduled equipment installation milestones kept incremental manufacturing wafer-sort turnaround under ten business days during Q4 FY2025 optical switch volume acceleration runs.\n' +
+          '\n' +
           'Long-horizon tooling leases remained zero across cleanroom optical bench builds, reflecting conservative balance-sheet asset ownership directly backed by internal operating cash generation.',
         tables: Object.freeze([TABLES_BY_ID['tbl-capex-fy2025']]),
       }),
@@ -2081,17 +2153,12 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 2,
         label: 'CAPEX25-P2',
         text:
-          '## Committed Backlog Conversion & Multi-Quarter Prepayments (FY2025)\n' +
-          'Committed non-cancellable optical interconnect backlog exiting FY2025 totaled $3,980 million across Tier-1 cloud operators and sovereign research campuses, up 61 percent year over year.\n\n' +
-          'Long-term wafer foundry capacity prepayments stood at $490 million at FY2025 fiscal close, reserving epitaxy laser dies and glass substrate capacity across partner cleanrooms.\n\n' +
-          'Backlog conversion models schedule 72 percent of closing commitments for physical factory release inside the following twelve calendar months.\n\n' +
-          'Prepayment amortization reduces per-unit Data Center Compute wafer costs proportionally as committed volume thresholds clear monthly audit milestones.\n\n' +
-          'Contractual backlog covenants enforce quarterly take-or-pay cancellation fees protecting booked wafer substrate inventory against sudden customer hyperscale delivery deferrals.\n\n' +
-          'Sovereign research customers increased multi-year spare transceiver commitments by 44 percent during late FY2025 as national GPU centers locked in optical delivery windows.\n\n' +
-          '### Rolling 12-Month Factory Conversion Reconciliation\n' +
-          'Financial controllers compare scheduled cleanroom substrate lot releases weekly against committed non-cancellable purchase order schedules.\n\n' +
-          '### Regional Consignment Spares Replacement Compliance\n' +
-          'Forward-deployed optical transceiver spares stored inside European and Asian colocation cages ensure hardware replacements clear contractual latency windows.',
+          '## FY2025 committed optical backlog and supply prepayments\n' +
+          'At year-end, $3,980 million of the $6,420 million in remaining performance obligations (RPO) covered non-cancellable optical interconnect orders. That subset grew 61 percent year over year. Horizon scheduled 72 percent of the subset for factory release within twelve months.\n' +
+          '\n' +
+          'For the entire order book, Horizon expected to recognize $4,590 million in the following 12 months. A factory release date alone does not establish when the customer accepts a shipment.\n' +
+          '\n' +
+          'Horizon also held $490 million in wafer foundry prepayments at the end of FY2025. Those deposits reserve laser dies and glass substrate capacity from suppliers. They sit outside customer backlog.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -2099,14 +2166,21 @@ export const DOCUMENTS = Object.freeze([
         label: 'CAPEX25-P3',
         text:
           '## Automated Asset Depreciation & Free Cash Generation Discipline\n' +
-          'Cleanroom test equipment depreciates straight-line over five-year useful asset lives, totaling $285 million in FY2025 cost-of-revenue depreciation charges.\n\n' +
-          'Even after funding $740 million of capital intensity, Horizon Photonics expanded free cash flow margin while keeping total gross balance-sheet debt at $1,620 million.\n\n' +
-          'Test floor utilization averaged 92 percent across calibrated automated coupling cells, avoiding idle depreciation drag on gross margins.\n\n' +
-          'Spare parts consigned to European and Pacific regional colocation hubs cut customer cluster downtime under contractual four-hour SLA replacement tiers.\n\n' +
-          'Fixed-asset verification teams execute semi-annual physical serial audits confirming cleanroom burn-in rack placements match ERP asset depreciation ledgers.\n\n' +
-          'Accelerated tax depreciation incentives across sovereign packaging lines partially offset incremental cash tax outflows generated by record FY2025 operating profits.\n\n' +
+          'Cleanroom test equipment depreciates straight-line over five-year useful asset lives, totaling $285 million in FY2025 cost-of-revenue depreciation charges.\n' +
+          '\n' +
+          'After $740 million in capex and $80 million in other cash investment, free cash flow was $4,790 million. That represents 32.3 percent of FY2025 revenue, up from 31.5 percent in FY2024. Year-end debt was $1,620 million.\n' +
+          '\n' +
+          'Test floor utilization averaged 92 percent across calibrated automated coupling cells, avoiding idle depreciation drag on gross margins.\n' +
+          '\n' +
+          'Spare parts consigned to European and Pacific regional colocation hubs cut customer cluster downtime under contractual four-hour SLA replacement tiers.\n' +
+          '\n' +
+          'Fixed-asset verification teams execute semi-annual physical serial audits confirming cleanroom burn-in rack placements match ERP asset depreciation ledgers.\n' +
+          '\n' +
+          'Accelerated tax depreciation incentives across sovereign packaging lines partially offset incremental cash tax outflows generated by record FY2025 operating profits.\n' +
+          '\n' +
           '### Five-Year Straight-Line Optical Bench Depreciation\n' +
-          'Tracking calibrated utilization ratios above ninety percent confirms automated cleanroom coupling lines absorb capital depreciation schedules smoothly.\n\n' +
+          'Tracking calibrated utilization ratios above ninety percent confirms automated cleanroom coupling lines absorb capital depreciation schedules smoothly.\n' +
+          '\n' +
           '### Dual-Treasury Capital Milestone Disbursements\n' +
           'Requiring signed optical test-cell acceptance certificates alongside treasury sign-off prevents premature capital wires across foundry build schedules.',
         tables: Object.freeze([]),
@@ -2116,12 +2190,18 @@ export const DOCUMENTS = Object.freeze([
         label: 'CAPEX25-P4',
         text:
           '## Foundry Cleanroom Milestone Sign-Off & Audit Controls (FY2025)\n' +
-          'Capital release gates compel dual sign-off from cleanroom manufacturing engineering and corporate treasury prior to wiring equipment milestone disbursements.\n\n' +
-          'Every installed Optical Lithography Tester undergoes certified sub-micron thermal drift verification before depreciation begins on financial statements.\n\n' +
-          'FY2025 capex disclosures reconcile cleanly against the $740 million consolidated cash flow statement investing line without off-balance-sheet leases.\n\n' +
-          'Management keeps capital horizon guidance scoped strictly to committed rolling four-quarter cleanroom outlays.\n\n' +
-          'Treasury capital budgeting enforces strict ROI payback horizons under 24 months for incremental test handlers across both CPO-800G and 1.6-terabit optical packaging lines.\n\n' +
-          'Quarterly board audit packets trace every $10 million cleanroom expenditure tranche directly to verified supplier factory acceptance certificates.\n\n' +
+          'Capital release gates compel dual sign-off from cleanroom manufacturing engineering and corporate treasury prior to wiring equipment milestone disbursements.\n' +
+          '\n' +
+          'Every installed Optical Lithography Tester undergoes certified sub-micron thermal drift verification before depreciation begins on financial statements.\n' +
+          '\n' +
+          'The equipment and depot schedule covers $740 million in FY2025 capex. The free cash flow calculation deducts an additional $80 million of other cash investment once.\n' +
+          '\n' +
+          'Management keeps capital horizon guidance scoped strictly to committed rolling four-quarter cleanroom outlays.\n' +
+          '\n' +
+          'Treasury capital budgeting enforces strict ROI payback horizons under 24 months for incremental test handlers across both CPO-800G and 1.6-terabit optical packaging lines.\n' +
+          '\n' +
+          'Quarterly board audit packets trace every $10 million cleanroom expenditure tranche directly to verified supplier factory acceptance certificates.\n' +
+          '\n' +
           'Multi-year sovereign depot expansion schedules balance bonded customs staging requirements cleanly across Frankfurt, Dublin, and Tokyo logistics warehouses.',
         tables: Object.freeze([]),
       }),
@@ -2355,72 +2435,52 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 1,
         label: 'FIN-GMB-P1',
         text:
-          '# FY2024 to FY2025 Consolidated Gross Margin Basis-Point Bridge\n' +
-          'Consolidated GAAP gross margin expanded 500 basis points from 66.40% in FY2024 to 71.40% in FY2025, driven primarily by Co-Packaged 800G Silicon Mix (+340 bps) and InP Wafer Epitaxy Yield Improvement (+190 bps).\n\n' +
+          '# FY2024 to FY2025 consolidated gross margin basis-point bridge\n' +
+          'In this synthetic schedule, gross margin rose from 67.16% in FY2024 to 72.00% in FY2025. The displayed margins differ by 484 basis points. The opening row has zero impact because its cumulative margin sets the baseline.\n' +
+          '\n' +
           '| Margin Bridge Driver | Impact (bps) | Cumulative GM % | Primary Cost Center |\n' +
           '| --- | ---: | ---: | --- |\n' +
-          '| FY2024 Baseline Gross Margin | 6640 | 66.40% | Baseline |\n' +
-          '| Co-Packaged 800G Silicon Mix | +340 | 69.80% | Data Center Fab |\n' +
-          '| InP Wafer Epitaxy Yield Improvement | +190 | 71.70% | Cleanroom Line 3 |\n' +
-          '| Cleanroom Depreciation Step-Up | -115 | 71.20% | Test Equipment |\n' +
-          '| Sovereign Assembly Tariffs | -45 | 70.75% | Customs Reserve |\n\n' +
-          'Cleanroom depreciation stepped up by -115 bps as metrology racks entered service in Q2 FY2025, partially offset by +65 bps of substrate freight consolidation.',
+          '| FY2024 Baseline Gross Margin | 0 | 67.16% | Baseline |\n' +
+          '| Co-Packaged 800G Silicon Mix | +340 | 70.56% | Data Center Fab |\n' +
+          '| InP Wafer Epitaxy Yield Improvement | +190 | 72.46% | Cleanroom Line 3 |\n' +
+          '| Substrate Freight Optimization | +65 | 73.11% | Supply Logistics |\n' +
+          '| Cleanroom Depreciation Step-Up | -115 | 71.96% | Test Equipment |\n' +
+          '| Sovereign Assembly Tariffs | -45 | 71.51% | Customs Reserve |\n' +
+          '| Optical Binning Scrap Offset | +35 | 71.86% | QA Calibration |\n' +
+          '| Warranty Reserve Adjustment | +30 | 72.16% | Field Service |\n' +
+          '| Unallocated bridge difference | -16 | 72.00% | Unassigned |\n' +
+          '\n' +
+          'Co-Packaged 800G Silicon Mix added 340 bps. The Cleanroom Depreciation Step-Up reduced margin by 115 bps when test equipment entered service. Seven named drivers net to +500 bps, leaving a -16 bps unallocated difference against the displayed change.',
         tables: Object.freeze([TABLES_BY_ID['tbl-margin-bridge-fy2025']].filter(Boolean)),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'FIN-GMB-P2',
         text:
-          '## Overhead Absorption & Fab Scrap Control\n' +
-          'Cleanroom Line 3 increased usable laser die per indium phosphide wafer from 74.2% in FY2024 to 86.1% across FY2025 production lots, capturing 190 basis points of margin uplift.\n\n' +
-          'Higher optical binning yields trimmed rework labor hours per shipment lot and lowered variable resin scrap expenses across domestic and European cleanroom sites.\n\n' +
-          'Test socket wear rates improved 18% after thermal chuck redesigns, reducing consumables variance per tested module cleanly within budgeted manufacturing overhead bands.\n\n' +
-          'Cleanroom wafer cassette tracking logs every die-sort bin transition inside immutable ERP work-order ledgers linked to physical lot barcodes.\n\n' +
-          'Reconciling overhead absorption across multiple cleanroom lines isolates fixed depreciation charges from variable packaging chemical consumption per shipped unit.\n\n' +
-          'Supervisory engineering reviews audit scrape-recovery yields weekly to verify margin basis-point gains trace cleanly back to hardware yield telemetry.\n\n' +
-          'Precision wafer-probe voltage binning isolates high-speed 224G PAM4 optical lanes before substrate ball-grid-array attachment locks die onto organic interposers.\n\n' +
-          'Cleanroom environmental particle counters gate sub-micron alignment benches automatically whenever differential HEPA pressure slips below ISO Class 4 thresholds.\n\n' +
-          'Standard cost accounting rolls quarterly precious-metal scrap credits directly into packaging variance accounts using weighted FIFO inventory valuation.\n\n' +
-          'Capital depreciation models schedule 60-month straight-line write-downs across automated burn-in chambers and deterministic bit-error-rate test racks.\n\n' +
-          '### Epitaxy Lot Reconciliation & Yield Variance Controls\n' +
-          'Automated metrology benches log wafer bow, lattice strain, and active laser threshold current across every boule slice before cleaving optical waveguides. Statistical outlier lots trigger quarantined optical burn-in sampling while engineering teams isolate chamber gas flow drift across epitaxy reactors cleanly.\n\n' +
-          '### Cleanroom Scrap Credit & Absorption Reconciliations\n' +
-          'Weighted FIFO ERP scrap credits reconcile physical precious-metal reclamation receipts against budgeted submount rework rates across every fiscal close without co-mingling non-recurring tooling write-offs.',
+          '## Yield and cost per usable die\n' +
+          'The share of usable laser dies on Cleanroom Line 3 rose from 74.2% in FY2024 to 86.1% in FY2025. This 11.9 percentage point increase measures physical yield. The synthetic margin bridge assigns 190 basis points of gross margin improvement to InP Wafer Epitaxy Yield Improvement.\n' +
+          '\n' +
+          'Optical binning reduced rework and scrap, adding another 35 basis points. New metrology racks carry a five-year depreciation schedule. The cleanroom depreciation step-up reduced the bridge by 115 basis points.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'FIN-GMB-P3',
         text:
-          '## Tariff Reserve & Logistics Optimization\n' +
-          'Sovereign customs reserve accruals reduced gross margin by 45 basis points during second-half shipments as bonded assembly transit routes shifted toward direct air charter corridors.\n\n' +
-          'Consolidated regional warehousing eliminated duplicate cold-chain re-inspections and contributed 65 basis points of inbound substrate freight savings during FY2025.\n\n' +
-          'Finance reconciles every manufacturing cost variance ledger against physical ERP bill-of-material lot receipts on a locked fiscal cutoff calendar.\n\n' +
-          'Bonded corridor transit telemetry tracks customs hold duration across regional hubs so tariff accrual estimates match actual commercial invoice clearing dates.\n\n' +
-          'Long-horizon ocean freight hedges dampen seasonal spot-rate swings on passive aluminum optical housing deliveries entering regional assembly centers.\n\n' +
-          'Treasury controllers segregate duty-drawback recoverables from quarterly GAAP gross margin schedules until foreign export verification closes.\n\n' +
-          'Air-charter slot hedging reserves priority temperature-controlled pallet capacity across peak hyperscale quarter-end shipment waves.\n\n' +
-          'Inbound ceramic ferrule suppliers certify lot optical flatness interference maps electronically before bonded warehouse gates release payment triggers.\n\n' +
-          'Customs tariff audits verify harmonized schedule codes across coherent digital signal processors versus passive fiber patch cords cleanly.\n\n' +
-          '### Customs Harmonized Coding & Bonded Freight Settlement\n' +
-          'Cross-border customs filings segregate high-speed coherent DSP modules from passive stainless-steel bulkhead optics cleanly so tariff reserve accruals reflect exact port inspection rates per quarterly shipping manifest. Reconciling bonded warehouse clearing timestamps prevents duplicate accrued customs reserve entries across quarter cutoffs.\n\n' +
-          '### Forward Logistic Capacity Reservation Ledger\n' +
-          'Cold-chain air freight slot allocations lock temperature stability within two degrees Celsius across peak quarter-end cloud cluster handoffs while capping emergency courier expedite surcharges. Weekly finance audits match contracted pallet slot utilization against physical charter departure receipts.',
+          '## Tariff reserves and freight savings\n' +
+          'Consolidating warehouse inspections saved 65 basis points of gross margin on inbound substrate freight in FY2025. Customs reserves on sovereign assembly shipments cost 45 basis points. Together these two items added 20 basis points.\n' +
+          '\n' +
+          'The bridge also contains a separate 30 basis point warranty reserve adjustment. Lower early-life replacement claims reduced the reserve. Each adjustment enters the bridge once.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'FIN-GMB-P4',
         text:
-          '## Margin Variance Audit Controls\n' +
-          'Quarterly warranty reserve accruals remained bounded at +30 bps net reversal due to lower early-life transceiver field replacement claims.\n\n' +
-          'Gross margin bridge reconciliations explicitly keep FY2024 baseline figures isolated from FY2025 drivers to prevent cross-period numerator distortion in automated table retrieval.\n\n' +
-          'Internal financial reporting policies mandate dual-sign-off on any cumulative basis-point bridge restatement affecting product-mix or depreciation buckets.\n\n' +
-          'Structured reporting tables pin exact unit identifiers (basis points vs percentage margin) alongside column headers so deterministic SQL tools compute exact deltas without rounding drift.\n\n' +
-          '### Isolating Mix Gains From Process Depreciation\n' +
-          'Maintaining distinct basis-point waterfall lines guarantees analyst automation never confuses recurring silicon mix tailwinds with temporary depreciation adjustments.\n\n' +
-          '### Automated Reconciliation Against Cost-of-Revenue Ledgers\n' +
-          'Batch close validation runs sum individual basis-point bridge contributors cleanly back to headline GAAP margin expansion within 1 bp tolerance.',
+          '## Reconciling the bridge to annual gross profit\n' +
+          'The annual statements show $6,320 million of gross profit on $9,410 million of revenue in FY2024 and $10,670 million on $14,820 million in FY2025. Subtracting the unrounded ratios gives an increase of 483.47 basis points.\n' +
+          '\n' +
+          'Rounding the two margins first gives 67.16% and 72.00%, a difference of 484 basis points. Rounding accounts for about 0.53 basis points. The seven drivers add to 500 basis points. The remaining -16 bps in the displayed bridge is unallocated. The example provides no evidence for assigning that difference to a particular cost center.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -2428,7 +2488,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'fin-q4-fy2025-backlog',
-    title: 'Horizon Photonics — FY2025 Remaining Performance Obligation (RPO) & Backlog',
+    title: 'Horizon Photonics — FY2025 Remaining Performance Obligation (RPO) and expected recognition over the next 12 months',
     collection: 'financial',
     fiscalPeriod: 'FY2025',
     docType: 'synthetic-backlog-disclosure',
@@ -2437,62 +2497,47 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 1,
         label: 'FIN-RPO-P1',
         text:
-          '# Remaining Performance Obligation (RPO) & Shipped Backlog Progression\n' +
-          'Remaining Performance Obligation (RPO) ended Q4 FY2025 at $6,420 million, up from $4,280 million at Q1 FY2025, with quarterly cancellation rates declining from 0.4% to 0.2%.\n\n' +
+          '# FY2025 remaining performance obligations (RPO) and expected recognition\n' +
+          'Booked Backlog ($M) shows outstanding customer commitments at each quarter end. Recognized ($M) is the portion Horizon expected to recognize as revenue over the next 12 months from that date. The forecast windows overlap.\n' +
+          '\n' +
           '| Quarter Horizon | Booked Backlog ($M) | Recognized ($M) | Cancellation % |\n' +
           '| --- | ---: | ---: | ---: |\n' +
           '| Q1 FY2025 Ending | 4280 | 2910 | 0.4% |\n' +
           '| Q2 FY2025 Ending | 4890 | 3340 | 0.3% |\n' +
           '| Q3 FY2025 Ending | 5640 | 3980 | 0.2% |\n' +
-          '| Q4 FY2025 Ending | 6420 | 4590 | 0.2% |\n\n' +
-          'Sovereign Optics Pool multi-year frame commitments represented $1,150 million of ending backlog with zero scheduled cancellations.',
+          '| Q4 FY2025 Ending | 6420 | 4590 | 0.2% |\n' +
+          '\n' +
+          'At Q4 FY2025 close, Horizon expected to recognize $4,590 million of its $6,420 million backlog over the next 12 months. Actual revenue during Q4 FY2025 was $4,280 million.',
         tables: Object.freeze([TABLES_BY_ID['tbl-backlog-quarterly']].filter(Boolean)),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'FIN-RPO-P2',
         text:
-          '## Recognition Timing & Customer Deposit Schedules\n' +
-          'Approximately 71.5% of ending Q4 FY2025 RPO converts into recognized shipments within twelve months, while long-lead cleanroom test spares amortize over 24 to 36 months.\n\n' +
-          'Customer capacity deposits sit within deferred liabilities until factory acceptance sign-off transfers control cleanly under revenue recognition policy.\n\n' +
-          'Recognition cutoff controls verify signed shipping bills of lading and optical calibration certificates before releasing quarterly revenue entries from RPO buckets.\n\n' +
-          'Multi-year spares tranche obligations carry explicit calendar delivery windows mapped across quarterly service fulfillment schedules.\n\n' +
-          'Deferred warranty contract balances recognize ratably across 36-month field-replacement SLA coverage terms after customer hardware commission sign-off.\n\n' +
-          'Enterprise billing ledgers match shipped chassis serial barcodes directly against milestone acceptance receipts inside Oracle ERP sub-ledgers.\n\n' +
-          'Quarterly revenue assurance auditors sample top-twenty shipments to confirm contract terms carry zero unapproved side-letter price protection clauses.\n\n' +
-          '### Multi-Quarter Performance Obligation Release Schedule\n' +
-          'Factory witness inspection packets verify loopback receiver sensitivity and bit-error-rate margins prior to converting customer deposits from balance-sheet deferred liabilities into recognized quarter shipments.\n\n' +
-          '### Contract Modification & Swap Allocation Accounting\n' +
-          'Schedule pull-forward addenda require reciprocal treasury credit reviews and formal ERP amendment versioning before pulling committed silicon wafer capacity ahead of prior baseline customer slots.',
+          '## Expected recognition and customer deposits\n' +
+          'At Q4 FY2025 close, $4,590 million divided by $6,420 million gives a 71.5% expected recognition rate over the next 12 months. The remaining $1,830 million falls beyond that horizon. Some spares agreements run for 24 to 36 months.\n' +
+          '\n' +
+          'Customer deposits remain liabilities until Horizon satisfies the relevant performance obligations. Hardware orders require customer acceptance. Warranty services follow their own coverage schedules. The projections describe timing as estimated at each quarter end.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'FIN-RPO-P3',
         text:
-          '## Tranche Breakdown & Delivery Covenants\n' +
-          'Non-cancellable multi-year spares agreements reached $980 million backed by minimum quarterly draw-down covenants and standby letters of credit.\n\n' +
-          'Regional enterprise campus switch commitments accounted for $740 million of scheduled backlog across distribution partners.\n\n' +
-          'Letters of credit backing multi-year Sovereign Optics Pool schedules require annual collateral review by treasury risk committees.\n\n' +
-          'Distributor sell-through telemetry reconciles hub inventory drawdowns separately from factory-direct hyperscale cluster build deliveries.\n\n' +
-          '### Distributor Inventory Audit & Sell-Through Visibility\n' +
-          'Channel portal telemetry matches downstream campus reseller activation keys with quarterly warehouse replenishment deliveries to enforce strict sell-through rather than channel-stuffing revenue cutoffs.\n\n' +
-          '### Sovereign Optics Standby Reserve Tranches\n' +
-          'Long-horizon sovereign optics pools maintain pre-tested warm spares inside bonded regional vaults under multi-year availability covenants backed by quarterly standby service billings.',
+          '## Examples within the year-end order book\n' +
+          'The Q4 FY2025 backlog included $1,150 million in Sovereign Optics Pool commitments, $980 million in multi-year spares agreements and $740 million of campus switch commitments. These descriptions cover selected contracts and may overlap.\n' +
+          '\n' +
+          'The $3,980 million optical interconnect subset at year-end is a separate classification by product. The same dollar amount appears in the Q3 estimate for recognition from the whole backlog over the following 12 months. The two figures have different dates and scopes.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'FIN-RPO-P4',
         text:
-          '## Backlog Quality & De-Booking Guardrails\n' +
-          'Every quarterly RPO ledger separates signed binding purchase orders from conditional framework letters of intent so retrieval queries never confuse pipeline interest with contracted backlog.\n\n' +
-          'Canceled slots require formal officer write-off before quarter close and appear directly in backlog variance schedules.\n\n' +
-          'Historical quarter comparisons across Q1 through Q4 FY2025 track backlog conversion velocity without mixing tentative uncontracted forecasts into recognized receipts.\n\n' +
-          'Automated audit assertions compare cumulative booked backlog changes against shipped revenue totals every fiscal period close.\n\n' +
-          'Rescheduling requests exceeding ninety days shift orders cleanly out of current-year RPO buckets into long-term deferred commitments.\n\n' +
-          'Customer credit limit utilization reviews run automatically prior to allocating constrained 800G cleanroom assembly bays.\n\n' +
-          'Backlog waterfall footnotes keep currency translation impacts isolated in constant-dollar USD millions so quarter comparisons never blur FX noise.',
+          '## Comparing quarterly backlog snapshots\n' +
+          'Booked backlog rose by $2,140 million between Q1 and Q4 FY2025. The expected amount for the following 12 months rose by $1,680 million. Quarterly cancellation rates fell from 0.4% to 0.2%.\n' +
+          '\n' +
+          'An order can appear in successive quarter-end snapshots. Adding the four forecasts happens to yield $14,820 million in this synthetic example, but can count the same commitment more than once. Actual annual revenue comes from the quarterly income figures. The backlog schedule omits new orders and contract changes needed for a complete roll-forward.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -2509,56 +2554,40 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 1,
         label: 'FIN-RD-P1',
         text:
-          '# FY2025 Research & Development Engineering Programs\n' +
-          'Research and development outlays totaled $1,420 million in FY2025, allocating $610 million to co-packaged silicon photonics mask sets, $440 million to coherent DSP firmware, and $370 million to reliability qualification labs.\n\n' +
-          'Reticle mask sets reaching tape-out freeze amortize ratably over 36 months across shipped wafer volume rather than immediate expensing upon delivery.',
+          '# FY2025 research and development expense\n' +
+          'Three programs accounted for $1,420 million of the $1,840 million in FY2025 R&D expense at Horizon Photonics ($610 million for co-packaged silicon photonics mask sets, $440 million for coherent DSP firmware and $370 million for reliability qualification labs). The remaining $420 million covered other R&D.\n' +
+          '\n' +
+          'The mask-set amount represents the expense charged to the program this year, including applicable amortization. It does not measure cash paid for new masks.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'FIN-RD-P2',
         text:
-          '## Firmware Validation & Cryogenic Reliability Labs\n' +
-          'Coherent DSP error-correction firmware teams automated bit-error-rate sweeps over simulated 120 km fiber spans using hardware-in-the-loop emulators.\n\n' +
-          'Third-party compliance chambers validate optical thermal cycling stability from minus 40 to plus 85 degrees Celsius prior to volume qualification.\n\n' +
-          'DSP link simulation traces verify chromatic dispersion tolerance and FEC overhead budgets under worst-case multi-vendor fiber plant impairments.\n\n' +
-          'Engineering reliability reports catalog mean-time-between-failure distributions across accelerated aging burn-in racks before tape-out sign-off.\n\n' +
-          'Automated electro-optical eye-diagram regression testers archive Eye-Width and TDECQ pass margins across every silicon stepping revision.\n\n' +
-          'Cryogenic chamber telemetry streams vibration and laser wavelength drift metrics to automated anomaly detectors during thousand-hour soak windows.\n\n' +
-          'Firmware continuous integration enforces deterministic static analysis across low-level DSP equalization register configuration tables.\n\n' +
-          '### Automated Chromatic Dispersion & Link Margin Regression\n' +
-          'Hardware-in-the-loop optical benches inject calibrated polarization-mode dispersion across 120 km fiber spools every nightly firmware build to catch numerical equalization overflow before silicon tape-out.\n\n' +
-          '### Mask Reticle Engineering Change Control\n' +
-          'Formal lithography mask revision sign-offs tie serialized GDSII checksums cleanly to capitalized reticle depreciation schedules across multi-year optical wafer ramps.',
+          '## Firmware validation and reliability labs\n' +
+          'The $440 million coherent DSP firmware program included hardware-in-the-loop tests over simulated 120 km fiber spans. Engineers measured bit-error rates and checked tolerance to chromatic dispersion. The $370 million reliability qualification program included thermal cycles from minus 40 to plus 85 degrees Celsius.\n' +
+          '\n' +
+          'These two programs together account for $810 million of FY2025 expense. Adding $610 million for the mask-set program brings the three-program subtotal to $1,420 million.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'FIN-RD-P3',
         text:
-          '## Capitalized Engineering Software & Test Infrastructure\n' +
-          'Internal factory-calibration control suites totaling $88 million met capitalization milestones after architectural feasibility sign-off.\n\n' +
-          'Routine production test fixture calibration remains classified as period manufacturing engineering support without balance-sheet deferral.\n\n' +
-          'Amortization schedules map capitalized mask sets across exact shipped wafer production runs, reviewing residual useful life quarterly.\n\n' +
-          'Internal software engineering ledgers separate new-architecture firmware prototypes from ongoing production defect-triage tickets cleanly.\n\n' +
-          'Reticle mask depreciation schedules align amortization tranches directly with projected 300 mm silicon wafer tape-out useful volumes.\n\n' +
-          'Third-party certification laboratory fees accrue cleanly by milestone test batch upon issuance of Telcordia optical compliance dossiers.\n\n' +
-          'Lab equipment spare laser sources capitalize under machinery accounts once installation calibration meets factory tolerance bands.\n\n' +
-          '### Cleanroom Lab Depreciation & Process Tax Credits\n' +
-          'Sub-micron probe stations and tunable external-cavity laser racks depreciate strictly along linear capital schedules separate from variable chemical process R&D tax credit filings.\n\n' +
-          '### Inter-Segment Engineering Transfer Pricing\n' +
-          'Shared coherent transceiver IP libraries allocate engineering hours transparently across Data Center Compute and Sovereign Optics business units using auditable engineering timecard ledgers.',
+          '## Capitalized software and mask amortization\n' +
+          "The example allocates the cost of capitalized reticle mask sets over 36 months from tape-out. Only the current year's charge enters the FY2025 program expense. The mask-set schedule gives no purchase price for the underlying assets.\n" +
+          '\n' +
+          'Horizon separately identified $88 million of factory calibration software that qualified for capitalization. That amount describes asset recognition. The example gives no payment date or cash flow classification for it. Adding it to R&D expense or to the cash investment deductions would overstate what the schedule establishes.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'FIN-RD-P4',
         text:
-          '## Tax Credit Offsets & Patent Escrow\n' +
-          'Domestic cleanroom process research credits reduced statutory income tax provision by $94 million during FY2025.\n\n' +
-          'Cross-licensing patent escrows remain segregated cleanly from recurring hardware royalty receipts.\n\n' +
-          'Statutory tax credit filings document cleanroom process chemistry milestones with timestamped laboratory validation notebooks.\n\n' +
-          'Research allocation disclosures align product family expense totals identically across segment footnotes and R&D functional line items.',
+          '## Research credits and income tax\n' +
+          'Cleanroom process research credits reduced the FY2025 income tax provision by $94 million. The operating expense line for research and development remains $1,840 million.\n' +
+          '\n' +
+          'With $2,410 million of selling, general and administrative expense, total operating expenses were $4,250 million. Subtracting this amount from $10,670 million in gross profit gives $6,420 million in operating income before the income tax provision.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -2576,8 +2605,9 @@ export const DOCUMENTS = Object.freeze([
         label: 'FIN-WF-P1',
         text:
           '# FY2026 Silicon Photonics Foundry Capacity Commitments\n' +
-          'Entering FY2026, Horizon Photonics executed $920 million in refundable wafer capacity reservations securing dedicated 300 mm silicon photonics lithography windows through calendar 2027.\n\n' +
-          'Shortfall take-or-pay penalty exposure caps strictly at 8.5 percent of undrawn quarterly wafer lots if cluster ramp schedules shift.',
+          'Entering FY2026, Horizon Photonics signed agreements for $920 million in refundable wafer capacity reservations securing 300 mm silicon photonics lithography windows through calendar 2027. The $490 million on the FY2025 schedule measures outstanding prepayments at the previous year-end.\n' +
+          '\n' +
+          'The shortfall penalty cap is 8.5 percent of the value of undrawn wafer lots in each quarter. The schedule does not specify how much capacity went unused.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -2613,18 +2643,10 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 4,
         label: 'FIN-WF-P4',
         text:
-          '## Financial Statement Presentation Distinction\n' +
-          'Capacity prepayments classify under non-current supply assets when wafer delivery windows extend beyond twelve fiscal months.\n\n' +
-          'Note that FY2026 supply contracts cover wafer reservations only and do not establish audited FY2027 consolidated net income guidance.\n\n' +
-          'Prepayment roll-forward schedules track cumulative draws against minimum quarterly volume commitments cleanly across balance-sheet footnotes.\n\n' +
-          'Refusal gates rely on explicit contractual boundaries so supply reservations are never extrapolated into unauthorized forward revenue guidance.\n\n' +
-          'Balance-sheet disclosures separate refundable supplier capacity deposits from non-refundable tooling design fees cleanly.\n\n' +
-          'Working capital reviews track inventory turns across finished optical modules versus strategic raw indium phosphide wafer stockpiles.\n\n' +
-          'Long-term purchase obligation maturity tables bucket cash commitments across twelve-month fiscal bands through FY2028.\n\n' +
-          '### Shortfall Penalty Bounds & Capacity Utilization Telemetry\n' +
-          'Contracted take-or-pay exposure floors cap maximum quarterly undrawn capacity penalties at 8.5 percent while preserving priority cleanroom lithography rescheduling rights.\n\n' +
-          '### Separation of Supply Commitments from Revenue Forecasts\n' +
-          'Accounting reviewers verify that capacity prepayments under non-current supply assets never leak into unsubstantiated forward income guidance claims inside RAG retrieval stores.',
+          '## Capacity reservation terms and financial reporting\n' +
+          'The FY2026 contracts set aside wafer capacity through calendar 2027. The synthetic schedule classifies deposits for delivery beyond twelve months as non-current supply assets. It separates refundable deposits from design fees.\n' +
+          '\n' +
+          'The 8.5 percent shortfall penalty applies to unused quarterly commitments. Applying that rate to all $920 million would assume every reservation went unused. The contract supplies neither realized penalties nor audited FY2027 consolidated net income guidance.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -2693,7 +2715,7 @@ export const DOCUMENTS = Object.freeze([
         text:
           '## Measuring Contextual Header Lift Without Leakage\n' +
           'Ablations track Recall@5, MRR, and false-period collisions against un-prefixed chunks on held-out queries.\n\n' +
-          'Strict provenance spans continue referencing raw source UTF-16 byte offsets rather than counting synthetic header prefix characters.\n\n' +
+          'The reader records UTF-16 code-unit offsets in the raw page. A context header can help search without moving those positions.\n\n' +
           '### Toggleable Header Ablation Verification\n' +
           'Evaluating identical query sweeps with contextual headers toggled off versus on demonstrates measurable cross-period precision improvement quantitatively. Structured provenance spans maintain identical byte alignments under both toggle modes cleanly inside local benchmarks.\n\n' +
           '### Preserving Byte-Exact Span Highlighters\n' +
@@ -2914,7 +2936,7 @@ export const DOCUMENTS = Object.freeze([
   // --- SYSTEMS (+8 -> 8 total) ---
   Object.freeze({
     id: 'sys-agent-continue-l1-l6',
-    title: 'Agent Continue v5.9.1 — 6-Layer L1–L6 Bridge & Bounded Self-Test',
+    title: 'Agent Continue v5.9.1 · A running bridge and a failed request',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -2923,57 +2945,47 @@ export const DOCUMENTS = Object.freeze([
         pageNumber: 1,
         label: 'SYS-AC-P1',
         text:
-          '# Agent Continue v5.9.1: L1–L6 Health Matrix & Bounded /ext/self-test\n' +
-          'Agent Continue connects browser MV3 automation across ChatGPT, OpenAI Your Dot (ChatGPT\'s cloud desktop agent), Gemini, and Claude to a loopback Windows host exposing 18 core PowerShell/file/PTY/SSH tools plus 8 toggleable Computer Use UIA tools (26 total).\n\n' +
-          'Additive L1–L6 status diagnostics separate browser extension permissions (L1), Task Scheduler bridge state (L2), persistent Cloudflare Workers or OpenAI Tunnel relays (L3), OAuth/pairing tokens (L4), 26-tool MCP execution (L5), and Kill Switch/revocation gates (L6).',
+          "# A running bridge and a failed request\n" +
+          "This Agent Continue v5.9.1 example starts with a Windows process that answers a health check. The browser extension still cannot use an agent tool. A running process answers only the first question. Can the extension pair with that process?\n\n" +
+          "In the pinned /ext/status handler, a request can reach the process and receive HTTP 403 with invalid_extension_token. The handler could not resolve the extension token. That response is enough to distinguish the failure from a process that never answered.\n\n" +
+          "The sample uses six layers of L1–L6 diagnostics. L1 covers browser permissions. L2 covers the local bridge process. L3 follows the relay. L4 checks the pairing used by the request. L5 asks whether a tool ran. L6 checks whether the operator paused or revoked access.\n\n" +
+          "The sample groups 18 core tools and 8 toggleable Computer Use tools. Those counts describe the example. The availability of an individual tool depends on the session and its permissions.",
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-AC-P2',
         text:
-          '## Bounded <5s Loopback Self-Test & Targeted Reboot Recovery\n' +
-          'One-click POST /ext/self-test validates 401 unauth denial, live echo + windows_status MCP execution, 404 unknown session ID rejection, public endpoint probe, revoked-token denial, and 423 BRIDGE_PAUSED lock checks within five seconds.\n\n' +
-          'Targeted reboot probes distinguish readyz 200 paired-token 401 (re-pair only) from tunnel drops and Task Scheduler stalls before recommending reinstalls.\n\n' +
-          'Concurrent loopback port checks across 39140..39150 complete under 450 ms so Connect Hub paints exact L1–L6 layer health pills instead of vague offline badges.\n\n' +
-          'Revoking tokens cascades cleanly across linked refresh families in OAuth 2.1 DCR storage.\n\n' +
-          'Stateless MCP compatibility preserves seamless handoffs while rejecting unknown non-empty Mcp-Session-Id headers with deterministic HTTP 404 errors.\n\n' +
-          'Watchdog scheduled tasks recover local loopback bindings cleanly across Windows logon sessions without demanding interactive UAC elevation prompts.\n\n' +
-          'OAuth 2.1 Dynamic Client Registration enforces strict client count bounds and per-minute rate limits against loopback registration floods.\n\n' +
-          'Redacted JSONL execution audit trails log every tool call principal, bounded timing receipt, and denied file-path boundary check safely.\n\n' +
-          '### Layer Isolation Between Local Bridge Daemon & Workers Relay\n' +
-          'Separating L2 Task Scheduler bridge readiness probes from L3 Cloudflare Workers OAuth 2.1 transport and L4 pairing checks lets operators repair single broken links without wiping local device secrets.\n\n' +
-          '### Constrained Consent & Tool Surface Boundaries\n' +
-          'Keeping 18 core headless shell/file/PTY/SSH tools strictly separated from 8 unlock-required UI Automation Computer Use tools guarantees safe headless operation even when display sessions lock.',
+          "## What POST /ext/self-test can establish\n" +
+          "In the POST /ext/self-test example, readiness shows that the bridge answered. Pairing checks the extension’s identity. The tool result shows what the requested operation returned.\n\n" +
+          "Consider a synthetic trace in which the local readiness check succeeds and /ext/status returns 403. Repeating the readiness check leaves the pairing question open. The relevant evidence is the response to the request that carried the extension token.\n\n" +
+          "Keep the host and request path fixed. In a second trace, the handler resolves the token. That removes this particular reason for rejection. The result of the requested tool call remains a separate observation.\n\n" +
+          "A diagnostic can also encounter an unknown session or a paused bridge. A status code has meaning together with its endpoint, the preceding action and the returned reason. Recording only the code loses this distinction.\n\n" +
+          "The project source link opens the status handler in a fixed revision. The two traces here illustrate how to reason about its condition. They are examples a reader can inspect without connecting to a device.",
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-AC-P3',
         text:
-          '## Paired-Button Gemini Consent Guard & Fake-IP Diagnosis\n' +
-          'Content script consent matching enforces visible paired Deny + Allow siblings on gem-banner and remy-confirmation-card surfaces alongside highRiskActionOptionPattern deny precedence.\n\n' +
-          'Defaulting remote transport to persistent Cloudflare Workers OAuth 2.1 relays eliminates ephemeral reboot URL churn while flagging TUN proxy Fake-IP DNS interception.\n\n' +
-          'Both HTTP relay handlers and OpenAI Tunnel stdio dispatch route cleanly through the unified mcp-security.mjs policy and Kill Switch guard.\n\n' +
-          'When PAUSED === true, tool invocations fail closed immediately with HTTP 423 BRIDGE_PAUSED without leaking secrets or partially executing commands.\n\n' +
-          'Computer Use UIA tools remain explicitly toggleable separate from the 18 core headless PowerShell, file, PTY, and OpenSSH tools.',
+          "## Which action did the agent actually attempt?\n" +
+          "Imagine a remote user asking the agent to read a file and then show a window. The first step can finish while the second waits for an interactive desktop. A single green badge would hide which result is still missing.\n\n" +
+          "The 18 core operations in this sample include file and process work. The 8 toggleable Computer Use operations interact with the desktop. An available tool name tells the reader what could be requested. The returned observation shows which request ran.\n\n" +
+          "Suppose the agent lists a file and the user later changes the active window. A screenshot from before the switch describes the old window. To identify the current one, the agent needs an observation after the switch.\n\n" +
+          "An operator can pause the bridge between those actions. A previous successful read still belongs to the earlier request. The new operation needs its own result, including any refusal.\n\n" +
+          "The useful record pairs an action with its target, the observed response and what the user could see afterward. A short redacted explanation can preserve these facts without including a token or the contents of a personal file.",
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-AC-P4',
         text:
-          '## DPAPI Credential Isolation & SSH Agent Forwarding\n' +
-          'All bridge credentials reside protected under Windows DPAPI ProtectedData locally with zero plaintext keys persisted inside Chrome extension storage.\n\n' +
-          'Private Linux GPU nodes stay strictly off public ports, reached cleanly over Windows OpenSSH ssh-agent forwarding and ~/.ssh/config jump aliases.\n\n' +
-          '### Dual-Transport Health Checks & Auto-Reconnection\n' +
-          'Separate local tunnel and cloud relay heartbeats run independently so a sleeping edge workstation recovers automatically once local daemons resume. Exponential backoff timers include jitter bounds so reconnecting workers never flood authentication gateways simultaneously.\n\n' +
-          '### Bounded JSON Schema Input & Output Telemetry\n' +
-          'Strict MCP payload limits reject runaway command outputs and protect UI extension popups from unbounded stream buffers. Truncated terminal tails record exact byte offsets cleanly so operators inspect remaining remote logs interactively on demand.\n\n' +
-          '### Isolated Layer L1–L6 Fault Attribution\n' +
-          'Separating extension runtime checks from local HTTP health probes pinpoints broken host bridges versus expired OAuth sessions instantaneously during live triage sessions.\n\n' +
-          '### Read-Only Preflight Confirmation Before State Mutations\n' +
-          'Verification tools execute read-only environment probes ahead of mutating workspace files so partially broken remote SSH tunnels never strand incomplete edits.',
+          "## Why the same badge can describe two situations\n" +
+          "Both example sessions show a running bridge. The first extension request receives invalid_extension_token. In the second session the pairing check succeeds, yet the requested operation has no recorded result. The same badge leaves different work to do.\n\n" +
+          "For the first session, inspect the pairing response. For the second, follow the tool request to its result. A fresh health check repeats evidence that both sessions already share.\n\n" +
+          "Now keep the evidence fixed and change the question. Asking whether the Windows process answered can be resolved from the readiness probe. Asking whether the extension paired needs the status response. Asking whether the task finished needs the actual output.\n\n" +
+          "The original status handler supplies the condition for the 403 response. A synthetic L1–L6 trace gives the surrounding example. Neither establishes what happened on a particular workstation.\n\n" +
+          "The project summary links to the original file and line range. Open it to compare the request check with the response branch. The notebook does not contact the bridge, run the self-test or use any device credentials.",
         tables: Object.freeze([]),
       }),
     ]),
@@ -2981,7 +2993,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-weflow-rbac-rag',
-    title: 'WeFlow-Harness — 4-Tier SQLite RBAC Hybrid RAG & RoleToolPruner',
+    title: 'WeFlow · Which roles can read a company document?',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -2989,62 +3001,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-WF-P1',
-        text:
-          '# WeFlow-Harness: SQL-Level 4-Tier RBAC Hybrid Retrieval & Tool Pruning\n' +
-          'WeFlow-Harness enforces 4-tier SQLite RBAC via ALLOWED_DOMAINS_BY_ROLE (`client`, `welcoming`, `sales`, `dev`) across Allowed Domains and Allowed MCP Tools.\n\n' +
-          'Rather than filtering search hits after vector scoring—which leaks restricted existence via rank gaps—WeFlow injects ALLOWED_DOMAINS_BY_ROLE directly into SQLite FTS5 WHERE clauses before BM25 and dense RRF fusion.\n\n' +
-          'Each tier strictly bounds visibility: `client` accesses 1 Allowed Domain and 6 Allowed MCP Tools; `welcoming` accesses 2 domains and 11 tools; `sales` accesses 3 domains and 19 tools; `dev` accesses 4 domains and 34 Allowed MCP Tools.\n\n' +
-          '| Role Tier | Allowed Domains | Allowed MCP Tools | Provenance Ceiling |\n' +
-          '| --- | ---: | ---: | --- |\n' +
-          '| client | 1 | 6 | public_client |\n' +
-          '| welcoming | 2 | 11 | welcoming_showcase |\n' +
-          '| sales | 3 | 19 | private_company |\n' +
-          '| dev | 4 | 34 | internal_dev |',
+        text: 'Which WeFlow roles can read the cost sheet?\n\nA client and a salesperson search for the same cost sheet in the same project. The sheet belongs to private_company. Which search may return it? WeFlow uses role-based access control (RBAC). In the Python hybrid reader, ALLOWED_DOMAINS_BY_ROLE gives a client access to public_client. The welcoming role adds welcoming_showcase. The sales role adds private_company, and dev also gets internal_dev. Only sales and dev qualify for this sheet. The SQLite query builds a list of eligible records. A record on that list can still miss the search results.\n\n| Role Tier | Allowed Domains | Additional Domain | Can read private_company |\n| --- | --- | --- | --- |\n| client | 1 | public_client | No |\n| welcoming | 2 | welcoming_showcase | No |\n| sales | 3 | private_company | Yes |\n| dev | 4 | internal_dev | Yes |',
         tables: Object.freeze([TABLES_BY_ID['tbl-weflow-rbac-tiers']].filter(Boolean)),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-WF-P2',
-        text:
-          '## Monotonic Provenance Rank & Lossless Context Ledger\n' +
-          'PROVENANCE_RANK strictly orders ai_candidate (1) < verified_system (2) < user_fact (3), ensuring lower-trust unverified drafts can never overwrite explicit human-confirmed user facts.\n\n' +
-          'Symmetric two-way inbound and outbound scope allowlists keep private personal chats structurally decoupled from enterprise workspaces.\n\n' +
-          'SQLite WAL journaling pairs deterministic FTS5 lexical matching with serialized provenance rank tags.\n\n' +
-          'Calibrated 0-token abstention halts generation immediately whenever eligible role-filtered rows fall empty, refusing cross-domain leakage cleanly.\n\n' +
-          'Role context envelopes carry immutable session signatures verified before every storage read.\n\n' +
-          '### Pre-Fusion Role Partitioning in FTS5 Queries\n' +
-          'Filtering candidate documents inside SQLite index scans guarantees disallowed internal notes never enter RRF rank normalization pools. Executing authorization inside the physical storage index prevents side-channel rank inference attacks across tenant boundaries completely.\n\n' +
-          '### Deterministic Session Capability Masking\n' +
-          'Synchronizing role capability tokens across retrieval views and MCP tool execution ensures unprivileged workers receive matching scope constraints consistently end-to-end.',
+        text: 'An eligible guide disappears from search\n\nSwitch to a public guide that the client can open. In a local SQLite test with synthetic records, the word “cutoff” appeared in 39 internal notes and the guide. With vectors off, HybridRAGStore returned the guide. A second run put 40 internal notes before the guide. The search returned nothing. The FTS5 query takes up to 40 matches across the index. This time all 40 were internal. The reader kept only IDs on the client’s list, leaving none to rank. The query specifies no order, so inspect the actual batch before predicting which record will be missing.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-WF-P3',
-        text:
-          '## RoleToolPruner & Zero-Import Edge Adapters\n' +
-          'RoleToolPruner strips write-capable MCP tools outside a worker role before JSON-RPC serialization, exposing 11 WEFLOW_PURE_READ_TOOLS cleanly for auditors.\n\n' +
-          'PEP 562 lazy module resolution keeps edge adapter cold imports below 85 modules across Windows and Linux CI matrices.\n\n' +
-          '### Read-Only Audit Tool Surface Enforcement\n' +
-          'Disabling state-mutating tool descriptors before capability negotiation guarantees auditor roles cannot accidentally invoke write commands.',
+        text: 'Where the reader checks permission\n\nThe standalone WeFlowRBACHybridRAG reader applies the domain condition inside its SQLite query before the ordered limit. It returned the guide in both trials. It also gives an unknown role the public client view. HybridRAGStore raises PermissionError for that role. The browser lab estimates keyword scores from word overlap on permitted examples. To investigate a missing result, record which reader ran and which IDs it received. A separate rule, PROVENANCE_RANK, stops an ai_candidate from replacing a user_fact with the same chunk ID in the hybrid store.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-WF-P4',
-        text:
-          '## AST Cross-File Merge Gates & Parity Lab\n' +
-          'Concurrent worker edits pass deterministic AST symbol import validation before branch integration.\n\n' +
-          'A standalone zero-dependency ES module browser showcase mirrors every RBAC, Scope Matrix, and Tool Pruner invariant interactively.\n\n' +
-          'Deterministic role regression fixtures prove client queries never uncover welcoming, sales, or dev document counts via indirect IDF score leaks.\n\n' +
-          'Commit guards reject diffs touching protected policy modules unless accompanying AST symbol graphs confirm clean contract invariants.\n\n' +
-          'Structured JSON-RPC schemas expose exact error codes for denied tool invocations without leaking internal filesystem paths.\n\n' +
-          '### Zero-Import Edge Isolation & SQLite WAL Concurrency\n' +
-          'Decoupling platform UI automation drivers behind strict PEP 562 lazy loaders ensures core retrieval tests boot instantaneously with fewer than 85 loaded Python modules. SQLite write-ahead logging lets simultaneous read queries execute lock-free beside append-only telemetry writes.\n\n' +
-          '### Provenance Ledger Append-Only Verification\n' +
-          'Attempting to downgrade confirmed user_fact records with weaker ai_candidate entries raises deterministic invariant rejection errors inside harness merge verification suites. Monotonic trust lattice rules guarantee verified institutional corrections outrank noisy inferred hypotheses.\n\n' +
-          '### Cross-Channel Context Isolation Matrices\n' +
-          'Dedicated inbound and outbound allowlists ensure confidential direct messages never bridge inadvertently into public client demonstrations or shared retrieval shards.',
+        text: 'Which tools can the assistant see?\n\nA morning briefing needs status and history. The candidate menu also contains tools to log a trace and send a message. In read-only mode, RoleToolPruner checks the approved names before it considers returning a short menu. Only status and history survive this four-tool example. Without an approved list it returns an empty menu. Across the full Model Context Protocol (MCP) catalog, WEFLOW_PURE_READ_TOOLS lists 11 of 34 tools. Those counts describe the catalog. A document role alone does not tell you which tools a caller may use or whether a call ran.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3052,7 +3027,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-debate-engine-sarif',
-    title: 'DebateEngine v0.2.0 — Pydantic v2 Cross-Critique, CIS & CI SARIF',
+    title: 'DebateEngine · Which findings reach the code scan?',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -3060,56 +3035,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-DEB-P1',
-        text:
-          '# DebateEngine v0.2.0: Preventing Multi-Agent Sycophancy with Typed SARIF Gates\n' +
-          'Unconstrained LLM debate loops rapidly collapse into verbose agreement that hides concrete software defects.\n\n' +
-          'DebateEngine enforces Pydantic v2 typed claim schemas requiring file path, line evidence, severity, and falsification conditions across rotated Devil’s Advocate critique rounds.',
+        text: '# Why a warning can disappear from a code review\nTwo export requests see an empty queue before either reserves a job. Both start work. A reviewer can describe that race in a structured critique. DebateEngine requires a target area, defect type, severity, evidence, suggested fix, kind of fix and confidence. These fields help an engineer reproduce the overlap. A test still has to show that both callers receive the same job ID and that only one job enters the queue.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-DEB-P2',
-        text:
-          '## Conformity Impact Score (CIS) & Dissent Preservation\n' +
-          'The Conformity Impact Score measures how often isolated critics flip toward majority opinion without new evidentiary citations.\n\n' +
-          'Even after judge consensus synthesis, surviving minority high-severity critiques remain preserved inside structured consensus artifacts so reviewers never lose valid edge warnings.\n\n' +
-          'Rotating explicit Devil’s Advocate duties every round prevents fixed-persona stagnation and uncovers brittle concurrency or schema edge cases early.\n\n' +
-          'Quorum rules require structured counter-arguments backed by repository paths before any critic revises its initial severity score upward or downward.',
+        text: '## When two calls produce one readable critique\nIn revision 124c0e6, the browser routes /api/quick-critique and /api/chat run one round. Suppose A returns a structured critique, B returns malformed text and C times out. Two calls count because SUCCESS and PARSE_FAILED qualify. Only A supplies evidence. With budget left, the judge can return a verdict. If A also fails to parse, the two calls still count. The judge is skipped and the result says NO_READABLE_CRITIQUES.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-DEB-P3',
-        text:
-          '## Deterministic SARIF v2.1.0 Export for Pull-Request Diffs\n' +
-          'DebateEngine compiles verified risk entries directly into standard SARIF v2.1.0 JSON consumed by GitHub Code Scanning pull-request annotations.\n\n' +
-          'Schema validation drops malformed findings missing file locations cleanly before CI gate posting.\n\n' +
-          'Mapping Pydantic v2 issue IDs onto SARIF rule descriptors provides clickable GitHub Security alerts anchored to exact diff lines.\n\n' +
-          'Traceability logs archive every round proposal, rebuttal, and dissent delta deterministically as reproducible evaluation fixtures.\n\n' +
-          '### Blind Cross-Critic Identity Anonymization\n' +
-          'Stripping provider tags prior to multi-round adjudication prevents consensus scorers from deferring to perceived flagship model reputations.\n\n' +
-          '### Automated Regression Survival Telemetry\n' +
-          'Recording whether planted security bugs survive Stage-1 critiques measures true adversarial verification recall independently of consensus verbosity.',
+        text: '## How a second round changes the verdict\nA job submitted to /v1/debate can run a second round. In a scripted payment example, the first round produces three qualifying calls and two readable critiques. The next round has just one of each. The job finishes with QUORUM_FAILED and keeps the warning about an expiring retry key. First-round critiques guided the revisions. Only the last round supplies the qualifying_reviews and readable_critiques counts in the final result.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-DEB-P4',
-        text:
-          '## Identity Stripping & Interactive Demo Walkthrough\n' +
-          'Critic identities are stripped prior to consensus aggregation so judge prompts cannot anchor on specific model family names.\n\n' +
-          'Seven quantitative evaluation metrics benchmark dissent survival alongside precision against seeded defect suites.\n\n' +
-          'Structured verdict summaries force the final adjudicator to cite explicit surviving line numbers from both majority reviewers and the Devil’s Advocate.\n\n' +
-          'Deterministic prompt-budget caps prevent verbose low-signal debates from diluting critical security findings across multi-file diffs.\n\n' +
-          'SARIF category descriptors integrate natively into pull-request check annotations with zero manual parsing scripts.\n\n' +
-          '### Measuring Conformity Collapse via CIS Telemetry\n' +
-          'Tracking Conformity Impact Score deltas across critique rounds quantifies whether adversarial Devil’s Advocate prompts genuinely prevent peer sycophancy on subtle security regressions. Isolated blind critiques catch silent premature consensus across homogeneous model reviewers cleanly.\n\n' +
-          '### Dissent Serialization Inside Final Consensus Artifacts\n' +
-          'Retaining unresolved minority risk objects inside output envelopes ensures human reviewers inspect conflicting evidence directly instead of seeing flattened consensus summaries. Every dissenting objection preserves referenced file paths and line numbers for rapid PR triage.\n\n' +
-          '### Structured SARIF Rule Anchoring\n' +
-          'Translating verified consensus findings deterministically into GitHub Code Scanning SARIF entries links automated adversarial audits cleanly to pull-request inline annotations. Normalized SARIF location regions highlight exact vulnerable AST blocks across multi-file Git diffs cleanly.\n\n' +
-          '### Bounded Critique Round Token Budgets\n' +
-          'Applying crisp per-round character caps keeps multi-model adversarial debates sharp and focused cleanly on actionable regression diffs rather than generic stylistic commentary. Pruning redundant boilerplate greetings frees adjudicator attention slots strictly for concrete regression traces and dissenting failure evidence.',
+        text: '## What the score and the SARIF file measure\nTwo revisions adopt suggestions. One is MAJOR and one is MINOR. The Conformity Impact Score (CIS) is 0.5. Relabel the major suggestion as minor and CIS rises to 1.0 without any change to the revisions. The score cannot explain the reviewers’ motives. The SARIF exporter reads critiques_summary. An objection recorded only in preserved_minority_opinions produces no finding. Adding the same risk as a MAJOR critique yields a warning. When the source region is missing, line 1 is a placeholder.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3117,7 +3061,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-reviewreceipt-blind',
-    title: 'ReviewReceipt — Order-Masked /blind AI Comparison & Locked Ballot Receipts',
+    title: 'ReviewReceipt · Which draft did each person choose?',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -3125,57 +3069,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-RR-P1',
-        text:
-          '# ReviewReceipt (/blind): Neutralizing Position and Brand Bias in Human Eval\n' +
-          'Side-by-side LLM evaluations frequently suffer from position bias (favoring left column A) and brand priors when model names remain visible.\n\n' +
-          'ReviewReceipt assigns complementary presentation permutations (order1 !== order2) across paired human raters in /blind adjudication rooms and masks vendor identity until both ballots lock.\n\n' +
-          '### Eliminating Systematic Brand Anchoring In Preference Suites\n' +
-          'Masking vendor model strings alongside exact complementary A/B slot flipping removes twin confounding variables from human preference adjudication, yielding reliable paired preference distributions.',
+        text: '# ReviewReceipt hides names and reverses the draft order\nReviewReceipt uses two distinct registered reviewers in its signed-in /blind workspace. The public demo uses two local voting slots on one device. Two votes there can come from one person.\n\nZhentong Ye built ReviewReceipt to compare AI-generated answers. A room owner fixes one question, a rubric and two drafts. The server chooses the first order at random and reverses it for the second reviewer. The project README describes both modes.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-RR-P2',
-        text:
-          '## Ballot Locking & Canonical Permutation Inversion\n' +
-          'Only after ballots.length === 2 does the Hono backend invert per-rater permutation masks to map A/B/tie votes back onto true candidate identities.\n\n' +
-          'Locked adjudication rooms become immutable and emit tamper-evident JSON audit receipts.\n\n' +
-          'Permuted pairs defeat habitual first-column clicking across long evaluation batches without degrading reviewer speed.\n\n' +
-          'Database constraints block partial identity leaks so neither reviewer nor frontend polling endpoints can decode blind labels prematurely.\n\n' +
-          '### Complementary Column Order Inversion Proofs\n' +
-          'Verifying order1 !== order2 strictly at room creation ensures left-hand bias cancels mathematically when aggregating paired rater verdicts. Deterministic seed pairs track complementary permutation assignments transparently across room state restarts.\n\n' +
-          '### Tamper-Evident Double-Ballot Cryptographic Receipts\n' +
-          'Hashing revealed provider identities together with timestamped rater choices produces portable JSON adjudication records safe for public audit. External verifiers inspect locked JSON digests to confirm neither judge saw unmasked candidate identities prior to submission.',
+        text: '# Why two different buttons can select the same answer\nIn the sample posting in Engineering Notes 41, the job starts in January and can continue through summer. Only Candidate 2 makes that start date clear to a student available in June. It appears in slot B for one reviewer and slot A for the other. Their B and A ballots both select Candidate 2. Two A votes would split the result. In src/actions/blind.ts at b123d67, readBlindRoom uses each reviewer\'s saved order to map a button back to the original draft after both votes lock.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-RR-P3',
-        text:
-          '## React + Hono Lightweight State Integrity\n' +
-          'Frontend components isolate blind room views from owner configuration tabs so raters cannot peek at underlying provider strings via DOM state inspection.\n\n' +
-          'Receipt hashes summarize tie rates, inter-rater agreement, and per-order skew audits.\n\n' +
-          '### Strictly Masked Blind Evaluation Endpoints\n' +
-          'Omitting underlying provider tags from client API polling payloads prevents curious reviewers from bypassing blind column masking via browser DevTools. Server-enforced response redaction holds candidate vendor metadata isolated completely until double ballot locking completes cleanly.\n\n' +
-          '### Inter-Rater Order Bias Audit Metrics\n' +
-          'Comparing paired ballot tie and flip rates side-by-side highlights position skew cleanly before archiving preference benchmark bundles. Measuring per-position agreement exposes rater fatigue early across multi-prompt evaluation sessions.',
+        text: '# A locked ballot can still need a receipt\nReviewReceipt uses React, TypeScript and Hono. The submitBlindVote action saves the choice and reason before it tries to sync a separate receipt. If that second step fails, the vote can be confirmed while receiptSynced is false. The reviewer can retry the sync. A changed choice or reason is rejected after the vote locks. Before both ballots arrive, the owner sees progress without individual choices. The isolated tests in src/actions/blind.test.ts exercise this sequence with a simulated store.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-RR-P4',
-        text:
-          '## Honest Separation from Automated Ground-Truth Testing\n' +
-          'Human preference ballots record masked subjective comparison outcomes cleanly and never substitute for deterministic factual regression suites.\n\n' +
-          'Complementary randomization paired across reviewer seats ensures identical prompt pairs cannot bias left-versus-right preference tallies.\n\n' +
-          'Immutable room audit exports log exact permutation seeds alongside timestamped lock hashes for independent meta-evaluation reviews.\n\n' +
-          'Minimal Hono TypeScript middleware validates session auth cookies before releasing blinded candidate responses.\n\n' +
-          '### Deterministic Order Permutation & Replay Hashes\n' +
-          'Complementary presentation seeds pair every candidate response identically across opposing display slots, neutralizing systematic human preference toward left-hand answers. Separating display permutation hashes from underlying provider strings prevents accidental brand framing.\n\n' +
-          '### Audit Separation Between Preference Voting & Factual Truth\n' +
-          'Sealed preference ballots record blind human judgment strictly within tested prompt pairs without claiming broad out-of-distribution superiority. Grounded factual correctness remains gated separately by automated numeric and unit regression tests.\n\n' +
-          '### Immutable Double-Ballot Lock Enforcement\n' +
-          'Server endpoints freeze room mutations atomically the instant both blinded raters submit ballots, returning tamper-evident verification hashes cleanly before unblinding candidate identities. Persisting locked room snapshots blocks retroactive rater ballot edits cleanly across audit exports.',
+        text: '# Matching votes can leave a review inconclusive\nIn the support example in Engineering Notes 42, neither reviewer knows the installed version, so both select Tie / cannot judge. At reveal, ReviewReceipt maps each tie vote to a null draft number. A simple equality check reports agreement. In src/scope/decision-receipt.ts, reviewOutcome calls two abstentions inconclusive, two votes for the same draft aligned, and a vote plus an abstention disagreement. The receipt records human preference. A reviewer still needs evidence before recommending the update.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3183,7 +3095,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-cs496-preconditions',
-    title: 'CS 496 Evidence Agent — Hardware Precondition Gates & COMPLETE.json',
+    title: 'CS 496 · When the version of a manual changes the answer',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -3191,59 +3103,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-CS496-P1',
-        text:
-          '# CS 496 Evidence Agent: Deterministic OS & Hardware Precondition Gates\n' +
-          'Enterprise SDK support assistants hallucinate fluently when retrieval returns steps meant for incompatible Android API levels or scanner hardware models.\n\n' +
-          'Before any LLM call, CS 496 evaluates typed product, OS, and SDK precondition predicates to trigger targeted clarification on missing inputs or fail-closed refusal on violated constraints.\n\n' +
-          '### Deterministic Hardware Compatibility Matrix Guardrails\n' +
-          'Running boolean precondition gates directly over structured hardware-OS compatibility catalogs rejects deprecated SDK API transitions cleanly at sub-millisecond inference cost before vector queries touch retrieval pools. Separating precondition enforcement from embedding retrieval saves expensive generation tokens on invalid device combinations.\n\n' +
-          '### Structured Missing-Field Clarification Prompts\n' +
-          'Emitting concise targeted questions requesting specific scanner build numbers keeps human operators out of endless guess-and-check troubleshooting loops cleanly.',
+        text: '# A missing patch number changes the CS 496 decision\nZhentong Ye built the CS 496 Evidence Agent as an individual Northwestern project. Its test fixture requires release 15.0.90, platform 15 and imager X. Those values are sample rules for a support assistant. The release minimum comes from the fixture, which makes no claim about a shipping Zebra device. With platform and imager fixed, 15.0 leaves the patch unknown. The Python test in test_typed_precondition.py shows that 15.0.9 falls short and 15.0.90 meets the minimum. The caller must supply the installed version separately from the manual edition.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-CS496-P2',
-        text:
-          '## Immutable Case Workbench Bundles (network_called=False)\n' +
-          'Offline inspection mode serializes every prerequisite check into an exclusive directory writing COMPLETE.json last with explicit network_called=False and answer_approved=False flags.\n\n' +
-          'Partial failures never emit misleading COMPLETE.json markers.\n\n' +
-          'Exclusive directory creation guarantees stale artifacts from earlier runs can never contaminate newly written review bundles.\n\n' +
-          'Schema assertions verify exact operating system tags, kernel build constraints, and hardware SKU flags before enabling semantic candidate scoring.',
+        text: '# A known failure takes priority over a missing detail\nIn the CS 496 hardware example, the caller reports 15.0.9 against a sample minimum of 15.0.90 and omits the imager label. typed_precondition.py compares numeric version components. The patch already fails, so precondition_policy.py returns DOCUMENTED_PRECONDITION_NOT_MET. If the release meets the minimum and the imager alone is missing, it returns CLARIFY_PRECONDITION_STATE. When all three pass, the result is REVIEW_CANDIDATE_PRECONDITIONS_MET. The gate has no way to verify the physical device.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-CS496-P3',
-        text:
-          '## Version-Scoped Passage Eligibility Filtering\n' +
-          'Only passages matching resolved major SDK versions enter candidate ranking pools, stopping popular deprecated forum snippets from winning cosine ties.\n\n' +
-          'Human sign-off remains mandatory before external customer publication.\n\n' +
-          '### Deterministic Version Matrix Exclusion Rules\n' +
-          'Comparing extracted firmware strings against active device support catalogs drops outdated setup advice deterministically before hybrid scoring begins.\n\n' +
-          '### Mandatory Human Reviewer Publication Sign-Off\n' +
-          'Blocking automated external posting ensures calibrated domain specialists validate final technical remediation packets ahead of customer delivery.',
+        text: '# COMPLETE.json records which files reached the reviewer\nThe offline CS 496 case workbench creates a fresh directory. For a review it writes handoff.json and handoff.html, then writes COMPLETE.json last with the byte count and SHA-256 digest of each file. An interruption can leave a readable verdict in a folder with no completion receipt. In case_workbench.py at 1d1479b, even a complete bundle records network_called, model_inference_performed, answer_approved and publication_approved as false. A complete transfer leaves approval to a person.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-CS496-P4',
-        text:
-          '## Shared Provenance Audit Lesson\n' +
-          'Deterministic precondition checks catch known structural mismatches cleanly at zero inference cost prior to expensive generation calls.\n\n' +
-          'Audit receipts capture resolved hardware SKU identifiers alongside rejected incompatible firmware version tags cleanly.\n\n' +
-          'Clarification responders ask targeted single-field prompts rather than guessing missing device family parameters on critical setup instructions.\n\n' +
-          'Offline bundle verifiers re-check JSON receipt checksums before accepting review packages across air-gapped environments.\n\n' +
-          '### Deterministic Clarification Loops Before Context Ranking\n' +
-          'Whenever target scanner firmware or host OS constraints remain ambiguous, structured clarification questions fire before retrieval runs so mismatched procedural docs never pollute context.\n\n' +
-          '### Exclusive Output Directory & Network-Off Flags\n' +
-          'Writing COMPLETE.json atomically at the close of offline case inspection guarantees partial crashes leave zero ambiguous half-verified workbench bundles.\n\n' +
-          '### Zero-Inference Precondition Validation Savings\n' +
-          'Catching deprecated protocol paths cleanly through deterministic rule predicates avoids expensive generative tokens on invalid configurations. Short-circuiting structural mismatches before vector ranking cuts spurious citation hallucinations cleanly across multi-device documentation.\n\n' +
-          '### Reproducible Offline Review Exports\n' +
-          'Storing matched rule identifiers beside rejected snippet provenance lets technical writers audit automated filtering decisions offline. Checksum-verified COMPLETE.json manifests guarantee air-gapped verification bundles carry unbroken execution records.\n\n' +
-          '### Targeted Single-Field Clarification Prompts\n' +
-          'Prompting human operators for ambiguous hardware revisions or operating-system build targets keeps retrieval candidate spaces scoped safely prior to procedural instruction synthesis.',
+        text: '# A matching passage can still contradict the draft\nIn a fictional recovery ticket in Engineering Notes 38, a manual tells the technician to connect module X by USB. The draft recommends Bluetooth. The CS 496 retrieval review recomputes the candidates and checks the selected URL, anchor, text_sha256 and raw capture identity. A change in text at the same URL invalidates the old selection. Even when the files match, the passage supports USB alone. The handoff in reviewer_handoff.py leaves the source and the meaning of the claim for a reviewer to check.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3251,7 +3129,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-universal-email-mcp',
-    title: 'Universal Email MCP — Unified Provider Routing & Outbound Confirmation Fence',
+    title: 'Universal Email MCP · Why a saved draft can still need approval',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -3259,54 +3137,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-MAIL-P1',
-        text:
-          '# Universal Email MCP: Schema Parity & Non-Destructive Outbound Fences\n' +
-          'Agents interacting with email require consistent schemas whether connected via Gmail APIs or standard IMAP/SMTP servers.\n\n' +
-          'Universal Email MCP exposes uniform JSON-RPC read, search, draft, and send semantics while gating irreversible outbound dispatch behind explicit human confirmation boundaries.',
+        text: '# Saving a reply and sending it are separate actions\nAn assistant prepares a reply to one supplier. The local Universal Email MCP server returns a draft ID. A teammate finds the draft and asks when it arrived.\n\nThe ID answers a smaller question. The draft store has a copy of the message. An outbound request to the mail provider comes later. The local mock provider lets us see the gap by counting messages in its outbox before and after a permitted call.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-MAIL-P2',
-        text:
-          '## Bounded Snippet Windows & MIME Attachment Safety\n' +
-          'Folder listing and thread inspection enforce strict message window sizes and plain-text snippet bounds so runaway promotional threads cannot exhaust agent context windows.\n\n' +
-          'Binary attachments report content type and size metadata before explicit selective extraction.\n\n' +
-          'Normalizing IMAP UIDNEXT state alongside Gmail thread history IDs lets agents query recent unread alerts deterministically without duplicating processed threads.\n\n' +
-          'Idempotency tokens protect draft updates and outbound queues against accidental double-dispatch during agent retry loops.\n\n' +
-          '### Provider-Agnostic Thread & Label Mapping\n' +
-          'Normalizing Gmail labels and IMAP hierarchical folder paths under uniform JSON-RPC message envelopes simplifies cross-provider agent workflows.\n\n' +
-          '### Draft-First Non-Destructive Default Policy\n' +
-          'Persisting composed messages strictly inside remote drafts folders until explicit send confirmation prevents unsupervised automated mailouts cleanly.',
+        text: '# A change on the Cc line\nThe reviewer approved the first draft. A teammate then added a second recipient without changing the body. The local draft store includes To, Cc and Bcc in the content it hashes. A new recipient changes that fingerprint.\n\nAn old approval for the same draft ID now fails the content check. A policy check might stop the request even earlier if the address lies outside the allowed recipients.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-MAIL-P3',
-        text:
-          '## Idempotent Draft Creation vs Confirmed Send Dispatch\n' +
-          'Agent workflows default to creating inspectable server drafts carrying exact recipient and subject headers, leaving final send dispatch clearly isolated from silent autonomous loops.',
+        text: '# A job can remain in the queue\nThe cloud worker checks a different record. In src/engine/jobs.ts a job can carry its own approval. Otherwise the worker needs an active grant that covers this account, recipient list, mail type and automatic sending. The check uses the copied and blind-copied recipients too.\n\nIf neither path allows the action, the worker leaves the job unclaimed. Queueing the job alone cannot tell the operator whether a supplier will receive it.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-MAIL-P4',
-        text:
-          '## Credential Encapsulation Inside Local MCP Host\n' +
-          'OAuth refresh tokens and SMTP app credentials reside strictly inside local MCP host environment configuration rather than LLM conversation prompts.\n\n' +
-          'Outbound dispatch fences emit structured recipient previews containing domain verification and body diff summaries prior to execution confirmation.\n\n' +
-          'MIME parser guards clamp oversized base64 binary blobs cleanly so inbox scanning never stalls agent context allocation.\n\n' +
-          'Uniform folder abstraction maps Gmail labels and hierarchical IMAP mailboxes consistently under normalized message schemas.\n\n' +
-          '### Human Review Preview Envelopes Before Send Dispatch\n' +
-          'Confirming recipient headers, thread subject anchors, and attachment MIME hashes before committing outbound mail prevents silent misaddressed sends by autonomous agents.\n\n' +
-          '### Bounded Plain-Text Snippet Extraction\n' +
-          'Stripping nested HTML styling and clamping long quoted reply chains cleanly keeps thread summaries compact without overflowing LLM context windows.\n\n' +
-          '### IMAP UIDNEXT & Gmail History Checkpointing\n' +
-          'Tracking normalized incremental mailbox cursors lets polling workflows fetch only newly arrived correspondence safely across restarts. Separating thread-level synchronization offsets from raw folder listings avoids duplicate alert triggers during temporary network interruptions.\n\n' +
-          '### Isolated Secret Storage Out of Context Prompts\n' +
-          'Keeping OAuth tokens and SMTP passwords inside local MCP server process state guarantees raw credentials never reach model token streams. Explicit outbound dispatch gates require interactive user preview approval prior to committing permanent remote mail delivery.\n\n' +
-          '### Size-Bounded Attachment Metadata Headers\n' +
-          'Exposing MIME type and byte footprint ahead of binary decoding lets retrieval workflows skip heavyweight logs cleanly while extracting compact PDF specification sheets on demand.',
+        text: '# What a missing reply leaves open\nIn the local send path the server consumes the approval before it calls the provider. Suppose the client disconnects after that first step. A second attempt with the same token may be rejected in two histories. The first attempt may have stopped before the provider saw it, or the provider may have accepted it and lost the response.\n\nLook for a matching provider record. The token records use of permission. It cannot settle whether delivery happened.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3314,7 +3163,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-newspulse-walkforward',
-    title: 'NewsPulse CS 310 — Walk-Forward News-to-Signal Temporal Bounds',
+    title: 'NewsPulse · How late can a headline arrive?',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -3322,48 +3171,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-NP-P1',
-        text:
-          '# NewsPulse CS 310: Preventing Look-Ahead Leakage via Strict Walk-Forward Bounds\n' +
-          'Financial headline pipelines frequently achieve inflated offline accuracy by fitting sentiment-to-return thresholds on full historical datasets including future days.\n\n' +
-          'NewsPulse separates Sentiment, Correlation, and Signal stages across stateless serverless handlers enforcing strict t < prediction_time training cutoffs.',
+        text: '# What NewsPulse knew when it made a prediction\nThe Northwestern CS 310 team built NewsPulse to study news sentiment and later price movements. Zhentong Ye wrote the Signal handler and Python command-line client. The client calls three AWS Lambda handlers in order. Analyze stores articles and daily sentiment in DynamoDB. Correlation reads that history and saves prices. Signal needs those saved values for its walk-forward backtest. A failed price write stops the client before the last call. Engineering Notes 48 traces the dependencies.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-NP-P2',
-        text:
-          '## Same-Day Publication Cutoff & Baseline Comparisons\n' +
-          'Any headline timestamped after market close maps strictly to subsequent tradable session windows and excludes overlapping target returns during walk-forward parameter calibration.\n\n' +
-          'Signals are benchmarked explicitly against naive always-up baselines before claiming predictive edge.\n\n' +
-          'Walk-forward sliding windows freeze OLS/ridge parameters strictly over [t-W, t-1] observations prior to scoring day t sentiment aggregates.\n\n' +
-          'JSON envelopes validated across all three serverless stages preserve timestamp monotonicity and catch missing quote prices cleanly.',
+        text: '# A daily window can include news after the market close\nNewsPulse groups headlines by UTC calendar day. For day t, the walk-forward rule uses the preceding 30 calendar days to fit a delay of one to three trading days and establish the sentiment baseline. Monday\'s own headlines supply Monday\'s score. With a one-day delay, Tuesday\'s return grades it. Monday\'s UTC group can still include news after the New York close. Enforcing a 4 p.m. cutoff would require article arrival times. The look-ahead bias example in Engineering Notes 48 shows why the two checks differ.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-NP-P3',
-        text:
-          '## Synthetic Offline Inspector vs Caller API Mode\n' +
-          'The zero-dependency frontend inspector isolates deterministic synthetic JSON demonstrations from live caller-supplied AWS API Gateway endpoints without storing keys.\n\n' +
-          '### Client-Only Ephemeral API Header Handling\n' +
-          'Keeping optional caller endpoint credentials strictly inside transient browser memory prevents cross-session token persistence in local storage.',
+        text: '# The sample strategy got nine of twenty calls right\nThe NewsPulse console\'s built-in AAPL sample contains 270 articles over 90 days. Several articles share a date, and 72 trading days have matching price data. The example excludes neutral signals, missing future returns and flat prices from both sides of the comparison. That leaves 20 scored predictions. The strategy gets 9 right, or 45 percent. An always-up baseline gets 11 right, or 55 percent. These are sample results from the CS 310 demonstration described in Engineering Notes 48.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-NP-P4',
-        text:
-          '## Educational Scope & Contract Clarity\n' +
-          'Separating ingest, correlation math, and baseline metrics yields transparent causal audit trails for every timestamped signal.\n\n' +
-          'Synthetic offline payloads preserve realistic earnings volatility clustering and sector dispersion for reproducible UI contract testing.\n\n' +
-          'Automated CLI harnesses assert strict temporal ordering invariants before deploying serverless Python zip bundles onto AWS Lambda.\n\n' +
-          'Zero-storage browser demos keep caller gateway keys strictly ephemeral inside memory across diagnostic runs.\n\n' +
-          '### Strictly Causal Walk-Forward Calibration Windows\n' +
-          'Partitioning daily sentiment indices cleanly ahead of trading return windows prevents look-ahead contamination across backtest evaluation epochs. Timestamp boundary guards reject misordered news headline timestamps cleanly during serverless ingestion runs.\n\n' +
-          '### Baseline-Relative Precision & Volatility Accounting\n' +
-          'Benchmarking active signal accuracy directly against constant naive baselines ensures synthetic demo patterns avoid spurious backtest confidence. Volatility-adjusted confidence bands expose noisy headline regimes cleanly beside rolling return windows.\n\n' +
-          '### Stateless Lambda Bundle Verification\n' +
-          'Automated CLI invariant tests validate serialization schemas, monotonic window alignment, and empty-feed safety locally before pushing lightweight Python deployment artifacts.',
+        text: '# A backtest needs the same inputs at every step\nThe NewsPulse console at d518d17 remembers the normalized ticker, number of days, sample or live mode and server address after Analyze. Lowercase aapl still matches AAPL. Switching from 90 days to 30 before Correlation requires a reset. A pasted JSON result bypasses this sequence and appears as an unverified import. Engineering Notes 49 illustrates the risk with 30 days of news and 90 days of prices. Even matching dates cannot establish that two server calls read the same revision of the data.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3371,7 +3197,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-academic-skill-rubrics',
-    title: 'Academic Writing Skill v4.7.5 — Zero-Dependency Python Claim Diagnostics',
+    title: 'Academic writing tools · What a title check and a sentence count can show',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'system-architecture',
@@ -3379,50 +3205,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'SYS-ACAD-P1',
-        text:
-          '# Research & Academic Writing Skill: Claim-Evidence Alignment Rubrics\n' +
-          'Packaging 13 research writing lectures into deterministic Python diagnostics catches passive hedge clusters, vague claim verbs, over-long titles, and unanchored metric comparisons across LaTeX manuscripts.\n\n' +
-          'Diagnostic scripts run cleanly offline with zero external dependencies, separating claim verification from prose tightening.',
+        text: '# What a Python title checker can see\nZhentong Ye\'s Research & English Academic Paper Writing Guide draws on Yu Jing\'s 13-lecture course. Engineering Notes 50 also credits Zhuang Liu\'s writing guide. The historical v4.7.5 title checker uses the Python standard library. The sample title "A Novel Framework for Visual Question Answering" has seven words. The script check_title.py flags the word novel. Removing it clears the warning. The script reads a title, so a coauthor still has to say which part of the model changed and what evidence supports the claim.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'SYS-ACAD-P2',
-        text:
-          '## Guarding Numerical Grounding During Polishing\n' +
-          'Polishing rules explicitly forbid rewriting or interpolating empirical benchmark numbers not backed by supplied experiment logs.\n\n' +
-          'Venue-aware abstract structure checks inspect problem gap, concrete mechanism, quantitative proof, and honest scope bounds.\n\n' +
-          'Diagnostic regex passes flag inflated causal overclaims, missing baseline denominators, and bloated introductory hedging before peer review.\n\n' +
-          'Separating textual style coaching from experiment-claim verification keeps manuscript revisions strictly faithful to recorded empirical logs.\n\n' +
-          '### Pre-Submission Claim Grounding Discipline\n' +
-          'Cross-checking comparative speedups and percentile numbers strictly against provided experiment tables blocks accidental hallucinated improvements during editing.\n\n' +
-          '### Deterministic Passive-Voice & Hedge Counters\n' +
-          'Scanning TeX paragraphs without external NLP libraries highlights weak nominalized verbs directly with reproducible exact line-number citations.',
+        text: '# A shorter average without a single edit\nEngineering Notes 51 compares two revisions of measure_prose_rhythm.py on the same LaTeX paragraph. At 036777d, the script drops sentences shorter than four words. Its five remaining sentences contain 29 words, averaging 5.8. At ee478d9, the minimum is one word. The sentence "Transfer was weak." now counts, bringing the total to 32 words across six sentences, or about 5.3 per sentence. For a fair comparison of two drafts, count both with the same script version.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'SYS-ACAD-P3',
-        text:
-          '## Deterministic CLI Output for Human Co-Authors\n' +
-          'Diagnostics emit structured line-referenced warnings pointing authors straight to passive overuse, nominalizations, and uncited comparative adjectives.',
+        text: '# Why one short sentence changes the spread\nIn the writing guide\'s worked example, measure_prose_rhythm.py first counts sentences of 6, 5, 6, 7 and 5 words. Including a final three-word finding lowers the mean and raises the coefficient of variation from 0.129 to 0.234. The script divides the population standard deviation by the mean. That ratio describes how much sentence lengths vary. Whether the short finding about weak transfer belongs in the paper depends on the experiments. Engineering Notes 51 gives the paragraph and the two counters.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'SYS-ACAD-P4',
-        text:
-          '## Open-Source Adoption & Reproducibility\n' +
-          'Versioned skill manifests keep editorial checklists reproducible across collaborative conference submission workflows.\n\n' +
-          'Regex diagnostic tables flag weak verb-nominalization patterns and unquantified superiority claims directly inside target manuscript line ranges.\n\n' +
-          'Venue exemplars encode structural paragraph move expectations across empirical systems, ML methodology, and NLP application venues.\n\n' +
-          'Claim-evidence verification runs strictly ahead of stylistic sentence compression so safety caveats never drop under page budgets.\n\n' +
-          '### Zero-Dependency Static Manuscript Analyzers\n' +
-          'Lightweight Python AST and regex checks inspect LaTeX files offline to surface vague verb claims, undefined acronyms, and title hierarchy drift instantaneously. Separating stylistic lint diagnostics from empirical data tables prevents inadvertent rewriting of experimental results.\n\n' +
-          '### Venue-Calibrated Structural Move Exemplars\n' +
-          'Modular exemplar cards document abstract, introduction, and evaluation presentation patterns across systems conferences without inventing missing experimental data. Claim-evidence audit trails keep co-authored technical revisions strictly traceable to concrete benchmark logs.\n\n' +
-          '### Compression Guardrails Under Page Limits\n' +
-          'Checking protected claim caveats and numerical table precision prior to prose trimming ensures strict page budget edits never strip vital threat-to-validity caveats.',
+        text: '# How the evidence narrows a claim in the OSEF paper\nEngineering Notes 50 uses the OSEF v3 preprint to show what a wording check can miss. On three-step NIV examples, pooling overlapping windows for the same plan led the best single prediction by 2.40 percentage points in joint success on a 16-bin grid. With the same predictions and unrounded annotation boundaries, it trailed by 3.10 points. A reader needs the scoring rule to interpret the gain. Section 6.5 of the paper supplies that comparison. The Python title checker never reads it.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3488,7 +3289,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'mm-llava-gi-lora-vqa',
-    title: 'LLaVA-GI — LoRA Adaptation of LLaVA-13B on Kvasir-VQA (Non-Clinical Research)',
+    title: 'LLaVA-GI · Which Kvasir-VQA images did training include?',
     collection: 'multimodal',
     fiscalPeriod: 'Reference',
     docType: 'research-study',
@@ -3496,57 +3297,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'MM-GI-P1',
-        text:
-          '# Fine-Tuning LLaVA-GI for Gastrointestinal Endoscopy Visual QA\n' +
-          'LoRA adapter tuning (r=32, projector unlocked) lifts LLaVA-13B on Kvasir-VQA from zero-shot ROUGE-1 0.284 / CIDEr 0.412 up to ROUGE-1 0.648 / CIDEr 2.310 under strictly non-clinical academic boundaries.\n\n' +
-          '| Model Checkpoint Regime | ROUGE-1 | CIDEr | Template Drift Risk |\n' +
-          '| --- | ---: | ---: | --- |\n' +
-          '| Zero-Shot LLaVA-13B Base | 0.284 | 0.412 | High generic hedge |\n' +
-          '| LoRA r=16 Vision Frozen | 0.592 | 1.840 | Low spatial grounding |\n' +
-          '| LoRA r=32 Projector Tuned | 0.648 | 2.310 | Balanced entity match |\n' +
-          '| LoRA r=64 Full Attention | 0.664 | 2.450 | Short-phrase overfit watch |',
+        text: '# How many Kvasir-VQA questions used images absent from training?\nIn the LLaVA-GI student and faculty study at Wenzhou-Kean University, the team adapted LLaVA-13B with low-rank adaptation (LoRA). Zhentong Ye audited the saved validation results. The 322 questions used 19 distinct image IDs. One image ID also appeared in training and accounted for 16 questions. That leaves 306 questions across 18 image IDs absent from the training list. Engineering Notes 46 counts records in the two dataset.json files. These counts say nothing about clinical accuracy.\n\n| Validation group | Questions | Distinct image IDs |\n| --- | --- | --- |\n| All validation | 322 | 19 |\n| Image ID present in training | 16 | 1 |\n| Image ID absent from training | 306 | 18 |',
         tables: Object.freeze([TABLES_BY_ID['tbl-llava-gi-eval']].filter(Boolean)),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'MM-GI-P2',
-        text:
-          '## Detecting Template Drift Beyond ROUGE Overlap\n' +
-          'Short clinical VQA phrases can inflate unigram ROUGE-1 scores simply by echoing common structural templates.\n\n' +
-          'Pairing ROUGE-1 with TF-IDF weighted CIDEr penalizes generic hedges and rewards distinctive anatomical and surgical instrument descriptors.\n\n' +
-          '### Balanced Dual-Metric Checkpoint Selection\n' +
-          'Selecting model checkpoints on combined ROUGE-1 plus CIDEr prevents overfit adapters that repeat high-frequency generic disclaimers cleanly. Downweighting high-frequency template stop phrases isolates genuine spatial endoscopic classification improvements clearly across diverse held-out benchmark prompts.\n\n' +
-          '### Auditing Generic Hedged Responses On Held-Out Prompts\n' +
-          'Inspecting lowest-CIDEr validation slices exposes repetitive boilerplate answers early before overfitting small biomedical VQA splits. Manual inspection of worst-scoring domain terminology predictions guides projector learning rate scheduling across adaptation runs.\n\n' +
-          '### Structured Attribution Across Academic Collaboration\n' +
-          'Synchronizing open benchmark evaluation splits and LoRA model repository metadata keeps multi-author academic reproducibility seamless from checkpoint release through paper inspection.',
+        text: '# Matching an answer to a question takes two keys\nIn the LLaVA-GI archive at a856fa5, data/validation/answer1.jsonl holds the predictions. The Kvasir-VQA audit in Engineering Notes 46 pairs each answer with an image ID and the exact prompt. All 322 predictions match distinct validation pairs. No complete image, question and answer triple repeats across the training and validation sets. Yet dropping the question reveals one shared image ID. An image can return with a different question, and identical photographs saved under different IDs would need another check.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'MM-GI-P3',
-        text:
-          '## Non-Clinical Boundary & Public Attribution\n' +
-          'All experiments evaluate public Kvasir-VQA benchmarks for academic multimodal research only, with public repository and Hugging Face artifacts led with collaborator Lareina2441 and zero clinical deployment claims.\n\n' +
-          '### Explicit Research Scope Card Enforcement\n' +
-          'Bundled artifact cards mandate academic dataset citation headers and non-diagnostic boundary disclosures alongside released LoRA weight configs. Public model metadata makes zero clinical advisory claims and restricts benchmark evaluation cleanly to public research data.\n\n' +
-          '### Surgical Instrument Vocabulary Precision Audit\n' +
-          'Evaluating domain terminology coverage separately from boilerplate transition words isolates genuine domain visual adaptation cleanly from superficial fluency tricks. Strict academic provenance guarantees downstream readers inspect open Kvasir-VQA split hygiene directly.',
+        text: '# Why a vague reply can earn full ROUGE-1 recall\nConsider the illustrative reference "yes" in Engineering Notes 46. Both "yes" and "yes or no" contain its only word, so both get ROUGE-1 recall of 1.0. Strict exact match accepts just "yes" and would also reject "Yes." unless the scorer normalizes case and punctuation. For longer descriptions, CIDEr can compare word sequences with reference answers. This example explains a scoring choice for LLaVA-GI. It supplies no measured advantage for one LoRA rank or evidence of diagnostic accuracy.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'MM-GI-P4',
-        text:
-          '## Projection Alignment Under Low-Rank Constraints\n' +
-          'Unfreezing the multimodal linear projector alongside r=32 LoRA attention layers aligns visual CLIP tokens with medical VQA terminology at a fraction of full parameter fine-tuning VRAM.\n\n' +
-          'Curated question-answer templates guard against hallucinating anatomical attributes absent from Kvasir-VQA endoscopic frames.\n\n' +
-          'Dual-metric reporting tracks ROUGE-1 recall alongside IDF-weighted CIDEr so subtle domain precision improvements stand apart from repetitive answer phrasing.\n\n' +
-          'Collaborative checkpoints maintain strict academic attribution and explicit non-clinical usage boundaries on public model cards.\n\n' +
-          '### Low-Rank Attention & Projector Adaptation Sizing\n' +
-          'Pairing r=32 LoRA adapter weights across vision-language projection blocks cuts trainable memory footprint dramatically while tuning endoscopic instrument terminology. Unlocking linear cross-modal projection matrices aligns visual spatial embeddings sharply with technical phrasing.\n\n' +
-          '### Countering VQA Short-Answer Template Shortcuts\n' +
-          'Joint tracking of CIDEr alongside unigram ROUGE-1 exposes generic hedged phrasing that would otherwise inflate naive overlap metrics. Explicit non-clinical academic attribution cards document dataset limits transparently beside released model adapters.',
+        text: '# Did the LLaVA-GI question reach the model?\nIn the team\'s batch_test.py at a856fa5, the parent can log a question while the interactive child expects it on standard input. The first command item, CUDA_VISIBLE_DEVICES=0, can also be mistaken for a program name. Engineering Notes 47 uses an echo process to isolate the missing text. The separate llava/eval/model_vqa.py path inserts an image marker and passes input_ids and images to model.generate. Verifying a live run would require checking those inputs. The echo test never runs a vision model.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3888,7 +3657,7 @@ export const DOCUMENTS = Object.freeze([
   // --- POLICY (+1 -> 6 total) ---
   Object.freeze({
     id: 'pol-zebra-source-pinning',
-    title: 'Governance & Audit — Source-Pinned TechDocs Verification & Non-Leaderboard Policy',
+    title: 'Forge × Zebra · Two counts from a documentation review',
     collection: 'policy',
     fiscalPeriod: 'Reference',
     docType: 'governance-policy',
@@ -3896,59 +3665,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'POL-ZEB-P1',
-        text:
-          '# Source-Pinned Documentation Audits & Keeping Forum Reviews Separate\n' +
-          'Northwestern Forge × Zebra separated 54 retrospective developer forum pattern reviews from 9 human-verified live TechDocs discrepancies pinned by capture timestamp and SHA-256 hash.\n\n' +
-          '| Audit Workstream | Verified Cases | Source Pinned | Leaderboard Claimed |\n' +
-          '| --- | ---: | --- | --- |\n' +
-          '| Retrospective Developer Forum Triage | 54 | Forum threads | Withheld |\n' +
-          '| Live TechDocs Manual Audit | 9 | SHA-256 TechDocs | Withheld |\n' +
-          '| Cross-Model Accuracy Ranking | 0 | Out of scope | Intentionally excluded |',
+        text: '# What the Northwestern Forge and Zebra team counted\nThe practicum team reviewed 54 public developer forum cases and separately verified 9 wording issues in versioned Zebra TechDocs manuals. The forum register includes 31 possible edits, 14 provisional decisions to keep the text, eight requests for more facts and one draft correction. Three historical references sit outside the 54 cases. Engineering Notes 34 and the practicum README at 5b9861e describe the two reviews. The counts cannot establish a cross-model accuracy ranking or a reduction in support tickets.\n\n| Audit Workstream | Count | Evidence |\n| --- | --- | --- |\n| Retrospective Developer Forum Triage | 54 | Public forum cases |\n| Live TechDocs Manual Audit | 9 | Findings in the versioned manuals |',
         tables: Object.freeze([TABLES_BY_ID['tbl-zebra-audit-counts']].filter(Boolean)),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'POL-ZEB-P2',
-        text:
-          '## Why Synthetic Cross-Model Percentage Leaderboards Stay Withheld\n' +
-          'Vendor technical portals shift continuously as firmware guides update; computing synthetic win percentages without frozen adjudicated test suites overstates reliability.\n\n' +
-          '### Separating Live Source Verification From Forum Pattern Triage\n' +
-          'Categorizing empirical developer friction separately from canonical live specification discrepancies keeps audit deliverables clean and defensible. Public project summaries withhold unpinned synthetic percentage leaderboards whenever underlying official portals change asynchronously.\n\n' +
-          '### Immutable Capture Digests Across Documentation Portals\n' +
-          'Storing canonical TechDocs page URLs paired with UTC acquisition timestamps and SHA-256 checksums allows external verifiers to trace every reported manual discrepancy back to exact source wording.',
+        text: '# A manual can leave the file direction unclear\nFor a handheld upload, the file starts on a device and travels to a server. The StageNow 5.14 setup screen calls the destination Target URI, while the guide calls that field a source file. In the Forge practicum, Zhentong Ye helped build checks for wording conflicts like this. A writer can flag the mismatch and ask an engineer which address formats the device accepts. Engineering Notes 34 traces the source and destination. A documentation finding alone cannot settle how the scanner behaves.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'POL-ZEB-P3',
-        text:
-          '## SHA-256 Content Pinning for Reproducible Evidence Audits\n' +
-          'Archiving captured source DOM snapshots alongside cryptographic SHA-256 hashes guarantees future reviewers see exact version boundaries evaluated during practicum delivery.\n\n' +
-          '### Immutable HTML Snapshot Acquisition Pipeline\n' +
-          'Capturing timestamped raw vendor DOM bundles cleanly ahead of markdown extraction allows external auditors to verify wording updates even when public manuals revise quietly overnight. Timestamped provenance folders bind archived source views directly to audited release reports.\n\n' +
-          '### Offline Digest Manifest Verification Suites\n' +
-          'Automated integrity checks recompute SHA-256 hashes across archived HTML snapshots before allowing compliance verification scripts to emit final audit receipts. Reproducible validation fails closed immediately whenever captured disk files diverge from immutable SHA manifests.\n\n' +
-          '### Separating Transient Portal Shifts From Confirmed Findings\n' +
-          'Explicit version tags bind each discrepancy note to a frozen vendor manual snapshot so post-publication portal updates never obscure empirical delivery timing cleanly across documentation reviews.\n\n' +
-          '### Open Vendor Manual Canonical Links\n' +
-          'Every archived verification item resolves cleanly back to its public vendor documentation URI with zero private internal links or opaque screenshot references.',
+        text: '# Which source does the SHA-256 digest identify?\nThe Zebra archive at 8b089e4 records a SHA-256 digest for Zebra_Client_Decision_Brief.pdf in DELIVERY.md. Matching it identifies a saved report. To check an instruction, open the cited manual edition. In DataWedge 11.2 Set Config, selected_workflow_name lists free_form_capture for photos and omits free_form_ocr. The 15.0 manual lists both. An omitted setting cannot establish when a feature first worked. In Engineering Notes 35 the developer still needs to supply the installed build.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'POL-ZEB-P4',
-        text:
-          '## Plain-English Public Disclosure Standards\n' +
-          'Every public finding pairs plain-language discrepancy summaries with canonical vendor documentation URLs rather than publishing sensitive private customer logs.\n\n' +
-          'Retrospective developer forum analysis surfaces recurring configuration friction independently from verified live TechDocs discrepancies.\n\n' +
-          'SHA-256 archived HTML snapshots preserve immutable audit state even when vendor documentation portals receive silent overnight updates.\n\n' +
-          'Honest exhibition reports explicitly separate documented findings from out-of-scope commercial cross-model accuracy claims.\n\n' +
-          '### Cryptographic Snapshot Provenance Across Dynamic Docs\n' +
-          'Pinning vendor HTML captures by UTC timestamp and SHA-256 digest guarantees reproducible auditability long after upstream documentation portals update. Archiving verbatim page headers preserves authoritative revision traceability independently of vendor CMS deploys.\n\n' +
-          '### Structured Taxonomy Separation of Retrospective vs Live Findings\n' +
-          'Isolating 54 retrospective forum troubleshooting patterns from 9 live TechDocs verification findings avoids conflating anecdotal user issues with audited vendor defects. Clear provenance boundaries keep public technical exhibits accountable strictly to documented reproducible captures.\n\n' +
-          '### Non-Leaderboard Empirical Disclosure Discipline\n' +
-          'Withholding speculative cross-model percentage comparisons prevents public readers from mistaking fluid portal evaluations for frozen statistically stratified benchmark rankings.',
+        text: '# The same FAQ score can hide a worse result\nIn the Zebra practicum, Zhentong Ye tested three questions against 15 DataWedge 15.0 FAQ entries. Versions v0 and v1 each ranked the expected answer first twice. The NFC answer rose from outside the top three to first, but the reboot answer fell from first to second. DWDemo stayed first. Version v2 gave headings twice the weight of the body and ranked all three expected answers first. The comparison files in prototype/retrieval label these as development cases. No model or device test ran.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3965,25 +3700,44 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'FY2025-CAD-P1',
-        text: '# FY2025 Quarterly Revenue, Gross Margin & Operating Expense Cadence\nSynthetic Reference Schedule — Not an audited SEC filing. Horizon Photonics accelerated sequentially every quarter in FY2025 as 800G co-packaged optical engines scaled from pilot fabs to full cleanroom lines.\n\n| Fiscal Quarter | Revenue ($M) | Gross Margin % | OpEx ($M) | Operating Income ($M) |\n| --- | --- | --- | --- | --- |\n| Q1 FY2025 | 3180 | 70.80% | 980 | 1271 |\n| Q2 FY2025 | 3520 | 71.50% | 1030 | 1487 |\n| Q3 FY2025 | 3840 | 72.30% | 1090 | 1686 |\n| Q4 FY2025 | 4280 | 73.10% | 1150 | 1976 |\n\nFull-year quarterly revenue summed cleanly to $14,820 million with operating income expanding from $1,271 million in Q1 FY2025 to $1,976 million in Q4 FY2025 (+55.47% intra-year expansion).',
+        text: '# FY2025 quarterly revenue, gross margin and operating expense cadence\n' +
+          'This synthetic schedule reports actuals for four fiscal quarters in millions of dollars. For each quarter, gross profit equals operating income plus operating expenses. Gross margin divides that amount by revenue and rounds the result to two decimal places.\n' +
+          '\n' +
+          '| Fiscal Quarter | Revenue ($M) | Gross Margin % | OpEx ($M) | Operating Income ($M) |\n' +
+          '| --- | ---: | ---: | ---: | ---: |\n' +
+          '| Q1 FY2025 | 3180 | 70.79% | 980 | 1271 |\n' +
+          '| Q2 FY2025 | 3520 | 71.51% | 1030 | 1487 |\n' +
+          '| Q3 FY2025 | 3840 | 72.29% | 1090 | 1686 |\n' +
+          '| Q4 FY2025 | 4280 | 73.04% | 1150 | 1976 |\n' +
+          '\n' +
+          'Q4 FY2025 gross profit was $1,976M + $1,150M = $3,126M. Dividing by $4,280M gives 73.04%. Operating income rose 55.47% between Q1 and Q4.',
         tables: Object.freeze([TABLES_BY_ID['tbl-quarterly-cadence-fy2025']]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'FY2025-CAD-P2',
-        text: '## Sequential Margin Expansion Drivers\nGross margin climbed 230 basis points from 70.80% in Q1 FY2025 to 73.10% in Q4 FY2025. Yield improvements on silicon-photonics waveguides reduced scrap loss by 140 basis points while higher-margin Data Center Compute switches rose from 73.1% to 78.2% of quarterly mix.\n\nOperating expense grew more slowly than revenue (+17.35% Q1 to Q4 vs +34.59% revenue growth), creating 620 basis points of operating leverage across the fiscal year. Engineering headcount scaled primarily in automated wafer testing and firmware verification rather than manual assembly.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-quarterly-cadence (FY2025-CAD-P2, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Quarterly margins and Data Center Compute mix\n' +
+          'Gross margin rose from 70.79% in Q1 FY2025 to 73.04% in Q4 FY2025, about 225 basis points. Data Center Compute represented $2,410 million of $3,180 million in Q1 revenue, a 75.79% share. The Q4 mix estimate was 78.2%.\n' +
+          '\n' +
+          'From Q1 to Q4, revenue grew 34.59% and operating expenses grew 17.35%. Operating margin rose from 39.97% to 46.17%, an increase of about 620 basis points. Operating margin includes operating expenses. Gross margin excludes them.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'FY2025-CAD-P3',
-        text: '## Seasonality & Backlog Conversion Timing\nUnlike legacy telecom hardware cycles that dip in Q3, hyperscaler AI cluster buildouts drove uninterrupted quarter-over-quarter shipment expansion across all four FY2025 quarters.\n\nCleanroom wafer starts scheduled in Q2 FY2025 converted directly into Q4 FY2025 recognized revenue of $4,280 million with zero unscheduled line stoppages. Optical engine burn-in yields averaged 97.6% across both primary test floors.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-quarterly-cadence (FY2025-CAD-P3, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Shipment timing and the order book\n' +
+          'Revenue rose each quarter as Horizon shipped more optical engines. Q2 FY2025 wafer starts contributed to Q4 shipments, and optical burn-in yields averaged 97.6% across the two test floors.\n' +
+          '\n' +
+          'The $4,280 million of Q4 FY2025 revenue measures sales recognized during the quarter. The identical amount booked as backlog at Q1 close measured outstanding commitments at that earlier date. At Q4 close, expected recognition over the following 12 months was $4,590 million.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'FY2025-CAD-P4',
-        text: '## Reconciliation to Consolidated Income Statement\nSumming quarterly Operating Income ($1,271M + $1,487M + $1,686M + $1,976M) yields $6,420 million, matching the Consolidated Statements of Income exactly.\n\nRetrieval systems must keep the 4-quarter pipe table atomic in one chunk so Q1 FY2025 ($3,180M) and Q4 FY2025 ($4,280M) are never severed across adjacent slices.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-quarterly-cadence (FY2025-CAD-P4, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Reconciling quarterly results to the FY2025 income statement\n' +
+          'Quarterly revenue of $3,180M, $3,520M, $3,840M and $4,280M sums to $14,820 million. Quarterly gross profit of $2,251M, $2,517M, $2,776M and $3,126M sums to $10,670 million. The ratio of those totals gives a 72.00% annual gross margin.\n' +
+          '\n' +
+          'Operating expenses totaled $4,250 million. Quarterly operating income of $1,271M + $1,487M + $1,686M + $1,976M equals $6,420 million. The same amount appears in the backlog table as outstanding commitments at year-end.',
         tables: Object.freeze([]),
       })
     ]),
@@ -4005,19 +3759,28 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 2,
         label: 'FY2025-WC-P2',
-        text: '## Accounts Receivable & DSO Compression\nAutomated milestone invoicing on 800G leaf-spine cluster deliveries lowered Days Sales Outstanding (DSO) from 51 days in FY2024 to 44 days in FY2025. Over 92% of receivables settled within 45 days with bad-debt write-offs below 0.08% of consolidated revenue.\n\nShorter collection latency directly funded $820 million in cleanroom tooling without tapping the revolving credit facility.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-working-capital (FY2025-WC-P2, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Accounts receivable and days sales outstanding\n' +
+          'Consolidated days sales outstanding (DSO) declined from 51 days in FY2024 to 44 days in FY2025. More than 92% of receivables settled within 45 days in FY2025. Bad-debt write-offs stayed below 0.08% of revenue.\n' +
+          '\n' +
+          'Horizon spent $740 million on capital projects and $80 million on other cash investment. The DSO schedule does not trace which collections funded which purchases.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'FY2025-WC-P3',
-        text: '## Inventory Turns & Optical Substrate Buffer\nDays Inventory Outstanding (DIO) declined 11 days from 79 days to 68 days (5.37 annual inventory turns) even while strategic indium-phosphide laser die safety stock expanded by $140 million.\n\nPull-based Kanban assembly on CPO-800G optical engines reduced work-in-process dwell time from 26 days to 17 days across both packaging partners.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-working-capital (FY2025-WC-P3, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Inventory turns and optical substrate buffer\n' +
+          'Days inventory outstanding (DIO) fell from 79 days in FY2024 to 68 days in FY2025. On a 365-day convention this implies 5.37 inventory turns per year. Strategic indium phosphide safety stock grew by $140 million even as work in process moved faster.\n' +
+          '\n' +
+          'Packaging partners reduced assembly dwell time from 26 to 17 days. Days payables outstanding (DPO) rose from 49 to 54 days. In the cash conversion cycle, longer payment terms reduce the number of days the company must finance.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'FY2025-WC-P4',
-        text: '## Free Cash Flow Conversion Impact\nCompressing the Cash Conversion Cycle by 23 days released approximately $930 million of incremental operating cash flow, pushing FY2025 Free Cash Flow to $4,790 million (90.2% conversion of Net Income).\n\nStructured table extraction prevents text-only models from mistakenly summing DSO + DIO + DPO instead of subtracting DPO.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-working-capital (FY2025-WC-P4, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Cash conversion and free cash flow\n' +
+          'The cash conversion cycle fell from 81 days to 58 days. Valuing the 23-day change at average FY2025 daily sales gives roughly $930 million ($14,820M × 23 / 365, rounded to the nearest $10 million). This scale estimate cannot establish realized cash savings because inventory and payables use different cost bases.\n' +
+          '\n' +
+          'FY2025 operating cash flow was $5,610 million. Deducting $740 million of capital expenditures and $80 million in other cash investment left $4,790 million of free cash flow, or 90.2% of $5,310 million in net income.',
         tables: Object.freeze([]),
       })
     ]),
@@ -4033,25 +3796,44 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'FY2025-COH-P1',
-        text: '# FY2025 Customer Cohort Retention & Annual Recurring Optics Revenue\nSynthetic Cohort Report — Not an audited SEC filing. Multi-year optical fabric refresh agreements and telemetry software attach rates lifted blended Net Dollar Retention across all four customer tiers in FY2025.\n\n| Customer Tier | FY2025 ARR ($M) | Net Dollar Retention % | Active Accounts |\n| --- | --- | --- | --- |\n| Tier-1 Cloud Hyperscalers | 8420 | 142.0% | 14 |\n| Sovereign AI Consortia | 3180 | 128.5% | 29 |\n| Enterprise Telecom Carriers | 2140 | 111.2% | 86 |\n| Research & HPC Laboratories | 1080 | 108.4% | 62 |\n\nTotal FY2025 customer cohort revenue reconciled to $14,820 million across 191 active institutional accounts.',
+        text: '# FY2025 customer cohort retention and annual recurring optics revenue\n' +
+          'The synthetic cohort schedule measures annual recurring revenue (ARR) at FY2025 close. Each net dollar retention rate compares a cohort of existing customers with its own prior-year base.\n' +
+          '\n' +
+          '| Customer Tier | FY2025 ARR ($M) | Net Dollar Retention % | Active Accounts |\n' +
+          '| --- | ---: | ---: | ---: |\n' +
+          '| Tier-1 Cloud Hyperscalers | 8420 | 142.0% | 14 |\n' +
+          '| Sovereign AI Consortia | 3180 | 128.5% | 29 |\n' +
+          '| Enterprise Telecom Carriers | 2140 | 111.2% | 86 |\n' +
+          '| Research & HPC Laboratories | 1080 | 108.4% | 62 |\n' +
+          '\n' +
+          'The four tiers held 191 active accounts with $14,820 million of ARR. Annual recognized revenue coincidentally has the same value in the example. ARR measures a recurring run rate at a point in time.',
         tables: Object.freeze([TABLES_BY_ID['tbl-customer-cohorts-fy2025']]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'FY2025-COH-P2',
-        text: '## Tier-1 Hyperscaler Expansion Mechanics\nThe 14 Tier-1 Cloud Hyperscalers generated $8,420 million (56.8% of total revenue) with 142.0% Net Dollar Retention as existing 400G clusters upgraded in-place to CPO-800G spine fabrics.\n\nZero Tier-1 hyperscaler accounts churned in FY2025, and 11 of 14 signed multi-year SKU-OPT-1600 forward capacity addenda.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-customer-cohorts (FY2025-COH-P2, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Tier-1 cloud hyperscalers\n' +
+          'The 14 Tier-1 Cloud Hyperscalers accounted for $8,420 million of ARR, or 56.8% of total ARR at FY2025 close. Net dollar retention was 142.0% as customers upgraded existing 400G clusters to CPO-800G spine fabrics.\n' +
+          '\n' +
+          'All 14 accounts stayed active, and 11 signed multi-year SKU-OPT-1600 capacity agreements. The separate customer concentration disclosure measures the two largest buyers by recognized revenue.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'FY2025-COH-P3',
-        text: '## Sovereign AI Consortia & Regional Diversification\nSovereign AI Consortia expanded to 29 active accounts generating $3,180 million at 128.5% Net Dollar Retention across Europe, Asia-Pacific, and North American national compute centers.\n\nDedicated regional spares depots shortened mean-time-to-replace optical transceivers under sovereign SLAs to 4 hours.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-customer-cohorts (FY2025-COH-P3, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Sovereign AI consortia\n' +
+          'At FY2025 close, 29 Sovereign AI Consortia accounts held $3,180 million of annual recurring revenue (ARR). Net dollar retention was 128.5%. Dedicated regional spares depots supported a four-hour replacement target.\n' +
+          '\n' +
+          'The Q1 FY2025 income schedule also reports $3,180 million. That figure covers one quarter of recognized sales across all customers. The cohort figure measures the annualized recurring value for one customer tier at year-end.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'FY2025-COH-P4',
-        text: '## Enterprise Telecom & Research Laboratory Stability\nEnterprise Telecom Carriers (86 accounts, $2,140M, 111.2% NDR) and Research & HPC Laboratories (62 accounts, $1,080M, 108.4% NDR) provide counter-cyclical gross-margin stability with 5-year maintenance renewals.\n\nCohort tables must remain intact during chunking so account counts (14 vs 86) are never misattributed across customer tiers.\n\n### Treasury & Filing Audit Trail\nReference schedule fin-fy2025-customer-cohorts (FY2025-COH-P4, fiscal window FY2025) binds every quarterly dollar figure and percentage change to audited internal ledger workpapers with consistent USD millions unit normalization. Controller sign-off reconciles subsidiary sub-ledgers against consolidated reporting rollups before investor release.\n\n### Multi-Period Comparability Notes\nManagement evaluates sequential operating leverage, working-capital velocity, and cohort expansion across constant reporting boundaries so one-time tooling commitments never distort recurring optical hardware economics.\n\n### Quarterly Reconciliation Checkpoints\nTreasury analysts verify gross profit bridges, segment totals, and cash-flow conversion ratios against board-approved guidance packages prior to filing certification.',
+        text: '## Enterprise telecom and research laboratories\n' +
+          'At FY2025 close, 86 Enterprise Telecom Carriers accounted for $2,140 million in ARR at 111.2% net dollar retention. The 62 Research & HPC Laboratories accounted for $1,080 million in ARR at 108.4% retention.\n' +
+          '\n' +
+          "Together these two tiers held 148 accounts and $3,220 million of ARR. A blended retention rate would require each tier's starting recurring revenue from existing customers. The schedule gives only closing ARR and individual retention rates.",
         tables: Object.freeze([]),
       })
     ]),
@@ -4059,7 +3841,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-universal-email-mcp-surface',
-    title: 'Universal Email MCP — 9 Local Stdio + 27 Cloud HTTP Tools & OAuth 2.1 PKCE Isolation',
+    title: 'Universal Email MCP · 9 local tools and 27 cloud tools',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'systems-architecture',
@@ -4067,25 +3849,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'UEMCP-P1',
-        text: '# Universal Email MCP: Dual-Surface Tool Architecture & OAuth 2.1 PKCE Isolation\nUniversal Email MCP cleanly separates a lightweight 9-tool local stdio server from a 27-tool cloud Streamable HTTP MCP server deployed on an isolated serverless project with OAuth 2.1 PKCE authentication.\n\n| Deployment Mode | Exposed Tools | Auth Boundary | Default Write Gate |\n| --- | --- | --- | --- |\n| Local Stdio CLI Server | 9 | OS Keyring + Local IMAP/SMTP | Draft-only unless confirm flag |\n| Cloud Streamable HTTP MCP | 27 | OAuth 2.1 PKCE + Scoped Bearer | 3-Gate SHA-256 Out-of-Band |\n| Read-Only Triage Profile | 11 | Read-Only OAuth Scope | Send & delete tools pruned |\n\nEvery inbound tool call validates scope claims before touching mailbox state, preventing prompt-injected emails from escalating into outbound sends.',
+        text: '# Universal Email MCP exposes two sets of tools\nA local client starts a process and exchanges messages over standard input and output (stdio). A remote client sends requests over Streamable HTTP. These counts describe two implementations in the same repository.\n\nAn OAuth login can give a client fewer permissions than the full list suggests. Check the scope for the requested tool before deciding whether this client can use it.\n\n| Deployment Mode | Exposed Tools | Auth Boundary | Send approval |\n| --- | --- | --- | --- |\n| Local Stdio CLI Server | 9 | Process access | Single-use approval for the draft |\n| Cloud Streamable HTTP MCP | 27 | Configured bearer token or OAuth with PKCE | Job approval or a matching auto_send grant |',
         tables: Object.freeze([TABLES_BY_ID['tbl-email-mcp-tools']]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'UEMCP-P2',
-        text: '## Local Stdio 9-Tool Surface vs Cloud 27-Tool Surface\nThe 9 local stdio tools cover mailbox listing, folder search, thread reading, attachment metadata inspection, MIME draft creation, and explicit confirmation-gated dispatch.\n\nThe 27 cloud HTTP tools add multi-provider OAuth 2.1 PKCE handshakes, label routing, contact lookup, scheduled send queues, webhook sync cursors, and structured audit receipts verified by 323 automated tests.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-universal-email-mcp-surface (UEMCP-P2) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        text: '# What the local client can ask for\nThe local stdio server offers nine tools. They cover accounts, folders, message lists, search, an individual message, a thread, two ways to prepare drafts and one way to request a send.\n\nA client with access to this process can ask for a draft. The local send handler still checks account settings, the intended recipients and a single-use human approval. Look at src/tools/handlers.ts to follow the latter call.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'UEMCP-P3',
-        text: '## Prompt-Injection Defense for Untrusted Email Bodies\nRaw HTML and plaintext email payloads are wrapped in untrusted-content envelopes with sanitized headers. Read-only triage profiles physically prune send, forward, and delete tools from the JSON schema advertised to the LLM.\n\nEven if an attacker embeds instructions inside an invoice attachment, the model cannot invoke write tools that do not exist in its pruned schema.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-universal-email-mcp-surface (UEMCP-P3) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        text: '# Where the cloud checks begin\nThe cloud server exposes 27 tools over Streamable HTTP. The server can accept its configured bearer credential or OAuth credentials. In the OAuth flow, Proof Key for Code Exchange (PKCE) ties the code exchange to the client that began it.\n\nThe tool scope map answers whether a token permits the requested call. Sending a queued message also requires authorization for the job. A working login alone leaves that question open.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'UEMCP-P4',
-        text: '## Deployment & Token Isolation Guarantees\nCloud MCP runs on a dedicated isolated deployment project with per-tenant encrypted refresh tokens and short-lived PKCE access tokens. Zero mailbox credentials are ever written into git repositories, prompt transcripts, or static documentation.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-universal-email-mcp-surface (UEMCP-P4) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        text: '# Three observations about an email job\nA list of tools tells us what the server offers. A queue entry tells us that someone requested work. A response from the provider tells us more about the submission.\n\nTo follow one request, keep its account and job ID together and inspect the worker’s result for that job. In the offline tests, the last observation is the mock outbox count. That count describes the test, with no recipient mailbox involved.',
         tables: Object.freeze([]),
       })
     ]),
@@ -4093,7 +3875,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'sys-weflow-v65-ops-harness',
-    title: 'WeFlow-Harness v6.5.0 — Single-Main Runtime Operations, Heartbeat & Drift Guards',
+    title: 'WeFlow 6.3 · How the edge client reports readiness',
     collection: 'systems',
     fiscalPeriod: 'Reference',
     docType: 'systems-architecture',
@@ -4101,25 +3883,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'WF65-P1',
-        text: '# WeFlow-Harness v6.5.0: Single-Main Runtime Operations & Drift Guards\nWeFlow-Harness v6.5.0 unifies Edge heartbeat watchdogs, Single-Main schema parity checks, and idempotent admission reconciliation into one deterministic operational harness.\n\n| Operational Guard | Target Budget | Timeout / Ceiling | Fail-Closed Behavior |\n| --- | --- | --- | --- |\n| Edge Heartbeat Watchdog | 15 | 45 | Mark edge stale; pause outbound |\n| Edge Bridge RAM Envelope | 1 | 4 | No full-history DOM mirror |\n| Single-Main Schema Parity Check | 2 | 10 | Block deploy on drift |\n| Admission 404 Reconcile Fence | 1 | 5 | HOLD_UNKNOWN_NO_RESEND |\n\nEach guard emits machine-verifiable status receipts and fails closed whenever edge connectivity or schema parity degrades.',
+        text: 'When should the next WeFlow heartbeat arrive?\n\nAn operator sees a quiet minute and wonders whether a worker has stopped. In WeFlow-Harness 6.3.0, the standalone thin-edge worker uses run_thin_edge_heartbeat. Its default base interval is 240 seconds. With adaptive timing on, a numeric server recommendation can change the next sleep. The function bounds that recommendation between 15 and 600 seconds. Check the interval for the worker you are looking at before treating a gap as a failure. These settings describe the code. They do not measure uptime.\n\n| Heartbeat setting | Seconds | Meaning |\n| --- | --- | --- |\n| Base interval | 240 | Default interval |\n| Recommended minimum | 15 | Lower bound for a suggested interval |\n| Recommended maximum | 600 | Upper bound for a suggested interval |\n| Readiness timeout | 3 | Wait for the local status endpoint |\n| Heartbeat POST timeout | 8 | Wait for the heartbeat response |',
         tables: Object.freeze([TABLES_BY_ID['tbl-weflow-ops-slas']]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'WF65-P2',
-        text: '## Edge Heartbeat Watchdog & Under-1-MB RAM Envelope\nThe edge heartbeat daemon pings the central control plane every 15 seconds while keeping resident memory under 1 MB by streaming incremental delta frames instead of mirroring full conversation DOM trees.\n\nIf three consecutive heartbeats miss the 45-second ceiling, outbound dispatch queues freeze automatically until edge health recovers.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-weflow-v65-ops-harness (WF65-P2) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        text: 'Read the delay in a single heartbeat record\n\nThe worker first asks whether the local service is ready. That request has a 3-second timeout. Once ready, the worker registers on its first cycle and posts a heartbeat. The registration and heartbeat requests each use an 8-second timeout. In a test with simulated replies, the server suggested 300 seconds, then 30. The test recorded both delays without waiting. A compact success record stores the rounded next delay as next_s. A request timeout limits one operation. The delay tells the loop when to check again.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'WF65-P3',
-        text: '## Single-Main Topology & Zero-Drift Releases\nProduction hosts track a single protected main branch rather than ad-hoc feature worktrees. Pre-deploy parity checks verify tool registries, RBAC tables, and contract tests within a 2-second target budget before promoting releases.\n\nFigure 08 documents the exact single-main promotion lane and fail-closed rollback boundary.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-weflow-v65-ops-harness (WF65-P3) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        text: 'What happened when the heartbeat returned 404?\n\nIn a local simulation, the readiness check succeeded and registration completed. The heartbeat then returned HTTP 404. The standalone worker sent another registration request. The simulated receiver recorded the second registration after the failed heartbeat. That trace tells us how the worker renews its registration. It gives no evidence about whether a separate job ran or whether a user received a message. To answer those questions, follow the job’s own identifier and look for its result.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'WF65-P4',
-        text: '## Admission 404 Non-Retry Contract\nWhen an edge submission drops before its HTTP receipt is persisted, reconciliation queries GET /internal/admissions/{request_id}. A 404 response is never treated as proof of non-delivery; the harness transitions to HOLD_UNKNOWN_NO_RESEND with allow_resend=false.\n\n### Deployment Contract & Telemetry Checkpoints\nArchitecture specification sys-weflow-v65-ops-harness (WF65-P4) records machine-verifiable latency budgets, authentication scopes, and schema invariants checked continuously in automated integration pipelines. Every service boundary isolates transport handling from stateful ledger writes so partial network drops remain deterministically recoverable.\n\n### Rollout & Regression Guardrails\nRelease verification compares live tool manifests, heartbeat ceilings, and contract fixtures across both Windows and Linux runners before promoting builds to production.\n\n### Service Boundary Ownership\nEach runtime layer exposes narrow typed endpoints with explicit timeout budgets and structured error codes so upstream callers never guess whether an action committed.',
+        text: 'What the release checks cover\n\nThe WeFlow repository defines tests on Windows and Ubuntu. The workflow checks the exported examples, runs the Python and browser lab tests, and builds a public site. A separate Pages workflow handles publication. A successful build alone cannot confirm that a particular page is live. Memory use needs its own evidence too. The Windows worker can request a working-set trim. Compare the readings labeled ws_mb and priv_mb under the same load before and after the request. The number of modules loaded at startup cannot supply either measurement.',
         tables: Object.freeze([]),
       })
     ]),
@@ -4195,7 +3977,7 @@ export const DOCUMENTS = Object.freeze([
 
   Object.freeze({
     id: 'ops-oob-approval-sha256',
-    title: '3-Gate Out-of-Band Approval & SHA-256 Draft Binding Contract',
+    title: 'Universal Email MCP · What a local approval covers',
     collection: 'agent_mcp_ops',
     fiscalPeriod: 'Reference',
     docType: 'mcp-ops-contract',
@@ -4203,25 +3985,25 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'OPS-OOB-P1',
-        text: '# 3-Gate Out-of-Band Approval & SHA-256 Draft Binding Contract\nHigh-impact outbound actions (emails, customer replies, production releases) require a 3-gate out-of-band approval pipeline cryptographically bound to the exact draft_sha256 digest.\n\n| Approval Gate | Required Artifact | Tamper Check | Max TTL (min) |\n| --- | --- | --- | --- |\n| Gate 1: Deterministic Draft Render | Canonical UTF-8 preview + recipients | Compute draft_sha256 digest | 30 |\n| Gate 2: Out-of-Band Human Sign-Off | Operator approval token outside LLM chat | Verify signer identity & nonce | 15 |\n| Gate 3: Pre-Send Digest Re-Hash | Final outbound payload bytes | Require final_sha256 === draft_sha256 | 5 |\n\nIf even a single byte of recipient list, subject, or body changes between human approval and dispatch, Gate 3 aborts the send immediately.',
+        text: '# Follow a single local request through three checks\nThe local email_send_draft handler runs policy checks before consuming a token. A blocked recipient leaves an otherwise valid approval unused.\n\nThis table groups the checks in execution order at src/tools/handlers.ts. The approval is tied to the account, draft ID and contentHash. The default lifetime of that approval is 900 seconds, or 15 minutes. A queue in the cloud follows a separate authorization path.\n\n| Approval Gate | What the program checks | When it stops |\n| --- | --- | --- |\n| Gate 1 · Policy | Sending enabled, provider capable | Sending disabled or unsupported |\n| Gate 2 · Draft | Draft status and recipients | Already sent or disallowed recipient |\n| Gate 3 · Approval | Unused, unexpired token for this account, draft and contentHash | Missing, expired, used or mismatched approval |',
         tables: Object.freeze([TABLES_BY_ID['tbl-oob-approval-gates']]),
       }),
       Object.freeze({
         pageNumber: 2,
         label: 'OPS-OOB-P2',
-        text: '## Why In-Chat Confirmations Are Insufficient\nPrompt injections embedded inside retrieved documents can spoof conversational yes-proceed text inside the LLM context window. Moving Gate 2 approval out-of-band (signed operator webhook or local CLI token) decouples human authorization from untrusted model context.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oob-approval-sha256 (OPS-OOB-P2) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        text: '# A visible edit can change the fingerprint\nThe local store creates a string from the draft fields in a specified order. It includes recipients, subject, body and reply information. Attachments contribute when present. It hashes that representation with SHA-256 to form the contentHash.\n\nAn approval refers to this stored content. Headers added by a mail provider later can change the bytes the recipient sees. The local comparison covers the draft that the reviewer saw.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 3,
         label: 'OPS-OOB-P3',
-        text: '## Canonical Serialization & Replay Protection\nDraft payloads are serialized with sorted JSON keys and normalized LF line endings prior to SHA-256 hashing. Each approval nonce is single-use and expires after 15 minutes to prevent replay attacks.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oob-approval-sha256 (OPS-OOB-P3) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        text: '# What a blocked call consumes\nStart with a valid token and an address the account cannot contact. The recipient check runs before approval consumption. If the operator later authorizes that address and the draft is unchanged, the original approval may still be usable while it remains valid.\n\nChange the address on the draft instead and the contentHash also changes. The same token no longer authorizes that draft. The approval must match all three of the account, draft and content.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
         pageNumber: 4,
         label: 'OPS-OOB-P4',
-        text: '## Fail-Closed Audit Receipt\nEvery Gate 3 pass or abort writes an immutable ledger entry containing draft_sha256, approver_id, gate_latency_ms, and final dispatch outcome without storing raw secrets.\n\n### Operational Enforcement & Audit Evidence\nRunbook record ops-oob-approval-sha256 (OPS-OOB-P4) codifies deterministic precondition checks, immutable execution logs, and strict fail-closed status transitions so automated workers never silently retry unsafe side effects. Operators inspect cryptographically hashed receipts to confirm exact payload integrity across approval and dispatch boundaries.\n\n### Incident Containment & Recovery Playbook\nWhenever downstream probes report degraded health or ambiguous lookup responses, the control plane halts outbound side effects cleanly and surfaces structured diagnostic state for operator review.\n\n### Continuous Policy Verification\nAutomated pre-merge checks validate redaction rules, scope isolation, and bounded retry ceilings on every change before deployment.',
+        text: '# Why a second attempt can fail\nThe approval store checks expiry, prior use and the submitted account, draft ID and fingerprint. It records use before the provider call. Two requests trying to consume the same approval cannot both reuse an unused token in the locked local store.\n\nThe default approval lasts 15 minutes. The configured maximum is one hour. A request that finds an already used token needs a record of what the first attempt did before anyone decides whether to send again.',
         tables: Object.freeze([]),
       })
     ]),
@@ -4373,7 +4155,7 @@ export const DOCUMENTS = Object.freeze([
       Object.freeze({
         pageNumber: 1,
         label: 'OPS-ADM-P1',
-        text: '# Idempotent Trusted Admission & 404 Non-Retry Fence\nCross-service task submission between an intake agent and an execution queue must survive dropped HTTP responses without creating duplicate jobs.\n\nBefore sending POST /internal/admissions, the intake agent persists a durable request_id in state DISPATCHING. If the network drops before the HTTP 200 response arrives, restart recovery queries GET /internal/admissions/{request_id}.',
+        text: '# Idempotent Trusted Admission & 404 Non-Retry Fence\nCross-service task submission between an intake agent and an execution queue must survive dropped HTTP responses without creating duplicate jobs.\n\nBefore sending POST /internal/admissions, the intake agent persists a durable request_id in state DISPATCHING. After a lost reply, the agent checks GET /internal/admissions/{request_id}. In this sample policy, HTTP 404 leaves the earlier delivery uncertain, so the record stays on hold (HOLD_UNKNOWN_NO_RESEND) until someone reconciles it.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -4535,7 +4317,7 @@ export const PRESET_QUESTIONS = Object.freeze([
     id: 'preset-anyscale-scaling',
     label: '4. Anyscale Production RAG: Prefix Cache & Ray Data',
     category: 'anyscale-architecture',
-    query: 'How do Ray Data heterogeneous CPU GPU actors and PrefixCacheAffinityRouter optimize RAG ingestion and TTFT?',
+    query: 'What do the CPU and GPU actors do during Ray Data ingestion? How does PrefixCacheAffinityRouter affect TTFT when a reader asks a question?',
     recommendedMode: 'hybrid-rerank',
     recommendedStrategy: 'section-table',
     recommendedOrdering: 'edges-first',
@@ -4583,7 +4365,7 @@ export const PRESET_QUESTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'preset-systems-agent-continue',
-    label: '9. Agent Continue v5.9.1: L1–L6 Probes & 26 Tools (18+8)',
+    label: '9. Agent Continue v5.9.1 · Why a running bridge can refuse an extension',
     category: 'systems-mcp',
     query: 'How do Agent Continue v5.9.1 L1–L6 diagnostics, POST /ext/self-test, and 18 core + 8 toggleable Computer Use tools isolate bridge failures?',
     recommendedMode: 'hybrid-rerank',
@@ -4593,9 +4375,9 @@ export const PRESET_QUESTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'preset-systems-weflow-rbac',
-    label: '10. WeFlow-Harness: 4-Tier SQL RBAC & Provenance Rank',
+    label: '10. WeFlow · Which roles can read this document?',
     category: 'systems-rbac',
-    query: 'Compare the 4 role tiers in WeFlow-Harness SQLite RBAC Allowed Domains and MCP tool ceilings.',
+    query: 'Compare the four WeFlow SQLite RBAC roles. Which ones can read private_company, and how many domains does each include?',
     recommendedMode: 'hybrid-rerank',
     recommendedStrategy: 'section-table',
     recommendedOrdering: 'edges-first',
@@ -4623,9 +4405,9 @@ export const PRESET_QUESTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'preset-ops-oob-sha256',
-    label: '13. Agent MCP Ops: 3-Gate Out-of-Band SHA-256 Draft Binding',
+    label: '13. Email · Can a revised draft still be sent?',
     category: 'agent-mcp-ops',
-    query: 'How does the 3-Gate Out-of-Band approval protocol bind draft_sha256 across Gate 1, Gate 2, and Gate 3?',
+    query: 'Compare the three local approval gates in Universal Email MCP. When does a change to the draft contentHash block a send?',
     recommendedMode: 'hybrid-rerank',
     recommendedStrategy: 'section-table',
     recommendedOrdering: 'edges-first',
@@ -4757,7 +4539,7 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-12',
     category: 'anyscale-production-scaling',
-    query: 'How do Ray Data heterogeneous CPU GPU actors, Parquet decoupling, and PrefixCacheAffinityRouter cut TTFT?',
+    query: 'Which Ray Data ingestion work can a Parquet checkpoint save after a retry, and how can PrefixCacheAffinityRouter change TTFT when serving a request?',
     expectedDocIds: Object.freeze(['anyscale-eval-scale', 'hw-gpu-serving-spec']),
     expectedKeywords: Object.freeze(['PrefixCacheAffinityRouter', 'Parquet', 'TTFT']),
     expectedPeriod: 'Reference',
@@ -4807,9 +4589,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-17',
     category: 'fin-capex-structured',
-    query: 'Break down Horizon Photonics FY2025 capital expenditure allocation across Optical Lithography Testers, Cleanroom Optical Benches, and Sovereign Spares Depots.',
+    query: 'Break down Horizon Photonics FY2025 capital expenditure across Optical Lithography Testers, Cleanroom Optical Benches, Sovereign Spares Depots, and Reliability Burn-In Ovens. What was the total for all four?',
     expectedDocIds: Object.freeze(['fin-fy2025-capex-backlog']),
-    expectedKeywords: Object.freeze(['310', '220', '740']),
+    expectedKeywords: Object.freeze(['310', '220', '140', '70', '740']),
     expectedPeriod: 'FY2025',
     answerable: true,
     structuredQueryId: 'tbl-capex-fy2025',
@@ -4849,7 +4631,7 @@ export const EVAL_BENCHMARK = Object.freeze([
     category: 'fin-margin-bridge-structured',
     query: 'Break down Horizon Photonics FY2024 to FY2025 gross margin basis-point bridge across Co-Packaged 800G Silicon Mix and Cleanroom Depreciation Step-Up.',
     expectedDocIds: Object.freeze(['fin-fy2025-margin-bridge']),
-    expectedKeywords: Object.freeze(['340', '71.40%', '190']),
+    expectedKeywords: Object.freeze(['340', '-115']),
     expectedPeriod: 'FY2025',
     answerable: true,
     structuredQueryId: 'tbl-margin-bridge-fy2025',
@@ -4857,9 +4639,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-22',
     category: 'fin-backlog-rpo-structured',
-    query: 'Compare Booked Backlog ($M) and Recognized ($M) progression from Q1 FY2025 Ending through Q4 FY2025 Ending.',
+    query: 'Compare Booked Backlog ($M) and Recognized ($M) from Q1 FY2025 Ending through Q4 FY2025 Ending. How much RPO did Horizon expect to recognize over the next 12 months at each quarter end?',
     expectedDocIds: Object.freeze(['fin-q4-fy2025-backlog']),
-    expectedKeywords: Object.freeze(['6420', '4280', '4590']),
+    expectedKeywords: Object.freeze(['4280', '2910', '4890', '3340', '5640', '3980', '6420', '4590']),
     expectedPeriod: 'FY2025',
     answerable: true,
     structuredQueryId: 'tbl-backlog-quarterly',
@@ -4867,9 +4649,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-23',
     category: 'fin-rd-mask-amortization',
-    query: 'How much did Horizon Photonics allocate to co-packaged silicon photonics mask sets and coherent DSP firmware in FY2025 R&D?',
+    query: 'How much FY2025 R&D expense did Horizon Photonics allocate to co-packaged silicon photonics mask sets, coherent DSP firmware and reliability qualification labs? How did their subtotal compare with total R&D expense?',
     expectedDocIds: Object.freeze(['fin-fy2025-rd-amort']),
-    expectedKeywords: Object.freeze(['1,420', '610', '440']),
+    expectedKeywords: Object.freeze(['610', '440', '370', '1,420', '1,840', '420']),
     expectedPeriod: 'FY2025',
     answerable: true,
     structuredQueryId: null,
@@ -4897,7 +4679,7 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-26',
     category: 'anyscale-contextual-headers',
-    query: 'How do Contextual Retrieval headers preserve raw UTF-16 byte offsets while adding document period metadata?',
+    query: 'How do Contextual Retrieval headers preserve raw UTF-16 code-unit offsets while adding document period metadata?',
     expectedDocIds: Object.freeze(['anyscale-contextual-headers']),
     expectedKeywords: Object.freeze(['Contextual', 'UTF-16', 'parent']),
     expectedPeriod: 'Reference',
@@ -4907,7 +4689,7 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-27',
     category: 'systems-agent-continue',
-    query: 'How do Agent Continue v5.9.1 L1–L6 diagnostics and bounded POST /ext/self-test validate 18 core + 8 toggleable Computer Use tools?',
+    query: 'Which Agent Continue v5.9.1 L1–L6 diagnostics distinguish a readiness response from pairing and a tool result in the POST /ext/self-test example?',
     expectedDocIds: Object.freeze(['sys-agent-continue-l1-l6']),
     expectedKeywords: Object.freeze(['self-test', '18 core', 'DPAPI']),
     expectedPeriod: 'Reference',
@@ -4917,9 +4699,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-28',
     category: 'systems-weflow-rbac-table',
-    query: 'Compare Allowed Domains and Allowed MCP Tools across client, welcoming, sales, and dev tiers in WeFlow-Harness.',
+    query: 'Compare the four WeFlow SQLite RBAC roles. Which ones can read private_company, and how many domains does each include?',
     expectedDocIds: Object.freeze(['sys-weflow-rbac-rag']),
-    expectedKeywords: Object.freeze(['ALLOWED_DOMAINS_BY_ROLE', '34', 'SQLite']),
+    expectedKeywords: Object.freeze(['SQLite', 'ALLOWED_DOMAINS_BY_ROLE', 'private_company']),
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-weflow-rbac-tiers',
@@ -4937,9 +4719,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-30',
     category: 'multimodal-llava-gi-table',
-    query: 'Compare ROUGE-1 and CIDEr across Zero-Shot LLaVA-13B Base and LoRA r=32 Projector Tuned on Kvasir-VQA.',
+    query: 'Compare the Kvasir-VQA validation groups in LLaVA-GI. How many questions refer to an image ID present in training, and how many refer to an image ID absent from training?',
     expectedDocIds: Object.freeze(['mm-llava-gi-lora-vqa']),
-    expectedKeywords: Object.freeze(['0.648', '2.310', 'Kvasir-VQA']),
+    expectedKeywords: Object.freeze(['16', '306', 'Kvasir-VQA']),
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-llava-gi-eval',
@@ -4957,9 +4739,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-32',
     category: 'policy-zebra-audit-table',
-    query: 'Compare Verified Cases across Retrospective Developer Forum Triage and Live TechDocs Manual Audit in Northwestern Forge × Zebra.',
+    query: 'Compare the forum cases reviewed by Northwestern Forge × Zebra with the documentation findings verified in the live TechDocs manual audit.',
     expectedDocIds: Object.freeze(['pol-zebra-source-pinning']),
-    expectedKeywords: Object.freeze(['54', '9', 'SHA-256']),
+    expectedKeywords: Object.freeze(['54', '9', 'TechDocs']),
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-zebra-audit-counts',
@@ -4969,7 +4751,7 @@ export const EVAL_BENCHMARK = Object.freeze([
     category: 'fin-quarterly-cadence-table',
     query: 'Compare Q1 FY2025, Q2 FY2025, Q3 FY2025, and Q4 FY2025 Fiscal Quarter Revenue ($M), Gross Margin %, and OpEx ($M) in the quarterly cadence schedule.',
     expectedDocIds: Object.freeze(['fin-fy2025-quarterly-cadence']),
-    expectedKeywords: Object.freeze(['3180', '4280', '73.10%']),
+    expectedKeywords: Object.freeze(['3180', '70.79%', '980', '3520', '71.51%', '1030', '3840', '72.29%', '1090', '4280', '73.04%', '1150']),
     expectedPeriod: 'FY2025',
     answerable: true,
     structuredQueryId: 'tbl-quarterly-cadence-fy2025',
@@ -4997,7 +4779,7 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-36',
     category: 'sys-email-mcp-table',
-    query: 'Compare Exposed Tools and Auth Boundary across Local Stdio CLI Server, Cloud Streamable HTTP MCP, and Read-Only Triage Profile in Universal Email MCP.',
+    query: 'Compare the exposed tools and authorization checks for the Universal Email MCP local stdio server and its cloud Streamable HTTP server.',
     expectedDocIds: Object.freeze(['sys-universal-email-mcp-surface']),
     expectedKeywords: Object.freeze(['9', '27', 'PKCE']),
     expectedPeriod: 'Reference',
@@ -5007,9 +4789,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-37',
     category: 'sys-weflow-v65-table',
-    query: 'Compare Target Budget and Fail-Closed Behavior for Edge Heartbeat Watchdog, Edge Bridge RAM Envelope, and Admission 404 Reconcile Fence in WeFlow-Harness v6.5.0.',
+    query: 'Compare the default WeFlow edge heartbeat interval with the recommended minimum and maximum in seconds.',
     expectedDocIds: Object.freeze(['sys-weflow-v65-ops-harness']),
-    expectedKeywords: Object.freeze(['15', 'HOLD_UNKNOWN_NO_RESEND', '45']),
+    expectedKeywords: Object.freeze(['240', '15', '600']),
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-weflow-ops-slas',
@@ -5037,9 +4819,9 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-40',
     category: 'ops-oob-approval-table',
-    query: 'Compare Required Artifact, Tamper Check, and Max TTL (min) across Gate 1 Deterministic Draft Render, Gate 2 Out-of-Band Human Sign-Off, and Gate 3 Pre-Send Digest Re-Hash.',
+    query: 'Compare the three local approval gates in Universal Email MCP. When does a change to the draft contentHash block a send?',
     expectedDocIds: Object.freeze(['ops-oob-approval-sha256']),
-    expectedKeywords: Object.freeze(['draft_sha256', '15', 'final_sha256']),
+    expectedKeywords: Object.freeze(['contentHash', '15', 'approval']),
     expectedPeriod: 'Reference',
     answerable: true,
     structuredQueryId: 'tbl-oob-approval-gates',
@@ -5077,7 +4859,7 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-44',
     category: 'ops-abstention-contracts',
-    query: 'Why does production RAG enforce abstention contracts with refusalThreshold 0.14 and claim-level period verification instead of trusting top-1 cosine scores?',
+    query: 'In this sample RAG policy, how do refusalThreshold 0.14 and claim-level period checks affect an answer when the top result looks relevant?',
     expectedDocIds: Object.freeze(['ops-abstention-contracts']),
     expectedKeywords: Object.freeze(['refusalThreshold', '0.14', 'REFUSE']),
     expectedPeriod: 'Reference',
@@ -5087,7 +4869,7 @@ export const EVAL_BENCHMARK = Object.freeze([
   Object.freeze({
     id: 'eval-45',
     category: 'ops-idempotent-admission',
-    query: 'Why must HTTP 404 on GET /internal/admissions/{request_id} transition to HOLD_UNKNOWN_NO_RESEND instead of rotating request_id and resending?',
+    query: 'Under the sample admission policy, why does HTTP 404 on GET /internal/admissions/{request_id} lead to HOLD_UNKNOWN_NO_RESEND instead of resending?',
     expectedDocIds: Object.freeze(['ops-idempotent-admission']),
     expectedKeywords: Object.freeze(['HOLD_UNKNOWN_NO_RESEND', 'request_id', 'allow_resend']),
     expectedPeriod: 'Reference',

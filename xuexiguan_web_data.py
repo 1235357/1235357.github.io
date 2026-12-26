@@ -132,58 +132,53 @@ XGR_UNIT_DATA: dict[str, dict] = {
     "03-ranking-is-not-confidence": {
         "practice": {
             "ask": (
-                "Searching unfiltered embeddings for Horizon Photonics Q1 FY2026 revenue puts a "
-                "full-year FY2025 customer-cap paragraph at rank 1 with cosine score 0.63. A "
-                "teammate suggests raising the cosine threshold to 0.60 without adding filters. "
-                "Will that keep the FY2025 paragraph out of rank 1?"
+                "The first page of a fictional Q1 FY2026 report compares two quarters. The Edge row "
+                "shows 560 million dollars for Q1 FY2026 and 490 million for Q1 FY2025. The reader "
+                "selects the Q1 FY2026 report and asks for last year’s first quarter. Which amount "
+                "answers the question?"
             ),
             "check": (
-                "No. Because the FY2025 paragraph already scores 0.63, a 0.60 cutoff lets it straight "
-                "through while risking legitimate Q1 passages near 0.60. Cosine similarity measures "
-                "wording overlap, not factual fit; filtering to Q1 FY2026 metadata before ranking "
-                "must remove FY2025 passages upfront."
+                "Use 490 million. The report filter selects a document. Its comparison column still "
+                "supplies the earlier quarter. Check the heading immediately above the amount."
             ),
             "retry": (
-                "Now turn on Q1 FY2026 metadata pre-filtering before ranking, fuse keyword search "
-                "(BM25) and dense embeddings with Reciprocal Rank Fusion (k=60), and rerank the "
-                "top 20 candidates—placing the real Q1 revenue table at rank 6 in the initial "
-                "pool. Does reranking now have what it needs to promote that table to rank 1?"
+                "Keep the report and filter unchanged. Change only the requested quarter to Q1 "
+                "FY2026. Must the passage move up the rankings before you can give a different "
+                "answer?"
             ),
             "compare": (
-                "Yes—adding metadata pre-filtering excluded the FY2025 decoy before Top-K scoring, "
-                "and landing at rank 6 puts the Q1 table inside the reranker's Top-20 window. In "
-                "Case 1, raising a score cutoff could not remove an eligible-looking wrong-year "
-                "paragraph; in Case 2, pre-filtering plus sufficient first-stage recall lets the "
-                "cross-encoder promote the right table."
+                "The same row now supplies 560 million. The requested column changed. The position "
+                "of a passage says nothing about which of those two amounts to quote."
             ),
         },
         "guide": {
             "customer": (
-                "An analyst asking about Q1 FY2026 revenue who gets handed a fluent answer built "
-                "from a full-year FY2025 paragraph that merely shared similar wording."
+                "A colleague filling in a quarterly sales comparison needs dollar amounts. A "
+                "product percentage about the right division can look relevant and leave both "
+                "amounts missing."
             ),
             "pm": (
-                "Filtering by fiscal period removes wrong-year paragraphs before Top-K scoring, and "
-                "the right revenue passage climbs into the top candidates across hybrid search and reranking."
+                "Check whether each reported amount can be traced to the requested period and "
+                "division. Change the question to ask for the product share and check the source "
+                "again."
             ),
             "engineer": (
-                "If period metadata is missing or mislabeled at ingestion, strict pre-filtering can "
-                "silently drop the real answer—and if first-stage search misses a passage past Top-K, "
-                "no reranker can rescue it."
+                "A period filter can exclude a needed report. A report that survives the filter may "
+                "still contain several periods. Keep the selected column visible beside the result."
             ),
         },
         "concepts": (
             (
-                "Metadata Pre-Filtering",
-                "Removing documents from the wrong company, time period, or permission group before computing similarity scores so decoys cannot take Top-K slots.",
+                "Report filter",
+                "A rule that decides which documents can enter a search. A selected report can contain comparison columns for earlier periods.",
             ),
             (
-                "Reciprocal Rank Fusion (RRF)",
-                "Combining keyword and vector rankings by summing 1 / (k + rank) from each list, avoiding fragile attempts to compare raw BM25 and cosine scores directly.",
+                "Reciprocal rank fusion",
+                "A way to combine ordered lists. A passage at position r contributes 1 / (k + r) from that list, where k is a constant.",
             ),
             (
-                "Two-Stage Recall Ceiling",
-                "The hard limit of reranking: a second-stage cross-encoder can only promote passages that first-stage retrieval already included in its candidate shortlist.",
+                "Reranking",
+                "Scoring candidates again using additional evidence. A second stage can only reorder passages it receives. The browser uses rules to score eligible passages before keeping the final list.",
             ),
         ),
     },
@@ -308,55 +303,52 @@ XGR_UNIT_DATA: dict[str, dict] = {
     "06-evaluation-labels-before-scores": {
         "practice": {
             "ask": (
-                "A 48-query benchmark displays 48/48 passing rows, yet row eval-07 answers a "
-                "FY2023 question from a FY2025 table and logs Period OK: FAIL. Should the team "
-                "trust the 100% pass rate and ship this retrieval update?"
+                "The Forge and Zebra summary records 54 forum cases and nine verified documentation "
+                "findings. A test copy of the lookup replaces 54 with 45 while keeping the table "
+                "name. Which check detects the change?"
             ),
             "check": (
-                "Hold the release. That benchmark row only checked whether the expected document "
-                "appeared in context, left structuredQueryId empty, and ignored the Period OK: FAIL "
-                "flag. A headline pass rate only reflects what its labels actually test."
+                "Compare the Count cell in the forum triage row with the reference value of 54. The "
+                "unchanged table name identifies the source but cannot detect the changed number."
             ),
             "retry": (
-                "Now tighten every ground-truth label to pin exact metric, period, date, and unit, "
-                "and when comparing Candidate A against Candidate B with an LLM judge, swap A/B "
-                "display order across runs and calibrate against human-labeled gold pairs. Does "
-                "this setup now catch both wrong-year hits and judge position bias?"
+                "Restore 54. Leave both selected values correct. A draft says that the team "
+                "verified 54 documentation findings. Does the passing lookup establish that this "
+                "sentence is true?"
             ),
             "compare": (
-                "Yes—pinning cell-level labels closes the wrong-year blind spot, while A/B order "
-                "swapping and human calibration catch position and length biases. In Case 1, a "
-                "document-only pass rule hid Period OK: FAIL inside 48/48; in Case 2, strict "
-                "period/unit checks and calibrated grading expose regressions before launch."
+                "The sentence attaches a forum count to the documentation work. A reviewer needs to "
+                "pair each claim in the draft with its own row. The documentation count is nine."
             ),
         },
         "guide": {
             "customer": (
-                "Product and engineering teams shipping a retrieval update because a dashboard hit "
-                "100% while wrong-year answers or dropped secondary sources slip into production."
+                "A customer asks whether they can read a company cost sheet. A one-word error in an "
+                "otherwise accurate policy summary would reverse the answer."
             ),
             "pm": (
-                "Every test case pins the exact document, period, metric, and unit, and failures "
-                "report separately across document misses, period drift, table errors, and bad refusals."
+                "Compare the selected table, the requested values and the delivered reply "
+                "separately. A value check can succeed while the draft leaves part of the question "
+                "unanswered."
             ),
             "engineer": (
-                "A large check count across a small set of filings can still miss unsupported report "
-                "layouts, and an uncalibrated LLM judge can reward longer or first-listed answers "
-                "even when the labels are clean."
+                "A document can contain several plausible amounts. Check the source page and both "
+                "headings. Inspect individual failures because an earlier refusal or retrieval miss "
+                "can hide a second error."
             ),
         },
         "concepts": (
             (
-                "Four-Bucket Failure Taxonomy",
-                "Sorting failed queries into document misses (A), wrong-period hits (B), table or split errors (C), and refusal mistakes (D) before tuning prompts or models.",
+                "Reference label",
+                "An expected observation recorded separately from the result under review. For the client role, the expected answer in the company access column is No.",
             ),
             (
-                "RAG Triad",
-                "Checking three links separately—whether retrieved passages fit the question, whether the draft sticks to those passages, and whether the draft answers the user.",
+                "Document recall",
+                "The fraction of distinct required documents represented in the passages kept for the draft. A passage from the wrong page can still count.",
             ),
             (
-                "Judge Bias Calibration",
-                "Swapping Candidate A and B display order and testing filler sentences against human-labeled examples to see whether an automated LLM grader favors length or position.",
+                "RAG triad",
+                "Three comparisons between the question, its evidence and the reply. Does the evidence fit the question? Does it support the reply? Does the reply answer the question?",
             ),
         ),
     },
@@ -419,7 +411,7 @@ XGR_UNIT_DATA: dict[str, dict] = {
     "08-source-bound-startup": {
         "practice": {
             "ask": (
-                "An engineer starts the corpus API with valid registry, manifest, and chunks files "
+                "An engineer starts the corpus API with a verified registry, manifest, build receipt and chunks file "
                 "while deliberately leaving both statement_source_dir and "
                 "statement_fiscal_declarations unset. Should the server start listening in "
                 "lexical-only mode (serving /v1/query 200 and /v1/statement-candidates 503), or "
@@ -428,19 +420,19 @@ XGR_UNIT_DATA: dict[str, dict] = {
             "check": (
                 "Start listening in lexical-only mode. Leaving both optional statement paths unset "
                 "cleanly turns that route off with a typed 503 STATEMENT_INDEX_NOT_CONFIGURED "
-                "while serving the verified lexical corpus. Startup should abort on half-configured "
-                "or corrupted inputs, not on an intentionally disabled optional feature."
+                "while serving the verified lexical corpus. Startup stops for incomplete configuration "
+                "or a failed check on the files used for that build."
             ),
             "retry": (
-                "Now set statement_source_dir while leaving statement_fiscal_declarations blank—or "
+                "Now set statement_source_dir and omit statement_fiscal_declarations. Alternatively, "
                 "append a single newline to chunks.jsonl after the manifest hash was computed. "
                 "Should the server still start listening, or abort before opening the HTTP port?"
             ),
             "compare": (
                 "Startup flips from listening cleanly to aborting before opening the port. In "
                 "Case 1, omitting both optional paths formed a consistent feature toggle. In "
-                "Case 2, supplying only half a pair or drifting by one byte breaks corpus "
-                "verification, so failing fast stops /readyz from reporting green over unverified data."
+                "Case 2, a missing partner fails a settings check. A changed chunks file fails "
+                "a separate file check against the recorded digest. Both failures happen before serving traffic."
             ),
         },
         "guide": {
@@ -454,9 +446,9 @@ XGR_UNIT_DATA: dict[str, dict] = {
                 "search and returns a typed 503 on the disabled route."
             ),
             "engineer": (
-                "If files on disk are replaced mid-boot between initial hash verification and index "
-                "loading, startup can bind stale data unless a post-assembly digest recheck catches "
-                "the change—and runtime edits after startup require reloading a fresh snapshot."
+                "Startup rechecks the recorded inputs after assembling the index. A visible change "
+                "to those inputs can stop the new process. The running process holds a snapshot. "
+                "A later correction needs a fresh build and reload."
             ),
         },
         "concepts": (
@@ -470,123 +462,111 @@ XGR_UNIT_DATA: dict[str, dict] = {
             ),
             (
                 "Post-Assembly TOCTOU Recheck",
-                "Re-hashing source files once more after loading the index into memory so a file modified mid-startup is caught before traffic arrives.",
+                "Recheck the recorded inputs after assembling the index. A difference at this point blocks startup. This comparison does not monitor subsequent edits.",
             ),
         ),
     },
     "09-structured-data-rag": {
         "practice": {
             "ask": (
-                "Asked for Data Center Compute's share of FY2025 revenue, vector search returns "
-                "top-2 chunks listing two segments ($11,240M and $2,190M) while missing the third "
-                "segment ($1,390M). The model accurately computes 11,240 / (11,240 + 2,190) = "
-                "83.69% from those chunks. Is that revenue share trustworthy?"
+                "The sample report gives Edge and Campus Networking revenue of 2,190 million "
+                "dollars in FY2025 and 1,810 million in FY2024. Company totals are 14,820 million "
+                "and 9,410 million in that order. What share came from Edge in FY2025?"
             ),
             "check": (
-                "No. Even exact division is wrong when top-k search drops Sovereign Cloud Systems "
-                "($1,390M) from the denominator, inflating the true 75.84% (over $14,820M) to "
-                "83.69%. Totals, shares, and growth rates need a table or SQL tool that reads every "
-                "row in the table."
+                "Divide 2,190 by 14,820. Both amounts come from the FY2025 column. Edge accounted "
+                "for 14.78% of company revenue."
             ),
             "retry": (
-                "Now route the FY2025 share question to the deterministic table tool, which sums "
-                "all three segment rows and returns tableId tbl-segment-fy2025, fiscalPeriod "
-                "FY2025, unit USD millions, and share 75.84%. If the caller checks exact period "
-                "and unit equality before accepting the output, is 75.84% safe to publish?"
+                "Keep the same question and change only the fiscal year to FY2024. The report title "
+                "still says FY2025. Which two amounts belong in the calculation?"
             ),
             "compare": (
-                "Yes—pairing full-table execution with strict period and unit checks fixes Case 1's "
-                "truncated denominator. Earlier, top-2 chunk retrieval dropped $1,390M from the "
-                "sum; here, reading every row deterministically and asserting exact fiscalPeriod "
-                "and USD millions yields an auditable 75.84% while still rejecting soft topic "
-                "matches from another year such as FY2023."
+                "Read the FY2024 comparison column. Dividing 1,810 by 9,410 gives 19.23%. The "
+                "company earned less from Edge in FY2024, yet Edge made up a larger share of that "
+                "year’s sales."
             ),
         },
         "guide": {
             "customer": (
-                "An analyst asking for totals, segment shares, or year-over-year ratios who could "
-                "get mathematically clean numbers computed over missing rows or the wrong fiscal year."
+                "A sales director needs the share of annual revenue earned by one division. "
+                "Dropping another division would make the first look more important."
             ),
             "pm": (
-                "Numeric aggregation questions route to a read-only table or SQL path covering every "
-                "row, and the response verifies matching tableId, fiscalPeriod, and currency units "
-                "before showing a ratio."
+                "Check that all divisions sum to consolidated revenue for the same year. Reversing "
+                "the rows should preserve the share. Removing a division should stop this "
+                "calculation."
             ),
             "engineer": (
-                "A structured tool that matches tables by loose topic similarity—or combines two "
-                "tables using different units such as millions versus billions—will still return "
-                "wrong figures with matched=true unless exact period and unit checks block it."
+                "The sample reader checks row labels against its known table. A defect in that "
+                "reference can survive the check. Compare the sum with the total printed on the "
+                "income statement."
             ),
         },
         "concepts": (
             (
-                "Denominator Truncation",
-                "Getting a wrong sum or percentage share because top-k passage search dropped one or more rows from the table before arithmetic ran.",
+                "Denominator",
+                "The quantity used as the basis of a ratio. A division’s share uses company revenue for that period. Its growth rate uses the division’s own revenue for the preceding period.",
             ),
             (
-                "Structured Tool Routing",
-                "Sending sums, percentages, and comparisons to a read-only table or SQL query while using passage search for narrative explanations.",
+                "Comparison column",
+                "A column containing an earlier period in a newer report. The column heading identifies the year of the amount.",
             ),
             (
-                "Soft-Match Period Trap",
-                "A table lookup returning a wrong-year table with matched=true because it matched the topic words loosely instead of enforcing an exact fiscal-period check.",
+                "SQL preview",
+                "A description of a database query. The browser performs the calculation on local rows in JavaScript. The preview alone provides no record of database execution.",
             ),
         ),
     },
     "10-production-scalability": {
         "practice": {
             "ask": (
-                "An ingestion pipeline parses PDFs on CPU at 120 chunks/s, embeds on GPU at 200 "
-                "chunks/s, and writes to the vector store at 160 chunks/s. The team plans to double "
-                "GPU replicas to cut nightly re-indexing time in half. What happens to end-to-end "
-                "throughput?"
+                "A team can extract 120 passages per second on the CPU, encode 200 on the GPU and "
+                "store 160 in the database. If a second GPU doubles encoding capacity, how many "
+                "passages per second can reach the database at a steady rate?"
             ),
             "check": (
-                "Throughput stays stuck at 120 chunks/s—the minimum of (120, 200, 160)—because CPU "
-                "PDF parsing is the slowest stage and the GPUs are already waiting on it. Measure "
-                "each stage first, scale CPU parsing instead, and save vectors to Parquet before "
-                "writing to the vector store."
+                "At most 120. Each passage must pass through extraction. The extra GPU leaves the "
+                "supply of new passages unchanged. Measure the actual delivery rate separately."
             ),
             "retry": (
-                "Instead of adding GPUs, scale CPU PDF parsing from 120 to 190 chunks/s while GPU "
-                "embedding stays at 200 and vector-store writes stay at 160 chunks/s. Does "
-                "end-to-end throughput rise—and what steady-state rate does it reach?"
+                "Keep the original GPU and database. Raise only extraction capacity from 120 to 190 "
+                "passages per second. Which stage now sets the limit?"
             ),
             "compare": (
-                "Yes, throughput climbs from 120 to 160 chunks/s, though it stops short of 190. "
-                "In Case 1, adding GPUs changed nothing because CPU parsing capped the pipeline "
-                "at 120. In Case 2, raising CPU parsing past 160 shifted the active bottleneck "
-                "downstream to vector-store writes at min(190, 200, 160) = 160 chunks/s."
+                "Storage sets the new ceiling at 160 passages per second. Extraction can now supply "
+                "190 and the GPU can handle 200. Queues and retries can reduce the rate the team "
+                "actually observes."
             ),
         },
         "guide": {
             "customer": (
-                "Engineers funding nightly document refreshes—and users waiting on slow first "
-                "tokens—when hardware upgrades miss the real bottleneck or caches reuse stale years."
+                "A reader waiting for a corrected filing needs both a quick response and the right "
+                "version of the source."
             ),
             "pm": (
-                "Each pipeline stage reports its own throughput, scaling the slowest stage visibly "
-                "lifts end-to-end rate, and cached answers miss cleanly whenever fiscal year, "
-                "corpus version, or caller scope changes."
+                "Measure how quickly new filings enter the index and how long readers wait for the "
+                "first token. Change only the report year and verify that a saved answer cannot "
+                "supply the old amount."
             ),
             "engineer": (
-                "A semantic cache keyed only on prompt similarity can serve last year's filing for "
-                "a new year's question, and speeding up one ingestion stage without watching "
-                "downstream write pressure just shifts the queue."
+                "A matching question can refer to a different duration chosen outside the text. The "
+                "browser checks those fields separately. A serving system would also need to check "
+                "the current source and permissions."
             ),
         },
         "concepts": (
             (
-                "Minimum-Stage Bottleneck",
-                "The rule that a streaming pipeline runs no faster than its slowest stage across CPU parsing, GPU embedding, and vector-store writes.",
+                "Throughput limit",
+                "The slowest required stage sets an upper bound on the sustained output of a pipeline. Timings reveal how close the system comes to that bound.",
             ),
             (
-                "Qualifier-Keyed L2 Cache",
-                "Caching full answers under an explicit key—entity, fiscal period, corpus version, and caller scope—so a new year or revision never reuses an old reply.",
+                "Answer reuse",
+                "Checking current access and matching the question, company, measure, period, duration, unit, report version and library before using a saved reply.",
             ),
             (
-                "Parquet Replay Checkpoint",
-                "Saving computed chunks, vectors, and model version to Parquet files between embedding and database writes so a sink retry never wastes GPU compute.",
+                "Parquet checkpoint",
+                "A saved batch of passages, vectors and their versions. A compatible batch can be loaded again after a failed database write. Missing or stale batches need rebuilding.",
             ),
         ),
     },
@@ -1717,10 +1697,10 @@ XGR_UNIT_DATA: dict[str, dict] = {
                 "2.248888), and why?"
             ),
             "check": (
-                "The typed @ref handle controller keeps the arithmetic exact, raising fixed-task "
-                "accuracy from 0/7 to 7/7. Small frozen models can choose discrete steps reliably "
-                "yet drop rows or drift when copying 200 floats through text tokens; keeping "
-                "arrays in Python eliminates text-copy rounding completely."
+                "The plain prompt passed 0/7 cases. With the Python controller and tools, "
+                "the same model passed 7/7, including a correct refusal. It then passed 7/10 "
+                "additional tasks. A handle avoids copying the entire array into the prompt. "
+                "It cannot tell whether the agent should apply a cost per item or once per order."
             ),
             "retry": (
                 "Keep the exact same @ref handle controller running, and ask for the median of "
@@ -2235,118 +2215,115 @@ XGR_UNIT_DATA: dict[str, dict] = {
     "blog-debate-engine": {
         "practice": {
             "ask": (
-                "During a DebateEngine review of an export service, two stance revisions happen: "
-                "one adopts a MAJOR critique (deduplicating repeat export clicks) and one adopts a "
-                "MINOR critique (shorter progress titles). What is the Conformity Impact Score "
-                "(CIS), and what happens if someone relabels the minor critique as MAJOR with zero "
-                "new evidence?"
+                "A reviewer flags a cancellation race. The full record contains the warning in "
+                "preserved_minority_opinions. The only entry in critiques_summary is a MINOR "
+                "label issue. Which findings and severity levels will the SARIF exporter report?"
             ),
             "check": (
-                "At first CIS is 1 - (1/2) = 0.50. Simply relabeling the minor wording tweak as "
-                "MAJOR drops CIS to 1 - (2/2) = 0.00 even though zero code evidence changed. CIS "
-                "is a severity-sensitive check on why stances shifted, not an objective quality score."
+                "Expect one note about the label. The exporter reads critiques_summary. "
+                "The cancellation warning remains in the full review. A missing alert alone "
+                "cannot establish that the reviewer missed the race."
             ),
             "retry": (
-                "Keep severity labels accurate so CI exports a SARIF 2.1.0 report mapping MAJOR to "
-                "warning and MINOR to note, while the synthesis judge records an unresolved "
-                "cancellation race only inside minority_opinions (not in critiques_summary). "
-                "Where will a reviewer find that cancellation risk—in GitHub Actions SARIF alerts "
-                "or in the full consensus record?"
+                "Keep the minority opinion and the label issue. Add the cancellation risk to "
+                "critiques_summary as a MAJOR critique. Which results should the local file "
+                "contain now? What would you still need to check in the service?"
             ),
             "compare": (
-                "Only in the full consensus record—not in GitHub Actions SARIF alerts. While "
-                "Case 1 showed CIS swinging whenever severity labels change, Case 2 highlights "
-                "the export boundary: SARIF walks strictly over critiques_summary (falling back "
-                "to line 1 if regions are missing), so teams must also check consensus minority_opinions."
+                "The note remains and a warning appears. The only change was adding a structured "
+                "critique. To test the service, cancel the job before a worker claims it and "
+                "check whether the worker starts it."
             ),
         },
         "guide": {
             "customer": (
-                "Engineering teams running multi-agent PR or design reviews who risk burying a "
-                "real minority warning—like a cancellation race—under a majority sign-off or "
-                "incomplete CI alert list."
+                "A user clicks Export twice and gets two reports. The engineer reviewing a "
+                "fix needs to know whether anyone noticed the overlap between requests."
             ),
             "pm": (
-                "Critiques validate against a 6-field Pydantic schema, peers read anonymized "
-                "Critic Alpha/Beta/Gamma feedback, CIS flags severity-weighted stance shifts, and "
-                "reviewers inspect both SARIF warnings and full consensus minority_opinions."
+                "Pause two requests with the same key after lookup and release them together. "
+                "Both callers should receive the same job ID and the queue should contain one job."
             ),
             "engineer": (
-                "SARIF exports skip judge-only minority_opinions and default missing file regions "
-                "to line 1, severity relabeling swings CIS without new evidence, and confirming a "
-                "bug like duplicate exports still requires an actual repeat-click test."
+                "Compare the last round’s readable critiques with the minority opinions and "
+                "the local SARIF results. If the file contains a warning but GitHub shows "
+                "nothing, inspect the upload result."
             ),
         },
         "concepts": (
             (
-                "Typed Six-Field Critique Schema",
-                "Requiring every agent critique to fill six structured Pydantic fields—target area, defect type, severity, evidence, suggested fix, and confidence—instead of free-form chat.",
+                "Structured critique",
+                "Seven required fields describe the target, defect type, severity, evidence, "
+                "suggested fix, kind of fix and confidence. A well-formed report can still be wrong.",
             ),
             (
                 "Conformity Impact Score (CIS)",
-                "Measuring 1 - (adopted high-severity changes / total stance changes) to spot when an agent caved to peer pressure without strong evidence.",
+                "For meaningful changes, subtract the fraction that adopted a major or critical "
+                "suggestion from one. Relabeling a suggestion can move the score without changing "
+                "a word of the revision. With no meaningful changes the function returns zero.",
             ),
             (
-                "SARIF vs. Consensus Record Split",
-                "Knowing that static-analysis CI alert files (SARIF) export only critiques_summary entries, whereas unresolved dissent stored in minority_opinions lives in the full consensus record.",
+                "SARIF and the review record",
+                "The exporter writes a finding for each entry in critiques_summary. An objection "
+                "that appears only in preserved_minority_opinions has no entry in that file.",
             ),
         ),
     },
     "blog-debate-engine-02-quorum-and-partial-review": {
         "practice": {
             "ask": (
-                "A 3-critic panel reviews a shift-scheduling patch: Critic 1 returns a valid "
-                "critique while Critics 2 and 3 time out. A caller wants either to run the judge "
-                "on Critic 1 alone so CI turns green or to throw away Critic 1's finding. What "
-                "should the quorum gate return?"
+                "A stock reservation review enters round two with budget left. A times out. B returns "
+                "SUCCESS with a proposal instead of a critique. C returns a valid critique "
+                "about two orders claiming the last item. The judge can return a valid verdict if called. "
+                "How many calls count, how many critiques survive, and will the judge run?"
             ),
             "check": (
-                "Skip the judge and return QUORUM_FAILED with partial_return=True carrying "
-                "Critic 1's valid finding. Running the judge below quorum fakes panel consensus, "
-                "while discarding everything wastes a real defect already caught. Quorum controls "
-                "whether synthesis runs without throwing away surviving evidence."
+                "B and C both count. Only C returned a structured critique. With two qualifying "
+                "calls and one readable critique, the judge receives C’s warning. The two "
+                "counts in the result are 2 and 1."
             ),
             "retry": (
-                "Now suppose Critic 1 returns SUCCESS, Critic 2 returns PARSE_FAILED (broken JSON), "
-                "and Critic 3 times out—meeting the raw 2-response quorum so the judge runs and "
-                "returns COMPLETED. How many valid critiques actually reviewed the patch, and is "
-                "COMPLETED alone enough to trust panel consensus?"
+                "Change only B’s call to ROLE_FAILED. The first round had three qualifying "
+                "calls and two readable critiques. Which numbers will the final result report, "
+                "and what happens to C’s warning?"
             ),
             "compare": (
-                "Only one valid critique reviewed the patch, so COMPLETED alone is not enough to "
-                "trust panel consensus. Unlike Case 1 where a 1-response panel cleanly tripped "
-                "QUORUM_FAILED, counting PARSE_FAILED toward raw quorum let thin coverage pass; "
-                "always verify valid critique counts and specialist coverage before merging."
+                "The last round now has one qualifying call and one readable critique. "
+                "The engine skips the judge and returns QUORUM_FAILED with C’s warning. "
+                "Earlier calls cannot make up the difference. The warning survived both runs."
             ),
         },
         "guide": {
             "customer": (
-                "Developers relying on automated multi-model PR reviews who risk merging on fake "
-                "one-critic consensus—or losing real bug findings—when model APIs time out."
+                "A nurse works across midnight. The reviewer assigned to check Wednesday’s "
+                "hours times out. The engineer still needs to verify the roster after the edit."
             ),
             "pm": (
-                "Under-quorum runs skip synthesis and return QUORUM_FAILED with partial_return=True "
-                "preserving surviving critiques, while completed runs log valid versus parse-failed "
-                "critic counts explicitly."
+                "Compare the count of qualifying calls with the number of comments a person "
+                "can read. Then check that Wednesday still shows the six hours after midnight."
             ),
             "engineer": (
-                "If quorum counts raw replies including PARSE_FAILED alongside SUCCESS—or if a "
-                "caller inspects only the COMPLETED label without checking which specialist "
-                "critics actually returned valid JSON—thin reviews can still pass CI."
+                "Both /api/quick-critique and /api/chat can return HTTP 200 with no verdict. "
+                "Read qualifying_reviews, readable_critiques and termination_reason together "
+                "in debate_metadata. Missing or null counts in older records remain unknown."
             ),
         },
         "concepts": (
             (
-                "Quorum-Gated Synthesis",
-                "Calling the synthesis judge only when enough critics respond, and otherwise returning QUORUM_FAILED or JUDGE_FAILED explicitly.",
+                "Review quorum",
+                "Two of three calls must count. SUCCESS and PARSE_FAILED count. With budget "
+                "left, the judge also needs a successful call that returned a structured critique.",
             ),
             (
-                "Partial-Return Preservation",
-                "Attaching every valid critique that arrived before timeout to a QUORUM_FAILED or JUDGE_FAILED result so useful bug reports are never thrown away.",
+                "Partial result",
+                "When a review stops without a verdict, partial_return is true only if the "
+                "final round left readable critiques. JUDGE_FAILED can still return those comments.",
             ),
             (
-                "Raw vs. Valid Quorum Count",
-                "Watching whether malformed PARSE_FAILED replies count toward panel quorum, which can let a single valid critique trigger COMPLETED unless callers audit valid counts.",
+                "Final-round counts",
+                "qualifying_reviews counts eligible calls. readable_critiques counts usable "
+                "comments. With budget left, two counted calls and no readable comments lead "
+                "to NO_READABLE_CRITIQUES. Fewer than two calls lead to QUORUM_FAILED.",
             ),
         ),
     },
@@ -2473,177 +2450,173 @@ XGR_UNIT_DATA: dict[str, dict] = {
     "blog-osef-video-evidence": {
         "practice": {
             "ask": (
-                "On 3-action NIV, a text-only planner that sees zero video frames reaches 71.87% "
-                "ordered plan accuracy, while a multimodal OSEF run reports 29.33% joint success. "
-                "Should a reviewer pick the text-only planner for video-grounded guidance based "
-                "on that 71.87% score?"
+                "On the same 333 three-step NIV examples, a model with visual features set to zero averaged "
+                "71.87% for the ordered plan. How often did it also find the right recording and time window?"
             ),
             "check": (
-                "No—ordered plan accuracy rewards language priors for guessing familiar step "
-                "sequences without ever locating the supporting video or timestamp. Under joint "
-                "success (matching video, IoU >= 0.5, and exact step sequence together), the "
-                "query-only control drops to 8.01% versus 26.93% (MAP) and 29.33% (Compatible-Mass)."
+                "All three matched on 8.01% of cases. The model kept the question, candidate positions and "
+                "learned biases. With visual features, a separately trained model averaged 70.27% for the "
+                "plan and 26.93% for all three. Both used MAP decoding, and neither saw the reference window."
             ),
             "retry": (
-                "During decoding, Video V1 has two overlapping intervals (IoU 6/7) predicting "
-                "plan (A, B, C) with joint masses 0.30 and 0.29, while Video V2 has one isolated "
-                "interval predicting (A, B, C) with mass 0.31. What happens to the Compatible-Mass "
-                "winner if V1's second interval predicts plan (A, D, C) instead?"
+                "To isolate the decoder, consider this example with fixed scores. Two V1 windows overlap by "
+                "6/7 and give the same plan masses of 0.30 and 0.29. An isolated V2 candidate has 0.31. The "
+                "remaining 0.10 is on a separate video. Which video does each rule select?"
             ),
             "compare": (
-                "Changing V1's second interval to (A, D, C) flips the Compatible-Mass winner back "
-                "to V2. When both overlapping V1 clips agree on (A, B, C), pooling adds them "
-                "(0.30 + 0.29 = 0.59) to beat V2's 0.31. Once the plans disagree, pooling is "
-                "forbidden, leaving V1 at 0.30 behind V2."
+                "MAP takes the largest single score, 0.31 on V2. At a cutoff of 0.5, Compatible-Mass pools "
+                "0.30 and 0.29 on V1 to get 0.59. Raising only the cutoff to 0.9 separates the windows, so V2 "
+                "wins again. On the actual NIV cases, switching from MAP to pooling at 0.5 raised joint "
+                "success from 26.93% to 29.33% on the 16-bin grid."
             ),
         },
         "guide": {
             "customer": (
-                "A learner or researcher using an instructional video assistant who needs the "
-                "exact supporting clip and timestamp—not a generic memorized recipe from text priors."
+                "Someone following a repair needs one segment showing the whole sequence from the starting "
+                "state to the goal. A plausible list of steps can still point to the wrong recording."
             ),
             "pm": (
-                "Models are judged on joint success (matching video, interval IoU >= 0.5, and "
-                "exact step sequence together), and Compatible-Mass decoding lifts joint success "
-                "by +2.40 to +6.79 pp on matched native pairs at inference time without retraining."
+                "Count a success only when one reference matches the recording, time window and ordered "
+                "actions. On the 16-bin grid, pooling improved this score by 2.40 to 6.79 percentage points "
+                "across four development comparisons."
             ),
             "engineer": (
-                "Stronger visual encoders still struggle when multiple videos show near-identical "
-                "actions, and Compatible-Mass gains can reverse sign under alternate timestamp "
-                "discretizations (such as unsnapped 3-action NIV) if reference grids are not checked."
+                "The model that matched 544 of 691 NIV plans with text and video received the correct window "
+                "in advance. That test measured how well it recognized the plan inside a known segment."
             ),
         },
         "concepts": (
             (
                 "CVSPP Joint Success",
-                "Requiring a single ground-truth reference to match the predicted video ID, time-window overlap (IoU >= 0.5), and exact ordered action sequence all at once.",
+                "One reference must match the video and the entire action sequence in order. The predicted "
+                "and reference windows must overlap by at least half their union.",
             ),
             (
                 "Compatible-Mass (CM) Decoding",
-                "Adding probability mass across overlapping intervals (IoU >= 0.5) in the same video only when they predict the exact same ordered step sequence.",
+                "For a proposed plan and window, add the joint probability of that plan in each sufficiently "
+                "overlapping window of the same recording. The plan can contribute even where another order "
+                "ranks first.",
             ),
             (
                 "Delayed-Commitment Interval Fusion",
-                "Keeping candidate intervals across multiple videos open and feeding interval-conditioned global context to the planner instead of locking onto one video too early.",
+                "For each proposed interval, the NIV planner can use clips from every candidate recording. "
+                "The decoder selects a recording, one interval and the full plan together.",
             ),
         ),
     },
     "blog-osef-02-benchmark-audit": {
         "practice": {
             "ask": (
-                "A cross-video inventory contains 25,750 videos across 11 sources, including GUIDE "
-                "(2,281 videos) where historical runs hit 722 plans across 1,291 validation "
-                "cases—and where 933 of those 1,291 validation (query, plan) pairs repeat "
-                "training verbatim with zero grounded video hits. Should GUIDE stay in primary "
-                "planner rankings or be withheld?"
+                "Of 1,291 GUIDE validation examples, 933 repeated a training question and plan. Historical "
+                "predictions matched 722 plans. Can those two totals identify how many answers the planner "
+                "memorized?"
             ),
             "check": (
-                "Withhold GUIDE from primary rankings. Having 72.3% verbatim train-validation "
-                "overlap produced 722 memorized plan hits alongside zero grounded video hits; "
-                "primary rankings belong on the audited native cohort of 9,986 videos across NIV, "
-                "COIN, and CrossTask."
+                "No. The totals count different events and do not identify which answers relied on "
+                "repetition. The system matched the video and plan in 535 cases. None also passed the overlap "
+                "check. GUIDE remained outside the primary ranking."
             ),
             "retry": (
-                "Now inspect a converted dataset like EgoLearn that has zero exact validation-"
-                "training overlap—yet freezing predicted video windows and swapping the learned "
-                "planner for the single most common training plan raises joint hits from 17 to "
-                "18. Should EgoLearn rank learned planners alongside NIV, COIN, and CrossTask, "
-                "or stay diagnostic-only?"
+                "On EgoLearn, keep each of 5,674 saved locations and replace the predicted plan with the most "
+                "frequent training plan. Each method matches 105 plans. Must both methods have the same joint "
+                "score?"
             ),
             "compare": (
-                "Keep EgoLearn diagnostic-only alongside withheld sources. Even though Case 2 "
-                "had none of GUIDE's exact split overlap from Case 1, collapsed converted labels "
-                "let a constant majority guess beat the learned planner—showing why both split-"
-                "overlap audits and majority-plan baselines are needed before ranking on a cohort."
+                "The original plans gave 17 joint matches and the replacement gave 18. Equal counts of "
+                "correct plans can fall on different examples. The substitution checks whether the planner "
+                "improves on a constant guess at the saved locations. It tells us nothing about the number of "
+                "repeated questions."
             ),
         },
         "guide": {
             "customer": (
-                "ML researchers and product teams choosing a video model off a benchmark table "
-                "that secretly rewarded split memorization or collapsed majority-class labels."
+                "A team choosing a planner needs to know what the score counts. A recording may yield many "
+                "examples, and training recordings also appear in the archive totals."
             ),
             "pm": (
-                "Every leaderboard reports both total inventory (25,750 videos) and evaluated "
-                "native cohort (9,986 videos) side by side, and checks split overlap plus the "
-                "fixed-evidence majority-plan baseline before including any dataset."
+                "Report the exact validation set beside each score. The historical archive contained 25,750 "
+                "eligible videos, including 9,986 from three native procedure sources. The three-step COIN "
+                "comparison used 4,685 validation examples per run."
             ),
             "engineer": (
-                "Exact (query, plan) overlap checks do not catch paraphrased queries, recurring "
-                "task families across splits, or near-duplicate footage re-uploaded under new "
-                "recording IDs."
+                "Look for action names in the question and then look for the full question in training. On "
+                "COIN, no validation question contained an exact catalogue phrase, yet 4,312 of 4,685 whole "
+                "questions recurred."
             ),
         },
         "concepts": (
             (
                 "Inventory vs. Evaluated Denominator",
-                "Stating both how many videos sit in the full archive (25,750) and how many audited native videos (9,986) were actually scored for a given metric.",
+                "The archive counts eligible recordings and windows across splits. A particular result counts "
+                "the validation examples used by that comparison.",
             ),
             (
                 "Exact Query-Plan Split Overlap",
-                "Counting how many validation (query, plan) pairs appear word-for-word in training (like GUIDE's 933 of 1,291 = 72.3%), exposing scores earned by memorization.",
+                "The share of validation examples whose question and ordered plan occurred together in "
+                "training. GUIDE had 933 of 1,291 such examples, or 72.3%. Repetition alone cannot show how "
+                "the model answered.",
             ),
             (
                 "Fixed-Evidence Majority Baseline",
-                "Freezing the predicted video clips and swapping the learned planner for the single most frequent training plan to test whether the labels carry real planning signal.",
+                "Keep each predicted video and interval. Replace only the plan with the most frequent one in "
+                "training, then count cases where the location and plan agree with the same reference.",
             ),
         ),
     },
     "blog-osef-03-reference-sensitivity": {
         "practice": {
             "ask": (
-                "Against an illustrative ground-truth window [4.5, 6.5) on a 16-bin grid, frozen "
-                "MAP predicts [5, 6) and frozen Compatible-Mass (CM) predicts [6, 8) with matching "
-                "video and plan. Under grid-snapped reference [4, 8), CM passes IoU >= 0.5 (1/2) "
-                "while MAP fails (1/4). Does CM still win under exact unsnapped [4.5, 6.5)?"
+                "In a 16-second illustration, MAP returns [5, 6) and Compatible-Mass (CM) returns [6, 8). "
+                "Both get the video and plan right. The grid reference is [4, 8). Which window still passes "
+                "at 0.5 if we restore the annotation [4.5, 6.5)?"
             ),
             "check": (
-                "The winner flips completely: under exact unsnapped [4.5, 6.5), MAP passes at 1/2 "
-                "while CM drops to 1/7 (fail), and outward cover [4, 7) fails both (1/3 vs. 1/4). "
-                "Timestamp discretization silently shifts rankings—the same mechanism that flips "
-                "3-action NIV (CM minus MAP) from +2.40 pp binned to -3.10 pp unsnapped."
+                "MAP goes from 1/4 to 1/2 and passes. CM goes from 1/2 to 1/7 and fails. Its half second of "
+                "overlap covers only one seventh of the 3.5-second union. Both predictions stayed fixed."
             ),
             "retry": (
-                "Instead of changing how frozen predictions are scored, suppose a team raises "
-                "OSEF's decoder compatibility threshold from 0.5 to 0.9, seeing IoU@0.9 hits jump "
-                "from 8 to 46 while IoU@0.5 hits fall from 604 to 481. Does this count as frozen "
-                "rescoring or hyperparameter tuning—and what must happen before locking in 0.9?"
+                "Hold the scores fixed on 288 four-step NIV cases for each of eight models. Raise the "
+                "decoder’s pooling cutoff from 0.5 to 0.9 and decode again. Which results would a report "
+                "limited to the stricter evaluation cutoff miss?"
             ),
             "compare": (
-                "This is decoder hyperparameter tuning, not frozen rescoring, so the 0.9 cutoff "
-                "stays exploratory until tested on unused cases. In Case 1, rescoring saved "
-                "outputs revealed timestamp-rounding sensitivity (calling for a pre-registered "
-                "primary grid plus sensitivity checks); in Case 2, changing the cutoff altered "
-                "predicted intervals themselves and traded off IoU@0.5 recall."
+                "At an evaluation cutoff of 0.9, joint matches rose from 8 to 46. At 0.5, they fell from 604 "
+                "to 481 across the same 2,304 model and case combinations. Changing which windows may pool "
+                "can change the output. A setting chosen on these examples still needs a test on unused "
+                "cases."
             ),
         },
         "guide": {
             "customer": (
-                "A researcher or engineer picking a video-localization decoder whose apparent win "
-                "came solely from how timestamps were rounded onto discrete bins."
+                "A viewer may need to see the beginning and end of a procedure. Covering half the reference "
+                "can count as a match even when both ends lie outside the selected clip."
             ),
             "pm": (
-                "The primary timestamp projection and IoU cutoff are fixed before inspecting "
-                "results to match the product's clip granularity, while frozen outputs are also "
-                "checked under exact unsnapped and outward-cover projections."
+                "Decide what timing precision the viewer needs before comparing systems. On three-step NIV, "
+                "CM led by 2.40 percentage points on the grid and trailed by 3.10 points with unrounded "
+                "annotation boundaries."
             ),
             "engineer": (
-                "Tuning decoder cutoffs on the same validation split used to report headline gains "
-                "overfits the threshold—and trading off IoU@0.5 for IoU@0.9 can sharply drop "
-                "recall if you only watch the stricter metric."
+                "Save the predictions and the scores that produced them. Use the predictions to compare "
+                "reference rules. Use the scores to rerun the decoder if the pooling cutoff changes."
             ),
         },
         "concepts": (
             (
                 "Reference Discretization Reversal",
-                "Snapping continuous ground-truth timestamps onto coarse grid bins versus scoring against exact timestamps causing two decoders to trade first place.",
+                "Two decoders can change places when the scorer rounds the annotation boundaries. In NIV the "
+                "three-step comparison reversed at 0.5. The four-step comparison still favored CM.",
             ),
             (
                 "Frozen Rescoring vs. Decoder Tuning",
-                "Distinguishing re-evaluating saved predictions under another scoring ruler from re-running decoding with a new threshold that changes what gets predicted.",
+                "Rescoring keeps every output unchanged. Changing the pooling criterion requires another "
+                "decoding run and may select a different window.",
             ),
             (
                 "Pre-Registered Time Base",
-                "Locking the primary timestamp projection, IoU cutoff, and dataset cohort before looking at results while reporting alternate grids as sensitivity checks.",
+                "A protocol can specify the time scale, boundary rule, evaluation cutoff and cases before "
+                "results are available. For a future comparison, choose those settings to match how the "
+                "viewer will select clips.",
             ),
         ),
     },

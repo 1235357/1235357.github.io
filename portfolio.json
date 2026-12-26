@@ -220,7 +220,7 @@
         },
         {
           "label": "Trace a command",
-          "href": "agent-continue.html"
+          "href": "https://spartina-technology.github.io/agent-continue/#ac-steps-title"
         },
         {
           "label": "v6.7.0 Releases",
@@ -228,11 +228,11 @@
         },
         {
           "label": "Privacy",
-          "href": "agent-continue/privacy.html"
+          "href": "https://spartina-technology.github.io/agent-continue/privacy.html"
         },
         {
-          "label": "Portal",
-          "href": "agent-continue/index.html"
+          "label": "Product guide",
+          "href": "https://spartina-technology.github.io/agent-continue/"
         },
         {
           "label": "Explorer",
@@ -257,7 +257,7 @@
       "gz_seed": 3,
       "category": "Chat permissions",
       "title": "WeFlow-Harness",
-      "role": "Contributor & harness builder · Apache-2.0 (base by Yingda Yu)",
+      "role": "Agent retrieval, permissions and testing · Apache-2.0",
       "period": "2026–present",
       "phase": "5-stage lab · 10 Part II notes · Dual-OS CI",
       "summary": "Two chats give different release dates. I built a test harness to check whether a search could reveal a message from a private chat.",
@@ -324,11 +324,11 @@
       "role": "First author · Wenzhou-Kean University",
       "period": "Sept 2025–present",
       "phase": "First-author arXiv v3 · 3 Part VI notes",
-      "summary": "Given several videos of a task, which steps belong in the plan? OSEF also points to the footage that supports each step.",
-      "description": "If a model predicts the right step, can it also find the moment when that step happens?",
+      "summary": "A video assistant can list the right steps and still show the wrong recording. My co-authors and I built OSEF to select one video segment that supports the whole plan.",
+      "description": "Given a starting point and a goal, OSEF predicts the steps in order and finds a segment that shows them.",
       "details": [
-        "Across four development groups, the share of examples with both parts correct rose by 2.40 to 6.79 percentage points without retraining.",
-        "On NIV, the comparison swung from a 2.40-point gain to a 3.10-point loss when we scored the same predictions against the original timestamps instead of 16 time bins."
+        "We combined scores for the same plan across overlapping segments without retraining. On a 16-bin grid, the share of answers that matched the video, segment and steps rose by 2.40 to 6.79 percentage points across four development comparisons.",
+        "For three-step plans on NIV, the same predictions went from a 2.40-point lead to a 3.10-point deficit when we scored them against unrounded annotation boundaries."
       ],
       "stack": [
         "Video Grounding",
@@ -536,7 +536,7 @@
       "id": "universal-email-mcp",
       "category": "Email tools",
       "title": "Universal Email MCP",
-      "role": "Audit · Spartina (by Yingda Yu)",
+      "role": "Agent tool integration · Spartina Technology",
       "period": "2026",
       "phase": "9+27 email tools · Stdio & HTTP",
       "summary": "What happens if an email draft changes after approval? I reviewed how the tools check the draft before sending.",

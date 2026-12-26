@@ -40,7 +40,7 @@ import {
   transformQueryPipeline,
 } from '../notebook-engine.mjs';
 
-test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunks), 28 tables, 14 presets, and 48 benchmark items cleanly', () => {
+test('notebook-corpus exports 64 multi-domain documents (256 pages, bounded overlap and complete text), 28 tables, 14 presets, and 48 benchmark items cleanly', () => {
   assert.match(CORPUS_DISCLAIMER, /not audited SEC filings/i);
   assert.deepEqual(
     CORPUS_COLLECTIONS.map((c) => c.id),
@@ -65,8 +65,32 @@ test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunk
   const totalPages = DOCUMENTS.reduce((sum, d) => sum + d.pages.length, 0);
   assert.ok(totalPages >= 256, `Expected >= 256 total corpus pages, got ${totalPages}`);
 
-  const defaultChunked = chunkDocuments(DOCUMENTS, { strategy: 'section-table', chunkSize: 360, overlap: 64 });
-  assert.ok(defaultChunked.stats.totalChunks >= 1200, `Expected >= 1200 default chunks, got ${defaultChunked.stats.totalChunks}`);
+  // Duplicating a long previous sentence used to inflate the chunk count.
+  // Prove coverage of all 256 pages at the requested overlap instead.
+  for (const strategy of ['section-table', 'sentence']) {
+    const { chunks, stats } = chunkDocuments(DOCUMENTS, { strategy, chunkSize: 360, overlap: 64 });
+    if (strategy === 'section-table') assert.equal(stats.tableSplitCount, 0);
+    assert.equal(stats.totalChunks, chunks.length);
+    const pages = new Map();
+    for (const c of chunks) {
+      const key = c.docId + '@' + c.pageNumber;
+      if (!pages.has(key)) pages.set(key, []);
+      pages.get(key).push(c);
+    }
+    assert.equal(pages.size, totalPages);
+    for (const d of DOCUMENTS) for (const p of d.pages) {
+      let end = 0;
+      for (const c of pages.get(d.id + '@' + p.pageNumber)) {
+        assert.ok(c.endUtf16 > end && c.endUtf16 <= p.text.length, c.id);
+        assert.equal(p.text.slice(end, c.startUtf16).trim(), '', c.id);
+        assert.equal(c.rawText, p.text.slice(c.startUtf16, c.endUtf16), c.id);
+        assert.equal(Math.max(0, end - c.startUtf16), c.overlapChars, c.id);
+        assert.ok(c.overlapChars <= 64, c.id);
+        end = c.endUtf16;
+      }
+      assert.equal(p.text.slice(end).trim(), '', d.id);
+    }
+  }
 
   const totalChars = DOCUMENTS.reduce(
     (sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0),
@@ -77,7 +101,11 @@ test('notebook-corpus exports 64 multi-domain documents (256 pages, >=1200 chunk
   const docIds = new Set(DOCUMENTS.map((d) => d.id));
   for (const tbl of STRUCTURED_TABLES) {
     assert.ok(docIds.has(tbl.docId), `Missing table docId ${tbl.docId}`);
-    assert.ok(tbl.columns.length >= 3 && tbl.rows.length >= 3);
+    // The Zebra audit has two workstreams and the email service has two interfaces.
+    const pair = ['tbl-zebra-audit-counts', 'tbl-email-mcp-tools'].includes(tbl.id);
+    assert.ok(tbl.columns.length >= 3);
+    assert.ok(pair ? tbl.rows.length === 2 : tbl.rows.length >= 3, tbl.id);
+    assert.equal(new Set(tbl.rows.map(r => r[tbl.columns[0]])).size, tbl.rows.length);
   }
 
   // Zero forbidden arrow symbol U+2197 or leaked private strings anywhere in corpus data
@@ -332,7 +360,10 @@ test('synthesizeAndVerifyDraft emits SUPPORTED citations, PARTIAL period warning
   const g1 = synthesizeAndVerifyDraft(c1.orderedEvidence, t1, q1, { refusalThreshold: 0.14 });
   assert.equal(g1.status, 'SUPPORTED');
   assert.ok(g1.citations.length >= 1);
-  assert.ok(g1.draftText.includes('[E1]'));
+  const source = g1.citations.find(c => c.docId === t1.docId && c.pageNumber === t1.pageNumber);
+  assert.ok(source && g1.draftText.includes('[' + source.citationId + ']'));
+  assert.match(g1.draftText, /Data Center Compute.*11240.*75\.84%/);
+  assert.doesNotMatch(g1.draftText, /quarterly|Gross margin rose/i);
   assert.ok(g1.claimChecks.every((ch) => ch.verdict === 'VERIFIED'));
 
   // Period mismatch -> PARTIAL with periodOk === false

@@ -1,6 +1,16 @@
 # Editing the portfolio and engineering notes
 
-## December 24 · What a visitor can verify
+## December 26 · AI agents
+
+The first three routes show how an agent runs a command, chooses material the reader can use and checks a tool result. Financial RAG, DebateEngine and Forge × Zebra complete the selection. Keep links from older résumés, including Studio and OSEF. Keep the 51 chapters in the reader even when a chapter is outside the current map.
+
+Follow a selected condition into the case, refresh, then use Back. Check that a new visit starts with the default. Agent Continue keeps its local echo at `#case-state-2`. The SSH timeout is `#case-state-3`. After `python build.py --public`, run `node scripts/check-demo-state.cjs` with jsdom on the Node search path. It checks thirteen routes through the four examples, including the review lab on its own site.
+
+Change a project in the source data, its demonstration and its diagrams together. Run `node scripts/check-sky-dynamics.cjs` and `node scripts/check-sky-projection.cjs`. Check both triple-star paths, reduced motion, selection, wheel zoom, keyboard focus and exit from full screen on a phone. The three stars interact through gravity. The project paths and note markers illustrate relationships.
+
+After a notebook edit, rerun the independent value checks and try a question outside the sample. Edit the initial question, then select a period by hand and edit it again. Only the filter chosen by the reader should remain. The earlier entries below describe past releases.
+
+## December 24 · What a visitor could verify
 
 The home page opens with one interrupted command. Its three short links lead to different actions, including checking a source and turning a phone case. If the interactive map cannot start, readers can still open those projects and the book.
 
@@ -536,7 +546,7 @@ Try a small test with invented data. Put two confirmations for different positio
 
 ### 21 Dec 2026 | Would you click Send again?
 
-[Universal Email MCP, chapter 1](../project_blogs/blog-universal-email-mcp.md) follows one draft through two possible crashes. Move the crash across provider acceptance and explain why the worker sees the same state. Keep mock results separate from provider receipts. Credit Yingda Yu for the server and Zhentong Ye for integration and offline checks. Count this path once.
+[Universal Email MCP, chapter 1](../project_blogs/blog-universal-email-mcp.md) follows one draft through two possible crashes. Move the crash across provider acceptance and explain why the worker sees the same state. Keep mock results separate from provider receipts. The integration and the offline checks are part of Tony Ye’s work. Follow the actual server changes and preserve credits for upstream dependencies. Count this path once.
 
 ### 21 Dec 2026 | Can I save this test draft?
 

@@ -1,27 +1,23 @@
-# Zhentong (Tony) Ye · Selected work
+# Zhentong (Tony) Ye · AI agents
 
 [Open the portfolio](https://1235357.github.io/) · [Explore the map](https://1235357.github.io/#universe) · [Read the engineering notes](https://1235357.github.io/agent-delivery-handbook/notes/)
 
-A command stops. A search returns the wrong date. A number looks plausible, but comes from last year’s report. The six projects on my homepage let you change one condition and see how the answer changes.
+I build AI agents. These six projects follow a request from the person who made it to the evidence the agent used, the action it took and the result someone had to trust. Each demo lets you change one part of that story.
 
-| Project | What to look for |
+| Project | Try it |
 | --- | --- |
-| [Agent Continue](https://1235357.github.io/projects/agent-continue.html) | A bridge can answer while a command is paused. Compare the sample report with the [scheduler and bridge guide](https://spartina-technology.github.io/agent-continue/). |
-| [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) | [Switch chats](https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher) to see which notes the assistant can read. Then follow a public notice that a [Python search missed](https://1235357.github.io/projects/weflow-harness.html#sec-verified). |
-| [Spartina Studio](https://1235357.github.io/projects/spartina-studio.html) | Rotate a phone case in the [customizer](https://studio.spartina.tech/customize). Our preview work covered lighting, controls and the raised camera rim in PRs #97–99. |
-| [Financial RAG](https://1235357.github.io/projects/financial-rag.html) | Trace a figure back to its year and denominator in the [PDF inspector](https://1235357.github.io/browser-rag/inspector.html). |
-| [OSEF](https://1235357.github.io/projects/osef-video-evidence.html) | Compare two ways of scoring the same video clip against the [preprint](https://arxiv.org/abs/2607.29401v3). |
-| [Forge × Zebra](https://1235357.github.io/projects/zebra-techdocs.html) | Our team reviewed 54 cases. The [archive](https://1235357.github.io/zebra-public-site-archive/) also lists three historical references and a separate set of nine documentation findings. See the [writer extension](https://1235357.github.io/zebra-public-site-archive/extension.html) for the checks that followed. |
+| [Agent Continue](https://1235357.github.io/projects/agent-continue.html) | A browser says it is connected. Follow one command through the [scheduler and bridge](https://spartina-technology.github.io/agent-continue/) to see why it still waits. |
+| [WeFlow-Harness](https://1235357.github.io/projects/weflow-harness.html) | [Switch chats](https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher). Watch what happens when private hits fill the list before the program checks access. |
+| [Qwen Tool Controller](https://1235357.github.io/projects/qwen-tool-call-controller.html#sec-compare) | All seven original tasks passed with tools. On ten new tasks, three answers were wrong. In one, Qwen charged a cost once for the entire order. |
+| [Financial RAG](https://1235357.github.io/projects/financial-rag.html) | Follow a figure from a [financial table](https://1235357.github.io/browser-rag/notebook.html#cell-structured) to the year and the three rows that determine its share. |
+| [DebateEngine](https://1235357.github.io/projects/debate-engine.html) | [Let two reviewers reply](https://1235357.github.io/debate-engine/?reply=neither#replay) but leave both critiques unreadable. What reaches the judge? |
+| [Forge × Zebra](https://1235357.github.io/projects/zebra-techdocs.html) | The team reviewed 54 forum cases. Follow a separate [documentation review](https://1235357.github.io/zebra-public-site-archive/) from a scanner instruction to a proposed edit. |
 
-## How the two sites fit together
+## Follow a decision
 
-The project pages use examples you can try locally. The [handbook](https://github.com/1235357/agent-delivery-handbook) owns the 51 chapters, previews and backlinks. The [map](https://1235357.github.io/#universe) connects those chapters to projects, browser labs and education. Older résumé links still open their original case pages.
+The [map](https://1235357.github.io/#universe) connects the featured projects to other work on agent systems. The [handbook](https://github.com/1235357/agent-delivery-handbook) has 51 chapters, including earlier work that is now off the map. Older résumé links still open their original cases.
 
-## Interactive Browser Labs
-
-- **Systems Lab (`browser-rag/systems-lab.html`)**: Instant zero-download cells for SQL RBAC filtering, MoE/KV VRAM sizing, SHA-256 draft locks, and OSEF interval pooling.
-- **8-Cell Jupyter RAG Notebook (`browser-rag/notebook.html`)**: 64-document, 48-query interactive RAG pipeline (UTF-16 chunking, 64-d vs 384-d vectors, Dense/BM25/Hybrid RRF, SQL tables, claim checks).
-- **Local PDF / WebGPU Inspector (`browser-rag/inspector.html`)**: Client-side PDF.js 6.4.299 parsing, BM25 lexical recall, and optional WebGPU MiniLM / Qwen2.5-0.5B inference with pinned SHA-256 assets—zero document upload.
+The [browser notebook](https://1235357.github.io/browser-rag/notebook.html#value-check) lets you change one value in a permission table. The search still finds the right table. A second check catches the wrong answer. The notebook uses sample documents and a small deterministic encoder. The [PDF inspector](https://1235357.github.io/browser-rag/inspector.html) has a separate search path for your own documents. The [systems lab](https://1235357.github.io/browser-rag/systems-lab.html) traces access rules, model memory and approval decisions.
 
 ## Checking for upstream changes
 

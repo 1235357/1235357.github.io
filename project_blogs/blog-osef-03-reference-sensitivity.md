@@ -4,7 +4,7 @@ category: "Multimodal & Vision"
 domain: "video-procedure-planning"
 status: "published"
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-26"
 source_type: "research-paper-walkthrough"
 metadata_version: "2"
 tags:
@@ -17,72 +17,80 @@ tags:
 
 # OSEF: When the Scoring Rule Changes the Winner
 
-Where does a step in a video end? An annotator can mark the exact moment. A scoring program might move that boundary onto a grid. Would you choose the same decoder either way?
+A viewer wants to see a short procedure that begins at 4.5 seconds and ends at 6.5 seconds. One clip runs from 5 to 6 seconds. Another runs from 6 to 8. The first covers a full second of the action and the second covers only half a second. A scorer that first rounds the annotation to a grid can still give the second clip the higher score.
 
-We tried both scoring rules on 333 three-action examples from the NIV development set across three seeds. We kept each decoder’s predictions fixed. Changing how we represented the annotated times reversed the ranking.
+Those seconds are an illustration. In the study, my co-authors and I kept the outputs from three runs on 333 three-action NIV development examples. Changing how the scorer represented the annotated boundaries reversed the ranking of the two methods.
 
 ## Read Figure S3 across cutoffs and grids
 
-When my co-authors and I rescored identical 3-action NIV predictions at a `0.5` Intersection over Union (IoU — overlap divided by union) threshold, Compatible-Mass (CM) pooling led single-best Maximum A Posteriori (MAP) decoding by **+2.40 percentage points (pp)** on snapped 16-bin references, yet trailed by **−3.10 pp** on unsnapped continuous endpoints ([§6.5](https://arxiv.org/html/2607.29401v3#S6.SS5)).
+Maximum a posteriori (MAP) decoding picks the most likely combination of recording, interval and plan. Compatible-Mass (CM) decoding pools support for the same plan across overlapping intervals in one recording. A joint match requires the right recording, the full sequence of actions in order and enough overlap with one reference ([§6.5](https://arxiv.org/html/2607.29401v3#S6.SS5)).
 
-Start in the upper-left panel of Figure S3. Find 0.5 on the horizontal axis and compare the curves there. A point above zero means CM wins. Below zero, MAP wins. Moving left or right changes how much overlap the scorer requires. The decoder’s own threshold stays at 0.5.
+The overlap measure is intersection over union (IoU), the time the windows share divided by the time covered by either window. In Figure S3, the horizontal axis gives the minimum IoU for a match. The vertical axis shows CM’s joint success rate minus MAP’s in percentage points. The separate cutoff for deciding which intervals CM can pool stays at 0.5.
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
-<div class="diagram-scroll-frame"><img src="figures/osef-paper-fig-s3-reference-sensitivity.png" alt="OSEF Figure S3: Paired CM minus MAP deltas across evaluation IoU cutoffs for three reference conventions." width="1700" height="1057" loading="eager" decoding="async"></div>
-<figcaption><strong>Supplementary Figure S3 — Rescoring frozen outputs across conventions.</strong> In 3-action NIV at <code>0.5</code> (upper-left), the original 16-bin grid sits at <code>+2.40 pp</code> while unsnapped endpoints drop to <code>−3.10 pp</code>. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
+<div class="diagram-scroll-frame"><img src="figures/osef-paper-fig-s3-reference-sensitivity.png" alt="In the upper-left panel, the three-step NIV gap between CM and MAP changes sign at a fixed evaluation cutoff of 0.5 when the reference boundaries change." width="1700" height="1057" loading="eager" decoding="async"></div>
+<figcaption><strong>Supplementary Figure S3. Scoring the same answers three ways.</strong> In the upper-left panel at 0.5, CM leads by 2.40 percentage points on the 16-bin grid and trails by 3.10 points with unrounded annotation boundaries. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-With the 16-bin grid, CM scored **29.33%** and MAP scored **26.93%**. With exact endpoints, CM scored **16.32%** and MAP scored **19.42%**.
+With a cutoff of 0.5, switching from the 16-bin grid to unrounded boundaries brought CM’s score from **29.33% to 16.32%** and MAP’s from **26.93% to 19.42%**. Both scores fell, and CM lost enough matches to put MAP ahead.
 
-Now try the upper-right panel. For four-action examples, all three curves stay above zero. CM keeps its lead. To find out which examples changed, compare the individual outcomes. One gain and one loss cancel in the average.
+The upper-right panel shows a different outcome. On the 288 four-action NIV cases at 0.5, CM retained its lead under both rules. An average can hide individual changes. One example that starts to pass can cancel one that stops passing.
 
 ## Recompute the reversal by hand
 
-In OSEF, we compare three projections of normalized endpoints `[s, e)` onto 16 discrete bins where bin `m` spans `[m/16, (m+1)/16)` ([Appendix C.3](https://arxiv.org/pdf/2607.29401v3#page=48)):
+Number the 16 bins from 0 to 15. Bin `m` covers `[m/16, (m+1)/16)` of the video. For NIV we normalized the annotated start and end by the number of rows in the original feature data. We did not independently check those positions against a playback clock. In the 16-second illustration each bin lasts one second ([Appendix C.3](https://arxiv.org/pdf/2607.29401v3#page=48)).
 
-<div class="math-formula"><code>IoU(P, R) = |P ∩ R| / |P ∪ R|  |  A: [floor(15s), ceil(15e)]  |  B: exact [s, e)  |  D: outward cover</code></div>
+<div class="math-formula"><code>IoU(P, R) = |P ∩ R| / |P ∪ R|</code></div>
 
-Take a simple hand-worked reference `[4.5, 6.5)` (in bin units) where both decoders match the true video and plan, MAP predicts `[5, 6)`, and CM predicts `[6, 8)`:
+Write the normalized start as `s = 4.5/16` and the end as `e = 6.5/16`. Rule A gives the first and last **included bin numbers**. The first is `floor(15s) = 4` and the last is `ceil(15e) = 7`. Bin 7 ends at second 8, so the scorer uses `[4, 8)`.
+
+Rule B keeps the unrounded interval `[4.5, 6.5)`. Rule D takes the smallest covering set of whole bins, from `floor(16s)` through `ceil(16e) − 1` inclusive. Here those are bins 4 through 6, giving `[4, 7)`. In the table, MAP has the short cut and CM the longer cut. Both have the right video and plan.
 
 | Convention | Reference | MAP `[5, 6)` IoU | CM `[6, 8)` IoU | Pass at 0.5 |
 | --- | --- | ---: | ---: | --- |
-| **A · Original grid** | `[4, 8)` | 1/4 | **1/2** | CM |
+| **A · Paper grid** | `[4, 8)` | 1/4 | **1/2** | CM |
 | **B · Unsnapped** | `[4.5, 6.5)` | **1/2** | 1/7 | MAP |
 | **D · Outward cover** | `[4, 7)` | 1/3 | 1/4 | Neither |
 
-Verify all three rows locally in five lines of Python:
+Under rule B, the longer cut shares half a second with the reference. Their union runs from 4.5 to 8 seconds. Dividing 0.5 by 3.5 gives 1/7. The shorter cut fits inside the two-second reference, so its one second of overlap gives 1/2. This calculation reproduces both columns for each row.
 
 ```python
-def iou(p: tuple[float, float], r: tuple[float, float]) -> float:
-    inter = max(0.0, min(p[1], r[1]) - max(p[0], r[0]))
-    return inter / ((p[1] - p[0]) + (r[1] - r[0]) - inter)
-# Convention A [4,8): CM=0.5, MAP=0.25; Convention B [4.5,6.5): MAP=0.5, CM=0.143
+from fractions import Fraction
+
+def iou(p, r):
+    shared = max(0, min(p[1], r[1]) - max(p[0], r[0]))
+    union = (p[1] - p[0]) + (r[1] - r[0]) - shared
+    return Fraction(shared) / Fraction(union)
+
+for ref in [(4, 8), (4.5, 6.5), (4, 7)]:
+    print(iou((5, 6), ref), iou((6, 8), ref))
 ```
 
-Never confuse rescoring frozen predictions with tuning a decoder parameter on the same split:
+So far the two clips have stayed fixed. A separate study changed which windows the decoder could pool. That step can change the clip a viewer sees.
 
 <div class="compare-pair">
 <div class="compare-card is-positive">
-<p class="compare-badge">RESCORING FROZEN OUTPUTS (FIG. S3)</p>
-<p class="compare-title">Only the ruler changes</p>
-<p>Identical saved predictions are scored across grids and evaluation cutoffs to expose boundary sensitivity.</p>
+<p class="compare-badge">Scoring saved answers · Figure S3</p>
+<p class="compare-title">The scorer sees a different reference</p>
+<p>Keep the video, interval and action labels for each prediction. Change the boundary rule or the required overlap and count the matches again.</p>
 </div>
 <div class="compare-card is-negative">
-<p class="compare-badge">TUNING DECODER CUTOFF (APP. C.3)</p>
-<p class="compare-title">The predictions themselves change</p>
-<p>Raising CM compatibility <code>0.5 → 0.9</code> across 2,304 NIV pairs drops <code>IoU@0.5</code> hits (604 → 481) while raising <code>IoU@0.9</code> hits (8 → 46).</p>
+<p class="compare-badge">Changing the decoder · Appendix C.3</p>
+<p class="compare-title">The decoder can select a different window</p>
+<p>Eight models each answered 288 four-action NIV cases, giving 2,304 predictions per setting. Raising CM’s pooling cutoff from 0.5 to 0.9 reduced joint matches at an evaluation cutoff of 0.5 from 604 to 481. At an evaluation cutoff of 0.9, matches rose from 8 to 46.</p>
 </div>
 </div>
 
-## What we pre-registered in OSEF {#applied-in-osef}
+## Which timing rule fits the viewer’s needs? {#applied-in-osef}
 
-In [OSEF v3 (§6.5 & Appendix C.3)](https://arxiv.org/abs/2607.29401v3), my co-authors and I treat time base, projection rule, evaluation cutoff, and cohort as pre-registered decisions: use a discrete grid primary metric only when the downstream interface selects discrete bins, report alternative projections as sensitivity checks, and treat any grid chosen *after* inspecting Figure S3 as exploratory until verified on unused cases. Revisit [Chapter 1](blog-osef-video-evidence.html) for Compatible-Mass pooling, [Chapter 2](blog-osef-02-benchmark-audit.html) for the 11-source benchmark audit, or the [OSEF case brief](projects/osef-video-evidence.html).
+The contrast in [OSEF v3 (§6.5 and Appendix C.3)](https://arxiv.org/abs/2607.29401v3) matters when a product lets a viewer choose a clip. A player that offers only whole bins and one that can seek to a precise time may need different tests. For a future comparison, specify the cases, time scale, boundary rule and required overlap before looking at results. If a setting was chosen after seeing the scores, test it on unused cases.
 
-## Where does frozen rescoring stop and decoder tuning begin? {#quick-unseen-self-check}
+[Chapter 1](blog-osef-video-evidence.html) follows the selection of a segment. [Chapter 2](blog-osef-02-benchmark-audit.html) explains how we counted validation cases. The [OSEF case brief](projects/osef-video-evidence.html) summarizes the development results.
 
-Two frozen predictions matching the true video and plan output `[2, 5)` and `[3, 4)` against ground-truth reference `[3, 5)`. A team scores both at `0.5`, rescores at `0.6`, and then proposes rerunning Model 2 with a new decoding compatibility cutoff on the same validation split. What changes at each step, and what should they publish?
+## One more change to the scoring cutoff {#quick-unseen-self-check}
 
-<details>
-<summary>Check yourself</summary>
-<p>Their IoUs are <code>2/3</code> and <code>1/2</code>: both pass at <code>0.5</code>, while only the first passes at <code>0.6</code> (frozen rescoring). Rerunning Model 2 changes the predictions themselves; publish the pre-registered <code>0.5</code> primary result, report <code>0.6</code> as sensitivity, mark split-tuned decoder settings exploratory, and validate frozen configs on unused cases.</p>
-</details>
+Suppose the reference is `[3, 5)` and two saved predictions cover `[2, 5)` and `[3, 4)`. Both match the recording and ordered actions. Their overlap scores are 2/3 and 1/2.
+
+<div class="gz-callout is-verify">
+<p>Both predictions pass at 0.5. At 0.6 only the first passes. Neither clip moved. Changing the pooling cutoff would require the candidate scores and a new decoding run. The two saved clips alone cannot tell us which windows that run would select.</p>
+</div>

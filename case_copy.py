@@ -2,7 +2,7 @@
 from html import escape
 import re
 
-from visual_resume import BOOK, BRUSH_UNDERLINE_SVG, WEFLOW_READERS, WEFLOW_SEARCH, ZEBRA_GUIDES, weflow_rooms
+from visual_resume import BOOK, QWEN_RUNS, BRUSH_UNDERLINE_SVG, WEFLOW_READERS, WEFLOW_SEARCH, ZEBRA_GUIDES, weflow_rooms
 
 CASE_H1_ACCENTS = {
     'agent-continue': 'browser to Linux',
@@ -15,7 +15,7 @@ CASE_H1_ACCENTS = {
     'llava-gi': 'medical dataset',
     'newspulse-cs310': 'yesterday’s news',
     'osef-video-evidence': 'an action plan',
-    'qwen-tool-call-controller': 'call a tool',
+    'qwen-tool-call-controller': 'a calculation',
     'spartina-studio': 'before ordering',
     'weflow-harness': 'in WeFlow?',
     'wku-ecommerce-agent': 'busy days',
@@ -35,47 +35,21 @@ def _format_case_h1(title, slug):
         )
     return escape(title)
 
-ORBIT_ORDER = (
-    'agent-continue',
-    'weflow-harness',
-    'spartina-studio',
-    'artisk-agent-product',
-    'financial-rag',
-    'browser-rag-evidence-inspector',
-    'osef-video-evidence',
-    'llava-gi',
-    'zebra-techdocs',
-    'cs496-support-evidence-gate',
-    'heterogeneous-systems',
-    'qwen-tool-call-controller',
-    'debate-engine',
-    'newspulse-cs310',
-    'wku-overseas-lead-qualification',
-)
+from build_universe_graph import ARCHIVED, ORBIT_ORDER
 
-ARCHIVED_ORBIT = {
-    'wku-ecommerce-agent': ('wku-overseas-lead-qualification', 'spartina-studio'),
-}
+ARCHIVED_ORBIT = {k: (v['prev'], v['next']) for k, v in ARCHIVED.items()}
 
-ORBIT_LINK_LABELS = {
-    ('agent-continue', 'weflow-harness'): 'Access control',
-    ('weflow-harness', 'spartina-studio'): 'Spartina engineering',
-    ('spartina-studio', 'artisk-agent-product'): 'React & TypeScript UI',
-    ('artisk-agent-product', 'financial-rag'): 'Citation verification',
-    ('financial-rag', 'browser-rag-evidence-inspector'): 'PDF state ownership',
-    ('browser-rag-evidence-inspector', 'osef-video-evidence'): 'Evidence grounding',
-    ('osef-video-evidence', 'llava-gi'): 'Split leakage audits',
-    ('llava-gi', 'zebra-techdocs'): 'Source-pinned evaluation',
-    ('zebra-techdocs', 'cs496-support-evidence-gate'): 'Version preconditions',
-    ('cs496-support-evidence-gate', 'heterogeneous-systems'): 'Fail-closed gates',
-    ('heterogeneous-systems', 'qwen-tool-call-controller'): 'Local model reliability',
-    ('qwen-tool-call-controller', 'debate-engine'): 'Structured schemas',
-    ('debate-engine', 'newspulse-cs310'): 'Leak-free evaluation',
-    ('newspulse-cs310', 'wku-overseas-lead-qualification'): 'Decision scorecards',
-    ('wku-overseas-lead-qualification', 'agent-continue'): 'End-to-end delivery',
-    ('wku-overseas-lead-qualification', 'wku-ecommerce-agent'): 'WKU research lineage',
-    ('wku-ecommerce-agent', 'spartina-studio'): 'Storefront engineering',
-}
+ORBIT_LINK_LABELS = {('agent-continue', 'qwen-tool-call-controller'): 'Tool calls',
+ ('qwen-tool-call-controller', 'heterogeneous-systems'): 'Local serving',
+ ('heterogeneous-systems', 'weflow-harness'): 'Model access',
+ ('weflow-harness', 'financial-rag'): 'Source selection',
+ ('financial-rag', 'browser-rag-evidence-inspector'): 'Document state',
+ ('browser-rag-evidence-inspector', 'zebra-techdocs'): 'Matching evidence',
+ ('zebra-techdocs', 'cs496-support-evidence-gate'): 'Version checks',
+ ('cs496-support-evidence-gate', 'artisk-agent-product'): 'Case handoff',
+ ('artisk-agent-product', 'debate-engine'): 'Personal review',
+ ('debate-engine', 'wku-overseas-lead-qualification'): 'Approval',
+ ('wku-overseas-lead-qualification', 'agent-continue'): 'Tool execution'}
 
 
 def _wiki_note(url, label):
@@ -125,9 +99,9 @@ CASES = {
         'Both fiscal years share one table row, so the column heading anchors which figure enters the ratio.',
     ),
     'heterogeneous-systems': (
-        'Running a large model on a 24 GB graphics card',
+        'Running a large model on a 24 GiB graphics card',
         'Compare memory limits',
-        'Keeping rarely used experts in 250 GiB system memory leaves room on the 24 GB GPU for the active conversation.',
+        'Keeping rarely used experts in 250 GiB system memory leaves room on the 24 GiB GPU for the active conversation.',
     ),
     'llava-gi': (
         'Finding repeated images in a medical dataset',
@@ -137,7 +111,7 @@ CASES = {
     'newspulse-cs310': (
         'Testing a forecast with yesterday’s news',
         'Move the cutoff',
-        'At each cutoff the model sees only earlier dates. Moving the cutoff forward one trading day at a time prevents lookahead leakage.',
+        'The backtest uses earlier daily scores to judge the next one. A daily total cannot tell us which headlines a reader saw at 4 p.m.',
     ),
     'osef-video-evidence': (
         'OSEF finds the video clips behind an action plan',
@@ -145,9 +119,9 @@ CASES = {
         'The prediction stays fixed. Moving the reference interval changes how much of the predicted clip counts as a match.',
     ),
     'qwen-tool-call-controller': (
-        'Helping Qwen choose and call a tool',
+        'How Qwen plans a calculation',
         'Compare test runs',
-        'With the controller, Qwen passed all seven original tests and seven of ten new ones. Even a well-formed request can name the wrong tool.',
+        'The first two runs used the same seven tasks. The last used ten new ones. Tasks 4, 5 and 7 gave wrong answers without a single tool error.',
     ),
     'spartina-studio': (
         'Inspecting a custom 3D phone case before ordering',
@@ -182,8 +156,8 @@ WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504
 SOURCE_LINKS = {
     'financial-rag': ('Compare two empty responses in the Python demo', 'https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42/README.md'),
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
-    'agent-continue': ('Check Yingda Yu’s v6.3.0 scheduler tests', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
-    'weflow-harness': ('Python keyword search', WEFLOW_CODE + 'weflow/rag/engine.py#L443-L465'),
+    'agent-continue': ('See the v6.3.0 scheduler tests', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
+    'weflow-harness': ('Hybrid search · Python keyword step', WEFLOW_CODE + 'weflow/rag/engine.py#L443-L465'),
     'zebra-techdocs': ('See the ten-question replay', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
 }
 
@@ -228,7 +202,7 @@ CASE_META = {
             + '.'
         ),
         'further_reading': (
-            'Yingda Yu’s v6.3.0 scheduler handles up to eight chats per profile. It dispatches up to three at once and spaces requests to the same origin 1.2 seconds apart. What happens when two browsers on the same computer run out of memory together? In v6.7.0 the bridge coordinates when they can resume work. For a different kind of delay, see '
+            'The scheduler I built with coding agents handles up to eight chats per profile. It dispatches up to three at once and spaces requests to the same origin 1.2 seconds apart. What happens when two browsers on the same computer run out of memory together? In v6.7.0 the bridge coordinates when they can resume work. For a different kind of delay, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
@@ -237,12 +211,12 @@ CASE_META = {
             'can still stop there if the key is wrong or the bridge is paused.'
         ),
         'idea_lead': (
-            'HTTP 200 confirms only that the self-test report arrived. Inspect each layer inside the payload: '
-            'a paused bridge still returns 423, and skipped probes stay separate from a live SSH check.'
+            'A 200 response to the self-test means the report arrived. Read the checks inside it. '
+            'A command can still stop at a 423 pause. A skipped SSH probe tells us nothing about Linux.'
         ),
-        'fig2_caption': 'The v6.3.0 scheduler sits in the browser. The Windows bridge checks access before a command can reach Linux over SSH.',
+        'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'The bridge still offers 18 core tools and eight optional desktop tools in v6.7.0. A rejected key (403) and a paused bridge (423) both stop a command before it reaches Linux. In v6.6.1 the command line also began checking for a pause during unattended setup.',
+        'verified_lead': 'Guided setup grants read_file for one folder. The full v6.7.0 configuration supports 18 core tools and eight optional desktop tools. A rejected key (403) and a paused bridge (423) both stop a command before it reaches Linux. In v6.6.1 the command line also began checking for a pause during unattended setup.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -266,8 +240,8 @@ CASE_META = {
                         ('Remote SSH', 'Not reached', 'idle'),
                     ),
                     'strong': 'Windows rejected the browser key before anything reached Linux.',
-                    'text': 'Check the extension pairing on Windows first.',
-                    'replay_label': 'Re-pair browser key →',
+                    'text': 'Here /ext/status returned invalid_extension_token. Check the extension pairing on Windows first.',
+                    'replay_label': 'After pairing the key →',
                     'replay_steps': (
                         ('L2 · Device', '200 · Ready', 'pass'),
                         ('L4 · Identity', 'OK · Paired', 'pass'),
@@ -285,16 +259,16 @@ CASE_META = {
                         ('Remote SSH', 'Held locally', 'idle'),
                     ),
                     'strong': 'The key passed, and the local pause lock held the command.',
-                    'text': 'HTTP 423 separates an intentional pause from a dropped tunnel or bad key.',
-                    'replay_label': 'Clear pause lock →',
+                    'text': 'The operator paused this bridge. Leave it paused until the operator resumes work.',
+                    'replay_label': 'After the operator resumes →',
                     'replay_steps': (
                         ('L2 · Device', '200 · Ready', 'pass'),
                         ('L4 · Identity', 'OK · Paired', 'pass'),
                         ('L6 · Pause', 'Active', 'pass'),
                         ('Remote SSH', 'Untested', 'idle'),
                     ),
-                    'replay_strong': 'Windows cleared the L6 pause lock.',
-                    'replay_text': 'Run the dedicated SSH probe next to verify end-to-end reachability to Linux.',
+                    'replay_strong': 'The operator resumed work. Windows now accepts commands.',
+                    'replay_text': 'SSH still needs its own check. This report stops at Windows.',
                 },
                 {
                     'label': 'Local echo only',
@@ -305,6 +279,26 @@ CASE_META = {
                     ),
                     'strong': 'The local echo tool passed while public discovery stayed skipped.',
                     'text': 'Verify the relay endpoint and remote SSH tunnel with their own probes before dispatching Linux jobs.',
+                },
+                {
+                    'label': 'SSH timed out',
+                    'steps': (
+                        ('Windows', '200 · Ready', 'pass'),
+                        ('Browser key', 'Paired', 'pass'),
+                        ('Remote SSH', 'Timed out', 'stop'),
+                        ('Linux result', 'Unknown', 'idle'),
+                    ),
+                    'strong': 'Windows answered. The SSH check timed out.',
+                    'text': 'Check the remote record for this command before sending it again. A missing reply leaves its outcome open.',
+                    'replay_label': 'After SSH reconnects →',
+                    'replay_steps': (
+                        ('Windows', '200 · Ready', 'pass'),
+                        ('Browser key', 'Paired', 'pass'),
+                        ('Remote SSH', 'Connected', 'pass'),
+                        ('Earlier job', 'Check log', 'idle'),
+                    ),
+                    'replay_strong': 'SSH answers now.',
+                    'replay_text': 'That tells us about this connection. The earlier command still needs its own record.',
                 },
             ),
         },
@@ -322,7 +316,7 @@ CASE_META = {
             'A customer wants a shipping date. Packaging has proposed Thursday, but that message is private. '
             'I worked on '
             + _wiki_note('blog-weflow-02-rbac-ledger.html', 'search permissions')
-            + ' and built a browser lab for WeFlow, a team assistant by Yingda Yu and the Spartina contributors.'
+            + ' and built a browser lab so you can switch readers and inspect the messages the assistant sees.'
         ),
         'further_reading': (
             'See how '
@@ -337,8 +331,8 @@ CASE_META = {
         ),
         'idea_lead': (
             'The browser lab first sets aside messages the reader can’t open. '
-            'WeFlow’s Python search takes a different route. It collects up to 40 keyword matches across the index, '
-            'then keeps the ones the reader can open. A public message can miss the cut.'
+            'WeFlow’s hybrid Python search, with vectors off, takes up to 40 keyword matches from all rooms, '
+            'then checks access. The separate keyword search starts with the rooms the reader can open.'
         ),
         'fig2_caption': 'The five tabs use sample data to show what the assistant can read, remember and send.',
         'compare_lead': 'Keep the question, change the reader.',
@@ -347,8 +341,8 @@ CASE_META = {
             'a delivery notice added last. Both searches used keywords alone.'
         ),
         'notes': (
+            ('blog-weflow-02-rbac-ledger.html', 'What fills the 40 slots?', 12),
             ('blog-weflow-09-project-hint-and-scope.html', 'Two teams, two release dates', 19),
-            ('blog-weflow-02-rbac-ledger.html', 'Permissions before ranking', 12),
             ('blog-weflow-harness.html', 'A missing public answer', 11),
             ('blog-weflow-03-mcp-pruner-ast.html', 'The tools an assistant can see', 13),
         ),
@@ -375,14 +369,14 @@ CASE_META = {
     'spartina-studio': {
         'short_name': 'Spartina Studio',
         'short_nav': 'Spartina 3D',
-        'sky_key': 'spartina-studio',
+        'sky_key': '',
         'cluster': 'frontend',
         'color': '#155e4a',
         'pigment': '#d7ebe4',
         'question': 'Inspect a 3D case before ordering',
         'example_label': 'The edge of the camera opening',
         'context_html': (
-            'How far does the camera rim rise above the back? Yingda Yu, the Spartina team and I worked on the shape, lighting and shadows that help a shopper see the edge.'
+            'How far does the camera rim rise above the back? I worked on the shape, lighting and shadows that help a shopper see the edge.'
         ),
         'example_lead': (
             'Tilt the case. The bright reflection moves across the back. The lip around the lens stays in place.'
@@ -395,7 +389,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
         'compare_lead': 'Tilt the 3D card to see surface glare move while camera-rim geometry stays fixed.',
-        'verified_lead': 'Our team merged PRs #97, #98 and #99. I worked on lighting, the camera rim, rotation and a fallback for missing previews.',
+        'verified_lead': 'My changes covered page metadata in PR #97, missing previews and selection controls in #98, and lighting, rotation and the camera rim in #99.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
@@ -413,7 +407,7 @@ CASE_META = {
                     'mode_id': 'pbr',
                     'yaw': -22,
                     'pitch': 9,
-                    'badges': (('PR #97', 'Lighting and shadow', 'pass'), ('Studio', 'Live PBR model', 'idle')),
+                    'badges': (('PR #99', 'Lighting and shadow', 'pass'), ('Studio', 'Concept preview', 'idle')),
                     'strong': 'Tilting the case shifts surface glare across the back while the raised camera lip holds its geometry.',
                     'text': 'Inspect the full Three.js PBR model and contact shadows directly in the live studio.',
                 },
@@ -431,7 +425,7 @@ CASE_META = {
                     'mode_id': 'mold',
                     'yaw': 20,
                     'pitch': 12,
-                    'badges': (('PRs #98–99', 'Camera opening', 'pass'), ('Checks', 'Viewer vs. mold split', 'idle')),
+                    'badges': (('PR #99', 'Camera opening', 'pass'), ('Tests', 'Viewer and geometry', 'idle')),
                     'strong': 'A bright edge can make a low rim look tall.',
                     'text': 'Separate regression suites verify viewer lighting and camera-opening mold geometry independently.',
                 },
@@ -464,7 +458,7 @@ CASE_META = {
             ('blog-weflow-07-context-in-a-real-workflow.html', 'A reply moves into a group chat', 17),
         ),
         'connections': (
-            ('spartina-studio', 'Production React & TypeScript UI'),
+            ('weflow-harness', 'Sharing context across roles'),
             ('financial-rag', 'Citation verification gate'),
             ('debate-engine', 'Structured review schemas'),
         ),
@@ -618,8 +612,8 @@ CASE_META = {
             'newer search for “costs”. The file name alone cannot tell them apart.'
         ),
         'idea_lead': (
-            'Each reply carries two IDs. The viewer checks the open document and '
-            'the latest search. Both must match before it draws a highlight.'
+            'Before drawing a highlight, the viewer checks which worker sent the reply, which PDF was open '
+            'and which search was running. Even a restart of the same worker makes the old reply stale.'
         ),
         'fig2_caption': 'The file can change while the search runs. The search can also change while the file stays open.',
         'compare_lead': 'Compare what happens when the viewer checks the IDs and when it skips the check.',
@@ -631,7 +625,7 @@ CASE_META = {
         ),
         'connections': (
             ('financial-rag', 'WebGPU PDF retrieval workbench'),
-            ('spartina-studio', 'Clean client-side state ownership'),
+            ('weflow-harness', 'Keeping the right context'),
             ('artisk-agent-product', 'Typed view boundary contracts'),
         ),
         'sandbox': {
@@ -664,7 +658,7 @@ CASE_META = {
     'osef-video-evidence': {
         'short_name': 'OSEF · arXiv v3',
         'short_nav': 'OSEF v3',
-        'sky_key': 'osef-video',
+        'sky_key': '',
         'cluster': 'research',
         'color': '#7d5612',
         'pigment': '#efe3ca',
@@ -683,16 +677,17 @@ CASE_META = {
             + ' project covers a different evaluation risk.'
         ),
         'example_lead': (
-            'In a three-step video test, a model given only text named the right '
-            'steps 71.87% of the time. Only 8.01% of cases also matched the clip.'
+            'With the video features set to zero, the model could still use the question and the candidate window positions. '
+            'Across three runs on 333 NIV cases, it got the three steps right 71.87% of the time. '
+            'It also found the right video and interval in 8.01% of cases.'
         ),
         'idea_lead': (
             'Two overlapping clips from the same video can support the same sequence. OSEF adds their scores '
             'before choosing a plan. A plan with two close contenders can overtake the strongest single clip.'
         ),
-        'fig2_caption': 'Each clip gets a score for its proposed steps. Only overlapping clips with the same ordered steps can pool their scores.',
-        'compare_lead': 'Compare single-peak scoring against Compatible-Mass pooling, then inspect how 16-bin timestamp rounding shifts the NIV ranking.',
-        'verified_lead': 'Across four development cohorts, joint success rose by 2.40 to 6.79 percentage points at an intersection-over-union threshold of 0.5. The audit covered 25,750 eligible three-step videos. We withheld the GUIDE split after flagging 933 of 1,291 pairs.',
+        'fig2_caption': 'Each compatible window in the same video contributes its probability for this plan, even if it ranks a different plan first.',
+        'compare_lead': 'See how two clips can beat one. Then keep the predictions and change how the reference interval is scored.',
+        'verified_lead': 'On the 16-bin grid, pooling gained 2.40 to 6.79 percentage points over picking one candidate across four development comparisons. We kept GUIDE out of the rankings because 933 of its 1,291 validation questions appeared in training with the same plan.',
         'notes': (
             ('blog-osef-video-evidence.html', 'Finding the clip behind a plan', 43),
             ('blog-osef-02-benchmark-audit.html', 'Recounting the videos', 44),
@@ -729,13 +724,13 @@ CASE_META = {
                 {
                     'label': 'Reference times',
                     'bars': (
-                        ('Rounded times · OSEF', '29.33%', '29.33%', 'pass'),
-                        ('Rounded times · baseline', '26.93%', '26.93%', 'idle'),
-                        ('Original times · OSEF', '16.32%', '16.32%', 'stop'),
-                        ('Original times · baseline', '19.42%', '19.42%', 'idle'),
+                        ('16 bins · Pooled', '29.33%', '29.33%', 'pass'),
+                        ('16 bins · Single clip', '26.93%', '26.93%', 'idle'),
+                        ('Original endpoints · Pooled', '16.32%', '16.32%', 'stop'),
+                        ('Original endpoints · Single clip', '19.42%', '19.42%', 'idle'),
                     ),
                     'strong': 'On NIV, the gap shifts from +2.40 to −3.10 percentage points.',
-                    'text': 'We scored the same predictions against reference times rounded to 16 bins and against the original times.',
+                    'text': 'The predictions stay fixed. We first score against reference intervals mapped to 16 bins, then against their original normalized endpoints.',
                 },
             ),
         },
@@ -743,7 +738,7 @@ CASE_META = {
     'llava-gi': {
         'short_name': 'LLaVA-GI',
         'short_nav': 'LLaVA-GI',
-        'sky_key': 'llava-gi',
+        'sky_key': '',
         'cluster': 'research',
         'color': '#7d5612',
         'pigment': '#efe3ca',
@@ -769,8 +764,8 @@ CASE_META = {
             'Keep every question about a frame together. Then compare '
             'the original and adapted models on the same held-out frames.'
         ),
-        'fig2_caption': 'The check starts with image IDs. The evaluation compares generated wording with reference answers.',
-        'compare_lead': 'Follow frame 104 as the split changes.',
+        'fig2_caption': 'One image ID appears in both source lists. It accounts for 16 of 322 validation rows. The example below shows how grouping by ID would change a split.',
+        'compare_lead': 'Follow two sample frames, 104 and 209, as the split changes.',
         'verified_lead': 'Lareina2441 hosts the training code and LoRA adapter weights. ROUGE-1 and CIDEr measure wording overlap against reference captions rather than clinical diagnosis.',
         'notes': (
             ('blog-llava-gi.html', 'A training image in the validation set', 46),
@@ -792,10 +787,10 @@ CASE_META = {
                     'rows': (
                         ('Training · Frame #104 (Q1)', '"What abnormality is visible?"', 'open'),
                         ('Validation · Frame #104 (Q2)', 'Duplicate frame leaked across split', 'stop'),
-                        ('Leakage impact', 'Memorized frame visuals inflate validation metrics', 'warn'),
+                        ('Score impact', 'Unknown from the ID lists alone', 'warn'),
                     ),
                     'strong': 'Frame 104 appears in both sets.',
-                    'text': 'Evaluating on a memorized training frame conflates visual recall with generalization to unseen endoscopy frames.',
+                    'text': 'A second question can reuse a training image. We would need a separate comparison to measure any effect on scores.',
                 },
                 {
                     'label': 'Group by frame',
@@ -806,7 +801,7 @@ CASE_META = {
                         ('Metric scope', 'ROUGE-1 and CIDEr measure caption overlap, not clinical diagnosis', 'warn'),
                     ),
                     'strong': 'Frame 104 stays in training.',
-                    'text': 'Grouping by image ID eliminates cross-split frame overlap; patient-level isolation applies when datasets include patient identifiers.',
+                    'text': 'Here every question about frame 104 stays together. To test new patients, we would need to check patient IDs across both sets.',
                 },
             ),
         },
@@ -967,7 +962,7 @@ CASE_META = {
         'question': 'Where do the remaining weights go?',
         'example_label': 'A model larger than the graphics card',
         'context_html': (
-            'Our 125B model was too large for one 24 GB graphics card. At Spartina Technology, Yingda Yu and I '
+            'Our 125B model was too large for one 24 GiB graphics card. At Spartina Technology, I '
             + _wiki_note('blog-strata-01-moe-offload.html', 'split the model')
             + ' between the card and system memory.'
         ),
@@ -981,16 +976,16 @@ CASE_META = {
             + ' decide whether to proceed.'
         ),
         'example_lead': (
-            'The graphics card holds the busiest parts of the model. Even after that split, the '
-            'estimated space needed for the rest exceeded a 128 GiB machine’s memory by 16.08 GiB.'
+            'Start with the 163.3 GB file. If its weights take the same space in memory, that’s about 152.08 GiB. '
+            'Reserve another 16 GiB for other work. A sample machine with 128 GiB of RAM and a 24 GiB card has 152 GiB in all. It falls 16.08 GiB short.'
         ),
         'idea_lead': (
             'The model calls on different components, called experts, for each token. We keep '
             'the busiest experts on the GPU. Reaching the rest in system memory can take longer.'
         ),
-        'fig2_caption': 'One endpoint routes requests across three tiers. The standby machine has 250 GiB of system memory alongside the 24 GB graphics card.',
+        'fig2_caption': 'One endpoint routes requests across three tiers. The standby machine has 250 GiB of system memory alongside the 24 GiB graphics card.',
         'compare_lead': 'Compare two memory budgets, then follow the fallback route.',
-        'verified_lead': 'The standby tier configures a 262,144-token context window across 24 GB GPU VRAM, 250 GiB DDR5 host memory, and 8-bit KV caching, trading bus-transfer latency on cold experts for long-context capacity.',
+        'verified_lead': 'The standby configuration sets a 262,144-token limit and uses an 8-bit cache for the conversation. Even with 250 GiB of main memory, only 24 GiB fits on the card.',
         'notes': (
             ('blog-strata-01-moe-offload.html', 'Where the model weights live', 28),
             ('blog-strata-02-kv-mtp-262k.html', 'The cost of a longer conversation', 29),
@@ -1009,20 +1004,20 @@ CASE_META = {
                 {
                     'label': '128 GiB host',
                     'steps': (
-                        ('GPU', '24 GB', 'pass'),
+                        ('GPU', '24 GiB', 'pass'),
                         ('128 GiB host', '16.08 GiB short', 'stop'),
                     ),
-                    'strong': 'The smaller host falls 16.08 GiB short.',
-                    'text': 'The remaining model weights exceed the available system memory.',
+                    'strong': 'The sample budget falls 16.08 GiB short.',
+                    'text': 'With 16 GiB set aside, 136 GiB remains for an estimated 152.08 GiB of weights.',
                 },
                 {
                     'label': '250 GiB host',
                     'steps': (
-                        ('24 GB GPU', 'Active experts and cache', 'pass'),
+                        ('24 GiB GPU', 'Active experts and cache', 'pass'),
                         ('250 GiB host', 'Less active experts', 'pass'),
                     ),
                     'strong': 'A larger host makes room for less active experts.',
-                    'text': 'Fetching them over the bus can add latency.',
+                    'text': 'The same estimate leaves 105.92 GiB free overall. Fetching weights from the host can still slow a reply.',
                 },
                 {
                     'label': 'Fallback route',
@@ -1043,11 +1038,11 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'Help a frozen 3B model call tools',
-        'example_label': 'An invalid tool request',
+        'question': 'Can every tool run and the answer still be wrong?',
+        'example_label': 'The cost of three books',
         'context_html': (
-            'Qwen could name an unavailable tool. I kept the model unchanged and built a Python controller for Northwestern CS 461 to '
-            + _wiki_note('blog-weflow-03-mcp-pruner-ast.html', 'check each proposed call')
+            'For Northwestern CS 461, I kept Qwen2.5-3B fixed and built a controller that lets the model '
+            + _wiki_note('qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7', 'reuse results from Python')
             + '.'
         ),
         'further_reading': (
@@ -1056,19 +1051,17 @@ CASE_META = {
             + ' for the hardware constraints.'
         ),
         'example_lead': (
-            'A request can be valid JSON and still name the wrong '
-            'tool. Three of the ten new tasks exposed that difference.'
+            'A smaller example shows the error. A shop sells three books for $12 each. Printing costs $5 per book. Taking $5 off the whole sale gives $31. Taking it off each book gives $21.'
         ),
         'idea_lead': (
-            'Qwen proposes a call. Python checks the tool name and arguments before running '
-            'it, records the result and explains why it refused an unavailable tool.'
+            'Qwen can ask for a column, keep the result under a short name and pass that name to a second tool. Python checks each call and runs it. The decision to subtract a cost before or after multiplying still belongs to the model.'
         ),
         'fig2_caption': 'The controller checks the format and available tools. The task itself tells us whether the choice made sense.',
-        'compare_lead': 'Compare the same seven prompts with and without the controller. Then switch to ten new tasks.',
-        'verified_lead': 'I kept Qwen2.5-3B-Instruct unchanged. The controller passed all seven original cases and seven of ten new ones.',
+        'compare_lead': 'Compare two ways to handle the same seven tasks. Then switch to ten new ones.',
+        'verified_lead': 'I compared numeric answers with reference values using a 1% tolerance. A correct refusal also counted as a pass. I changed the tools and controller together, keeping the Qwen2.5-3B model fixed.',
         'notes': (
+            ('qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7', 'One cost per item or per order?', 30),
             ('blog-weflow-03-mcp-pruner-ast.html', 'The tools an assistant can see', 13),
-            ('qwen-serving-cutover.html', 'A fast reply from the standby model', 30),
             ('blog-cs496-evidence-agent.html', 'The right fix for a different device', 37),
         ),
         'connections': (
@@ -1086,23 +1079,24 @@ CASE_META = {
                     'total': 7,
                     'tag': 'No controller',
                     'strong': 'The model missed all seven cases.',
-                    'text': 'Some responses used invalid JSON or named tools that did not exist.',
+                    'text': 'With only the table and a prompt, Qwen left out rows in one calculation. Two replies ran out of space.',
                 },
                 {
                     'label': 'With controller',
                     'passed': 7,
                     'total': 7,
-                    'tag': 'Tool and argument checks',
+                    'tag': 'Python tools and controller',
                     'strong': 'The same model passed the seven original cases.',
-                    'text': 'The controller checked each request and could refuse an unavailable tool.',
+                    'text': 'Python stored the intermediate results and did the arithmetic. One task required recognizing a missing capability.',
                 },
                 {
                     'label': 'New tasks',
                     'passed': 7,
                     'total': 10,
-                    'tag': 'Tool choice on new tasks',
-                    'strong': 'Three choices were wrong even though the JSON was valid.',
-                    'text': 'The remaining seven tasks passed.',
+                    'tag': 'Ten additional tasks',
+                    'run': QWEN_RUNS[2],
+                    'strong': 'Tasks 4, 5 and 7 failed with zero tool errors.',
+                    'text': 'The agent deducted a per-item cost only once per row, used the wrong values for a statistic and misapplied a discount.',
                 },
             ),
         },
@@ -1110,7 +1104,7 @@ CASE_META = {
     'debate-engine': {
         'short_name': 'DebateEngine & ReviewReceipt',
         'short_nav': 'DebateEngine',
-        'sky_key': 'debate-engine',
+        'sky_key': 'agent-review',
         'cluster': 'research',
         'color': '#334268',
         'pigment': '#e1e5f0',
@@ -1124,12 +1118,12 @@ CASE_META = {
             + ' separately to see whether reviewers still agree when the answers switch places.'
         ),
         'further_reading': (
-            'Compare the time cutoff in '
-            + _wiki_planet('newspulse-cs310', 'NewsPulse')
-            + ' for another example of how a comparison can change.'
+            'When a reply is missing, compare how the '
+            + _wiki_planet('cs496-support-evidence-gate', 'support agent')
+            + ' deals with an unknown version.'
         ),
         'example_lead': (
-            'One person picks A. The other picks B. Before you call that a disagreement, '
+            'In ReviewReceipt, one person picks A. The other picks B. Before you call that a disagreement, '
             'look at the two screens. The second person saw the answers in reverse order.'
         ),
         'idea_lead': (
@@ -1146,7 +1140,7 @@ CASE_META = {
             ('blog-reviewreceipt-02-no-winner.html', 'Agreement without a winner', 42),
         ),
         'connections': (
-            ('newspulse-cs310', 'When a date changes the comparison'),
+            ('cs496-support-evidence-gate', 'When to withhold a decision'),
             ('qwen-tool-call-controller', 'Typed Pydantic / JSON contracts'),
             ('artisk-agent-product', 'React & TypeScript review UI'),
         ),
@@ -1177,13 +1171,13 @@ CASE_META = {
                 },
                 {
                     'label': 'Export objections',
-                    'query': 'A reviewer warns that a repeat click could send the same request twice.',
+                    'query': 'Only the minority note mentions a repeat click that could send the same request twice.',
                     'rows': (
                         ('Minority report', 'The warning survives here', 'open'),
-                        ('Judge’s critique list', 'The warning is missing here', 'stop'),
+                        ('Readable critiques', 'The warning is missing here', 'stop'),
                     ),
                     'strong': 'The exported file leaves out this warning.',
-                    'text': 'The exporter reads the judge’s list. A warning kept only in a minority report never reaches the code scanner.',
+                    'text': 'The exporter reads the critique summary. Add the risk there as a major critique and it appears in the file as a warning.',
                 },
             ),
         },
@@ -1191,7 +1185,7 @@ CASE_META = {
     'newspulse-cs310': {
         'short_name': 'NewsPulse',
         'short_nav': 'NewsPulse',
-        'sky_key': 'newspulse-cs310',
+        'sky_key': '',
         'cluster': 'research',
         'color': '#1d4996',
         'pigment': '#dde7f7',
@@ -1214,8 +1208,8 @@ CASE_META = {
             'the whole week. Friday’s news now affects Monday’s score.'
         ),
         'idea_lead': (
-            'Move forward one trading day at a time. Fit the model on earlier dates, score today’s '
-            'headlines and check the outcome later. Compare it with always predicting a rise.'
+            'Take each date with a news score. Fit the rule on earlier dates, then compare its call with the return on a later trading day. '
+            'Several news dates can point to the same trading day.'
         ),
         'fig2_caption': 'Each stage checks its input before passing the result along. The training cutoff moves with the forecast date.',
         'compare_lead': 'Move the cutoff and watch which dates enter training.',
@@ -1226,7 +1220,7 @@ CASE_META = {
             ('06-evaluation-labels-before-scores.html', 'Where a score hides a mistake', 6),
         ),
         'connections': (
-            ('osef-video-evidence', 'Leak-free evaluation protocols'),
+            ('osef-video-evidence', 'What the evaluation could see'),
             ('llava-gi', 'Catching train-val overlap'),
             ('debate-engine', 'Honest benchmark baselines'),
         ),
@@ -1247,12 +1241,12 @@ CASE_META = {
                 {
                     'label': 'Earlier dates only',
                     'steps': (
-                        ('Fit (< t)', 'Prior trading days only', 'pass'),
+                        ('Fit (< t)', 'Earlier news dates only', 'pass'),
                         ('Score Day t', 'Today’s headlines', 'pass'),
                         ('Check later', 'Vs. always-up baseline', 'pass'),
                     ),
-                    'strong': 'Each forecast uses only earlier training dates.',
-                    'text': 'Always predicting a rise gives us a simple benchmark.',
+                    'strong': 'The rule fits on earlier news dates.',
+                    'text': 'Compare both rules on the same dates. A forecast made at 4 p.m. would also need the arrival time for each headline.',
                 },
             ),
         },
@@ -1272,8 +1266,8 @@ CASE_META = {
         'further_reading': (
             'The '
             + _wiki_note('blog-email-02-sha256-approval.html', 'draft review')
-            + ' comes before sending. For the buyer’s view, see '
-            + _wiki_planet('spartina-studio', 'Spartina Studio')
+            + ' comes before sending. To see how the agent finds relevant messages, try '
+            + _wiki_planet('weflow-harness', 'WeFlow')
             + '.'
         ),
         'example_lead': (
@@ -1293,7 +1287,7 @@ CASE_META = {
             ('blog-weflow-08-qualify-one-record.html', 'An empty score column', 18),
         ),
         'connections': (
-            ('spartina-studio', '3D product customization'),
+            ('weflow-harness', 'Find the right customer'),
             ('artisk-agent-product', 'Structured specialist review UI'),
             ('financial-rag', 'Source-pinned record inspection'),
         ),
@@ -1573,9 +1567,12 @@ def _render_sandbox_state(kind, mode):
     if kind == 'dots':
         passed = mode['passed']
         total = mode['total']
+        outcomes = mode.get('run', [i < passed for i in range(total)])
+        if len(outcomes) != total or sum(outcomes) != passed:
+            raise ValueError('Score does not match the comparison')
         dots = ''.join(
-            '<i class="ok" aria-hidden="true"></i>' if i < passed else '<i aria-hidden="true"></i>'
-            for i in range(total)
+            '<i class="ok" aria-hidden="true"></i>' if ok else '<i aria-hidden="true"></i>'
+            for ok in outcomes
         )
         return (
             '<div class="sb-dots-panel">'
@@ -1615,6 +1612,7 @@ def _render_wings_and_bars(slug, meta):
     prev_slug, next_slug, prev_label, next_label = orbit_neighbors(slug)
     prev_meta = CASE_META[prev_slug]
     next_meta = CASE_META[next_slug]
+    sky_label = 'Show on the star map' if meta['sky_key'] else 'Explore the agent map'
     sky_href = f'../index.html#sky-{meta["sky_key"]}' if meta['sky_key'] else '../index.html#sky'
 
     orbital_bar = (
@@ -1697,7 +1695,7 @@ def _render_wings_and_bars(slug, meta):
         '</div>'
         f'<a class="cosmic-cta" href="{sky_href}">'
         '<span class="cosmic-cta-orb" aria-hidden="true"></span>'
-        '<span>Show on the star map ↗</span></a>'
+        f'<span>{sky_label} ↗</span></a>'
         '</div></div></aside>'
     )
 
@@ -1715,7 +1713,7 @@ def _render_wings_and_bars(slug, meta):
         '</div>'
         f'<a class="cosmic-cta" href="{sky_href}">'
         '<span class="cosmic-cta-orb" aria-hidden="true"></span>'
-        '<span>Show on the star map ↗</span></a>'
+        f'<span>{sky_label} ↗</span></a>'
         '</div></details>'
     )
 
@@ -1773,9 +1771,7 @@ def revise(text, slug, work):
 
     related_label = {
         'artisk-agent-product': 'Related project · Search a financial report',
-        'qwen-tool-call-controller': 'Related project · Running a large model locally',
         'wku-ecommerce-agent': 'Related project · Checking sales leads',
-        'wku-overseas-lead-qualification': 'Related project · 3D product customization',
     }.get(slug)
     if related_label:
         dest = next(iter(links))
@@ -1858,14 +1854,15 @@ def revise(text, slug, work):
         )
         label = 'Tests passed' if tests else 'P90 coverage target'
         compact = f'<div class="phone-score"><strong>{label}</strong>'
-        for stage, passed, total in samples:
-            marks = ''.join('<i class="ok"></i>' if i < passed else '<i></i>' for i in range(total))
+        for index, (stage, passed, total) in enumerate(samples):
+            outcomes = QWEN_RUNS[index] if tests else [i < passed for i in range(total)]
+            marks = ''.join('<i class="ok"></i>' if ok else '<i></i>' for ok in outcomes)
             compact += (
                 f'<div><span>{stage}</span><b>{passed} / {total}</b></div>'
                 f'<div class="dots" aria-hidden="true">{marks}</div>'
             )
         compact += '<small>' + (
-            'A cross marks a failed test.' if tests else 'The cross marks a day when demand exceeds the forecast.'
+            'Crosses mark failed tests. The last row missed tasks 4, 5 and 7.' if tests else 'The cross marks a day when demand exceeds the forecast.'
         ) + '</small></div>'
 
     fig1_html = (

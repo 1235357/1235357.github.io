@@ -19,24 +19,24 @@ Once you know which worker answered, look at when it started. A fast answer can 
 
 ## Separate prompt queues from tool execution {#1-visual-walkthrough-tiered-serving-typed-control}
 
-Figure 1 shows two kinds of work that can start with the same chat interface. Follow the document request to the large model first. Later we’ll follow a separate classroom example where a small model asks Python to calculate a number.
+A model name can stay the same through an upgrade. In Figure 1, worker B loaded two versions of the model. Use the load number on the request to tell which one answered.
 
 <figure class="kunling-figure" id="heterogeneous-control-plane-figure">
-<div class="diagram-scroll-frame"><img src="figures/heterogeneous-inference-control-plane.svg" alt="Heterogeneous inference control plane routing OpenAI-compatible requests across Tier 2 125B-A6B MoE on 24 GB GPU plus 250 GiB DDR5, Tier 3 local continuity and constrained JSON controller, and on-demand media pools gated by 0-token checks" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 1 — Control plane routing.</strong> Unified <code>/v1/chat/completions</code> dispatch across hot-VRAM + DDR5 MoE serving, a local tool controller, and 0-token merge gates. <a href="figures/heterogeneous-inference-control-plane.svg">SVG →</a> · <a href="figures/heterogeneous-inference-control-plane.drawio">Draw.io →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/heterogeneous-inference-control-plane.svg" alt="Request r7 went to worker B after load 12. The log identifies the new weights. Load 11 on the same worker had the old weights." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 1.</strong> Worker B loaded two versions of the model. Both used Q5. The record for request <code>r7</code> points to load 12, when the new weights were in memory.</figcaption>
 </figure>
 
 Every request pays three separate delays: waiting for an open execution slot, reading its own input prompt (prefill), and emitting output tokens (decode):
 
-<div class="math-formula"><code>end-to-end latency = queue wait + prefill time + decode time</code></div>
+<div class="math-formula"><code>time on this server = queue wait + prefill time + decode time</code></div>
 
 Imagine a server that runs one request at a time. A 160,000-token document takes the slot at second 0 and releases it at second 31.5. A short question arrives at second 1.5. It waits 30 seconds before the server even reads it. At 55 tokens per second, writing a 55-token reply would take about one more second. Doubling output speed would save roughly half a second.
 
 These are example timings. To test the explanation, send the same short question first to an idle worker and then behind the document. Compare the wait before processing starts. Figure 2 shows where to look on the serving side (lane A).
 
 <figure class="kunling-figure" id="qwen-kv-speculative-serving-figure">
-<div class="diagram-scroll-frame"><img src="figures/qwen-kv-speculative-serving.svg" alt="Execution trace showing single-slot 160k prefill contention versus tiered VRAM+DDR5 INT8 KV serving in Lane A, and the frozen Qwen2.5-3B constrained JSON tool-call controller with typed reference store in Lane B" loading="eager" decoding="async"></div>
-<figcaption><strong>Figure 2 — Serving contention and typed tool control.</strong> Lane A checks prefill blocking and loaded model weights; Lane B validates JSON tool proposals against host-owned array handles. <a href="figures/qwen-kv-speculative-serving.svg">SVG →</a> · <a href="figures/qwen-kv-speculative-serving.drawio">Draw.io →</a></figcaption>
+<div class="diagram-scroll-frame"><img src="figures/qwen-kv-speculative-serving.svg" alt="Two independent examples. A question waits 30 seconds for a free slot. For three books at $12 each, a $5 cost per book leaves $21. Deducting it once gives $31." loading="eager" decoding="async"></div>
+<figcaption><strong>Figure 2.</strong> The top example follows the wait for a model. The bottom example follows a separate classroom project where an agent called Python tools. The timings and book prices are illustrative.</figcaption>
 </figure>
 
 Would moving the short question help? The standby worker needs room for the request and may have to read the whole conversation again. Follow Figure 3 from the primary worker to the standby and compare that extra reading time with the queue wait you could avoid.
@@ -77,18 +77,20 @@ Swapping a checkpoint behind a shared alias looks successful to any script that 
 | **1. Weight Identity** | Compare `model` alias vs. `loaded_artifact` | Exact checkpoint + quant match | Stale weights behind `HTTP 200` |
 | **2. Queue Contention** | `160k` prefill at `t=0s` + two `10`-tok probes at `1.5s` | Separate time to first token (TTFT) from decode `tok/s` | Short turn stalled by long prefill |
 | **3. Handle Custody** | Pass arrays via `@ref_1`, `@ref_2` | Zero float copying by 3B model | Rounding or dropped rows |
-| **4. Explicit Refusal** | Ask for median with no median tool | Deterministic `{"action":"refuse"}` | Fabricated numeric output |
+| **4. Missing tool** | Ask for a median when the task provides no way to compute it | The agent explicitly declines | It substitutes a different statistic |
 
-### Worked Trace: Frozen `Qwen2.5-3B` (`0 / 7` → `7 / 7`) {#worked-trace-frozen-qwen25-3b-0-7-7-7}
+### One cost per item or per order? {#worked-trace-frozen-qwen25-3b-0-7-7-7}
 
-Consider the *zorp* benchmark task on a 200-row CSV: take every 5th price, square each value, sum the list, and divide by `1,000`. Direct prompting of a frozen `Qwen2.5-3B-Instruct` model produced `2.248888`. Moving the arrays behind Python handles produced the exact `5.88666`:
+Take a print shop that sells books for $12 each. Every copy costs $5 to print. One book leaves $7. Here are two ways an agent might try to work that out, using invented prices.
 
-| Step | Tool Call | Stored / Returned |
-| :--- | :--- | :--- |
-| 1–3 | `column("price")` → `slice(v1, 5)` → `square(v2)` | `v1` → `v2` → `v3` (kept in Python) |
-| 4–5 | `sum(v3)` → `div(5886.66, 1000)` | `5886.66` → `5.88666` |
+| When to subtract $5 | One book | Three books |
+| --- | --- | --- |
+| Once per order | 12 × 1 − 5 = $7 | 12 × 3 − 5 = $31 |
+| Once per book | (12 − 5) × 1 = $7 | (12 − 5) × 3 = $21 |
 
-When the model tried nesting a column lookup inside `sum`, a short schema error rejected the call and showed the legal handle syntax; on the next turn, the model emitted the valid two-step sequence.
+Both formulas give $7 for one book. With three copies the first leaves out two printing costs. If the $5 pays for a single box per order, the first formula gives the right answer.
+
+Python can keep each intermediate value under a short name and pass it to the next tool. In the original experiment, following these names shows that the filter selected the right rows. The first wrong decision came when the agent multiplied before it subtracted the per-item cost.
 
 ### Minimal Cutover & Controller Contract {#minimal-cutover-controller-contract}
 
@@ -136,13 +138,15 @@ print(step('{"action":"final","ref":"@ref_2"}'))
 print(step('{"tool":"sum","ref":"@ref_9"}'))
 ```
 
-You should see `@ref_2`, then `9`, then `retry`. Change the last reference to a nested object. The controller asks for a retry again because it expects the name of a stored result. This small exercise covers the handoff to Python. The 200-row task also needs slicing, squaring and division.
+The example returns @ref_2, 9 and retry. An unknown list or an unsupported tool such as median produces retry. The agent still has to decide to decline the request. Only an explicit refusal produces refused here.
 
 ## How we checked local cutovers and the 3B controller {#3-applied-in-my-project}
 
-On the serving side, Yingda Yu and I built the local routing and standby checks at Spartina Technology. On December 11, 2026, read-only engine metadata confirmed `Qwen3.8-Flash-Next` (`6` `UD-Q5_K_XL` shards, `1` execution slot, `262,144` context tokens)—an observed runtime configuration rather than a full-context throughput benchmark. The public [failover router](https://github.com/1235357/weflow-harness/blob/main/weflow/forge_bridge/llm_failover.py) enforces context fit and tier receipts, and you can model GPU and KV budgets directly in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata).
+I worked on local routing and standby checks at Spartina Technology. On December 11, 2026, read-only engine metadata confirmed `Qwen3.8-Flash-Next` (`6` `UD-Q5_K_XL` shards, `1` execution slot, `262,144` context tokens)—an observed runtime configuration rather than a full-context throughput benchmark. The public [failover router](https://github.com/1235357/weflow-harness/blob/main/weflow/forge_bridge/llm_failover.py) enforces context fit and tier receipts, and you can model GPU and KV budgets directly in the [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata).
 
-Separately, I built the frozen `Qwen2.5-3B-Instruct` JSON tool controller for Northwestern CS 461, where moving execution into Python handles lifted fixed-suite accuracy from `0/7` direct prompting to `7/7` (`7/10` on exploratory cases). For the surrounding Strata chapters, start with [memory tiering in Chapter 1](blog-strata-01-moe-offload.html), [long-context KV budgets in Chapter 2](blog-strata-02-kv-mtp-262k.html), or [single-slot admission in Chapter 4](blog-strata-04-request-admission.html); both briefs live at [Heterogeneous Systems](projects/heterogeneous-systems.html) and [Qwen Tool-Call Controller](projects/qwen-tool-call-controller.html).
+In a separate project for Northwestern CS 461, I kept `Qwen2.5-3B-Instruct` fixed. Plain prompting solved none of the seven original tasks. With the Python tools and controller, the same model passed all seven, including one correct refusal. It passed seven of ten additional tasks. All three misses ran without a tool error. In one, the agent deducted a per-item cost only once per row. The scoring rule allowed 1% numerical error and counted correct refusals.
+
+For the surrounding Strata chapters, start with [memory tiering in Chapter 1](blog-strata-01-moe-offload.html), [long-context KV budgets in Chapter 2](blog-strata-02-kv-mtp-262k.html), or [single-slot admission in Chapter 4](blog-strata-04-request-admission.html); both briefs live at [Heterogeneous Systems](projects/heterogeneous-systems.html) and [Qwen Tool-Call Controller](projects/qwen-tool-call-controller.html).
 
 ## What does a fast 15-token probe leave untested? {#4-quick-unseen-self-check}
 

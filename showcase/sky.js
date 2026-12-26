@@ -1,12 +1,13 @@
-// Inline Paper-Craft 3D Knowledge Observatory (Wave 9).
-// True 3D orbital projection with analytical 3-body Trinary / Figure-8 star core,
-// zero-pileup planetary longitude separation, 3-tier Semantic Zoom LOD,
-// animated 3D career storylines, Rough.js hand-inked globes, and docked Node Inspector.
+// Perspective map with a three-body core, selectable projects and linked notes.
+// Screen layout protects the ink and hit areas without changing the orbits.
 (() => {
   'use strict';
 
-  const notes = window.knowledgeNotes;
   const universe = window.knowledgeUniverse;
+  const noteLimit = universe?.counts?.notes ?? window.knowledgeNotes?.length;
+  const notes = window.knowledgeNotes?.slice(0, noteLimit).map(n => ({
+    ...n, next: n.next.filter(v => v > 0 && v <= noteLimit)
+  }));
   const observatory = document.getElementById('sky');
   if (!observatory || !notes?.length || !universe?.planets?.length) return;
 
@@ -22,6 +23,7 @@
   const controls = q('.sky-tools');
   const playBtn = q('.motion');
   const coreModeBtn = q('.core-mode');
+  const rateBtn = q('.sky-rate');
   const outBtn = q('.out');
   const fitBtn = q('.fit');
   const inBtn = q('.in');
@@ -80,14 +82,10 @@
   const MAX_PITCH = 1.38;
   const MIN_ZOOM = 0.68;
   const MAX_ZOOM = 4.5;
-  const CLOCK_RATE = 0.06;
+  const CLOCK_RATE = 0.15;
+  const RATES = [1, 2, .5];
   const TOUR_INTERVAL = 14.0;
   const STEP_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
-  // Tilted 3D Lemniscate of Gerono (∞) sized to stay clear of inner planet orbits and sibling stars.
-  const FIG8_AX = 0.205;
-  const FIG8_AY = 0.028;
-  const FIG8_AZ = 0.072;
-
   // Precompute Rough.js shapes at a fixed scale so ink hatching never shimmers during motion.
   const pencil = window.rough?.canvas(canvas);
   const marks = new Map();
@@ -114,18 +112,7 @@
     return out;
   });
 
-  // Cube wireframe geometry for Spartina Studio's rotating 3D prism halo.
-  const CUBE_VERTS = [
-    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-    [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
-  ];
-  const CUBE_EDGES = [
-    [0, 1], [1, 2], [2, 3], [3, 0],
-    [4, 5], [5, 6], [6, 7], [7, 4],
-    [0, 4], [1, 5], [2, 6], [3, 7],
-  ];
-
-  // Build unified registry of all celestial bodies (Barycenter, 3 Trinary Stars, 6 Planets, 14 Satellites, 51 Notes).
+  // Build unified registry of all celestial bodies (Barycenter, 3 Trinary Stars, 6 Planets, project and lab satellites, selected notes).
   const partNames = [...new Set(notes.map(n => n.part))];
   const partBelts = universe.partBelts || {};
   const defaultBeltColors = ['#3b6659', '#7c4d42', '#3b557d', '#4f566b', '#4a5d8a', '#7a5e2f'];
@@ -391,6 +378,7 @@
   let paused = reduced.matches;
   let activeLens = 'all';
   let coreMode = 'trinary';
+  let rateIndex = 0;
   let activeStorylineId = null;
   let autoTour = false;
   let tourElapsed = 0;
@@ -469,54 +457,74 @@
   }
 
   function getCoreScale() {
-    return width > 0 && width < 460 ? 0.85 : 1.0;
+    return width > 0 && width < 460 ? 1.22 : 1.0;
   }
 
-  // Analytical zero-drift 3-body kinematics (exact mass-weighted COM (0, 0, 0) at all t).
+  const dynamics = ProjectSkyDynamics.create(starNodes.map(s => s.mass));
   function computeTrinaryState(tVal, mode = coreMode, coreScale = getCoreScale()) {
-    const count = starNodes.length;
-    if (!count) return { positions: [], cIn: { wx: 0, wy: 0, wz: 0 } };
+    return dynamics.frame(tVal, mode, coreScale);
+  }
 
-    if (mode === 'figure8') {
-      const positions = starNodes.map((_, k) => {
-        const phi = tVal * 0.95 + 0.88 + (k * TURN) / Math.max(1, count);
-        const s2 = sin(2 * phi);
-        return {
-          wx: FIG8_AX * coreScale * sin(phi),
-          wy: FIG8_AY * coreScale * s2,
-          wz: FIG8_AZ * coreScale * s2,
-        };
-      });
-      return { positions, cIn: { wx: 0, wy: 0, wz: 0 } };
+  // The world coordinates and clock stay untouched. Use last frame's offset
+  // as a starting point for nearby frames, so two crossing projections can
+  // slide past each other instead of swapping sides in one frame.
+  let lastProjection = null;
+  function separateGlyphs(bodies) {
+    const prev = lastProjection;
+    const dt = prev ? time - prev.time : -1;
+    // Changing the numbered note changes the set of obstacles. In a paused
+    // view the old displacement would otherwise persist until play resumes.
+    const note = byId.get(selectedUid)?.kind === 'note' ? selectedUid : null;
+    const turn = prev ? Math.abs(cam.pitch - prev.pitch) + Math.abs(cam.yaw - prev.yaw) +
+      Math.abs(Math.log(cam.zoom / prev.zoom)) : Infinity;
+    const adjacent = dt >= 0 && dt <= .025 && turn < .18 && prev.width === width &&
+      prev.height === height && prev.mode === coreMode && prev.note === note;
+    const retain = adjacent ? Math.exp(-dt * 26 - turn * 6) : 0;
+    lastProjection = { time, mode: coreMode, note, width, height, pitch: cam.pitch, yaw: cam.yaw, zoom: cam.zoom };
+
+    for (const body of bodies) {
+      body.orbitX = body.x;
+      body.orbitY = body.y;
+      body.x += (body.shiftX || 0) * retain;
+      body.y += (body.shiftY || 0) * retain;
+      // Reserve space for ink, including the star's corona. A highlight must
+      // not move the marker out from under a mouse or a finger.
+      const primary = body.kind === 'planet' || body.kind === 'star';
+      body.mobility = primary ? .12 : 1;
+      body.inkR = body.kind === 'note' ? Math.max(11, body.r + 6)
+        : body.kind === 'star' ? body.r + Math.min(5.5, body.r * .37) + .65
+        : body.kind === 'planet' ? body.r + 3.7
+        : body.kind === 'education' ? body.r * 1.22 + 1.6
+        : body.kind === 'lab' ? body.r * 1.12 + 1.45 : body.r + 1.45;
     }
 
-    // Exact general-mass Lagrange Equilateral 3-Body Orbit:
-    // Three stars at 120 deg intervals on circumcircle rTri, shifted by -COM so mass-weighted COM == (0, 0, 0)
-    // and pairwise separation stays constant with zero star-on-star or star-on-barycenter overlap at all t >= 0.
-    const rTri = 0.152 * coreScale;
-    const rawPos = [];
-    let totalMass = 0;
-    let gx = 0;
-    let gy = 0;
-    let gz = 0;
-    for (let k = 0; k < count; k++) {
-      const phi = tVal * 0.68 + 0.38 + (k * TURN) / count;
-      const w = orbit3D(rTri, -0.14, 0.45, phi);
-      const m = starNodes[k]?.mass || 1;
-      rawPos.push(w);
-      totalMass += m;
-      gx += m * w.wx;
-      gy += m * w.wy;
-      gz += m * w.wz;
+    for (let pass = 0; pass < 48; ++pass) {
+      let moved = false;
+      for (let i = 0; i < bodies.length; ++i) {
+        const a = bodies[i];
+        for (let j = i + 1; j < bodies.length; ++j) {
+          const b = bodies[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const dist2 = dx * dx + dy * dy;
+          const required = a.inkR + b.inkR + .9;
+          if (dist2 >= (required - .01) ** 2) continue;
+          const d = Math.sqrt(dist2);
+          const push = (required - d) / (a.mobility + b.mobility);
+          const ox = push * (d > .001 ? dx / d : 1);
+          const oy = push * (d > .001 ? dy / d : 0);
+          a.x -= ox * a.mobility;
+          a.y -= oy * a.mobility;
+          b.x += ox * b.mobility;
+          b.y += oy * b.mobility;
+          moved = true;
+        }
+      }
+      if (!moved) break;
     }
-    const invM = totalMass > 0 ? 1 / totalMass : 1 / count;
-    const cIn = { wx: -gx * invM, wy: -gy * invM, wz: -gz * invM };
-    const positions = rawPos.map(w => ({
-      wx: w.wx + cIn.wx,
-      wy: w.wy + cIn.wy,
-      wz: w.wz + cIn.wz,
-    }));
-    return { positions, cIn };
+    for (const body of bodies) {
+      body.shiftX = body.x - body.orbitX;
+      body.shiftY = body.y - body.orbitY;
+    }
   }
 
   function starPillText(st) {
@@ -529,59 +537,12 @@
     return st.symbol && !raw.includes(st.symbol) ? st.symbol + ' · ' + raw : raw;
   }
 
-  // First distribute neighbours in world space, then check projected spacing.
+  // Project rings use the circular period at their radius. Near conjunction
+  // the labels may move, but no project can reverse its path or jump ahead.
   function resolvePlanetLongitudes(tVal) {
-    const count = planetNodes.length;
-    // Note: in orbit3D(a, inc, asc, phase), world ecliptic longitude atan2(wz, wx) is phase - asc.
-    const lambdas = planetNodes.map(
-      p => p.basePhase - p.asc + tVal * (0.056 / Math.pow(p.a, 0.72))
+    return planetNodes.map(p =>
+      p.basePhase - p.asc + tVal * Math.sqrt(dynamics.gravity / p.a ** 3)
     );
-    for (let pass = 0; pass < 8; pass++) {
-      for (let i = 0; i < count; i++) {
-        for (let j = i + 1; j < count; j++) {
-          const rankDiff = Math.abs(i - j);
-          const minSep = rankDiff === 1 ? 0.86 : rankDiff === 2 ? 0.68 : 0.50;
-          const diff = wrapAngle(lambdas[j] - lambdas[i]);
-          const absDiff = Math.abs(diff);
-          if (absDiff < minSep) {
-            const dir = absDiff > 1e-4 ? Math.sign(diff) : ((j - i) % 2 ? 1 : -1);
-            const push = (minSep - absDiff) * 0.52;
-            lambdas[i] -= dir * push;
-            lambdas[j] += dir * push;
-          }
-        }
-      }
-    }
-    // At low pitch two distinct longitudes can project onto the same pixel.
-    // Move along the original ellipse using its projected tangent.
-    const at = (p, a) => {
-      const w = orbit3D(p.a, p.inc, p.asc, a + p.asc);
-      const q = project3D(w.wx, w.wy, w.wz);
-      return { ...q, r: clamp(unit * p.baseRadius * q.persp, 8, 38) };
-    };
-    for (let pass = 0; pass < 7; ++pass) {
-      const centers = planetNodes.map((p, i) => at(p, lambdas[i]));
-      const delta = planetNodes.map(() => 0);
-      const all = [...starNodes, ...centers];
-      let crowded = false;
-      for (let i = 0; i < count; ++i) {
-        const a = centers[i];
-        const next = at(planetNodes[i], lambdas[i] + .012);
-        for (const b of all) {
-          if (a === b) continue;
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const gap = Math.hypot(dx, dy);
-          const shortage = a.r + b.r + (width < 460 ? 9 : 20) - gap;
-          if (shortage <= 0) continue;
-          const tangent = (dx * (next.x - a.x) + dy * (next.y - a.y)) / (.012 * Math.max(1, gap));
-          delta[i] += shortage * tangent / (tangent * tangent + .035 * unit * unit);
-          crowded = true;
-        }
-      }
-      if (!crowded) break;
-      delta.forEach((d, i) => { lambdas[i] += clamp(.56 * d, -.09, .09); });
-    }
-    return lambdas;
   }
 
   // Constellation lens matching.
@@ -621,62 +582,49 @@
     return storylines.find(s => s.id === activeStorylineId) || null;
   }
 
-  // Smooth circular-angle separation for outer education beacons against outer planets and each other.
-  function resolveEducationLongitudes(tVal, planetLambdas) {
-    const eduSats = satNodes.filter(s => s.kind === 'education');
-    const eduLambdas = new Map();
-    if (!eduSats.length) return eduLambdas;
-    const lams = eduSats.map(s => s.moonPhase - s.moonAsc + tVal * 0.14);
-    const outerPlanetLams = planetNodes
-      .filter(p => p.a >= 0.95)
-      .map(p => planetLambdas[p.idx]);
-    const minSepEdu = 0.68;
-    const minSepPlanet = 0.95;
+  // Normalize the projected positions to the same view at 100%. The outlined
+  // rectangle shows the part still visible when the reader zooms or pans.
+  function locatorGeometry(w, h, camera, planets) {
+    const { zoom, panX, panY } = camera;
+    const factor = Math.min(80 / w, 48 / h);
+    const x = px => 48 + (px - w / 2 - panX) * factor / zoom;
+    const y = py => 30 + (py - h / 2 - panY) * factor / zoom;
+    const frame = [x(0), y(0), w * factor / zoom, h * factor / zoom];
+    return {
+      view: [48 - w * factor / 2, 30 - h * factor / 2, w * factor, h * factor],
+      frame, points: planets.map(p => [x(p.x), y(p.y)]),
+    };
+  }
 
-    for (let pass = 0; pass < 8; pass++) {
-      // Repel education beacons from each other.
-      for (let i = 0; i < lams.length; i++) {
-        for (let j = i + 1; j < lams.length; j++) {
-          const diff = wrapAngle(lams[j] - lams[i]);
-          const ad = Math.abs(diff);
-          if (ad < minSepEdu) {
-            const dir = ad > 1e-4 ? Math.sign(diff) : 1;
-            const push = (minSepEdu - ad) * 0.52;
-            lams[i] -= dir * push;
-            lams[j] += dir * push;
-          }
-        }
-      }
-      // Repel each education beacon cleanly away from outer planets (osef-video, forge-docs).
-      for (let i = 0; i < lams.length; i++) {
-        for (const pLam of outerPlanetLams) {
-          const diff = wrapAngle(lams[i] - pLam);
-          const ad = Math.abs(diff);
-          if (ad < minSepPlanet) {
-            const dir = ad > 1e-4 ? Math.sign(diff) : (i % 2 ? 1 : -1);
-            lams[i] += dir * (minSepPlanet - ad) * 0.72;
-          }
-        }
-      }
+  function updateLocator() {
+    if (!orbitScale) return;
+    const visible = cam.zoom > 1.16 && width >= 260 && height >= 210;
+    if (orbitScale.hidden === visible) orbitScale.hidden = !visible;
+    if (!visible) return;
+    const { view, frame, points } = locatorGeometry(width, height, cam, planetNodes);
+    const key = [selectedUid, ...[...view, ...frame, ...points.flat()].map(Math.round)].join('/');
+    if (key === scaleKey) return;
+    scaleKey = key;
+    const svg = orbitScale.firstElementChild;
+    function draw(tag, attr) {
+      const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attr)) element.setAttribute(key, value);
+      svg.appendChild(element);
     }
-    for (let i = 0; i < eduSats.length; i++) {
-      eduLambdas.set(eduSats[i].uid, lams[i]);
-    }
-    return eduLambdas;
+    svg.replaceChildren();
+    const box = ([x, y, w, h], cls) => draw('rect', { x, y, width: w, height: h, rx: 2, class: cls });
+    box(view, 'extent');
+    draw('path', { d: 'M45 30h6M48 27v6', class: 'center' });
+    points.forEach(([cx, cy], i) => {
+      const active = planetNodes[i].uid === selectedUid;
+      draw('circle', { cx, cy, r: active ? 3 : 1.7, class: active ? 'picked' : 'world' });
+    });
+    box(frame, 'viewport');
   }
 
   // Update all 3D positions & projected screen coordinates.
   function updatePositions() {
     unit = computeUnit();
-    // Projected length in the plane through the centre.
-    const inner = planetNodes[0].a * unit;
-    const den = inner > 288 ? 8 : inner > 144 ? 4 : inner > 78 ? 2 : 1;
-    const length = Math.round(inner / den);
-    if (orbitScale && scaleKey !== length + '/' + den) {
-      scaleKey = length + '/' + den;
-      orbitScale.style.setProperty('--ruler', length + 'px');
-      orbitScale.firstElementChild.textContent = (den === 1 ? '' : '1/' + den + ' ') + 'Inner radius';
-    }
     const narrow = width < 460;
 
     // Central Barycenter reticle (or classic Sun fallback when trinaryStars is absent).
@@ -697,7 +645,7 @@
         st.wy = pos.wy;
         st.wz = pos.wz;
         Object.assign(st, project3D(st.wx, st.wy, st.wz));
-        st.r = clamp(unit * 0.041 * st.persp, narrow ? 5.5 : 10, narrow ? 8.2 : 17.5);
+        st.r = clamp(unit * 0.041 * st.persp, narrow ? 7 : 10, narrow ? 10 : 17.5);
       }
     }
 
@@ -714,94 +662,24 @@
       p.r = clamp(unit * p.baseRadius * p.persp, narrow ? 7.2 : 8, 38);
     }
 
-    // Keep projected moons/labs visibly clear of their parent disc even under pitch foreshortening.
-    function liftMoonFromParent(px, py, sx, sy, minSep) {
-      const dx = sx - px;
-      const dy = sy - py;
-      const d = Math.hypot(dx, dy);
-      if (d >= minSep) return { x: sx, y: sy };
-      if (d < 1e-4) return { x: px + minSep, y: py };
-      const k = minSep / d;
-      return { x: px + dx * k, y: py + dy * k };
-    }
-
-    // 14 Satellites (moons, labs, and outer celestial-crown education beacons).
-    const moonZoomScale = 1 + clamp((cam.zoom - 1.0) * 0.28, 0, 0.65);
-    const moonGap = narrow ? 4.5 : 5.5;
-    const eduLambdas = resolveEducationLongitudes(time, lambdas);
-    const occupied = [...starNodes, ...planetNodes];
+    // Education beacons have continuous phases, just like the moons. Resolve
+    // conjunctions on screen only. Forcing a minimum angle in world space
+    // used to teleport a beacon when it overtook an outer project.
+    const moonZoomScale = 1 + clamp((cam.zoom - 1) * .28, 0, .65);
     for (const s of satNodes) {
       const parent = byId.get(s.parent) || sunNode;
-      const speed = s.kind === 'education' ? 0.14 : 0.28;
-      const localPhase = s.kind === 'education' && eduLambdas.has(s.uid)
-        ? eduLambdas.get(s.uid) + s.moonAsc
-        : s.moonPhase + time * speed;
-      const baseMoonR = s.parent === 'sun' ? s.moonR : Math.max(s.moonR, 0.116);
-      const effMoonR = s.parent === 'sun' ? baseMoonR : baseMoonR * moonZoomScale;
-      const off = orbit3D(effMoonR, s.moonInc, s.moonAsc, localPhase);
-      s.effMoonR = effMoonR;
+      const speed = s.kind === 'education' ? .14 : .28;
+      s.effMoonR = s.parent === 'sun' ? s.moonR : Math.max(s.moonR, .116) * moonZoomScale;
+      const off = orbit3D(s.effMoonR, s.moonInc, s.moonAsc, s.moonPhase + time * speed);
       s.wx = parent.wx + off.wx;
       s.wy = parent.wy + off.wy;
       s.wz = parent.wz + off.wz;
       Object.assign(s, project3D(s.wx, s.wy, s.wz));
       s.r = clamp(unit * s.baseRadius * s.persp, 4.6, 18);
-      if (s.parent !== 'sun') {
-        const minSep = parent.r + s.r + moonGap;
-        const lifted = liftMoonFromParent(parent.x, parent.y, s.x, s.y, minSep);
-        // Reserve space for the primary bodies before placing the moons.
-        let angle = Math.atan2(lifted.y - parent.y, lifted.x - parent.x);
-        const radius = Math.hypot(lifted.x - parent.x, lifted.y - parent.y);
-        for (let pass = 0; pass < 9; pass++) {
-          const ux = cos(angle), uy = sin(angle);
-          s.x = parent.x + radius * ux;
-          s.y = parent.y + radius * uy;
-          let turn = 0;
-          for (const other of occupied) {
-            if (other === parent) continue;
-            const dx = s.x - other.x, dy = s.y - other.y;
-            const gap = s.r + other.r + (narrow ? 2 : 4) - Math.hypot(dx, dy);
-            if (gap <= 0) continue;
-            const tangent = dy * ux - dx * uy;
-            turn += (tangent < 0 ? -1 : 1) * gap / radius;
-          }
-          if (Math.abs(turn) < .001) break;
-          angle += clamp(turn, -.38, .38);
-        }
-      }
-      // A moon can be pinched between neighbours whose tangent corrections
-      // cancel. Search the nearest clear spot on its projected ring before
-      // considering a wider ring. Include the two education beacons.
-      const free = (x, y) => occupied.every(b => {
-        const gap = b.r + s.r + 1.5;
-        return (b.x-x) ** 2 + (b.y-y) ** 2 >= gap * gap;
-      });
-      if (!free(s.x, s.y)) {
-        const angle = Math.atan2(s.y-parent.y, s.x-parent.x);
-        const radius = Math.hypot(s.x-parent.x, s.y-parent.y);
-        const step = Math.min(.18, 3 / Math.max(1, radius));
-        search: for (let ring = 0; ring < 3; ++ring) {
-          const distance = radius + ring * (s.r + 2);
-          for (let k = 1; k <= Math.ceil(PI / step); ++k) {
-            for (const side of [-1, 1]) {
-              const theta = angle + side * k * step;
-              const x = parent.x + distance * cos(theta);
-              const y = parent.y + distance * sin(theta);
-              if (!free(x, y)) continue;
-              s.x = x;
-              s.y = y;
-              break search;
-            }
-          }
-        }
-      }
-      occupied.push(s);
     }
-
-    // Leave room around planets, moons and the active note. Occluded
-    // asteroids stay available from the chapter selector at every zoom.
-    const reserved = [...occupied, sunNode];
-    const activeNote = byId.get(hoverUid || selectedUid);
-    // 51 Note Asteroids across 6 inclined Part belts.
+    const occupied = [...starNodes, ...planetNodes, ...satNodes];
+    // Reserve the numbered disc for the selected note, including during
+    // camera motion. All other notes keep their physical projections.
     for (const n of noteNodes) {
       const omega = 0.064 / Math.pow(n.a, 1.35);
       const w = orbit3D(n.a, n.inc, n.asc, n.basePhase + time * omega, n.yOffset);
@@ -811,16 +689,29 @@
       Object.assign(n, project3D(w.wx, w.wy, w.wz));
       n.r = clamp(unit * n.baseRadius * n.persp, 2.5, 10.5);
     }
-    if (activeNote?.kind === 'note') reserved.push(activeNote);
-    for (const n of noteNodes) {
-      n.occluded = n !== activeNote && n.uid !== selectedUid && reserved.some(b => {
-        const pad = b.kind === 'planet' ? 7 : 3;
-        return (n.x-b.x) ** 2 + (n.y-b.y) ** 2 < (n.r+b.r+pad) ** 2;
-      });
-      if (!n.occluded && n !== activeNote) reserved.push(n);
-    }
+    const selectedNote = byId.get(selectedUid);
+    if (selectedNote?.kind === 'note') occupied.push(selectedNote);
+    separateGlyphs(occupied);
+    updateLocator();
+    updateComet(occupied);
 
-    // Calm outer-belt 3D Comet so it stays clear of inner moon clusters and top mobile label corridors.
+    const reserved = [...occupied, sunNode];
+    if (comet.alpha > 0) reserved.push(comet);
+    for (const n of noteNodes) {
+      n.occluded = n !== selectedNote && reserved.some(b => {
+        const pad = b.kind === 'planet' ? 4 : 3;
+        return (n.x-b.x) ** 2 + (n.y-b.y) ** 2 < (n.r + (b.inkR || b.r) + pad) ** 2;
+      });
+      if (n !== selectedNote) {
+        // Don't retain a past selection offset if this note is picked again.
+        n.shiftX = n.shiftY = 0;
+        n.inkR = 0;
+        if (!n.occluded) reserved.push(n);
+      }
+    }
+  }
+
+  function updateComet(occupied) {
     const e = 0.20;
     const M = 3.90 + time * (TURN / 38);
     let E = M;
@@ -837,6 +728,20 @@
     comet.wz = -uC * sin(ascC) + z1 * cos(ascC);
     Object.assign(comet, project3D(comet.wx, comet.wy, comet.wz));
     comet.r = clamp(unit * 0.025 * comet.persp, 4, 14);
+    // Fade out before conjunction. A faint or hidden shortcut must not
+    // intercept a project click. The linked note remains available by key.
+    let gap = Infinity;
+    for (const body of occupied) {
+      gap = Math.min(gap, Math.hypot(body.x - comet.x, body.y - comet.y) - body.inkR - comet.r);
+    }
+    const a = clamp((gap - 2) / 13, 0, 1);
+    comet.alpha = a * a * (3 - 2 * a);
+  }
+
+  function visibleTargets() {
+    const nodes = [...starNodes, ...planetNodes, ...satNodes, sunNode, ...noteNodes.filter(n => !n.occluded)];
+    if (comet.alpha >= .5) nodes.push(comet);
+    return nodes;
   }
 
   // Drawing primitives.
@@ -980,61 +885,41 @@
     }
   }
 
-  // Faint Lagrange circumcircle / Figure-8 guide curves, inscribed equilateral triangle, and 22-sample trails.
+  // Trace the integrated positions, not an idealized triangle. Trace the
+  // inner pair in its moving frame, and the companion around the barycenter.
   function drawTrinaryCoreGuides() {
     if (!starNodes.length) return;
     const coreScale = getCoreScale();
-    const coreGuideAlpha = activeLens === 'all' ? 1 : 0.45;
-
-    if (coreMode === 'figure8') {
-      const curvePts = [];
-      const steps = 68;
-      for (let k = 0; k <= steps; k++) {
-        const th = (k / steps) * TURN;
-        const s2 = sin(2 * th);
-        curvePts.push(
-          project3D(
-            FIG8_AX * coreScale * sin(th),
-            FIG8_AY * coreScale * s2,
-            FIG8_AZ * coreScale * s2
-          )
-        );
-      }
-      strokePolyline(curvePts, '#8c5a18', 1.35, 0.44 * coreGuideAlpha, [5, 4]);
-    } else {
-      // Crisp dashed Lagrange equilateral circumcircle passing cleanly through all 3 core stars.
-      const circlePts = [];
-      for (let k = 0; k <= 52; k++) {
-        const th = (k / 52) * TURN;
-        const w = orbit3D(0.152 * coreScale, -0.14, 0.45, th);
-        circlePts.push(
-          project3D(
-            w.wx + lastTrinaryCenterIn.wx,
-            w.wy + lastTrinaryCenterIn.wy,
-            w.wz + lastTrinaryCenterIn.wz
-          )
-        );
-      }
-      strokePolyline(circlePts, '#8c5a18', 0.95, 0.28 * coreGuideAlpha, [3.5, 4]);
-
-      // Faint inscribed equilateral triangle connecting alpha - beta - gamma.
-      if (starNodes.length === 3) {
-        const triPts = [starNodes[0], starNodes[1], starNodes[2], starNodes[0]];
-        strokePolyline(triPts, '#6a7285', 0.85, 0.22 * coreGuideAlpha, [2.5, 3.5]);
-      }
+    const opacity = activeLens === 'all' ? 1 : .45;
+    const isEight = coreMode === 'figure8';
+    const period = isEight ? dynamics.eightPeriod : dynamics.outerPeriod;
+    const path = [], binary = [];
+    for (let k = 0; k <= 88; k++) {
+      const f = k / 88;
+      const outer = computeTrinaryState(time - f * period, coreMode, coreScale);
+      const a = outer.positions[2];
+      path.push(project3D(a.wx, a.wy, a.wz));
+      if (isEight || k % 2) continue;
+      const inner = computeTrinaryState(time - f * dynamics.innerPeriod, coreMode, coreScale);
+      const b = inner.positions[1];
+      binary.push(project3D(
+        b.wx - inner.cIn.wx + lastTrinaryCenterIn.wx,
+        b.wy - inner.cIn.wy + lastTrinaryCenterIn.wy,
+        b.wz - inner.cIn.wz + lastTrinaryCenterIn.wz
+      ));
+    }
+    strokePolyline(path, ROLE_T, 1.1, .38 * opacity, [4, 4]);
+    if (binary.length) strokePolyline(binary, ROLE_T, 1, .48 * opacity, [2, 3]);
+    for (const p of planetNodes) {
+      if (Math.hypot(p.x - p.orbitX, p.y - p.orbitY) <= p.r) continue;
+      strokePolyline([{x: p.orbitX, y: p.orbitY}, p], p.color, 1.1, .72 * nodeAlpha(p));
+      fillCircle(p.orbitX, p.orbitY, 1.45, p.color);
     }
 
-    // Subtle radial barycentric ticks connecting (0, 0, 0) to each of the 3 core stars.
-    for (const st of starNodes) {
-      const alpha = (selectedUid === st.uid || selectedUid === 'sun' ? 0.42 : 0.20) * nodeAlpha(st);
-      strokePolyline([sunNode, st], st.color, 0.85, alpha, [2, 3.5]);
-    }
-
-    // 22-sample analytical fading ink trails behind each star (render immediately at t = 0 & on mode switch).
     const TRAIL_SAMPLES = 22;
     const trails = starNodes.map(() => []);
     for (let s = 0; s <= TRAIL_SAMPLES; s++) {
-      const sample = computeTrinaryState(time - s * 0.11, coreMode, coreScale);
+      const sample = computeTrinaryState(time - s * (isEight ? .027 : .040), coreMode, coreScale);
       for (let i = 0; i < starNodes.length; i++) {
         const pos = sample.positions[i];
         trails[i].push(project3D(pos.wx, pos.wy, pos.wz));
@@ -1045,6 +930,9 @@
       const st = starNodes[i];
       const pts = trails[i];
       const baseA = nodeAlpha(st);
+      if (Math.hypot(st.x - st.orbitX, st.y - st.orbitY) > st.r) {
+        strokePolyline([pts[0], st], st.color, 1.15, .8 * baseA);
+      }
       for (let s = 0; s < pts.length - 1; s++) {
         const frac = 1 - s / TRAIL_SAMPLES;
         const segAlpha = (0.06 + 0.62 * frac * frac) * baseA;
@@ -1222,7 +1110,7 @@
 
       for (const peerIdx of new Set([...inList, ...outList])) {
         const dest = noteNodes[peerIdx];
-        if (!dest) continue;
+        if (!dest || dest.occluded) continue;
         const isMutual = inSet.has(peerIdx) && outSet.has(peerIdx);
         if (isMutual) {
           arc3D(src, dest, ROLE_E, 1.65, 0.18, false, 0.86);
@@ -1269,7 +1157,7 @@
       }
       for (const num of src.notes || []) {
         const targetNote = noteNodes[num - 1];
-        if (!targetNote) continue;
+        if (!targetNote || targetNote.occluded) continue;
         arc3D(src, targetNote, src.color, 1.1, 0.13, true, 0.48);
         strokeCircle(targetNote.x, targetNote.y, targetNote.r + 2.4, src.color, 1.0);
         ringedPeers.add(targetNote.uid);
@@ -1293,7 +1181,7 @@
     if (src.chapterIndex) noteNums.add(src.chapterIndex);
     for (const num of noteNums) {
       const targetNote = noteNodes[num - 1];
-      if (!targetNote) continue;
+      if (!targetNote || targetNote.occluded) continue;
       const inLens = activeLens === 'all' || matchesLens(targetNote);
       const isPrimary = num === src.chapterIndex;
       arc3D(
@@ -1361,6 +1249,9 @@
           const wy = inv * inv * A.wy + 2 * inv * u * cy + u * u * B.wy;
           const wz = inv * inv * A.wz + 2 * inv * u * cz + u * u * B.wz;
           const pt = project3D(wx, wy, wz);
+          // The route endpoints must meet the displayed markers, too.
+          pt.x += inv * A.shiftX + u * B.shiftX;
+          pt.y += inv * A.shiftY + u * B.shiftY;
           pts.push(pt);
           if (k >= 4 && k <= 20) {
             if (checkSun) {
@@ -1499,6 +1390,10 @@
         const wy = inv * inv * hop.A.wy + 2 * inv * u * hop.M.wy + u * u * hop.B.wy;
         const wz = inv * inv * hop.A.wz + 2 * inv * u * hop.M.wz + u * u * hop.B.wz;
         const pt = project3D(wx, wy, wz);
+        pt.x += inv * hop.A.shiftX + u * hop.B.shiftX;
+        pt.y += inv * hop.A.shiftY + u * hop.B.shiftY;
+        if ([...starNodes, ...planetNodes, ...satNodes].some(body =>
+          Math.hypot(pt.x - body.x, pt.y - body.y) < body.inkR + 5.2)) continue;
         fillCircle(pt.x, pt.y, 5.2, PAPER);
         fillCircle(pt.x, pt.y, 3.6, color);
         fillCircle(pt.x, pt.y, 1.45, PAPER);
@@ -1780,6 +1675,8 @@
     const active = selectedUid === st.uid || hoverUid === st.uid;
 
     g.save();
+    // Knock out the guide lines under the emblem and inside the corona.
+    fillCircle(x, y, st.inkR, PAPER);
     g.globalAlpha = alpha;
     drawPaperShadow(x, y, r, zCam, alpha * 0.9);
     g.translate(x, y);
@@ -1794,7 +1691,7 @@
     g.rotate(time * (0.44 + st.idx * 0.12) + st.idx * 0.9);
     for (let k = 0; k < 12; k++) {
       g.rotate(TURN / 12);
-      const tip = k % 2 ? r * 1.48 : r * 1.28;
+      const tip = r + (st.inkR - r - .65) * (k % 2 ? 1 : .6);
       drawPath([[r * 1.06, 0], [tip, 0]], st.color, Math.max(0.85, r * 0.078));
     }
     g.restore();
@@ -1815,7 +1712,7 @@
     if (!drewSketch) strokeCircle(0, 0, r, INK, 1.35);
 
     // Crisp alpha / beta / gamma emblem right on the star core.
-    const fontSize = clamp(r * 0.92, 9.5, 14.5);
+    const fontSize = clamp(r * 1.06, 11, 15);
     drawLabelText(st.symbol, 0, 0.4, st.labelInk || st.color, fontSize, '700');
     g.restore();
   }
@@ -1839,39 +1736,6 @@
     g.strokeStyle = '#c9daf4';
     g.lineWidth = Math.max(0.9, p.r * 0.075);
     g.stroke();
-    g.restore();
-  }
-
-  // Render live rotating 3D wireframe cube/prism halo for Spartina Studio.
-  function drawSpartinaPrism(p, alpha) {
-    const spinA = time * 0.95 + 0.5;
-    const spinB = time * 0.62 + 0.4;
-    const rad = p.r * 1.32;
-    const projected = CUBE_VERTS.map(([vx, vy, vz]) => {
-      const x1 = vx * cos(spinA) + vz * sin(spinA);
-      const z1 = -vx * sin(spinA) + vz * cos(spinA);
-      const y2 = vy * cos(spinB) - z1 * sin(spinB);
-      const z2 = vy * sin(spinB) + z1 * cos(spinB);
-      const sc = 3.2 / (3.2 + z2 * 0.55);
-      return { x: p.x + x1 * rad * 0.58 * sc, y: p.y + y2 * rad * 0.58 * sc, z: z2 };
-    });
-
-    g.save();
-    g.globalAlpha = alpha * 0.72;
-    for (const [i, j] of CUBE_EDGES) {
-      const a = projected[i];
-      const b = projected[j];
-      const front = (a.z + b.z) * 0.5 < 0;
-      g.strokeStyle = front ? '#0f4738' : '#6aa595';
-      g.lineWidth = front ? 1.2 : 0.75;
-      g.beginPath();
-      g.moveTo(a.x, a.y);
-      g.lineTo(b.x, b.y);
-      g.stroke();
-    }
-    for (const v of projected) {
-      if (v.z < 0.25) fillCircle(v.x, v.y, Math.max(1.2, p.r * 0.07), PAPER);
-    }
     g.restore();
   }
 
@@ -1934,6 +1798,16 @@
 
     const sunAngle = Math.atan2(sunNode.y - y, sunNode.x - x) - p.tilt;
     g.rotate(sunAngle);
+    // The terminator follows the central light as the reader turns the map.
+    // Near-side planets show more of their shaded faces.
+    const phase = clamp(.45 - zCam * .36, .08, .9);
+    const light = g.createRadialGradient((.38 + phase * .53) * r, -.12 * r, 0, .36 * r, 0, r * 1.34);
+    light.addColorStop(0, 'rgba(255,254,235,.66)');
+    light.addColorStop(.52, 'rgba(255,255,255,.10)');
+    light.addColorStop(.83, 'rgba(26,51,73,' + (.15 + .19 * phase) + ')');
+    light.addColorStop(1, 'rgba(26,45,73,.48)');
+    g.fillStyle = light;
+    g.fillRect(-r, -r, 2*r, 2*r);
     for (let n = -5; n <= 5; n++) {
       const yy = (n * r) / 5.5;
       drawPath([[-r, yy], [-0.40 * r - 0.24 * yy, yy - 0.18 * r]], p.color, Math.max(0.8, r * 0.056));
@@ -1954,27 +1828,14 @@
     );
     if (!drewSketch) strokeCircle(0, 0, r, INK, 1.4);
 
-    if (p.hasIntervals) {
-      g.beginPath();
-      g.arc(0, 0, r + 2.8, -0.55, 0.72);
-      g.strokeStyle = '#7d5612';
-      g.lineWidth = 1.6;
-      g.stroke();
-      g.beginPath();
-      g.arc(0, 0, r + 5.2, -0.1, 1.18);
-      g.strokeStyle = '#002fa7';
-      g.lineWidth = 1.4;
-      g.stroke();
-    }
     g.restore();
 
     if (p.ringed) drawSaturnRingHalf(p, true);
-    if (p.hasPrism) drawSpartinaPrism(p, alpha);
 
     g.restore();
   }
 
-  // Render one of the 14 Satellites (distinct silhouettes for moons, labs, and education beacons).
+  // Render one of the satellites (distinct silhouettes for moons, labs, and education beacons).
   function drawSatellite(s) {
     const alpha = nodeAlpha(s);
     const { x, y, r, zCam } = s;
@@ -2045,7 +1906,7 @@
     g.restore();
   }
 
-  // Render one of the 51 Note Asteroids.
+  // Render a note asteroid.
   function drawNoteAsteroid(n, ringedPeers) {
     const { x, y, r } = n;
     if (x < -20 || y < -20 || x > width + 20 || y > height + 20) return;
@@ -2101,21 +1962,9 @@
     );
     const tailAngle = Math.atan2(tailTip.y - y, tailTip.x - x);
 
-    let minDistToActive = Infinity;
-    const sel = byId.get(selectedUid);
-    if (sel) minDistToActive = Math.min(minDistToActive, Math.hypot(x - sel.x, y - sel.y) - sel.r);
-    for (const p of planetNodes) {
-      minDistToActive = Math.min(minDistToActive, Math.hypot(x - p.x, y - p.y) - p.r);
-    }
-    if (lastStoryGeom?.steps) {
-      for (const st of lastStoryGeom.steps) {
-        minDistToActive = Math.min(minDistToActive, Math.hypot(x - st.node.x, y - st.node.y) - st.node.r);
-      }
-    }
-    const cometAlpha = hoverUid === 'comet' ? 1 : clamp((minDistToActive - 18) / 28, 0.22, 1);
-
     g.save();
-    g.globalAlpha = cometAlpha;
+    g.globalAlpha = hoverUid === 'comet' && comet.alpha >= .5 ? 1 : comet.alpha;
+
     g.translate(x, y);
     g.rotate(tailAngle);
     for (let i = -1; i <= 1; i++) {
@@ -2226,11 +2075,10 @@
     return t0 <= t1;
   }
 
-  // Collision-aware label placement with 3-tier Semantic Zoom LOD:
-  // Macro (< 1.28): 6 flagship planets + active/hovered node (+ Greek emblems on 3 stars).
-  // Mid (>= 1.28 or lens active): + 3 Trinary Star pills + visible Satellite/Lab/Education pills.
-  // Micro (>= 2.15): + up to 10 front-most in-view Asteroid Note pills (zero overlap).
+  // Keep the main projects and current selection legible first. A larger
+  // view can name the skills, then their related projects and notes.
   function drawLabels() {
+    const previous = new Map(labelsAt.map(label => [label.uid, label]));
     labelsAt = [];
     const narrow = width < 460;
     const baseSize = narrow ? clamp(width * 0.036, 11.5, 13) : clamp(width * 0.0185, 12.5, 14.8);
@@ -2239,7 +2087,10 @@
     const bottomPad = !hasInteracted && badge3d ? (narrow ? 44 : 40) : 6;
 
     // Hard obstacle circles/boxes: Barycenter, 3 Trinary Core Stars, 6 Flagship Planets, Comet, & active step badges.
-    const coreBodies = [sunNode, ...starNodes, comet, ...planetNodes];
+    const coreBodies = [sunNode, ...starNodes, ...planetNodes];
+    if (comet.alpha > 0) coreBodies.push(comet);
+    const picked = byId.get(selectedUid);
+    if (picked?.kind === 'note') coreBodies.push(picked);
     const coreBoxes = [
       ...coreBodies.map(b => [b.x - b.r - 3.5, b.y - b.r - 3.5, b.x + b.r + 3.5, b.y + b.r + 3.5]),
       ...activeStoryBadges,
@@ -2254,7 +2105,7 @@
         .filter(n => !n.occluded && n.x >= -10 && n.x <= width + 10 && n.y >= -10 && n.y <= height + 10)
         .map(n => ({ uid: n.uid, x: n.x, y: n.y, r: n.r + 2.5 }))
       : [];
-    const labelBoxes = orbitScale ? [[0, 0, 135, 42]] : [];
+    const labelBoxes = orbitScale && !orbitScale.hidden ? [[0, 0, narrow ? 86 : 112, narrow ? 60 : 76]] : [];
     if (!hasInteracted && badge3d) {
       labelBoxes.push([0, height - bottomPad, Math.min(width, narrow ? width : 320), height]);
     }
@@ -2280,11 +2131,11 @@
 
     function hitsAnyIcon(cx, cy, half, high, body, includeSats = true) {
       // Never overlap the label's own body disk (keeps Qwen Tool Controller & all satellites cleanly offset from rims).
-      const selfPad = body.kind === 'education' ? body.r * 1.24 + 4 : body.kind === 'lab' ? body.r * 1.15 + 4 : body.r + 4.5;
+      const selfPad = Math.max(body.r + 4.5, (body.inkR || 0) + 1.5);
       if (rectHitsCircle(cx, cy, half, high, body.x, body.y, selfPad)) return true;
       for (const other of coreBodies) {
         if (other.uid === body.uid) continue;
-        if (rectHitsCircle(cx, cy, half, high, other.x, other.y, other.r + 4)) return true;
+        if (rectHitsCircle(cx, cy, half, high, other.x, other.y, Math.max(other.r + 4, (other.inkR || 0) + 1))) return true;
       }
       if (includeSats) {
         for (const se of satEntries) {
@@ -2309,7 +2160,7 @@
       const sy = body.y + (body.r + 4.5) * sin(ang);
       for (const other of coreBodies) {
         if (other.uid === body.uid) continue;
-        if (segmentHitsCircle(sx, sy, lx, ly, other.x, other.y, other.r + 4)) return true;
+        if (segmentHitsCircle(sx, sy, lx, ly, other.x, other.y, Math.max(other.r + 4, (other.inkR || 0) + 1))) return true;
       }
       for (const box of labelBoxes) {
         if (segmentHitsBox(sx, sy, lx, ly, box)) return true;
@@ -2402,9 +2253,20 @@
 
       let chosen = null;
 
+      // Retain a nearby label's previous side until an obstacle or a viewport
+      // edge requires a new one. This also keeps moving targets under a cursor.
+      const old = previous.get(body.uid);
+      if (old && !old.leader && old.half === half && old.high === high &&
+          Math.hypot(body.x - old.anchorX, body.y - old.anchorY) < 4) {
+        const x = old.x + (body.x - old.anchorX);
+        const y = old.y + (body.y - old.anchorY);
+        if (clearHard(x, y)) chosen = { x, y, leader: false };
+      }
+
       // Stage 1: strictly icon-free local placement across radial distances (16 compass angles, avoiding all stars, planets, AND satellites/diamonds).
       const stage1Scales = body.kind === 'planet' && narrow ? [0.92, 1.08, 1.28, 1.50] : [1.0, 1.24, 1.50];
       for (const ringScale of stage1Scales) {
+        if (chosen) break;
         for (const [ix, iy] of offsets) {
           const cx = clamp(
             body.x + ix * (pad * ringScale + (Math.abs(ix) > 0.18 ? half * 0.96 : 0)),
@@ -2493,7 +2355,9 @@
           pickBest(Infinity, false, false, false, true);
       }
 
-      if (!chosen) return false;
+      // Every fallback is measured at its final position. Clamping afterwards
+      // could put a formerly clear label on top of its neighbour.
+      if (!chosen || !inBounds(chosen.x, chosen.y)) return false;
 
       const box = [chosen.x - half, chosen.y - high, chosen.x + half, chosen.y + high];
       labelBoxes.push(box);
@@ -2503,7 +2367,7 @@
         const ang = Math.atan2(ly - body.y, lx - body.x);
         placedLeaders.push([body.x + (body.r + 4.5) * cos(ang), body.y + (body.r + 4.5) * sin(ang), lx, ly]);
       }
-      labelsAt.push({ x: chosen.x, y: chosen.y, half, high, uid: body.uid });
+      labelsAt.push({ ...chosen, half, high, uid: body.uid, anchorX: body.x, anchorY: body.y });
       placed.push({ body, text, color, size, weight, x: chosen.x, y: chosen.y, half, high, leader: chosen.leader });
       return true;
     }
@@ -2532,7 +2396,7 @@
         : body.kind === 'star'
           ? starPillText(body)
           : body.title;
-      tryPlace(body, txt, body.labelInk || body.color || INK, satSize, '650', false);
+      tryPlace(body, txt, body.labelInk || body.color || INK, satSize, '650', true);
     }
 
     // When Barycenter is selected, also reveal Education Alma Mater beacons cleanly at 100% zoom.
@@ -2545,8 +2409,7 @@
       }
     }
 
-    // Tier 2 (Mid LOD: zoom >= 1.28 or Constellation Lens active): 3 Trinary Star pills + visible Satellites/Labs/Edu.
-    if (cam.zoom >= 1.28 || activeLens !== 'all') {
+    if (cam.zoom >= 1.28 || activeLens !== 'all' || (width >= 700 && cam.zoom >= 1)) {
       const visibleStars = starNodes
         .filter(st => !labelsAt.some(l => l.uid === st.uid) && (activeLens === 'all' || matchesLens(st)))
         .sort((a, b) => a.zCam - b.zCam);
@@ -2554,7 +2417,14 @@
         tryPlace(st, starPillText(st), st.labelInk || st.color, satSize, '620', false);
       }
 
+    }
+
+    if (cam.zoom >= 1.28 || activeLens !== 'all') {
+      // At the first phone zoom, label the chosen project's neighbours.
+      // All others remain selectable by touch, hover or the jump menu.
+      const compact = narrow && cam.zoom < 1.7 && activeLens === 'all';
       const visibleSats = satNodes
+        .filter(s => !compact || s.parent === selectedUid || s.parent === hoverUid || s.parent === picked?.parent)
         .filter(s => !labelsAt.some(l => l.uid === s.uid) && matchesLens(s))
         .sort((a, b) => a.zCam - b.zCam);
       for (const s of visibleSats) {
@@ -2585,7 +2455,7 @@
 
       let placedNotes = 0;
       for (const n of candidateNotes) {
-        if (placedNotes >= 10) break;
+        if (placedNotes >= (narrow ? 4 : 10)) break;
         if (tryPlace(n, formatNotePill(n), n.color || INK, noteSize, '540', false)) {
           placedNotes += 1;
         }
@@ -2667,8 +2537,11 @@
     drawSkyBackdrop();
     drawPartBeltArcs();
 
+    // Both halves are ink guides. Keep their different weights for depth,
+    // but never let a foreground stroke cross the text on a distant star.
     const ringHalves = planetNodes.map(p => ({ p, ...buildRingSegments(p) }));
     for (const r of ringHalves) drawRingHalf(r.p, r.backSegs, false);
+    for (const r of ringHalves) drawRingHalf(r.p, r.frontSegs, true);
 
     drawHillRings();
     drawTrinaryCoreGuides();
@@ -2683,10 +2556,9 @@
     // Depth-sorted painter queue: back-most (largest zCam) first, front-most last.
     // When trinaryStars are active, the Barycenter reticle is drawn behind all stars above.
     const queue = [
-      { kind: 'front-rings', zCam: -0.004 },
       ...(starNodes.length ? [] : [{ kind: 'sun', node: sunNode, zCam: sunNode.zCam }]),
       ...starNodes.map(node => ({ kind: 'star', node, zCam: node.zCam })),
-      { kind: 'comet', node: comet, zCam: comet.zCam },
+      ...(comet.alpha > 0 ? [{ kind: 'comet', node: comet, zCam: comet.zCam }] : []),
       ...planetNodes.map(node => ({ kind: 'planet', node, zCam: node.zCam })),
       ...satNodes.map(node => ({ kind: 'satellite', node, zCam: node.zCam })),
       ...noteNodes.filter(n => !n.occluded).map(node => ({ kind: 'note', node, zCam: node.zCam })),
@@ -2694,9 +2566,7 @@
     queue.sort((a, b) => b.zCam - a.zCam);
 
     for (const item of queue) {
-      if (item.kind === 'front-rings') {
-        for (const r of ringHalves) drawRingHalf(r.p, r.frontSegs, true);
-      } else if (item.kind === 'sun') {
+      if (item.kind === 'sun') {
         drawSun();
       } else if (item.kind === 'star') {
         drawTrinaryStar(item.node);
@@ -2713,7 +2583,7 @@
 
     drawActiveStoryline(storyGeom, 'foreground');
     drawLabels();
-    targets = [...starNodes, ...planetNodes, ...satNodes, sunNode, comet, ...noteNodes.filter(n => !n.occluded)];
+    targets = visibleTargets();
   }
 
   // Camera spring physics.
@@ -2779,7 +2649,7 @@
     lastTs = now;
 
     if (!paused && hoverUid === null && !activePointers.size) {
-      time += CLOCK_RATE * dt;
+      time += CLOCK_RATE * RATES[rateIndex] * dt;
       if (autoTour && storylines.length > 1 && !reduced.matches) {
         tourElapsed += dt;
         if (tourElapsed >= TOUR_INTERVAL) {
@@ -2832,12 +2702,13 @@
     coreMode = nextMode === 'figure8' ? 'figure8' : 'trinary';
     if (coreModeBtn) {
       const isFig8 = coreMode === 'figure8';
-      coreModeBtn.textContent = isFig8 ? 'Core: Figure-8 ∞' : 'Core: Trinary';
+      coreModeBtn.textContent = isFig8 ? 'Figure eight' : 'Triple orbit';
+      coreModeBtn.title = isFig8 ? 'Show a binary pair and a third star' : 'Show three stars tracing a figure eight';
       coreModeBtn.setAttribute('aria-pressed', String(isFig8));
     }
     // Keep the focused control in the DOM when changing the stars' paths.
     const alternate = detail?.querySelector('.sky-action-btn');
-    if (alternate) alternate.textContent = coreMode === 'trinary' ? 'Switch to Figure-8 ∞' : 'Switch to Trinary';
+    if (alternate) alternate.textContent = coreMode === 'trinary' ? 'Switch to figure eight' : 'Switch to triple orbit';
     paint();
     schedule();
   }
@@ -2849,44 +2720,8 @@
     if (storyAutoBtn) storyAutoBtn.setAttribute('aria-pressed', 'false');
   }
 
-  const STORY_STOP_CAPTIONS = {
-    'story-cross-os': {
-      'star-agents': 'You send a command and nothing happens. How far did it get?',
-      'agent-continue': 'Agent Continue shows whether the machine rejected the key or someone paused the job.',
-      'weflow-harness': 'In WeFlow, two people can search for the same date. Their access determines which chats they see.',
-      'forge-docs': 'A technician finds the right manual. Does the advice still work on the device in front of them?',
-      'cs496-support-evidence-gate': 'When the software version is missing, the support prototype asks for it before giving advice.',
-    },
-    'story-grounded-rag': {
-      'star-evidence': 'A number comes with a citation. How can you tell if it’s the right number?',
-      'nvidia-rag': 'Follow a revenue figure up the column. The heading tells you which year it belongs to.',
-      'lab-notebook': 'See which passage comes first when you search by exact words, by meaning, or by both.',
-      'osef-video': 'Keep the video clip fixed. Rounding the timestamps can change whether it counts as a match.',
-      'debate-engine': 'Two reviewers disagree. Compare their votes before looking at the final decision.',
-    },
-    'story-3d-ui': {
-      'star-frontend': 'A customer wants to see how high the camera rim sits. A front view hides the answer.',
-      'spartina-studio': 'Turn the phone case sideways. The light catches the raised edge around the camera.',
-      'artisk-agent-product': 'At Artisk, four specialists see the same case history as a customer’s question changes hands.',
-      'browser-rag-evidence-inspector': 'Switch PDFs while a search runs. A late answer should stay with the file you searched.',
-      'lab-inspector': 'Open a PDF in the browser lab and select a result to see its exact wording on the page.',
-    },
-    'story-local-models': {
-      'star-agents': 'The model is larger than the graphics card’s memory. What can stay on the card?',
-      'heterogeneous-systems': 'See which parts of the model fit on the graphics card and which stay in system memory.',
-      'qwen-tool-call-controller': 'A smaller model needs help with tool calls. Compare seven tasks before and after adding checks.',
-      'llava-gi': 'A new question can hide a familiar image. Check whether the model saw that frame during training.',
-      'newspulse-cs310': 'For a forecast, the dividing line is time. Train on earlier trading days and test on later ones.',
-    },
-  };
-
   function stopCaptionFor(story, step) {
     if (!story) return '';
-    const map = STORY_STOP_CAPTIONS[story.id];
-    const resolved = step ? (resolveUid(step.id) || String(step.id)) : '';
-    if (map && step) {
-      return map[step.id] || map[resolved] || step.edgeLabel || story.caption || story.title || '';
-    }
     return step?.edgeLabel || story.caption || story.title || '';
   }
 
@@ -2966,7 +2801,7 @@
       if (position) position.textContent = '';
       if (storyCaptionEl) {
         storyCaptionEl.textContent = activeLens === 'research'
-          ? 'Select a research project to inspect its evidence.'
+          ? 'Compare agent decisions with the results of a review.'
           : 'Choose a star for a skill, a planet for a project or an asteroid for a note.';
       }
       if (storyStepsEl) storyStepsEl.replaceChildren();
@@ -3158,8 +2993,8 @@
   if (storyBar && storyPillsEl && storylines.length) {
     storyPillsEl.replaceChildren();
     for (const st of storylines) {
-      const symbols = { 'story-cross-os': 'α Tools', 'story-grounded-rag': 'γ Sources',
-        'story-3d-ui': 'β Interfaces', 'story-local-models': 'Local models' };
+      const symbols = { 'story-cross-os': 'α Tools', 'story-grounded-rag': 'γ Context',
+        'story-3d-ui': 'β Handoffs', 'story-local-models': 'Local models' };
       const btn = el(storyPillsEl, 'button', symbols[st.id] || st.shortTitle || st.title);
       btn.type = 'button';
       btn.dataset.story = st.id;
@@ -3232,26 +3067,18 @@
       }
     }
     if (starNodes.length) {
-      addGroup('Trinary core (3 stars + barycenter)', [
+      addGroup('Agent skills and the center of the map', [
         ...starNodes.map(s => [s.uid, starTitleText(s)]),
         ['sun', '✦ ' + sunNode.title + ' · Barycenter'],
       ]);
     } else {
       addGroup('Center', [['sun', '☀ ' + sunNode.title]]);
     }
-    addGroup('Flagship planets (6)', planetNodes.map(p => [p.uid, p.title + ' · ' + p.subject]));
-    addGroup(
-      'Satellites in orbit (9)',
-      satNodes.filter(s => s.kind === 'satellite').map(s => [s.uid, s.title + ' · ' + s.subject])
-    );
-    addGroup(
-      'Browser labs (3)',
-      satNodes.filter(s => s.kind === 'lab').map(s => [s.uid, s.title + ' · ' + s.subject])
-    );
-    addGroup(
-      'Education (2)',
-      satNodes.filter(s => s.kind === 'education').map(s => [s.uid, s.title])
-    );
+    addGroup('Featured projects', planetNodes.map(p => [p.uid, p.title]));
+    for (const [kind, group] of [['satellite', 'Related projects'], ['lab', 'Browser labs'], ['education', 'Education']]) {
+      const entries = satNodes.filter(s => s.kind === kind).map(s => [s.uid, s.title]);
+      addGroup(group + ' (' + entries.length + ')', entries);
+    }
     for (const part of partNames) {
       addGroup(
         part,
@@ -3282,13 +3109,29 @@
   inspector?.addEventListener('pointerenter', pauseStoryTour);
 
   function updateGuideComet() {
+    const number = cometTargetNum();
+    const title = notes[number - 1]?.title;
+    const label = 'Comet shortcut → Note ' + String(number).padStart(2, '0');
+    canvas.setAttribute('aria-keyshortcuts', 'C');
+    canvas.setAttribute('aria-description', 'Press C to open note ' + number + ', ' + title + '.');
     if (!guide) return;
-    const spans = guide.querySelectorAll('span');
-    const lastSpan = spans[spans.length - 1];
-    if (lastSpan) {
-      const targetN = String(cometTargetNum()).padStart(2, '0');
-      lastSpan.textContent = 'Comet shortcut → Note ' + targetN;
+    // Keep the map inset instructions intact when the current note changes.
+    const entry = guide.querySelector('.map-comet-key') || guide.querySelector('span:nth-child(6)');
+    if (!entry) return;
+    let link = entry.querySelector('a');
+    if (!link) {
+      entry.replaceChildren();
+      link = el(entry, 'a', '');
+      link.addEventListener('click', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        e.preventDefault();
+        activateHit(comet);
+        showSelection();
+      });
     }
+    link.href = '#sky-' + number;
+    link.textContent = label + ' (C)';
+    link.setAttribute('aria-label', label + ', ' + title);
   }
 
   function renderInspector(uid) {
@@ -3318,7 +3161,7 @@
     const title = localPath ? 'α · Local models' : node.kind === 'star' ? starTitleText(node) : node.title;
     el(detail, 'h3', title).tabIndex = -1;
     if (openSelection) openSelection.querySelector('span').textContent = title;
-    const subjectText = node.kind === 'sun' ? 'Applied AI and frontend engineering' : node.subject;
+    const subjectText = node.kind === 'sun' ? 'AI agent engineering' : node.subject;
     if (subjectText) el(detail, 'p', subjectText, 'sky-subject');
     el(detail, 'p', localPath ? 'How can a model that exceeds GPU memory serve a request? Follow the split between the graphics card and host memory.' : node.kind === 'note' ? node.intro : node.summary, 'sky-summary');
 
@@ -3329,7 +3172,7 @@
       const toggleBtn = el(
         actions,
         'button',
-        coreMode === 'trinary' ? 'Switch to Figure-8 ∞' : 'Switch to Trinary',
+        coreMode === 'trinary' ? 'Switch to figure eight' : 'Switch to triple orbit',
         'sky-action-btn'
       );
       toggleBtn.type = 'button';
@@ -3744,6 +3587,9 @@
     let bestScore = Infinity;
     for (const body of targets) {
       const d = Math.hypot(pt.x - body.x, pt.y - body.y);
+      // A visible disc takes priority over a neighbouring padded hit area,
+      // even when the latter is closer to the camera.
+      if ((body.kind === 'planet' || body.kind === 'star') && d <= body.r) return body;
       const pad = body.kind === 'planet'
         ? Math.max(body.r + 7, 17)
         : body.kind === 'star'
@@ -3765,17 +3611,43 @@
     return best;
   }
 
+  function hintKeepOut() {
+    const boxes = labelsAt.map(l => [l.x - l.half, l.y - l.high, l.x + l.half, l.y + l.high]);
+    for (const p of [...starNodes, ...planetNodes]) {
+      const d = p.r + 5;
+      boxes.push([p.x - d, p.y - d, p.x + d, p.y + d]);
+    }
+    if (orbitScale && !orbitScale.hidden) boxes.push([0, 0, 112, 76]);
+    return boxes;
+  }
+
   function placeHint(pt) {
     if (!hint || hint.hidden) return;
     const pad = 8;
     const hw = hint.offsetWidth || 0;
     const hh = hint.offsetHeight || 0;
-    const left = clamp(pt.x - hw * 0.5, pad, Math.max(pad, width - hw - pad));
-    const preferAbove = pt.y >= hh + 24;
-    const rawTop = preferAbove ? pt.y - hh - 18 : pt.y + 18;
-    const top = clamp(rawTop, pad, Math.max(pad, height - hh - pad));
-    hint.style.left = Math.round(left) + 'px';
-    hint.style.top = Math.round(top) + 'px';
+    const obstacles = hintKeepOut();
+    let best;
+    for (const d of [22, 60]) {
+      for (const [dx, dy] of [[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,-1],[1,1],[-1,1]]) {
+        const x = pt.x - hw / 2 + dx * (hw / 2 + d);
+        const y = pt.y - hh / 2 + dy * (hh / 2 + d);
+        // Score only after clamping, including at the corners.
+        const left = Math.round(clamp(x, pad, Math.max(pad, width - hw - pad)));
+        const top = Math.round(clamp(y, pad, Math.max(pad, height - hh - pad)));
+        const underPointer = pt.x >= left - 5 && pt.x <= left + hw + 5 &&
+          pt.y >= top - 5 && pt.y <= top + hh + 5;
+        let cost = (underPointer ? 1e6 : 0) + d + Math.abs(dx) * 8;
+        for (const [x1, y1, x2, y2] of obstacles) {
+          const w = Math.min(left + hw, x2) - Math.max(left, x1);
+          const h = Math.min(top + hh, y2) - Math.max(top, y1);
+          if (w > 0 && h > 0) cost += w * h;
+        }
+        if (!best || cost < best.cost) best = { left, top, cost };
+      }
+    }
+    hint.style.left = best.left + 'px';
+    hint.style.top = best.top + 'px';
   }
 
   function handleHover(pt) {
@@ -3806,10 +3678,10 @@
         hint.textContent = body.title + (body.subject ? ' · ' + body.subject : '');
       }
       hint.hidden = false;
-      placeHint(pt);
     }
-    schedule();
     paint();
+    if (hint) placeHint(pt);
+    schedule();
   }
 
   function activateHit(body) {
@@ -3936,8 +3808,9 @@
     if (e.ctrlKey || e.metaKey) return;
     if (!e.cancelable || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(120, height * 0.5) : 1;
-    const step = clamp(e.deltaY * scale, -360, 360);
-    const zoom = clamp(cam.targetZoom * Math.exp(-step * 0.0020), MIN_ZOOM, MAX_ZOOM);
+    // A coarse scroll event moves one level at most. Fine trackpad input stays continuous.
+    const step = clamp(e.deltaY * scale, -100, 100);
+    const zoom = clamp(cam.targetZoom * Math.exp(-step * 0.00182), MIN_ZOOM, MAX_ZOOM);
     if (zoom === cam.targetZoom) return;
     e.preventDefault();
     dismissBadge();
@@ -3951,6 +3824,14 @@
   canvas.addEventListener('keydown', e => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     switch (e.key) {
+      case 'c':
+      case 'C':
+        e.preventDefault();
+        if (!e.repeat) {
+          activateHit(comet);
+          showSelection();
+        }
+        return;
       case 'Enter':
         e.preventDefault();
         showSelection();
@@ -4024,6 +3905,12 @@
     });
   }
   if (playBtn) playBtn.addEventListener('click', () => setPaused(!paused));
+  if (rateBtn) rateBtn.addEventListener('click', () => {
+    rateIndex = (rateIndex + 1) % RATES.length;
+    const rate = RATES[rateIndex] + '×';
+    rateBtn.textContent = 'Speed ' + rate;
+    rateBtn.setAttribute('aria-label', 'Orbit speed ' + rate + '. Switch to ' + RATES[(rateIndex + 1) % RATES.length] + '×');
+  });
   if (coreModeBtn) {
     if (!starNodes.length) {
       coreModeBtn.hidden = true;
@@ -4036,14 +3923,14 @@
   }
   if (outBtn) outBtn.addEventListener('click', () => { dismissBadge(); pauseStoryTour(); setZoom(cam.targetZoom / 1.38); });
   if (inBtn) inBtn.addEventListener('click', () => { dismissBadge(); pauseStoryTour(); setZoom(cam.targetZoom * 1.38); });
-  if (fitBtn) fitBtn.addEventListener('click', () => { dismissBadge(); fitMap(); });
-  if (tiltBtn) tiltBtn.addEventListener('click', () => { dismissBadge(); reset3DView(); });
+  if (fitBtn) fitBtn.addEventListener('click', () => { dismissBadge(); pauseStoryTour(); fitMap(); });
+  if (tiltBtn) tiltBtn.addEventListener('click', () => { dismissBadge(); pauseStoryTour(); reset3DView(); });
   if (theaterBtn) theaterBtn.addEventListener('click', () => toggleTheater());
   for (const btn of lensBtns) {
     btn.addEventListener('click', () => applyLens(btn.dataset.lens));
   }
 
-  // Hash routing (#sky, #sky-<1..51>, #sky-<key|slug|star-*|sun>) + sync with Selected work below.
+  // Hash routing (#sky, #sky-<chapter>, #sky-<key|slug|star-*|sun>) + sync with Selected work below.
   function syncFromHash(scrollIfSky = true) {
     const hash = location.hash;
     const match = hash.match(/^#(?:sky(?:-([\w-]+))?|universe)$/);
@@ -4136,6 +4023,9 @@
     cam.targetPanY = tpy;
     syncInspectorScrollFade();
     paint();
+    // The new projection can change the follow target even with a paused
+    // orbit. Run the camera until it settles without advancing world time.
+    schedule();
   }
 
   reduced.addEventListener('change', e => {

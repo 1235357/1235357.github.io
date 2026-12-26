@@ -81,7 +81,7 @@ Compare the [llama.cpp server slots](https://github.com/ggml-org/llama.cpp/blob/
 
 ## What happens when the queue fills up {#3-applied-in-my-project}
 
-At Spartina Technology, Yingda Yu and I worked on admission checks and standby routing for Strata. The November incident explains why I’d include a short chat in a service check. It also raises a harder question. If the primary worker is busy, how long can we spend trying another one?
+At Spartina Technology, I worked on admission checks and standby routing for Strata. The November incident explains why I’d include a short chat in a service check. It also raises a harder question. If the primary worker is busy, how long can we spend trying another one?
 
 [Chapter 3](qwen-serving-cutover.html) traces the request to the worker that answered. The [systems brief](projects/heterogeneous-systems.html) shows where the standby sits. [Chapter 5](blog-strata-05-context-to-generation.html) follows the request into generation.
 

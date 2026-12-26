@@ -61,7 +61,7 @@
         <mxCell id="ue_keep" value="&lt;font color=&quot;#b91c1c&quot;&gt;Hold Draft / Block Send&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;Prompt injection cannot auto-send&lt;/font&gt;" style="rounded=0;fillColor=#fef2f2;strokeColor=#fca5a5;strokeWidth=1.3;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#b91c1c;cardAccentPos=left;icon=filter;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_fence">
           <mxGeometry x="856" y="114.5" width="202" height="84.8" as="geometry" />
         </mxCell>
-        <mxCell id="ftr_legend" value="Attribution: Open-source Spartina Technology MCP (authored by Yingda Yu; Zhentong Ye ecosystem integration &amp;amp; workflow wiring)." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="ftr_legend" value="Spartina Technology · Universal Email MCP. The assistant prepares a draft. A person reviews it before sending." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="37.5" y="619" width="1084.9" height="25.4" as="geometry" />
         </mxCell>
         <mxCell id="eu1" source="ue_host" target="ue_mcp" value="Call" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">

@@ -62,7 +62,7 @@ In Agent Continue `v5.9.1`, I used the same Windows policy check for both routes
 
 Try changing a permission in the [Systems Lab](browser-rag/systems-lab.html). If a request fails even with permission enabled, [Chapter 3](blog-ac-03-l1-l6-recovery.html) shows how to tell a pairing problem from a paused bridge.
 
-- Overview: [Agent Continue brief](projects/agent-continue.html) and [6-layer showcase](agent-continue.html).
+- Overview: [Agent Continue brief](projects/agent-continue.html) and [connection guide](https://spartina-technology.github.io/agent-continue/#ac-steps-title).
 - Implementation: shared gate in [`mcp-security.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/mcp-security.mjs#L256-L268), called from [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L1422-L1452) and [`windows-full-mcp.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/native/desktop-commander/windows-full-mcp.mjs#L2293-L2317).
 - Browser and relay boundaries: Gemini consent guard in [`content.js`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/content.js#L475-L530) and stateless forwarding in [`relay-core.mjs`](https://github.com/Spartina-Technology/agent-continue-relay/blob/be035dbf76c194f887c75ddccf5f662e4da93997/src/relay-core.mjs#L88-L101).
 

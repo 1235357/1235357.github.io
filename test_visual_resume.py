@@ -32,8 +32,9 @@ class Delivery(unittest.TestCase):
 
     def test_camera_rim_points_to_the_actual_comparison(self):
         dest = BOOK + '06-evaluation-labels-before-scores.html#camera-rim'
-        for page in ('index.html', 'projects/spartina-studio.html'):
-            self.assertIn('href="' + dest + '"', self.read(page))
+        self.assertIn('href="' + dest + '"', self.read('projects/spartina-studio.html'))
+        self.assertNotIn(dest, self.read('index.html'))
+        self.assertIn('id="sky-spartina-studio"', self.read('index.html'))
 
     def test_case_and_demo_open_the_same_passage(self):
         home = self.read('index.html')
@@ -50,7 +51,7 @@ class Delivery(unittest.TestCase):
         html = self.read("index.html")
         aside = html.split('<aside class="jump-work"', 1)[1].split('</aside>', 1)[0]
         targets = re.findall(r'<a href="#([\w-]+)"', aside)
-        self.assertEqual(targets, ["agent-continue", "nvidia-rag", "spartina-studio"])
+        self.assertEqual(targets, ["agent-continue", "weflow-harness", "qwen-tool-call-controller"])
         for key in targets:
             self.assertIn(f'<section id="{key}" class="example ', html)
         sketches = re.findall(r'<svg class="task-sketch".*?</svg>', aside, re.S)
@@ -58,6 +59,24 @@ class Delivery(unittest.TestCase):
         for svg in sketches:
             self.assertEqual(ET.fromstring(svg).get("aria-hidden"), "true")
         self.assertIn(".jump-work a", self.read("resume.js"))
+
+    def test_comparison_matches_the_demo_without_renumbering_saved_cases(self):
+        html = self.read('index.html')
+        for slug, targets in (
+            ('qwen-tool-call-controller', (0, 1, 2)),
+            ('agent-continue', (0, 1, 3)),
+            ('weflow-harness', (0, 1, 2)),
+        ):
+            section = html.split(f'<section id="{slug}"', 1)[1].split('</section>', 1)[0]
+            path = f'projects/{slug}.html'
+            case = self.read(path)
+            self.assertEqual(section.count('data-comparison'), 1)
+            for n, i in enumerate(targets):
+                self.assertIn(f'data-target-{n}="{path}#case-state-{i}"', section)
+                self.assertEqual(case.count(f'id="case-state-{i}"'), 1)
+        bridge = self.read('projects/agent-continue.html')
+        for index, text in ((2, 'Local echo only'), (3, 'SSH timed out')):
+            self.assertRegex(bridge, f'data-sb-btn="{index}"[^>]*>{text}</button>')
 
     def test_current_bridge_figures_and_links(self):
         content = self.read("projects/agent-continue.html")
@@ -97,6 +116,11 @@ class Delivery(unittest.TestCase):
                     self.assertIn(f'{stem}.svg?v=', content)
                     self.assertIn(f'{stem}.excalidraw?v=', content)
                     self.assertIn('svg-source:excalidraw', self.read(f'{stem}.svg'))
+                    for extension in ('svg', 'excalidraw'):
+                        diagram = self.read(f'{stem}.{extension}').casefold()
+                        self.assertNotIn('yingda', diagram, stem)
+                        self.assertNotIn('zero state loss', diagram, stem)
+                        self.assertNotIn('critique implementation score', diagram, stem)
                     scene = json.loads(self.read(f'{stem}.excalidraw'))
                     self.assertEqual(scene['type'], 'excalidraw')
                     self.assertEqual(scene.get('version'), 2)
@@ -123,12 +147,18 @@ class Delivery(unittest.TestCase):
         self.assertIn(BOOK+'blog-strata-01-moe-offload.html',self.read('projects/heterogeneous-systems.html'))
         spartina = self.read('projects/spartina-studio.html')
         self.assertIn('https://studio.spartina.tech/customize', spartina)
-        self.assertIn('Yingda Yu', spartina)
+        self.assertIn('lighting and a soft contact shadow in PR #99', spartina)
+        self.assertIn('page description in #97', spartina)
+        self.assertIn('empty product cards in #98', spartina)
+        self.assertNotIn('lighting and shadow in PR #97', spartina)
+        for case in (self.stage / 'projects').glob('*.html'):
+            self.assertNotIn('yingda', case.read_text(encoding='utf8').lower(), case.name)
         self.assertIn('Spartina Technology', spartina)
         self.assertIn('PRs #97', spartina)
         leads = self.read('projects/wku-overseas-lead-qualification.html')
-        self.assertIn('href="spartina-studio.html"', leads)
-        self.assertIn('3D product customization', leads)
+        self.assertIn('href="artisk-agent-product.html"', leads)
+        self.assertNotIn('href="spartina-studio.html"', leads)
+        self.assertNotIn('Related project · 3D product customization', leads)
         self.assertNotIn('wku-ecommerce-agent.html', leads)
         self.assertTrue((self.stage / 'projects' / 'wku-ecommerce-agent.html').is_file())
 
@@ -155,10 +185,10 @@ class Delivery(unittest.TestCase):
                 else:
                     self.assertTrue(any(e['type'] == 'arrow' for e in parts))
         explorer = self.read('figures/agent-continue-architecture.html')
-        for text in (explorer, self.read('agent-continue.html')):
-            self.assertIn('agent-continue-architecture.excalidraw', text)
-            self.assertIn('18 core', text)
-            self.assertNotIn('19 core', text)
+        self.assertIn('agent-continue-architecture.excalidraw', explorer)
+        self.assertIn('18 core', explorer)
+        self.assertNotIn('19 core', explorer)
+        self.assertIn('rel="canonical" href="https://spartina-technology.github.io/agent-continue/"', self.read('agent-continue.html'))
         self.assertIn('forge-docs-workflow.excalidraw', self.read('figures/forge-docs-workflow.html'))
 
     def test_work(self):
@@ -167,8 +197,10 @@ class Delivery(unittest.TestCase):
         self.assertNotIn('expired key',(page+self.read('projects/agent-continue.html')).lower().split('id="project-summary"')[0])
         self.assertEqual(len(WORK), 6)
         self.assertEqual(page.count('data-pick='), 6)
-        self.assertEqual(page.count('data-state='), 18)
-        self.assertEqual(page.count('data-sketch='), 23)
+        self.assertEqual(tuple(len(w.states) for w in WORK), (3, 3, 3, 3, 4, 3))
+        self.assertEqual(page.count('data-state='), 19)
+        self.assertEqual(page.count('data-mode='), 19)
+        self.assertEqual(page.count('data-sketch='), 18)
         self.assertIn('resume.js?v=',page)
         ids = re.findall(r'\bid="([^"]+)"', page)
         self.assertEqual(len(ids), len(set(ids)), f'Duplicate IDs in index.html: {[x for x in ids if ids.count(x) > 1]}')
@@ -199,12 +231,15 @@ class Delivery(unittest.TestCase):
         self.assertIn('projects/spartina-studio.html', home)
         self.assertIn('projects/artisk-agent-product.html', home)
         self.assertIn('projects/osef-video-evidence.html', home)
-        self.assertIn('3D WebGL', home)
-        self.assertIn('Spartina Studio', home)
+        self.assertNotIn('3D WebGL', home)
+        self.assertIn('AI agents.', home)
+        self.assertIn('AI agent universe', home)
+        self.assertIn('sky-dynamics.js?v=', home)
+        self.assertNotIn('Spartina Studio', home)
         self.assertIn('Artisk', home)
-        self.assertIn('OSEF', home)
+        self.assertNotIn('OSEF', home)
         self.assertNotIn('\u2014', home)
-        self.assertIn('plans&nbsp;↗', home)
+        self.assertIn('Check message access', home)
         for suffix in ('normal', 'italic'):
             self.assertTrue((self.stage / f'newsreader-{suffix}.woff2').read_bytes().startswith(b'wOF2'))
         self.assertIn('SIL OPEN FONT LICENSE', self.read('Newsreader-OFL.txt'))
@@ -233,8 +268,9 @@ class Delivery(unittest.TestCase):
             self.assertIn('href="https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher"', page)
             self.assertNotIn('weflow-harness/lab/?v=32265ef', page)
         self.assertIn('href="https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher"', home)
-        for demo in ('debate-engine', 'Interactive-Visual-Scheduler-Simulator'):
-            self.assertIn(f'href="https://1235357.github.io/{demo}/"', home)
+        self.assertIn('href="https://1235357.github.io/debate-engine/"', home)
+        self.assertIn('id="course-projects"', home)
+        self.assertNotIn('href="https://1235357.github.io/Interactive-Visual-Scheduler-Simulator/"', home)
         self.assertIn('Search as a client or salesperson', self.read('projects/weflow-harness.html'))
 
     def test_zebra_switches_manuals_without_changing_the_scanner(self):
@@ -301,6 +337,32 @@ class Delivery(unittest.TestCase):
             self.assertEqual([e['text'] for e in elements if e['type'] == 'text'],
                              [node.text for node in svg.iter('{http://www.w3.org/2000/svg}text')])
 
+    def test_no_readable_critiques_differs_from_two_timeouts(self):
+        home = self.read('index.html').split('<section id="agent-review"', 1)[1].split('</section>', 1)[0]
+        for n, reply in enumerate(('fix', 'unreadable', 'neither', 'timeout')):
+            self.assertIn(f'data-reply-{n}="https://1235357.github.io/debate-engine/?reply={reply}#replay"', home)
+        self.assertIn('Compare blind votes', home)
+        rows = ('2 count · 2 readable', '2 count · 1 readable', '2 count · 0 readable', '1 counts · 1 readable')
+        for index, label in enumerate(rows):
+            state = home.split(f'data-state="{index}"', 1)[1].split('<p class="explain">', 1)[0]
+            self.assertIn(label, state)
+            self.assertEqual('Judge · Skipped' in state, index >= 2)
+            self.assertEqual(state.count('>Unreadable<'), (0, 1, 2, 0)[index])
+
+    def test_context_preserved_in_current_and_retired_cases(self):
+        from case_copy import CASE_META
+        for slug, meta in CASE_META.items():
+            page = self.read(f'projects/{slug}.html')
+            if not meta['sky_key']:
+                self.assertNotIn('Show on the star map', page, slug)
+                self.assertIn('Explore the agent map', page, slug)
+        hardware = self.read('projects/heterogeneous-systems.html')
+        for label in ('24 GiB', '16.08 GiB', '163.3 GB', '136 GiB'):
+            self.assertIn(label, hardware)
+        self.assertNotIn('24 GB', hardware)
+        self.assertNotIn('Clear pause lock', self.read('projects/agent-continue.html'))
+        self.assertNotIn('Memorized frame visuals inflate', self.read('projects/llava-gi.html'))
+
     def test_bridge(self):
         redirects=json.loads(self.read('gitbook-reader.json'))['urls']
         self.assertEqual(len(redirects),51)
@@ -355,8 +417,8 @@ class Delivery(unittest.TestCase):
         self.assertEqual(len(universe['storylines']), 4)
         self.assertEqual(len(universe['planets']), 6)
         self.assertEqual([p['key'] for p in universe['planets']], [w.key for w in WORK])
-        self.assertEqual(len(universe['satellites']), 14)
-        self.assertEqual(len(universe['orbitOrder']), 15)
+        self.assertEqual(len(universe['satellites']), 10)
+        self.assertEqual(len(universe['orbitOrder']), 11)
         self.assertGreaterEqual(len(universe['edges']), 20)
         self.assertIn('wku-ecommerce-agent', universe['archived'])
         self.assertNotIn('wku-ecommerce-agent', universe['orbitOrder'])
@@ -438,7 +500,13 @@ class Delivery(unittest.TestCase):
         self.assertIn('class="brush-accent"', sources)
         self.assertIn('class="paper-variant-btn"', sources)
 
-        for extra_page in ('agent-continue.html', 'agent-continue/index.html', 'agent-continue/privacy.html', 'browser-rag/index.html'):
+        for legacy in ('agent-continue.html', 'agent-continue/index.html', 'agent-continue/privacy.html'):
+            bridge = self.read(legacy)
+            self.assertIn('name="referrer" content="no-referrer"', bridge)
+            self.assertIn('name="robots" content="noindex"', bridge)
+            self.assertIn('location.replace(', bridge)
+            self.assertNotIn('paper-variant.js', bridge)
+        for extra_page in ('browser-rag/index.html',):
             eh = self.read(extra_page)
             self.assertIn('class="brush-accent"', eh, extra_page)
             self.assertIn('class="brush-underline"', eh, extra_page)

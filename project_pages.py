@@ -97,7 +97,7 @@ PROJECT_BRIEFS = (
         'figure': {
             'stem': '01-rag-anyscale-architecture',
             'heading': 'How a search result leads back to a PDF page',
-            'caption': 'In panel A, I save each passage with its page number and position. In panel B, a search brings back candidate passages. Open the PDF and check the year beside the number.',
+            'caption': 'This diagram separates indexing from search. It shows one way to add a model and a cutoff for weak matches. In the viewer, you can trace a match straight back to the PDF.',
             'requires_file': True,
         },
         'subsystems': (
@@ -176,16 +176,16 @@ export function assembleProvenanceContext(input) {
         'metrics': (
             ('v6.7.0', '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
             ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
-            ('Default relay', 'Cloudflare Tunnel and OAuth 2.1', '#9e3b28'),
-            ('v6.3.0 scheduler', '8 chats/profile, 3 concurrent, 1.2 s spacing (by Yingda Yu)', '#7d5612'),
+            ('Guided setup', 'Read a file in the selected folder', '#9e3b28'),
+            ('v6.3.0 scheduler', '8 chats/profile, 3 concurrent, 1.2 s spacing', '#7d5612'),
         ),
         'actions': (
             ('Why a green light can mislead you', '../agent-continue-blog.html', True),
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('Agent Continue Site', 'https://spartina-technology.github.io/agent-continue/', False),
-            ('Explore the bridge', '../agent-continue.html', False),
+            ('Connection guide', 'https://spartina-technology.github.io/agent-continue/#ac-steps-title', False),
             ('Release history', 'https://github.com/Spartina-Technology/agent-continue/releases', False),
-            ('Privacy', '../agent-continue/privacy.html', False),
+            ('Privacy', 'https://spartina-technology.github.io/agent-continue/privacy.html', False),
         ),
         'figure': {
             'stem': 'agent-continue-system-architecture',
@@ -242,7 +242,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge. Yingda Yu built the multi-chat scheduler in v6.3.0. When several browsers share a computer, each sees only part of the workload. In v6.7.0 the bridge helps them stagger retries when the host runs low on memory.',
+        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. When several browsers share a computer, each sees only part of the workload. In v6.7.0 the bridge helps them stagger retries when the host runs low on memory.',
     },
     {
         'slug': 'weflow-harness',
@@ -252,7 +252,7 @@ function syncPolicyFromDisk() {
         'eyebrow': 'PART II · MULTI-AGENT HARNESS & RBAC RAG',
         'title': 'WeFlow-Harness',
         'subtitle': 'If two people search for the same phrase, which conversations should each of them see?',
-        'role': 'Contributor & harness builder · Apache-2.0 (base by Yingda Yu)',
+        'role': 'Agent retrieval, permissions and testing · Apache-2.0',
         'period': '2026 – Present',
         'metrics': (
             ('34 tools', 'The lab can narrow the list to 11 read-only tools', '#9e3b28'),
@@ -315,7 +315,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Yingda Yu and the Spartina contributors built WeFlow. I built a browser lab and automated checks for Windows and Linux. The lab uses sample messages to show which sources the assistant can read.',
+        'boundary': 'I worked on search permissions in WeFlow and built a browser demo and automated checks for Windows and Linux. The lab uses sample messages to show which sources the assistant can read.',
     },
     {
         'slug': 'osef-video-evidence',
@@ -336,7 +336,7 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'metrics': (
             ('+2.40–6.79 pp', 'Joint success across four development groups', '#002fa7'),
             ('11 video sources', '25,750 eligible three-step videos', '#155e4a'),
-            ('71.87% vs 8.01%', 'Correct plan versus correct plan and clip on three-step NIV', '#9e3b28'),
+            ('71.87% vs 8.01%', 'Plan vs. plan and clip on NIV with visual features zeroed', '#9e3b28'),
             ('Seven figures', 'Four in the paper and three in the supplement', '#7d5612'),
         ),
         'actions': (
@@ -366,14 +366,14 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
             ('2', 'Interval Lattice', 'Multi-video temporal spans', 'Tracks overlapping spans + IoU', 'Retains runner-up supporting clips'),
             ('3', 'E2P Adapter', 'Per-interval plan conditioning', 'Predicts ordered steps per span', 'Splits conflicting spans in 1 video'),
             ('4', 'Compatible-Mass', 'Training-free overlap pooling', 'Sums mass over overlapping spans', '+2.40–6.79 pp on NIV/CrossTask/COIN'),
-            ('5', 'CVSPP Audit', '11 sources (25,750 T=3 videos)', 'Splits 3 native vs. 8 converted', 'Withholds leaky GUIDE split'),
-            ('6', 'Endpoint Check', '16-bin vs. raw NIV endpoints', 'Fixed predictions: +2.40 -> −3.10', 'Surfaces scoring-rule sensitivity'),
+            ('5', 'CVSPP Audit', '11 sources (25,750 T=3 videos)', 'Splits 3 native vs. 8 converted', 'Excludes GUIDE from ranking'),
+            ('6', 'Endpoint Check', 'Grid vs. direct NIV endpoints', 'Fixed predictions: +2.40 -> −3.10', 'Surfaces scoring-rule sensitivity'),
         ),
         'contract_snippet': (
             'Compatible-mass pooling & joint success',
             'Formulation · OSEF (arXiv:2607.29401v3)',
             '''compatible(h', h) = same_video(h', h) and IoU(interval[h'], interval[h]) >= tau_overlap
-P_compat(plan | q) = sum_{h' in compat(plan)} P_adapter(plan, interval[h'] | q)
+CM(h, plan | q) = sum_{h': compatible(h', h)} P(h' | q) * P(plan | h', q)
 joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(pred_span, ref_span) >= tau)
 # Fixed NIV T=3 diagnostic: +2.40 pp (16-bin) vs. -3.10 pp (unsnapped endpoints)''',
         ),
@@ -391,7 +391,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             (
                 '03 · What counts as a match?',
                 'In the three-step NIV test, a correct plan also had to point to the right video and overlap the reference interval sufficiently to count as a joint success.',
-                'With reference times rounded to 16 bins, OSEF led by 2.40 percentage points. With the original times, it trailed by 3.10.',
+                'With the reference interval mapped to 16 bins, pooling led by 2.40 percentage points. With the original normalized endpoints, it trailed by 3.10.',
             ),
         ),
         'extra_sections': (),
@@ -425,7 +425,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'figure': {
             'stem': 'forge-docs-workflow',
             'heading': 'How we checked the documentation',
-            'caption': 'Our team clustered 54 developer forum posts to identify recurring pain points, then audited official Zebra TechDocs pages independently to document nine confirmed findings across two distinct denominators.',
+            'caption': 'Our team grouped 54 questions from developers. A separate check found nine problems in the manuals. One question could lead us to several pages.',
             'requires_file': True,
         },
         'subsystems': (
@@ -488,12 +488,12 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'accent_bar': '#155e4a',
         'eyebrow': 'PART IV · LOCAL MOE SERVING & OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
-        'subtitle': 'How much of a large language model can fit on a 24 GB GPU, and what has to stay in system memory?',
-        'role': 'Technical Co-Lead · Spartina Technology (with Yingda Yu)',
+        'subtitle': 'How much of a large language model can fit on a 24 GiB GPU, and what has to stay in system memory?',
+        'role': 'Local model serving · Spartina Technology',
         'period': 'May 2026 – Present',
         'metrics': (
             ('262,144 tokens', 'Standby context window limit', '#155e4a'),
-            ('125B-A6B model', '24 GB GPU, 250 GiB host, 8-bit cache', '#002fa7'),
+            ('125B-A6B model', '24 GiB GPU, 250 GiB host, 8-bit cache', '#002fa7'),
             ('Media workers', 'Release GPU memory on exit', '#9e3b28'),
             ('Local checks', 'Build, tests, syntax tree and secrets', '#7d5612'),
         ),
@@ -507,13 +507,13 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         ),
         'figure': {
             'stem': 'heterogeneous-inference-control-plane',
-            'heading': 'MoE memory tiering, 3-tier failover & script gates',
-            'caption': 'OpenAI routing bus fans into Tier 2 125B-A6B MoE, Tier 3 continuity, and burst media workers behind 0-token merge gates.',
+            'heading': 'Which weights did worker B use for request r7?',
+            'caption': 'In this example the worker name stays the same. Use the load number to tell the old weights from the new release.',
             'requires_file': True,
         },
         'subsystems': (
             ('1', 'Routing Bus', '/v1/chat/completions gateway', 'Health-probed 3-tier failover', 'Hides cluster switches from clients'),
-            ('2', '24 GB MoE Tier', 'Tier 2 125B-A6B standby', 'VRAM hot cache + DDR5 + INT8 KV', 'Fits sparse MoE on 1x24 GB GPU'),
+            ('2', '24 GiB MoE Tier', 'Tier 2 125B-A6B standby', 'VRAM hot cache + DDR5 + INT8 KV', 'Host holds the less active experts'),
             ('3', 'Continuity Tier', 'Tier 3 compact standby', 'Handles probes & short tool turns', 'Prevents stalls during reloads'),
             ('4', 'Worktree SOP', '5-layer isolated workflow', 'Disjoint files in git worktrees', 'Stops multi-agent merge clashes'),
             ('5', '0-Token Gates', 'Build, test, AST, secret scans', 'Requires exit-code 0 pre-review', 'Blocks broken diffs at zero token cost'),
@@ -527,7 +527,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
   "configured_context_limit": 262144,
   "tiers": [
     {"id": "tier1-primary",  "role": "high-throughput cluster endpoint"},
-    {"id": "tier2-standby",  "role": "125B-A6B MoE (24 GB VRAM + 250 GiB DDR5 + INT8 KV)"},
+    {"id": "tier2-standby",  "role": "125B-A6B MoE (24 GiB VRAM + 250 GiB DDR5 + INT8 KV)"},
     {"id": "tier3-fallback", "role": "local quantized continuity pool"}
   ],
   "gate_contract": {"require_exit_code": 0, "checks": ["build", "tests", "ast", "secret_scan"]},
@@ -548,11 +548,11 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             (
                 '03 · When does a media job need the GPU?',
                 'A worker starts when an image or video request arrives. It releases its allocation when it exits.',
-                'Yingda Yu and I worked on this setup at Spartina.',
+                'I worked on this setup at Spartina.',
             ),
         ),
         'extra_sections': (),
-        'boundary': 'Yingda Yu and I built the local serving stack at Spartina Technology. I budgeted the 125B-A6B MoE split across 24 GB GPU VRAM for hot experts and 8-bit KV cache alongside 250 GiB DDR5 host memory for cold experts, trading bus-transfer latency on cold weights for a 262,144-token standby window behind the three-tier failover router.',
+        'boundary': 'At Spartina Technology, I worked on the serving stack for local agent requests. I budgeted the 125B-A6B MoE split across 24 GiB GPU VRAM for hot experts and 8-bit KV cache alongside 250 GiB DDR5 host memory for cold experts, trading bus-transfer latency on cold weights for a 262,144-token standby window behind the three-tier failover router.',
     },
     {
         'slug': 'debate-engine',
@@ -586,9 +586,9 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         },
         'subsystems': (
             ('1', 'Claim Schema', 'debate_engine/schemas/', 'Typed area, evidence, severity', 'Blocks unstructured prose drift'),
-            ('2', 'Debate Loop', 'orchestration/debate.py', 'Propose -> critique -> revise', 'Tracks exact claim changes'),
-            ('3', 'Anonymizer', 'orchestration/base.py', 'Strips critic IDs; keeps dissent', 'Preserves minority warnings'),
-            ('4', 'CIS & SARIF', 'output/sarif.py · metrics.py', 'Revision history and exported findings', 'Surfaces risks in PR CI'),
+            ('2', 'Debate Loop', 'orchestration/debate.py', 'Propose -> critique -> revise', 'Records proposed revisions'),
+            ('3', 'Anonymizer', 'orchestration/base.py', 'Replaces critic IDs with labels', 'Leaves style clues visible'),
+            ('4', 'CIS & SARIF', 'output/sarif.py · metrics.py', 'Revision history and exported findings', 'Lists the retained findings'),
             ('5', '/blind Room', 'src/actions/blind.ts', 'Complementary order1 != order2', 'Records which answer occupied each position'),
             ('6', 'Ballot Receipt', 'submitBlindVote · syncReceipt', 'Locks A/B/tie until 2 ballots', 'Maps each vote back to its answer'),
         ),
@@ -606,12 +606,12 @@ const canonical = x.choice === 'tie' ? null : (x.choice === 'A') === (order === 
         'decisions': (
             (
                 '01 · The one objection worth keeping',
-                'A reviewer may spot a risk the others missed. DebateEngine saves the objection with the verdict and removes the critic’s ID.',
-                'The Conformity Impact Score counts changes that did not adopt a major or critical critique. To see whether a fix worked, rerun the failing example.',
+                'One reviewer can spot a risk the others missed. The final record keeps the readable critiques under anonymous labels.',
+                'The Conformity Impact Score estimates the share of changes that did not adopt a major or critical critique. To see whether a fix worked, rerun the failing example.',
             ),
             (
                 '02 · Where the reviewer sees it',
-                'The exporter reads the judge’s list of critiques to produce a file GitHub can display alongside the code.',
+                'The exporter turns the saved critique summary into a file that GitHub code scanning can read.',
                 'An objection listed only in the minority report stays out of that file.',
             ),
             (
@@ -739,7 +739,6 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
     standalone_hubs = {
         'projects/financial-rag.html': 'browser-rag/index.html',
         'projects/browser-rag-evidence-inspector.html': 'browser-rag/index.html',
-        'projects/agent-continue.html': 'agent-continue.html',
         'projects/qwen-tool-call-controller.html': 'projects/heterogeneous-systems.html',
     }
     hub_href = standalone_hubs.get(case_href, case_href)

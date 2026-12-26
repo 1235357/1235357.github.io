@@ -1,3 +1,4 @@
+import { checkSelectedValues } from './notebook-expectations.mjs';
 import {
   CORPUS_DISCLAIMER,
   CORPUS_COLLECTIONS,
@@ -11,9 +12,14 @@ import {
 
 import {
   chunkDocuments,
+  csvPage,
+  parseMarkdownTables,
+  scanMarkdownTables,
+  tableRowPreview,
   buildVectorIndex,
   transformQueryPipeline,
   runRetrievalPipeline,
+  compareAnswerReuse,
   explainCandidateMath,
   buildCosineHeatbarData,
   buildBm25TermContribData,
@@ -63,6 +69,7 @@ const state = {
   hyde: false,
   multiQuery: false,
   periodFilter: PRESET_QUESTIONS[0]?.periodFilter || 'all',
+  presetPeriod: true,
   topK: 5,
   k1: 1.5,
   b: 0.75,
@@ -206,73 +213,190 @@ function isPublicProjectCollection() {
   return state.collection === PROJECT_SOURCE_COLLECTION.id;
 }
 
-function getActiveDocuments() {
-  if (isPublicProjectCollection()) return PROJECT_SOURCE_DOCUMENTS;
-  if (state.collection === 'all') return state.documents;
-  const filtered = state.documents.filter(d => d.collection === state.collection);
-  return filtered.length ? filtered : state.documents;
+function isLocalCollection() {
+  return state.collection === 'custom';
 }
 
-function parseMarkdownTables(text, docId, docTitle, fiscalPeriod) {
-  const lines = text.split(/\r?\n/);
-  const tables = [];
-  let i = 0;
-  while (i < lines.length) {
-    if (lines[i].trim().startsWith('|') && i + 1 < lines.length && lines[i + 1].includes('---')) {
-      const parseRow = row => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
-      const columns = parseRow(lines[i]);
-      i += 2;
-      const rows = [];
-      while (i < lines.length && lines[i].trim().startsWith('|')) {
-        rows.push(parseRow(lines[i]));
-        i += 1;
-      }
-      if (columns.length && rows.length) {
-        tables.push({
-          id: `${docId}-t${tables.length + 1}`,
-          title: `${docTitle} Table ${tables.length + 1}`,
-          docId,
-          pageNumber: 1,
-          fiscalPeriod: fiscalPeriod || 'Custom',
-          unit: 'As reported',
-          columns,
-          rows,
-        });
-      }
-    } else {
-      i += 1;
-    }
+function getActiveDocuments() {
+  if (isPublicProjectCollection()) return PROJECT_SOURCE_DOCUMENTS;
+  if (isLocalCollection()) return state.documents.filter(d => !DOCUMENTS.includes(d));
+  return state.collection === 'all' ? DOCUMENTS : DOCUMENTS.filter(d => d.collection === state.collection);
+}
+
+function activeTables() {
+  const ids = new Set(getActiveDocuments().map(doc => doc.id));
+  return state.tables.filter(table => ids.has(table.docId));
+}
+
+function chooseDocument(docId, pageNumber = 1) {
+  const docs = getActiveDocuments();
+  const doc = docs.find(item => item.id === docId) || docs[0];
+  state.selectedDocId = state.spanDocId = doc?.id || '';
+  state.selectedPageIdx = Math.max(0, doc?.pages.findIndex(p => p.pageNumber === pageNumber) ?? 0);
+}
+
+function message(text) {
+  document.getElementById('nb-reader-status').textContent = text;
+}
+
+function jumpTo(id, record = true) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const cell = target.closest('.nb-cell');
+  for (let item = target.parentElement; item; item = item.parentElement) {
+    if (item.tagName === 'DETAILS') item.open = true;
   }
-  return tables;
+  if (record && location.hash !== '#' + id) history.pushState(history.state, '', '#' + id);
+  document.querySelectorAll('.nb-jump-rail a').forEach(a => {
+    const match = a.dataset.cellLink === (cell?.id || id);
+    a.classList.toggle('is-active', match);
+    if (match) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  });
+  if (!target.matches('a, button, input, summary, textarea, [tabindex]')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ behavior: 'instant', block: 'start' });
+}
+
+function goToPage(docId, pageNumber, origin) {
+  history.pushState(history.state, '', '#nb-doc-preview');
+  chooseDocument(docId, pageNumber);
+  state.returnTo = origin;
+  renderCell1();
+  renderSpanViewer();
+  jumpTo('nb-doc-preview');
+  syncEmbedHeight();
+}
+
+function pageButton(item, origin, label) {
+  const doc = getActiveDocuments().find(entry => entry.id === item.docId);
+  const name = label || 'Open page ' + item.pageNumber;
+  const link = el('button', 'nb-btn nb-btn-sm nb-page-link', name);
+  link.type = 'button';
+  link.setAttribute('aria-label', name + ' in ' + (doc?.title || item.docId));
+  link.addEventListener('click', () => goToPage(item.docId, item.pageNumber, origin));
+  return link;
+}
+
+function chooseLocalDocument(docId) {
+  const select = document.getElementById('nb-collection');
+  if (!select.querySelector('[value="custom"]')) {
+    const local = el('option', '', 'My documents in this tab');
+    local.value = 'custom';
+    select.append(local);
+  }
+  state.collection = select.value = 'custom';
+  document.getElementById('nb-query-input').value = state.query = '';
+  state.periodFilter = 'all';
+  state.returnTo = '';
+  chooseDocument(docId);
+  runAllCells();
 }
 
 function renderSimpleTable(columns, rows, opts = {}) {
-  const wrap = el('div', 'nb-table-wrap');
+  const wrap = el('div', 'nb-table-wrap' + (opts.evidence ? ' nb-evidence-table' : ''));
   const table = el('table', 'nb-table');
-  const thead = el('thead');
-  const headTr = el('tr');
-  for (const col of columns) headTr.appendChild(el('th', '', col));
-  thead.appendChild(headTr);
-  table.appendChild(thead);
-
-  const highlightTokens = Array.isArray(opts.highlightTokens)
-    ? opts.highlightTokens.map(t => String(t).toLowerCase()).filter(t => t.length >= 2)
-    : [];
-
-  const tbody = el('tbody');
-  for (const row of rows) {
-    const tr = el('tr');
-    const cells = Array.isArray(row) ? row : columns.map(c => row?.[c] ?? '');
-    for (const cell of cells) {
-      const txt = String(cell ?? '');
-      const hit = highlightTokens.length && highlightTokens.some(tok => txt.toLowerCase().includes(tok));
-      tr.appendChild(el('td', hit ? 'nb-td-match' : '', cell));
-    }
-    tbody.appendChild(tr);
+  const title = opts.caption || 'Data table';
+  if (opts.caption) table.appendChild(el('caption', '', title));
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', title);
+  wrap.tabIndex = 0;
+  const head = table.createTHead().insertRow();
+  for (const col of columns) {
+    const th = el('th', '', col);
+    th.scope = 'col';
+    head.appendChild(th);
   }
-  table.appendChild(tbody);
-  wrap.appendChild(table);
+  const highlight = (opts.highlightTokens || []).map(t => String(t).toLowerCase()).filter(t => t.length >= 2);
+  const tbody = table.createTBody();
+  const batch = 40;
+  let shown = 0;
+  const more = el('button', 'nb-btn nb-btn-sm');
+  more.type = 'button';
+  function showBatch() {
+    const until = Math.min(rows.length, shown + batch);
+    for (; shown < until; shown++) {
+      const row = rows[shown];
+      const tr = tbody.insertRow();
+      columns.forEach((col, i) => {
+        const value = String((Array.isArray(row) ? row[i] : row?.[col]) ?? '');
+        const hit = highlight.some(tok => value.toLowerCase().includes(tok));
+        const cell = el(opts.evidence && !i ? 'th' : 'td', hit ? 'nb-td-match' : '');
+        if (cell.tagName === 'TH') cell.scope = 'row';
+        if (opts.evidence) {
+          const label = el('span', 'nb-field-label', col);
+          label.setAttribute('aria-hidden', 'true');
+          cell.appendChild(label);
+        }
+        if (value.trim()) cell.append(document.createTextNode(value));
+        else cell.append(el('span', 'nb-empty-value', 'Empty'));
+        tr.appendChild(cell);
+      });
+    }
+    more.textContent = 'Show more rows · ' + shown + ' of ' + rows.length + ' visible';
+    if (shown === rows.length) {
+      if (document.activeElement === more) wrap.focus({ preventScroll: true });
+      more.remove();
+    }
+  }
+  wrap.append(table, more);
+  more.addEventListener('click', () => { showBatch(); syncEmbedHeight(); });
+  showBatch();
   return wrap;
+}
+
+function originalText(raw) {
+  const details = el('details', 'nb-original');
+  const summary = el('summary', '', 'Original text');
+  const pre = el('pre', 'nb-original-text', raw);
+  pre.tabIndex = 0;
+  const copy = el('button', 'nb-btn nb-btn-sm', 'Copy original text');
+  copy.type = 'button';
+  const result = el('span', 'nb-hint');
+  result.setAttribute('role', 'status');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(raw);
+      result.textContent = 'Original text copied.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      result.textContent = 'Original text selected. Use your device’s Copy command.';
+    }
+  });
+  details.append(summary, copy, result, pre);
+  return details;
+}
+
+function renderDocumentPage(preview, page) {
+  const docText = el('div', 'nb-doc-text');
+  const raw = page.text ?? '';
+  const blocks = page.tableIssue ? [] : scanMarkdownTables(raw);
+  let position = 0;
+  if (page.tableIssue) docText.append(el('p', 'nb-source-warning', page.tableIssue + ' Showing the original text.'));
+  blocks.forEach((block, i) => {
+    if (block.start > position) docText.append(document.createTextNode(raw.slice(position, block.start)));
+    if (block.reason) {
+      docText.append(el('p', 'nb-source-warning', block.reason + ' Showing the original lines.'));
+      docText.append(document.createTextNode(raw.slice(block.start, block.end)));
+    } else {
+      const source = page.tables?.find(t => t.startUtf16 === block.start) || page.tables?.[i];
+      const title = source?.title || 'Table ' + (i + 1) + ' on page ' + page.pageNumber;
+      docText.append(renderSimpleTable(block.columns, block.rows, { caption: title, evidence: true }));
+    }
+    position = block.end;
+  });
+  if (position < raw.length) docText.append(document.createTextNode(raw.slice(position)));
+  preview.append(docText);
+  if (!blocks.length && !page.tableIssue) {
+    for (const source of page.tables || []) {
+      preview.append(renderSimpleTable(source.columns, source.rows, { caption: source.title, evidence: true }));
+    }
+  }
+  preview.append(originalText(page.sourceText ?? raw));
 }
 
 function updateKernelStatus(ms, label = 'Kernel ready') {
@@ -325,66 +449,27 @@ function renderCodeDrawers() {
 }
 
 /* ==================== CELL 1: CORPUS & LOCAL INGEST ==================== */
-function parseCsvRows(csvText) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let inQuotes = false;
-  for (let i = 0; i < csvText.length; i++) {
-    const ch = csvText[i];
-    if (inQuotes) {
-      if (ch === '"' && csvText[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cell += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ',') {
-      row.push(cell.trim());
-      cell = '';
-    } else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && csvText[i + 1] === '\n') i++;
-      row.push(cell.trim());
-      if (row.some(c => c !== '')) rows.push(row);
-      row = [];
-      cell = '';
-    } else {
-      cell += ch;
-    }
-  }
-  row.push(cell.trim());
-  if (row.some(c => c !== '')) rows.push(row);
-  return rows;
-}
-
 function splitTextIntoPages(rawText, docId, docTitle, fiscalPeriod) {
-  const normalized = String(rawText || '').replace(/\r\n/g, '\n').trim();
-  if (!normalized) return [{ pageNumber: 1, label: 'p.1', text: '(Empty file)', tables: [] }];
-  const paragraphs = normalized.split(/\n{2,}/);
+  const raw = String(rawText ?? '');
+  if (!raw.trim()) throw new Error('The document has no readable text.');
   const pages = [];
-  let bucket = [];
-  let len = 0;
-  for (const para of paragraphs) {
-    if (len > 0 && len + para.length > 2600) {
-      const pText = bucket.join('\n\n');
-      const pNum = pages.length + 1;
-      pages.push({ pageNumber: pNum, label: `p.${pNum}`, text: pText, tables: parseMarkdownTables(pText, docId, docTitle, fiscalPeriod) });
-      bucket = [para];
-      len = para.length;
-    } else {
-      bucket.push(para);
-      len += para.length + 2;
-    }
+  let start = 0;
+  const addPage = end => {
+    const pageNumber = pages.length + 1;
+    const text = raw.slice(start, end);
+    pages.push({ pageNumber, label: 'p.' + pageNumber, text,
+      tables: parseMarkdownTables(text, docId, docTitle, fiscalPeriod, pageNumber) });
+    start = end;
+  };
+  // Break only between paragraphs and keep their original separators.
+  let previous = 0;
+  for (const match of raw.matchAll(/(?:\r?\n){2,}/g)) {
+    const end = match.index + match[0].length;
+    if (end - start > 2600 && previous > start) addPage(previous);
+    previous = end;
   }
-  if (bucket.length) {
-    const pText = bucket.join('\n\n');
-    const pNum = pages.length + 1;
-    pages.push({ pageNumber: pNum, label: `p.${pNum}`, text: pText, tables: parseMarkdownTables(pText, docId, docTitle, fiscalPeriod) });
-  }
+  if (raw.length - start > 2600 && previous > start && previous < raw.length) addPage(previous);
+  if (start < raw.length) addPage(raw.length);
   return pages;
 }
 
@@ -436,33 +521,10 @@ async function ingestLocalFile(file) {
     const collection = 'custom';
     const fiscalPeriod = 'Local Upload';
     let pages = [];
-    let extraTables = [];
     if (ext === 'pdf') {
       pages = await extractPdfPagesLocal(file);
     } else if (ext === 'csv') {
-      const rows = parseCsvRows(await file.text());
-      if (rows.length >= 2) {
-        const cols = rows[0];
-        const bodyRows = rows.slice(1, 41);
-        const mdHeader = `| ${cols.join(' | ')} |`;
-        const mdSep = `| ${cols.map(() => '---').join(' | ')} |`;
-        const mdBody = bodyRows.map(r => `| ${cols.map((_, ci) => String(r[ci] ?? '')).join(' | ')} |`);
-        const mdText = `# Uploaded CSV: ${cleanName}\n\n${[mdHeader, mdSep, ...mdBody].join('\n')}`;
-        const tbl = {
-          id: `${id}-csv-1`,
-          title: `${cleanName} (CSV Table)`,
-          docId: id,
-          pageNumber: 1,
-          fiscalPeriod,
-          unit: 'uploaded rows',
-          columns: cols,
-          rows: bodyRows.map(r => Object.fromEntries(cols.map((c, ci) => [c, r[ci] ?? '']))),
-        };
-        extraTables.push(tbl);
-        pages = [{ pageNumber: 1, label: 'CSV-P1', text: mdText, tables: [tbl] }];
-      } else {
-        pages = splitTextIntoPages(await file.text(), id, cleanName, fiscalPeriod);
-      }
+      pages = [csvPage(await file.text(), id, cleanName, fiscalPeriod)];
     } else if (ext === 'json') {
       const parsed = JSON.parse(await file.text());
       const formatted = JSON.stringify(parsed, null, 2);
@@ -472,10 +534,7 @@ async function ingestLocalFile(file) {
     } else {
       throw new Error('Unsupported file type. Choose .txt, .md, .csv, .json, or .pdf.');
     }
-    const collectedTables = [
-      ...extraTables,
-      ...pages.flatMap(p => p.tables || []),
-    ];
+    const collectedTables = pages.flatMap(page => page.tables || []);
     const newDoc = {
       id,
       title: cleanName,
@@ -486,14 +545,7 @@ async function ingestLocalFile(file) {
     };
     state.documents = [...state.documents, newDoc];
     state.tables = [...state.tables, ...collectedTables];
-    state.selectedDocId = id;
-    state.spanDocId = id;
-    state.selectedPageIdx = 0;
-    state.collection = 'all';
-    syncPublicCollection();
-    const colSel = document.getElementById('nb-collection');
-    if (colSel) colSel.value = 'all';
-    runAllCells();
+    chooseLocalDocument(id);
     statusNode.textContent = `Ingested "${cleanName}" (${pages.length} page(s), ${collectedTables.length} table(s)) into RAM only.`;
   } catch (err) {
     statusNode.textContent = err?.message || 'Failed to parse local file.';
@@ -510,26 +562,108 @@ function makeOriginalSourceLink(source) {
 
 // Keep shareable links on the selected public collection. Never put free-form
 // queries, local filenames or document contents in the address.
+function samplePreset() {
+  if (isPublicProjectCollection() || isLocalCollection()) return null;
+  return PRESET_QUESTIONS.find(item => item.query === state.query);
+}
+
+function isStudyDocument(id) {
+  return /^(?:sys-(?!multi-agent-task-queue)|mm-(?:osef|llava)|pol-zebra-|ops-oob-)/.test(id);
+}
+
 function syncPublicCollection() {
+  const preset = samplePreset();
+  document.getElementById('nb-preset').value = preset?.id || '';
+  document.getElementById('nb-period-filter').value = state.periodFilter;
   if (!/^https?:$/.test(location.protocol)) return;
   const url = new URL(location.href);
-  if (isPublicProjectCollection()) {
-    url.searchParams.set('collection', PROJECT_SOURCE_COLLECTION.id);
-    const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.query === state.query);
-    if (note && note.id !== PROJECT_SOURCE_DOCUMENTS[0].id) url.searchParams.set('source', note.id);
-    else url.searchParams.delete('source');
-  } else {
-    if (state.collection !== 'all' && CORPUS_COLLECTIONS.some(item => item.id === state.collection)) {
-      url.searchParams.set('collection', state.collection);
-    } else url.searchParams.delete('collection');
-    url.searchParams.delete('source');
-  }
+  const set = (name, value) => value ? url.searchParams.set(name, value) : url.searchParams.delete(name);
+  const projects = isPublicProjectCollection();
+  const local = isLocalCollection();
+  const note = projects && PROJECT_SOURCE_DOCUMENTS.find(item => item.query === state.query);
+  const selected = !local && getActiveDocuments().find(d => d.id === state.selectedDocId);
+  const page = selected && selected.pages[state.selectedPageIdx];
+  const valid = projects || CORPUS_COLLECTIONS.some(entry => entry.id === state.collection);
+  set('collection', valid && state.collection !== 'all' && state.collection);
+  set('source', note?.id);
+  set('preset', preset?.id);
+  set('doc', selected?.id);
+  set('return', !local && state.returnTo);
+  set('page', page?.pageNumber > 1 && page.pageNumber);
+  set('question', !local && !preset && !note && 'blank');
+  set('period', !local && !projects && !state.presetPeriod &&
+    (state.periodFilter !== 'all' || Boolean(preset?.periodFilter && preset.periodFilter !== 'all')) && state.periodFilter);
+  set('mode', !local && state.mode !== (preset?.recommendedMode || 'hybrid-rerank') && state.mode);
+  const reuse = document.getElementById('nb-reuse-change').value;
+  set('reuse', reuse !== 'duration' && reuse);
+  const check = document.getElementById('nb-check-change').value;
+  set('check', check !== 'count' && check);
+  state.publicSearch = url.search;
   if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+function configureSample(preset) {
+  state.query = preset?.query || '';
+  state.mode = preset?.recommendedMode || 'hybrid-rerank';
+  state.strategy = preset?.recommendedStrategy || 'section-table';
+  state.ordering = preset?.recommendedOrdering || 'edges-first';
+  state.periodFilter = preset?.periodFilter || 'all';
+  state.presetPeriod = state.periodFilter !== 'all';
+  const selected = preset ? runStructuredTableLookup(activeTables(), state.query) : null;
+  state.showFirstMatch = Boolean(preset && !selected?.matched && preset.category !== 'refusal-guardrail');
+  chooseDocument(selected?.docId, selected?.pageNumber);
+}
+
+function defaultPreset() {
+  if (['all', 'financial'].includes(state.collection)) return PRESET_QUESTIONS[0];
+  const prefix = state.collection.replaceAll('_', '-');
+  return PRESET_QUESTIONS.find(item => item.category.startsWith(prefix));
+}
+
+function openPublicBookmark(params) {
+  const check = document.getElementById('nb-check-change');
+  check.value = params.get('check');
+  if (!check.value) check.value = 'count';
+  const selection = document.getElementById('nb-reuse-change');
+  selection.value = params.get('reuse');
+  if (!selection.value) selection.value = 'duration';
+  const initial = [...CORPUS_COLLECTIONS, PROJECT_SOURCE_COLLECTION].find(entry => entry.id === params.get('collection'));
+  state.collection = initial?.id || 'all';
+  state.returnTo = '';
+  const back = params.get('return');
+  if (['cell-structured', 'cell-chunking', 'cell-generation', 'cell-retrieval'].includes(back)) state.returnTo = back;
+  const blank = params.get('question') === 'blank';
+  if (isPublicProjectCollection()) {
+    const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.id === params.get('source')) || PROJECT_SOURCE_DOCUMENTS[0];
+    state.query = blank ? '' : note.query;
+    state.periodFilter = 'all';
+    state.mode = 'hybrid-rerank';
+    chooseDocument(note.id);
+  } else {
+    const preset = PRESET_QUESTIONS.find(item => item.id === params.get('preset')) || defaultPreset();
+    configureSample(blank ? null : preset);
+    const period = params.get('period');
+    if (Array.from(document.getElementById('nb-period-filter').options).some(opt => opt.value === period)) {
+      state.periodFilter = period;
+      state.presetPeriod = false;
+    }
+  }
+  const mode = params.get('mode');
+  if (Array.from(document.querySelectorAll('[data-mode]')).some(btn => btn.dataset.mode === mode)) state.mode = mode;
+  if (getActiveDocuments().some(doc => doc.id === params.get('doc'))) {
+    state.showFirstMatch = false;
+    chooseDocument(params.get('doc'), Number(params.get('page')) || 1);
+  }
+  document.getElementById('nb-collection').value = state.collection;
+  document.getElementById('nb-query-input').value = state.query;
+  runAllCells();
+  if (blank) message('Free-form questions stay in the tab. Enter your question again to rerun the search.');
 }
 
 function renderReadingGuide(sourceMode) {
   const primary = document.getElementById('nb-primary-trace');
-  const textCollection = !sourceMode && !['all', 'financial'].includes(state.collection);
+  const local = isLocalCollection();
+  const textCollection = !sourceMode && !['all', 'financial'].includes(state.collection) && !(local && activeTables().length);
   const example = document.getElementById('nb-source-example');
   const handoff = PROJECT_SOURCE_DOCUMENTS.find(note => note.id === example.dataset.source);
   const weflow = sourceMode && state.query === handoff?.query;
@@ -549,9 +683,16 @@ function renderReadingGuide(sourceMode) {
     document.getElementById('nb-example-guide').textContent = 'Compare the highest ranked passages with the words in your question.';
     document.getElementById('nb-draft-guide').textContent = 'Check what the passage supports.';
   }
+  if (local) {
+    document.getElementById('nb-question-guide').textContent = 'Which row or passage answers your question?';
+    document.getElementById('nb-example-guide').textContent = 'Ask about the documents in this tab. Reloading clears the documents and questions.';
+    document.getElementById('nb-draft-guide').textContent = 'Open the original page to check the draft.';
+  }
   primary.href = sourceMode || textCollection ? '#cell-retrieval' : '#cell-structured';
   primary.textContent = sourceMode || textCollection ? 'See ranked passages ↓' : 'Check the table ↓';
-  example.textContent = sourceMode ? 'Back to samples' : 'Open WeFlow';
+  example.textContent = sourceMode
+    ? state.previous?.collection === 'custom' ? 'Back to my documents' : 'Back to samples'
+    : 'Open WeFlow';
 }
 
 function renderCell1() {
@@ -559,14 +700,12 @@ function renderCell1() {
   renderReadingGuide(sourceMode);
   document.getElementById('nb-disclaimer').textContent = sourceMode
     ? 'Public project source summaries. Follow the source links for the original evidence.'
-    : CORPUS_DISCLAIMER;
+    : isLocalCollection() ? 'This search uses only your documents in this tab. The benchmark uses the bundled samples.' : CORPUS_DISCLAIMER;
   document.getElementById('nb-collection-note').hidden = !sourceMode;
-  document.getElementById('nb-period-filter').disabled = sourceMode;
-  document.getElementById('nb-preset').disabled = sourceMode;
-  // A project's source question appears in the retrieval cell. Leave the
-  // selected filing preset intact for the return trip to the financial data.
-  document.getElementById('nb-preset').closest('label').hidden = sourceMode;
-  document.getElementById('nb-period-filter').closest('label').hidden = sourceMode;
+  for (const id of ['nb-period-filter', 'nb-preset']) {
+    const field = document.getElementById(id);
+    field.disabled = field.closest('label').hidden = sourceMode || isLocalCollection();
+  }
   const t0 = performance.now();
   const docs = getActiveDocuments();
   if (!docs.some(d => d.id === state.selectedDocId)) {
@@ -593,27 +732,40 @@ function renderCell1() {
   if (masterCount) masterCount.textContent = `${docs.length} docs`;
 
   const strip = document.getElementById('nb-doc-strip');
+  const stripScroll = strip.scrollTop;
   clear(strip);
-  for (const doc of docs) {
+  for (const [index, doc] of docs.entries()) {
     const tableCount = state.tables.filter(t => t.docId === doc.id).length;
     const btn = el('button', 'nb-doc-pill');
     btn.type = 'button';
     btn.setAttribute('role', 'option');
+    btn.tabIndex = doc.id === state.selectedDocId ? 0 : -1;
     btn.setAttribute('aria-selected', String(doc.id === state.selectedDocId));
     btn.append(
       el('span', 'nb-doc-pill-title', doc.title),
       el('span', 'nb-doc-pill-sub', `${doc.collection} · ${doc.fiscalPeriod || 'Ref'} · ${(doc.pages || []).length}p${tableCount ? ` · ${tableCount}t` : ''}`),
     );
-    btn.addEventListener('click', () => {
-      state.selectedDocId = doc.id;
-      state.selectedPageIdx = 0;
-      state.spanDocId = doc.id;
+    function activate(next) {
+      if (!docs[next]) return;
+      state.returnTo = '';
+      chooseDocument(docs[next].id);
       renderCell1();
       renderSpanViewer();
+      const chosen = strip.querySelector('[aria-selected="true"]');
+      chosen.focus({ preventScroll: true });
+      chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       syncEmbedHeight();
+    }
+    btn.addEventListener('click', () => activate(index));
+    btn.addEventListener('keydown', event => {
+      const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: docs.length - 1 }[event.key];
+      if (typeof next !== 'number' || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      activate(next);
     });
     strip.appendChild(btn);
   }
+  strip.scrollTop = stripScroll;
 
   const preview = document.getElementById('nb-doc-preview');
   clear(preview);
@@ -626,26 +778,57 @@ function renderCell1() {
   const meta = el('div', 'nb-doc-meta');
   meta.append(
     el('strong', '', activeDoc.title),
-    makeChip(`collection: ${activeDoc.collection}`, 'nb-chip-accent'),
-    makeChip(`period: ${activeDoc.fiscalPeriod || 'n/a'}`, 'nb-chip-ikb'),
+    makeChip(activeDoc.collection, 'nb-chip-accent'),
+    makeChip(activeDoc.fiscalPeriod || 'Reference', 'nb-chip-ikb'),
     makeChip(activeDoc.docType || 'reference'),
   );
+  if (activeDoc.source) meta.appendChild(makeChip('Linked project source', 'nb-chip-accent'));
+  else if (!isLocalCollection()) {
+    const projectCase = isStudyDocument(activeDoc.id);
+    meta.appendChild(makeChip(projectCase ? 'Project study · examples included' : 'Teaching example', 'nb-chip-warm'));
+  }
   preview.appendChild(meta);
+  if (state.returnTo) {
+    const target = { 'cell-structured': 'the table', 'cell-retrieval': 'rankings', 'cell-chunking': 'passages', 'cell-generation': 'the draft' };
+    const back = el('button', 'nb-btn nb-btn-sm', 'Return to ' + target[state.returnTo]);
+    back.type = 'button';
+    back.addEventListener('click', () => jumpTo(state.returnTo));
+    preview.append(back);
+  }
 
+  const project = {
+    'sys-agent-continue-l1-l6': ['public-ac-pairing-check', 'Trace the extension pairing check'],
+    'sys-weflow-rbac-rag': ['public-weflow-role-retrieval', 'Trace a role through the WeFlow reader'],
+    'ops-oob-approval-sha256': ['public-email-approval-binding', 'Trace approval to the reviewed email draft'],
+    'mm-osef-compatible-mass': ['public-osef-reference-endpoints', 'Compare the two reference endpoints'],
+    'mm-llava-gi-lora-vqa': ['public-llava-question-input', 'Follow the question and the image into the model'],
+    'sys-universal-email-mcp': ['public-email-approval-binding', 'Trace the approved draft'],
+    'sys-universal-email-mcp-surface': ['public-email-approval-binding', 'Trace the approved draft'],
+    'sys-weflow-v65-ops-harness': ['public-weflow-versioned-handoff', 'Follow one WeFlow handoff'],
+    'pol-zebra-source-pinning': ['public-zebra-datawedge-ranking', 'Inspect the DataWedge rankings'],
+    'sys-cs496-preconditions': ['public-cs496-typed-prerequisites', 'Trace a prerequisite check'],
+  }[activeDoc.id];
+  if (project) {
+    const open = el('button', 'nb-btn nb-btn-sm', project[1]);
+    open.type = 'button';
+    open.dataset.projectExample = project[0];
+    preview.append(el('span', 'nb-hint', 'Related project source · '), open);
+  }
   if (activeDoc.source) {
-    const source = el('p', 'nb-hint', 'Original source: ');
+    const source = el('p', 'nb-hint', 'Original source · ');
     source.appendChild(makeOriginalSourceLink(activeDoc.source));
     const tryQuery = el('button', 'nb-btn nb-btn-sm', 'Try a question about this source');
     tryQuery.type = 'button';
     tryQuery.addEventListener('click', () => {
       const input = document.getElementById('nb-query-input');
+      history.pushState(history.state, '', '#nb-query-input');
       state.query = activeDoc.query;
       syncPublicCollection();
       renderReadingGuide(true);
       state.inspectedChunkId = '';
       input.value = state.query;
       runFromRetrieval();
-      input.focus();
+      jumpTo('nb-query-input');
     });
     preview.append(source, tryQuery);
   }
@@ -654,13 +837,17 @@ function renderCell1() {
   if (state.selectedPageIdx >= pages.length) state.selectedPageIdx = 0;
 
   const pageTabs = el('div', 'nb-page-tabs');
+  pageTabs.setAttribute('role', 'group');
+  pageTabs.setAttribute('aria-label', 'Pages in ' + activeDoc.title);
   pages.forEach((p, idx) => {
     const tab = el('button', 'nb-page-tab', `${p.label || `p.${p.pageNumber}`}`);
     tab.type = 'button';
     tab.setAttribute('aria-pressed', String(idx === state.selectedPageIdx));
+    tab.setAttribute('aria-label', tab.textContent + ' · page ' + p.pageNumber + ' of ' + pages.length);
     tab.addEventListener('click', () => {
       state.selectedPageIdx = idx;
       renderCell1();
+      preview.querySelector('.nb-page-tab[aria-pressed="true"]')?.focus({ preventScroll: true });
       syncEmbedHeight();
     });
     pageTabs.appendChild(tab);
@@ -668,17 +855,17 @@ function renderCell1() {
   preview.appendChild(pageTabs);
 
   const page = pages[state.selectedPageIdx];
+  syncPublicCollection();
   if (page) {
-    preview.appendChild(el('div', 'nb-doc-text', page.text || ''));
+    const where = activeDoc.title + ' · page ' + page.pageNumber + ' of ' + pages.length;
+    preview.setAttribute('aria-label', where);
+    preview.scrollTop = 0;
+    message(where);
+    renderDocumentPage(preview, page);
     const stripHost = el('div', 'nb-slide-strip');
     stripHost.id = 'nb-doc-slide-strip';
     preview.appendChild(stripHost);
     renderCell1ChunkStrip();
-    for (const tbl of page.tables || []) {
-      const cap = el('p', 'nb-hint', `Table: ${tbl.title} (${tbl.unit || 'units n/a'})`);
-      preview.appendChild(cap);
-      preview.appendChild(renderSimpleTable(tbl.columns || [], tbl.rows || []));
-    }
   }
   markCellDone(1, `${(performance.now() - t0).toFixed(1)} ms`);
 }
@@ -837,9 +1024,9 @@ function renderSpanViewer() {
       badgeRow.appendChild(makeChip(`overlap ${chunk.overlapChars}c`, 'nb-chip-warm'));
     }
     if (chunk.tableSplit) {
-      badgeRow.appendChild(makeChip('Table Row Split!', 'nb-chip-coral'));
+      badgeRow.appendChild(makeChip('Table fragment · check the headings', 'nb-chip-coral'));
     } else if (chunk.hasTable) {
-      badgeRow.appendChild(makeChip('Table Intact', 'nb-chip-accent'));
+      badgeRow.appendChild(makeChip('Complete table', 'nb-chip-accent'));
     }
     head.appendChild(badgeRow);
     card.appendChild(head);
@@ -860,6 +1047,12 @@ function renderSpanViewer() {
       quote.textContent = text;
     }
     card.appendChild(quote);
+    if (chunk.hasTable || text.includes('|')) {
+      const original = el('button', 'nb-btn nb-btn-sm', 'Open page ' + chunk.pageNumber + ' with headings');
+      original.type = 'button';
+      original.addEventListener('click', () => goToPage(chunk.docId, chunk.pageNumber, 'cell-chunking'));
+      card.append(original);
+    }
     viewer.appendChild(card);
   });
 }
@@ -1199,6 +1392,7 @@ function renderPcaScatterSvg(host, indexResult, retrievalResult) {
 function runCell3() {
   const t0 = performance.now();
   state.indexResult = buildVectorIndex(state.chunkResult.chunks);
+  renderAnswerReuse();
 
   const statsHost = document.getElementById('nb-vector-stats');
   clear(statsHost);
@@ -1247,8 +1441,8 @@ function renderScoreBreakdownSvg(host, candidates) {
     const totalScore = Math.max(0.0001, Number(c.finalScore || 0));
     const totalW = Math.max(4, (totalScore / maxScore) * maxBarW);
     const boost = Math.max(0, Number(c.rerankBoost || 0));
-    const denseRrf = isHybrid && c.rankDense ? 1 / (rrfK + c.rankDense) : 0;
-    const bm25Rrf = isHybrid && c.rankBm25 ? 1 / (rrfK + c.rankBm25) : 0;
+    const denseRrf = isHybrid && c.fusionRanks?.dense ? 1 / (rrfK + c.fusionRanks.dense) : 0;
+    const bm25Rrf = isHybrid && c.fusionRanks?.bm25 ? 1 / (rrfK + c.fusionRanks.bm25) : 0;
     const rrfSum = denseRrf + bm25Rrf;
 
     if (isHybrid && rrfSum > 0) {
@@ -1484,11 +1678,12 @@ function renderChunkMathDrawer(host, ret) {
 
   const head = el('div', 'nb-subcard-head');
   head.append(
-    el('h3', '', 'Interactive Chunk Math Inspector (Click Any Candidate Card Above)'),
+    el('h3', '', 'How this passage ranked'),
     el('span', 'nb-hint', candidate ? `Inspecting ${candidate.id || candidate.chunkId}` : 'No chunk selected'),
   );
   host.appendChild(head);
 
+  if (candidate) host.append(pageButton(candidate, 'cell-retrieval'));
   if (!candidate) {
     host.appendChild(el('p', 'nb-hint', 'Run retrieval to inspect per-term Okapi BM25, 64-d signed dense cosine dimensions, and RRF math.'));
     return;
@@ -1523,7 +1718,7 @@ function renderChunkMathDrawer(host, ret) {
     makeChip(`len=${math.docLength} / avgdl=${math.avgdl} (N=${math.totalDocs})`),
     makeChip(`BM25=${fmtNum(math.bm25Total, 4)}`, 'nb-chip-ikb'),
     makeChip(`Dense cos=${fmtNum(math.denseCosine, 4)}`, 'nb-chip-indigo'),
-    makeChip(`Rerank boost=+${fmtNum(math.rerankDelta.boost, 4)} -> final ${fmtNum(math.rerankDelta.finalScore, 4)}`),
+    makeChip(`Rerank +${fmtNum(math.rerankDelta.boost, 4)} (word match +${fmtNum(math.rerankDelta.lexical || 0, 4)}) → final ${fmtNum(math.rerankDelta.finalScore, 4)}`),
   );
   host.appendChild(chips);
   host.appendChild(el('p', 'nb-hint', `RRF Equation: ${math.rrfEquation} (rankDense=${math.rerankDelta.rankDense ?? '-'}, rankBm25=${math.rerankDelta.rankBm25 ?? '-'}, rankHybrid=${math.rerankDelta.rankHybrid ?? '-'}, delta=${math.rerankDelta.rankDeltaFromDense ?? 0})`));
@@ -1590,10 +1785,18 @@ function renderRankColumns(host, res) {
       const card = el('div', `nb-rank-card is-clickable${isInspected ? ' is-inspected' : ''}`);
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');
+      card.dataset.chunk = cid;
+      card.setAttribute('aria-label', col.title + ' · result ' + (idx + 1) +
+        ' · ' + cand.docId + ' · page ' + cand.pageNumber + ' · inspect ranking');
       card.setAttribute('aria-pressed', String(Boolean(isInspected)));
       const inspectCard = () => {
         state.inspectedChunkId = cid;
-        renderRankColumns(host, res);
+        host.querySelectorAll('[data-chunk]').forEach(other => {
+          const match = other.dataset.chunk === cid;
+          other.setAttribute('aria-pressed', String(match));
+          other.classList.toggle('is-inspected', match);
+        });
+        message('Inspecting ' + cand.docId + ' · page ' + cand.pageNumber + ' · ' + cid);
         renderChunkMathDrawer(document.getElementById('nb-chunk-math-drawer'), res);
       };
       card.addEventListener('click', inspectCard);
@@ -1618,7 +1821,13 @@ function renderRankColumns(host, res) {
       }
       card.appendChild(top);
       card.appendChild(el('div', 'nb-hint', `${cand.fiscalPeriod || cand.collection} · chunk ${cid}`));
-      card.appendChild(el('p', 'nb-rank-snippet', `${(cand.text || '').slice(0, 118).replace(/\s+/g, ' ')}...`));
+      const raw = cand.rawText ?? cand.text ?? '';
+      const summary = tableRowPreview(raw, cand.tableSplit);
+      const content = (summary || raw).replace(/\s+/g, ' ').trim();
+      const snippet = content.length > 150 ? content.slice(0, 149) + '…' : content;
+      if (cand.tableSplit) card.append(el('span', 'nb-source-warning', 'Table fragment'));
+      if (summary) card.append(el('span', 'nb-hint', 'First row preview'));
+      card.appendChild(el('p', 'nb-rank-snippet', snippet));
       box.appendChild(card);
     });
     host.appendChild(box);
@@ -1848,7 +2057,7 @@ function renderMathProofs(host, candidates) {
 
     const lines = [
       `chunkId: ${c.id || c.chunkId} | docId: ${c.docId} | period: ${c.fiscalPeriod}`,
-      `denseCosine=${fmtNum(c.denseScore, 5)} | bm25=${fmtNum(c.bm25Score, 5)} | rrfScore=${fmtNum(c.rrfScore, 5)} | rerankBoost=${fmtNum(c.rerankBoost, 5)} | final=${fmtNum(c.finalScore, 5)}`,
+      `denseCosine=${fmtNum(c.denseScore, 5)} | bm25=${fmtNum(c.bm25Score, 5)} | rrfScore=${fmtNum(c.rrfScore, 5)} | rerankBoost=${fmtNum(c.rerankBoost, 5)} (includes lexical ${fmtNum(c.lexicalBoost, 5)}) | final=${fmtNum(c.finalScore, 5)}`,
     ];
     const terms = Array.isArray(c.matchedTerms) ? c.matchedTerms : [];
     if (terms.length) {
@@ -1877,6 +2086,10 @@ function showFirstProjectSource() {
   first.hidden = !projects;
   first.replaceChildren();
   if (!projects) return;
+  if (!state.query.trim()) {
+    first.textContent = 'Enter a question to search project notes.';
+    return;
+  }
   const hit = state.retrievalResult.selectedCandidates[0];
   const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.id === hit?.docId);
   if (!note) {
@@ -1886,11 +2099,13 @@ function showFirstProjectSource() {
   const sourceLink = makeOriginalSourceLink(note.source);
   sourceLink.textContent = 'Open the original source ↗';
   sourceLink.setAttribute('aria-label', 'Open the original source for ' + note.title);
-  const lead = note.id === 'public-weflow-versioned-handoff'
+  const lead = note.id === 'public-ac-pairing-check'
+    ? 'The bridge answered the request. The extension still received 403 because the handler could not resolve its token. Open the status handler to see where the two checks diverge.'
+    : note.id === 'public-weflow-versioned-handoff'
     ? 'The test saves two versions of a brief and retrieves the second. A separate check asks which conversation the reader can search.'
     : note.source.section;
   first.append(el('span', 'nb-hint', 'First result · Project notes'), el('h3', '', note.title),
-    el('p', '', lead), sourceLink);
+    el('p', '', lead), sourceLink, pageButton(hit, 'cell-retrieval', 'Read the project summary'));
 }
 
 function runCell4() {
@@ -1899,6 +2114,8 @@ function runCell4() {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
   });
 
+  state.inspectedChunkId = '';
+  syncPublicCollection();
   state.retrievalResult = runRetrievalPipeline(state.indexResult, state.query, {
     mode: state.mode,
     topK: state.topK,
@@ -1909,9 +2126,18 @@ function runCell4() {
     hyde: state.hyde,
     multiQuery: state.multiQuery,
     periodFilter: isPublicProjectCollection() ? 'all' : state.periodFilter,
-    collectionFilter: state.collection,
+    collectionFilter: isLocalCollection() ? 'all' : state.collection,
   });
 
+  if (state.showFirstMatch) {
+    state.showFirstMatch = false;
+    const first = state.retrievalResult.selectedCandidates[0];
+    if (first) {
+      chooseDocument(first.docId, first.pageNumber);
+      renderCell1();
+      renderSpanViewer();
+    }
+  }
   showFirstProjectSource();
 
   // Update Cell 3 visuals coupled to active query
@@ -2175,50 +2401,79 @@ function runCell6() {
     markCellDone(6, 'No tables in this collection');
     return;
   }
-  state.structuredResult = runStructuredTableLookup(state.tables, state.query);
+  if (!state.query.trim()) {
+    state.structuredResult = { matched: false };
+    host.append(el('p', 'nb-hint', 'Enter a question in Cell 4 to look for a table.'));
+    writeJsonDrawer(6, state.structuredResult);
+    markCellDone(6, 'Waiting for a question');
+    return;
+  }
+  state.structuredResult = runStructuredTableLookup(activeTables(), state.query);
+  if (isLocalCollection() && !state.structuredResult.matched && state.query.trim()) {
+    const issues = getActiveDocuments().flatMap(doc => doc.pages.flatMap(page => {
+      const reason = page.tableIssue || scanMarkdownTables(page.text).find(block => block.reason)?.reason;
+      return reason ? [{ docId: doc.id, pageNumber: page.pageNumber, reason }] : [];
+    }));
+    if (issues.length) state.structuredResult = {
+      matched: false, refusalReason: issues[0].reason, source: issues[0], evidenceIncomplete: true,
+    };
+  }
 
-  const sr = state.structuredResult || {};
-  const riskCard = el('section', 'nb-card-risk');
-  riskCard.appendChild(el('h3', '', 'Naive Text-Chunking Risk'));
-  riskCard.appendChild(el('p', '', sr.naiveRagRisk || 'Unstructured chunk retrieval splits multi-year column headers away from row cells or retrieves plausible-looking prior fiscal years without verifying arithmetic.'));
-  host.appendChild(riskCard);
+  for (const result of [state.structuredResult, ...(state.structuredResult.related || [])]) {
+    appendTableResult(host, result);
+  }
+  writeJsonDrawer(6, state.structuredResult);
+  markCellDone(6, `${(performance.now() - t0).toFixed(1)} ms`);
+}
 
+function appendTableResult(host, sr) {
   const okCard = el('section', sr.matched ? 'nb-card-verified' : 'nb-subcard');
-  okCard.appendChild(el('h3', '', sr.matched ? `${(sr.selectedPeriods || [sr.fiscalPeriod]).join(' and ')} · ${sr.selectedColumns[0]}` : sr.refusalReason ? 'Check the table heading' : 'No matching table'));
+  okCard.appendChild(el('h3', '', sr.matched ? `${(sr.selectedPeriods || [sr.fiscalPeriod]).join(' and ')} · ${sr.selectedColumns[0]}` : sr.refusalReason ? 'Check the source table' : 'No matching table'));
   if (sr.matched) {
     const chips = el('div', 'nb-chip-row');
     chips.append(
-      makeChip(`doc: ${sr.docId}`, 'nb-chip-accent'),
+      makeChip(sr.docId, 'nb-chip-accent'),
       makeChip(`p.${sr.pageNumber}`, 'nb-chip-ikb'),
-      makeChip(`unit: ${sr.unit}`),
+      makeChip(sr.unit),
     );
     okCard.appendChild(chips);
-    if (sr.sqlEquivalent) okCard.appendChild(el('pre', 'nb-pre', sr.sqlEquivalent));
-    if (Array.isArray(sr.computedMetrics) && sr.computedMetrics.length) {
+    okCard.append(pageButton(sr, 'cell-structured'));
+    if (sr.scopeNote) okCard.appendChild(el('p', 'nb-hint', sr.scopeNote));
+    okCard.append(el('p', 'nb-hint', 'The table lookup reads the original rows in this collection. The search period filters passages in Cell 4 separately.'));
+    if (sr.sqlEquivalent) {
+      const query = el('details', 'nb-original');
+      query.append(el('summary', '', 'Show the equivalent table query'), el('pre', 'nb-pre', sr.sqlEquivalent));
+      okCard.append(query);
+    }
+    if (Array.isArray(sr.computedMetrics) && sr.computedMetrics.some(m => !m.formula.startsWith('Reported'))) {
       for (const m of sr.computedMetrics) {
-        okCard.appendChild(el('p', 'nb-hint', `${m.label}: ${m.value} (${m.formula})`));
+        const detail = el('p', 'nb-metric');
+        detail.append(el('strong', '', m.label + ' · ' + m.value));
+        if (!m.formula.startsWith('Reported')) detail.append(el('span', 'nb-hint', ' (' + m.formula + ')'));
+        okCard.append(detail);
       }
     }
     if (Array.isArray(sr.matchedRows) && sr.matchedRows.length) {
       const sample = sr.matchedRows[0];
       const cols = sr.selectedColumns || Object.keys(sample);
       const qToks = String(state.query || '').split(/[^A-Za-z0-9.%$-]+/).filter(t => t.length >= 2);
-      okCard.appendChild(renderSimpleTable(cols, sr.matchedRows, { highlightTokens: qToks }));
+      okCard.appendChild(renderSimpleTable(cols, sr.matchedRows, {
+        highlightTokens: qToks, caption: sr.tableTitle || 'Source rows', evidence: true,
+      }));
     }
   } else {
     okCard.appendChild(el('p', 'nb-hint', sr.refusalReason || 'Look at the retrieved passages for this question.'));
+    if (sr.source) okCard.append(pageButton(sr.source, 'cell-structured'));
   }
   host.appendChild(okCard);
-  writeJsonDrawer(6, state.structuredResult || { matched: false });
-  markCellDone(6, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
 /* ==================== CELL 7: VERIFIED SYNTHESIS ==================== */
 function renderDraftWithCitePills(container, text) {
-  const parts = String(text || '').split(/(\[E\d+\]|(?:FY\d{4}|Q[1-4]\s*FY\d{4}|\$[\d,.]+(?:[MBK])?|\d+(?:\.\d+)?%))/g);
+  const parts = String(text || '').split(/(\[[ET]\d+\]|(?:FY\d{4}|Q[1-4]\s*FY\d{4}|\$[\d,.]+(?:[MBK])?|\d+(?:\.\d+)?%))/g);
   for (const part of parts) {
     if (!part) continue;
-    if (/^\[E\d+\]$/.test(part)) {
+    if (/^\[[ET]\d+\]$/.test(part)) {
       container.appendChild(el('span', 'nb-cite-pill', part));
     } else if (/^(?:FY\d{4}|Q[1-4]\s*FY\d{4}|\$[\d,.]+(?:[MBK])?|\d+(?:\.\d+)?%)$/.test(part)) {
       container.appendChild(el('span', 'nb-num-match', part));
@@ -2239,19 +2494,45 @@ function runCell7() {
   const host = document.getElementById('nb-generation-out');
   clear(host);
 
+  if (!state.query.trim()) {
+    const prompt = el('a', 'nb-doc-link', 'Enter a question in Cell 4');
+    prompt.href = '#nb-query-input';
+    host.append(prompt);
+    message('Enter a question in Cell 4.');
+    writeJsonDrawer(7, { status: 'Waiting for a question' });
+    markCellDone(7, 'Waiting for a question');
+    return;
+  }
   const gr = state.generationResult || {};
   const tone = gr.status === 'SUPPORTED' ? 'nb-chip-accent' : gr.status === 'PARTIAL' ? 'nb-chip-warm' : 'nb-chip-coral';
   const statusRow = el('div', 'nb-chip-row');
-  statusRow.appendChild(makeChip(`Verification Status: ${gr.status || 'REFUSE'}`, tone));
+  statusRow.appendChild(makeChip(`Extractive check · ${gr.status || 'REFUSE'}`, tone));
   if (Array.isArray(gr.citations)) {
-    statusRow.appendChild(makeChip(`Citations: ${gr.citations.length}`, 'nb-chip-ikb'));
+    statusRow.appendChild(makeChip(`${gr.citations.length} citations`, 'nb-chip-ikb'));
   }
   host.appendChild(statusRow);
+  if (!isLocalCollection() && !isPublicProjectCollection() && gr.citations?.length) {
+    const project = gr.citations.every(c => isStudyDocument(c.docId));
+    host.append(el('p', 'nb-hint', project
+      ? 'This is a project study. Open the cited page to check its version and any illustrative inputs.'
+      : 'The figures in this teaching example describe the sample. Open a citation to check its assumptions.'));
+  }
 
   const boxCls = gr.status === 'SUPPORTED' ? 'nb-draft-supported' : gr.status === 'PARTIAL' ? 'nb-draft-partial' : 'nb-draft-refuse';
   const draftBox = el('div', `nb-draft-box ${boxCls}`);
   renderDraftWithCitePills(draftBox, gr.draftText || '');
   host.appendChild(draftBox);
+  const sources = el('div', 'nb-chip-row');
+  for (const citation of gr.citations || []) {
+    sources.append(pageButton(citation, 'cell-generation', '[' + citation.citationId + '] Open page ' + citation.pageNumber));
+  }
+  if (sources.childElementCount) host.append(sources);
+  host.append(el('p', 'nb-hint', 'The draft quotes ranked passages and lists table results separately. A text check looks for the same digits and report period. Follow each citation to check the meaning.'));
+  const first = state.retrievalResult?.selectedCandidates?.[0];
+  message(!state.query.trim() ? 'Enter a question in Cell 4.'
+    : (first ? 'First passage · ' + first.docId + ' page ' + first.pageNumber + '. ' : 'No passage. ') +
+      (state.structuredResult?.matched ? 'Table · ' + state.structuredResult.tableTitle + '. ' : '') +
+      'Draft · ' + gr.status + '.');
 
   if (gr.attentionAudit) {
     const aa = gr.attentionAudit;
@@ -2262,19 +2543,19 @@ function runCell7() {
   if (checks.length) {
     host.appendChild(
       renderSimpleTable(
-        ['Claim', 'Citation', 'Period OK', 'Numeric OK', 'Verdict', 'Verification Note'],
+        ['Excerpt or result', 'Citation', 'Report period', 'Digits', 'Check', 'Source'],
         checks.map(ch => [
           ch.claim,
           ch.citationId || '-',
           ch.periodOk ? 'PASS' : 'FAIL',
-          ch.numericOk ? 'PASS' : 'FAIL',
+          ch.note?.startsWith('Computed from') ? 'Table' : ch.numericOk ? 'Match' : 'Check',
           ch.verdict,
           ch.note || '',
-        ]),
+        ]), { evidence: true, caption: 'Passages and calculations' },
       ),
     );
   }
-  host.appendChild(el('p', 'nb-hint nb-mt', 'Deterministic rule-based extractive audit above — no local LLM weights execute inside this notebook page. Open inspector.html to run pinned WebGPU MiniLM + Qwen2.5-0.5B on your own PDF.'));
+  host.appendChild(el('p', 'nb-hint nb-mt', 'This notebook uses rules to assemble the draft. The separate WebGPU PDF Lab runs a local language model.'));
   writeJsonDrawer(7, {
     refusalThreshold: state.refusalThreshold,
     status: gr.status,
@@ -2291,7 +2572,7 @@ function renderEvalBucketsSvg(host, buckets) {
   const items = [
     { label: '[A] Miss', val: Number(buckets?.A_retrieval_miss || 0), fill: '#002fa7' },
     { label: '[B] Period Drift', val: Number(buckets?.B_period_drift || 0), fill: '#7a4f0e' },
-    { label: '[C] Numeric Error', val: Number(buckets?.C_numeric_error || 0), fill: '#c2410c' },
+    { label: '[C] Table or value', val: Number(buckets?.C_numeric_error || 0), fill: '#c2410c' },
     { label: '[D] Refusal', val: Number(buckets?.D_refusal_mismatch || 0), fill: '#334268' },
   ];
   const W = 540;
@@ -2333,6 +2614,27 @@ function renderEvalBucketsSvg(host, buckets) {
   host.appendChild(svg);
 }
 
+function renderAnswerReuse() {
+  const selected = document.getElementById('nb-reuse-change').value;
+  const example = compareAnswerReuse(state.indexResult, selected);
+  const fill = (id, value) => { document.getElementById('nb-reuse-' + id).textContent = value; };
+  const verdict = {
+    deny: 'Stop here.',
+    miss: 'Get a fresh answer.',
+    incomplete: 'Check the missing detail.',
+    eligible: 'The first answer qualifies for reuse.',
+  };
+  fill('question', example.prompt || example.sharedText || 'How much revenue did Data Center bring in?');
+  fill('before', example.pair[0]);
+  fill('after', example.pair[1]);
+  fill('decision', selected === 'report' ? 'The requested report is missing.' : verdict[example.decision]);
+  fill('reason', example.reason);
+  fill('score', 'Text similarity (cosine) ' + example.similarity.toFixed(3)
+    + ' · ' + example.indexed.toLocaleString('en-US') + ' passages'
+    + (example.prompt ? ' · The same pair scored 0.961 with the earlier 1,207 passages.'
+      : example.sharedText ? ' · The words stayed the same.' : ' · The year changed in the question itself.'));
+}
+
 function renderScalingEstimator() {
   state.scaleResult = estimateProductionScaling(state.scale);
   const host = document.getElementById('nb-scale-out');
@@ -2355,39 +2657,55 @@ function renderScalingEstimator() {
   if (sr.notes) host.appendChild(el('p', 'nb-hint', String(sr.notes)));
 }
 
-function renderTriadSvg(host, metrics) {
-  if (!host) return;
+function renderValueCheck() {
+  const scenario = document.getElementById('nb-check-change').value;
+  const q = EVAL_BENCHMARK.find(item => item.id === 'eval-28');
+  const sample = runStructuredTableLookup(STRUCTURED_TABLES, q.query);
+  const rows = sample.matchedRows.map(row => ({ ...row }));
+  const client = rows.find(row => row['Role Tier'] === 'client');
+  if (scenario === 'count') client['Allowed Domains'] = 999;
+  if (scenario === 'access') client['Can read private_company'] = 'Yes';
+  if (scenario === 'reverse') rows.reverse();
+  const check = checkSelectedValues(q.id, { ...sample, matchedRows: rows });
+  const fill = (id, text) => { document.getElementById('nb-check-' + id).textContent = text; };
+  fill('count', client['Allowed Domains']);
+  fill('access', client['Can read private_company']);
+  fill('route', check.routed ? 'Matches' : 'Wrong table');
+  fill('verdict', check.passed ? 'All match' : check.failures.length + ' mismatch');
+  fill('why', {
+    count: 'The ID still matches. Look at the client row. The program returned 999 areas where the policy lists one.',
+    access: 'The count is correct. The answer would let a customer see the memo. The policy says No.',
+    reverse: 'Client moved to the last row. Matching by role name still finds the same two values.',
+    source: 'Each role matches the policy. The check reads the returned rows. A separate check would have to verify what the customer actually received.',
+  }[scenario]);
+}
+
+function renderChecks(host, counts) {
   clear(host);
-  const m = metrics || {};
-  const ctxRel = ((Number(m.recallAtK || 0) + Number(m.map || 0)) / 2) * 100;
-  const grounded = ((Number(m.structuredMatch || 0) + Number(m.refusalAccuracy || 0)) / 2) * 100;
-  const ansMatch = ((Number(m.mrr || 0) + Number(m.ndcgAtK || 0)) / 2) * 100;
-
-  const W = 540;
-  const H = 195;
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'RAG triad proxy scores, not claim verification' });
-  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
-
-  const pts = { top: [270, 32], left: [125, 160], right: [415, 160] };
-  svg.appendChild(svgEl('polygon', { points: `${pts.top[0]},${pts.top[1]} ${pts.left[0]},${pts.left[1]} ${pts.right[0]},${pts.right[1]}`, fill: '#f7f8fa', stroke: '#002fa7', 'stroke-width': 2 }));
-  const nodes = [
-    { x: pts.top[0], y: pts.top[1] - 4, lbl: `Context Relevance: ${ctxRel.toFixed(1)}%`, col: '#002fa7' },
-    { x: pts.left[0] - 12, y: pts.left[1] + 20, lbl: `Groundedness proxy: ${grounded.toFixed(1)}%`, col: '#047857' },
-    { x: pts.right[0] + 12, y: pts.right[1] + 20, lbl: `Answer-match proxy: ${ansMatch.toFixed(1)}%`, col: '#334268' },
-  ];
-  nodes.forEach(n => {
-    svg.appendChild(svgEl('circle', { cx: n.x, cy: n.y > 100 ? pts.left[1] : pts.top[1], r: 7, fill: n.col, stroke: '#ffffff', 'stroke-width': 2 }));
-    svg.appendChild(svgEl('text', { x: n.x, y: n.y > 100 ? n.y : n.y - 10, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 750, 'font-family': 'Manrope, sans-serif', fill: n.col }, n.lbl));
-  });
-  host.appendChild(svg);
+  for (const [title, matched, expected] of [
+    ['Found the named table', counts.tablesFound, counts.tablesExpected],
+    ['Matched every requested value', counts.casesCorrect, counts.casesChecked],
+    ['Kept or declined the request as expected', counts.refusalCorrect, counts.questions],
+  ]) {
+    const line = el('div', 'nb-score-line');
+    const value = matched + ' / ' + expected;
+    const bar = el('progress');
+    bar.max = expected || 1;
+    bar.value = matched;
+    bar.setAttribute('aria-label', title);
+    bar.setAttribute('aria-valuetext', value);
+    line.append(el('span', '', title), el('b', '', value), bar);
+    host.appendChild(line);
+  }
+  host.appendChild(el('p', 'nb-hint', counts.valuesCorrect + ' of ' + counts.valuesChecked +
+    ' values match the reference key. Read the draft in Cell 7 to see what it left out.'));
 }
 
 function runCell8() {
   const t0 = performance.now();
   const sourceMode = isPublicProjectCollection();
-  const documents = sourceMode ? DOCUMENTS : state.documents;
-  const tables = sourceMode ? STRUCTURED_TABLES : state.tables;
-  state.evalResult = runEvaluationBenchmark(documents, tables, EVAL_BENCHMARK, {
+  const documents = DOCUMENTS;
+  const config = {
     strategy: state.strategy,
     chunkSize: state.chunkSize,
     overlap: state.overlap,
@@ -2399,12 +2717,17 @@ function runCell8() {
     queryRewrite: state.queryRewrite,
     hyde: state.hyde,
     multiQuery: state.multiQuery,
-    periodFilter: state.periodFilter,
     ordering: state.ordering,
     maxTokens: state.maxTokens,
     refusalThreshold: state.refusalThreshold,
-  });
-
+  };
+  // These 48 questions use only the bundled corpus and all reporting periods.
+  // A document or collection switch leaves the benchmark inputs unchanged.
+  const key = JSON.stringify(config);
+  if (state.evalKey !== key) {
+    state.evalResult = runEvaluationBenchmark(documents, STRUCTURED_TABLES, EVAL_BENCHMARK, config);
+    state.evalKey = key;
+  }
   const m = state.evalResult?.metrics || {};
   document.getElementById('nb-benchmark-scope').textContent = sourceMode
     ? `These scores cover a separate set of ${EVAL_BENCHMARK.length} questions on ${documents.length} sample documents. The project notes above are outside this test.`
@@ -2419,7 +2742,7 @@ function runCell8() {
     ['mrr', 'MRR', fmtNum(m.mrr, 3), false],
     ['map', 'MAP', fmtNum(m.map, 3), false],
     ['ndcgAtK', 'NDCG@K', fmtNum(m.ndcgAtK, 3), false],
-    ['structuredMatch', 'Structured Match', fmtPct(m.structuredMatch), true],
+    ['structuredMatch', 'Table ID', fmtPct(m.structuredMatch), true],
     ['refusalAccuracy', 'Refusal Accuracy', fmtPct(m.refusalAccuracy), true],
   ];
   for (const [key, lbl, val, isPct] of kpis) {
@@ -2436,19 +2759,20 @@ function runCell8() {
   }
 
   renderEvalBucketsSvg(document.getElementById('nb-eval-buckets'), state.evalResult?.failureBuckets);
-  renderTriadSvg(document.getElementById('nb-triad-svg'), m);
+  renderChecks(document.getElementById('nb-triad-svg'), state.evalResult.counts);
+  renderValueCheck();
   renderScalingEstimator();
 
   const tableHost = document.getElementById('nb-eval-table');
   clear(tableHost);
-  if (sourceMode) {
-    tableHost.appendChild(el('p', 'nb-hint', 'Choose All Collections in the toolbar to load a synthetic benchmark question into Cell 4.'));
+  if (state.collection !== 'all') {
+    tableHost.appendChild(el('p', 'nb-hint', 'Choose All Collections in the toolbar to load a sample question into Cell 4.'));
   }
   const qRows = state.evalResult?.perQuestionResults || [];
   const tbl = el('table', 'nb-table');
   const thead = el('thead');
   const htr = el('tr');
-  for (const h of ['ID', 'Category', 'Query', 'Expected Period', 'Outcome', 'Bucket', 'Inspect']) htr.appendChild(el('th', '', h));
+  for (const h of ['ID', 'Category', 'Query', 'Expected Period', 'Outcome', 'Reference values', 'Bucket', 'Inspect']) htr.appendChild(el('th', '', h));
   thead.appendChild(htr);
   tbl.appendChild(thead);
 
@@ -2457,12 +2781,14 @@ function runCell8() {
     const tr = el('tr');
     const loadBtn = el('button', 'nb-btn nb-btn-sm', 'Load →');
     loadBtn.type = 'button';
-    loadBtn.disabled = sourceMode;
+    loadBtn.disabled = state.collection !== 'all';
+    loadBtn.setAttribute('aria-label', 'Load ' + r.query);
     loadBtn.addEventListener('click', () => {
+      state.periodFilter = 'all';
       state.query = r.query;
       document.getElementById('nb-query-input').value = r.query;
       runFromRetrieval();
-      document.getElementById('cell-retrieval')?.scrollIntoView({ behavior: 'smooth' });
+      jumpTo('cell-retrieval');
     });
     const tdAct = el('td');
     tdAct.appendChild(loadBtn);
@@ -2472,6 +2798,8 @@ function runCell8() {
       el('td', '', r.query || ''),
       el('td', '', r.expectedPeriod || 'any'),
       el('td', '', r.passed ? 'PASS' : 'FAIL'),
+      el('td', '', r.values ? (r.values.checked - r.values.failures.length) + '/' +
+        r.values.checked + (r.values.origin === 'project' ? ' · project' : ' · simulation') : '—'),
       el('td', '', r.failureBucket || 'none'),
       tdAct,
     );
@@ -2530,19 +2858,23 @@ function runAllCells() {
 }
 
 function applyPreset(preset) {
-  if (!preset) return;
-  state.query = preset.query;
-  state.mode = preset.recommendedMode || 'hybrid-rerank';
-  state.strategy = preset.recommendedStrategy || 'section-table';
-  state.ordering = preset.recommendedOrdering || 'edges-first';
-  state.periodFilter = preset.periodFilter || 'all';
-  state.inspectedChunkId = '';
+  if (preset) {
+    const eligible = ['all', 'financial'].includes(state.collection)
+      ? state.collection === 'all' || /^(?:financial|period|lexical|structured|refusal)/.test(preset.category)
+      : preset.category.startsWith(state.collection.replaceAll('_', '-'));
+    if (!eligible) state.collection = document.getElementById('nb-collection').value = 'all';
+    configureSample(preset);
+  } else {
+    state.query = '';
+    state.periodFilter = 'all';
+  }
+  state.returnTo = '';
   document.getElementById('nb-query-input').value = state.query;
-  document.getElementById('nb-period-filter').value = state.periodFilter;
   runAllCells();
+  if (!preset) jumpTo('nb-query-input');
 }
 
-function setupControls(sourceExample) {
+function setupControls() {
   const colSel = document.getElementById('nb-collection');
   clear(colSel);
   for (const col of [...CORPUS_COLLECTIONS, PROJECT_SOURCE_COLLECTION]) {
@@ -2550,47 +2882,55 @@ function setupControls(sourceExample) {
     opt.value = col.id;
     colSel.appendChild(opt);
   }
-  let questionBeforeSources = state.query;
-  let previousCollection = state.collection;
-  if (sourceExample) {
-    state.collection = PROJECT_SOURCE_COLLECTION.id;
-    state.query = sourceExample.query;
-  }
-  colSel.value = state.collection;
-  function selectCollection(collection, example = PROJECT_SOURCE_DOCUMENTS[0]) {
-    const wasSourceMode = isPublicProjectCollection();
-    if (!wasSourceMode) previousCollection = state.collection;
-    state.collection = collection;
-    state.inspectedChunkId = '';
+  function selectCollection(collection, example) {
+    if (!isPublicProjectCollection() && collection === PROJECT_SOURCE_COLLECTION.id) {
+      const { query, mode, periodFilter, selectedDocId, selectedPageIdx, spanDocId, topK, ordering, strategy } = state;
+      state.previous = { collection: state.collection, query, mode, periodFilter, presetPeriod: state.presetPeriod, selectedDocId,
+        selectedPageIdx, spanDocId, topK, ordering, strategy };
+    }
+    const restore = isPublicProjectCollection() && state.previous?.collection === collection;
+    state.collection = colSel.value = collection;
+    state.returnTo = '';
     if (isPublicProjectCollection()) {
-      if (!wasSourceMode) questionBeforeSources = state.query;
-      if (!wasSourceMode || example) state.query = (example || PROJECT_SOURCE_DOCUMENTS[0]).query;
-    } else if (wasSourceMode) {
-      state.query = questionBeforeSources;
+      const note = example || PROJECT_SOURCE_DOCUMENTS[0];
+      state.query = note.query;
+      state.periodFilter = 'all';
+      state.mode = 'hybrid-rerank';
+      state.topK = 5;
+      chooseDocument(note.id);
+    } else if (restore) {
+      Object.assign(state, state.previous);
+      state.previous = null;
+    } else {
+      configureSample(defaultPreset());
     }
     document.getElementById('nb-query-input').value = state.query;
-    syncPublicCollection();
+    document.getElementById('nb-topk').value = String(state.topK);
+    document.getElementById('nb-topk-val').textContent = String(state.topK);
     runAllCells();
   }
 
-  colSel.addEventListener('change', () => selectCollection(colSel.value, null));
+  colSel.addEventListener('change', () => selectCollection(colSel.value));
+  document.getElementById('nb-doc-preview').addEventListener('click', event => {
+    const open = event.target.closest('[data-project-example]');
+    if (!open) return;
+    const note = PROJECT_SOURCE_DOCUMENTS.find(item => item.id === open.dataset.projectExample);
+    if (!note) return;
+    history.pushState(history.state, '', '#cell-retrieval');
+    selectCollection(PROJECT_SOURCE_COLLECTION.id, note);
+    jumpTo('cell-retrieval');
+  });
   document.getElementById('nb-source-example').addEventListener('click', event => {
     if (isPublicProjectCollection()) {
-      colSel.value = previousCollection;
-      selectCollection(previousCollection, null);
-      document.getElementById('nb-primary-trace').focus();
+      history.pushState(history.state, '', '#nb-primary-trace');
+      selectCollection(state.previous?.collection || 'all');
+      jumpTo('nb-primary-trace');
       return;
     }
     const handoff = PROJECT_SOURCE_DOCUMENTS.find(note => note.id === event.currentTarget.dataset.source);
-    colSel.value = PROJECT_SOURCE_COLLECTION.id;
-    state.mode = 'hybrid-rerank';
-    state.topK = 5;
-    document.getElementById('nb-topk').value = String(state.topK);
-    document.getElementById('nb-topk-val').textContent = String(state.topK);
-    selectCollection(colSel.value, handoff);
-    const results = document.getElementById('cell-retrieval');
-    results.focus({ preventScroll: true });
-    results.scrollIntoView({ block: 'start' });
+    history.pushState(history.state, '', '#cell-retrieval');
+    selectCollection(PROJECT_SOURCE_COLLECTION.id, handoff);
+    jumpTo('cell-retrieval');
   });
 
   const preSel = document.getElementById('nb-preset');
@@ -2600,6 +2940,9 @@ function setupControls(sourceExample) {
     opt.value = p.id;
     preSel.appendChild(opt);
   }
+  const custom = el('option', '', 'Your own question');
+  custom.value = '';
+  preSel.append(custom);
   preSel.addEventListener('change', () => {
     const preset = PRESET_QUESTIONS.find(p => p.id === preSel.value);
     applyPreset(preset);
@@ -2610,7 +2953,11 @@ function setupControls(sourceExample) {
     state.documents = [...DOCUMENTS];
     state.tables = [...STRUCTURED_TABLES];
     state.collection = 'all';
-    syncPublicCollection();
+    state.previous = null;
+    colSel.querySelector('[value="custom"]')?.remove();
+    document.getElementById('nb-custom-title').value = '';
+    document.getElementById('nb-custom-text').value = '';
+    document.getElementById('nb-add-doc-msg').textContent = '';
     state.chunkSize = 360;
     state.overlap = 64;
     state.contextualHeaders = false;
@@ -2667,11 +3014,11 @@ function setupControls(sourceExample) {
 
   document.getElementById('nb-add-doc-btn').addEventListener('click', () => {
     const title = document.getElementById('nb-custom-title').value.trim();
-    const text = document.getElementById('nb-custom-text').value.trim();
+    const text = document.getElementById('nb-custom-text').value;
     const collection = document.getElementById('nb-custom-collection').value;
     const fiscalPeriod = document.getElementById('nb-custom-period').value.trim() || 'Custom';
     const msg = document.getElementById('nb-add-doc-msg');
-    if (!title || !text) {
+    if (!title || !text.trim()) {
       msg.textContent = 'Provide both a title and non-empty document text.';
       return;
     }
@@ -2687,11 +3034,8 @@ function setupControls(sourceExample) {
     };
     state.documents = [...state.documents, newDoc];
     state.tables = [...state.tables, ...parsedTables];
-    state.selectedDocId = id;
-    state.spanDocId = id;
-    state.selectedPageIdx = 0;
-    msg.textContent = `Added "${title}" (${text.length} chars, ${parsedTables.length} parsed table(s)). Re-ran pipeline.`;
-    runAllCells();
+    chooseLocalDocument(id);
+    msg.textContent = 'Added “' + title + '” to this tab. Ask a question in Cell 4.';
   });
 
   const fileInput = document.getElementById('nb-file-upload');
@@ -2734,7 +3078,9 @@ function setupControls(sourceExample) {
   });
 
   document.getElementById('nb-span-doc-select').addEventListener('change', e => {
-    state.spanDocId = e.target.value;
+    state.returnTo = '';
+    chooseDocument(e.target.value);
+    renderCell1();
     renderSpanViewer();
     syncEmbedHeight();
   });
@@ -2757,8 +3103,15 @@ function setupControls(sourceExample) {
   const qInput = document.getElementById('nb-query-input');
   qInput.value = state.query;
   qInput.addEventListener('input', e => {
+    // A date supplied by the example should not hide project documents
+    // when a reader asks a new question. A reader's own filter persists.
+    if (state.presetPeriod && state.query !== e.target.value && !isLocalCollection() && !isPublicProjectCollection()) {
+      state.periodFilter = 'all';
+      state.presetPeriod = false;
+    }
     state.query = e.target.value;
-    if (isPublicProjectCollection()) renderReadingGuide(true);
+    syncPublicCollection();
+    renderReadingGuide(isPublicProjectCollection());
     runFromRetrieval();
   });
 
@@ -2787,6 +3140,7 @@ function setupControls(sourceExample) {
   });
   document.getElementById('nb-period-filter').addEventListener('change', e => {
     state.periodFilter = e.target.value;
+    state.presetPeriod = false;
     runFromRetrieval();
     runCell8();
   });
@@ -2814,6 +3168,18 @@ function setupControls(sourceExample) {
       updateKernelStatus(performance.now() - t0);
       syncEmbedHeight();
     });
+  });
+
+  document.getElementById('nb-check-change').addEventListener('change', () => {
+    renderValueCheck();
+    syncPublicCollection();
+    syncEmbedHeight();
+  });
+
+  document.getElementById('nb-reuse-change').addEventListener('change', () => {
+    renderAnswerReuse();
+    syncPublicCollection();
+    syncEmbedHeight();
   });
 
   bindRange('nb-scale-docs', 'nb-scale-docs-val', v => { state.scale.corpusDocs = v; renderScalingEstimator(); renderCodeDrawers(); });
@@ -2900,44 +3266,41 @@ function setupControls(sourceExample) {
     const nextNum = Math.min(8, cellNum + 1);
     setFocusedCell(nextNum);
     const nextEl = document.getElementById(cellIds[nextNum - 1]);
-    if (nextEl) {
-      nextEl.focus({ preventScroll: true });
-      nextEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
-    }
+    if (nextEl) jumpTo(nextEl.id);
     syncEmbedHeight();
   });
 
-  // Active Jump Rail sync on hash & scroll
+  // Keep native history for links, including old bookmarks inside a disclosure.
+  const syncFromHash = () => {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    if (id) jumpTo(id, false);
+  };
+  window.addEventListener('hashchange', syncFromHash);
+  window.addEventListener('popstate', () => {
+    if (location.search !== state.publicSearch) {
+      openPublicBookmark(new URLSearchParams(location.search));
+      syncFromHash();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const anchor = event.target.closest('a[href^="#"]');
+    if (anchor && anchor.hash === location.hash && !anchor.target && !anchor.hasAttribute('download')) syncFromHash();
+  });
+  const initialHash = location.hash;
+  if (initialHash) window.addEventListener('load', () => requestAnimationFrame(() => {
+    if (location.hash === initialHash) syncFromHash();
+  }), { once: true });
   const highlightRail = id => {
     document.querySelectorAll('.nb-jump-rail a').forEach(a => {
       const match = a.dataset.cellLink === id;
       a.classList.toggle('is-active', match);
-      a.setAttribute('aria-current', match ? 'true' : 'false');
+      if (match) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
     });
   };
-  const syncFromHash = (initial = false) => {
-    const hashId = window.location.hash.replace(/^#/, '');
-    if (hashId) {
-      highlightRail(hashId);
-      const target = document.getElementById(hashId);
-      if (target) {
-        if (initial && target.matches('.nb-cell')) target.focus({ preventScroll: true });
-        const instant = initial || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
-      }
-    } else {
-      highlightRail('cell-corpus');
-    }
-  };
-  window.addEventListener('hashchange', () => syncFromHash());
-  // The tables above Cell 4 do not exist until the first run. A premature
-  // scroll leaves a reloaded phone-sized page several sections too high.
-  if (location.hash) {
-    const initialHash = location.hash;
-    window.addEventListener('load', () => requestAnimationFrame(() => {
-      if (location.hash === initialHash) syncFromHash(true);
-    }), { once: true });
-  } else syncFromHash();
+  if (!initialHash) highlightRail('cell-corpus');
 
   if (typeof window.IntersectionObserver === 'function') {
     const obs = new window.IntersectionObserver(
@@ -3001,18 +3364,6 @@ function initPaperVariantToggle() {
 document.addEventListener('DOMContentLoaded', () => {
   initPaperVariantToggle();
   initEmbedMode();
-  const params = new URLSearchParams(window.location.search);
-  const initialCollection = CORPUS_COLLECTIONS.find(entry => entry.id === params.get('collection'));
-  if (initialCollection) state.collection = initialCollection.id;
-  const sourceExample = params.get('collection') === PROJECT_SOURCE_COLLECTION.id
-    ? PROJECT_SOURCE_DOCUMENTS.find(note => note.id === params.get('source')) || PROJECT_SOURCE_DOCUMENTS[0]
-    : null;
-  setupControls(sourceExample);
-  const preset = sourceExample ? null : PRESET_QUESTIONS.find(question => question.id === params.get('preset'));
-  if (preset) {
-    document.getElementById('nb-preset').value = preset.id;
-    applyPreset(preset);
-  } else {
-    runAllCells();
-  }
+  setupControls();
+  openPublicBookmark(new URLSearchParams(location.search));
 });

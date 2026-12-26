@@ -31,7 +31,7 @@
     <a href="systems-lab.html" target="_top">Systems Lab</a>
     <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
     <a href="../blog.html" target="_top">Engineering notes</a>
-    <a href="../index.html#universe" target="_top">3D Universe</a>
+    <a href="../index.html#universe" target="_top">Agent map</a>
     <a href="../index.html" target="_top">Portfolio →</a>
     <button type="button" class="paper-variant-btn" data-paper-toggle aria-pressed="false" title="Switch paper ink: Sunlit Klein / Forest Ink"><span class="paper-swatch" aria-hidden="true"></span><span class="paper-label">Forest ink</span></button>
   </nav>
@@ -73,12 +73,13 @@
       <button id="nb-reset" type="button" class="nb-btn">Reset</button>
     </div>
     <div class="nb-toolbar-meta">
+      <span id="nb-reader-status" class="nb-reader-status" role="status" aria-live="polite" aria-atomic="true"></span>
       <span id="nb-kernel-status" class="nb-status-pill" role="status" aria-live="polite">Initializing notebook engine...</span>
       <span class="nb-shortcut-hint">Shift+Enter runs active cell</span>
       <nav class="nb-embed-links" aria-label="Related lab entry points">
         <a href="index.html" target="_top">Reading guide</a>
         <a href="inspector.html" target="_top">WebGPU PDF Lab</a>
-        <a href="../index.html#universe" target="_top">3D Universe</a>
+        <a href="../index.html#universe" target="_top">Agent map</a>
         <a href="../blog.html" target="_top">Engineering notes →</a>
       </nav>
     </div>
@@ -116,7 +117,7 @@
         </header>
 
         <div id="nb-corpus-stats" class="nb-chip-row"></div>
-        <p id="nb-collection-note" class="nb-hint" hidden>These notes paraphrase public project sources. Open an original to check the details, or try its question and inspect the ranked results. Cell 8 still scores the separate 48-question synthetic benchmark.</p>
+        <p id="nb-collection-note" class="nb-hint" hidden>These notes paraphrase public project sources. Open an original to check the details, or try its question and inspect the ranked results. Cell 8 still scores the separate 48-question sample benchmark.</p>
 
         <div id="nb-dropzone" class="nb-dropzone" tabindex="0" aria-label="Local document drop zone">
           <div class="nb-dropzone-copy">
@@ -140,7 +141,7 @@
             </div>
             <div id="nb-doc-strip" class="nb-doc-strip" role="listbox" aria-label="Corpus documents"></div>
           </aside>
-          <section id="nb-doc-preview" class="nb-doc-preview" aria-label="Selected document page inspector"></section>
+          <section id="nb-doc-preview" tabindex="-1" class="nb-doc-preview" aria-label="Selected document page inspector"></section>
         </div>
 
         <details id="nb-add-doc-drawer" class="nb-disclosure">
@@ -430,7 +431,7 @@
           <div class="nb-subcard">
             <div class="nb-subcard-head">
               <h3>From two rankings to one</h3>
-              <span class="nb-hint">Visualizing RRF + Rerank rank reversals</span>
+              <span class="nb-hint">Reranking gives the strongest word match up to one extra first-place vote.</span>
             </div>
             <div id="nb-rank-slopegraph" class="nb-svg-host"></div>
           </div>
@@ -643,18 +644,85 @@
           <div class="nb-subcard">
             <div class="nb-subcard-head">
               <h3>Where the search went wrong</h3>
-              <span class="nb-hint">[A] Miss · [B] Period · [C] Numeric · [D] Refusal</span>
+              <span class="nb-hint">[A] Miss · [B] Period · [C] Table or value · [D] Refusal</span>
             </div>
             <div id="nb-eval-buckets" class="nb-svg-host"></div>
           </div>
           <div class="nb-subcard">
             <div class="nb-subcard-head">
-              <h3>Three estimates of answer quality</h3>
-              <span class="nb-hint">Groundedness here averages table matching and refusal accuracy. Check source support in [7] Verify.</span>
+              <h3>What passed each check?</h3>
+              <span class="nb-hint">The first two counts cover the table questions. The last covers all 48.</span>
             </div>
             <div id="nb-triad-svg" class="nb-svg-host"></div>
           </div>
         </div>
+
+        <section class="nb-subcard nb-mt nb-reuse" id="value-check" aria-labelledby="nb-check-title" tabindex="-1">
+          <div class="nb-subcard-head">
+            <h3 id="nb-check-title">Can the right table give the wrong answer?</h3>
+            <label class="nb-inline-select" for="nb-check-change">
+              <span>Replay one WeFlow lookup</span>
+              <select id="nb-check-change">
+                <option value="count">Change 1 to 999</option>
+                <option value="access">Change No to Yes</option>
+                <option value="reverse">Reverse the rows</option>
+                <option value="source">Use the original rows</option>
+              </select>
+            </label>
+          </div>
+          <p>A customer asks to read an internal memo. The client role can search one area, public_client. Company documents stay private.</p>
+          <div id="nb-check-output" role="status" aria-atomic="true">
+            <dl>
+              <div><dt>Client · areas</dt><dd id="nb-check-count"></dd></div>
+              <div><dt>May read private_company?</dt><dd id="nb-check-access"></dd></div>
+              <div><dt>Table ID</dt><dd id="nb-check-route"></dd></div>
+              <div><dt>Eight values</dt><dd id="nb-check-verdict"></dd></div>
+            </dl>
+            <p id="nb-check-why"></p>
+          </div>
+          <details>
+            <summary>What did the original test miss?</summary>
+            <p>It checked which table the program chose. A changed number kept the same table ID. The new check looks up four roles by name and checks two things for each one. How many areas can it search? Is private_company one of them?</p>
+            <p>This example edits a copy of the lookup result. It leaves the benchmark and actual access controls untouched.</p>
+            <p><a href="https://github.com/1235357/weflow-harness/blob/bcfd82f5d3bc3f9ac56795f203ea0fdb7eb97845/weflow/rag/engine.py#L35-L41">Read the four role definitions</a> · <a href="../projects/weflow-harness.html#project-summary" target="_top">Trace an access check</a></p>
+          </details>
+        </section>
+
+        <section class="nb-subcard nb-mt nb-reuse" id="answer-reuse" aria-labelledby="nb-reuse-title" tabindex="-1">
+          <div class="nb-subcard-head">
+            <h3 id="nb-reuse-title">Can the agent reuse the first answer?</h3>
+            <label class="nb-inline-select" for="nb-reuse-change">
+              <span>Change one detail</span>
+              <select id="nb-reuse-change">
+                <option value="duration">3 months to 6 months</option>
+                <option value="year">Revenue year</option>
+                <option value="report">Report year in a full question</option>
+                <option value="unit">Millions to billions</option>
+                <option value="revision">Corrected report</option>
+                <option value="scope">Different library</option>
+                <option value="withdrawn">Access withdrawn</option>
+                <option value="same">Repeat the same request</option>
+              </select>
+            </label>
+          </div>
+          <div id="nb-reuse-output" role="status" aria-atomic="true">
+            <p id="nb-reuse-question"></p>
+            <dl>
+              <div><dt>First request</dt><dd id="nb-reuse-before"></dd></div>
+              <div><dt>Next request</dt><dd id="nb-reuse-after"></dd></div>
+            </dl>
+            <p><strong id="nb-reuse-decision"></strong> <span id="nb-reuse-reason"></span></p>
+            <p class="nb-hint" id="nb-reuse-score"></p>
+          </div>
+          <details>
+            <summary>Where the figures and score come from</summary>
+            <p>The full report question comes from a <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py#L20-L21">test with one generated report</a>. The three-month and six-month figures below come from a separate public source.</p>
+            <p>Find “Net income” in <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s July 2024 filing</a>. Follow each column up to the number of months. The figures stay fixed as you change the notebook’s collection.</p>
+            <p>The notebook compares the two rewritten questions using its 64-dimensional local index. Each word’s weight depends on how often it appears in the current collection. The score ignores the filters chosen outside the text.</p>
+            <p>Here, reusing an answer requires current access and an exact match on the question, company, measure, end date, duration, unit, report version and library. The access and revision changes are examples. This page stores no answers.</p>
+            <a href="https://1235357.github.io/agent-delivery-handbook/notes/10-production-scalability.html">Read the engineering note on repeated requests</a>
+          </details>
+        </section>
 
         <div class="nb-subcard nb-mt">
           <div class="nb-subcard-head">
@@ -675,7 +743,7 @@
               <input id="nb-scale-prefix" type="range" min="0" max="95" step="5" value="75">
             </label>
             <label class="nb-range-field">
-              <span>Semantic Hit: <strong id="nb-scale-sem-val">20</strong>%</span>
+              <span>Assumed answer reuse <strong id="nb-scale-sem-val">20</strong>%</span>
               <input id="nb-scale-sem" type="range" min="0" max="80" step="5" value="20">
             </label>
             <label class="nb-inline-select">

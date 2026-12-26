@@ -1,94 +1,53 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="qwen-kv-speculative-serving" name="Qwen KV Serving Cutover and Tool Controller Trace">
-    <mxGraphModel dx="1160" dy="690" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="690" background="#fafaf8" canvasBorder="0" shadow="0">
+  <diagram id="qwen-kv-speculative-serving" name="Two independent examples">
+    <mxGraphModel dx="700" dy="552" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="552" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="Two independent examples" diagramDescription="In a Strata illustration, a question arrives at 1.5 seconds and starts processing at 31.5 seconds, after a 30-second wait. In a separate course agent example, three books sell for $12 each and cost $5 each to print. Deducting $5 once gives $31. Deducting it for each copy correctly leaves $21.">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Single-GPU VRAM + Host-RAM MoE Cutover &amp; Constrained JSON Tool-Call Execution Trace" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="37.5" y="14.8" width="1084.9" height="31.8" as="geometry" />
+        <mxCell id="title" value="Two independent examples" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=34;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="12" width="652" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Top: 1-slot head-of-line queuing (160k prefill -&gt; 57s short-probe wait) vs MoE INT8 KV cutover. Bottom: Qwen2.5-3B controller (0/7 -&gt; 7/7)." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="37.5" y="46.6" width="1084.9" height="25.4" as="geometry" />
+        <mxCell id="slot_heading" value="A · Strata serving" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=29;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="75" width="652" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="zone_kv" value="A · Single-GPU (24 GiB VRAM + 250 GiB host RAM) MoE Serving &amp; Alias Cutover Audit" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="37.5" y="86.9" width="1084.9" height="254.4" as="geometry" />
+        <mxCell id="slot_owner" value="A document holds the only slot until 31.5 s." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="124" width="652" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="zone_ctrl" value="B · Frozen Qwen2.5-3B Constrained JSON Tool-Call Controller (CS 461: 0/7 Direct -&gt; 7/7 Controlled)" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="37.5" y="366.8" width="1084.9" height="269.2" as="geometry" />
+        <mxCell id="arrive" value="Question arrives&lt;br&gt;1.5 s" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=24;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="179" width="215" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="sb_qk1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="15.4" y="42.4" width="20.5" height="25.4" as="geometry" />
+        <mxCell id="delay" value="30 s wait" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=26;fontColor=#7d5612;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="246" y="168" width="208" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="qk_hol" value="1-Slot HoL Contention&lt;br&gt;&lt;i&gt;160k prefill blocks slot&lt;/i&gt;&lt;br&gt;10-tok probes wait 56.95s/57.15s" style="shape=note;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="23.6" y="74.2" width="205.3" height="123" as="geometry" />
+        <mxCell id="start" value="Reading starts&lt;br&gt;31.5 s" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=24;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="461" y="179" width="215" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="sb_qk2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="283.2" y="42.4" width="20.5" height="25.4" as="geometry" />
+        <mxCell id="shop_heading" value="B · Qwen course agent" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=29;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="288" width="652" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="qk_moe" value="MoE Tiered Offload&lt;br&gt;&lt;i&gt;Hot experts in 24 GiB VRAM&lt;/i&gt;&lt;br&gt;cold experts in 250 GiB DDR5" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="294.8" y="74.2" width="202" height="123" as="geometry" />
+        <mxCell id="shop_rule" value="Three books sell for $12 each. Printing costs $5 per copy." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=24;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="337" width="652" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="qk_kv" value="INT8 KV Cache&lt;br&gt;&lt;i&gt;262,144-tok limit&lt;/i&gt;&lt;br&gt;56.3 / 44.4 tok/s" style="shape=cylinder3;size=15;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="564.9" y="67.9" width="168.4" height="133.6" as="geometry" />
+        <mxCell id="once" value="Per order" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="392" width="140" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="sb_qk3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="795" y="42.4" width="20.5" height="25.4" as="geometry" />
+        <mxCell id="wrong_math" value="12 × 3 − 5 = $31" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=27;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="169" y="392" width="302" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="qk_alias" value="&lt;font color=&quot;#4a6400&quot;&gt;Model-ID Cutover Receipt&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;Verify weights != stale alias&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#0a0a0a&quot;&gt;Record rollback manifest&lt;/font&gt;" style="rounded=0;fillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.3;fontSize=13;fontColor=#0a0a0a;align=center;verticalAlign=middle;cardAccent=#4a6400;cardAccentPos=top;icon=shield;badge=AUDIT;specChip=weights_verified;fontFamily=Arial;fontStyle=0;shadow=0;" vertex="1" parent="zone_kv">
-          <mxGeometry x="807.1" y="72.1" width="245.3" height="127.2" as="geometry" />
+        <mxCell id="error" value="$10 too high" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#9e3b28;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="498" y="392" width="178" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="sb_qk4" value="4" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="15.4" y="42.4" width="20.5" height="25.4" as="geometry" />
+        <mxCell id="each" value="Per copy" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="469" width="140" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="qk_task" value="User Tool Task&lt;br&gt;&lt;i&gt;7 fixed + 10 exploratory&lt;/i&gt;" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=3;backFill=#ffffff;frontCount=2;fillColor=#fbf6e1;strokeColor=#0a0a0a;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="22.2" y="74.2" width="158.7" height="114.5" as="geometry" />
+        <mxCell id="right_math" value="(12 − 5) × 3 = $21" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=27;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="169" y="469" width="302" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="qk_prop" value="Qwen2.5-3B Proposal&lt;br&gt;&lt;i&gt;Strict JSON action&lt;/i&gt;&lt;br&gt;no raw shell eval" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="248" y="74.2" width="179.6" height="114.5" as="geometry" />
+        <mxCell id="correct" value="Correct" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="498" y="469" width="178" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="qk_val" value="Schema &amp;amp; Capability&lt;br&gt;Valid?" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="489.6" y="65.7" width="165.5" height="131.4" as="geometry" />
-        </mxCell>
-        <mxCell id="qk_ref" value="Typed $ref Store&lt;br&gt;&lt;i&gt;Execute Python tool&lt;/i&gt;&lt;br&gt;bind result -&gt; $ref_k" style="shape=cylinder3;size=14;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="721.4" y="67.8" width="153.9" height="127.2" as="geometry" />
-        </mxCell>
-        <mxCell id="qk_out" value="Verified Output&lt;br&gt;&lt;i&gt;7/7 pass (incl. refusal)&lt;/i&gt;&lt;br&gt;&lt;i&gt;7/10 exploratory&lt;/i&gt;" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="922.9" y="72" width="141.6" height="118.7" as="geometry" />
-        </mxCell>
-        <mxCell id="qk_err" value="Error / Refusal: return schema hint or &lt;code&gt;missing_capability&lt;/code&gt;" style="shape=note;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.4;fontSize=12;fontColor=#0a0a0a;align=left;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="zone_ctrl">
-          <mxGeometry x="396" y="209.8" width="347.6" height="46.6" as="geometry" />
-        </mxCell>
-        <mxCell id="ftr_legend" value="Trace: Top lane separates TTFT queue blocking from decode tok/s &amp;amp; alias checks · Bottom lane keeps execution &amp;amp; state in Python." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="37.5" y="650.8" width="1084.9" height="25.4" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk1" source="qk_hol" target="qk_moe" value="cutover" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="arrive_to_start" source="arrive" target="start" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk2" source="qk_moe" target="qk_kv" value="INT8 KV" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk3" source="qk_kv" target="qk_alias" value="probe ID" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk4" source="qk_task" target="qk_prop" value="prompt" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#0a0a0a;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk5" source="qk_prop" target="qk_val" value="JSON" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk6" source="qk_val" target="qk_ref" value="valid" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk7" source="qk_ref" target="qk_out" value="$ref_k" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;plainEdgeLabel=1;labelBackgroundColor=none;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="eqk8" source="qk_val" target="qk_prop" value="retry / refuse" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=0.5;exitY=0;entryX=0.5;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="609.9" y="413.4" />
-              <mxPoint x="375.3" y="413.4" />
-            </Array>
-          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

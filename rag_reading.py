@@ -175,7 +175,7 @@ PROJECT_BLOG_REFERENCES = {
         ('projects/qwen-tool-call-controller.html', 'Qwen Tool-Call Case Study'),
     ),
     'agent-continue-blog': (
-        ('agent-continue.html', 'Agent Continue v6.7.0 Showcase'),
+        ('https://spartina-technology.github.io/agent-continue/#ac-arch-title', 'How requests reach Windows'),
         ('projects/agent-continue.html', 'Open Project Brief'),
     ),
     'blog-weflow-harness': (
@@ -207,7 +207,7 @@ PROJECT_BLOG_REFERENCES = {
         ('https://github.com/Lareina2441/LLaVA-GI', 'View Team Training Code'),
     ),
     'blog-universal-email-mcp': (
-        ('agent-continue.html', 'MCP Ecosystem Overview'),
+        ('https://spartina-technology.github.io/agent-continue/#ac-tools-title', 'Tools on a locked PC'),
         ('https://github.com/Spartina-Technology/universal-email-mcp', 'Inspect GitHub Repo'),
     ),
     'blog-newspulse-cs310': (
@@ -244,11 +244,11 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-ac-02-security-relay': (
         ('agent-continue-blog.html', 'Ch 01 · Browser-to-Linux bridge layers'),
-        ('agent-continue.html', 'Agent Continue v6.7.0 Showcase'),
+        ('https://spartina-technology.github.io/agent-continue/#ac-arch-title', 'How requests reach Windows'),
     ),
     'blog-ac-03-l1-l6-recovery': (
         ('blog-ac-02-security-relay.html', 'Ch 02 · Where permission is checked'),
-        ('agent-continue.html', 'Agent Continue v6.7.0 Showcase'),
+        ('https://spartina-technology.github.io/agent-continue/#ac-arch-title', 'How requests reach Windows'),
     ),
     'blog-ac-04-rollback-evidence': (
         ('blog-ac-03-l1-l6-recovery.html', 'Ch 03 · Diagnose the recovery layer'),

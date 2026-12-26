@@ -74,7 +74,7 @@ The variable name `EMAIL_PREVIEW_DB_URL` tells you where the app looks for a set
 
 ## Keeping preview and live mail separate {#applied-in-my-project-universal-email-mcp}
 
-Yingda Yu built the core server and OAuth layer at Spartina Technology. I reviewed the OAuth routes and the deployment workflow. To follow that review, start with the local OAuth tests (`npm test -- test/unit/oauth.test.ts`), then open the deployment workflow below.
+At Spartina Technology, I traced the server’s OAuth routes and deployment workflow. To follow that review, start with the local OAuth tests (`npm test -- test/unit/oauth.test.ts`), then open the deployment workflow below.
 
 The tests let you inspect the rules for exchanging a code. The workflow shows which setting the deployment selects. To answer the question about preview B, you still need a readout from the running app.
 

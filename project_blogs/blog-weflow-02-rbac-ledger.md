@@ -75,7 +75,7 @@ When the model needs a shorter prompt, WeFlow selects eligible turns and combine
 
 ## How WeFlow filters search results {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow's retrieval engine and context ledger. I built the verification harness and local test fixtures covering four-tier filtering, abstention handling, provenance locks, and 16-to-4 turn compaction. You can toggle roles and watch pre- versus post-filtering live in the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac).
+I worked on retrieval permissions in WeFlow. I built the verification harness and local test fixtures covering four-tier filtering, abstention handling, provenance locks, and 16-to-4 turn compaction. You can toggle roles and watch pre- versus post-filtering live in the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac).
 
 One subtlety remains even when every returned passage is public. The keyword score depends on how rare a word is across the shared index, a statistic called inverse document frequency (IDF). Adding internal notes can change that score. Separate indexes per tenant would isolate those statistics.
 

@@ -259,7 +259,7 @@ PROJECT_PATHS = (
         'label': 'Agent Continue v6.7.0 Bridge',
         'color': '#334268',
         'soft': '#eff2f8',
-        'hub_href': 'agent-continue.html',
+        'hub_href': 'projects/agent-continue.html',
         'summary': 'Four notes on MV3 automation, shared security gates, L1–L6 diagnostics, and rollback recovery.',
         'chapters': (
             ('agent-continue-blog', 'Ch 01 · Browser-to-Linux bridge layers', 'agent-continue-blog.html', 'A browser needs a GPU on a private Linux machine. See how a Windows computer connects the two.'),
@@ -314,7 +314,7 @@ PROJECT_PATHS = (
         'hub_href': 'projects/osef-video-evidence.html',
         'summary': 'Three walkthroughs on compatible-mass decoding, benchmark audits, and endpoint scoring.',
         'chapters': (
-            ('blog-osef-video-evidence', 'Ch 01 · Follow the video evidence', 'blog-osef-video-evidence.html', 'Several clips overlap. See how their scores combine when the model picks the part of the video that supports a step.'),
+            ('blog-osef-video-evidence', 'Ch 01 · Follow the video evidence', 'blog-osef-video-evidence.html', 'Several clips overlap. See how their scores combine when the model chooses one segment for the complete action sequence.'),
             ('blog-osef-02-benchmark-audit', 'Ch 02 · Audit the benchmark', 'blog-osef-02-benchmark-audit.html', 'Recount the source videos in CVSPP and see why the authors left GUIDE out of the comparison.'),
             ('blog-osef-03-reference-sensitivity', 'Ch 03 · When the scoring rule changes the winner', 'blog-osef-03-reference-sensitivity.html', 'Keep the predicted video clips fixed. How much does the score change under three ways of judging overlap?'),
         ),

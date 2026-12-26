@@ -85,6 +85,7 @@ window.selectFolioProject = (key, scroll = false) => {
 };
 
 if (projects.length) {
+  const restoreExample = new Map();
   for (const section of projects) {
     const buttons = [...section.querySelectorAll('[data-mode]')];
     const retry = section.querySelector('.try-again');
@@ -116,37 +117,61 @@ if (projects.length) {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
           if (sshNode) { sshNode.className = 'idle'; sshNode.querySelector('b').textContent = 'Untested'; }
           if (linuxNode) { linuxNode.className = 'idle'; linuxNode.querySelector('b').textContent = 'Untested'; }
-          strong.textContent = 'Windows cleared the L6 pause lock.';
+          strong.textContent = 'The operator resumed commands on the Windows bridge.';
           tail.textContent = 'Run the SSH probe next to verify Linux reachability.';
         } else {
           if (bridgeNode) { bridgeNode.className = 'pass'; bridgeNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Active'; }
-          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Tunnel up'; }
-          if (linuxNode) { linuxNode.className = 'pass'; linuxNode.querySelector('b').innerHTML = '<span>200<i> · </i></span>Ready'; }
+          if (sshNode) { sshNode.className = 'pass'; sshNode.querySelector('b').innerHTML = 'Connected'; }
+          if (linuxNode) { linuxNode.className = 'pass'; linuxNode.querySelector('b').innerHTML = 'Answered'; }
           strong.textContent = 'The OpenSSH probe reconnected to Linux.';
-          tail.textContent = 'All five hops cleared from browser to remote host.';
+          tail.textContent = 'The Linux host answered this separate check.';
         }
       }
       if (enabled) {
         retry.textContent = '↺ Reset trace';
       } else if (mode === 0) {
-        retry.textContent = 'Re-pair browser key →';
+        retry.textContent = 'After pairing the key →';
       } else if (mode === 1) {
-        retry.textContent = 'Clear pause lock →';
+        retry.textContent = 'After the operator resumes →';
       } else {
-        retry.textContent = 'Reconnect OpenSSH tunnel →';
+        retry.textContent = 'After SSH reconnects →';
       }
     }
 
+    function selectMode(button, replayed) {
+      for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+      for (const node of section.querySelectorAll('[data-state]'))
+        node.hidden = node.dataset.state !== button.dataset.mode;
+      const comparison = section.querySelector('[data-comparison]');
+      if (comparison) comparison.href = comparison.getAttribute('data-target-' + activeMode());
+      const review = section.querySelector('[data-review-link]');
+      if (review) review.href = review.getAttribute('data-reply-' + activeMode());
+      showReplay(replayed);
+    }
+
+    // Only this history entry remembers a selection. Direct bookmarks start fresh.
+    function remember() {
+      try {
+        const example = {key: section.id, mode: activeMode(), after: replay?.hidden === false};
+        history.replaceState({...history.state, folioExample: example}, '');
+      } catch { /* A sandbox may disable session history. */ }
+    }
+    restoreExample.set(section.id, record => {
+      if (Number.isInteger(record.mode) && buttons[record.mode])
+        selectMode(buttons[record.mode], record.after === true);
+    });
+
     if (retry) {
       retry.hidden = false;
-      retry.addEventListener('click', () => showReplay(replay.hidden));
+      retry.addEventListener('click', () => {
+        showReplay(replay.hidden);
+        remember();
+      });
     }
     for (const button of buttons) {
       button.addEventListener('click', () => {
-        for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
-        for (const node of section.querySelectorAll('[data-state]'))
-          node.hidden = node.dataset.state !== button.dataset.mode;
-        showReplay(false);
+        selectMode(button, false);
+        remember();
       });
     }
   }
@@ -170,69 +195,31 @@ if (projects.length) {
     });
   }
 
-  addEventListener('popstate', () => selectProject(true));
+  function restoreSelection(interactive) {
+    const record = window.history?.state?.folioExample;
+    const ownsEntry = record && restoreExample.has(record.key) &&
+      (!projectIds.has(location.hash) || location.hash === '#' + record.key);
+    if (ownsEntry) restoreExample.get(record.key)(record);
+    selectProject(interactive, ownsEntry ? record.key : null);
+  }
+  addEventListener('popstate', () => restoreSelection(true));
   addEventListener('hashchange', () => selectProject(true));
-  selectProject();
+  addEventListener('pageshow', e => { if (e.persisted) restoreSelection(false); });
+  restoreSelection(false);
 }
 
-for (const target of document.querySelectorAll('[data-legacy]')) {
-  if ('#' + target.id === location.hash) location.replace(target.href);
-}
-
-// Tactile CSS-3D interactive phone-case card for Spartina Studio.
-function attachStudio3D() {
-  const widgets = document.querySelectorAll('.studio-3d');
-  if (!widgets.length) return;
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-
-  for (const widget of widgets) {
-    const stage = widget.querySelector('.studio-stage');
-    const slider = widget.querySelector('.studio-angle');
-    const output = widget.querySelector('.studio-deg');
-    const presets = widget.querySelectorAll('.studio-preset');
-    let currentYaw = slider ? Number(slider.value) : 0;
-    let currentPitch = widget.classList.contains('mode-mold') ? 13 : widget.classList.contains('mode-pbr') ? 10 : 0;
-
-    function setAngles(yaw, pitch = currentPitch) {
-      currentYaw = Math.round(clamp(yaw, -36, 36));
-      currentPitch = Math.round(clamp(pitch, -14, 18));
-      widget.style.setProperty('--yaw', currentYaw + 'deg');
-      widget.style.setProperty('--pitch', currentPitch + 'deg');
-      widget.style.setProperty('--glare-x', (50 + currentYaw * 1.1).toFixed(1) + '%');
-      widget.style.setProperty('--shadow-x', (-currentYaw * 0.45).toFixed(1) + 'px');
-      if (slider) slider.value = String(currentYaw);
-      if (output) output.textContent = currentYaw + '°';
-    }
-
-    slider?.addEventListener('input', () => setAngles(Number(slider.value), currentPitch));
-    for (const btn of presets) {
-      btn.addEventListener('click', () => setAngles(Number(btn.dataset.yaw || 0), Number(btn.dataset.pitch || 10)));
-    }
-
-    if (stage?.dataset.interactive === 'true') {
-      let drag = null;
-      stage.addEventListener('pointerdown', e => {
-        if (e.button !== 0) return;
-        drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: currentYaw, pitch: currentPitch};
-        stage.classList.add('is-dragging');
-        stage.setPointerCapture(e.pointerId);
-      });
-      stage.addEventListener('pointermove', e => {
-        if (!drag || e.pointerId !== drag.id) return;
-        const nextYaw = drag.yaw + (e.clientX - drag.x) * 0.42;
-        const nextPitch = drag.pitch - (e.clientY - drag.y) * 0.24;
-        setAngles(nextYaw, nextPitch);
-      });
-      const endDrag = e => {
-        if (!drag || e.pointerId !== drag.id) return;
-        drag = null;
-        stage.classList.remove('is-dragging');
-      };
-      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, endDrag);
+// Old bookmarks keep a single canonical destination, including same-page navigation.
+function followOldBookmark() {
+  for (const target of document.querySelectorAll('[data-legacy]')) {
+    if ('#' + target.id === location.hash) {
+      location.replace(target.href);
+      return;
     }
   }
 }
-attachStudio3D();
+addEventListener('hashchange', followOldBookmark);
+followOldBookmark();
+
 
 // Origin-aware Obsidian hovercards for any a[data-sketch] or a.wiki[data-node] link.
 function attachSketches() {

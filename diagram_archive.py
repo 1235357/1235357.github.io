@@ -37,8 +37,8 @@ _CAPTIONS = {
         'Follow the worker through cancellation and the checks a draft must pass before display.'),
     'llava-gi': ('LLaVA-GI image questions',
         'The team pipeline pairs each answer with its question. The diagram describes the public training configuration.'),
-    'osef-inference': ('OSEF video evidence',
-        'The preprint reports a selected window. The planner still receives the full set of candidate cells.'),
+    'osef-inference': ('OSEF’s earlier video and plan score',
+        'The planner sees all candidate clips. The earlier FULL-SR score checked the video and the ordered steps. The joint score in OSEF v3 also checks how much the selected segment overlaps the reference.'),
 }
 
 

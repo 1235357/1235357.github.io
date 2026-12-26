@@ -9,6 +9,23 @@ from visual_resume import WORK, BOOK, PAPER_VARIANT_BUTTON, home, related, masth
 from project_paths import WEFLOW_SEARCH_URL
 
 ALIASES = {
+    'spartina-studio': 'projects/spartina-studio.html',
+    'osef-video': 'projects/osef-video-evidence.html',
+    'sky-spartina-studio': 'projects/spartina-studio.html',
+    'sky-osef-video': 'projects/osef-video-evidence.html',
+    'sky-osef-video-evidence': 'projects/osef-video-evidence.html',
+    'sky-llava-gi': 'projects/llava-gi.html',
+    'sky-newspulse-cs310': 'projects/newspulse-cs310.html',
+    'sky-wku-ecommerce-agent': 'projects/wku-ecommerce-agent.html',
+    'sky-43': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-osef-video-evidence.html',
+    'sky-44': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-osef-02-benchmark-audit.html',
+    'sky-45': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-osef-03-reference-sensitivity.html',
+    'sky-46': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-llava-gi.html',
+    'sky-47': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-llava-gi-02-question-through-inference.html',
+    'sky-48': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-newspulse-cs310.html',
+    'sky-49': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-newspulse-02-keep-the-run-together.html',
+    'sky-50': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-academic-writing-skill.html',
+    'sky-51': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-academic-writing-02-sentence-count.html',
     'osef': 'projects/osef-video-evidence.html',
     'llava-gi': 'projects/llava-gi.html',
     'cs496-evidence-agent': 'projects/cs496-support-evidence-gate.html',
@@ -65,11 +82,7 @@ def case(text, work):
     if work:
         text = re.sub(r'<p class="case-path-link">.*?</p>', '', text, count=1, flags=re.S)
         extra_cta = ''
-        if work.brief == 'spartina-studio':
-            extra_cta = '<a href="https://studio.spartina.tech/customize">Open live 3D studio ↗</a>'
-        elif work.brief == 'osef-video-evidence':
-            extra_cta = '<a href="https://arxiv.org/abs/2607.29401v3">arXiv v3 ↗</a>'
-        elif work.brief == 'zebra-techdocs':
+        if work.brief == 'zebra-techdocs':
             extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open the case register &amp; report ↗</a>'
         elif work.brief == 'weflow-harness':
             extra_cta = f'<a href="{WEFLOW_SEARCH_URL}">Search as a client or salesperson ↗</a>'
@@ -113,7 +126,7 @@ DRAWING_PATHS = {
     'table-cell-selection': ('07-operational-receipts#table-cell', 'Find the source table', 'Check the reporting period', 'Trace the value to its cell'),
     'reader-owned-rag': ('07-operational-receipts#reader-owned', 'Read the PDF', 'Find passages', 'Draft an answer in the browser'),
     'owned-generation': ('07-operational-receipts#cancel-in-flight', 'Start a draft', 'Cancel the request', 'Discard its late reply'),
-    'osef-inference': ('blog-osef-video-evidence#osef-paper-fig3', 'Compare recordings', 'Locate the action', 'Check the predicted steps'),
+    'osef-inference': ('blog-osef-video-evidence#osef-paper-fig3', 'Compare recordings', 'Locate the sequence', 'Check the predicted steps'),
     'llava-gi': ('blog-llava-gi#llava-gi-lora-pipeline-figure', 'Pair an image and a question', 'Generate an answer', 'Match it to the question'),
 }
 
@@ -134,7 +147,73 @@ READABLE_SEQUENCES = {
 }
 
 
+# Short introductions for readers opening an exported diagram directly. The
+# underlying technical drawing and its revision history remain available.
+FIGURE_GUIDES = {
+    'two-lifecycles': ('When does the server read the report?', 'The Python service can answer many questions from one saved index. Follow the report through indexing, then follow a question through search.'),
+    'browser-native': ('An early design for reading a PDF in the browser', 'This drawing records the original proposal. The PDF lab shows which steps run in the browser today.'),
+    'browser-operation': ('Which reply belongs on screen?', 'Open a second document while the first is loading. Follow the two document IDs to see how the controller handles a late reply.'),
+    'corpus-startup': ('When is the search index ready?', 'The server checks whether the index belongs to the files it was asked to serve. A mismatch stops startup.'),
+    'owned-generation': ('What happens when you cancel a draft?', 'The worker may still have a reply in flight. Follow the request ID to see which draft the page can display.'),
+    'reader-owned-rag': ('From one local PDF to a cited answer', 'Find the page where the browser reads the text. Then follow a passage through search and into the draft.'),
+    'structured-income-selection': ('Which quarter does the number describe?', 'Two figures can share a date and cover different periods. Check the column heading before you use either figure.'),
+    'table-cell-selection': ('One date, two income figures', 'A three-month total and a six-month total end on the same day. The row label alone cannot tell them apart.'),
+    'osef-inference': ('Which clip supports the plan?', 'The model returns one segment for the whole sequence. Follow the evidence that overlapping clips contribute to that choice.'),
+    'llava-gi': ('What does the model see twice?', 'An image and a question travel through the model together. The team also checked whether similar frames appeared in more than one data split.'),
+}
+
+
+def diagram_navigation(text, slug, *, exported=True):
+    """Keep a project return, its original note and a short path back home."""
+    title, intro = FIGURE_GUIDES[slug] if exported else ('', '')
+    if exported:
+        nav = re.search(r'<nav class="sp-ecosystem-bar[^"]*"[^>]*>.*?</nav>', text, re.S)
+        page, fragment = DRAWING_PATHS[slug][0].split('#')
+        note = f'{BOOK}{page}.html#{fragment}'
+    else:
+        nav = re.search(r'<div class="standalone-primary">.*?</nav>\s*</div>', text, re.S)
+        note = BOOK + ('blog-ac-03-l1-l6-recovery.html' if slug == 'agent-continue-architecture'
+                       else 'blog-zebra-02-versioned-triage.html')
+    if not nav:
+        raise ValueError('Missing diagram header for ' + slug)
+    project = re.search(r'href="(\.\./projects/[\w-]+\.html)"', nav[0])
+    if not project:
+        raise ValueError('Missing project return for ' + slug)
+    lab = re.search(r'href="(\.\./browser-rag/(?:notebook|inspector)\.html)"', nav[0])
+    action = ''
+    if lab:
+        label = 'PDF lab' if 'inspector' in lab[1] else 'Notebook'
+        action = f'<a href="{lab[1]}" target="_top">{label}</a>'
+    elif not exported:
+        product = ('https://spartina-technology.github.io/agent-continue/' if slug == 'agent-continue-architecture'
+                   else 'https://1235357.github.io/zebra-public-site-archive/')
+        label = 'Product guide' if slug == 'agent-continue-architecture' else 'Case archive'
+        action = f'<a href="{product}" target="_top">{label}</a>'
+    bar = (
+        '<nav class="portfolio-bar no-print" aria-label="Portfolio navigation">'
+        '<a class="author" href="../index.html" target="_top" aria-label="Zhentong (Tony) Ye · Portfolio home">'
+        '<img src="../assets/portrait/zhentong-ye.jpg" width="32" height="32" alt="">'
+        '<span>Zhentong <i>(Tony)</i> Ye</span></a>'
+        '<div class="scene-links">'
+        f'<a href="{project[1]}" target="_top">← Project</a>'
+        '<a href="../index.html#universe" target="_top">Map</a>'
+        f'{action}<a href="{note}" target="_top">Read the note ↗</a>'
+        '</div></nav>'
+    )
+    if not exported:
+        return text.replace(nav[0], bar, 1)
+    text = text.replace(nav[0], '', 1)
+    text = re.sub(r'(<body\b[^>]*>)', lambda m: m[0] + bar, text, count=1)
+    text = re.sub(r'<title>.*?</title>', lambda _: '<title>' + escape(title) + ' · Tony Ye</title>', text, count=1)
+    text = re.sub(r'<p class="subtitle">.*?</p>', '', text, count=1, flags=re.S)
+    heading = '<h1>' + escape(title) + '</h1>'
+    text = re.sub(r'<h1>.*?</h1>', lambda _: heading, text, count=1, flags=re.S)
+    return re.sub(
+        r'</h1>\s*</div>', lambda m: m[0] + '<p class="subtitle">' + escape(intro) + '</p>', text, count=1)
+
+
 def drawing_surface(text, slug):
+    text = diagram_navigation(text, slug)
     chapter, *steps = DRAWING_PATHS[slug]
     page, anchor = chapter.split('#')
     items = ''.join(f'<li>{escape(step)}</li>' for step in steps)
@@ -171,7 +250,7 @@ def reading_surface(text, filename, prefix):
         text = text.replace('</head>', sheets + '</head>', 1)
     else:
         text = text.replace('<body ', sheets + '<body ', 1)
-    if filename in {'index.html', 'agent-continue.html', 'privacy.html'}:
+    if filename == 'index.html':
         text = re.sub(
             r'<header class="site-header.*?</header>',
             lambda _: masthead(prefix),
@@ -243,9 +322,7 @@ def reading_surface(text, filename, prefix):
             '</nav>'
         )
         text = re.sub(r'<main\b[^>]*>', lambda m: m[0] + routes, text, count=1)
-    if filename == 'agent-continue.html':
-        text = text.replace('PART III · AGENT CONTINUE v6.7.0', 'Agent Continue v6.7.0 / Windows and Linux')
-    if filename in {'agent-continue.html', 'index.html', 'privacy.html'}:
+    if filename == 'index.html':
         text = text.replace('<span>Engineering notes.</span>', '')
     return text
 
@@ -260,7 +337,7 @@ def compose(root, stage, guard_path):
         'inter.woff2', 'Inter-OFL.txt',
         'resume.css', 'resume.js', 'case.css', 'case-cosmos.js', 'peek.css',
         'rough.js', 'rough-license.txt',
-        'sky.js', 'sky.css', 'sky-index.js', 'universe-graph.js',
+        'sky.js', 'sky-dynamics.js', 'sky.css', 'sky-index.js', 'universe-graph.js',
     ):
         install('showcase/' + name, name)
     for stem in ['orbit', *CASES, *(f'{slug}-flow' for slug in CASES)]:
@@ -319,12 +396,15 @@ def compose(root, stage, guard_path):
         lab = path.parent == stage / 'browser-rag' and path.name in {
             'index.html', 'systems-lab.html', 'notebook.html', 'inspector.html',
         }
-        explorer = path == stage / 'agent-continue.html' or (
-            path.parent == stage / 'agent-continue' and path.name in {'index.html', 'privacy.html'}
-        )
-        if lab or explorer:
-            s = reading_surface(s, path.name, '' if path.parent == stage else '../')
+        if lab:
+            s = reading_surface(s, path.name, '../')
         archify = path.parent == stage / 'figures' and path.name.endswith('.archify.html')
+        explorer = path.parent == stage / 'figures' and path.stem in {
+            'agent-continue-architecture', 'forge-docs-workflow'
+        }
+        if explorer:
+            s = diagram_navigation(s, path.stem, exported=False)
+            s = s.replace('</head>', '<link rel="stylesheet" href="../drawing.css"></head>', 1)
         if archify:
             s = drawing_surface(s, path.name.removesuffix('.archify.html'))
         if path == stage / 'figures' / 'sources.html':
@@ -332,7 +412,7 @@ def compose(root, stage, guard_path):
                 s = s.replace('href="../paper.css"', f'href="../paper.css?v={versions["paper.css"]}"', 1)
             if 'paper-variant.js' in versions:
                 s = s.replace('src="../paper-variant.js"', f'src="../paper-variant.js?v={versions["paper-variant.js"]}"', 1)
-        if archify or path == index or path.parent == stage / 'projects' or lab or explorer:
+        if archify or explorer or path == index or path.parent == stage / 'projects' or lab:
             s = re.sub(r'((?:data-sketch|data-peek-thumb|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"', new_link, s)
         path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'), encoding='utf8')

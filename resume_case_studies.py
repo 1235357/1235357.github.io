@@ -54,7 +54,7 @@ RESUME_CASE_STUDIES = (
             ('Human review', 'Before anyone sends a message', ORANGE),
         ),
         'actions': (
-            ('3D product customization', 'spartina-studio.html', True),
+            ('Follow an agent handoff', 'artisk-agent-product.html', True),
         ),
         'decisions_heading': 'What happens to a promising lead with an old email address?',
         'decisions': (
@@ -121,7 +121,7 @@ RESUME_CASE_STUDIES = (
         'period': '2026',
         'metrics': (
             ('3D preview', 'Inspect the case from several angles', GREEN),
-            ('PRs #97–#99', 'Lighting, camera opening and selection controls', BLUE),
+            ('PRs #97–#99', 'Page details, controls and model', BLUE),
             ('Separate tests', 'Viewer behavior and mold geometry', ORANGE),
         ),
         'actions': (
@@ -133,12 +133,12 @@ RESUME_CASE_STUDIES = (
             (
                 'Seeing the finish',
                 'Light moves across the back as the shopper rotates the case. A soft shadow helps show the curve along the edge.',
-                'I worked on the lighting and shadow in PR #97.',
+                'I added lighting and a soft contact shadow in PR #99.',
             ),
             (
                 'Seeing the opening',
-                'I worked on the shape around the camera, smooth rotation and the preview shown before artwork loads.',
-                'PRs #98 and #99 also covered the selection controls.',
+                'The same change models the camera opening and smooths the turn. The preview illustrates the shape. A physical fit check would require a sample.',
+                'I also changed the page description in #97 and the selection controls and empty product cards in #98.',
             ),
             (
                 'Checking the shape separately',
@@ -146,7 +146,7 @@ RESUME_CASE_STUDIES = (
                 'Separate tests check the dimensions of the opening and how the viewer responds.',
             ),
         ),
-        'boundary': 'Collaborating alongside Yingda Yu and the Spartina Technology team on the multi-brand storefront platform, I contributed 3D PBR lighting, soft contact shadows, parametric empty-case camera-opening mold details, smooth rotation transitions, editorial empty-card fallback, select hardening, and separate viewer-vs-mold regression checks across PRs #97, #98, and #99 (live at studio.spartina.tech/customize).',
+        'boundary': 'I split the tests for the viewer and the case geometry. A shopper can turn the case and check the artwork against the rim before choosing a design.',
     },
     {
         'slug': 'newspulse-cs310',
@@ -168,7 +168,7 @@ RESUME_CASE_STUDIES = (
         'decisions': (
             (
                 'Which headlines count?',
-                'The Python backtest trains on earlier dates, scores the decision day’s news and checks the outcome on a later trading day.',
+                'The backtest fits on earlier news dates, scores one day at a time and checks the outcome on a later trading day.',
                 'The comparison uses the same dates for a forecast that always predicts a rise.',
             ),
             (
@@ -182,7 +182,7 @@ RESUME_CASE_STUDIES = (
                 'Bundled fixtures run the full pipeline locally without requiring our team’s AWS stack.',
             ),
         ),
-        'boundary': 'For our Northwestern CS 310 team project, I wrote the Python walk-forward backtest (fitting strictly on prior dates and benchmarking against an always-up baseline to prevent lookahead leakage), built the stage-validated CLI, and published the standalone static demo with synthetic fixtures so anyone can reproduce the pipeline without our team AWS stack.',
+        'boundary': 'For our Northwestern CS 310 project, I wrote the Python walk-forward backtest, added checks to the command line and published a demo with sample news. I fit each rule on earlier dates. A full UTC day can still include news that arrived after the New York close.',
     },
     {
         'slug': 'browser-rag-evidence-inspector',
@@ -225,7 +225,7 @@ RESUME_CASE_STUDIES = (
         'short_name': 'Qwen Tool-Call Controller',
         'eyebrow': 'NORTHWESTERN CS 461 · PART IV',
         'title': 'Qwen2.5-3B Tool-Call Controller',
-        'subtitle': 'What happens when a model calls a tool with the wrong arguments? A Python controller checks each request before it runs.',
+        'subtitle': 'I gave Qwen a calculator. Could it work out which calculation the customer needed?',
         'role': 'Individual project · Northwestern',
         'period': 'Fall 2026',
         'metrics': (
@@ -244,16 +244,16 @@ RESUME_CASE_STUDIES = (
             ),
             (
                 'What if the tool is unavailable?',
-                'Python refuses the call and reports the failed check.',
-                'The original suite counted a correct refusal as a pass.',
+                'Python flags an invalid call so Qwen can try again.',
+                'On one of the seven tasks, the available tools could not do the calculation. Qwen passed by saying so.',
             ),
             (
                 'What can slip through?',
-                'The added tasks asked whether Qwen chose an appropriate tool.',
-                'Seven passed. In the other three, the request was well formed but the tool choice was wrong.',
+                'I checked the inputs to each step on ten more tasks.',
+                'Seven passed. The other three returned incorrect numbers with no tool errors.',
             ),
         ),
-        'boundary': 'With the Python controller, the system passed all seven original tests. Then I tried ten more tasks. It passed seven. A call can have perfectly valid arguments and still ask the wrong tool to do the job. For this solo CS 461 project at Northwestern, I kept Qwen2.5-3B-Instruct frozen and changed how Python handled its requests.',
+        'boundary': 'With the Python controller, the system passed all seven original tests. Then I tried ten more tasks. It passed seven. One calculation charged a per-item cost only once per row. I could see where the calculation went wrong because the controller recorded the inputs to each step. The model weights stayed fixed.',
     },
     {
         'slug': 'cs496-support-evidence-gate',

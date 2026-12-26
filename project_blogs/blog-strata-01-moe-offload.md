@@ -85,7 +85,7 @@ Run the same prompt twice. Record the time to the first token separately from th
 
 ## Where Strata stores the weights {#3-applied-in-my-project}
 
-At Spartina Technology, Yingda Yu and I worked on [Strata’s two-node setup](projects/heterogeneous-systems.html). The standby machine paired a 24 GiB RTX A5000 with 250 GiB of host DDR5. That pairing motivated the first estimate. The slot sizes and cache costs in the second calculation come from the browser simulator. To find out which layout generates tokens faster on the workstation, we’d have to time both runs.
+At Spartina Technology, I worked on [Strata’s two-node setup](projects/heterogeneous-systems.html). The standby machine paired a 24 GiB RTX A5000 with 250 GiB of host DDR5. That pairing motivated the first estimate. The slot sizes and cache costs in the second calculation come from the browser simulator. To find out which layout generates tokens faster on the workstation, we’d have to time both runs.
 
 At 240 slots the simulator uses 24,548 MiB. Only 16 MiB remain. Slot 241 would exceed the budget by 46 MiB. [Chapter 2](blog-strata-02-kv-mtp-262k.html) explores what happens when the conversation grows.
 

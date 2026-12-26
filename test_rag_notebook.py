@@ -50,6 +50,7 @@ class RAGNotebookAndClearPaperTest(unittest.TestCase):
             'notebook.html',
             'notebook.css',
             'notebook-corpus.mjs',
+            'notebook-expectations.mjs',
             'notebook-engine.mjs',
             'notebook-app.mjs',
         ):

@@ -50,7 +50,7 @@ The third message, P2, says “The rollback owner will review the migration.” 
 
 ## How WeFlow checks access to a room {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow and PowerContext. Their chat search checks room access first. A separate tool for searching local Markdown files gives extra points to matching project paths.
+WeFlow checks room access before it ranks search results. A separate tool for searching local Markdown files gives extra points to matching project paths.
 
 I built the test harness and the three sample passages. In [Systems Lab](browser-rag/systems-lab.html#sl-context-scope), leave **Project preference** and **Allowed room** on Packaging. Change **Ranking bonus** to 4× and click **Compare searches**. Packaging now leads 8 to 6. Look at the second row. Anyone who can see that list can still read the Training message.
 

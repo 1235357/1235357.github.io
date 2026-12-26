@@ -6,6 +6,12 @@ from project_paths import WEFLOW_CHATS_URL, WEFLOW_SEARCH_URL
 
 BOOK = 'https://1235357.github.io/agent-delivery-handbook/notes/'
 
+# Keep the recorded order in the demo, the case and its small-screen fallback.
+# The no-tools baseline and the full controller ran on the same seven tasks.
+# The ten additional tasks are a different set. An expected refusal counts.
+QWEN_RUNS = ((False,) * 7, (True,) * 7, tuple(i not in (4, 5, 7) for i in range(1, 11)))
+
+
 BRUSH_UNDERLINE_SVG = (
     '<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true">'
     '<path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg>'
@@ -58,10 +64,10 @@ class Work:
 
 
 CLUSTER_LABELS = {
-    'agents': 'Agents',
-    'frontend': 'Frontend & 3D',
-    'rag': 'RAG & Triage',
-    'research': 'Research',
+    'agents': 'Tool use',
+    'frontend': 'Human handoff',
+    'rag': 'Evidence',
+    'research': 'Evaluation',
 }
 
 
@@ -129,16 +135,16 @@ WORK = (
     Work(
         key='agent-continue',
         title='Agent Continue',
-        subject='Cross-OS agent runtime',
+        subject='Agent runtime',
         brief='agent-continue',
         chapter='blog-ac-03-l1-l6-recovery',
-        role='I started Agent Continue and worked with coding agents on its Windows bridge. I wanted to see exactly where a command stopped on its way from the browser to Linux. Yingda Yu built the multi-chat scheduler.',
+        role='I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. Follow one command to see where it stops.',
         question='Why did the command stop?',
-        toggle=('Key rejected (403)', 'Paused lock (423)', 'SSH check'),
+        toggle=('Key rejected (403)', 'Paused (423)', 'SSH check'),
         states=(
-            ('Windows rejected the browser key.', 'Windows answered the health check. The next request failed at the key check, before Linux received a command.'),
-            ('The key worked, then policy paused it.', 'A paused bridge blocks the tool call with 423. The diagnostic report can still arrive with HTTP 200.'),
-            ('Local hops passed; OpenSSH timed out.', 'Browser, relay, and Windows Bridge cleared their checks. The stall sits in the OpenSSH tunnel to Linux.'),
+            ('Windows rejected the browser key.', 'The Windows bridge answered /readyz. When the browser asked for /ext/status, the same bridge replied with invalid_extension_token.'),
+            ('The operator paused commands.', 'A paused bridge blocks the tool call with 423. The diagnostic report can still arrive with HTTP 200.'),
+            ('OpenSSH timed out.', 'The browser paired with the Windows bridge. The next check timed out before Linux could answer.'),
         ),
         link=('v6.7.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
         cluster='agents',
@@ -155,67 +161,62 @@ WORK = (
     Work(
         key='weflow-harness',
         title='WeFlow-Harness',
-        subject='Chat permissions',
+        subject='Memory and access',
         brief='weflow-harness',
-        chapter='blog-weflow-09-project-hint-and-scope',
-        role='I worked on search permissions and built a browser lab for WeFlow, a team assistant by Yingda Yu and the Spartina contributors.',
+        chapter='blog-weflow-02-rbac-ledger',
+        role='I worked on how WeFlow limits a team assistant’s search to the conversations a person can open. Change the reader and watch which dates survive.',
         question='Who can see the shipping date?',
         toggle=tuple(reader[0] for reader in WEFLOW_READERS),
         states=tuple(reader[2:] for reader in WEFLOW_READERS),
         link=('Switch chats in WeFlow', WEFLOW_CHATS_URL),
-        cluster='agents',
+        cluster='rag',
         color='#9e3b28',
         pigment='#f3ded9',
         tag_context='A customer asks when an order will ship.',
         tag_example='Two chats mention different dates.',
         tag_idea='Check who can read each message before using it.',
-        tag_verified='The lab uses sample chats. The case traces a search in Python.',
+        tag_verified='The lab filters sample chats first. In a Python test, 40 private matches crowded out one public message.',
         live_demo=('Compare permissions', 'browser-rag/systems-lab.html'),
-        note_n=19,
-        note_title='Two teams, two release dates',
-        note_preview='A search can put the right chat first and still show a private message underneath.',
+        note_n=12,
+        note_title='Permissions before ranking',
+        note_preview='If 40 private hits fill the list, can the customer still find a public message?',
     ),
     Work(
-        key='spartina-studio',
-        title='Spartina Studio',
-        subject='3D WebGL & React UI',
-        brief='spartina-studio',
-        chapter='06-evaluation-labels-before-scores',
-        role='I worked on lighting, shadows and the shape of the camera rim in Spartina’s Three.js viewer. Rotate the case and watch the highlight move along its edge.',
-        question='How high is the rim around the camera?',
-        toggle=('Flat 2D mockup', 'Light and shadow', 'Rim shape'),
+        key='qwen-tool-call-controller',
+        title='Qwen Tool Controller',
+        subject='Tool evaluation',
+        brief='qwen-tool-call-controller',
+        chapter='qwen-serving-cutover',
+        note_fragment='#worked-trace-frozen-qwen25-3b-0-7-7-7',
+        role='I built a Python controller that lets Qwen call tools and reuse the results. I checked the answers against reference calculations.',
+        question='How can every tool run and the answer still be wrong?',
+        toggle=('Model alone', 'With tools', 'New tasks'),
         states=(
-            ('A flat back view hides edge depth and glare.', 'Without directional lighting or contact shadows, curved case edges and raised camera lips look flat.'),
-            ('The reflection moves as you turn the case.', 'Watch the light slide along the edge. The shape stays fixed.'),
-            ('Check the raised edge around the opening.', 'A change to the lighting should leave these dimensions alone.'),
+            ('The model missed all seven.', 'Qwen had to read a table and do the math in its reply. In one run it listed only 19 of the 40 prices it needed.'),
+            ('The same seven now pass.', 'Python did the arithmetic. The model could reuse a whole column by name. One correct response was to decline a calculation the tools couldn’t perform.'),
+            ('Three answers were wrong.', 'All three ran without a tool error. On one task the agent charged a cost once per order. It should have charged it once per item.'),
         ),
-        link=('Open live 3D studio', 'https://studio.spartina.tech/customize'),
-        cluster='frontend',
+        link=('See the comparison', 'projects/qwen-tool-call-controller.html#case-state-0'),
+        cluster='agents',
         color='#155e4a',
-        pigment='#d7ebe4',
-        tag_context='A flat photo hides the height of the camera rim.',
-        tag_example='A longer shadow can make the same rim look taller.',
-        tag_idea='Check the shape separately from how the light hits it.',
-        tag_verified='Our team merged the viewer and rim changes in PRs #97–99.',
-        live_demo=('Live 3D studio', 'https://studio.spartina.tech/customize'),
-        note_n=6,
-        note_title='Can a shadow tell you how high the rim is?',
-        note_fragment='#camera-rim',
-        note_preview='Move the light. The shadow changes length, even though the edge around the camera stays the same height.',
+        pigment='#dceee8',
+        note_n=30,
+        note_title='One cost per item or per order?',
+        note_preview='Try one book, then three. The second order reveals a mistake the first one hides.',
     ),
     Work(
         key='nvidia-rag',
         title='Financial RAG',
-        subject='Citation & table search',
+        subject='Grounded answers',
         brief='financial-rag',
         chapter='09-structured-data-rag',
         role='A search can find the right table and still quote last year’s figure. I built a search service and a PDF viewer so readers can check the number against its column heading.',
         question='How much of each dollar came from Compute?',
-        toggle=('FY2025', 'FY2024', 'Omit Cloud'),
+        toggle=('FY2025', 'FY2024', 'Omit Cloud in 2025'),
         states=(
             ('Compute brought in about 76 cents of every dollar.', 'In 2025, Compute earned $11,240 million. Add all three divisions in the same column to get $14,820 million.'),
             ('A year earlier, Compute brought in 69 cents per dollar.', 'Move one column to the right. Both figures change. Compute earned $6,530 million out of $9,410 million.'),
-            ('Leave out Cloud and Compute suddenly looks bigger.', 'Compute earned the same amount. We left $1,390 million out of the total, so 83.69% describes just two divisions.'),
+            ('Leave out Cloud and Compute suddenly looks bigger.', 'Compute earned the same amount. This example leaves $1,390 million out of the total. The older notebook showed two rows but actually added all three.'),
         ),
         link=('Open PDF lab', 'browser-rag/inspector.html'),
         cluster='rag',
@@ -224,49 +225,46 @@ WORK = (
         tag_context='Financial tables place multiple years and divisions in one grid.',
         tag_example='Dropping one row shifts revenue share from 75.84% to 83.69%.',
         tag_idea='Keep column headers, unit lines, and exact PDF spans intact.',
-        tag_verified='64-document, 48-query notebook eval and live PDF inspector.',
+        tag_verified='An older notebook used 2025 twice. Reading the right column changed the 2024 share from 75.84% to 69.39%.',
         live_demo=('RAG notebook', 'browser-rag/notebook.html'),
         note_n=9,
         note_title='Arithmetic on the wrong rows',
     ),
     Work(
-        key='osef-video',
-        title='OSEF · arXiv v3',
-        subject='Video evidence research',
-        brief='osef-video-evidence',
-        chapter='blog-osef-video-evidence',
-        role='A step in a video can span two clips. In my first-author study, I combined evidence from overlapping clips and checked how rounding the start and end times changed the result.',
-        question='Which video clip actually proves the plan?',
-        toggle=('Whole-video summary', 'Compatible-Mass pooling', '16-bin vs raw timestamps'),
+        key='agent-review',
+        title='DebateEngine',
+        subject='Multi-agent review',
+        brief='debate-engine',
+        chapter='blog-debate-engine-02-quorum-and-partial-review',
+        role='I co-developed DebateEngine to preserve objections from other agents. Change which reviewers finish and see what reaches the judge.',
+        question='Can two replies leave the judge with nothing?',
+        toggle=('A + B', 'B unreadable', 'Both unreadable', 'Two timeouts'),
         states=(
-            ('Single-peak scoring picks Video 2 (0.31) and misses consensus.', 'Scoring each clip alone ignores two overlapping Video 1 clips that support the same action plan.'),
-            ('Overlapping Video 1 clips pool to 0.59 and beat 0.31.', 'Without retraining, Compatible-Mass raises joint plan-and-interval accuracy by +2.40 to +6.79 percentage points across four cohorts.'),
-            ('Fixed predictions flip winner when timestamps are unsnapped.', 'On Narrated Instructional Videos (NIV) at 0.5 overlap ratio (IoU), 16-bin rounding gives +2.40 percentage points (29.33% vs 26.93%). Raw timestamps reverse that to −3.10 points (16.32% vs 19.42%).'),
+            ('The judge sees the disagreement.', 'A and B returned readable critiques. C timed out. The judge can compare both proposals.'),
+            ('Two replies, one proposal.', 'B still counts toward the minimum of two replies. The judge can read only A’s proposal.'),
+            ('Two replies, no usable critique.', 'Both replies count. Neither supplied the fields the judge needs, so the program stops before asking for a verdict.'),
+            ('One reply falls short.', 'A’s proposal is readable. The system returns it for review without calling the judge.'),
         ),
-        link=('arXiv v3', 'https://arxiv.org/abs/2607.29401v3'),
+        link=('See the review trace', 'https://1235357.github.io/debate-engine/?reply=neither#replay'),
         cluster='research',
         color='#7d5612',
-        pigment='#efe3ca',
-        tag_context='Planners guess steps from text while missing the proving clip.',
-        tag_example='A 0.31 peak clip beats two overlapping Video 1 clips (0.30 + 0.29).',
-        tag_idea='Pool overlapping clips (overlap ratio IoU >= 0.5) for one plan.',
-        tag_verified='+2.40 to +6.79 percentage points; 16-bin vs raw reversal audited.',
-        live_demo=('Reference audit note', BOOK + 'blog-osef-03-reference-sensitivity.html'),
-        note_n=43,
-        note_title='Finding the clip behind a plan',
+        pigment='#f5e7c6',
+        note_n=40,
+        note_title='When a reviewer drops out',
+        note_preview='A missing critique and a vote of confidence leave very different records.',
     ),
     Work(
         key='forge-docs',
         title='Forge × Zebra',
-        subject='Forward-deployed triage',
+        subject='Support handoff',
         brief='zebra-techdocs',
         chapter='blog-zebra-02-versioned-triage',
         role='I helped our Northwestern Forge team trace support questions to the manuals developers used. In a separate CS 496 project, I built a prototype that checks device requirements before drafting advice.',
         question='Can this scanner read the words on a label?',
         toggle=tuple(mode['label'] for mode in ZEBRA_DEMO),
         states=tuple((mode['strong'], mode['text']) for mode in ZEBRA_DEMO),
-        link=('v1.0.1 Archive · 682-thread census & 54 cases', 'https://1235357.github.io/zebra-public-site-archive/'),
-        cluster='rag',
+        link=('See the support agent', 'projects/cs496-support-evidence-gate.html'),
+        cluster='frontend',
         color='#334268',
         pigment='#e1e5f0',
         tag_context='An app needs to copy the words from a shipping label.',
@@ -282,29 +280,21 @@ WORK = (
 
 # Store each flagship relationship once so every case study has symmetric neighbours.
 EDGES = (
-    ('agent-continue', 'weflow-harness', 'Access control'),
-    ('weflow-harness', 'spartina-studio', 'Live product craft'),
-    ('spartina-studio', 'nvidia-rag', 'Visual inspection'),
-    ('nvidia-rag', 'osef-video', 'Citation grounding'),
-    ('osef-video', 'forge-docs', 'Benchmark & doc triage'),
-    ('forge-docs', 'agent-continue', 'Device checks'),
+    ('agent-continue', 'weflow-harness', 'Access'),
+    ('weflow-harness', 'nvidia-rag', 'Retrieval'),
+    ('nvidia-rag', 'forge-docs', 'Source checks'),
+    ('forge-docs', 'agent-review', 'Review'),
+    ('agent-review', 'qwen-tool-call-controller', 'Evaluation'),
+    ('qwen-tool-call-controller', 'agent-continue', 'Execution'),
 )
 
 SATELLITES = (
-    ('debate-engine', 'DebateEngine & ReviewReceipt', 'projects/debate-engine.html', 'debate-engine.svg',
-     'Multi-agent typed critique (PyPI v0.2.0 with JerryshuaiwuDong) plus independent order-masked blind voting in React and Hono.'),
-    ('cs496-support-evidence-gate', 'CS 496 Evidence Gate', 'projects/cs496-support-evidence-gate.html', 'cs496-support-evidence-gate.svg',
-     'Independent Python three-valued precondition gate that halts drafting on missing or unmet scanner versions with offline receipts.'),
-    ('browser-rag-evidence-inspector', 'CS 381 PDF Inspector', 'projects/browser-rag-evidence-inspector.html', 'browser-rag-evidence-inspector.svg',
-     'Northwestern CS 381 browser architecture isolating document and request IDs so stale async replies never highlight the wrong PDF.'),
-    ('qwen-tool-call-controller', 'CS 461 Qwen Controller', 'projects/qwen-tool-call-controller.html', 'qwen-tool-call-controller.svg',
-     'Solo Python tool-call controller around frozen Qwen2.5-3B-Instruct that lifted fixed-suite accuracy from 0/7 to 7/7.'),
-    ('newspulse-cs310', 'NewsPulse', 'projects/newspulse-cs310.html', 'newspulse-cs310.svg',
-     'Northwestern CS 310 walk-forward news sentiment backtest with strict temporal cutoffs and a standalone static replay demo.'),
-    ('llava-gi', 'LLaVA-GI', 'projects/llava-gi.html', 'llava-gi.svg',
-     'Wenzhou-Kean research collaboration auditing duplicate endoscopy frames in Kvasir-VQA and running LLaVA-13B adapter evaluations.'),
-    ('wku-overseas-lead-qualification', 'Overseas Lead Scorecard', 'projects/wku-overseas-lead-qualification.html', 'wku-overseas-lead-qualification.svg',
-     'Weighted proof-of-concept buyer scorecard and review dashboard separating product fit from stale contact quality.'),
+    ('cs496-support-evidence-gate', 'Support agent', 'projects/cs496-support-evidence-gate.html', 'cs496-support-evidence-gate.svg',
+     'I built a prototype that asks for missing device information before it recommends a fix.'),
+    ('browser-rag-evidence-inspector', 'PDF inspector', 'projects/browser-rag-evidence-inspector.html', 'browser-rag-evidence-inspector.svg',
+     'When you switch documents, a late reply should stay with the PDF you searched.'),
+    ('wku-overseas-lead-qualification', 'Outreach review', 'projects/wku-overseas-lead-qualification.html', 'wku-overseas-lead-qualification.svg',
+     'A promising buyer has an outdated contact address. The agent needs a separate decision before sending anything.'),
 )
 
 PROFILE = 'https://www.linkedin.com/in/tony-zhentong-ye/'
@@ -320,17 +310,14 @@ SKY_ANCHORS = (
     'lab-notebook',
     'agent-continue',
     'weflow-harness',
-    'spartina-studio',
     'nvidia-rag',
-    'osef-video',
     'forge-docs',
     'artisk-agent-product',
     'browser-rag-evidence-inspector',
     'cs496-support-evidence-gate',
+    'agent-review',
     'debate-engine',
     'heterogeneous-systems',
-    'llava-gi',
-    'newspulse-cs310',
     'qwen-tool-call-controller',
     'wku-overseas-lead-qualification',
 )
@@ -356,7 +343,7 @@ def masthead(prefix=''):
       <img src="{prefix}assets/portrait/zhentong-ye.jpg" width="32" height="32" alt="">
       <span>Zhentong <i>(Tony)</i> Ye</span></a>
     <nav aria-label="Main navigation">
-      <a href="{prefix}index.html#universe">Universe</a>
+      <a href="{prefix}index.html#universe">Agent map</a>
       <a href="{prefix}index.html#projects">Work</a>
       <a href="{prefix}index.html#background">Experience</a>
       <a href="{prefix}index.html#labs">Labs</a>
@@ -371,12 +358,12 @@ def page(title, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>{escape(title)}</title><meta name="theme-color" content="#fbfaf8">
-<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. Explore my AI and frontend work. Trace a stalled command, check a figure against its source, or turn a 3D phone case in the light.">
+<meta name="description" content="Zhentong (Tony) Ye, Northwestern MSCS. I build AI agents. Explore my work on tool use, team memory, agent evaluation and human review.">
 {PAPER_BOOT_SCRIPT}
 <link rel="preload" href="newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="resume.css"><link rel="stylesheet" href="peek.css"><link rel="stylesheet" href="sky.css">
 <noscript><style>.toggle,.switches,.studio-controls{{display:none}}</style></noscript>
-<script defer src="sky-index.js"></script><script defer src="universe-graph.js"></script><script defer src="rough.js"></script><script defer src="resume.js"></script><script defer src="sky.js"></script></head>
+<script defer src="sky-index.js"></script><script defer src="universe-graph.js"></script><script defer src="rough.js"></script><script defer src="resume.js"></script><script defer src="sky-dynamics.js"></script><script defer src="sky.js"></script></head>
 <body class="folio"><a class="skip" href="#main-content">Skip to content</a>
 {masthead()}
 <main class="wrap" id="main-content">{body}</main>
@@ -398,13 +385,13 @@ def observatory():
       <div class="sky-anchors" hidden aria-hidden="true">{anchors}</div>
       <div class="sky-head">
         <div class="sky-head-copy">
-          <h2>Knowledge universe</h2>
-          <span class="sky-count">6 projects · 51 notes</span>
+          <h2>AI agent universe</h2>
+          <span class="sky-count">6 demos · 42 notes</span>
         </div>
         <div class="sky-lenses" role="group" aria-label="Focus the map on a skill or see all projects">
           <button type="button" data-lens="all" aria-pressed="true">All</button>
           <div class="sky-story-pills" role="group" aria-label="Choose a project path"></div>
-          <button type="button" data-lens="research" aria-pressed="false">Research</button>
+          <button type="button" data-lens="research" aria-pressed="false">Evaluation</button>
         </div>
       </div>
       <div class="sky-shell">
@@ -429,13 +416,14 @@ def observatory():
               <div class="sky-window" hidden>
                 <canvas tabindex="0" aria-label="Project map. Enter opens the selection. Scroll to zoom, drag to rotate. Use arrow keys to rotate, Shift and arrows to pan, plus and minus to zoom, zero to fit, R to reset and Space to pause. All entries are in the menu after the controls." aria-controls="sky-selection"></canvas>
                 <div class="sky-hint" hidden></div>
-                <div class="sky-scale" aria-hidden="true"><span></span></div>
+                <div class="sky-scale" aria-hidden="true" hidden><svg viewBox="0 0 96 60" width="96" height="60"></svg></div>
                 <div class="sky-3d-badge" aria-hidden="true">Scroll inside map to zoom · Drag to tilt 3D</div>
               </div>
               <button class="sky-open-selection" type="button" aria-controls="sky-selection"><span></span> <b>Details ↓</b></button>
               <div class="sky-tools" role="group" aria-label="Universe controls" hidden>
                 <button type="button" class="motion">Pause</button>
-                <button type="button" class="core-mode" aria-pressed="false" title="Switch central three-body star choreography">Core: Trinary</button>
+                <button type="button" class="core-mode" aria-pressed="false" title="Show three stars tracing a figure eight">Triple orbit</button>
+                <button type="button" class="sky-rate" aria-label="Orbit speed 1×. Switch to 2×">Speed 1×</button>
                 <div class="sky-zoom" role="group" aria-label="Map zoom">
                   <button type="button" class="out" aria-label="Zoom out">−</button>
                   <button type="button" class="fit" aria-label="Reset zoom and position" title="Fit all orbits">100%</button>
@@ -457,9 +445,10 @@ def observatory():
             <span>Moon · Project or lab</span>
             <span>Asteroid · Note</span>
             <span>Beacon · Education</span>
-            <span>Comet · Bridge</span>
+            <span class="map-comet-key">Comet · Linked note</span>
+            <span class="map-inset-key">Zoom in to see your position in the blue frame. Select the percentage to fit all orbits.</span>
           </div></details>
-          <nav class="static-choices" aria-label="Direct project links"><a href="#agent-continue">Trace a stalled command →</a><a href="#nvidia-rag">Check a financial figure →</a><a href="#spartina-studio">Try a 3D preview →</a><a href="https://1235357.github.io/agent-delivery-handbook/notes/">Read the engineering notes ↗</a></nav>
+          <nav class="static-choices" aria-label="Direct project links"><a href="#agent-continue">Trace a stalled command →</a><a href="#weflow-harness">Check message access →</a><a href="#qwen-tool-call-controller">Follow a calculation →</a><a href="#nvidia-rag">Check a financial figure →</a><a href="#agent-review">Trace a review →</a><a href="#forge-docs">Compare manuals →</a><a href="https://1235357.github.io/agent-delivery-handbook/notes/">Read the engineering notes ↗</a></nav>
           <select class="sky-jump" aria-label="Jump to any project, lab, or chapter"></select>
           <div class="sky-details" aria-live="polite"></div>
         </aside>
@@ -481,7 +470,7 @@ def replay(i):
       <div class="picture">
         <ol class="route route-5">
           <li class="pass"><small>Browser</small><b><span>Ext<i> · </i></span>Sent</b></li>
-          <li class="pass"><small>Relay</small><b><span>200<i> · </i></span>Key OK</b></li>
+          <li class="pass"><small>/readyz</small><b><span>200<i> · </i></span>Ready</b></li>
           <li class="pass" data-replay-bridge><small>Windows Bridge</small><b><span>200<i> · </i></span>Paired</b></li>
           <li class="idle" data-replay-ssh><small>OpenSSH</small><b>Untested</b></li>
           <li class="idle" data-replay-linux><small>Linux</small><b>Untested</b></li>
@@ -489,7 +478,7 @@ def replay(i):
       </div>
       <p class="explain"><strong>Windows accepted the re-paired browser key.</strong> <span>Run the SSH probe next to verify Linux reachability.</span></p>
     </div>
-    <button class="try-again" type="button" hidden>Re-pair browser key →</button>'''
+    <button class="try-again" type="button" hidden>After pairing the key →</button>'''
 
 
 def diagram(i, state):
@@ -497,15 +486,15 @@ def diagram(i, state):
         if state == 0:
             steps = (
                 ('Browser', 'Ext · Sent', 'pass'),
-                ('Relay', '200 · Routed', 'pass'),
-                ('Windows Bridge', '403 · Denied', 'stop'),
+                ('/readyz', '200 · Ready', 'pass'),
+                ('/ext/status', '403 · Denied', 'stop'),
                 ('OpenSSH', 'Skipped', 'idle'),
                 ('Linux', 'Untested', 'idle'),
             )
         elif state == 1:
             steps = (
                 ('Browser', 'Ext · Sent', 'pass'),
-                ('Relay', '200 · Key OK', 'pass'),
+                ('/readyz', '200 · Ready', 'pass'),
                 ('Windows Bridge', '423 · Paused', 'stop'),
                 ('OpenSSH', 'Skipped', 'idle'),
                 ('Linux', 'Untested', 'idle'),
@@ -513,7 +502,7 @@ def diagram(i, state):
         else:
             steps = (
                 ('Browser', 'Ext · Sent', 'pass'),
-                ('Relay', '200 · Key OK', 'pass'),
+                ('/readyz', '200 · Ready', 'pass'),
                 ('Windows Bridge', '200 · Active', 'pass'),
                 ('OpenSSH', 'SSH · Timeout', 'stop'),
                 ('Linux', 'Untested', 'idle'),
@@ -535,48 +524,19 @@ def diagram(i, state):
         </div>'''
 
     if i == 2:
-        mode_meta = (
-            ('mode-2d', 0, 0, 'Flat 2D back print', 'No glare · No contact shadow', 'Unchecked'),
-            ('mode-pbr', -22, 10, '3D PBR + soft contact shadow', 'Specular glare + smooth rotation', 'Viewer checks PASS'),
-            ('mode-mold', 26, 13, 'Parametric camera-rim mold', 'Raised rim lip + camera opening', 'Viewer & mold split PASS'),
+        run = QWEN_RUNS[state]
+        passed, total = sum(run), len(run)
+        label = '10 new tasks' if state == 2 else '7 original tasks'
+        dots = ''.join(
+            f'<i class="{"hit" if ok else "miss"}">{"✓" if ok else "×"}</i>'
+            for ok in run
         )
-        cls, yaw, pitch, mode_title, detail_note, check_note = mode_meta[state]
-        controls = '' if state == 0 else f'''<div class="studio-controls">
-            <label><span>Tilt angle</span>
-              <input type="range" class="studio-angle" min="-36" max="36" value="{yaw}" aria-label="Adjust 3D phone case angle">
-              <output class="studio-deg">{yaw}°</output>
-            </label>
-            <div class="studio-presets" role="group" aria-label="Angle presets">
-              <button type="button" class="studio-preset" data-yaw="-28" data-pitch="10">Left edge</button>
-              <button type="button" class="studio-preset" data-yaw="0" data-pitch="4">Front</button>
-              <button type="button" class="studio-preset" data-yaw="28" data-pitch="13">Camera rim</button>
-            </div>
-          </div>'''
-        return f'''<div class="studio-3d {cls}" style="--yaw:{yaw}deg;--pitch:{pitch}deg;--glare-x:{50 + yaw * 1.1:.1f}%;--shadow-x:{-yaw * 0.45:.1f}px">
-          <div class="studio-stage" data-interactive="{str(state != 0).lower()}">
-            <div class="phone-case" aria-hidden="true">
-              <div class="case-edge"></div>
-              <div class="case-face">
-                <div class="case-glare"></div>
-                <div class="camera-island">
-                  <div class="camera-rim"></div>
-                  <span class="lens l1"></span>
-                  <span class="lens l2"></span>
-                  <span class="flash"></span>
-                </div>
-                <div class="case-art"><span>SPARTINA</span><small>{escape(mode_title)}</small></div>
-              </div>
-            </div>
-            <div class="contact-shadow" aria-hidden="true"></div>
-          </div>
-          <div class="studio-readout">
-            <div class="studio-badges">
-              <span class="studio-pill">{escape(detail_note)}</span>
-              <span class="studio-pill is-check">{escape(check_note)}</span>
-            </div>
-            {controls}
-          </div>
-        </div>'''
+        return (
+            f'<div class="call-report"><small>Qwen2.5-3B · {label}</small>'
+            f'<p><b>{passed}</b> of {total} passed</p>'
+            f'<div class="call-grid" aria-hidden="true">{dots}</div>'
+            f'<span>{("Plain prompt · no tools", "Python tools and controller", "Missed tasks 4, 5 and 7")[state]}</span></div>'
+        )
 
     if i == 3:
         if state == 0:
@@ -613,54 +573,18 @@ def diagram(i, state):
         </div>'''
 
     if i == 4:
-        if state == 0:
-            return '''<div class="osef-demo">
-              <div class="clip-track">
-                <small>Video 1 · Two overlapping cuts (unpooled)</small>
-                <div class="track-rail">
-                  <span class="clip-bar is-muted" style="left:6%;width:42%">[1,7] · 0.30</span>
-                  <span class="clip-bar is-muted is-low" style="left:6%;width:49%">[1,8] · 0.29</span>
-                </div>
-              </div>
-              <div class="clip-track">
-                <small>Video 2 · Single peak candidate (top pick)</small>
-                <div class="track-rail">
-                  <span class="clip-bar is-win" style="left:36%;width:30%">Video 2 · 0.31</span>
-                </div>
-              </div>
-              <div class="osef-summary"><span>Single-peak picks <strong>Video 2 (0.31)</strong></span><span>Overlap ignored</span></div>
-            </div>'''
-        if state == 1:
-            return '''<div class="osef-demo">
-              <div class="clip-track">
-                <small>Video 1 · Compatible-Mass pooled (IoU 6/7 &gt;= 0.5)</small>
-                <div class="track-rail">
-                  <span class="clip-bar is-pool" style="left:6%;width:52%">0.30 + 0.29 = 0.59 · Video 1</span>
-                </div>
-              </div>
-              <div class="clip-track">
-                <small>Video 2 · Single peak candidate</small>
-                <div class="track-rail">
-                  <span class="clip-bar is-muted" style="left:36%;width:30%">Video 2 · 0.31</span>
-                </div>
-              </div>
-              <div class="osef-summary"><span><strong>0.59 &gt; 0.31</strong> without retraining</span><span>4 cohorts: <strong>+2.40 to +6.79 pts</strong></span></div>
-            </div>'''
-        return '''<div class="osef-demo">
-          <div class="endpoint-grid">
-            <div class="ep-card is-pos">
-              <small>16-bin rounded grid · 3-step NIV</small>
-              <strong>+2.40 pts</strong>
-              <span>Pooled 29.33% vs single 26.93%</span>
-            </div>
-            <div class="ep-card is-neg">
-              <small>Raw continuous timestamps · same predictions</small>
-              <strong>−3.10 pts</strong>
-              <span>Pooled 16.32% vs single 19.42%</span>
-            </div>
-          </div>
-          <div class="osef-summary"><span>Frozen model weights · 0.5 overlap ratio</span><span>Rounding convention alone flips winner</span></div>
-        </div>'''
+        # Keep qualifying calls distinct from structured critiques, just like the demo.
+        label = ('Disagrees', 'Unreadable', 'Unreadable', 'Timed out')[state]
+        result = ('Reads A and B', 'Reads A only', 'Skipped', 'Skipped')[state]
+        count = ('2 count · 2 readable', '2 count · 1 readable', '2 count · 0 readable', '1 counts · 1 readable')[state]
+        def row(agent, text, color):
+            return f'<div class="{color}"><b>{agent}</b><span>{text}</span></div>'
+        return ('<div class="rooms verdict-path"><div class="room-prompt">'
+                f'<small>Sample review · {count}</small>'
+                f'<strong>Judge · {result}</strong></div>'
+                + row('Agent A', 'Unreadable' if state == 2 else 'Proposal ready', 'warn' if state == 2 else 'open')
+                + row('Agent B', label, ('open', 'warn', 'warn', 'stop')[state])
+                + row('Agent C', 'Timed out', 'stop') + '</div>')
 
     # i == 5: Changing the manual never changes the reported device facts.
     mode = ZEBRA_DEMO[state]
@@ -698,8 +622,29 @@ def panel(i, w):
         for n, (a, b) in enumerate(w.states)
     )
     cluster_name = CLUSTER_LABELS.get(w.cluster, w.cluster)
-    switch_label = {'agent-continue': 'Starting condition', 'weflow-harness': 'Who’s asking?',
-                    'forge-docs': 'Compare manuals'}.get(w.key, 'Switch condition')
+    switch_label = {'agent-continue': 'Sample trace · no commands run', 'weflow-harness': 'Who’s asking?',
+                    'forge-docs': 'Compare manuals', 'qwen-tool-call-controller': 'Compare results',
+                    'agent-review': 'Compare replies'}.get(w.key, 'Switch condition')
+    if w.key == 'agent-review':
+        variants = ' '.join(f'data-reply-{n}="{w.link[1].replace("neither", reply)}"'
+                            for n, reply in enumerate(('fix', 'unreadable', 'neither', 'timeout')))
+        work_links = (f'<a class="primary" data-review-link {variants} href="{w.link[1].replace("neither", "fix")}">See this review ↗</a>'
+                      f'<a href="projects/{w.brief}.html">Compare blind votes →</a>')
+    elif w.key in ('agent-continue', 'weflow-harness', 'qwen-tool-call-controller'):
+        # Preserve old links. Case 2 on the bridge is the original local-echo check.
+        indices = (0, 1, 3) if w.key == 'agent-continue' else (0, 1, 2)
+        path = f'projects/{w.brief}.html'
+        attrs = ' '.join(f'data-target-{n}="{path}#case-state-{j}"' for n, j in enumerate(indices))
+        anchor = f'data-comparison {attrs} href="{path}#case-state-0"'
+        if w.key == 'qwen-tool-call-controller':
+            work_links = (f'<a class="primary" href="{path}">Case study →</a>'
+                          f'<a {anchor}>{escape(w.link[0])} →</a>')
+        else:
+            work_links = (f'<a class="primary" {anchor}>Follow this case →</a>'
+                          f'<a href="{w.link[1]}">{escape(w.link[0])} ↗</a>')
+    else:
+        work_links = (f'<a class="primary" href="projects/{w.brief}.html">Case study →</a>'
+                      f'<a href="{w.link[1]}">{escape(w.link[0])} ↗</a>')
     return f'''<section id="{w.key}" class="example p{i}" aria-labelledby="title-{i}">
     <div class="story">
       <p class="index-no">0{i+1} / {escape(w.title)} <span class="cluster-pill">{escape(cluster_name)}</span></p>
@@ -708,8 +653,7 @@ def panel(i, w):
       {cue_strip(w)}
       <p class="note-thread"><a class="wiki" href="{w.note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}" data-summary="{escape(w.note_preview)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
       <div class="links">
-        <a class="primary" href="projects/{w.brief}.html">Case study →</a>
-        <a href="{w.link[1]}">{escape(w.link[0])} ↗</a>
+        {work_links}
         <a class="orbit-focus" href="#sky-{w.key}" data-sky-focus="{w.key}">Focus in 3D orbit ↑</a>
       </div>
     </div>
@@ -730,7 +674,7 @@ def satellite_strip():
         for slug, label, href, svg, summary in SATELLITES
     )
     return f'''<div class="satellite-block">
-      <small class="satellite-heading">More case studies</small>
+      <small class="satellite-heading">More agent projects</small>
       <div class="satellite-strip" aria-label="Additional projects in orbit">{chips}</div>
     </div>'''
 
@@ -746,21 +690,19 @@ def project_sketch(key):
             <g class="motif"><path d="M75 34C75 50 51 50 51 34C51 18 74 18 75 34Z" fill="#f8f3e7"/>
             <path d="M60 30v8m6-8v8" stroke="#7d5612" stroke-width="3"/></g>
             <path d="M54 15l-3-6m10 5 2-8m6 10 5-6" stroke="#9e3b28"/>""",
-        'table': """<path d="M17 8L49 5 59 13 64 55 22 60Z" fill="#edf6f3"/>
-            <path d="M49 6l1 9 9-1M24 18l18-2M25 26l27-3m-26 11 29-3m-27 10 27-3m-26 11 28-3M37 25l3 22M47 24l3 22" stroke="#155e4a" stroke-width="1.45"/>
-            <path d="M28 38l26-3" stroke="#7d5612" stroke-width="4" opacity=".35"/>
-            <g class="motif"><path d="M80 39l15 14-5 5-16-15" fill="#faf1ef"/>
-            <path d="M85 29C85 51 50 52 49 30S83 5 85 29Z" fill="#ebf0fc"/>
-            <path d="M55 30Q57 18 68 18" stroke="#fffefa" stroke-width="2.7"/>
-            <path d="M61 35l12-12m-12 1h1m10 11h1" stroke-width="3" stroke="#155e4a"/></g>""",
-        'studio': """<g transform="rotate(18 55 34)"><g class="motif">
-            <rect x="40" y="6" width="33" height="55" rx="7" fill="#9e3b28"/>
-            <rect x="36" y="5" width="32" height="54" rx="7" fill="#faf1ef"/>
-            <rect x="40" y="10" width="15" height="15" rx="4" fill="#fffefa"/>
-            <path d="M44.5 14h.2m6.1 6.5h.2" stroke-width="4.8"/>
-            <path d="M41 42l10-10m-9 18 20-20M48 53l14-14m-6 14 6-6" stroke="#9e3b28" opacity=".48"/></g></g>
-            <path d="M32 23Q-6 33 28 45m-7-9 8 9-12 1M79 44Q109 34 81 23m7 9-8-9 12-1" stroke="#002fa7"/>
-            <path d="M26 7v10m-5-5h10m47 38v8m-4-4h8" stroke="#7d5612"/>"""
+        'access': """<path d="M9 12Q36 8 67 11L66 35L34 36L22 44L23 36L8 35Z" fill="#edf6f3"/>
+            <path d="M18 20l34-1M18 26h21" stroke="#155e4a"/>
+            <path d="M44 31Q74 28 100 31L101 52L91 52L93 60L78 53L44 54Z" fill="#fffefa"/>
+            <path d="M54 40l23-1M54 46h15"/>
+            <g class="motif"><path d="M78 24L77 18Q77 7 84 8Q92 8 91 20L91 24" stroke="#002fa7"/>
+            <path d="M72 21L97 22L96 40L73 41Z" fill="#ebf0fc"/><path d="M85 29l-.4 5" stroke-width="3"/></g>""",
+        'cost': """<path d="M10 7L54 10L51 57L44 53L36 57L28 52L20 55L14 51L8 54Z" fill="#f8f3e7"/>
+            <path d="M18 16l28 2M17 24l10 1m10 1 9 .5m-30 6 10 1m10 1 9 .5m-30 6 10 1m10 1 9 .5"/>
+            <path d="M65 12L100 9L104 52L69 55Z" fill="#ebf0fc"/>
+            <path d="M73 18l20-2 1 8-20 2Z" fill="#fffefa"/>
+            <path d="M77 34h1m7-1h1m-8 9h1m7-1h1m8 3-1-11" stroke="#002fa7" stroke-width="3"/>
+            <g class="motif"><path d="M29 35C27 25 49 24 51 32C54 42 31 44 30 36" stroke="#a23e26"/>
+            <path d="M32 37Q44 43 49 36" stroke="#a23e26" stroke-width="1"/></g>"""
     }
     return ('<svg class="task-sketch" viewBox="0 0 110 66" fill="none" stroke="#181715" '
             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -769,29 +711,29 @@ def project_sketch(key):
 
 def home():
     panels = ''.join(panel(i, w) for i, w in enumerate(WORK))
-    return page('Zhentong (Tony) Ye · Applied AI & Frontend Engineering', f'''
+    return page('Tony Ye · AI Agent Engineering', f'''
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Northwestern MSCS · Seeking Summer 2027 internship</p>
-        <h1>I build AI tools <br>you can <em class="brush-accent">check.{BRUSH_UNDERLINE_SVG}</em></h1>
-        <p class="intro">I’m Tony Ye. A browser can say “connected” while a command is still stuck on Windows. I started Agent Continue to see which step needs attention.</p>
+        <h1>I build <em class="brush-accent">AI agents.{BRUSH_UNDERLINE_SVG}</em></h1>
+        <p class="intro">I’m Tony Ye. I work on the decisions an agent makes along the way. Which messages can it read? Did its last command run? When should a person step in?</p>
         <div class="actions">
-          <a class="cta" href="#sky">Explore the project map ↓</a>
-          <a class="cta-secondary" href="#projects">Try the demos ↓</a>
+          <a class="cta" href="#sky">Explore the agent map ↓</a>
+          <a class="cta-secondary" href="#projects">Try a demo ↓</a>
           <a href="{SOURCE}">GitHub ↗</a>
           <a href="{PROFILE}">LinkedIn ↗</a>
         </div>
       </div>
       <aside class="jump-work" aria-label="Explore three projects">
-        <a href="#agent-continue">{project_sketch('command')}<span><small>Agent Continue</small>Find where a command stopped</span>↘</a>
-        <a href="#nvidia-rag">{project_sketch('table')}<span><small>Financial RAG</small>Trace a figure to its source</span>↘</a>
-        <a href="#spartina-studio">{project_sketch('studio')}<span><small>Spartina Studio</small>Turn a phone case in the light</span>↘</a>
+        <a href="#agent-continue">{project_sketch('command')}<span><small>Agent Continue</small>Trace a command that stalled</span>↘</a>
+        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow</small>See which chats an agent can read</span>↘</a>
+        <a href="#qwen-tool-call-controller">{project_sketch('cost')}<span><small>Qwen Tool Controller</small>Spot the cost an agent missed</span>↘</a>
       </aside>
     </section>
     {observatory()}
     <section id="projects" aria-label="Selected work">
       <header class="selection">
-        <div class="selection-head"><h2>Selected work</h2><small>Choose a project to try it</small></div>
+        <div class="selection-head"><h2>Agent demos</h2><small>Try a different input in each example</small></div>
         {index_links()}
       </header>
       <div class="stage" id="demo">{panels}</div>
@@ -799,22 +741,20 @@ def home():
     <section id="background" class="directory" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience<br> &amp; education</h2>
       <div class="timeline">
-        <a href="projects/spartina-studio.html" data-node="spartina-studio" data-kind="Planet" data-role="planet" data-title="Spartina Studio" data-sketch="spartina-studio.svg" data-summary="Three.js physically based (PBR) lighting, soft contact shadows, and parametric camera-rim molds across PRs #97–#99, backed by split viewer and mold checks."><small>2026 · Frontend &amp; 3D WebGL contributor · Spartina Technology</small>
-        <b>Spartina Studio&nbsp;↗</b><span>A flat design can look very different once it wraps around a phone. On the Spartina team, I worked on the 3D preview so shoppers could rotate the case and see how light falls across the camera rim.</span></a>
+        <a href="projects/agent-continue.html" data-node="agent-continue" data-kind="Planet" data-role="planet" data-title="Agent Continue" data-sketch="agent-continue.svg" data-summary="Follow a single tool call from a browser through the Windows bridge."><small>Spartina Technology · Creator and maintainer</small>
+        <b>Agent Continue&nbsp;↗</b><span>I wanted several agent conversations to keep moving on one machine. I built the scheduler with coding agents and added checks to show where a command stopped.</span></a>
         <a href="projects/artisk-agent-product.html" data-node="artisk-agent-product" data-kind="Satellite" data-role="satellite" data-title="Artisk Inc." data-sketch="artisk-agent-product.svg" data-summary="Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks."><small>Summer 2026 · Software Engineering Intern</small>
         <b>Artisk Inc.&nbsp;↗</b><span>When a customer case changed hands, the next specialist needed the history. I built four React and TypeScript views that pass the case details along so the next person can pick up the conversation.</span></a>
-        <a href="projects/osef-video-evidence.html" data-node="osef-video-evidence" data-kind="Planet" data-role="planet" data-title="OSEF · arXiv v3" data-sketch="osef-video-evidence.svg" data-summary="First-author preprint (arXiv:2607.29401v3): Compatible-Mass overlap pooling (+2.40 to +6.79 percentage points) and 16-bin vs raw timestamp audit."><small>First-author preprint · arXiv:2607.29401v3</small>
-        <b>OSEF: Video evidence for action plans&nbsp;↗</b><span>Two methods can trade places on a leaderboard just because someone rounded the timestamps. I checked 11 video sources and compared the rankings before and after rounding.</span></a>
-        <a href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Heterogeneous 125B MoE Serving" data-sketch="heterogeneous-systems.svg" data-summary="24 GB GPU hot experts and 250 GiB DDR5 cold weights with 8-bit key-value caching, holding a 262K standby context behind a three-tier failover bus."><small>2026 · Local LLM serving &amp; systems · Spartina Technology</small>
-        <b>Heterogeneous 125B MoE Serving&nbsp;↗</b><span>Our model was too large for a single 24 GB graphics card. Yingda Yu and I kept the busiest parts on the card and the rest in system memory. That left room for a longer conversation.</span></a>
+        <a href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Local model serving" data-sketch="heterogeneous-systems.svg" data-summary="See what fits in 24 GiB of graphics memory and what stays in host memory."><small>Spartina Technology · Agent infrastructure</small>
+        <b>Running a local model for agents&nbsp;↗</b><span>I worked on fitting a 125B model across graphics and system memory. A separate check identifies which model actually answered a request.</span></a>
         <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude</span></div>
         {satellite_strip()}
-        <div class="satellite-block">
-          <small class="satellite-heading">Interactive demos</small>
+        <div class="satellite-block" id="course-projects">
+          <small class="satellite-heading">Agent demos</small>
           <div class="satellite-strip">
             <a class="sat-chip" href="https://1235357.github.io/debate-engine/">DebateEngine · Compare critiques ↗</a>
             <a class="sat-chip" href="{WEFLOW_SEARCH_URL}">WeFlow · Search the cost sheet ↗</a>
-            <a class="sat-chip" href="https://1235357.github.io/Interactive-Visual-Scheduler-Simulator/">Simulate CPU scheduling ↗</a>
+            <a class="sat-chip" href="projects/qwen-tool-call-controller.html#case-state-2">Qwen · Compare new tasks ↗</a>
           </div>
         </div>
       </div>

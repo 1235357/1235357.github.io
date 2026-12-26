@@ -373,6 +373,8 @@ h1 em.brush-accent svg,.profile h1 em svg{
 .sb-toggle button:focus-visible,.sb-replay-btn:focus-visible{
   outline:2px solid var(--blue);outline-offset:3px;
 }
+.case-sandbox .sb-state{scroll-margin-block-start:9rem}
+.case-sandbox [data-sb-btn]{scroll-margin-block-start:5rem}
 .sb-state[hidden],.sb-primary[hidden],.sb-replay-panel[hidden]{display:none}
 .sb-state,.sb-table-wrap,.sb-badges,.sb-case3d-meta{min-width:0;overflow-wrap:anywhere}
 .sb-bar-head,.sb-share-head,.sb-dots-head{flex-wrap:wrap}

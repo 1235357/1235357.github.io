@@ -93,7 +93,7 @@ Look for `Separate: notes` before `Catalog finishes now`. Both views use the sam
 
 ## How WeFlow handles a silent worker {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow's federation hub, where [`federation_client.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224) tracks both `owner` and `lease_token` across reclaims. I built the verification harness and updated our operator console to split shared loading promises so completed reads render independently.
+In WeFlow’s federation hub, [`federation_client.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224) tracks both `owner` and `lease_token` across reclaims. I built the verification harness and updated our operator console to split shared loading promises so completed reads render independently.
 
 The queue can reject a late database update. What happens if the worker already sent an email? Try the question below, then follow the missing reply in [Chapter 5](blog-weflow-05-evidence-and-completion.html).
 

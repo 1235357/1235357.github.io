@@ -78,7 +78,7 @@ You should see `Original` three times, then `Second` and `Queue full`. Change th
 
 ## How WeFlow restores a draft {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow's `SocialDistributionHub` (`6a967e3`), where [`connectors.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L337) enforces composite keys, watermark checks, and `list_publications()` readback. I built the harness tests verifying sequential SQLite replay across database reopens without calling live social platforms.
+In WeFlow’s `SocialDistributionHub` (`6a967e3`), [`connectors.py`](https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L337) enforces composite keys, watermark checks, and `list_publications()` readback. I built the harness tests verifying sequential SQLite replay across database reopens without calling live social platforms.
 
 See [Chapter 5](blog-weflow-05-evidence-and-completion.html) for how timed-out sends reconcile after a draft leaves the queue, or browse the [WeFlow-Harness brief](projects/weflow-harness.html).
 

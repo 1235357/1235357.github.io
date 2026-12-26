@@ -8,6 +8,7 @@ from itertools import zip_longest
 import stat
 import shutil
 import tempfile
+import time
 import uuid
 import re
 import markdown
@@ -778,9 +779,9 @@ def render_site(root, output, *, public_release=False):
                     blog_title, blog_html, section='AGENT CONTINUE', outline=blog_md.toc,
                     public_release=public_release, has_portfolio=True,
                     stylesheet_href=stylesheet_href, demo_script_href=demo_ref,
-                    back_href='agent-continue.html', back_label='Agent Continue showcase →',
+                    back_href='projects/agent-continue.html', back_label='Agent Continue project →',
                     active_nav='notes',
-                    breadcrumb_items=[('Home', 'index.html'), ('Agent Continue', 'agent-continue.html'), ('Engineering Blog', None)],
+                    breadcrumb_items=[('Home', 'index.html'), ('Agent Continue', 'projects/agent-continue.html'), ('Engineering Blog', None)],
                     docs_tree_html=project_docs_tree('agent-continue-blog'),
                 ), encoding='utf-8')
         project_crumb_labels = {key: label for label, _, key in PROJECT_BLOG_LINKS}
@@ -979,7 +980,7 @@ def copy_browser_assets(root, output, *, public_release=False):
             or guard_path(browser / 'verified-cache.mjs', root).exists()):
         copy_stream_assets(browser, target, root)
     if (guard_path(browser / 'notebook.html', root)).is_file():
-        for name in ('notebook.html', 'notebook.css', 'notebook-corpus.mjs', 'notebook-engine.mjs', 'notebook-app.mjs'):
+        for name in ('notebook.html', 'notebook.css', 'notebook-corpus.mjs', 'notebook-expectations.mjs', 'notebook-engine.mjs', 'notebook-app.mjs'):
             copy(browser / name, target / name)
         notebook_entry = target / 'notebook.html'
         notebook_markup = notebook_entry.read_text(encoding='utf-8')
@@ -1185,6 +1186,26 @@ def copy_embedding_assets(browser, target, root):
     (target / 'embedding-assets.json').write_bytes(registry_bytes)
 
 
+def _move_tree(source, destination, root):
+    """A short-lived Win32 handle may outlive a freshly written build."""
+    delays = iter((0.05, 0.1, 0.2, 0.4))
+    while True:
+        guard_path(source, root)
+        guard_path(destination, root)
+        if destination.exists():
+            raise FileExistsError(f'Will not replace an existing directory: {destination}')
+        try:
+            source.rename(destination)
+            return
+        except PermissionError as error:
+            if getattr(error, 'winerror', None) not in (5, 32, 33):
+                raise
+            delay = next(delays, None)
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
 def build(*, public_release=False, visual_resume=False):
     if type(public_release) is not bool:
         raise ValueError('Invalid public build profile')
@@ -1219,13 +1240,13 @@ def build(*, public_release=False, visual_resume=False):
             recovery = guard_path(recovery_root / f'{stamp}-{uuid.uuid4().hex}', root)
             if recovery.exists():
                 raise FileExistsError(f'Recovery collision: {recovery}')
-            output.rename(recovery)
+            _move_tree(output, recovery, root)
         try:
-            stage.rename(output)
+            _move_tree(stage, output, root)
         except OSError as promotion_error:
             if recovery is not None:
                 try:
-                    recovery.rename(output)
+                    _move_tree(recovery, output, root)
                 except OSError as rollback_error:
                     raise OSError(f'Promotion failed; restore also failed. Previous output retained at '
                                   f'{recovery}; promotion: {promotion_error}; restore: {rollback_error}') from rollback_error

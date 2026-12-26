@@ -61,7 +61,7 @@ Read the merged code as Python would. The definition requires three arguments. T
 
 ## How WeFlow chooses which tools to show {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built the tool filter and Git coordinator. At commit `6a967e3`, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the local test fixtures and the [interactive tool filter](browser-rag/systems-lab.html#sl-cell-pruner). Toggle read-only mode there to see which names disappear. To check both examples from the WeFlow repository, run these tests:
+At commit `6a967e3`, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the local test fixtures and the [interactive tool filter](browser-rag/systems-lab.html#sl-cell-pruner). Toggle read-only mode there to see which names disappear. To check both examples from the WeFlow repository, run these tests:
 
 ```bash
 python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory

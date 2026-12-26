@@ -78,7 +78,7 @@ Now separate the time spent reading the log from the time spent generating the a
 
 ## How Strata budgets memory for longer prompts {#3-applied-in-my-project}
 
-For the [Strata setup](projects/heterogeneous-systems.html) I worked on with Yingda Yu at Spartina Technology, the question was how to share a 24 GiB GPU between experts and the cache. The [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata) lets you explore that trade-off with a separate set of assumptions.
+For the [Strata setup](projects/heterogeneous-systems.html) I worked on at Spartina Technology, the question was how to share a 24 GiB GPU between experts and the cache. The [Systems Lab](browser-rag/systems-lab.html#sl-cell-strata) lets you explore that trade-off with a separate set of assumptions.
 
 Choose 192 expert slots and INT8. Move the context slider from 32K to 262K. The GPU cache stays at 2,368 MiB because the lab assigns only the first 32K to the GPU. The other 230 units cost 230 × 74 MiB, or 16.62 GiB of host memory. The lab uses 74 MiB per K, so its numbers differ from the 16-layer example above.
 

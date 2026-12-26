@@ -1265,7 +1265,20 @@ def _render_shape_geometry(
             pad_l,
         )
 
-    geom = f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" {stroke_attr}/>'
+    if style.get("sketch") == "1":
+        # Draw.io sketch boxes. A shallow bend keeps connectors on the same
+        # anchors and avoids random pen jitter between reproducible exports.
+        right, bottom = x + w, y + h
+        cx, cy = x + w / 2, y + h / 2
+        outline = (
+            f"M{x:.1f} {y:.1f} Q{cx:.1f} {y + 2:.1f} {right:.1f} {y:.1f} "
+            f"Q{right - 1:.1f} {cy:.1f} {right:.1f} {bottom:.1f} "
+            f"Q{cx:.1f} {bottom + 2:.1f} {x:.1f} {bottom:.1f} "
+            f"Q{x - 1:.1f} {cy:.1f} {x:.1f} {y:.1f} Z"
+        )
+        geom = f'<path d="{outline}" stroke-linejoin="round" {stroke_attr}/>'
+    else:
+        geom = f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" {stroke_attr}/>'
     pad = float(style.get("spacingLeft", style.get("spacing", "10")))
     return (geom, (x + pad, y + 4.0, w - 2.0 * pad, h - 8.0), pad)
 
@@ -1491,8 +1504,10 @@ def render_drawio_to_svg(
         '<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#121417" flood-opacity="0.07"/>'
         "</filter>"
     )
+    title = model.get("diagramTitle") or drawio_path.stem
+    description = model.get("diagramDescription")
     svg_parts: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(drawio_path.stem)}">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}">',
         "<defs>",
         shadow_filter,
         *defs_lines,
@@ -1815,6 +1830,8 @@ def render_drawio_to_svg(
     svg_parts.extend(top_badge_parts)
     include_italic = any('font-style="italic"' in part for part in svg_parts)
     svg_parts[1:1] = _embedded_figure_typography(include_italic)
+    if description:
+        svg_parts[1:1] = [f"<title>{escape(title)}</title>", f"<desc>{escape(description)}</desc>"]
     svg_parts.append("</svg>")
     svg_text = "\n".join(svg_parts) + "\n"
     ET.fromstring(svg_text)

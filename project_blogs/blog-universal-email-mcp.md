@@ -4,7 +4,7 @@
 
 You approve a reply to a supplier. The connection drops. You can still see the draft, and you cannot find the message in Sent. Would you click Send again?
 
-I wanted to know what the assistant could tell me at that moment. Yingda Yu built the core Universal Email MCP server at Spartina Technology. I worked on assistant integration and used the offline tests to follow a draft into a simulated outbox.
+I wanted to know what the assistant could tell me at that moment. At Spartina Technology, I worked on connecting an assistant to Universal Email MCP and used the offline tests to follow a draft into a simulated outbox.
 
 Find the reply tool in the top row and follow it down to the draft store. At this point you can edit the recipient and the outbox will still be empty. The question is how much farther the first attempt got.
 

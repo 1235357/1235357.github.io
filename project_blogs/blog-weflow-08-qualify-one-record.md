@@ -63,7 +63,7 @@ Try this handoff with a teammate. Ask them to retry the missing score twice. If 
 
 ## Why a search can return no leads {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built [WeFlow-Harness](projects/weflow-harness.html). I investigated empty results in the related Forge screening workflow and documented the change to concurrent requests, one per company. To debug a similar failure, compare what the model returned with what the table could display.
+While working on [WeFlow-Harness](projects/weflow-harness.html), I investigated empty results in the related Forge screening workflow and documented the change to concurrent requests, one per company. To debug a similar failure, compare what the model returned with what the table could display.
 
 [Strata Chapter 5](blog-strata-05-context-to-generation.html) explains why an answer can end mid-record. [WeFlow Chapter 7](blog-weflow-07-context-in-a-real-workflow.html) follows a result into a team conversation.
 

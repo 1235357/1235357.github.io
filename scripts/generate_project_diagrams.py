@@ -106,6 +106,7 @@ class DiagramDoc:
     height: int
     vertices: tuple[VertexSpec, ...]
     edges: tuple[EdgeSpec, ...]
+    description: str = ""
 
 
 def _xml_val(html_lite: str) -> str:
@@ -192,16 +193,21 @@ def _fit_doc_to_1160(doc: DiagramDoc) -> DiagramDoc:
         height=new_h,
         vertices=tuple(scaled_verts),
         edges=scaled_e,
+        description=doc.description,
     )
 
 
 def build_drawio_xml(doc: DiagramDoc) -> str:
     doc = _fit_doc_to_1160(doc)
+    text_alternative = (
+        f' diagramTitle="{escape(doc.title)}" diagramDescription="{escape(doc.description)}"'
+        if doc.description else ""
+    )
     lines = [
         '<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">',
         f'  <diagram id="{escape(doc.diagram_id)}" name="{escape(doc.title)}">',
         f'    <mxGraphModel dx="{doc.width}" dy="{doc.height}" grid="1" gridSize="10" page="1" pageScale="1" '
-        f'pageWidth="{doc.width}" pageHeight="{doc.height}" shadow="0" background="{PAPER_BG}" canvasBorder="0">',
+        f'pageWidth="{doc.width}" pageHeight="{doc.height}" shadow="0" background="{PAPER_BG}" canvasBorder="0"{text_alternative}>',
         "      <root>",
         '        <mxCell id="0"/>',
         '        <mxCell id="1" parent="0"/>',
@@ -726,110 +732,63 @@ def build_osef_evidence() -> DiagramDoc:
     return DiagramDoc("osef-evidence-fusion", "osef-evidence-fusion", "OSEF Temporal Evidence Fusion", 1440, 760, vertices, edges)
 
 
-# 3. Heterogeneous Inference Control Plane Macro Architecture
+# 3. These two small examples share a palette, not a deployment.
+def _trace_text(cid: str, label: str, x: int, y: int, w: int, h: int,
+                size: int = 24, color: str = INK, align: str = "left") -> VertexSpec:
+    style = (
+        "text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;"
+        f"align={align};fontFamily=Arial;fontSize={size};fontColor={color};"
+    )
+    return VertexSpec(cid, label, style, x, y, w, h)
+
+
+def _trace_box(cid: str, label: str, x: int, y: int, w: int, h: int,
+               color: str = BLUE, fill: str = "#ebf0fc", size: int = 25) -> VertexSpec:
+    style = (
+        "rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;"
+        "sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;"
+        f"strokeColor={color};fillColor={fill};fontFamily=Arial;fontSize={size};fontColor={color};"
+    )
+    return VertexSpec(cid, label, style, x, y, w, h)
+
+
+def _trace_arrow(source: str, target: str) -> EdgeSpec:
+    return EdgeSpec(f"{source}_to_{target}", source, target, "", _s_edge(INK, 1.8))
+
+
 def build_heterogeneous_control_plane() -> DiagramDoc:
-    h1, h2 = _hdr(
-        "Heterogeneous Inference Control Plane — OpenAI Bus, 3 Compute Pools & 0-Token Gate",
-        "Sanitized tiered workstation orchestration: 125B-A6B MoE on 24 GB GPU + 250 GiB DDR5 (262,144-token limit), alias check & gates.",
+    stem = "heterogeneous-inference-control-plane"
+    title = "Which weights did r7 use?"
+    description = (
+        "Strata example. The route for r7 points to worker B, load 12. "
+        "The new weights in Q5 format match the release. Load 11 would point to old weights "
+        "in the same format. The request waits for a slot before B reads the prompt."
     )
     vertices = (
-        h1,
-        h2,
-        VertexSpec("pool_t2", "Tier 2 · Sparse MoE Workstation Pool (Hot VRAM + DDR5)", _s_swimlane(SWIM_GREEN, GREEN, PANEL_IVORY, 12), 44, 282, 424, 198),
-        VertexSpec("pool_t3", "Tier 3 · Local Continuity & Constrained JSON Pool", _s_swimlane(SWIM_BLUE, BLUE, PANEL_IVORY, 12), 508, 282, 424, 198),
-        VertexSpec("pool_media", "Burst · On-Demand Media Worker Pool", _s_swimlane(SWIM_INDIGO, INDIGO, PANEL_IVORY, 12), 972, 282, 424, 198),
-        _step_badge("sb_h1", 1, 358, 92),
-        VertexSpec("h_clients", "<b>Agents &amp; Sessions</b><br><i>IDE · CLI · Batch</i><br>OpenAI-compat calls", _s_shape("shape=cloud", BLUE_BG, BLUE, 11), 44, 92, 240, 114),
-        VertexSpec(
-            "h1_bus",
-            f"<b>{_badge(1)} OpenAI Routing Bus</b><br><i>/v1/chat/completions</i><br>loaded model_id + alias verify",
-            _s_manual(PERIWINKLE, PERIWINKLE_STROKE, "east", 11, 11),
-            392,
-            94,
-            304,
-            110,
-        ),
-        VertexSpec(
-            "h_router",
-            "<b>Tier &amp; Slot Arbiter</b><br><i>prefill queue + SLA</i><br>abstract host roles only",
-            _s_trap(PERIWINKLE, GREEN, "east", 12, 11),
-            796,
-            94,
-            272,
-            110,
-        ),
-        VertexSpec("h_lease", "<b>Active Tier Lease</b><br><i>pinned model_id</i>", _s_shape("ellipse", GREEN_BG, GREEN, 11), 1168, 106, 226, 86),
-        VertexSpec("ba_t2", "", _s_shape("blockArrow=down", CYL_GREEN, GREEN, 10), 238, 224, 36, 48),
-        VertexSpec("ba_t3", "", _s_shape("blockArrow=down", CYL_BLUE, BLUE, 10), 702, 224, 36, 48),
-        VertexSpec("ba_media", "", _s_shape("blockArrow=down", CYL_INDIGO, INDIGO, 10), 1166, 224, 36, 48),
-        _step_badge("sb_h2", 2, 54, 326),
-        VertexSpec(
-            "h2_moe",
-            f"<b>{_badge(2)} 24 GB GPU + 250 GiB DDR5</b><br><i>125B-A6B MoE · INT8 KV Cache</i><br>56.3 / 44.4 tok/s · 262,144 limit",
-            _s_cyl(CYL_GREEN, GREEN, 16, 11),
-            88,
-            330,
-            352,
-            128,
-        ),
-        _step_badge("sb_h3", 3, 518, 326),
-        VertexSpec(
-            "h3_local",
-            f"<b>{_badge(3, BLUE)} Continuity &amp; Tool Controller</b><br><i>Qwen2.5-3B JSON Schema Loop</i><br>typed $ref store · standby lane",
-            _s_shape("shape=process;size=12", BLUE_BG, BLUE, 11),
-            552,
-            338,
-            352,
-            116,
-        ),
-        _step_badge("sb_h6", 6, 982, 326),
-        VertexSpec(
-            "h6_media",
-            f"<b>{_badge(6, INDIGO)} On-Demand Burst Media</b><br><i>Vision &amp; Diffusion Subprocess</i><br>spawns on job -> frees VRAM on exit",
-            _s_chunks(STACK_AMBER, INDIGO, 4, 2, 11),
-            1016,
-            338,
-            352,
-            116,
-        ),
-        VertexSpec(
-            "h4_sop",
-            f"<b>{_badge(4, INDIGO)} 5-Layer Worktree SOP</b><br><i>Architect -> Worker -> Gate</i><br>Reviewer -> Owner merge",
-            _s_docs(STACK_BLUE, INDIGO, 4, 2, 11),
-            44,
-            544,
-            306,
-            116,
-        ),
-        VertexSpec("h5_gate", f"<b>{_badge(5, AMBER)} 0-Token Gate</b><br><i>tests · AST · secrets</i>", _s_shape("rhombus", AMBER_BG, AMBER, 12), 480, 536, 290, 132),
-        VertexSpec(
-            "h_ship",
-            "<b>Verified Merge Receipt</b><br><i>exit_code == 0</i><br>pinned SHA artifact",
-            _s_cyl(CYL_BLUE, BLUE, 14, 11),
-            866,
-            540,
-            258,
-            124,
-        ),
-        VertexSpec("h_hold", "<b>Fail-Closed Hold</b><br><i>fix before review</i>", _s_shape("ellipse", RED_BG, RED, 11, dashed=True), 1214, 560, 182, 84),
-        _legend(
-            "ftr_legend",
-            "<b>Legend:</b> Zero literal IPs, hostnames, or host paths · Periwinkle bus verifies loaded model weights · Bottom 0-token gate blocks broken diffs.",
-            716,
-        ),
+        _trace_text("title", title, 24, 14, 462, 50, 34),
+        _trace_text("hdr_example", "Strata example", 503, 18, 182, 44, 24, BLUE, "center"),
+        _trace_text("sub", "The release calls for new weights in Q5 format.", 24, 66, 652, 38, 25),
+        _trace_text("route_heading", "Route for r7", 24, 120, 184, 40, 24, INK, "center"),
+        _trace_text("record_heading", "Load record", 252, 120, 196, 40, 24, INK, "center"),
+        _trace_text("check_heading", "Release check", 492, 120, 184, 40, 24, INK, "center"),
+        _trace_box("route", "Worker B<br>load 12", 24, 165, 184, 84),
+        _trace_box("record", "New weights<br>Q5", 252, 165, 196, 84, INK, "#ffffff"),
+        _trace_box("match", "Match", 492, 165, 184, 84, "#155e4a", "#eef6f3", 29),
+        _trace_text("change", "What if the route showed load 11?", 24, 262, 652, 42, 25),
+        _trace_box("other_route", "Worker B<br>load 11", 24, 310, 184, 84),
+        _trace_box("old_record", "Old weights<br>Q5", 252, 310, 196, 84, INK, "#ffffff"),
+        _trace_box("mismatch", "Mismatch", 492, 310, 184, 84, "#9e3b28", "#faf1ef", 29),
+        _trace_text("wait_heading", "When does the wait end?", 24, 410, 652, 42, 27),
+        _trace_text("arrival", "r7 arrives", 24, 456, 135, 60, 25, INK, "center"),
+        _trace_box("queue", "Waits for a slot", 207, 456, 200, 60, "#7d5612", "#f8f4ea", 24),
+        _trace_text("read", "B starts reading", 455, 456, 221, 60, 24, INK, "center"),
     )
     edges = (
-        EdgeSpec("he1", "h_clients", "h1_bus", "OpenAI API", _s_edge(BLUE, 2.2, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("he2", "h1_bus", "h_router", "health route", _s_edge(GREEN, 2.2, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("he3", "h_router", "h_lease", "lease", _s_edge(GREEN, 2.2, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("he4", "h4_sop", "h5_gate", "candidate diff", _s_edge(INDIGO, 2.2, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("he5", "h5_gate", "h_ship", "0 errors", _s_edge(GREEN, 2.2, 1.0, 0.5, 0.0, 0.5)),
-        EdgeSpec("he6", "h5_gate", "h_hold", "fail", _s_edge(RED, 2.0, 0.5, 1.0, 0.5, 1.0, dashed=True), ((625, 686), (1305, 686))),
-        EdgeSpec("he_p2", "h2_moe", "h4_sop", "branch diff", _s_edge(GREEN, 2.0, 0.5, 1.0, 0.5, 0.0), ((264, 510), (197, 510))),
-        EdgeSpec("he_p3", "h3_local", "h4_sop", "", _s_edge(BLUE, 1.8, 0.5, 1.0, 0.72, 0.0, dashed=True), ((728, 506), (264, 506))),
-        EdgeSpec("he_pm", "h6_media", "h4_sop", "", _s_edge(INDIGO, 1.8, 0.5, 1.0, 0.85, 0.0, dashed=True), ((1192, 514), (304, 514))),
+        _trace_arrow("route", "record"), _trace_arrow("record", "match"),
+        _trace_arrow("other_route", "old_record"), _trace_arrow("old_record", "mismatch"),
+        _trace_arrow("arrival", "queue"), _trace_arrow("queue", "read"),
     )
-    return DiagramDoc("heterogeneous-inference-control-plane", "heterogeneous-inference-control-plane", "Heterogeneous Inference Control Plane", 1440, 760, vertices, edges)
+    return DiagramDoc(stem, stem, title, 700, 538, vertices, edges, description)
 
 
 # 4. Debate Engine + ReviewReceipt Macro Architecture
@@ -1404,7 +1363,7 @@ def build_universal_email_mcp_router() -> DiagramDoc:
         VertexSpec("ue_conf", "<b>Explicit Human<br>Confirm?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 12), 450, 408, 198, 126),
         _v5_card("ue_send", 756, 396, 254, 74, "Dispatch & Audit Log", "SMTP / Gmail send executed", accent=GREEN, accent_pos="left", icon="shield", fsize=12),
         _v5_card("ue_keep", 1040, 466, 252, 80, "Hold Draft / Block Send", "Prompt injection cannot auto-send", accent=RED, accent_pos="left", alert=True, dashed=True, icon="filter", fsize=12),
-        _legend("ftr_legend", "<b>Attribution:</b> Open-source Spartina Technology MCP (authored by Yingda Yu; Zhentong Ye ecosystem integration &amp; workflow wiring).", 584, width=1360),
+        _legend("ftr_legend", "Spartina Technology · Universal Email MCP. The assistant prepares a draft. A person reviews it before sending.", 584, width=1360),
     )
     edges = (
         EdgeSpec("eu1", "ue_host", "ue_mcp", "Call", _s_edge(BLUE, 2.0, plain=True)),
@@ -1499,45 +1458,34 @@ def build_academic_writing_skill_diagnostics() -> DiagramDoc:
 # PART B — 12 NEW MICRO DATA-FLOW & EXECUTION-TRACE DIAGRAMS (v6)
 # ===========================================================================
 
-# 15. Micro 1: Qwen Serving Cutover & Constrained JSON Tool-Call Controller
+# 15. Timings and prices below are invented for two independent teaching examples.
 def build_qwen_kv_speculative_serving() -> DiagramDoc:
-    h1, h2 = _hdr(
-        "Single-GPU VRAM+DDR5 MoE Cutover & Constrained JSON Tool-Call Execution Trace",
-        "Top: 1-slot head-of-line queuing (160k prefill -> 57s short-probe wait) vs MoE INT8 KV cutover. Bottom: Qwen2.5-3B controller (0/7 -> 7/7).",
-        width=1360,
+    stem = "qwen-kv-speculative-serving"
+    title = "Two independent examples"
+    description = (
+        "In a Strata illustration, a question arrives at 1.5 seconds and starts processing "
+        "at 31.5 seconds, after a 30-second wait. In a separate course agent example, "
+        "three books sell for $12 each and cost $5 each to print. Deducting $5 once "
+        "gives $31. Deducting it for each copy correctly leaves $21."
     )
     vertices = (
-        h1,
-        h2,
-        VertexSpec("zone_kv", "A · Single-GPU (24 GB VRAM + 250 GiB DDR5) MoE Serving & Alias Cutover Audit", _s_swimlane(SWIM_BLUE, BLUE, PANEL_IVORY, 12), 44, 82, 1272, 240),
-        VertexSpec("zone_ctrl", "B · Frozen Qwen2.5-3B Constrained JSON Tool-Call Controller (CS 461: 0/7 Direct -> 7/7 Controlled)", _s_swimlane(SWIM_GREEN, GREEN, PANEL_IVORY, 12), 44, 346, 1272, 254),
-        _step_badge("sb_qk1", 1, 62, 122),
-        VertexSpec("qk_hol", "<b>1-Slot HoL Contention</b><br><i>160k prefill blocks slot</i><br>10-tok probes wait 56.95s/57.15s", _s_note(RED_BG, RED, 11), 64, 152, 256, 116),
-        _step_badge("sb_qk2", 2, 376, 122),
-        VertexSpec("qk_moe", "<b>MoE Tiered Offload</b><br><i>Hot experts in 24 GB VRAM</i><br>cold experts in 250 GiB DDR5", _s_manual(PERIWINKLE, PERIWINKLE_STROKE, "east", 11, 11), 382, 152, 252, 116),
-        VertexSpec("qk_kv", "<b>INT8 KV Cache</b><br><i>262,144-tok limit</i><br>56.3 / 44.4 tok/s", _s_cyl(CYL_BLUE, BLUE, 15, 11), 700, 146, 210, 126),
-        _step_badge("sb_qk3", 3, 976, 122),
-        _v5_card("qk_alias", 982, 150, 304, 120, "Model-ID Cutover Receipt", "Verify weights != stale alias\nRecord rollback manifest", accent=GREEN, accent_pos="top", icon="shield", badge="AUDIT", spec_chip="weights_verified", fsize=13),
-        _step_badge("sb_qk4", 4, 62, 386),
-        VertexSpec("qk_task", "<b>User Tool Task</b><br><i>7 fixed + 10 exploratory</i>", _s_docs(STACK_CREAM, INK, 3, 2, 11), 64, 416, 198, 108),
-        VertexSpec("qk_prop", "<b>Qwen2.5-3B Proposal</b><br><i>Strict JSON action</i><br>no raw shell eval", _s_manual(PERIWINKLE, BLUE, "east", 11, 11), 328, 416, 224, 108),
-        VertexSpec("qk_val", "<b>Schema &amp; Capability<br>Valid?</b>", _s_shape("rhombus", AMBER_BG, AMBER, 11), 618, 408, 194, 124),
-        VertexSpec("qk_ref", "<b>Typed $ref Store</b><br><i>Execute Python tool</i><br>bind result -> $ref_k", _s_cyl(CYL_GREEN, GREEN, 14, 11), 884, 410, 192, 120),
-        VertexSpec("qk_out", "<b>Verified Output</b><br><i>7/7 pass (incl. refusal)</i><br><i>7/10 exploratory</i>", _s_chunks(STACK_AMBER, GREEN, 4, 2, 11), 1126, 414, 166, 112),
-        VertexSpec("qk_err", "<b>Error / Refusal:</b> return schema hint or <code>missing_capability</code>", _s_note(NOTE_BG, NOTE_STROKE, 10), 500, 544, 424, 44),
-        _legend("ftr_legend", "<b>Trace:</b> Top lane separates TTFT queue blocking from decode tok/s &amp; alias checks · Bottom lane keeps execution &amp; state in Python.", 614, width=1360),
+        _trace_text("title", title, 24, 12, 652, 50, 34),
+        _trace_text("slot_heading", "A · Strata serving", 24, 75, 652, 46, 29, BLUE),
+        _trace_text("slot_owner", "A document holds the only slot until 31.5 s.", 24, 124, 652, 40, 25),
+        _trace_box("arrive", "Question arrives<br>1.5 s", 24, 179, 215, 84, BLUE, "#ebf0fc", 24),
+        _trace_text("delay", "30 s wait", 246, 168, 208, 44, 26, "#7d5612", "center"),
+        _trace_box("start", "Reading starts<br>31.5 s", 461, 179, 215, 84, BLUE, "#ebf0fc", 24),
+        _trace_text("shop_heading", "B · Qwen course agent", 24, 288, 652, 46, 29, BLUE),
+        _trace_text("shop_rule", "Three books sell for $12 each. Printing costs $5 per copy.", 24, 337, 652, 40, 24),
+        _trace_text("once", "Per order", 24, 392, 140, 60, 25),
+        _trace_box("wrong_math", "12 × 3 − 5 = $31", 169, 392, 302, 60, "#9e3b28", "#faf1ef", 27),
+        _trace_text("error", "$10 too high", 498, 392, 178, 60, 25, "#9e3b28"),
+        _trace_text("each", "Per copy", 24, 469, 140, 60, 25),
+        _trace_box("right_math", "(12 − 5) × 3 = $21", 169, 469, 302, 60, "#155e4a", "#eef6f3", 27),
+        _trace_text("correct", "Correct", 498, 469, 178, 60, 25, "#155e4a"),
     )
-    edges = (
-        EdgeSpec("eqk1", "qk_hol", "qk_moe", "cutover", _s_edge(BLUE, 2.0)),
-        EdgeSpec("eqk2", "qk_moe", "qk_kv", "INT8 KV", _s_edge(BLUE, 2.0)),
-        EdgeSpec("eqk3", "qk_kv", "qk_alias", "probe ID", _s_edge(GREEN, 2.0)),
-        EdgeSpec("eqk4", "qk_task", "qk_prop", "prompt", _s_edge(INK, 2.0, plain=True)),
-        EdgeSpec("eqk5", "qk_prop", "qk_val", "JSON", _s_edge(BLUE, 2.0, plain=True)),
-        EdgeSpec("eqk6", "qk_val", "qk_ref", "valid", _s_edge(GREEN, 2.0, plain=True)),
-        EdgeSpec("eqk7", "qk_ref", "qk_out", "$ref_k", _s_edge(GREEN, 2.0, plain=True)),
-        EdgeSpec("eqk8", "qk_val", "qk_prop", "retry / refuse", _s_edge(RED, 1.8, 0.5, 0.0, 0.5, 0.0, dashed=True), points=((715, 390), (440, 390))),
-    )
-    return DiagramDoc("qwen-kv-speculative-serving", "qwen-kv-speculative-serving", "Qwen KV Serving Cutover and Tool Controller Trace", 1360, 650, vertices, edges)
+    return DiagramDoc(stem, stem, title, 700, 552, vertices,
+                      (_trace_arrow("arrive", "start"),), description)
 
 
 # 16. Micro 2: Agent Continue v5.9.1 Bounded <5s L1–L6 Self-Test Sequence

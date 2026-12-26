@@ -60,7 +60,7 @@ I built Agent Continue at Spartina Technology. In `v5.9.1`, the browser popup an
 
 The local tests use a five-second budget on the same computer. To measure how long a remote user waits, time the request through the relay as well. Another timing problem appears when Windows starts the bridge during an update. [Chapter 4](blog-ac-04-rollback-evidence.html) follows the two files that decide which version starts.
 
-- Overview: [Agent Continue brief](projects/agent-continue.html) and [6-layer showcase](agent-continue.html).
+- Overview: [Agent Continue brief](projects/agent-continue.html) and [connection guide](https://spartina-technology.github.io/agent-continue/#ac-steps-title).
 - Implementation and tests: L1–L6 probe handlers in [`connect.js`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/connect.js#L1819-L1868) and [`streamable-http-server.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/streamable-http-server.mjs#L665-L725), 5-second local budget assertions in [`bridge.test.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/bridge.test.mjs#L2549-L2564), immutable release staging in [`release-manager.mjs`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/bridge/release-manager.mjs), and runbook notes in [`TROUBLESHOOTING.md`](https://github.com/Spartina-Technology/agent-continue/blob/27bf9c7089f459cef6f610a7beda2f4290479be0/docs/TROUBLESHOOTING.md).
 
 <a id="3-honest-boundary-unseen-diagnostic-self-check"></a>

@@ -1,142 +1,77 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="heterogeneous-inference-control-plane" name="Heterogeneous Inference Control Plane">
-    <mxGraphModel dx="1160" dy="760" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="760" background="#fafaf8" canvasBorder="0" shadow="0">
+  <diagram id="heterogeneous-inference-control-plane" name="Which weights did r7 use?">
+    <mxGraphModel dx="700" dy="538" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="538" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="Which weights did r7 use?" diagramDescription="Strata example. The route for r7 points to worker B, load 12. The new weights in Q5 format match the release. Load 11 would point to old weights in the same format. The request waits for a slot before B reads the prompt.">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Heterogeneous Inference Control Plane — OpenAI Bus, 3 Compute Pools &amp; 0-Token Gate" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
+        <mxCell id="title" value="Which weights did r7 use?" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=34;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="462" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="Sanitized tiered workstation orchestration: 125B-A6B MoE on 24 GiB GPU + 250 GiB DDR5 (262,144-token limit), alias check &amp; gates." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
+        <mxCell id="hdr_example" value="Strata example" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=24;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="503" y="18" width="182" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="pool_t2" value="Tier 2 · Sparse MoE Pool (Hot VRAM + Host RAM)" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#f2f8e1;swimlaneFillColor=#ffffff;strokeColor=#4a6400;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="35.4" y="282" width="341.6" height="198" as="geometry" />
+        <mxCell id="sub" value="The release calls for new weights in Q5 format." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="66" width="652" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="pool_t3" value="Tier 3 · Local Continuity &amp; Constrained JSON Pool" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="409.2" y="282" width="341.6" height="198" as="geometry" />
+        <mxCell id="route_heading" value="Route for r7" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=24;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="120" width="184" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="pool_media" value="Burst · On-Demand Media Worker Pool" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#eef2ff;swimlaneFillColor=#ffffff;strokeColor=#4f46e5;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="783" y="282" width="341.6" height="198" as="geometry" />
+        <mxCell id="record_heading" value="Load record" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=24;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="252" y="120" width="196" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="sb_h1" value="1" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="304" y="92" width="19.3" height="24" as="geometry" />
+        <mxCell id="check_heading" value="Release check" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=24;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="492" y="120" width="184" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="h_clients" value="Agents &amp;amp; Sessions&lt;br&gt;&lt;i&gt;Editor · CLI · Batch&lt;/i&gt;&lt;br&gt;OpenAI-compat calls" style="shape=cloud;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="35.4" y="92" width="176" height="114" as="geometry" />
+        <mxCell id="route" value="Worker B&lt;br&gt;load 12" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=25;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="165" width="184" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="h1_bus" value="&lt;font color=&quot;#4a6400&quot;&gt;[01]&lt;/font&gt; OpenAI Routing Bus&lt;br&gt;&lt;i&gt;/v1/chat/completions&lt;/i&gt;&lt;br&gt;loaded model_id + alias verify" style="shape=manualInput;direction=east;size=11;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="324" y="94" width="212" height="110" as="geometry" />
+        <mxCell id="record" value="New weights&lt;br&gt;Q5" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="252" y="165" width="196" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="h_router" value="Tier &amp;amp; Slot Arbiter&lt;br&gt;&lt;i&gt;prefill queue + SLA&lt;/i&gt;&lt;br&gt;abstract host roles only" style="shape=trapezoid;direction=east;size=12;fillColor=#eef2ff;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="652" y="94" width="186" height="110" as="geometry" />
+        <mxCell id="match" value="Match" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=29;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="492" y="165" width="184" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="h_lease" value="Active Tier Lease&lt;br&gt;&lt;i&gt;pinned model_id&lt;/i&gt;" style="ellipse;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="954" y="106" width="166" height="86" as="geometry" />
+        <mxCell id="change" value="What if the route showed load 11?" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="262" width="652" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="he_t2" value="Tier 2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;exitX=0.25;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontSize=12;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;curved=0;" edge="1" parent="1" source="h_router" target="pool_t2">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-120" y="0" as="offset" />
-            <Array as="points">
-              <mxPoint x="698.5" y="240" />
-              <mxPoint x="206.2" y="240" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="other_route" value="Worker B&lt;br&gt;load 11" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=25;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="310" width="184" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="he_t3" value="Tier 3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2;startArrow=none;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontSize=12;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;curved=0;" edge="1" parent="1" source="h_router" target="pool_t3">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-30" y="0" as="offset" />
-            <Array as="points">
-              <mxPoint x="745" y="256" />
-              <mxPoint x="580" y="256" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="old_record" value="Old weights&lt;br&gt;Q5" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="252" y="310" width="196" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="he_media" value="Burst" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2;startArrow=none;endArrow=classic;exitX=0.75;exitY=1;entryX=0.5;entryY=0;fontFamily=Arial;fontSize=12;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;curved=0;" edge="1" parent="1" source="h_router" target="pool_media">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="40" y="0" as="offset" />
-            <Array as="points">
-              <mxPoint x="791.5" y="240" />
-              <mxPoint x="953.8" y="240" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="mismatch" value="Mismatch" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=29;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="492" y="310" width="184" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="sb_h2" value="2" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="pool_t2">
-          <mxGeometry x="8.1" y="44" width="19.3" height="24" as="geometry" />
+        <mxCell id="wait_heading" value="When does the wait end?" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=27;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="410" width="652" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="h2_moe" value="&lt;font color=&quot;#4a6400&quot;&gt;[02]&lt;/font&gt; 24 GiB GPU + 250 GiB DDR5&lt;br&gt;&lt;i&gt;125B-A6B MoE · INT8 KV Cache&lt;/i&gt;&lt;br&gt;56.3 / 44.4 tok/s · 262,144 limit" style="shape=cylinder3;size=16;fillColor=#f2f8e1;strokeColor=#4a6400;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_t2">
-          <mxGeometry x="42.5" y="48" width="269.6" height="128" as="geometry" />
+        <mxCell id="arrival" value="r7 arrives" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=25;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="456" width="135" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="sb_h3" value="3" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="pool_t3">
-          <mxGeometry x="8.1" y="44" width="19.3" height="24" as="geometry" />
+        <mxCell id="queue" value="Waits for a slot" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#7d5612;fillColor=#f8f4ea;fontFamily=Arial;fontSize=24;fontColor=#7d5612;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="207" y="456" width="200" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="h3_local" value="&lt;font color=&quot;#002fa7&quot;&gt;[03]&lt;/font&gt; Continuity &amp;amp; Tool Controller&lt;br&gt;&lt;i&gt;Qwen2.5-3B JSON Schema Loop&lt;/i&gt;&lt;br&gt;typed $ref store · standby lane" style="shape=process;size=12;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_t3">
-          <mxGeometry x="42.5" y="56" width="269.6" height="116" as="geometry" />
+        <mxCell id="read" value="B starts reading" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=24;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="455" y="456" width="221" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="sb_h6" value="6" style="stepBadge=1;fillColor=#f59e0b;strokeColor=#0a0a0a;strokeWidth=1.6;fontColor=#0a0a0a;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;rounded=0;" vertex="1" parent="pool_media">
-          <mxGeometry x="8.1" y="44" width="19.3" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="h6_media" value="&lt;font color=&quot;#4f46e5&quot;&gt;[06]&lt;/font&gt; On-Demand Burst Media&lt;br&gt;&lt;i&gt;Vision &amp;amp; Diffusion Subprocess&lt;/i&gt;&lt;br&gt;spawns on job -&gt; frees VRAM on exit" style="chunkStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#fee8de;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="pool_media">
-          <mxGeometry x="42.4" y="56" width="269.6" height="116" as="geometry" />
-        </mxCell>
-        <mxCell id="h4_sop" value="&lt;font color=&quot;#4f46e5&quot;&gt;[04]&lt;/font&gt; 5-Layer Worktree SOP&lt;br&gt;&lt;i&gt;Architect -&gt; Worker -&gt; Gate&lt;/i&gt;&lt;br&gt;Reviewer -&gt; Owner merge" style="shape=mxgraph.flowchart.multi-document;docStack=1;stackCount=4;backFill=#ffffff;frontCount=2;fillColor=#e6edfa;strokeColor=#4f46e5;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="35.4" y="544" width="224" height="116" as="geometry" />
-        </mxCell>
-        <mxCell id="h5_gate" value="&lt;font color=&quot;#7a5f00&quot;&gt;[05]&lt;/font&gt; 0-Token Gate&lt;br&gt;&lt;i&gt;tests · AST · secrets&lt;/i&gt;" style="rhombus;fillColor=#fbf6e1;strokeColor=#7a5f00;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="384" y="536" width="220" height="132" as="geometry" />
-        </mxCell>
-        <mxCell id="h_ship" value="Verified Merge Receipt&lt;br&gt;&lt;i&gt;exit_code == 0&lt;/i&gt;&lt;br&gt;pinned SHA artifact" style="shape=cylinder3;size=14;fillColor=#e6edfa;strokeColor=#002fa7;strokeWidth=1.7;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="714" y="540" width="190" height="124" as="geometry" />
-        </mxCell>
-        <mxCell id="h_hold" value="Fail-Closed Hold&lt;br&gt;&lt;i&gt;fix before review&lt;/i&gt;" style="ellipse;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.7;dashed=1;dashPattern=8 4;fontSize=12;fontColor=#0a0a0a;align=center;verticalAlign=middle;shadow=0;fontFamily=Arial;fontStyle=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="977.9" y="560" width="146.6" height="84" as="geometry" />
-        </mxCell>
-        <mxCell id="ftr_legend" value="Legend: Zero literal IPs, hostnames, or host paths · Periwinkle bus verifies loaded model weights · Bottom 0-token gate blocks broken diffs." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="35.4" y="716" width="1089.1" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="he1" source="h_clients" target="h1_bus" value="OpenAI API" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="route_to_record" source="route" target="record" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="he2" source="h1_bus" target="h_router" value="health route" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="record_to_match" source="record" target="match" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="he3" source="h_router" target="h_lease" value="lease" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="other_route_to_old_record" source="other_route" target="old_record" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="he4" source="h4_sop" target="h5_gate" value="candidate diff" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="old_record_to_mismatch" source="old_record" target="mismatch" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="he5" source="h5_gate" target="h_ship" value="0 errors" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
+        <mxCell id="arrival_to_queue" source="arrival" target="queue" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="he6" source="h5_gate" target="h_hold" value="fail" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#b91c1c;strokeWidth=2;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=1;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="494" y="686" />
-              <mxPoint x="1051.2" y="686" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="he_p2" source="h2_moe" target="h4_sop" value="branch diff" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4a6400;strokeWidth=2;startArrow=none;endArrow=classic;fontSize=12;exitX=0.25;exitY=1;entryX=0.49;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="0" y="10" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="he_p3" source="h3_local" target="h4_sop" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#002fa7;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=0.5;exitY=1;entryX=0.78;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="586.5" y="506" />
-              <mxPoint x="210.1" y="506" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="he_pm" source="h6_media" target="h4_sop" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#4f46e5;strokeWidth=1.8;startArrow=none;endArrow=classic;dashed=1;dashPattern=8 4;fontSize=12;exitX=0.5;exitY=1;entryX=0.92;entryY=0;fontFamily=Arial;fontStyle=0;shadow=0;rounded=0;curved=0;fontColor=#0a0a0a;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="960.2" y="522" />
-              <mxPoint x="241.5" y="522" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="queue_to_read" source="queue" target="read" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -104,7 +104,7 @@ A different problem arises when two workers claim the last available slot at onc
 
 ## Try the pricing search yourself {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built the core WeFlow architecture (`6a967e3`, package `6.3.0`). I built the verification harness, Windows and Ubuntu CI checks, architecture diagrams, and browser labs so every boundary can be tested without private servers.
+For WeFlow (`6a967e3`, package `6.3.0`), I worked on search permissions and built the verification harness, Windows and Ubuntu CI checks, architecture diagrams, and browser labs so every boundary can be tested without private servers.
 
 In the [cost sheet search](https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher), switch from client to sales and keep the same search words. The [Systems Lab](browser-rag/systems-lab.html#sl-cell-rbac) shows which records each reader can use. The local test below checks SQLite full-text search and whether a model suggestion can replace a user’s fact.
 

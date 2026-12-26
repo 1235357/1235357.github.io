@@ -5,13 +5,13 @@ window.knowledgeUniverse = {
   "trinaryStars": 3,
   "storylines": 4,
   "planets": 6,
-  "satellites": 14,
-  "activeProjects": 15,
+  "satellites": 10,
+  "activeProjects": 11,
   "totalProjects": 16,
   "labs": 3,
   "education": 2,
-  "notes": 51,
-  "edges": 34
+  "notes": 42,
+  "edges": 31
  },
  "sun": {
   "id": "sun",
@@ -19,16 +19,16 @@ window.knowledgeUniverse = {
   "slug": "sun",
   "kind": "sun",
   "title": "Zhentong (Tony) Ye",
-  "subject": "Trinary Core Barycenter · Applied AI & Frontend",
-  "summary": "I study computer science at Northwestern. Explore how an agent acts (α), what a person sees (β) and how they can check an answer (γ).",
+  "subject": "AI agent engineering",
+  "summary": "I build AI agents. Follow a tool call (α), a handoff (β) or a search for evidence (γ).",
   "href": "#background",
   "color": "#7d5612",
   "pigment": "#f5e7c6",
   "cues": {
-   "c": "The handoff between people and software is where I look for mistakes.",
-   "e": "A support answer can cite a real manual and still describe the wrong device.",
-   "d": "Expose the input, the decision and the evidence so a person can spot a mismatch.",
-   "v": "Open a project to see my role, the team’s work and the limits of each result."
+   "c": "A useful agent needs access to the right information and a way to act on it.",
+   "e": "A customer asks a simple question. Two rooms mention the order, but only one is public.",
+   "d": "Check which sources the agent can use before it ranks messages or suggests a reply.",
+   "v": "Switch readers in WeFlow to see how permissions change the answer."
   }
  },
  "trinaryStars": [
@@ -38,9 +38,9 @@ window.knowledgeUniverse = {
    "slug": "star-agents",
    "kind": "star",
    "symbol": "α",
-   "shortLabel": "α · Agents",
-   "title": "Star α · AI Agents & Runtime",
-   "subject": "From a browser to a remote machine",
+   "shortLabel": "α · Tools",
+   "title": "Star α · Tools",
+   "subject": "What can the agent do?",
    "cluster": "agents",
    "secondaryClusters": [],
    "color": "#002fa7",
@@ -50,19 +50,20 @@ window.knowledgeUniverse = {
    "orbitRole": "inner-a",
    "mass": 0.36,
    "notes": [
-    11,
     13,
     21,
+    22,
     23,
+    25,
     28,
     32
    ],
-   "summary": "A command leaves a browser on Windows and stalls. Trace how far it got before deciding whether to retry.",
+   "summary": "Trace a command across machines. A running service can still turn away a tool call.",
    "cues": {
-    "c": "An acknowledgement can tell you that a message arrived. The job may still be waiting to run.",
-    "e": "Agent Continue v6.7.0 coordinates browser tasks when memory runs low. WeFlow-Harness checks which rooms a reader can open before ranking results.",
-    "d": "Verify the condition that permits each step before moving to the next one.",
-    "v": "Compare the hardware constraints in 125B MoE Serving with the seven fixed tasks in Qwen Controller."
+    "c": "The call has left the browser. Where did it stop?",
+    "e": "A paused bridge can report its health while refusing work.",
+    "d": "Inspect the tool result before trying again.",
+    "v": "Compare a rejected key with a paused bridge."
    }
   },
   {
@@ -71,30 +72,32 @@ window.knowledgeUniverse = {
    "slug": "star-frontend",
    "kind": "star",
    "symbol": "β",
-   "shortLabel": "β · 3D & UI",
-   "title": "Star β · Frontend, 3D & WebGL",
-   "subject": "What a user can see and inspect",
+   "shortLabel": "β · Handoffs",
+   "title": "Star β · Handoffs",
+   "subject": "When should a person take over?",
    "cluster": "frontend",
    "secondaryClusters": [],
    "color": "#155e4a",
    "pigment": "#d7ebe4",
    "labelInk": "#0f4738",
-   "href": "#spartina-studio",
+   "href": "#forge-docs",
    "orbitRole": "inner-b",
    "mass": 0.34,
    "notes": [
-    2,
-    4,
     5,
     7,
-    18
+    18,
+    35,
+    37,
+    39,
+    40
    ],
-   "summary": "Turn a phone case to inspect its raised rim. Then switch PDFs while a search is running and check where the result lands.",
+   "summary": "See which details an agent carries forward when it asks a specialist for help.",
    "cues": {
-    "c": "A preview can look convincing while showing the wrong shape or an outdated result.",
-    "e": "Changing the angle of the light reveals an edge that disappears in a flat view.",
-    "d": "Let the viewer inspect the geometry. In a document viewer, tie each result to the file and query that produced it.",
-    "v": "See Spartina Studio PRs #97-#99, the four specialist views at Artisk Inc. and the CS 381 PDF Inspector."
+    "c": "A technician needs a fix. The guide assumes a different software version.",
+    "e": "The support agent can ask for that version before drafting a reply.",
+    "d": "Hand off the missing information with the question.",
+    "v": "Compare the device in the support prototype with the two manuals."
    }
   },
   {
@@ -103,9 +106,9 @@ window.knowledgeUniverse = {
    "slug": "star-evidence",
    "kind": "star",
    "symbol": "γ",
-   "shortLabel": "γ · Evidence",
-   "title": "Star γ · Evidence, RAG & Research",
-   "subject": "From an answer back to its source",
+   "shortLabel": "γ · Context",
+   "title": "Star γ · Context",
+   "subject": "Which sources can the agent use?",
    "cluster": "rag",
    "secondaryClusters": [
     "research"
@@ -113,186 +116,186 @@ window.knowledgeUniverse = {
    "color": "#8c5a18",
    "pigment": "#f6ead0",
    "labelInk": "#66400d",
-   "href": "#nvidia-rag",
+   "href": "#weflow-harness",
    "orbitRole": "outer-c",
    "mass": 0.3,
    "notes": [
     1,
+    3,
+    4,
     6,
     9,
-    35,
-    37,
-    41,
-    43,
-    45
+    11,
+    12,
+    19
    ],
-   "summary": "A financial report repeats the same row label across years. Check which column supports the answer, then see what changes when a row is missing.",
+   "summary": "Check access before searching a chat, then follow the evidence behind an answer.",
    "cues": {
-    "c": "A citation can point to the right page but support the wrong number.",
-    "e": "Omitting one revenue row shifts Compute’s share from 75.84% to 83.69%.",
-    "d": "Keep enough context to recover the table cell, the video clip or the relevant manual version.",
-    "v": "Compare the 48-query RAG eval, the four development cohorts in arXiv:2607.29401v3 and the 57-entry Zebra register."
+    "c": "Two messages give different dates for the same order.",
+    "e": "One is a training date that the customer cannot see.",
+    "d": "Keep useful context attached to its source.",
+    "v": "Try the same search as two people in WeFlow."
    }
   }
  ],
  "storylines": [
   {
    "id": "story-cross-os",
-   "shortTitle": "Agent tools",
-   "title": "Cross-OS Agent Runtime",
+   "shortTitle": "Tool use",
+   "title": "Run an agent tool",
    "cluster": "agents",
    "color": "#002fa7",
-   "caption": "A command stalls. Which machine saw it, and did it have permission to run?",
+   "caption": "Where did the agent’s command stop?",
    "steps": [
     {
      "id": "star-agents",
      "badge": "1",
-     "label": "Agents",
-     "edgeLabel": "How a command reaches a machine"
+     "label": "Tool use",
+     "edgeLabel": "An agent proposes a tool call. Who decides whether it can run?"
+    },
+    {
+     "id": "qwen-tool-call-controller",
+     "badge": "2",
+     "label": "Check the call",
+     "edgeLabel": "All the tools ran. A per-item cost was deducted just once for the whole order."
     },
     {
      "id": "agent-continue",
-     "badge": "2",
-     "label": "Trace a command",
-     "edgeLabel": "Find the first failed check"
+     "badge": "3",
+     "label": "Follow the command",
+     "edgeLabel": "Windows responds to a health check. A paused bridge can still refuse the next command."
     },
     {
      "id": "weflow-harness",
-     "badge": "3",
-     "label": "Check access",
-     "edgeLabel": "Pre-ranking permissions"
-    },
-    {
-     "id": "forge-docs",
      "badge": "4",
-     "label": "Find the manual",
-     "edgeLabel": "Versioned manuals"
+     "label": "Check access",
+     "edgeLabel": "A working tool can read only the rooms its caller can open."
     },
     {
-     "id": "cs496-support-evidence-gate",
+     "id": "wku-overseas-lead-qualification",
      "badge": "5",
-     "label": "Check the device",
-     "edgeLabel": "ASK / STOP / CITE"
+     "label": "Review the action",
+     "edgeLabel": "A good sales lead can have a stale address. A person still needs to check the recipient."
     }
    ]
   },
   {
    "id": "story-grounded-rag",
-   "shortTitle": "Checking sources",
-   "title": "Cited Tables & Video Evidence",
+   "shortTitle": "Context",
+   "title": "Choose context for an answer",
    "cluster": "rag",
    "color": "#1d4996",
-   "caption": "Follow a number back to a table, or a step back to a video clip.",
+   "caption": "Which sources can an agent use for this person?",
    "steps": [
     {
      "id": "star-evidence",
      "badge": "1",
-     "label": "Evidence",
-     "edgeLabel": "Grounded claims"
+     "label": "Context",
+     "edgeLabel": "Two sources give different answers. Start by checking which ones the caller can see."
+    },
+    {
+     "id": "weflow-harness",
+     "badge": "2",
+     "label": "Read a chat",
+     "edgeLabel": "The packaging team’s proposed date is visible to the team. The customer sees the public estimate."
+    },
+    {
+     "id": "lab-systems",
+     "badge": "3",
+     "label": "Switch roles",
+     "edgeLabel": "Change the reader. Check which conversations enter the result before comparing scores."
     },
     {
      "id": "nvidia-rag",
-     "badge": "2",
-     "label": "Find the row",
-     "edgeLabel": "Keep years and figures together"
-    },
-    {
-     "id": "lab-notebook",
-     "badge": "3",
-     "label": "Audit answers",
-     "edgeLabel": "Compare how the results were ranked"
-    },
-    {
-     "id": "osef-video",
      "badge": "4",
-     "label": "Match a clip",
-     "edgeLabel": "Combine evidence from overlapping clips"
+     "label": "Check the year",
+     "edgeLabel": "A report can have two figures in one row. Follow the amount up to the column heading."
     },
     {
-     "id": "debate-engine",
+     "id": "lab-inspector",
      "badge": "5",
-     "label": "Compare reviews",
-     "edgeLabel": "Compare answers in different orders"
+     "label": "See the source",
+     "edgeLabel": "Open a local PDF and click a result to check the original passage."
     }
    ]
   },
   {
    "id": "story-3d-ui",
-   "shortTitle": "Interfaces",
-   "title": "3D WebGL & Inspectable UI",
+   "shortTitle": "Handoff",
+   "title": "Ask for help and keep context",
    "cluster": "frontend",
    "color": "#155e4a",
-   "caption": "Turn a case, hand off a customer question, or follow a link to the exact line in a PDF.",
+   "caption": "When should the agent ask a person for help?",
    "steps": [
     {
      "id": "star-frontend",
      "badge": "1",
-     "label": "Interfaces",
-     "edgeLabel": "Visual craft"
+     "label": "Handoff",
+     "edgeLabel": "A technician needs a fix. Which detail could change the advice?"
     },
     {
-     "id": "spartina-studio",
+     "id": "forge-docs",
      "badge": "2",
-     "label": "Turn the case",
-     "edgeLabel": "Camera-rim depth"
+     "label": "Compare guides",
+     "edgeLabel": "The same device can run different software. Two manuals list different settings."
+    },
+    {
+     "id": "cs496-support-evidence-gate",
+     "badge": "3",
+     "label": "Ask first",
+     "edgeLabel": "When the installed version is missing, my prototype asks for it before drafting instructions."
     },
     {
      "id": "artisk-agent-product",
-     "badge": "3",
-     "label": "Pass on context",
-     "edgeLabel": "Shared case history"
-    },
-    {
-     "id": "browser-rag-evidence-inspector",
      "badge": "4",
-     "label": "Switch PDFs",
-     "edgeLabel": "Cancel stale runs"
+     "label": "Pass on context",
+     "edgeLabel": "When a customer switches specialists, the next person needs to see what the first one already learned."
     },
     {
-     "id": "lab-inspector",
+     "id": "agent-review",
      "badge": "5",
-     "label": "Try the viewer",
-     "edgeLabel": "Jump to the matching text"
+     "label": "Check objections",
+     "edgeLabel": "The judge may receive fewer proposals than the number of replies suggests."
     }
    ]
   },
   {
    "id": "story-local-models",
    "shortTitle": "Local models",
-   "title": "Local Models & Guardrails",
+   "title": "Serve and evaluate agent requests",
    "cluster": "research",
    "color": "#9e3b28",
-   "caption": "Where can a model run when it’s too large for the graphics card?",
+   "caption": "What can the model actually do with the resources it has?",
    "steps": [
     {
      "id": "star-agents",
      "badge": "1",
-     "label": "Runtime",
-     "edgeLabel": "Local hardware"
+     "label": "Local models",
+     "edgeLabel": "The model is larger than the graphics card’s memory. Which parts need to stay on the card?"
     },
     {
      "id": "heterogeneous-systems",
      "badge": "2",
-     "label": "Fit a model",
-     "edgeLabel": "24 GB GPU + 250 GiB DDR5"
+     "label": "Fit the model",
+     "edgeLabel": "I worked on a split between the graphics card and host memory. A fast answer alone cannot identify the model that ran."
     },
     {
      "id": "qwen-tool-call-controller",
      "badge": "3",
-     "label": "Check a tool call",
-     "edgeLabel": "Compare seven fixed test cases"
+     "label": "Try a small model",
+     "edgeLabel": "In a separate experiment I kept a smaller model fixed and checked the arguments to its tool calls."
     },
     {
-     "id": "llava-gi",
+     "id": "agent-review",
      "badge": "4",
-     "label": "Audit data splits",
-     "edgeLabel": "Duplicate frame check"
+     "label": "Catch a bad reply",
+     "edgeLabel": "Watch what the judge receives when one agent’s reply is unreadable."
     },
     {
-     "id": "newspulse-cs310",
+     "id": "agent-continue",
      "badge": "5",
-     "label": "Test on later dates",
-     "edgeLabel": "Train on earlier dates only"
+     "label": "Find a timeout",
+     "edgeLabel": "Before you retry a stalled command, check whether it reached the machine that would run it."
     }
    ]
   }
@@ -305,25 +308,25 @@ window.knowledgeUniverse = {
    "pitch": 0.62
   },
   "agents": {
-   "label": "Agents & Runtime",
+   "label": "Tool use",
    "color": "#002fa7",
    "yaw": -0.58,
    "pitch": 0.56
   },
   "frontend": {
-   "label": "Frontend & 3D",
+   "label": "Human handoff",
    "color": "#155e4a",
    "yaw": 0.34,
    "pitch": 0.52
   },
   "rag": {
-   "label": "RAG & Triage",
+   "label": "Context",
    "color": "#334268",
    "yaw": 0.85,
    "pitch": 0.64
   },
   "research": {
-   "label": "Video & Research",
+   "label": "Agent evaluation",
    "color": "#7d5612",
    "yaw": -1.02,
    "pitch": 0.6
@@ -339,7 +342,7 @@ window.knowledgeUniverse = {
    "color": "#3b6659"
   },
   "Memory and permissions": {
-   "cluster": "agents",
+   "cluster": "rag",
    "parent": "weflow-harness",
    "orbitR": 0.66,
    "inclination": -0.21,
@@ -369,14 +372,6 @@ window.knowledgeUniverse = {
    "inclination": -0.14,
    "ascNode": 5.6,
    "color": "#4a5d8a"
-  },
-  "Video, data and writing": {
-   "cluster": "research",
-   "parent": "osef-video",
-   "orbitR": 1.075,
-   "inclination": 0.22,
-   "ascNode": 4.8,
-   "color": "#7a5e2f"
   }
  },
  "planets": [
@@ -386,7 +381,7 @@ window.knowledgeUniverse = {
    "slug": "agent-continue",
    "kind": "planet",
    "title": "Agent Continue",
-   "subject": "Trace a command across machines",
+   "subject": "Agent runtime",
    "cluster": "agents",
    "secondaryClusters": [
     "frontend"
@@ -413,13 +408,13 @@ window.knowledgeUniverse = {
    "href": "projects/agent-continue.html",
    "sketch": "agent-continue.svg",
    "repoUrl": "https://github.com/Spartina-Technology/agent-continue/releases",
-   "question": "Why did the browser say connected while Linux never ran the command?",
-   "summary": "When a browser task stalls, six checks show whether the command made it past Windows on its way to Linux.",
+   "question": "Why did the command stop?",
+   "summary": "I built a browser extension, a Windows bridge and a scheduler with coding agents. The bridge can answer a health check while a pause blocks the command.",
    "cues": {
-    "c": "Multi-step browser agents lose trust when a green badge hides where a command stopped.",
+    "c": "The browser says connected, but Linux never sees the command.",
     "e": "Windows can return a report with HTTP 200 even when a paused tool request receives 423.",
-    "d": "Inspect each layer status inside the payload so a local pass stays separate from the remote SSH probe.",
-    "v": "In v6.7.0, browsers share memory pressure signals. Yingda Yu’s v6.3.0 scheduler runs 8 chats per profile, with up to three dispatches at once."
+    "d": "Read the result of the operation itself before retrying.",
+    "v": "The local bridge can answer /readyz with 200 and reject the extension key with 403."
    },
    "chapterIndex": 23
   },
@@ -429,15 +424,15 @@ window.knowledgeUniverse = {
    "slug": "weflow-harness",
    "kind": "planet",
    "title": "WeFlow-Harness",
-   "subject": "Who can search a chat?",
-   "cluster": "agents",
+   "subject": "Memory and access",
+   "cluster": "rag",
    "secondaryClusters": [
-    "rag"
+    "agents"
    ],
    "color": "#9e3b28",
    "pigment": "#f3ded9",
    "labelInk": "#7a2919",
-   "chapter": "blog-weflow-09-project-hint-and-scope",
+   "chapter": "blog-weflow-02-rbac-ledger",
    "notes": [
     11,
     12,
@@ -462,52 +457,53 @@ window.knowledgeUniverse = {
    "liveLabel": "Switch chats in WeFlow",
    "repoUrl": "https://github.com/1235357/weflow-harness",
    "question": "Who can see the shipping date?",
-   "summary": "I built a browser lab for WeFlow. Switch readers to see which messages the assistant can use.",
+   "summary": "I worked on search permissions. Compare the customer’s shipping estimate with the date Packaging proposed.",
    "cues": {
     "c": "A customer asks when an order will ship.",
     "e": "Packaging suggests Thursday. Training mentions Tuesday in a private chat.",
-    "d": "Changing which message ranks first leaves the other messages in the list.",
+    "d": "A team can see a proposed date before anyone approves it.",
     "v": "The lab searches sample messages. The Python case shows how a 40-match limit can hide a public notice."
    },
-   "chapterIndex": 19
+   "chapterIndex": 12
   },
   {
-   "key": "spartina-studio",
-   "id": "spartina-studio",
-   "slug": "spartina-studio",
-   "kind": "planet",
-   "title": "Spartina Studio",
-   "subject": "Preview a phone case in 3D",
-   "cluster": "frontend",
-   "secondaryClusters": [],
-   "color": "#155e4a",
-   "pigment": "#d7ebe4",
-   "labelInk": "#0f4738",
-   "chapter": "06-evaluation-labels-before-scores",
-   "chapterFragment": "#camera-rim",
-   "notes": [
-    6
-   ],
    "orbitR": 0.73,
    "inclination": 0.17,
    "ascNode": 2.35,
    "phase": 5.15,
    "radius": 0.06,
    "tilt": 0.22,
-   "hasPrism": true,
-   "href": "projects/spartina-studio.html",
-   "sketch": "spartina-studio.svg",
-   "liveUrl": "https://studio.spartina.tech/customize",
-   "liveLabel": "Live 3D studio",
-   "question": "How can shoppers inspect raised camera rims, edge curves, and surface glare before ordering?",
-   "summary": "I worked with Yingda Yu and the Spartina team on lighting, shadows and camera rims. Turn the case to see how the reflection changes.",
+   "labelInk": "#155e4a",
+   "id": "qwen-tool-call-controller",
+   "key": "qwen-tool-call-controller",
+   "slug": "qwen-tool-call-controller",
+   "title": "Qwen Tool Controller",
+   "subject": "Tool evaluation",
+   "notes": [
+    30,
+    13,
+    32
+   ],
+   "chapter": "qwen-serving-cutover",
+   "chapterFragment": "#worked-trace-frozen-qwen25-3b-0-7-7-7",
+   "color": "#155e4a",
+   "pigment": "#dceee8",
+   "secondaryClusters": [
+    "research"
+   ],
+   "href": "projects/qwen-tool-call-controller.html",
+   "sketch": "qwen-tool-call-controller.svg",
+   "question": "How can every tool run and the answer still be wrong?",
+   "summary": "My Python controller checked a model’s proposed tool calls. It passed all seven fixed tasks, but new tasks exposed planning errors.",
+   "kind": "planet",
    "cues": {
-    "c": "Flat 2D back mockups hide raised camera-rim lips, curved edges, and real viewing-angle glare.",
-    "e": "Without separate checks, lighting or UI tweaks can mask subtle camera-cutout mold regressions.",
-    "d": "Combined Three.js physically based lighting, soft contact shadows, and parametric empty-case rims.",
-    "v": "Live at studio.spartina.tech/customize with separate viewer-vs-mold regression checks."
+    "c": "Imagine an order for three books. How often should the agent subtract the cost of printing one?",
+    "e": "Qwen applied a per-item cost only once per row. Every tool ran successfully.",
+    "d": "One item hides the error. Three items expose it.",
+    "v": "With tools, seven of seven original tasks passed. On ten more tasks, three answers were wrong."
    },
-   "chapterIndex": 6
+   "cluster": "agents",
+   "chapterIndex": 30
   },
   {
    "key": "nvidia-rag",
@@ -515,7 +511,7 @@ window.knowledgeUniverse = {
    "slug": "financial-rag",
    "kind": "planet",
    "title": "Financial RAG",
-   "subject": "Trace a figure to a table",
+   "subject": "Grounded answers",
    "cluster": "rag",
    "secondaryClusters": [
     "frontend"
@@ -547,56 +543,58 @@ window.knowledgeUniverse = {
    "liveUrl": "browser-rag/inspector.html",
    "liveLabel": "Inspect a PDF",
    "repoUrl": "https://github.com/1235357/nvidia-financial-rag",
-   "question": "Two fiscal years sit on the same table row: which cell backs the answer?",
-   "summary": "A link to the right page can still point to the wrong year. Check a number against its column heading in the PDF.",
+   "question": "How much of each dollar came from Compute?",
+   "summary": "A search can find the right table and return the wrong year. I built a retrieval service and a PDF viewer to trace a figure back to its column.",
    "cues": {
-    "c": "Financial tables share row labels across years and units, making unverified keyword hits risky.",
+    "c": "Two years of sales share the same row.",
     "e": "Missing one division row shifts a computed revenue share from 75.84% to a misleading 83.69%.",
-    "d": "Preserve atomic table structure, UTF-16 page spans, and optional generation behind a refusal gate.",
-    "v": "Backed by a 64-document, 48-query notebook evaluation and live local PDF inspector."
+    "d": "Keep the year with the amount. Check that every division is in the total.",
+    "v": "Switch to FY2024. Compute earned $6,530 million out of $9,410 million, or 69.39%."
    },
    "chapterIndex": 9
   },
   {
-   "key": "osef-video",
-   "id": "osef-video",
-   "slug": "osef-video-evidence",
-   "kind": "planet",
-   "title": "OSEF · arXiv v3",
-   "subject": "Find the clip behind a prediction",
-   "cluster": "research",
-   "secondaryClusters": [],
-   "color": "#7d5612",
-   "pigment": "#efe3ca",
-   "labelInk": "#5e400b",
-   "chapter": "blog-osef-video-evidence",
-   "notes": [
-    43,
-    44,
-    45,
-    50,
-    51
-   ],
    "orbitR": 1.01,
    "inclination": 0.16,
    "ascNode": 4.55,
    "phase": 3.67,
    "radius": 0.06,
    "tilt": 0.25,
-   "hasIntervals": true,
-   "href": "projects/osef-video-evidence.html",
-   "sketch": "osef-video-evidence.svg",
-   "liveUrl": "https://arxiv.org/abs/2607.29401v3",
-   "liveLabel": "Read the preprint",
-   "question": "Can a planner predict the steps and locate the exact video interval that proves them?",
-   "summary": "A video step can span two clips. In my first-author study, I tested how the choice of timestamps affects which method wins.",
+   "labelInk": "#68460d",
+   "id": "agent-review",
+   "key": "agent-review",
+   "slug": "debate-engine",
+   "title": "DebateEngine",
+   "subject": "Multi-agent review",
+   "notes": [
+    39,
+    40,
+    41,
+    42
+   ],
+   "chapter": "blog-debate-engine-02-quorum-and-partial-review",
+   "color": "#7d5612",
+   "pigment": "#f5e7c6",
+   "secondaryClusters": [
+    "frontend",
+    "agents"
+   ],
+   "href": "projects/debate-engine.html",
+   "sketch": "debate-engine.svg",
+   "question": "What if the judge can read only one proposal?",
+   "summary": "I co-authored DebateEngine to keep disagreements visible. In a separate app, ReviewReceipt, I hid the authors’ names and reversed the answer order for the second reader.",
+   "kind": "planet",
+   "liveUrl": "https://1235357.github.io/debate-engine/",
+   "liveLabel": "Try three replies",
+   "repoUrl": "https://github.com/1235357/debate-engine",
    "cues": {
-    "c": "Whole-video summaries give conflicting clips in the same recording identical context.",
-    "e": "In the text-only (no-video) ablation, 71.87% of plans are right while only 8.01% match video and span; 16-bin rounded timestamps yield +2.40 percentage points, whereas unsnapped original timestamps reverse the gap to -3.10 percentage points.",
-    "d": "Condition per candidate interval and pool probability mass across overlapping clips sharing one ordered plan.",
-    "v": "Audited 11 Cross-Video Scene Procedure Planning sources (25,750 videos, withholding the leaky GUIDE split) across four dev cohorts."
+    "c": "Three agents have a chance to object.",
+    "e": "One of two replies cannot be read. Only one proposal reaches the judge.",
+    "d": "Count replies and usable proposals separately.",
+    "v": "Run the demo with an unreadable reply, then a timeout."
    },
-   "chapterIndex": 43
+   "cluster": "research",
+   "chapterIndex": 40
   },
   {
    "key": "forge-docs",
@@ -604,10 +602,10 @@ window.knowledgeUniverse = {
    "slug": "zebra-techdocs",
    "kind": "planet",
    "title": "Forge × Zebra",
-   "subject": "Match a manual to a scanner",
-   "cluster": "rag",
+   "subject": "Support handoff",
+   "cluster": "frontend",
    "secondaryClusters": [
-    "agents"
+    "rag"
    ],
    "color": "#334268",
    "pigment": "#e1e5f0",
@@ -629,8 +627,8 @@ window.knowledgeUniverse = {
    "liveUrl": "https://1235357.github.io/zebra-public-site-archive/",
    "liveLabel": "Browse support cases",
    "repoUrl": "https://github.com/1235357/zebra-public-site-archive",
-   "question": "Can this scanner read the words on a shipping label?",
-   "summary": "Our Forge team traced 54 support questions back to the guides developers used. We verified nine documentation issues by hand.",
+   "question": "Can this scanner read the words on a label?",
+   "summary": "Our team checked 54 support cases. I built a separate agent prototype that asks for the device version before suggesting a fix.",
    "cues": {
     "c": "A developer cited the 11.2 guide but left out the scanner’s software version.",
     "e": "Both tables list photo capture. Only the 15.0 table lists a separate setting for reading text.",
@@ -652,7 +650,7 @@ window.knowledgeUniverse = {
    "secondaryClusters": [
     "agents"
    ],
-   "parent": "spartina-studio",
+   "parent": "agent-review",
    "moonOrbitR": 0.082,
    "moonPhase": 0.45,
    "moonInc": 0.16,
@@ -679,11 +677,11 @@ window.knowledgeUniverse = {
    "subject": "Fit a model on limited hardware",
    "cluster": "agents",
    "secondaryClusters": [],
-   "parent": "weflow-harness",
+   "parent": "qwen-tool-call-controller",
    "moonOrbitR": 0.084,
    "moonPhase": 0.35,
    "moonInc": 0.16,
-   "summary": "The graphics card has 24 GB of memory. See which parts of a 125B model can stay there and which have to move to system memory.",
+   "summary": "The graphics card has 24 GiB of memory. See which parts of a 125B model can stay there and which have to move to system memory.",
    "href": "projects/heterogeneous-systems.html",
    "sketch": "heterogeneous-systems.svg",
    "chapter": "blog-strata-01-moe-offload",
@@ -698,37 +696,8 @@ window.knowledgeUniverse = {
    "roleTag": "d",
    "color": "#9e3b28",
    "pigment": "#f4e2de",
-   "question": "How do you keep a 125B sparse MoE model serving a 262K standby context on one 24 GB GPU?",
+   "question": "What has to move when a model is too large for one graphics card?",
    "chapterIndex": 28
-  },
-  {
-   "id": "qwen-tool-call-controller",
-   "key": "qwen-tool-call-controller",
-   "slug": "qwen-tool-call-controller",
-   "kind": "satellite",
-   "title": "Qwen Tool Controller",
-   "subject": "Check a proposed tool call",
-   "cluster": "agents",
-   "secondaryClusters": [
-    "research"
-   ],
-   "parent": "weflow-harness",
-   "moonOrbitR": 0.078,
-   "moonPhase": 2.44,
-   "moonInc": -0.16,
-   "summary": "My Python controller checked a model’s proposed tool calls. It passed all seven fixed tasks, but new tasks exposed planning errors.",
-   "href": "projects/qwen-tool-call-controller.html",
-   "sketch": "qwen-tool-call-controller.svg",
-   "chapter": "blog-weflow-03-mcp-pruner-ast",
-   "notes": [
-    13,
-    32
-   ],
-   "roleTag": "v",
-   "color": "#9e3b28",
-   "pigment": "#f4e2de",
-   "question": "What happens when a small local model proposes malformed JSON or invents a missing tool?",
-   "chapterIndex": 13
   },
   {
    "id": "browser-rag-evidence-inspector",
@@ -789,94 +758,6 @@ window.knowledgeUniverse = {
    "chapterIndex": 37
   },
   {
-   "id": "debate-engine",
-   "key": "debate-engine",
-   "slug": "debate-engine",
-   "kind": "satellite",
-   "title": "DebateEngine & ReviewReceipt",
-   "subject": "Keep objections in a review",
-   "cluster": "research",
-   "secondaryClusters": [
-    "rag",
-    "agents"
-   ],
-   "parent": "forge-docs",
-   "moonOrbitR": 0.086,
-   "moonPhase": 3.94,
-   "moonInc": -0.16,
-   "summary": "I co-authored DebateEngine to keep disagreements visible. In a separate app, ReviewReceipt, I hid the order of proposals for a blind vote.",
-   "href": "projects/debate-engine.html",
-   "sketch": "debate-engine.svg",
-   "chapter": "blog-debate-engine",
-   "notes": [
-    39,
-    40,
-    41,
-    42
-   ],
-   "roleTag": "v",
-   "color": "#334268",
-   "pigment": "#e3e7f1",
-   "question": "If you hide the authors and flip display order, do reviewers still pick the same answer?",
-   "chapterIndex": 39
-  },
-  {
-   "id": "newspulse-cs310",
-   "key": "newspulse-cs310",
-   "slug": "newspulse-cs310",
-   "kind": "satellite",
-   "title": "NewsPulse (CS 310)",
-   "subject": "Test a forecast against later data",
-   "cluster": "rag",
-   "secondaryClusters": [
-    "research"
-   ],
-   "parent": "nvidia-rag",
-   "moonOrbitR": 0.084,
-   "moonPhase": 1.82,
-   "moonInc": -0.14,
-   "summary": "For our team’s forecasting project, I trained on earlier dates only and compared each prediction with a simple baseline that always predicted a rise.",
-   "href": "projects/newspulse-cs310.html",
-   "sketch": "newspulse-cs310.svg",
-   "chapter": "blog-newspulse-cs310",
-   "notes": [
-    48,
-    49
-   ],
-   "roleTag": "e",
-   "color": "#1d4996",
-   "pigment": "#e0e9f8",
-   "question": "How do you backtest market news sentiment without letting after-close headlines peek into the future?",
-   "chapterIndex": 48
-  },
-  {
-   "id": "llava-gi",
-   "key": "llava-gi",
-   "slug": "llava-gi",
-   "kind": "satellite",
-   "title": "LLaVA-GI Medical VQA",
-   "subject": "Look for repeated images",
-   "cluster": "research",
-   "secondaryClusters": [],
-   "parent": "osef-video",
-   "moonOrbitR": 0.08,
-   "moonPhase": 1.55,
-   "moonInc": 0.16,
-   "summary": "I checked whether the same frame appeared in both training and validation data and helped evaluate the model. My teammate hosts the code and weights.",
-   "href": "projects/llava-gi.html",
-   "sketch": "llava-gi.svg",
-   "chapter": "blog-llava-gi",
-   "notes": [
-    46,
-    47
-   ],
-   "roleTag": "e",
-   "color": "#7d5612",
-   "pigment": "#f1e6d0",
-   "question": "What happens to medical VQA scores when the same endoscopy frame appears in both train and validation?",
-   "chapterIndex": 46
-  },
-  {
    "id": "wku-overseas-lead-qualification",
    "key": "wku-overseas-lead-qualification",
    "slug": "wku-overseas-lead-qualification",
@@ -887,9 +768,9 @@ window.knowledgeUniverse = {
    "secondaryClusters": [
     "agents"
    ],
-   "parent": "spartina-studio",
+   "parent": "forge-docs",
    "moonOrbitR": 0.084,
-   "moonPhase": 3.59,
+   "moonPhase": 3.94159265,
    "moonInc": -0.16,
    "summary": "I designed a prototype scorecard that separates product fit from contact quality. A person reviews each candidate before outreach.",
    "href": "projects/wku-overseas-lead-qualification.html",
@@ -911,9 +792,9 @@ window.knowledgeUniverse = {
    "kind": "lab",
    "title": "Systems Lab",
    "subject": "Switch roles and compare results",
-   "cluster": "agents",
+   "cluster": "rag",
    "secondaryClusters": [
-    "rag"
+    "agents"
    ],
    "parent": "weflow-harness",
    "moonOrbitR": 0.082,
@@ -944,7 +825,7 @@ window.knowledgeUniverse = {
    "secondaryClusters": [],
    "parent": "nvidia-rag",
    "moonOrbitR": 0.086,
-   "moonPhase": 3.39,
+   "moonPhase": 2.3443951,
    "moonInc": 0.14,
    "summary": "Follow a question through 64 documents. Inspect the ranking and check the cited rows behind a draft answer.",
    "href": "browser-rag/notebook.html",
@@ -973,7 +854,7 @@ window.knowledgeUniverse = {
    ],
    "parent": "nvidia-rag",
    "moonOrbitR": 0.09,
-   "moonPhase": 4.96,
+   "moonPhase": 4.4387902,
    "moonInc": -0.14,
    "summary": "Open a PDF and select a search result to see the exact passage on the page. The document stays in the browser.",
    "href": "browser-rag/inspector.html",
@@ -1007,8 +888,7 @@ window.knowledgeUniverse = {
    "chapter": null,
    "notes": [
     34,
-    37,
-    48
+    37
    ],
    "roleTag": "c",
    "color": "#334268",
@@ -1027,14 +907,13 @@ window.knowledgeUniverse = {
    "secondaryClusters": [],
    "parent": "sun",
    "moonOrbitR": 1.21,
-   "moonPhase": 4.09,
+   "moonPhase": 4.09159265,
    "moonInc": -0.09,
    "summary": "B.A. in Mathematical Sciences with a computer science minor, 2026. I studied data analytics and worked on visual question answering.",
    "href": "#background",
    "chapter": null,
    "notes": [
-    46,
-    47
+    18
    ],
    "roleTag": "c",
    "color": "#002fa7",
@@ -1045,35 +924,87 @@ window.knowledgeUniverse = {
  ],
  "orbitOrder": [
   "agent-continue",
+  "qwen-tool-call-controller",
+  "heterogeneous-systems",
   "weflow-harness",
-  "spartina-studio",
-  "artisk-agent-product",
   "financial-rag",
   "browser-rag-evidence-inspector",
-  "osef-video-evidence",
-  "llava-gi",
   "zebra-techdocs",
   "cs496-support-evidence-gate",
-  "heterogeneous-systems",
-  "qwen-tool-call-controller",
+  "artisk-agent-product",
   "debate-engine",
-  "newspulse-cs310",
   "wku-overseas-lead-qualification"
  ],
  "archived": {
-  "wku-ecommerce-agent": {
-   "prev": "wku-overseas-lead-qualification",
-   "next": "spartina-studio",
-   "slug": "wku-ecommerce-agent",
-   "title": "E-Commerce Agent Platform",
-   "subject": "Catalog contract & quantile backtest",
-   "cluster": "agents",
+  "spartina-studio": {
+   "prev": "artisk-agent-product",
+   "next": "weflow-harness",
+   "slug": "spartina-studio",
+   "href": "projects/spartina-studio.html",
+   "title": "Spartina Studio",
+   "summary": "I worked on lighting, shadows and camera rims. Turn the case to see how the reflection changes.",
+   "sketch": "spartina-studio.svg",
+   "subject": "Preview a phone case in 3D",
+   "color": "#155e4a",
+   "pigment": "#d7ebe4",
+   "cluster": "frontend",
+   "question": "How can shoppers inspect raised camera rims, edge curves, and surface glare before ordering?"
+  },
+  "osef-video-evidence": {
+   "prev": "financial-rag",
+   "next": "debate-engine",
+   "slug": "osef-video-evidence",
+   "href": "projects/osef-video-evidence.html",
+   "title": "OSEF · arXiv v3",
+   "summary": "In my first-author study, the same video predictions changed rank when we scored them against unrounded annotations.",
+   "sketch": "osef-video-evidence.svg",
+   "subject": "Find the clip behind a prediction",
    "color": "#7d5612",
    "pigment": "#efe3ca",
+   "cluster": "research",
+   "question": "Can a planner find one video segment that supports the full sequence of steps?"
+  },
+  "llava-gi": {
+   "prev": "financial-rag",
+   "next": "qwen-tool-call-controller",
+   "slug": "llava-gi",
+   "href": "projects/llava-gi.html",
+   "title": "LLaVA-GI Medical VQA",
+   "summary": "I checked whether the same frame appeared in both training and validation data and helped evaluate the model. My teammate hosts the code and weights.",
+   "sketch": "llava-gi.svg",
+   "subject": "Look for repeated images",
+   "color": "#7d5612",
+   "pigment": "#f1e6d0",
+   "cluster": "research",
+   "question": "What happens to medical VQA scores when the same endoscopy frame appears in both train and validation?"
+  },
+  "newspulse-cs310": {
+   "prev": "debate-engine",
+   "next": "financial-rag",
+   "slug": "newspulse-cs310",
+   "href": "projects/newspulse-cs310.html",
+   "title": "NewsPulse (CS 310)",
+   "summary": "For our team’s forecasting project, I trained on earlier dates only and compared each prediction with a simple baseline that always predicted a rise.",
+   "sketch": "newspulse-cs310.svg",
+   "subject": "Test a forecast against later data",
+   "color": "#1d4996",
+   "pigment": "#e0e9f8",
+   "cluster": "rag",
+   "question": "How do you backtest market news sentiment without letting after-close headlines peek into the future?"
+  },
+  "wku-ecommerce-agent": {
+   "prev": "wku-overseas-lead-qualification",
+   "next": "weflow-harness",
+   "slug": "wku-ecommerce-agent",
    "href": "projects/wku-ecommerce-agent.html",
+   "title": "E-Commerce Agent Platform",
+   "summary": "Defined a shared catalog search interface across support, inventory, and copywriting, audited nine duplicate product codes, and designed a P50 / P80 / P90 walk-forward backtest.",
    "sketch": "wku-ecommerce-agent.svg",
-   "question": "How do stockout zero-sales days distort a retail reorder forecast?",
-   "summary": "Defined a shared catalog search interface across support, inventory, and copywriting, audited nine duplicate product codes, and designed a P50 / P80 / P90 walk-forward backtest."
+   "subject": "Catalog contract & quantile backtest",
+   "color": "#7d5612",
+   "pigment": "#efe3ca",
+   "cluster": "agents",
+   "question": "How do stockout zero-sales days distort a retail reorder forecast?"
   }
  },
  "edges": [
@@ -1082,106 +1013,97 @@ window.knowledgeUniverse = {
    "to": "agent-continue",
    "fromSlug": "star-agents",
    "toSlug": "agent-continue",
-   "label": "Trace a command from Windows to Linux",
+   "label": "Tool execution",
    "notes": [
     21,
-    22,
     23
    ]
   },
   {
    "from": "star-agents",
-   "to": "weflow-harness",
+   "to": "qwen-tool-call-controller",
    "fromSlug": "star-agents",
-   "toSlug": "weflow-harness",
-   "label": "Check permissions before ranking messages",
+   "toSlug": "qwen-tool-call-controller",
+   "label": "Check the calculation",
    "notes": [
-    11,
-    12,
-    13
+    30
    ]
   },
   {
    "from": "star-frontend",
-   "to": "spartina-studio",
+   "to": "forge-docs",
    "fromSlug": "star-frontend",
-   "toSlug": "spartina-studio",
-   "label": "Turn the case to see its raised rim",
+   "toSlug": "zebra-techdocs",
+   "label": "Escalate a support question",
    "notes": [
-    7
+    34,
+    35
    ]
   },
   {
    "from": "star-frontend",
-   "to": "nvidia-rag",
+   "to": "artisk-agent-product",
    "fromSlug": "star-frontend",
-   "toSlug": "financial-rag",
-   "label": "Highlight the original passage in a PDF",
+   "toSlug": "artisk-agent-product",
+   "label": "Hand off a case",
    "notes": [
-    2,
-    4,
     5,
     7
    ]
   },
   {
+   "from": "star-frontend",
+   "to": "agent-review",
+   "fromSlug": "star-frontend",
+   "toSlug": "debate-engine",
+   "label": "Preserve objections",
+   "notes": [
+    39,
+    40
+   ]
+  },
+  {
+   "from": "star-evidence",
+   "to": "weflow-harness",
+   "fromSlug": "star-evidence",
+   "toSlug": "weflow-harness",
+   "label": "Choose accessible chats",
+   "notes": [
+    11,
+    12
+   ]
+  },
+  {
    "from": "star-evidence",
    "to": "nvidia-rag",
    "fromSlug": "star-evidence",
    "toSlug": "financial-rag",
-   "label": "Match a figure with its row and year",
+   "label": "Verify a figure",
    "notes": [
-    1,
-    6,
+    4,
     9
    ]
   },
   {
-   "from": "star-evidence",
-   "to": "osef-video",
-   "fromSlug": "star-evidence",
-   "toSlug": "osef-video-evidence",
-   "label": "Find the clip that supports a prediction",
-   "notes": [
-    43,
-    44,
-    45
-   ]
-  },
-  {
-   "from": "star-evidence",
-   "to": "forge-docs",
-   "fromSlug": "star-evidence",
-   "toSlug": "zebra-techdocs",
-   "label": "Check the device version against the manual",
-   "notes": [
-    34,
-    35,
-    37
-   ]
-  },
-  {
    "from": "agent-continue",
-   "to": "weflow-harness",
+   "to": "qwen-tool-call-controller",
    "fromSlug": "agent-continue",
-   "toSlug": "weflow-harness",
-   "label": "Stop a request if access is missing",
+   "toSlug": "qwen-tool-call-controller",
+   "label": "Validate before dispatch",
    "notes": [
-    22,
     13,
     23
    ]
   },
   {
    "from": "agent-continue",
-   "to": "forge-docs",
+   "to": "weflow-harness",
    "fromSlug": "agent-continue",
-   "toSlug": "zebra-techdocs",
-   "label": "Find the first check that failed",
+   "toSlug": "weflow-harness",
+   "label": "Check permissions",
    "notes": [
-    23,
-    35,
-    37
+    12,
+    22
    ]
   },
   {
@@ -1189,11 +1111,10 @@ window.knowledgeUniverse = {
    "to": "heterogeneous-systems",
    "fromSlug": "agent-continue",
    "toSlug": "heterogeneous-systems",
-   "label": "Check whether the machine can serve the model",
+   "label": "Recover from a timeout",
    "notes": [
-    21,
-    31,
-    33
+    23,
+    30
    ]
   },
   {
@@ -1201,35 +1122,10 @@ window.knowledgeUniverse = {
    "to": "nvidia-rag",
    "fromSlug": "weflow-harness",
    "toSlug": "financial-rag",
-   "label": "Check which sources the reader can search",
+   "label": "Find the right source",
    "notes": [
-    11,
-    12,
     3,
     19
-   ]
-  },
-  {
-   "from": "weflow-harness",
-   "to": "heterogeneous-systems",
-   "fromSlug": "weflow-harness",
-   "toSlug": "heterogeneous-systems",
-   "label": "Check who is running a task and where",
-   "notes": [
-    14,
-    30,
-    33
-   ]
-  },
-  {
-   "from": "weflow-harness",
-   "to": "qwen-tool-call-controller",
-   "fromSlug": "weflow-harness",
-   "toSlug": "qwen-tool-call-controller",
-   "label": "Limit the tools an agent can choose",
-   "notes": [
-    13,
-    32
    ]
   },
   {
@@ -1237,89 +1133,53 @@ window.knowledgeUniverse = {
    "to": "lab-systems",
    "fromSlug": "weflow-harness",
    "toSlug": "lab-systems",
-   "label": "Change roles and compare search results",
+   "label": "Switch readers",
    "notes": [
     11,
-    12,
-    19
+    12
    ]
   },
   {
-   "from": "spartina-studio",
-   "to": "artisk-agent-product",
-   "fromSlug": "spartina-studio",
-   "toSlug": "artisk-agent-product",
-   "label": "See what changes when the view changes",
-   "notes": [
-    7
-   ]
-  },
-  {
-   "from": "spartina-studio",
-   "to": "browser-rag-evidence-inspector",
-   "fromSlug": "spartina-studio",
-   "toSlug": "browser-rag-evidence-inspector",
-   "label": "Keep the view in sync with the selected item",
-   "notes": [
-    7,
-    2
-   ]
-  },
-  {
-   "from": "spartina-studio",
+   "from": "weflow-harness",
    "to": "wku-overseas-lead-qualification",
-   "fromSlug": "spartina-studio",
+   "fromSlug": "weflow-harness",
    "toSlug": "wku-overseas-lead-qualification",
-   "label": "Review a product before making a decision",
+   "label": "Look up the right account",
    "notes": [
     18
    ]
   },
   {
-   "from": "artisk-agent-product",
-   "to": "nvidia-rag",
-   "fromSlug": "artisk-agent-product",
-   "toSlug": "financial-rag",
-   "label": "Check a citation before showing it",
+   "from": "qwen-tool-call-controller",
+   "to": "heterogeneous-systems",
+   "fromSlug": "qwen-tool-call-controller",
+   "toSlug": "heterogeneous-systems",
+   "label": "Choose a local model",
    "notes": [
-    5,
-    6
+    28,
+    32
    ]
   },
   {
-   "from": "nvidia-rag",
-   "to": "forge-docs",
-   "fromSlug": "financial-rag",
-   "toSlug": "zebra-techdocs",
-   "label": "Match the answer to the right source",
+   "from": "qwen-tool-call-controller",
+   "to": "agent-review",
+   "fromSlug": "qwen-tool-call-controller",
+   "toSlug": "debate-engine",
+   "label": "Evaluate model output",
    "notes": [
-    5,
-    9,
-    34,
-    35
+    13,
+    39
    ]
   },
   {
-   "from": "nvidia-rag",
-   "to": "browser-rag-evidence-inspector",
-   "fromSlug": "financial-rag",
-   "toSlug": "browser-rag-evidence-inspector",
-   "label": "Discard replies from an earlier search",
+   "from": "qwen-tool-call-controller",
+   "to": "cs496-support-evidence-gate",
+   "fromSlug": "qwen-tool-call-controller",
+   "toSlug": "cs496-support-evidence-gate",
+   "label": "Check prerequisites",
    "notes": [
-    2,
-    7
-   ]
-  },
-  {
-   "from": "nvidia-rag",
-   "to": "lab-inspector",
-   "fromSlug": "financial-rag",
-   "toSlug": "lab-inspector",
-   "label": "Highlight the exact text in the PDF",
-   "notes": [
-    4,
-    5,
-    7
+    13,
+    37
    ]
   },
   {
@@ -1327,152 +1187,163 @@ window.knowledgeUniverse = {
    "to": "lab-notebook",
    "fromSlug": "financial-rag",
    "toSlug": "lab-notebook",
-   "label": "Compare searches across 64 documents",
+   "label": "Inspect ranking",
    "notes": [
-    1,
     3,
     6
    ]
   },
   {
    "from": "nvidia-rag",
-   "to": "newspulse-cs310",
+   "to": "browser-rag-evidence-inspector",
    "fromSlug": "financial-rag",
-   "toSlug": "newspulse-cs310",
-   "label": "Use only information available at the time",
+   "toSlug": "browser-rag-evidence-inspector",
+   "label": "Attach a page citation",
    "notes": [
-    8,
-    9,
-    48,
-    49
+    2,
+    4,
+    7
    ]
   },
   {
-   "from": "osef-video",
-   "to": "llava-gi",
-   "fromSlug": "osef-video-evidence",
-   "toSlug": "llava-gi",
-   "label": "Look for examples that appear in both datasets",
+   "from": "browser-rag-evidence-inspector",
+   "to": "lab-inspector",
+   "fromSlug": "browser-rag-evidence-inspector",
+   "toSlug": "lab-inspector",
+   "label": "Highlight the source",
    "notes": [
-    44,
-    46,
-    47
+    4
    ]
   },
   {
-   "from": "osef-video",
-   "to": "debate-engine",
-   "fromSlug": "osef-video-evidence",
-   "toSlug": "debate-engine",
-   "label": "Change the scoring rule and compare rankings",
+   "from": "nvidia-rag",
+   "to": "lab-inspector",
+   "fromSlug": "financial-rag",
+   "toSlug": "lab-inspector",
+   "label": "Inspect the original PDF",
    "notes": [
-    45,
-    41,
-    42
+    7
    ]
   },
   {
-   "from": "osef-video",
-   "to": "nvidia-rag",
-   "fromSlug": "osef-video-evidence",
-   "toSlug": "financial-rag",
-   "label": "Find the source behind a claim",
-   "notes": [
-    43,
-    5,
-    6
-   ]
-  },
-  {
-   "from": "forge-docs",
-   "to": "cs496-support-evidence-gate",
-   "fromSlug": "zebra-techdocs",
-   "toSlug": "cs496-support-evidence-gate",
-   "label": "Ask for the missing device details",
-   "notes": [
-    35,
-    37,
-    38
-   ]
-  },
-  {
-   "from": "forge-docs",
-   "to": "debate-engine",
-   "fromSlug": "zebra-techdocs",
-   "toSlug": "debate-engine",
-   "label": "Compare reviews without showing the authors",
-   "notes": [
-    36,
-    39,
-    41,
-    42
-   ]
-  },
-  {
-   "from": "cs496-support-evidence-gate",
-   "to": "qwen-tool-call-controller",
-   "fromSlug": "cs496-support-evidence-gate",
-   "toSlug": "qwen-tool-call-controller",
-   "label": "Check for missing facts before drafting",
-   "notes": [
-    37,
-    38,
-    13
-   ]
-  },
-  {
-   "from": "newspulse-cs310",
-   "to": "osef-video",
-   "fromSlug": "newspulse-cs310",
-   "toSlug": "osef-video-evidence",
-   "label": "Keep test data separate from training data",
-   "notes": [
-    48,
-    49,
-    45
-   ]
-  },
-  {
-   "from": "edu-nu",
+   "from": "nvidia-rag",
    "to": "forge-docs",
-   "fromSlug": "edu-nu",
+   "fromSlug": "financial-rag",
    "toSlug": "zebra-techdocs",
-   "label": "Northwestern Forge practicum",
+   "label": "Check whether evidence applies",
    "notes": [
-    34,
+    9,
     35
    ]
   },
   {
-   "from": "edu-nu",
+   "from": "forge-docs",
    "to": "cs496-support-evidence-gate",
-   "fromSlug": "edu-nu",
+   "fromSlug": "zebra-techdocs",
    "toSlug": "cs496-support-evidence-gate",
-   "label": "Northwestern CS 496 systems",
+   "label": "Ask for a missing version",
    "notes": [
-    37,
+    35,
+    37
+   ]
+  },
+  {
+   "from": "forge-docs",
+   "to": "agent-review",
+   "fromSlug": "zebra-techdocs",
+   "toSlug": "debate-engine",
+   "label": "Review support advice",
+   "notes": [
+    36,
+    39
+   ]
+  },
+  {
+   "from": "cs496-support-evidence-gate",
+   "to": "artisk-agent-product",
+   "fromSlug": "cs496-support-evidence-gate",
+   "toSlug": "artisk-agent-product",
+   "label": "Preserve a missing detail",
+   "notes": [
+    7,
     38
    ]
   },
   {
-   "from": "edu-wku",
-   "to": "llava-gi",
-   "fromSlug": "edu-wku",
-   "toSlug": "llava-gi",
-   "label": "Wenzhou-Kean medical VQA",
+   "from": "artisk-agent-product",
+   "to": "agent-review",
+   "fromSlug": "artisk-agent-product",
+   "toSlug": "debate-engine",
+   "label": "Keep reviewer context",
    "notes": [
-    46,
-    47
+    7,
+    41
    ]
   },
   {
-   "from": "edu-wku",
+   "from": "agent-review",
    "to": "wku-overseas-lead-qualification",
-   "fromSlug": "edu-wku",
+   "fromSlug": "debate-engine",
    "toSlug": "wku-overseas-lead-qualification",
-   "label": "Wenzhou-Kean industry research",
+   "label": "Read before approval",
    "notes": [
-    18
+    18,
+    41
+   ]
+  },
+  {
+   "from": "wku-overseas-lead-qualification",
+   "to": "agent-continue",
+   "fromSlug": "wku-overseas-lead-qualification",
+   "toSlug": "agent-continue",
+   "label": "Check before acting",
+   "notes": [
+    18,
+    25
+   ]
+  },
+  {
+   "from": "heterogeneous-systems",
+   "to": "weflow-harness",
+   "fromSlug": "heterogeneous-systems",
+   "toSlug": "weflow-harness",
+   "label": "Local context limits",
+   "notes": [
+    17,
+    32
+   ]
+  },
+  {
+   "from": "cs496-support-evidence-gate",
+   "to": "agent-review",
+   "fromSlug": "cs496-support-evidence-gate",
+   "toSlug": "debate-engine",
+   "label": "Check a verdict",
+   "notes": [
+    38,
+    40
+   ]
+  },
+  {
+   "from": "weflow-harness",
+   "to": "artisk-agent-product",
+   "fromSlug": "weflow-harness",
+   "toSlug": "artisk-agent-product",
+   "label": "Share the right context",
+   "notes": [
+    17,
+    7
+   ]
+  },
+  {
+   "from": "agent-review",
+   "to": "agent-continue",
+   "fromSlug": "debate-engine",
+   "toSlug": "agent-continue",
+   "label": "Inspect a missing reply",
+   "notes": [
+    40,
+    23
    ]
   }
  ]

@@ -68,7 +68,7 @@ print(classify([post, post]))
 
 ## What counts as a delivery in WeFlow {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow's distribution registry (`6a967e3`), where `reconcile_ambiguous_timeout()` records whether an ambiguous timeout resolves to `PUBLISHED` or stays flagged for review. I built the harness tests verifying these local SQLite state transitions on synthetic timeout events, continuing the worker-ownership boundary from [Chapter 4](blog-weflow-04-production-ops.html).
+In WeFlow’s distribution registry (`6a967e3`), `reconcile_ambiguous_timeout()` records whether an ambiguous timeout resolves to `PUBLISHED` or stays flagged for review. I built the harness tests verifying these local SQLite state transitions on synthetic timeout events, continuing the worker-ownership boundary from [Chapter 4](blog-weflow-04-production-ops.html).
 
 Here, `PUBLISHED` means the query found one distinct matching event. A partial query could miss a second copy. To find out whether a teammate read the correction, you’d need a read receipt.
 

@@ -56,7 +56,7 @@ class UniverseGraphTest(unittest.TestCase):
         self.assertEqual(sun['key'], 'sun')
         self.assertEqual(sun['slug'], 'sun')
         self.assertEqual(sun['kind'], 'sun')
-        self.assertEqual(sun['subject'], 'Trinary Core Barycenter · Applied AI & Frontend')
+        self.assertEqual(sun['subject'], 'AI agent engineering')
         self.assertIn('α', sun['summary'])
         self.assertIn('β', sun['summary'])
         self.assertIn('γ', sun['summary'])
@@ -67,12 +67,12 @@ class UniverseGraphTest(unittest.TestCase):
         self.assertEqual(counts['trinaryStars'], 3)
         self.assertEqual(counts['storylines'], 4)
         self.assertEqual(counts['planets'], 6)
-        self.assertEqual(counts['satellites'], 14)
-        self.assertEqual(counts['activeProjects'], 15)
+        self.assertEqual(counts['satellites'], 10)
+        self.assertEqual(counts['activeProjects'], 11)
         self.assertEqual(counts['totalProjects'], 16)
         self.assertEqual(counts['labs'], 3)
         self.assertEqual(counts['education'], 2)
-        self.assertEqual(counts['notes'], 51)
+        self.assertEqual(counts['notes'], 42)
         self.assertEqual(counts['edges'], len(self.exported['edges']))
 
     def test_trinary_stars_contract(self):
@@ -95,15 +95,15 @@ class UniverseGraphTest(unittest.TestCase):
                 self.assertLessEqual(n, len(self.notes))
 
         agents_cues = ' '.join(by_id['star-agents']['cues'].values())
-        for token in ('Agent Continue v6.7.0', 'WeFlow-Harness', '125B MoE', 'Qwen Controller'):
+        for token in ('left the browser', 'paused bridge', 'tool result'):
             self.assertIn(token, agents_cues)
 
         frontend_cues = ' '.join(by_id['star-frontend']['cues'].values())
-        for token in ('Spartina Studio PRs #97-#99', 'Artisk Inc.', 'CS 381 PDF Inspector'):
+        for token in ('software version', 'Hand off', 'support prototype'):
             self.assertIn(token, frontend_cues)
 
         evidence_cues = ' '.join(by_id['star-evidence']['cues'].values())
-        for token in ('48-query RAG eval', 'arXiv:2607.29401v3', '57-entry Zebra register'):
+        for token in ('two people in WeFlow', 'cannot see', 'source'):
             self.assertIn(token, evidence_cues)
         self.assertEqual(by_id['star-evidence'].get('secondaryClusters'), ['research'])
 
@@ -133,18 +133,20 @@ class UniverseGraphTest(unittest.TestCase):
                     self.assertEqual(set(st.keys()), expected_step_keys)
                     self.assertIn(st['id'], valid_ids)
 
-    def test_planets_spacing_and_v6_release_note(self):
+    def test_planet_spacing_and_agent_capabilities(self):
         planets = self.exported['planets']
         self.assertEqual(len(planets), 6)
         self.assertEqual(
             [p['key'] for p in planets],
-            ['agent-continue', 'weflow-harness', 'spartina-studio', 'nvidia-rag', 'osef-video', 'forge-docs'],
+            ['agent-continue', 'weflow-harness', 'qwen-tool-call-controller', 'nvidia-rag', 'agent-review', 'forge-docs'],
         )
         labels = [planet['liveLabel'] for planet in planets if planet.get('liveUrl')]
-        self.assertEqual(len(set(labels)), 5)
+        self.assertEqual(set(labels), {'Switch chats in WeFlow', 'Inspect a PDF', 'Try three replies', 'Browse support cases'})
         self.assertIn('Switch chats in WeFlow', labels)
         self.assertEqual(planets[1]['liveUrl'], 'https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher')
-        self.assertIn('Read the preprint', labels)
+        self.assertEqual(planets[2]['chapter'], 'qwen-serving-cutover')
+        self.assertEqual(planets[2]['chapterFragment'], '#worked-trace-frozen-qwen25-3b-0-7-7-7')
+        self.assertEqual(planets[2]['chapterIndex'], 30)
         radii = [p['orbitR'] for p in planets]
         self.assertEqual(radii, [0.45, 0.59, 0.73, 0.87, 1.01, 1.14])
         for inner, outer in zip(radii, radii[1:]):
@@ -154,17 +156,18 @@ class UniverseGraphTest(unittest.TestCase):
             self.assertLessEqual(p['radius'], 0.065)
 
         ac = planets[0]
-        self.assertIn('v6.7.0', ac['cues']['v'])
-        self.assertIn('v6.3.0 scheduler runs 8 chats', ac['cues']['v'])
+        self.assertIn('/readyz with 200', ac['cues']['v'])
+        self.assertIn('extension key with 403', ac['cues']['v'])
+        self.assertIn('paused tool request receives 423', ac['cues']['e'])
         self.assertNotIn('v5.9.1', ac['cues']['v'])
 
     def test_satellites_tight_hill_spheres_and_spacing(self):
         satellites = self.exported['satellites']
-        self.assertEqual(len(satellites), 14)
+        self.assertEqual(len(satellites), 10)
 
         planetary = [s for s in satellites if s['parent'] != 'sun']
         edu = [s for s in satellites if s['parent'] == 'sun']
-        self.assertEqual(len(planetary), 12)
+        self.assertEqual(len(planetary), 8)
         self.assertEqual({s['id'] for s in edu}, {'edu-nu', 'edu-wku'})
 
         by_parent: dict[str, list[dict]] = {}
@@ -195,10 +198,10 @@ class UniverseGraphTest(unittest.TestCase):
         self.assertEqual(by_slug['lab-inspector']['href'], 'browser-rag/inspector.html')
 
         clusters = self.exported['clusters']
-        self.assertEqual(clusters['agents']['label'], 'Agents & Runtime')
-        self.assertEqual(clusters['frontend']['label'], 'Frontend & 3D')
-        self.assertEqual(clusters['rag']['label'], 'RAG & Triage')
-        self.assertEqual(clusters['research']['label'], 'Video & Research')
+        self.assertEqual(clusters['agents']['label'], 'Tool use')
+        self.assertEqual(clusters['frontend']['label'], 'Human handoff')
+        self.assertEqual(clusters['rag']['label'], 'Context')
+        self.assertEqual(clusters['research']['label'], 'Agent evaluation')
 
     def test_part_belts_and_edges_and_archive(self):
         belts = self.exported['partBelts']
@@ -207,7 +210,6 @@ class UniverseGraphTest(unittest.TestCase):
             'Memory and permissions': 0.660,
             'Running models locally': 0.800,
             'Reading financial reports': 0.940,
-            'Video, data and writing': 1.075,
             'Support and review': 1.205,
         }
         self.assertEqual({k: v['orbitR'] for k, v in belts.items()}, expected_belt_r)
@@ -217,16 +219,20 @@ class UniverseGraphTest(unittest.TestCase):
         pairs = {(e['from'], e['to']) for e in edges}
         required_core_edges = {
             ('star-agents', 'agent-continue'),
-            ('star-agents', 'weflow-harness'),
-            ('star-frontend', 'spartina-studio'),
-            ('star-frontend', 'nvidia-rag'),
+            ('star-agents', 'qwen-tool-call-controller'),
+            ('star-frontend', 'artisk-agent-product'),
+            ('star-frontend', 'agent-review'),
             ('star-evidence', 'nvidia-rag'),
-            ('star-evidence', 'osef-video'),
-            ('star-evidence', 'forge-docs'),
+            ('star-evidence', 'weflow-harness'),
+            ('star-frontend', 'forge-docs'),
         }
         self.assertTrue(required_core_edges.issubset(pairs), f'Missing core star edges: {required_core_edges - pairs}')
 
-        self.assertEqual(len(self.exported['orbitOrder']), 15)
+        self.assertEqual(len(self.exported['orbitOrder']), 11)
+        old = {'wku-ecommerce-agent', 'spartina-studio', 'osef-video-evidence', 'llava-gi', 'newspulse-cs310'}
+        self.assertEqual(set(self.exported['archived']), old)
+        self.assertTrue(old.isdisjoint(self.exported['orbitOrder']))
+        self.assertTrue(all(before not in old and after not in old for before, after in pairs))
         self.assertIn('wku-ecommerce-agent', self.exported['archived'])
         self.assertNotIn('wku-ecommerce-agent', self.exported['orbitOrder'])
 

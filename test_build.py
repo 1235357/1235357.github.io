@@ -1024,7 +1024,7 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
         self.assertNotIn('data-layer="l6"', ac_html)
         self.assertIn('href="agent-continue-architecture.svg" download', ac_html)
         self.assertIn('href="agent-continue-architecture.drawio" download', ac_html)
-        self.assertIn('href="../agent-continue/privacy.html" target="_top"', ac_html)
+        self.assertIn('href="https://spartina-technology.github.io/agent-continue/privacy.html" target="_top"', ac_html)
 
         fg_html = (build.ROOT / 'figures/forge-docs-workflow.html').read_text(encoding='utf-8')
         self.assertIn('href="forge-docs-workflow.svg" download', fg_html)
@@ -1034,9 +1034,13 @@ class PortfolioContractsAndAccessibilityTest(unittest.TestCase):
     def test_dist_enforces_unified_nav_accent_script_zero_tofu_arrows_and_zero_ip_leaks(self):
         build.build()
         dist = build.ROOT / 'dist'
+        for legacy in ('agent-continue.html', 'agent-continue/index.html', 'agent-continue/privacy.html'):
+            bridge = (dist / legacy).read_text(encoding='utf-8')
+            self.assertIn('<nav aria-label="Agent Continue sections">', bridge)
+            self.assertIn('rel="noreferrer" href="https://spartina-technology.github.io/agent-continue/', bridge)
+            self.assertIn('https://1235357.github.io/projects/agent-continue.html', bridge)
         nav_pages = [
-            'index.html', 'atlas.html', 'agent-continue.html', 'agent-continue-blog.html',
-            'agent-continue/index.html', 'agent-continue/privacy.html',
+            'index.html', 'atlas.html', 'agent-continue-blog.html',
             'blog.html', 'journal.html', 'browser-rag/index.html',
             *(p.name for p in sorted(dist.glob('0[1-9]-*.html'))),
             *(p.name for p in sorted(dist.glob('10-*.html'))),

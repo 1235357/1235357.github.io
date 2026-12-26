@@ -7,16 +7,16 @@ from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import sys
 
-# Only public sources. Team storefront work is scoped to our original viewer PRs.
+# Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("4819f5cee0", "51 note previews, outgoing links and shared diagrams"),
-    "Spartina-Technology/agent-continue": ("c8baa9f8a9", "v6.7.0 cross-browser scheduling, bridge checks and earlier scheduler diagrams"),
-    "1235357/weflow-harness": ("32265efa25", "caller permissions, keyword cutoff and browser lab"),
+    "1235357/agent-delivery-handbook": ("0471e74b89", "51 note previews, outgoing links and shared diagrams"),
+    "Spartina-Technology/agent-continue": ("16a95d8fb6", "v6.7.0 cross-browser scheduling, bridge checks and earlier scheduler diagrams"),
+    "1235357/weflow-harness": ("bcfd82f5d3", "candidate cutoff, permission order and browser lab"),
     "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),
-    "1235357/zebra-public-site-archive": ("3e9d6c386a", "Dec 26 forum census, TechDocs page scan and curated cases"),
+    "1235357/zebra-public-site-archive": ("1312b0021a", "Dec 26 forum census, TechDocs page scan and curated cases"),
     "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),
-    "1235357/debate-engine": ("1dbc5c8c1f", "explicit vs automatic routing, partial replies and review export"),
-    "1235357/Interactive-Visual-Scheduler-Simulator": ("a180eb40e9", "first-visit Basic Example and project links"),
+    "1235357/debate-engine": ("124c0e661b", "reply counts, readable critiques and verdicts"),
+    "1235357/Interactive-Visual-Scheduler-Simulator": ("620af8bfdd", "first-visit Basic Example and project links"),
 }
 
 

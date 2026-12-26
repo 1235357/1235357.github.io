@@ -142,6 +142,9 @@ class UniverseInteraction(unittest.TestCase):
             assert.ok(cam.targetZoom>1);
             assert.equal(followUid,null);
             assert.deepEqual(anchor,[17,35]);
+            cam.targetZoom=1;
+            assert.ok(wheel({deltaY:-2000}));
+            assert.ok(cam.targetZoom > 1.19 && cam.targetZoom < 1.21);
             cam.targetZoom=MAX_ZOOM;
             assert.equal(wheel({deltaY:-1}),false);
             assert.ok(wheel({deltaY:1}));
@@ -179,17 +182,18 @@ class UniverseInteraction(unittest.TestCase):
             const code = fs.readFileSync('sky.js', 'utf8').replace(/\r/g, '');
             const universe = JSON.parse(fs.readFileSync('universe-graph.js', 'utf8').split(' = ')[1].replace(/;\s*$/, ''));
             const captionsBlock = code.slice(
-              code.indexOf('  const STORY_STOP_CAPTIONS ='),
+              code.indexOf('  function stopCaptionFor('),
               code.indexOf('  function syncStoryStepActive()')
             );
-            const getCaptions = new Function('resolveUid', captionsBlock + '; return { STORY_STOP_CAPTIONS, stopCaptionFor };');
-            const { STORY_STOP_CAPTIONS, stopCaptionFor } = getCaptions(id => id);
-            assert.equal(Object.keys(STORY_STOP_CAPTIONS).length, 4);
+            const stopCaptionFor = new Function(captionsBlock + '; return stopCaptionFor;')();
+            assert.equal(universe.storylines.length, 4);
+            assert.equal(stopCaptionFor(null, {}), '');
             for (const story of universe.storylines) {
-              assert.ok(STORY_STOP_CAPTIONS[story.id], 'Missing stop captions for ' + story.id);
+              assert.equal(stopCaptionFor(story, {}), story.caption);
               const seen = new Set();
               for (const step of story.steps) {
                 const cap = stopCaptionFor(story, step);
+                    assert.equal(cap, step.edgeLabel);
                 assert.ok(cap && cap.length > 35, story.id + ':' + step.id);
                 assert.ok(!cap.includes('\u2014'), 'Em-dash in caption: ' + cap);
                 seen.add(cap);
@@ -218,6 +222,11 @@ class UniverseInteraction(unittest.TestCase):
         """], cwd=SHOWCASE, check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_three_star_motion(self):
+        subprocess.run(["node", "scripts/check-sky-dynamics.cjs"],
+                       cwd=SHOWCASE.parent, check=True, timeout=15)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
     def test_projected_body_clearance(self):
         subprocess.run(["node", "scripts/check-sky-projection.cjs"],
                        cwd=SHOWCASE.parent, check=True, timeout=25)
@@ -238,15 +247,19 @@ class UniverseInteraction(unittest.TestCase):
             const placeHintBody = skyCode.split('  function placeHint(pt) {')[1].split('\n  }\n')[0];
             for (const [width, height] of [[1040, 560], [358, 328]]) {
               const hint = { hidden: false, offsetWidth: 260, offsetHeight: 46, style: {} };
-              const placeHint = new Function('hint', 'width', 'height', 'clamp',
+              const obstacles = [];
+              const placeHint = new Function('hint', 'width', 'height', 'clamp', 'hintKeepOut',
                 'return function placeHint(pt) {' + placeHintBody + '}'
-              )(hint, width, height, clamp);
+              )(hint, width, height, clamp, () => obstacles);
               for (const pt of [[2, 4], [width - 2, 4], [2, height - 2], [width - 2, height - 2], [width / 2, 16]]) {
                 placeHint({ x: pt[0], y: pt[1] });
                 const l = parseFloat(hint.style.left), t = parseFloat(hint.style.top);
                 assert.ok(l >= 8 && l + hint.offsetWidth <= width - 8, `sky-hint x clipped at ${width}x${height}: ${l}`);
                 assert.ok(t >= 8 && t + hint.offsetHeight <= height - 8, `sky-hint y clipped at ${width}x${height}: ${t}`);
               }
+              obstacles.push([0, height/2 - 80, width, height/2 - 10]);
+              placeHint({ x: width/2, y: height/2 });
+              assert.ok(parseFloat(hint.style.top) > height/2, 'prefer the free area below a label');
             }
 
             const posCardBody = resumeCode.split('  function positionCard(link) {')[1].split('\n  }\n')[0];

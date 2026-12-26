@@ -78,7 +78,7 @@ The first line prints `True` because this example follows the project's rule of 
 
 ## Which draft did the user approve? {#applied-in-my-project-universal-email-mcp}
 
-Yingda Yu built the core Universal Email MCP server at Spartina Technology. I worked on workflow integration and reviewed offline records of the step between approval and sending. The field I would check first after a timeout is `used_at`. It tells me when the worker claimed the approval. It leaves a separate question open. Did the mail server accept the message?
+At Spartina Technology, I integrated Universal Email MCP into a workflow and reviewed offline records of the step between approval and sending. The field I would check first after a timeout is `used_at`. It tells me when the worker claimed the approval. It leaves a separate question open. Did the mail server accept the message?
 
 You can edit a draft in the [Systems Lab](browser-rag/systems-lab.html) or run `npm test -- test/unit/approval.test.ts` in the repository below. The tests use local records, so you can investigate a repeat attempt without sending anyone an email.
 

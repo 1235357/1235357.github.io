@@ -11,8 +11,8 @@ body.folio{margin:0;background:var(--sheet);color:var(--ink);font:400 1rem/1.5 v
 /* Hero banner compact enough for the inline 3D Knowledge Universe to open above the fold. */
 .profile{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(17.5rem,.58fr);gap:1.1rem 2.4rem;align-items:center;padding-block:clamp(.85rem,1.7vw,1.35rem) clamp(.95rem,1.8vw,1.35rem)}
 .profile-copy{position:relative;z-index:1}
-.status,.actions,.colophon,.links,.switches,.toggle,.planet,.pair,.selection-head,.studio-presets,.studio-badges,.satellite-strip{display:flex;flex-wrap:wrap;align-items:center}
-.status{gap:.48rem;font:560 .84rem/1.3 var(--font-reading);letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.status,.actions,.colophon,.links,.switches,.toggle,.planet,.pair,.selection-head,.satellite-strip{display:flex;flex-wrap:wrap;align-items:center}
+.status{flex-wrap:nowrap;text-wrap:balance;gap:.48rem;font:560 .84rem/1.3 var(--font-reading);letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
 .status svg{width:1.15rem;height:1.15rem;flex:none;fill:none;stroke:var(--role-e);stroke-width:2.75;stroke-linecap:round}
 .profile h1{font-size:clamp(2.65rem,4.35vw,4.05rem);letter-spacing:-.043em;word-spacing:.045em;margin:.62rem 0 .88rem;line-height:1.03}
 h1 em.brush-accent,.profile h1 em{font-style:italic;font-weight:445;color:var(--blue);position:relative;display:inline-block;white-space:nowrap}
@@ -32,7 +32,7 @@ h1 em.brush-accent svg,.profile h1 em svg{position:absolute;left:-0.02em;bottom:
 .folio .cta-secondary{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
 .folio .cta:hover{background:var(--ink);border-color:var(--ink);text-decoration:none}
 .folio .cta-secondary:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
-.folio :is(.cta,.cta-secondary,.toggle button,.studio-preset,.orbit-focus,.sat-chip):active{transform:scale(0.97)}
+.folio :is(.cta,.cta-secondary,.toggle button,.orbit-focus,.sat-chip):active{transform:scale(0.97)}
 
 .hero-ledger{
   border-left:1px solid var(--line);padding:.15rem 0 .15rem 1.35rem;
@@ -76,7 +76,7 @@ h1 em.brush-accent svg,.profile h1 em svg{position:absolute;left:-0.02em;bottom:
   transition:transform 180ms var(--ease-out);
 }
 .planet-symbol:before{content:"";position:absolute;left:21%;top:24%;width:19%;height:19%;border-radius:50%;background:var(--elevated)}
-/* Subtle 3D orbit halo on Spartina Studio (p2) and Saturn ring on Financial RAG (p3). */
+/* Orbit halo on the tool controller (p2) and Saturn ring on Financial RAG (p3). */
 .p2 .planet-symbol:after{content:"";position:absolute;inset:-.26em;border:1px dashed var(--key);border-radius:30% 70% 60% 40%;transform:rotate(18deg)}
 .p3 .planet-symbol:after{content:"";position:absolute;inset:.26em -.42em .26em;border:1.1px solid var(--ink);border-top-color:transparent;border-radius:50%}
 .orbit .planet[aria-current] b,.planet:hover b{color:var(--key)}
@@ -193,95 +193,18 @@ h1 em.brush-accent svg,.profile h1 em svg{position:absolute;left:-0.02em;bottom:
 .rooms .gate-bar.is-ask{background:var(--role-t-bg);border-color:var(--role-t-rule);color:var(--role-t)}
 .rooms .gate-foot{border-bottom:0;padding:.45rem 0 0;font-size:.83rem;color:var(--gray)}
 
-/* 3. Spartina Studio tactile CSS-3D interactive phone-case card */
-.studio-3d{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1rem 1.25rem;align-items:center}
-.studio-stage{
-  position:relative;display:grid;place-items:center;padding:.85rem .4rem 1.25rem;
-  perspective:680px;border-radius:.48rem;
-  background:radial-gradient(circle at 50% 38%,var(--elevated) 0%,var(--surface-2) 100%);
-  border:1px solid var(--line);min-height:13.8rem;user-select:none;
-}
-.studio-stage[data-interactive="true"]{cursor:grab;touch-action:pan-y}
-.studio-stage[data-interactive="true"]:active{cursor:grabbing}
-.phone-case{
-  position:relative;width:6.6rem;height:11.2rem;border-radius:1.25rem;
-  transform-style:preserve-3d;
-  transform:rotateY(var(--yaw,0deg)) rotateX(var(--pitch,0deg));
-  transition:transform 220ms var(--ease-out);
-}
-.studio-stage.is-dragging .phone-case,.studio-stage.is-dragging .contact-shadow{transition:none}
-.case-edge{
-  position:absolute;inset:0;border-radius:1.25rem;
-  background:#113932;border:1px solid #0c2a25;
-  transform:translateZ(-7px);
-}
-.mode-2d .case-edge{opacity:0}
-.case-face{
-  position:relative;width:100%;height:100%;border-radius:1.2rem;overflow:hidden;
-  background:linear-gradient(155deg,#255f54 0%,#184840 58%,#133630 100%);
-  border:1.5px solid #0f2f29;
-  box-shadow:inset 0 1px 0 rgba(253,253,251,.28),inset 0 -2px 5px rgba(18,20,23,.28);
-  display:flex;flex-direction:column;justify-content:flex-end;padding:.75rem .55rem;
-}
-.mode-2d .case-face{background:#2d5c54;box-shadow:none}
-.case-glare{
-  position:absolute;inset:-20%;pointer-events:none;
-  background:linear-gradient(116deg,transparent 24%,rgba(253,253,251,.38) var(--glare-x,50%),transparent 72%);
-  opacity:.85;transition:opacity 180ms var(--ease-out);
-}
-.mode-2d .case-glare{opacity:0}
-.camera-island{
-  position:absolute;top:.58rem;left:.58rem;width:2.55rem;height:2.75rem;border-radius:.62rem;
-  background:#11332d;border:1px solid rgba(253,253,251,.22);
-  transform:translateZ(4px);transition:transform 200ms var(--ease-out),box-shadow 200ms var(--ease-out);
-}
-.mode-2d .camera-island{transform:none;border-style:dashed;border-color:rgba(253,253,251,.45)}
-.mode-mold .camera-island{
-  transform:translateZ(11px);
-  box-shadow:0 0 0 2.5px #d2b377,0 5px 12px rgba(10,24,20,.42);
-}
-.camera-rim{
-  position:absolute;inset:-3px;border-radius:.74rem;pointer-events:none;
-  border:2px solid transparent;transition:border-color 180ms var(--ease-out);
-}
-.mode-mold .camera-rim{border-color:#84bfa9}
-.lens{
-  position:absolute;width:.86rem;height:.86rem;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#5a7591 0%,#141d2e 55%,#060912 100%);
-  border:1.5px solid #88a4a0;left:.34rem;
-}
-.lens.l1{top:.32rem}
-.lens.l2{bottom:.32rem}
-.flash{position:absolute;right:.35rem;top:1.12rem;width:.36rem;height:.36rem;border-radius:50%;background:#efe3ca}
-.case-art{position:relative;z-index:1;color:#edf6f3;text-align:center}
-.case-art span{display:block;font:620 .66rem/1.1 var(--mono);letter-spacing:.14em;opacity:.92}
-.case-art small{display:block;font-size:.6rem;line-height:1.2;color:#b8ded3;margin-top:.18rem}
-.contact-shadow{
-  width:6.4rem;height:.95rem;margin-top:.38rem;border-radius:50%;
-  background:radial-gradient(ellipse at center,rgba(18,20,23,.32) 0%,rgba(18,20,23,.11) 48%,transparent 75%);
-  transform:translateX(var(--shadow-x,0px));
-  transition:transform 220ms var(--ease-out),opacity 200ms var(--ease-out);
-}
-.mode-2d .contact-shadow{opacity:0}
-.studio-readout{display:grid;gap:.75rem;min-width:0}
-.studio-badges{gap:.38rem}
-.studio-pill{
-  font:540 .78rem/1.25 var(--font-reading);padding:.24rem .56rem;border-radius:999px;
-  background:var(--elevated);border:1px solid var(--line);color:var(--ink);
-}
-.studio-pill.is-check{background:var(--role-v-bg);border-color:var(--role-v-rule);color:var(--role-v);font-weight:600}
-.mode-2d .studio-pill.is-check{background:var(--role-t-bg);border-color:var(--role-t-rule);color:var(--role-t)}
-.studio-controls{display:grid;gap:.5rem;padding:.65rem .75rem;border-radius:.42rem;background:var(--elevated);border:1px solid var(--line)}
-.studio-controls label{display:grid;grid-template-columns:auto minmax(0,1fr) 2.5rem;gap:.55rem;align-items:center;font-size:.82rem;color:var(--gray)}
-.studio-controls input[type="range"]{width:100%;accent-color:var(--key);cursor:pointer}
-.studio-deg{font:600 .8rem/1 var(--mono);color:var(--key);text-align:right;font-variant-numeric:tabular-nums}
-.studio-presets{gap:.32rem}
-.studio-preset{
-  border:1px solid var(--line);background:var(--elevated);color:var(--ink);border-radius:.3rem;
-  padding:.3rem .56rem;font:520 .78rem/1.2 var(--font-reading);cursor:pointer;min-height:2rem;
-  transition:border-color 140ms var(--ease-out),background-color 140ms var(--ease-out),transform 140ms var(--ease-out);
-}
-.studio-preset:hover{border-color:var(--key);color:var(--key)}
+/* Each cell is one fixed task. Color, symbol and total tell the same story. */
+.call-report{width:100%;padding:1.2rem 1.05rem;border-radius:.7rem;border:1px solid var(--line);background:var(--sheet)}
+.call-report small,.call-report>span,.verdict-path small{font:540 .94rem/1.5 var(--font-reading)}
+.call-report p{font:480 1.6rem/1.4 var(--book);margin:.5rem 0}
+.call-report b{font-size:1.5em;font-weight:500;color:var(--blue)}
+.call-grid{display:flex;flex-wrap:wrap;gap:clamp(.18rem,.5vw,.46rem);margin:.55rem 0 1rem}
+.call-grid i{display:grid;place-items:center;width:clamp(1.65rem,2.55vw,2.15rem);aspect-ratio:1;border:1px solid;border-radius:50%;font:600 1.1rem/1 system-ui}
+.call-grid .hit{color:#155e4a;background:#edf6f3}
+.call-grid .miss{color:#91372c;background:#fff3ee;border-radius:.28rem}
+.verdict-path .warn{color:#7d5612;background:#f8f3e7}
+#course-projects{scroll-margin-top:7rem}
+@media (max-width:38rem){.call-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.55rem}.call-grid i{justify-self:center;width:1.9rem}}
 
 /* 4. Financial RAG table + denominator share bar */
 .fin-demo{display:grid;gap:.75rem}
@@ -299,43 +222,6 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
 .seg-cloud{background:#155e4a}
 .share-eq{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .7rem;font-size:.84rem;color:var(--gray);font-variant-numeric:tabular-nums}
 .share-eq strong{color:var(--ink);font:620 .86rem/1.3 var(--mono)}
-
-/* 5. OSEF overlapping video clip bars & endpoint sensitivity */
-.osef-demo{display:grid;gap:.7rem}
-.clip-track{display:grid;gap:.28rem}
-.clip-track small{font-size:.8rem;color:var(--gray)}
-.track-rail{position:relative;height:2.75rem;border-radius:.38rem;background:var(--elevated);border:1px solid var(--line);overflow:hidden}
-.clip-bar{
-  position:absolute;top:.24rem;height:1.05rem;border-radius:.26rem;padding:0 .42rem;
-  display:inline-flex;align-items:center;font:600 .72rem/1 var(--mono);white-space:nowrap;
-}
-.clip-bar.is-low{top:1.42rem}
-.clip-bar.is-muted{background:var(--surface-2);color:var(--role-c);border:1px dashed var(--line-strong)}
-.clip-bar.is-win{top:.78rem;height:1.25rem;background:var(--role-e-bg);color:var(--role-e);border:1px solid var(--role-e-rule)}
-.clip-bar.is-pool{top:.7rem;height:1.35rem;background:var(--role-v-bg);color:var(--role-v);border:1.5px solid var(--role-v)}
-.endpoint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
-.ep-card{display:grid;gap:.22rem;padding:.72rem .78rem;border-radius:.42rem;border:1px solid transparent;font-variant-numeric:tabular-nums}
-.ep-card small{font-size:.76rem;color:var(--body)}
-.ep-card strong{font:660 1.38rem/1.15 var(--book);letter-spacing:-.02em}
-.ep-card span{font-size:.82rem;color:var(--body)}
-.ep-card.is-pos{background:var(--role-v-bg);border-color:var(--role-v-rule);color:var(--role-v)}
-.ep-card.is-neg{background:var(--role-e-bg);border-color:var(--role-e-rule);color:var(--role-e)}
-.osef-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .8rem;font-size:.84rem;color:var(--gray)}
-.osef-summary strong{color:var(--ink)}
-
-@media(prefers-reduced-motion:no-preference){
-  .run:not([hidden]),.replay:not([hidden]){animation:paper-in .2s var(--ease-out)}
-  @keyframes paper-in{from{opacity:.4;transform:translateY(.22rem)}to{opacity:1;transform:none}}
-}
-@media(prefers-reduced-motion:reduce){
-  .phone-case,.contact-shadow,.case-glare,.camera-island,.share-bar span,.planet-symbol{transition:none}
-}
-
-.explain{font-size:1rem;line-height:1.5;min-height:1.5em;text-wrap:pretty;color:var(--body)}
-.explain strong{color:var(--ink);font-weight:640}
-.pair{grid-column:1/-1;gap:.65rem 2.2rem;padding-top:.4rem}
-.pair a{font-size:.93rem;color:var(--gray)}
-.pair a strong{font-weight:520;color:var(--blue);margin-left:.35rem}
 
 /* Experience & constellation + Browser labs */
 .directory{display:grid;grid-template-columns:34% minmax(0,1fr);padding-block:clamp(2.4rem,4.6vw,3.8rem);border-top:1px solid var(--line);gap:1.4rem}

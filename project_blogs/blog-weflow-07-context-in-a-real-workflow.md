@@ -64,7 +64,7 @@ The same distinction comes up in a sales workflow. A company may qualify as a le
 
 ## How WeFlow hands work to a chat {#applied-in-my-project-weflow-harness}
 
-Yingda Yu and the Spartina contributors built WeFlow's PowerContext engine (`6a967e3`), which implements scoped recall and revision recovery. I built the verification harness and documented how our Forge–Grass chat workflow relies on those same scope and milestone boundaries.
+WeFlow’s PowerContext engine (`6a967e3`) limits recall to a defined scope and can recover earlier revisions. I built the verification harness and documented how our Forge–Grass chat workflow relies on those same scope and milestone boundaries.
 
 The Packaging and sales-stage examples above are illustrative walkthroughs modeled on private operational workflows alongside WeFlow's public test fixtures. You can test pre- versus post-filtering interactively in the [Systems Lab RBAC cell](browser-rag/systems-lab.html#sl-cell-rbac), or continue to [Chapter 9](blog-weflow-09-project-hint-and-scope.html) to see why a soft project hint cannot replace a hard room scope.
 
