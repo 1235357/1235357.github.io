@@ -7,7 +7,7 @@ const script = readFileSync(new URL('../../showcase/case-cosmos.js', import.meta
 
 // Exercise the shipped script in a small controlled DOM. Browser layout and
 // assistive-technology behavior still need separate checks on the real page.
-function mount(hash = '') {
+function mount(hash = '', restricted = false) {
   const events = {};
   const buttons = Array.from({length: 3}, (_, index) => ({
     handlers: {},
@@ -44,7 +44,17 @@ function mount(hash = '') {
     addEventListener() {},
   };
   const location = {hash};
-  const window = {addEventListener(name, callback) { events[name] = callback; }};
+  const window = {
+    history: {
+      state: {returnTo: 'map'},
+      replaceState(state, _, fragment) {
+        if (restricted) throw new Error('history is unavailable');
+        events.replaced = {state, fragment};
+        location.hash = fragment;
+      },
+    },
+    addEventListener(name, callback) { events[name] = callback; },
+  };
   runInNewContext(script, {window, document, location, matchMedia: () => ({matches: true})});
   return {buttons, states, events, location, primary, replayPanel, replay};
 }
@@ -59,6 +69,7 @@ test('a shared comparison fragment reveals exactly that panel and keeps keyboard
   assert.equal(events.focus, 0);
   press(0, 'End');
   assert.equal(events.focus, 2);
+  assert.equal(location.hash, '#case-state-2');
   press(2, 'Home');
   assert.equal(events.focus, 0);
   location.hash = '#case-state-1';
@@ -67,6 +78,25 @@ test('a shared comparison fragment reveals exactly that panel and keeps keyboard
   location.hash = '#project-summary';
   events.hashchange();
   assert.deepEqual(states.map(p => p.hidden), [true, false, true]);
+});
+
+test('selecting a comparison yields the same view on a fresh visit without jumping', () => {
+  const {buttons, events, location} = mount('#sec-compare');
+  assert.equal(events.replaced, undefined);
+  buttons[1].handlers.click();
+  assert.equal(events.scrolled, undefined);
+  assert.deepEqual(events.replaced, {state: {returnTo: 'map'}, fragment: '#case-state-1'});
+  const visit = mount(location.hash);
+  assert.equal(visit.events.replaced, undefined);
+  assert.equal(visit.buttons[1]['aria-pressed'], 'true');
+  assert.equal(visit.states[1].hidden, false);
+});
+
+test('the comparison still works when a preview blocks history updates', () => {
+  const {buttons, location, states} = mount('#sec-compare', true);
+  buttons[2].handlers.click();
+  assert.equal(location.hash, '#sec-compare');
+  assert.equal(states[2].hidden, false);
 });
 
 test('a replay changes only the sample and resets on a change of condition', () => {

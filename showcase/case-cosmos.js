@@ -107,15 +107,28 @@
         });
       }
 
+      // Keep the address shareable without scrolling away from the controls
+      // or adding a Back entry for every arrow key.
+      function selectCondition(index) {
+        activate(index);
+        const id = states[index]?.id;
+        if (!id || location.hash === '#' + id) return;
+        try {
+          window.history.replaceState(window.history.state, '', '#' + id);
+        } catch {
+          // A sandboxed preview can disallow history changes. Keep it usable.
+        }
+      }
+
       buttons.forEach((btn, i) => {
-        btn.addEventListener('click', () => activate(i));
+        btn.addEventListener('click', () => selectCondition(i));
         btn.addEventListener('keydown', e => {
           if (e.altKey || e.ctrlKey || e.metaKey) return;
           if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
           e.preventDefault();
           const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1
             : (i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
-          activate(next);
+          selectCondition(next);
           buttons[next].focus();
         });
       });
