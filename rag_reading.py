@@ -180,7 +180,7 @@ PROJECT_BLOG_REFERENCES = {
     ),
     'blog-weflow-harness': (
         ('projects/weflow-harness.html', 'WeFlow-Harness Brief'),
-        ('https://1235357.github.io/weflow-harness/?v=721f22e', 'Launch Live 5-Stage Lab'),
+        ('https://1235357.github.io/weflow-harness/lab/?v=32265ef', 'Launch Live 5-Stage Lab'),
     ),
     'blog-osef-video-evidence': (
         ('projects/osef-video-evidence.html', 'OSEF (arXiv v3) Brief'),

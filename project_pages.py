@@ -261,7 +261,7 @@ function syncPolicyFromDisk() {
             ('10 notes', 'Part II with diagrams', '#7d5612'),
         ),
         'actions': (
-            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/?v=721f22e', True),
+            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef', True),
             ('Read Part II', '../blog-weflow-harness.html', False),
             ('Room recall note', '../blog-weflow-07-context-in-a-real-workflow.html', False),
             ('Durable draft note', '../blog-weflow-06-durable-draft.html', False),

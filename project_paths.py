@@ -33,7 +33,7 @@ GITBOOK_PARTS = (
             ('WeFlow-Harness', 'projects/weflow-harness.html'),
         ),
         'labs': (
-            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/?v=721f22e'),
+            ('Live 5-Stage Lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef'),
         ),
     },
     {

@@ -11,7 +11,7 @@ import sys
 REVIEWED = {
     "1235357/agent-delivery-handbook": ("4819f5cee0", "51 note previews, outgoing links and shared diagrams"),
     "Spartina-Technology/agent-continue": ("c8baa9f8a9", "v6.7.0 cross-browser scheduling, bridge checks and earlier scheduler diagrams"),
-    "1235357/weflow-harness": ("721f22e974", "caller permissions, keyword cutoff and browser lab"),
+    "1235357/weflow-harness": ("32265efa25", "caller permissions, keyword cutoff and browser lab"),
     "1235357/nvidia-financial-rag": ("fd9bf42", "query responses and notebook examples"),
     "1235357/zebra-public-site-archive": ("3e9d6c386a", "Dec 26 forum census, TechDocs page scan and curated cases"),
     "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),

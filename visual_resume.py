@@ -104,7 +104,7 @@ WORK = (
             ('Thursday is tentative; Training stays locked.', 'Only Public FAQ and Packaging enter hybrid ranking. Private onboarding dates never surface in second place.'),
             ('Two dates, two rooms.', 'Tuesday is an internal Training session. Thursday is Packaging’s proposed shipping date.'),
         ),
-        link=('5-Stage Lab', 'https://1235357.github.io/weflow-harness/?v=721f22e'),
+        link=('5-Stage Lab', 'https://1235357.github.io/weflow-harness/lab/?v=32265ef'),
         cluster='agents',
         color='#9e3b28',
         pigment='#f3ded9',
