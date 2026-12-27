@@ -53,7 +53,7 @@ def deployment_replay():
         <a href="https://github.com/1235357/weflow-harness/blob/main/docs/LOCAL-INBOX.md">Run it locally ↗</a>
       </p>
     </details>
-    <details class="technical-figures">
+    <details class="technical-figures" id="launch-example">
       <summary>Could a running service start again?</summary>
       <p>During a review of the private Grass deployment, a desktop helper showed <code>running</code>.
       Its startup settings pointed to a missing script. We left the service running,
@@ -62,7 +62,7 @@ def deployment_replay():
         <a href="https://github.com/1235357/weflow-harness/blob/main/docs/CASE-RESTART.md">Read the anonymized operations note ↗</a>
       </p>
     </details>
-    <details class="technical-figures">
+    <details class="technical-figures" id="scheduled-example">
       <summary>How does this compare with a scheduled post?</summary>
       <p>The public example tracks a scheduled post. In a local test, leaving the post ID blank
       flagged the job for review. Supplying the sample ID <code>post-42</code> changed the same
