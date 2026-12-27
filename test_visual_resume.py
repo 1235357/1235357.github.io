@@ -119,6 +119,11 @@ class Delivery(unittest.TestCase):
         self.assertIn('Private deployment', case)
         self.assertIn('weflow-harness/blob/main/DEPLOY.md', case)
         self.assertIn('weflow-harness/blob/main/examples/receipt_replay.py', case)
+        deployment = case.split('id="deployment-replay"', 1)[1].split('How does this compare with a scheduled post?', 1)[0]
+        for guide in ('LOCAL-INBOX.md', 'CASE-RESTART.md'):
+            self.assertEqual(deployment.count(f'href="https://github.com/1235357/weflow-harness/blob/main/docs/{guide}"'), 1)
+        self.assertIn('Neither action sends a chat message.', deployment)
+        self.assertIn('We left the service running', deployment)
         self.assertIn('weflow/distribution/growth_registry.py#L249-L287', case)
         self.assertIn('../grass.js?v=', case)
         self.assertIn('../grass.css?v=', case)

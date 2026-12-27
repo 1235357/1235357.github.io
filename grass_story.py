@@ -45,6 +45,24 @@ def deployment_replay():
     <p class="tally">1 send attempt <span>·</span> 1 status lookup <span>·</span> 0 retries</p>
     </div>
     <details class="technical-figures">
+      <summary>Why does the old reply still say Thursday?</summary>
+      <p>In this local example, a pickup notice changes from Thursday to Friday.
+      Look up the original request ID and you’ll still see Thursday. Ask the same
+      question with a new ID and the search finds Friday. Neither action sends a chat message.</p>
+      <p class="notice-sources">
+        <a href="https://github.com/1235357/weflow-harness/blob/main/docs/LOCAL-INBOX.md">Run the pickup example locally ↗</a>
+      </p>
+    </details>
+    <details class="technical-figures">
+      <summary>Could a running service start again?</summary>
+      <p>During a review of the private Grass deployment, a desktop helper showed <code>running</code>.
+      Its startup settings pointed to a missing script. We left the service running,
+      so we don’t know whether it would have started again.</p>
+      <p class="notice-sources">
+        <a href="https://github.com/1235357/weflow-harness/blob/main/docs/CASE-RESTART.md">Read the anonymized operations note ↗</a>
+      </p>
+    </details>
+    <details class="technical-figures">
       <summary>How does this compare with a scheduled post?</summary>
       <p>The public example tracks a scheduled post. In a local test, leaving the post ID blank
       flagged the job for review. Supplying the sample ID <code>post-42</code> changed the same
