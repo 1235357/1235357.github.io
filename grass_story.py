@@ -45,17 +45,18 @@ def deployment_replay():
     <p class="tally">1 send attempt <span>·</span> 1 status lookup <span>·</span> 0 retries</p>
     </div>
     <details class="technical-figures">
-      <summary>What does the self-hosted version record?</summary>
+      <summary>How does this compare with a scheduled post?</summary>
       <p>The public example tracks a scheduled post. In a local test, leaving the post ID blank
       flagged the job for review. Supplying the sample ID <code>post-42</code> changed the same
       job to <code>PUBLISHED</code>. The registry saved the ID it received. To verify that the post
       appeared, someone still needs to check the platform.</p>
       <p class="notice-sources">
         <a href="https://github.com/1235357/weflow-harness/blob/bcfd82f5d3bc3f9ac56795f203ea0fdb7eb97845/weflow/distribution/growth_registry.py#L249-L287">See the public registry ↗</a>
-        <a href="https://github.com/1235357/weflow-harness/blob/main/DEPLOY.md">Self-host WeFlow Harness ↗</a>
       </p>
     </details>
     <p class="notice-sources">
+      <a href="https://github.com/1235357/weflow-harness/blob/main/DEPLOY.md">Deploy on Linux ↗</a>
+      <a href="https://github.com/1235357/weflow-harness/blob/main/examples/receipt_replay.py">Run the receipt example ↗</a>
       <a href="{BOOK}blog-weflow-05-evidence-and-completion.html">The missing delivery confirmation ↗</a>
       <a href="../grass.excalidraw" download>Editable sketch ↓</a>
       <a href="../index.html#sky-weflow-harness">Return to the agent map ↗</a>

@@ -118,6 +118,7 @@ class Delivery(unittest.TestCase):
         self.assertIn('Synthetic replay', case)
         self.assertIn('Private deployment', case)
         self.assertIn('weflow-harness/blob/main/DEPLOY.md', case)
+        self.assertIn('weflow-harness/blob/main/examples/receipt_replay.py', case)
         self.assertIn('weflow/distribution/growth_registry.py#L249-L287', case)
         self.assertIn('../grass.js?v=', case)
         self.assertIn('../grass.css?v=', case)
