@@ -44,13 +44,13 @@ def deployment_replay():
     </div>
     <p class="tally">1 send attempt <span>·</span> 1 status lookup <span>·</span> 0 retries</p>
     </div>
-    <details class="technical-figures">
+    <details class="technical-figures" id="pickup-example">
       <summary>Why does the old reply still say Thursday?</summary>
-      <p>In this local example, a pickup notice changes from Thursday to Friday.
-      Look up the original request ID and you’ll still see Thursday. Ask the same
-      question with a new ID and the search finds Friday. Neither action sends a chat message.</p>
+      <p>A customer turns up a day early. The agent told them Thursday, but the depot now says Friday.
+      Look up the saved reply to see what happened. Ask again with a fresh ID to get the current date. Neither action sends a chat message.</p>
       <p class="notice-sources">
-        <a href="https://github.com/1235357/weflow-harness/blob/main/docs/LOCAL-INBOX.md">Run the pickup example locally ↗</a>
+        <a href="https://1235357.github.io/weflow-harness/pickup.html">Compare the two answers ↗</a>
+        <a href="https://github.com/1235357/weflow-harness/blob/main/docs/LOCAL-INBOX.md">Run it locally ↗</a>
       </p>
     </details>
     <details class="technical-figures">
