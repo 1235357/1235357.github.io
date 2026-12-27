@@ -45,9 +45,12 @@ function audit(positions,mode){
  for(const z of [1,1.38,2.15]){
  for(const pitch of positions){
  for(let t=0;t<72;t+=1){
- const {planetNodes:p,starNodes:s,satNodes:m,comet,targets}=run(w,h,z,pitch,-.24+t*.167,t*.6,mode);
+ const {planetNodes:p,starNodes:s,satNodes:m,comet,targets,hitTest}=run(w,h,z,pitch,-.24+t*.167,t*.6,mode);
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r;
- assert.deepEqual([p.length,s.length,m.length],[6,3,10]);
+ assert.deepEqual([p.length,s.length,m.length],[6,3,11]);
+ const grass=m.find(body=>body.uid==='grass');
+ assert.equal(grass?.parent,'agent-continue');
+ assert.equal(hitTest(grass)?.uid,'grass','Grass should be selectable at the center of its disc');
  for(const n of [...p,...s,...m])assert.ok([n.x,n.y,n.r].every(Number.isFinite));
  if(p.some((a,i)=>p.slice(i+1).some(b=>gap(a,b)<0)))counts[0]++;
  if(p.some(a=>s.some(b=>gap(a,b)<0)))counts[1]++;

@@ -35,11 +35,13 @@ def _format_case_h1(title, slug):
         )
     return escape(title)
 
-from build_universe_graph import ARCHIVED, ORBIT_ORDER
+from build_universe_graph import ARCHIVED, ORBIT_ORDER, SATELLITES
 
 ARCHIVED_ORBIT = {k: (v['prev'], v['next']) for k, v in ARCHIVED.items()}
 
-ORBIT_LINK_LABELS = {('agent-continue', 'qwen-tool-call-controller'): 'Tool calls',
+ORBIT_LINK_LABELS = {('agent-continue', 'grass'): 'Missing replies',
+ ('grass', 'qwen-tool-call-controller'): 'Checking a result',
+ ('agent-continue', 'qwen-tool-call-controller'): 'Tool calls',
  ('qwen-tool-call-controller', 'heterogeneous-systems'): 'Local serving',
  ('heterogeneous-systems', 'weflow-harness'): 'Model access',
  ('weflow-harness', 'financial-rag'): 'Source selection',
@@ -1608,10 +1610,19 @@ def _render_sandbox(slug, meta):
     )
 
 
+# Standalone replays can sit beside template cases in the orbit. Their
+# navigation cards use the same titles and colors as the star map.
+ORBIT_CARDS = {
+    **{s['slug']: dict(s, short_nav=s['title'], short_name=s['title'])
+       for s in SATELLITES if s['kind'] == 'satellite'},
+    **CASE_META,
+}
+
+
 def _render_wings_and_bars(slug, meta):
     prev_slug, next_slug, prev_label, next_label = orbit_neighbors(slug)
-    prev_meta = CASE_META[prev_slug]
-    next_meta = CASE_META[next_slug]
+    prev_meta = ORBIT_CARDS[prev_slug]
+    next_meta = ORBIT_CARDS[next_slug]
     sky_label = 'Show on the star map' if meta['sky_key'] else 'Explore the agent map'
     sky_href = f'../index.html#sky-{meta["sky_key"]}' if meta['sky_key'] else '../index.html#sky'
 
@@ -1632,9 +1643,9 @@ def _render_wings_and_bars(slug, meta):
     )
     conn_items = ''.join(
         f'<li><a href="{target}.html" data-peek-planet="{target}" data-peek-thumb="../{target}.svg" '
-        f'data-caption="{escape(CASE_META[target]["question"], quote=True)}">'
-        f'<span class="planet-dot" style="--dot-ink:{CASE_META[target]["color"]};--dot-fill:{CASE_META[target]["pigment"]}" aria-hidden="true"></span>'
-        f'<span class="conn-copy"><strong>{escape(CASE_META[target]["short_name"])}</strong>'
+        f'data-caption="{escape(ORBIT_CARDS[target]["question"], quote=True)}">'
+        f'<span class="planet-dot" style="--dot-ink:{ORBIT_CARDS[target]["color"]};--dot-fill:{ORBIT_CARDS[target]["pigment"]}" aria-hidden="true"></span>'
+        f'<span class="conn-copy"><strong>{escape(ORBIT_CARDS[target]["short_name"])}</strong>'
         f'<small>{escape(edge_label)}</small></span></a></li>'
         for target, edge_label in meta['connections']
     )

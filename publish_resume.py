@@ -376,6 +376,7 @@ def compose(root, stage, guard_path):
         'newsreader-normal.woff2', 'newsreader-italic.woff2', 'Newsreader-OFL.txt',
         'paper.css', 'paper-variant.js', 'lab.css', 'drawing.css',
         'inter.woff2', 'Inter-OFL.txt',
+        'grass.css', 'grass.js', 'grass.svg', 'grass.excalidraw',
         'resume.css', 'resume.js', 'case.css', 'case-cosmos.js', 'peek.css',
         'rough.js', 'rough-license.txt',
         'sky.js', 'sky-dynamics.js', 'sky.css', 'sky-index.js', 'universe-graph.js',
@@ -421,12 +422,15 @@ def compose(root, stage, guard_path):
         dest = redirects[filename]
         return 'href="' + (previous + dest if '#' in dest else dest + extra) + '"'
 
+    from grass_story import grass_page
+    story = guard_path(stage / 'projects' / 'grass.html', root)
+    story.write_text(grass_page(), encoding='utf8')
     publish_drawings(root, stage, guard_path, masthead)
     for path in stage.rglob('*.html'):
         if path.parent == stage and path.name in redirects:
             continue
         s = guard_path(path, root).read_text(encoding='utf8')
-        if path.parent == stage / 'projects':
+        if path.parent == stage / 'projects' and path != story:
             work = by_file.get(path.name)
             s = revise(case(s, work), path.stem, work)
             if path.stem in CASE_DRAWINGS:

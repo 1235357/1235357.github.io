@@ -303,7 +303,33 @@ PLANETS = [{'key': 'agent-continue',
            'v': 'The Dec 26 audit covered 682 forum threads. A separate scan found 3,887 raw conflict '
                 'markers on 104 TechDocs pages.'}}]
 
-SATELLITES = [{'id': 'artisk-agent-product',
+SATELLITES = [{'id': 'grass',
+  'key': 'grass',
+  'slug': 'grass',
+  'kind': 'satellite',
+  'title': 'Grass',
+  'subject': 'Did my reply go through?',
+  'cluster': 'agents',
+  'secondaryClusters': ['frontend'],
+  'parent': 'agent-continue',
+  'moonOrbitR': 0.086,
+  'moonPhase': 2.4,
+  'moonInc': 0.16,
+  'summary': 'Grass is a WeChat team agent in private beta. In this simulated exchange, a reply times out. '
+             'Change the receipt to see what the agent can safely tell the team.',
+  'href': 'projects/grass.html',
+  'sketch': 'grass.svg',
+  'chapter': 'blog-weflow-05-evidence-and-completion',
+  'notes': [15, 25],
+  'roleTag': 'e',
+  'color': '#155e4a',
+  'pigment': '#dceee8',
+  'question': 'Does this receipt belong to the reply we tried to send?',
+  'cues': {'c': 'The connection drops while Grass is answering a teammate.',
+           'e': 'Grass asks about r1. The gateway says it sent r2.',
+           'd': 'Check which reply the status belongs to before deciding whether to try again.',
+           'v': 'Switch the receipt to r1. The gateway records a send. We still do not know who read it.'}},
+ {'id': 'artisk-agent-product',
   'key': 'artisk-agent-product',
   'slug': 'artisk-agent-product',
   'kind': 'satellite',
@@ -520,7 +546,7 @@ SATELLITES = [{'id': 'artisk-agent-product',
   'pigment': '#dfe7fb',
   'question': 'Mathematical and statistical foundation behind calibrated evaluation and VQA audits.'}]
 
-ORBIT_ORDER = ['agent-continue', 'qwen-tool-call-controller', 'heterogeneous-systems', 'weflow-harness',
+ORBIT_ORDER = ['agent-continue', 'grass', 'qwen-tool-call-controller', 'heterogeneous-systems', 'weflow-harness',
  'financial-rag', 'browser-rag-evidence-inspector', 'zebra-techdocs', 'cs496-support-evidence-gate',
  'artisk-agent-product', 'debate-engine', 'wku-overseas-lead-qualification']
 
@@ -597,6 +623,8 @@ ARCHIVED = {'spartina-studio': {'prev': 'artisk-agent-product',
                                      'forecast?'}}
 
 EDGES = [{'from': 'star-agents', 'to': 'agent-continue', 'label': 'Tool execution', 'notes': [21, 23]},
+ {'from': 'agent-continue', 'to': 'grass', 'label': 'Recover a missing reply', 'notes': [15, 25]},
+ {'from': 'grass', 'to': 'weflow-harness', 'label': 'Check the conversation', 'notes': [12, 17]},
  {'from': 'star-agents', 'to': 'qwen-tool-call-controller', 'label': 'Check the calculation', 'notes': [30]},
  {'from': 'star-frontend', 'to': 'forge-docs', 'label': 'Escalate a support question', 'notes': [34, 35]},
  {'from': 'star-frontend', 'to': 'artisk-agent-product', 'label': 'Hand off a case', 'notes': [5, 7]},

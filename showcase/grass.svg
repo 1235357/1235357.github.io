@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 148" role="img" aria-labelledby="title desc">
+  <title id="title">Grass checks the reply ID</title>
+  <desc id="desc">A simulated gateway records a send for r2. The team asked about r1, so its outcome is still unknown.</desc>
+  <g stroke="#202734" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M12 25 Q13 15 25 15 L127 13 Q143 13 143 28 L142 80 Q142 92 129 92 L66 93 L40 109 L42 93 L25 93 Q11 92 12 80 Z" fill="#e5f3ec"/>
+    <path d="M23 17 Q72 14 121 16 M143 37 Q145 55 141 76" stroke-width="1" stroke="#155e4a"/>
+    <path d="M153 50 Q180 40 208 50 M201 42 L209 50 L197 54" stroke="#002fa7"/>
+    <path d="M219 16 L344 14 L345 98 L332 91 L320 99 L306 91 L292 99 L277 92 L266 98 L253 91 L239 98 L221 91 Z" fill="#fffefc"/>
+    <path d="M227 21 Q291 19 335 17 M222 48 L224 84" stroke-width="1" stroke="#7d5612"/>
+    <path d="M49 80 Q75 77 90 80 M51 82 L83 81" stroke="#155e4a"/>
+    <path d="M243 76 Q262 73 278 76 M244 78 L273 77" stroke="#9e3b28"/>
+    <path d="M175 70 l8 8 M175 78 l9-9" stroke="#9e3b28" stroke-width="3"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-weight="600" fill="#202734">
+    <text x="77" y="42" font-size="17">Our reply</text>
+    <text x="77" y="71" font-size="24" fill="#155e4a">r1</text>
+    <text x="282" y="42" font-size="17">Receipt</text>
+    <text x="282" y="68" font-size="20"><tspan fill="#9e3b28">r2</tspan> sent</text>
+    <text x="180" y="134" font-size="18" fill="#9e3b28">Different reply. Check r1 again.</text>
+  </g>
+</svg>
