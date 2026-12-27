@@ -122,6 +122,9 @@ class Delivery(unittest.TestCase):
         deployment = case.split('id="deployment-replay"', 1)[1].split('How does this compare with a scheduled post?', 1)[0]
         self.assertEqual(deployment.count('href="https://1235357.github.io/weflow-harness/pickup.html"'), 1)
         self.assertIn('id="pickup-example"', deployment)
+        self.assertIn('id="reconnect-example"', deployment)
+        self.assertEqual(deployment.count('href="https://1235357.github.io/weflow-harness/reconnect.html"'), 1)
+        self.assertIn('weflow-harness/blob/self-host-v1.2.0/docs/RECONNECT.md', deployment)
         for guide in ('LOCAL-INBOX.md', 'CASE-RESTART.md'):
             self.assertEqual(deployment.count(f'href="https://github.com/1235357/weflow-harness/blob/main/docs/{guide}"'), 1)
         self.assertIn('Neither action sends a chat message.', deployment)

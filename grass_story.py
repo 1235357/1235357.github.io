@@ -45,6 +45,19 @@ def deployment_replay():
     </div>
     <p class="tally">1 send attempt <span>·</span> 1 status lookup <span>·</span> 0 retries</p>
     </div>
+    <details class="technical-figures" id="reconnect-example">
+      <summary>Six messages arrived offline. Who still needs an answer?</summary>
+      <p>Two messages say “Ready yet?” One repeats the assistant’s own words.
+      The other quotes the assistant and asks for an update. Treat them as copies
+      and the editor misses a real question.</p>
+      <p>In the replay, one teammate already answered the question about the title cards.
+      That leaves <strong>two messages in one brief</strong>. Move that answer to another room.
+      Three messages now need attention, yet the editor still gets one case to review.</p>
+      <p class="notice-sources">
+        <a href="https://1235357.github.io/weflow-harness/reconnect.html">Move the reply to another room ↗</a>
+        <a href="https://github.com/1235357/weflow-harness/blob/self-host-v1.2.0/docs/RECONNECT.md">See what survives a restart ↗</a>
+      </p>
+    </details>
     <details class="technical-figures" id="pickup-example">
       <summary>Why does the old reply still say Thursday?</summary>
       <p>A customer turns up a day early. The agent told them Thursday, but the depot now says Friday.

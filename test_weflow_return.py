@@ -23,7 +23,7 @@ function mount(history) {
             addEventListener(name, fn) {this[name] = fn;}};
   }
   const buttons = [make('lost'), make('foreign', true), make('matched')];
-  const notes = [make('pickup-example'), make('launch-example')];
+  const notes = [make('pickup-example'), make('launch-example'), make('reconnect-example')];
   const controls = {querySelectorAll:()=>buttons, querySelector:()=>buttons[1]};
   const document = {querySelector:()=>controls, querySelectorAll:()=>notes, getElementById:id=>panels[id]};
   vm.runInNewContext(source, {history, document});
@@ -42,6 +42,9 @@ assert.equal(mount({state:null}).notes[0].open, false);
 page.notes[0].open = false;
 page.notes[0].toggle();
 assert.equal(mount(history).notes[0].open, false);
+page.notes[2].open = true;
+page.notes[2].click({target:{closest:()=>true}});
+assert.deepEqual(mount(history).notes.map(n => n.open), [false, false, true]);
 const restricted = mount({get state(){throw Error('blocked');}});
 restricted.buttons[0].click();
 assert.equal(restricted.panels.lost.hidden, false);
