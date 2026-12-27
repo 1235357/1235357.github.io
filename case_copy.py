@@ -131,7 +131,7 @@ CASES = {
         'The raised lip is easier to see at an angle.',
     ),
     'weflow-harness': (
-        'Who can see the shipping date in WeFlow?',
+        'How does a team track a job in WeFlow?',
         'Switch roles',
         'If a search keeps just one result and Training takes that spot, removing the private message leaves the reader with nothing.',
     ),
