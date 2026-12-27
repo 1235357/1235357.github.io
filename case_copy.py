@@ -312,13 +312,16 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'Who can see the shipping date?',
+        'question': 'How does a chat agent keep track of a job?',
         'example_label': 'One slot, two chats',
         'context_html': (
-            'A customer wants a shipping date. Packaging has proposed Thursday, but that message is private. '
-            'In the open-source WeFlow Harness, I worked on '
+            'When someone asks for the last cut the team reviewed, the newest file can be the wrong one. '
+            'Grass follows the conversation in WeChat. Forge tracks the work and its revisions. '
+            'I worked with coding agents on '
             + _wiki_note('blog-weflow-02-rbac-ledger.html', 'search permissions')
-            + ' and built a browser lab so you can switch readers and inspect the messages the assistant sees.'
+            + ' and reply recovery. In the open-source '
+            + '<a href="https://1235357.github.io/weflow-harness/team.html">WeFlow console</a>, '
+            + 'you can follow a sample request from a lost acknowledgement to the reviewed cut.'
         ),
         'further_reading': (
             'See how '
@@ -328,7 +331,7 @@ CASE_META = {
             + '.'
         ),
         'example_lead': (
-            'Now picture an assistant with room for one result. Packaging can read the shipping proposal. '
+            'Start with the access check. A customer wants a shipping date. Packaging has proposed Thursday in a private chat. '
             'What happens if Tuesday’s training message takes that one spot?'
         ),
         'idea_lead': (

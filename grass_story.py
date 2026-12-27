@@ -27,9 +27,10 @@ def deployment_replay():
       <span>WeFlow Harness · Private deployment</span>
       <h2 id="lab-title">Did my reply go through?</h2>
     </div>
-    <p>Grass is a private deployment of this architecture for team chats on WeChat.
-    A teammate asks if a report is ready. The agent replies, but the connection drops.
-    Sending another copy could put the same answer in the chat twice.</p>
+    <p>A worker can finish a task while the answer is still waiting in a queue.
+    In our private deployment, Grass checks the original chat and Forge tracks the work.
+    <a href="https://1235357.github.io/weflow-harness/team.html">Trace the reviewed cut</a>
+    in the public Linux example. Then try the last step here. Would sending the answer again create a duplicate?</p>
     <div class="receipt-lab">
       <p class="demo-label">Synthetic replay · No live messages</p>
       <p>I worked with coding agents to replay this timeout. Grass asks the gateway about

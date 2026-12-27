@@ -164,7 +164,7 @@ WORK = (
         subject='Memory and access',
         brief='weflow-harness',
         chapter='blog-weflow-02-rbac-ledger',
-        role='I worked on search permissions in WeFlow Harness, an open-source toolkit for running a team assistant on your own server. Switch readers to see which dates the assistant can use.',
+        role='I worked on access checks and reply recovery for a team chat agent. A first decision comes before the agent picks up a job. Which messages can it use? Switch readers to see how the answer changes.',
         question='Who can see the shipping date?',
         toggle=tuple(reader[0] for reader in WEFLOW_READERS),
         states=tuple(reader[2:] for reader in WEFLOW_READERS),
@@ -725,7 +725,7 @@ def home():
         </div>
       </div>
       <aside class="jump-work" aria-label="Explore three projects">
-        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow Harness · Self-hosted</small>Who can see the shipping date?</span>↘</a>
+        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow Harness · Self-hosted</small>Follow a request through a team chat</span>↘</a>
         <a href="#agent-continue">{project_sketch('command')}<span><small>Agent Continue</small>Trace a command that stalled</span>↘</a>
         <a href="#qwen-tool-call-controller">{project_sketch('cost')}<span><small>Qwen Tool Controller</small>Spot the cost an agent missed</span>↘</a>
       </aside>
