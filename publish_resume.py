@@ -85,7 +85,13 @@ def case(text, work):
         if work.brief == 'zebra-techdocs':
             extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open the case register &amp; report ↗</a>'
         elif work.brief == 'weflow-harness':
-            extra_cta = f'<a href="{WEFLOW_SEARCH_URL}">Search as a client or salesperson ↗</a>'
+            assets = ('<link rel="stylesheet" href="../grass.css">'
+                      '<script defer src="../grass.js"></script>')
+            text = text.replace('</head>', assets + '</head>', 1)
+            extra_cta = (
+                '<a href="#deployment-replay">Replay a dropped connection ↓</a>'
+                f'<a href="{WEFLOW_SEARCH_URL}">Search as a client or salesperson ↗</a>'
+            )
         actions = (
             f'<div class="hero-actions">'
             f'<a class="primary-link" href="../index.html#{work.key}">Interactive example →</a>'
@@ -422,15 +428,12 @@ def compose(root, stage, guard_path):
         dest = redirects[filename]
         return 'href="' + (previous + dest if '#' in dest else dest + extra) + '"'
 
-    from grass_story import grass_page
-    story = guard_path(stage / 'projects' / 'grass.html', root)
-    story.write_text(grass_page(), encoding='utf8')
     publish_drawings(root, stage, guard_path, masthead)
     for path in stage.rglob('*.html'):
         if path.parent == stage and path.name in redirects:
             continue
         s = guard_path(path, root).read_text(encoding='utf8')
-        if path.parent == stage / 'projects' and path != story:
+        if path.parent == stage / 'projects':
             work = by_file.get(path.name)
             s = revise(case(s, work), path.stem, work)
             if path.stem in CASE_DRAWINGS:
@@ -461,3 +464,9 @@ def compose(root, stage, guard_path):
             s = re.sub(r'((?:data-sketch|data-peek-thumb|src|href)="(?:\.\./)?)([\w.-]+)"', version, s)
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"', new_link, s)
         path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'), encoding='utf8')
+
+    # The deployment example now lives inside the one public Harness case.
+    guard_path(stage / 'projects' / 'grass.html', root).write_text(
+        bridge('weflow-harness.html#deployment-replay', 'WeFlow Harness · Deployment replay'),
+        encoding='utf8',
+    )

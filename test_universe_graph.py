@@ -67,9 +67,9 @@ class UniverseGraphTest(unittest.TestCase):
         self.assertEqual(counts['trinaryStars'], 3)
         self.assertEqual(counts['storylines'], 4)
         self.assertEqual(counts['planets'], 6)
-        self.assertEqual(counts['satellites'], 11)
-        self.assertEqual(counts['activeProjects'], 12)
-        self.assertEqual(counts['totalProjects'], 17)
+        self.assertEqual(counts['satellites'], 10)
+        self.assertEqual(counts['activeProjects'], 11)
+        self.assertEqual(counts['totalProjects'], 16)
         self.assertEqual(counts['labs'], 3)
         self.assertEqual(counts['education'], 2)
         self.assertEqual(counts['notes'], 42)
@@ -163,11 +163,11 @@ class UniverseGraphTest(unittest.TestCase):
 
     def test_satellites_tight_hill_spheres_and_spacing(self):
         satellites = self.exported['satellites']
-        self.assertEqual(len(satellites), 11)
+        self.assertEqual(len(satellites), 10)
 
         planetary = [s for s in satellites if s['parent'] != 'sun']
         edu = [s for s in satellites if s['parent'] == 'sun']
-        self.assertEqual(len(planetary), 9)
+        self.assertEqual(len(planetary), 8)
         self.assertEqual({s['id'] for s in edu}, {'edu-nu', 'edu-wku'})
 
         by_parent: dict[str, list[dict]] = {}
@@ -194,12 +194,6 @@ class UniverseGraphTest(unittest.TestCase):
         self.assertGreaterEqual(_circular_angle_diff(edu[0]['moonPhase'], edu[1]['moonPhase']), 3.0)
 
         by_slug = {s['slug']: s for s in satellites}
-        grass = by_slug['grass']
-        self.assertEqual(grass['parent'], 'agent-continue')
-        self.assertEqual(grass['href'], 'projects/grass.html')
-        self.assertEqual(grass['chapterIndex'], 15)
-        self.assertIn(grass['chapterIndex'], grass['notes'])
-        self.assertIn('grass', self.exported['orbitOrder'])
         self.assertEqual(by_slug['lab-inspector']['title'], 'WebGPU PDF Lab')
         self.assertEqual(by_slug['lab-inspector']['href'], 'browser-rag/inspector.html')
 
@@ -224,8 +218,6 @@ class UniverseGraphTest(unittest.TestCase):
         self.assertGreaterEqual(len(edges), 30)
         pairs = {(e['from'], e['to']) for e in edges}
         required_core_edges = {
-            ('agent-continue', 'grass'),
-            ('grass', 'weflow-harness'),
             ('star-agents', 'agent-continue'),
             ('star-agents', 'qwen-tool-call-controller'),
             ('star-frontend', 'artisk-agent-product'),
@@ -236,7 +228,7 @@ class UniverseGraphTest(unittest.TestCase):
         }
         self.assertTrue(required_core_edges.issubset(pairs), f'Missing core star edges: {required_core_edges - pairs}')
 
-        self.assertEqual(len(self.exported['orbitOrder']), 12)
+        self.assertEqual(len(self.exported['orbitOrder']), 11)
         old = {'wku-ecommerce-agent', 'spartina-studio', 'osef-video-evidence', 'llava-gi', 'newspulse-cs310'}
         self.assertEqual(set(self.exported['archived']), old)
         self.assertTrue(old.isdisjoint(self.exported['orbitOrder']))

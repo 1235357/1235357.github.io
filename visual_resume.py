@@ -164,7 +164,7 @@ WORK = (
         subject='Memory and access',
         brief='weflow-harness',
         chapter='blog-weflow-02-rbac-ledger',
-        role='I worked on how WeFlow limits a team assistant’s search to the conversations a person can open. Change the reader and watch which dates survive.',
+        role='I worked on search permissions in WeFlow Harness, an open-source toolkit for running a team assistant on your own server. Switch readers to see which dates the assistant can use.',
         question='Who can see the shipping date?',
         toggle=tuple(reader[0] for reader in WEFLOW_READERS),
         states=tuple(reader[2:] for reader in WEFLOW_READERS),
@@ -289,8 +289,6 @@ EDGES = (
 )
 
 SATELLITES = (
-    ('grass', 'Grass', 'projects/grass.html', 'grass.svg',
-     'A reply times out. Compare three sample receipts to see when sending again could post a duplicate.'),
     ('cs496-support-evidence-gate', 'Support agent', 'projects/cs496-support-evidence-gate.html', 'cs496-support-evidence-gate.svg',
      'I built a prototype that asks for missing device information before it recommends a fix.'),
     ('browser-rag-evidence-inspector', 'PDF inspector', 'projects/browser-rag-evidence-inspector.html', 'browser-rag-evidence-inspector.svg',
@@ -311,7 +309,6 @@ SKY_ANCHORS = (
     'lab-inspector',
     'lab-notebook',
     'agent-continue',
-    'grass',
     'weflow-harness',
     'nvidia-rag',
     'forge-docs',
@@ -685,13 +682,6 @@ def satellite_strip():
 # Each link still describes the task in plain text with CSS, motion or SVG disabled.
 def project_sketch(key):
     art = {
-        'grass': """<path d="M8 17Q9 11 17 11L58 10Q65 11 65 18L64 35Q65 41 58 42L32 42L20 52L21 42L14 42Q8 42 8 35Z" fill="#e5f3ec"/>
-            <path d="M17 21Q36 21 52 20M17 29L38 29" stroke="#155e4a"/>
-            <path d="M51 42Q54 57 72 51M67 47L73 50L69 57" stroke="#002fa7"/>
-            <g class="motif"><path d="M72 18L101 15L104 51L98 48L93 53L87 49L82 54L76 50Z" fill="#fffefa"/>
-            <path d="M80 25L95 23" stroke="#002fa7"/>
-            <path d="M82 36L87 40L95 30" stroke="#155e4a" stroke-width="3"/></g>
-            <path d="M74 11l-1-5m7 4 2-5m5 6 4-4" stroke="#9e3b28"/>""",
         'command': """<path d="M7 17Q25 15 46 16L45 51L8 52Z" fill="#ebf0fc"/>
             <path d="M8 25L45 24M13 20h1m4 0h1m4 0h1M16 32l6 5-6 5m10 0h6"/>
             <path d="M48 35Q61 32 70 34" stroke-dasharray="3 4"/>
@@ -734,10 +724,9 @@ def home():
           <a href="{PROFILE}">LinkedIn ↗</a>
         </div>
       </div>
-      <aside class="jump-work" aria-label="Explore four projects">
-        <a href="projects/grass.html">{project_sketch('grass')}<span><small>Grass · Private beta</small>Did my reply go through?</span>→</a>
+      <aside class="jump-work" aria-label="Explore three projects">
+        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow Harness · Self-hosted</small>Who can see the shipping date?</span>↘</a>
         <a href="#agent-continue">{project_sketch('command')}<span><small>Agent Continue</small>Trace a command that stalled</span>↘</a>
-        <a href="#weflow-harness">{project_sketch('access')}<span><small>WeFlow</small>Check who can read a chat</span>↘</a>
         <a href="#qwen-tool-call-controller">{project_sketch('cost')}<span><small>Qwen Tool Controller</small>Spot the cost an agent missed</span>↘</a>
       </aside>
     </section>

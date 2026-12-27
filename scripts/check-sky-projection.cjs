@@ -37,20 +37,25 @@ const run=new Function('universe', fixture + `
     Object.assign(cam,{zoom,pitch,yaw,panX:0,panY:0});
     updatePositions();
     targets = visibleTargets();
-    return {planetNodes,starNodes,satNodes,noteNodes,comet,hitTest,targets};
+    return {planetNodes,starNodes,satNodes,noteNodes,comet,hitTest,targets,resolveUid};
   }`)(universe);
+// Old deployment bookmarks should select the one public Harness project.
+{
+ const view=run(320,330,1,.72,-.24,0,'trinary');
+ const owner=view.planetNodes.find(p=>p.uid==='weflow-harness');
+ assert.equal(view.resolveUid('grass'),owner.uid);
+ assert.equal(view.hitTest(owner).uid,owner.uid);
+ assert.ok(!view.satNodes.some(body=>body.uid==='grass'));
+}
 function audit(positions,mode){
  const counts=[0,0,0,0];let samples=0;
  for(const [w,h] of [[320,330],[620,420],[825,450],[1240,718]]){
  for(const z of [1,1.38,2.15]){
  for(const pitch of positions){
  for(let t=0;t<72;t+=1){
- const {planetNodes:p,starNodes:s,satNodes:m,comet,targets,hitTest}=run(w,h,z,pitch,-.24+t*.167,t*.6,mode);
+ const {planetNodes:p,starNodes:s,satNodes:m,comet,targets}=run(w,h,z,pitch,-.24+t*.167,t*.6,mode);
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r;
- assert.deepEqual([p.length,s.length,m.length],[6,3,11]);
- const grass=m.find(body=>body.uid==='grass');
- assert.equal(grass?.parent,'agent-continue');
- assert.equal(hitTest(grass)?.uid,'grass','Grass should be selectable at the center of its disc');
+ assert.deepEqual([p.length,s.length,m.length],[6,3,10]);
  for(const n of [...p,...s,...m])assert.ok([n.x,n.y,n.r].every(Number.isFinite));
  if(p.some((a,i)=>p.slice(i+1).some(b=>gap(a,b)<0)))counts[0]++;
  if(p.some(a=>s.some(b=>gap(a,b)<0)))counts[1]++;

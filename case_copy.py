@@ -2,6 +2,8 @@
 from html import escape
 import re
 
+from grass_story import deployment_replay
+
 from visual_resume import BOOK, QWEN_RUNS, BRUSH_UNDERLINE_SVG, WEFLOW_READERS, WEFLOW_SEARCH, ZEBRA_GUIDES, weflow_rooms
 
 CASE_H1_ACCENTS = {
@@ -35,13 +37,11 @@ def _format_case_h1(title, slug):
         )
     return escape(title)
 
-from build_universe_graph import ARCHIVED, ORBIT_ORDER, SATELLITES
+from build_universe_graph import ARCHIVED, ORBIT_ORDER
 
 ARCHIVED_ORBIT = {k: (v['prev'], v['next']) for k, v in ARCHIVED.items()}
 
-ORBIT_LINK_LABELS = {('agent-continue', 'grass'): 'Missing replies',
- ('grass', 'qwen-tool-call-controller'): 'Checking a result',
- ('agent-continue', 'qwen-tool-call-controller'): 'Tool calls',
+ORBIT_LINK_LABELS = {('agent-continue', 'qwen-tool-call-controller'): 'Tool calls',
  ('qwen-tool-call-controller', 'heterogeneous-systems'): 'Local serving',
  ('heterogeneous-systems', 'weflow-harness'): 'Model access',
  ('weflow-harness', 'financial-rag'): 'Source selection',
@@ -153,7 +153,7 @@ CASES = {
 }
 
 
-WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/'
+WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/bcfd82f5d3bc3f9ac56795f203ea0fdb7eb97845/'
 
 SOURCE_LINKS = {
     'financial-rag': ('See why the right page can give the wrong year', 'https://github.com/1235357/nvidia-financial-rag/blob/f5b2e34d726cdb8d7b5c1bbdfc20c8e714156d49/docs/fiscal-year-check.md'),
@@ -316,7 +316,7 @@ CASE_META = {
         'example_label': 'One slot, two chats',
         'context_html': (
             'A customer wants a shipping date. Packaging has proposed Thursday, but that message is private. '
-            'I worked on '
+            'In the open-source WeFlow Harness, I worked on '
             + _wiki_note('blog-weflow-02-rbac-ledger.html', 'search permissions')
             + ' and built a browser lab so you can switch readers and inspect the messages the assistant sees.'
         ),
@@ -1610,19 +1610,10 @@ def _render_sandbox(slug, meta):
     )
 
 
-# Standalone replays can sit beside template cases in the orbit. Their
-# navigation cards use the same titles and colors as the star map.
-ORBIT_CARDS = {
-    **{s['slug']: dict(s, short_nav=s['title'], short_name=s['title'])
-       for s in SATELLITES if s['kind'] == 'satellite'},
-    **CASE_META,
-}
-
-
 def _render_wings_and_bars(slug, meta):
     prev_slug, next_slug, prev_label, next_label = orbit_neighbors(slug)
-    prev_meta = ORBIT_CARDS[prev_slug]
-    next_meta = ORBIT_CARDS[next_slug]
+    prev_meta = CASE_META[prev_slug]
+    next_meta = CASE_META[next_slug]
     sky_label = 'Show on the star map' if meta['sky_key'] else 'Explore the agent map'
     sky_href = f'../index.html#sky-{meta["sky_key"]}' if meta['sky_key'] else '../index.html#sky'
 
@@ -1643,9 +1634,9 @@ def _render_wings_and_bars(slug, meta):
     )
     conn_items = ''.join(
         f'<li><a href="{target}.html" data-peek-planet="{target}" data-peek-thumb="../{target}.svg" '
-        f'data-caption="{escape(ORBIT_CARDS[target]["question"], quote=True)}">'
-        f'<span class="planet-dot" style="--dot-ink:{ORBIT_CARDS[target]["color"]};--dot-fill:{ORBIT_CARDS[target]["pigment"]}" aria-hidden="true"></span>'
-        f'<span class="conn-copy"><strong>{escape(ORBIT_CARDS[target]["short_name"])}</strong>'
+        f'data-caption="{escape(CASE_META[target]["question"], quote=True)}">'
+        f'<span class="planet-dot" style="--dot-ink:{CASE_META[target]["color"]};--dot-fill:{CASE_META[target]["pigment"]}" aria-hidden="true"></span>'
+        f'<span class="conn-copy"><strong>{escape(CASE_META[target]["short_name"])}</strong>'
         f'<small>{escape(edge_label)}</small></span></a></li>'
         for target, edge_label in meta['connections']
     )
@@ -1948,6 +1939,7 @@ def revise(text, slug, work):
         f'{fig2_html}{further_reading}'
         f'{deep_figures_html}'
         '</section>'
+        f'{deployment_replay() if slug == "weflow-harness" else ""}'
 
         '<section class="passage" data-role="v" id="sec-verified">'
         '<header class="tagline"><span class="tag">Evidence</span>'

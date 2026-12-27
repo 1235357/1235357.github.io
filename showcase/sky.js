@@ -271,6 +271,7 @@
   const aliasToUid = new Map();
   byId.set('sun', sunNode);
   aliasToUid.set('sun', 'sun');
+  aliasToUid.set('grass', 'weflow-harness'); // Legacy deployment bookmarks
 
   for (const st of starNodes) {
     byId.set(st.uid, st);

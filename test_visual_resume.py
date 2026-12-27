@@ -51,30 +51,14 @@ class Delivery(unittest.TestCase):
         html = self.read("index.html")
         aside = html.split('<aside class="jump-work"', 1)[1].split('</aside>', 1)[0]
         targets = re.findall(r'<a href="#([\w-]+)"', aside)
-        self.assertEqual(targets, ["agent-continue", "weflow-harness", "qwen-tool-call-controller"])
+        self.assertEqual(targets, ["weflow-harness", "agent-continue", "qwen-tool-call-controller"])
         for key in targets:
             self.assertIn(f'<section id="{key}" class="example ', html)
         sketches = re.findall(r'<svg class="task-sketch".*?</svg>', aside, re.S)
-        self.assertEqual(len(set(sketches)), 4)
-        self.assertEqual(re.findall(r'<a href="([^"]+)"', aside)[0], 'projects/grass.html')
-        self.assertIn('Did my reply go through?', aside)
-        self.assertIn('data-node="grass"', html)
-        self.assertIn('data-sketch="grass.svg?v=', html)
-        self.assertEqual(ET.fromstring(self.read('grass.svg')).get('role'), 'img')
+        self.assertEqual(len(set(sketches)), 3)
         for svg in sketches:
             self.assertEqual(ET.fromstring(svg).get("aria-hidden"), "true")
         self.assertIn(".jump-work a", self.read("resume.js"))
-
-    def test_standalone_replay_stays_in_the_project_orbit(self):
-        for slug, direction in [('agent-continue', 'next'), ('qwen-tool-call-controller', 'prev')]:
-            neighbor = self.read(f'projects/{slug}.html')
-            self.assertIn(f'class="orbital-bar-link is-{direction}" href="grass.html"', neighbor)
-            self.assertIn('data-peek-thumb="../grass.svg?v=', neighbor)
-        replay = self.read('projects/grass.html')
-        self.assertIn('href="../index.html#sky-grass"', replay)
-        self.assertIn('id="receipt-foreign"', replay)
-        self.assertIn('id="receipt-matched"', replay)
-        self.assertIn('id="receipt-lost"', replay)
 
     def test_comparison_matches_the_demo_without_renumbering_saved_cases(self):
         html = self.read('index.html')
@@ -106,16 +90,47 @@ class Delivery(unittest.TestCase):
         for route in ("agent-continue.html", "figures/agent-continue-architecture.html"):
             self.assertNotIn("SSH hop, and remote Linux host", self.read(route))
 
-    def test_editable_cases(self):
+    def project_cases(self):
         from case_copy import CASES
         projects = {p.stem: p for p in (self.stage / 'projects').glob('*.html')}
         self.assertEqual(len(CASES), 16)
         self.assertEqual(set(projects), set(CASES) | {'grass'})
-        # Grass is an interactive receipt replay. The other 16 pages use the two-sketch template.
-        for slug in CASES:
-            path = projects[slug]
+        return [projects[slug] for slug in CASES]
+
+    def test_deployment_is_an_example_within_the_public_harness(self):
+        home = self.read('index.html')
+        self.assertIn('WeFlow Harness · Self-hosted', home)
+        self.assertNotIn('projects/grass.html', home)
+        self.assertNotIn('Grass', home)
+        self.assertNotIn('"grass"', self.read('universe-graph.js'))
+        self.assertIn("aliasToUid.set('grass', 'weflow-harness')", self.read('sky.js'))
+        old = self.read('projects/grass.html')
+        dest = 'weflow-harness.html#deployment-replay'
+        self.assertIn(f'location.replace("{dest}")', old)
+        self.assertIn(f'<link rel="canonical" href="{dest}">', old)
+        self.assertIn(f'content="0; url={dest}"', old)
+        for path in self.project_cases():
+            case = path.read_text(encoding='utf8')
+            self.assertEqual(case.count('id="deployment-replay"'), int(path.stem == 'weflow-harness'))
+            self.assertNotIn('Spartina-Technology/Grass', case)
+        case = self.read('projects/weflow-harness.html')
+        self.assertIn('href="#deployment-replay"', case)
+        self.assertIn('Synthetic replay', case)
+        self.assertIn('Private deployment', case)
+        self.assertIn('weflow-harness/blob/main/DEPLOY.md', case)
+        self.assertIn('weflow/distribution/growth_registry.py#L249-L287', case)
+        self.assertIn('../grass.js?v=', case)
+        self.assertIn('../grass.css?v=', case)
+        for state in ('lost', 'foreign', 'matched'):
+            self.assertEqual(case.count(f'id="receipt-{state}"'), 1)
+            self.assertEqual(case.count(f'aria-controls="receipt-{state}"'), 1)
+        self.assertIn('#deployment-replay [hidden]{display:none}', self.read('grass.css'))
+
+    def test_editable_cases(self):
+        for path in self.project_cases():
             with self.subTest(project=path.name):
                 content = path.read_text(encoding='utf8')
+                slug = path.stem
                 # 3-column Planetary Horizon desk with neighboring planet limbs
                 self.assertIn('class="planet-desk"', content)
                 self.assertIn('wing-prev', content)
@@ -217,7 +232,7 @@ class Delivery(unittest.TestCase):
         self.assertEqual(tuple(len(w.states) for w in WORK), (3, 3, 3, 3, 4, 3))
         self.assertEqual(page.count('data-state='), 19)
         self.assertEqual(page.count('data-mode='), 19)
-        self.assertEqual(page.count('data-sketch='), 19)
+        self.assertEqual(page.count('data-sketch='), 18)
         self.assertIn('resume.js?v=',page)
         ids = re.findall(r'\bid="([^"]+)"', page)
         self.assertEqual(len(ids), len(set(ids)), f'Duplicate IDs in index.html: {[x for x in ids if ids.count(x) > 1]}')
@@ -260,18 +275,13 @@ class Delivery(unittest.TestCase):
         for suffix in ('normal', 'italic'):
             self.assertTrue((self.stage / f'newsreader-{suffix}.woff2').read_bytes().startswith(b'wOF2'))
         self.assertIn('SIL OPEN FONT LICENSE', self.read('Newsreader-OFL.txt'))
-        for page in (self.stage / 'projects').glob('*.html'):
+        for page in self.project_cases():
             html = page.read_text(encoding='utf8')
             self.assertIn('../paper.css?v=', html)
-            if page.stem == 'grass':
-                self.assertIn('../grass.css?v=', html)
-                self.assertIn('../grass.js?v=', html)
-                self.assertIn('href="../index.html#sky-grass"', html)
-            else:
-                self.assertIn('../case.css?v=', html)
-                self.assertIn('../peek.css?v=', html)
-                self.assertEqual(html.count('class="sketch-scroll"'), 2)
+            self.assertIn('../case.css?v=', html)
+            self.assertIn('../peek.css?v=', html)
             self.assertEqual(html.count('class="masthead"'), 1)
+            self.assertEqual(html.count('class="sketch-scroll"'), 2)
             self.assertIn('href="../index.html#labs"', html)
         for lab in ('systems-lab', 'notebook', 'inspector'):
             self.assertIn('href="browser-rag/'+lab+'.html"', home)
@@ -466,8 +476,8 @@ class Delivery(unittest.TestCase):
         self.assertEqual(len(universe['storylines']), 4)
         self.assertEqual(len(universe['planets']), 6)
         self.assertEqual([p['key'] for p in universe['planets']], [w.key for w in WORK])
-        self.assertEqual(len(universe['satellites']), 11)
-        self.assertEqual(len(universe['orbitOrder']), 12)
+        self.assertEqual(len(universe['satellites']), 10)
+        self.assertEqual(len(universe['orbitOrder']), 11)
         self.assertGreaterEqual(len(universe['edges']), 20)
         self.assertIn('wku-ecommerce-agent', universe['archived'])
         self.assertNotIn('wku-ecommerce-agent', universe['orbitOrder'])
@@ -476,7 +486,7 @@ class Delivery(unittest.TestCase):
         self.assertIn('Reset zoom',page)
         # Every #sky-* target referenced from index.html or projects/*.html must exist in index.html.
         home_ids = set(re.findall(r'\bid="([^"]+)"', page))
-        for anchor_id in ('sky-grass', 'sky-sun', 'sky-star-agents', 'sky-star-frontend', 'sky-star-evidence'):
+        for anchor_id in ('sky-sun', 'sky-star-agents', 'sky-star-frontend', 'sky-star-evidence'):
             self.assertIn(anchor_id, home_ids)
         for src in [self.stage / 'index.html', *sorted((self.stage / 'projects').glob('*.html'))]:
             text = src.read_text(encoding='utf8')
@@ -561,7 +571,7 @@ class Delivery(unittest.TestCase):
             self.assertIn('class="brush-underline"', eh, extra_page)
             self.assertIn('class="paper-variant-btn"', eh, extra_page)
 
-        for path in (self.stage / 'projects').glob('*.html'):
+        for path in self.project_cases():
             html = path.read_text(encoding='utf8')
             self.assertNotIn('tag-spotlight', html)
             self.assertNotIn('horizon-pill', html)

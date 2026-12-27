@@ -5,13 +5,13 @@ window.knowledgeUniverse = {
   "trinaryStars": 3,
   "storylines": 4,
   "planets": 6,
-  "satellites": 11,
-  "activeProjects": 12,
-  "totalProjects": 17,
+  "satellites": 10,
+  "activeProjects": 11,
+  "totalProjects": 16,
   "labs": 3,
   "education": 2,
   "notes": 42,
-  "edges": 33
+  "edges": 31
  },
  "sun": {
   "id": "sun",
@@ -640,41 +640,6 @@ window.knowledgeUniverse = {
  ],
  "satellites": [
   {
-   "id": "grass",
-   "key": "grass",
-   "slug": "grass",
-   "kind": "satellite",
-   "title": "Grass",
-   "subject": "Did my reply go through?",
-   "cluster": "agents",
-   "secondaryClusters": [
-    "frontend"
-   ],
-   "parent": "agent-continue",
-   "moonOrbitR": 0.086,
-   "moonPhase": 2.4,
-   "moonInc": 0.16,
-   "summary": "Grass is a WeChat team agent in private beta. In this simulated exchange, a reply times out. Change the receipt to see what the agent can safely tell the team.",
-   "href": "projects/grass.html",
-   "sketch": "grass.svg",
-   "chapter": "blog-weflow-05-evidence-and-completion",
-   "notes": [
-    15,
-    25
-   ],
-   "roleTag": "e",
-   "color": "#155e4a",
-   "pigment": "#dceee8",
-   "question": "Does this receipt belong to the reply we tried to send?",
-   "cues": {
-    "c": "The connection drops while Grass is answering a teammate.",
-    "e": "Grass asks about r1. The gateway says it sent r2.",
-    "d": "Check which reply the status belongs to before deciding whether to try again.",
-    "v": "Switch the receipt to r1. The gateway records a send. We still do not know who read it."
-   },
-   "chapterIndex": 15
-  },
-  {
    "id": "artisk-agent-product",
    "key": "artisk-agent-product",
    "slug": "artisk-agent-product",
@@ -959,7 +924,6 @@ window.knowledgeUniverse = {
  ],
  "orbitOrder": [
   "agent-continue",
-  "grass",
   "qwen-tool-call-controller",
   "heterogeneous-systems",
   "weflow-harness",
@@ -1053,28 +1017,6 @@ window.knowledgeUniverse = {
    "notes": [
     21,
     23
-   ]
-  },
-  {
-   "from": "agent-continue",
-   "to": "grass",
-   "fromSlug": "agent-continue",
-   "toSlug": "grass",
-   "label": "Recover a missing reply",
-   "notes": [
-    15,
-    25
-   ]
-  },
-  {
-   "from": "grass",
-   "to": "weflow-harness",
-   "fromSlug": "grass",
-   "toSlug": "weflow-harness",
-   "label": "Check the conversation",
-   "notes": [
-    12,
-    17
    ]
   },
   {
