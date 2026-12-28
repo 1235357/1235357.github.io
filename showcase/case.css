@@ -1,14 +1,14 @@
 /* Planetary Horizon 3-column case desk, 5-role tags, 16 sandboxes, and Obsidian hovercards. */
 html:has(.planet-desk){scroll-padding-top:calc(var(--bar-size,3.9rem) + 1rem)}
 body.project-brief-page{
-  --paper:var(--elevated);--canvas:var(--surface);--panel:var(--elevated);--soft:var(--surface);
-  --desk-bg:var(--surface);--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
+  --paper:var(--elevated);--canvas:var(--sheet);--panel:var(--elevated);--soft:var(--sheet);
+  --desk-bg:var(--sheet);--accent:var(--blue);--accent-hover:var(--blue-deep);--muted:var(--gray);
   --ui:var(--font-reading);
   background:var(--desk-bg);font:410 1.055rem/1.62 var(--ui);color:var(--ink);
   overflow-x:clip;
 }
 body.project-brief-page .masthead{
-  background:var(--surface);border-bottom:1px solid var(--line);
+  background:var(--sheet);border-bottom:1px solid var(--line);
   position:sticky;top:0;z-index:12;
 }
 body.project-brief-page .masthead .wrap{

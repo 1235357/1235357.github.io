@@ -1037,14 +1037,35 @@ function renderSpanViewer() {
 
     const quote = el('div', 'nb-span-quote');
     const text = chunk.rawText || chunk.text || '';
+    const formatPipeFragment = str => str.split('\n').map(line => {
+      if (!/^\s*\|/.test(line)) return line;
+      const cells = line.trim().replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.trim());
+      if (cells.length && cells.every(c => /^:?-{3,}:?$/.test(c))) return '';
+      return cells.filter(Boolean).join(' · ');
+    }).filter((line, i, arr) => line !== '' || (i > 0 && arr[i - 1] !== '')).join('\n');
+    const appendChunkSegment = (target, seg) => {
+      const blocks = scanMarkdownTables(seg);
+      let pos = 0;
+      blocks.forEach(block => {
+        if (block.start > pos) target.appendChild(document.createTextNode(formatPipeFragment(seg.slice(pos, block.start))));
+        if (block.reason) {
+          target.appendChild(document.createTextNode(formatPipeFragment(seg.slice(block.start, block.end))));
+        } else {
+          target.appendChild(renderSimpleTable(block.columns, block.rows, { evidence: true }));
+        }
+        pos = block.end;
+      });
+      if (pos < seg.length) target.appendChild(document.createTextNode(formatPipeFragment(seg.slice(pos))));
+    };
     const ov = idx > 0 ? Math.min(text.length, Number(chunk.overlapChars || 0)) : 0;
     if (ov > 0) {
-      const ovSpan = el('span', 'nb-overlap-text', text.slice(0, ov));
+      const ovSpan = el('span', 'nb-overlap-text');
       ovSpan.title = 'Overlapped prefix carried from prior chunk';
+      appendChunkSegment(ovSpan, text.slice(0, ov));
       quote.appendChild(ovSpan);
-      quote.appendChild(document.createTextNode(text.slice(ov)));
+      appendChunkSegment(quote, text.slice(ov));
     } else {
-      quote.textContent = text;
+      appendChunkSegment(quote, text);
     }
     card.appendChild(quote);
     if (chunk.hasTable || text.includes('|')) {

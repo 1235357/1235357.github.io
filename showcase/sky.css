@@ -908,7 +908,7 @@ html:has(#sky.is-theater){overflow:hidden}
 /* A single row chooses a route. The row below only describes the current selection. */
 @media screen {
   .sky-shell{grid-template-columns:minmax(0,1fr) clamp(19rem,27vw,22rem);border-radius: .85rem}
-  .sky-inspector{background:var(--elevated);max-height:clamp(30rem,71svh,43rem);padding:.9rem 1.15rem}
+  .sky-inspector{background:var(--elevated);max-height:clamp(30rem,80svh,47rem);padding:.9rem 1.15rem}
   .sky-inspector header{display:none}
   .sky-inspector .map-key{margin:0 0 .48rem}
   .sky-head{gap:.6rem 1rem}

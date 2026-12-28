@@ -101,3 +101,11 @@ html:not([data-present="true"]) .container .header:has(.compact-route){padding-r
   #original-scene{scroll-behavior:auto}
   #original-scene:focus-visible{outline:2px solid #002fa7;outline-offset:3px}
 }
+/* Match the portfolio Klein blue primary action and label editable-source downloads. */
+.toolbar #btn-export::before{background:#002fa7}
+.toolbar #btn-export:hover::before,.toolbar #btn-export[aria-expanded="true"]::before{background:#001f75}
+a[href$=".drawio"]::after,a[href*=".drawio?"]::after{content:" (download .drawio)"}
+a[href$=".excalidraw"]::after,a[href*=".excalidraw?"]::after{content:" (download .excalidraw)"}
+a[href$=".drawio"]::after,a[href*=".drawio?"]::after,a[href$=".excalidraw"]::after,a[href*=".excalidraw?"]::after{
+  margin-left:.25em;font:500 .78em/1 system-ui,sans-serif;color:#56616f;text-decoration:none;white-space:nowrap;
+}

@@ -116,3 +116,9 @@ body > :is(a.skip-link,a.skip):focus{
   transform:none;
   opacity:1;
 }
+/* Editable-source links download a file; say so beside the link. */
+a[href$=".drawio"]::after,a[href*=".drawio?"]::after{content:" (download .drawio)"}
+a[href$=".excalidraw"]::after,a[href*=".excalidraw?"]::after{content:" (download .excalidraw)"}
+a[href$=".drawio"]::after,a[href*=".drawio?"]::after,a[href$=".excalidraw"]::after,a[href*=".excalidraw?"]::after{
+  margin-left:.25em;font:500 .78em/1 system-ui,sans-serif;color:var(--gray,#56616f);text-decoration:none;white-space:nowrap;
+}
