@@ -174,7 +174,7 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('v6.7.0', '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
+            ('v6.8.3', '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
             ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
             ('Guided setup', 'Read a file in the selected folder', '#9e3b28'),
             ('v6.3.0 scheduler', '8 chats/profile, 3 concurrent, 1.2 s spacing', '#7d5612'),
@@ -242,7 +242,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. When several browsers share a computer, each sees only part of the workload. In v6.7.0 the bridge helps them stagger retries when the host runs low on memory.',
+        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. When several browsers share a computer, each sees only part of the workload. In v6.8.3 the bridge helps them stagger retries when the host runs low on memory.',
     },
     {
         'slug': 'weflow-harness',
@@ -408,16 +408,17 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Practicum contributor (Forge) & author (CS 496)',
         'period': 'Fall 2026 (Dec 2026)',
         'metrics': (
-            ('1,439 forum threads', '905 matched Mobile Computing scope (of 2,935 total)', '#002fa7'),
-            ('58 live portals', '16 Mobile Computing portals broken live (182 pages, 103 JS crashes)', '#9e3b28'),
-            ('Chrome Extension', 'Published live · built-in Step-5 AI & 10 instant offline checks', '#155e4a'),
+            ('54 forum questions', 'Our team checked the questions against the manuals', '#002fa7'),
+            ('9 findings', 'We verified each against a specific guide edition', '#9e3b28'),
+            ('Chrome extension', 'Store listing: v1.1.0 on Dec 28. The v1.2.0 source adds a built-in AI relay.', '#155e4a'),
             ('Separate CS 496 project', 'Device, software and memory checks', '#7d5612'),
         ),
         'actions': (
             ('Live Zebra Report Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
             ('Chrome Web Store Extension', 'https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp', False),
             ('Read the Forge report hub', 'https://1235357.github.io/zebra-public-site-archive/', False),
-            ('Extension Source Repo', 'https://github.com/1235357/zebra-techdocs-research-harness', False),
+            ('Extension source · v1.2.0', 'https://github.com/1235357/zebra-techdocs-research-harness/tree/b49c4cd46e7229583a1bad9aa18359a1b8bdd003', False),
+            ('Forum census · Dec 27', 'https://github.com/1235357/zebra-techdocs-practicum/blob/1fbbca507145127e291eebc69d77243efc2a8dfc/research-platform/frontend/document-reader/corpus-census-summary.json', False),
             ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),
@@ -481,7 +482,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 ),
             },
         ),
-        'boundary': 'I helped the Northwestern Forge team audit 54 forum cases and verify nine documentation findings. The wider Dec 26 census covered 682 Zebra threads, including 599 about mobile computing software. A separate scan found 3,887 raw conflict markers on 104 TechDocs pages. In my CS 496 project, I built an Evidence Agent to catch device mismatches before drafting an answer.',
+        'boundary': 'I helped the Northwestern Forge team review forum questions and check proposed edits against the manuals. The team verified nine findings. Zebra decides which edits to publish. For my separate CS 496 project, I built an agent that checks the device and software version before drafting advice.',
     },
     {
         'slug': 'heterogeneous-systems',

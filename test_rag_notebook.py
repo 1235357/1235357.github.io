@@ -196,7 +196,7 @@ class RAGNotebookAndClearPaperTest(ReaderFixture, unittest.TestCase):
         self.assertIn('aria-label="Explore the portfolio"', home)
         for label in ('Project case studies', 'Engineering notes', 'Browser labs', 'Project map'):
             self.assertIn(f'>{label}</strong>', home)
-        self.assertIn('v6.7.0', home)
+        self.assertIn('v6.8.3', home)
 
         demo_js = (self.dist / 'portfolio-demo.mjs').read_text(encoding='utf-8')
         self.assertIn("'rag-notebook', 1680", demo_js)

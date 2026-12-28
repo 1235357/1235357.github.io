@@ -300,8 +300,8 @@ PLANETS = [{'key': 'agent-continue',
                 'reading text.',
            'd': 'Ask for the installed DataWedge build and check its release notes before suggesting a '
                 'setting.',
-           'v': 'The Dec 26 audit covered 682 forum threads. A separate scan found 3,887 raw conflict '
-                'markers on 104 TechDocs pages.'}}]
+           'v': 'Our team checked 54 forum questions and verified nine separate findings in the manuals. '
+                'The wider AI-assisted review classified 905 threads by topic.'}}]
 
 SATELLITES = [{'id': 'artisk-agent-product',
   'key': 'artisk-agent-product',
@@ -396,7 +396,7 @@ SATELLITES = [{'id': 'artisk-agent-product',
   'key': 'wku-overseas-lead-qualification',
   'slug': 'wku-overseas-lead-qualification',
   'kind': 'satellite',
-  'title': 'Overseas Lead Scorecard',
+  'title': 'Sales Lead Review',
   'subject': 'Compare potential buyers',
   'cluster': 'frontend',
   'secondaryClusters': ['agents'],

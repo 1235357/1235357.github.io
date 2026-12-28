@@ -316,7 +316,7 @@
     'qwen-tool-call-controller': 'Qwen Ctrl',
     'debate-engine': 'DebateEngine',
     'newspulse-cs310': 'NewsPulse',
-    'wku-overseas-lead-qualification': 'Overseas Leads',
+    'wku-overseas-lead-qualification': 'Sales Lead Review',
   };
 
   function shortPlanetLabel(targetSlug, fallback) {

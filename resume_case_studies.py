@@ -7,12 +7,12 @@ ORANGE = '#9e3b28'
 RESUME_CASE_STUDIES = (
     {
         'slug': 'wku-overseas-lead-qualification',
-        'short_name': 'Overseas Lead Qualification',
-        'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
-        'title': 'Overseas Lead Qualification System',
+        'short_name': 'Sales Lead Review',
+        'eyebrow': 'University–Industry Prototype',
+        'title': 'Sales Lead Review',
         'subtitle': 'Imagine two search tools find the same buyer. One lists ten outdated email addresses. The other lists one current address. Which result would you give the sales team?',
-        'role': 'Agent Engineer · WKU',
-        'period': 'Aug 2026 – Present',
+        'role': 'Technical contributor · Wenzhou-Kean University',
+        'period': '2026',
         'metrics': (
             ('5 providers', 'Compared side by side', GREEN),
             ('3 checks', 'Product fit, buyer identity, contact details', BLUE),
@@ -34,9 +34,9 @@ RESUME_CASE_STUDIES = (
                 'A reviewer can check whether the contact still works for the buyer.',
             ),
             (
-                'Hold the draft',
-                'The prototype can draft a request for a quote in the buyer’s language.',
-                'A person checks the recipient and decides whether to send it.',
+                'Flag stale contacts',
+                'An old address stays visible for review.',
+                'The reviewer can keep the buyer on the shortlist while checking a better contact.',
             ),
         ),
         'boundary': 'I designed the weighted proof-of-concept scorecard and built the review dashboard, CSV templates and field mappings for the sales team’s customer relationship management system.',

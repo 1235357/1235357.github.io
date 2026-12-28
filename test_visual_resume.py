@@ -60,6 +60,32 @@ class Delivery(unittest.TestCase):
             self.assertEqual(ET.fromstring(svg).get("aria-hidden"), "true")
         self.assertIn(".jump-work a", self.read("resume.js"))
 
+    def test_project_sketches_have_a_text_equivalent_and_keep_claims_in_scope(self):
+        import xml.etree.ElementTree as ET
+        home = self.read('index.html')
+        sketches = re.findall(r'<figure class="work-sketch">(.*?)</figure>', home, re.S)
+        self.assertEqual(len(sketches), len(WORK))
+        self.assertEqual(len(set(sketches)), len(WORK))
+        for sketch in sketches:
+            picture = ET.fromstring('<figure>' + sketch + '</figure>')
+            self.assertEqual(picture.find('svg').get('aria-hidden'), 'true')
+            self.assertTrue(picture.findtext('figcaption').strip())
+        for claim in ('No dup send', 'usable quorum', 'held-out split', 'never ask a customer'):
+            self.assertNotIn(claim, home)
+        self.assertIn('correct refusal', home)
+        self.assertIn('two replies', home.lower())
+        self.assertIn('coding agents', home)
+        self.assertEqual(home.count('class="dir-sketch"'), 6)
+
+    def test_lead_scorecard_is_a_prototype_across_all_entry_points(self):
+        case = self.read('projects/wku-overseas-lead-qualification.html')
+        for text in (case, self.read('universe-graph.js'), self.read('case-cosmos.js')):
+            self.assertIn('Sales Lead Review', text)
+            self.assertNotIn('Overseas Lead', text)
+        self.assertIn('University–Industry Prototype', case)
+        self.assertIn('Technical contributor', case)
+        self.assertNotIn('Agent Engineer · WKU', case)
+
     def test_comparison_matches_the_demo_without_renumbering_saved_cases(self):
         html = self.read('index.html')
         for slug, targets in (

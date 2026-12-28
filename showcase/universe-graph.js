@@ -633,7 +633,7 @@ window.knowledgeUniverse = {
     "c": "A developer cited the 11.2 guide but left out the scanner’s software version.",
     "e": "Both tables list photo capture. Only the 15.0 table lists a separate setting for reading text.",
     "d": "Ask for the installed DataWedge build and check its release notes before suggesting a setting.",
-    "v": "The Dec 26 audit covered 682 forum threads. A separate scan found 3,887 raw conflict markers on 104 TechDocs pages."
+    "v": "Our team checked 54 forum questions and verified nine separate findings in the manuals. The wider AI-assisted review classified 905 threads by topic."
    },
    "chapterIndex": 35
   }
@@ -762,7 +762,7 @@ window.knowledgeUniverse = {
    "key": "wku-overseas-lead-qualification",
    "slug": "wku-overseas-lead-qualification",
    "kind": "satellite",
-   "title": "Overseas Lead Scorecard",
+   "title": "Sales Lead Review",
    "subject": "Compare potential buyers",
    "cluster": "frontend",
    "secondaryClusters": [

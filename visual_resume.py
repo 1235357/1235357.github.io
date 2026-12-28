@@ -48,10 +48,6 @@ class Work:
     cluster: str = 'agents'
     color: str = '#002fa7'
     pigment: str = '#dce6fa'
-    tag_context: str = ''
-    tag_example: str = ''
-    tag_idea: str = ''
-    tag_verified: str = ''
     live_demo: tuple[str, str] | None = None
     note_n: int = 1
     note_title: str = ''
@@ -138,7 +134,7 @@ WORK = (
         subject='Agent runtime',
         brief='agent-continue',
         chapter='blog-ac-03-l1-l6-recovery',
-        role='I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. Follow one command to see where it stops.',
+        role='I started Agent Continue so I could keep several chats moving. With coding agents, I built the scheduler and a Windows bridge.',
         question='Why did the command stop?',
         toggle=('Key rejected (403)', 'Paused (423)', 'SSH check'),
         states=(
@@ -146,14 +142,10 @@ WORK = (
             ('The operator paused commands.', 'A paused bridge blocks the tool call with 423. The diagnostic report can still arrive with HTTP 200.'),
             ('OpenSSH timed out.', 'The browser paired with the Windows bridge. The next check timed out before Linux could answer.'),
         ),
-        link=('v6.7.0 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
+        link=('v6.8.3 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
         cluster='agents',
         color='#002fa7',
         pigment='#dce6fa',
-        tag_context='The browser says it’s connected, but the command hasn’t started.',
-        tag_example='A health check can pass while a tool call is blocked.',
-        tag_idea='Check identity and pause state before retrying.',
-        tag_verified='In this replay, Windows answers the health check with 200, then rejects the browser key with 403. Linux hasn’t received a command.',
         live_demo=('Bridge guide', 'https://spartina-technology.github.io/agent-continue/'),
         note_n=23,
         note_title='A running bridge and a rejected key',
@@ -164,7 +156,7 @@ WORK = (
         subject='Memory and access',
         brief='weflow-harness',
         chapter='blog-weflow-02-rbac-ledger',
-        role='I worked on access checks and reply recovery for a team chat agent. A first decision comes before the agent picks up a job. Which messages can it use? Switch readers to see how the answer changes.',
+        role='I worked on chat permissions and reply recovery with coding agents. Try asking the same question as a customer and as a teammate.',
         question='Who can see the shipping date?',
         toggle=tuple(reader[0] for reader in WEFLOW_READERS),
         states=tuple(reader[2:] for reader in WEFLOW_READERS),
@@ -172,10 +164,6 @@ WORK = (
         cluster='rag',
         color='#9e3b28',
         pigment='#f3ded9',
-        tag_context='A customer asks when an order will ship.',
-        tag_example='Two chats mention different dates.',
-        tag_idea='Check who can read each message before using it.',
-        tag_verified='The lab filters sample chats first. In a Python test, 40 private matches crowded out one public message.',
         live_demo=('Compare permissions', 'browser-rag/systems-lab.html'),
         note_n=12,
         note_title='Permissions before ranking',
@@ -188,7 +176,7 @@ WORK = (
         brief='qwen-tool-call-controller',
         chapter='qwen-serving-cutover',
         note_fragment='#worked-trace-frozen-qwen25-3b-0-7-7-7',
-        role='I built a Python controller that lets Qwen call tools and reuse the results. I checked the answers against reference calculations.',
+        role='I kept the model fixed and changed the Python tools and controller together. One of the seven passes was a correct refusal.',
         question='How can every tool run and the answer still be wrong?',
         toggle=('Model alone', 'With tools', 'New tasks'),
         states=(
@@ -210,7 +198,7 @@ WORK = (
         subject='Grounded answers',
         brief='financial-rag',
         chapter='09-structured-data-rag',
-        role='A search can find the right table and still quote last year’s figure. I built a search service and a PDF viewer so readers can check the number against its column heading.',
+        role='I built a search service and a PDF viewer. This sample table shows why I check the year and the rows behind a percentage.',
         question='How much of each dollar came from Compute?',
         toggle=('FY2025', 'FY2024', 'Omit Cloud in 2025'),
         states=(
@@ -222,10 +210,6 @@ WORK = (
         cluster='rag',
         color='#1d4996',
         pigment='#dde7f7',
-        tag_context='Financial tables place multiple years and divisions in one grid.',
-        tag_example='Dropping one row shifts revenue share from 75.84% to 83.69%.',
-        tag_idea='Keep column headers, unit lines, and exact PDF spans intact.',
-        tag_verified='An older notebook used 2025 twice. Reading the right column changed the 2024 share from 75.84% to 69.39%.',
         live_demo=('RAG notebook', 'browser-rag/notebook.html'),
         note_n=9,
         note_title='Arithmetic on the wrong rows',
@@ -236,7 +220,7 @@ WORK = (
         subject='Multi-agent review',
         brief='debate-engine',
         chapter='blog-debate-engine-02-quorum-and-partial-review',
-        role='I co-developed DebateEngine to preserve objections from other agents. Change which reviewers finish and see what reaches the judge.',
+        role='I co-developed DebateEngine to keep objections alongside the verdict. Try taking away the text of a review while keeping the reply.',
         question='Can two replies leave the judge with nothing?',
         toggle=('A + B', 'B unreadable', 'Both unreadable', 'Two timeouts'),
         states=(
@@ -259,7 +243,7 @@ WORK = (
         subject='Support handoff',
         brief='zebra-techdocs',
         chapter='blog-zebra-02-versioned-triage',
-        role='I helped our Northwestern Forge team trace support questions to the manuals developers used. In a separate CS 496 project, I built a prototype that checks device requirements before drafting advice.',
+        role='I helped our Northwestern Forge team compare developer questions with Zebra manuals. My separate CS 496 prototype checks device requirements before drafting advice.',
         question='Can this scanner read the words on a label?',
         toggle=tuple(mode['label'] for mode in ZEBRA_DEMO),
         states=tuple((mode['strong'], mode['text']) for mode in ZEBRA_DEMO),
@@ -267,10 +251,6 @@ WORK = (
         cluster='frontend',
         color='#334268',
         pigment='#e1e5f0',
-        tag_context='An app needs to copy the words from a shipping label.',
-        tag_example='The developer cited the 11.2 guide but left out the installed software version.',
-        tag_idea='Compare the manuals, then ask which version runs on the scanner.',
-        tag_verified='Our team reviewed 54 forum cases and verified nine documentation issues by hand.',
         live_demo=('CS 496 evidence gate', 'projects/cs496-support-evidence-gate.html'),
         note_n=35,
         note_title='One scanner, two manuals',
@@ -597,18 +577,55 @@ def diagram(i, state):
     {rows}</div>'''
 
 
-def cue_strip(w):
-    cues = (
-        ('c', 'Context', w.tag_context),
-        ('e', 'Example', w.tag_example),
-        ('d', 'Idea', w.tag_idea),
-        ('v', 'Verified', w.tag_verified),
-    )
-    items = ''.join(
-        f'<div class="cue" data-role="{role}"><span class="cue-tag">{label}</span><p>{escape(text)}</p></div>'
-        for role, label, text in cues if text
-    )
-    return f'<div class="cue-strip" aria-label="Learning cues">{items}</div>'
+def work_sketch(w):
+    # A small drawing for the decision behind the demo. Keep labels in HTML
+    # so the comparison survives font zoom, narrow screens and screen readers.
+    if w.key == 'agent-continue':
+        caption = 'One profile tracks up to eight chats. Three can run at once across sites.'
+        art = ''.join(
+            f'<g transform="translate({4 + 30 * (n % 4)} {4 + 25 * (n // 4)})">'
+            f'<path d="M1 1H23V16H12L6 21V16H1Z" fill="{"currentColor" if n < 3 else "none"}"/>'
+            + ('<path d="M7 9h10m-4-4 4 4-4 4" stroke="white"/>' if n < 3 else '<path d="M8 9h8"/>')
+            + '</g>' for n in range(8))
+    elif w.key == 'weflow-harness':
+        caption = 'Take the first four hits, then hide private ones. The public message in fifth place is lost.'
+        art = ''.join(
+            f'<g transform="translate({3 + 24 * n} 16)"><path d="M5 8V5a4 4 0 0 1 8 0v3"/>'
+            '<rect x="1" y="8" width="16" height="14" rx="3"/><path d="M9 14v3"/></g>'
+            for n in range(4))
+        art += ('<path d="M2 42v5h90v-5M96 6v44" stroke-dasharray="3 3"/>'
+                '<path d="M101 16h16v21h-16zM105 23h8m-8 5h6" fill="#edf6f3" stroke="#155e4a"/>')
+    elif w.key == 'qwen-tool-call-controller':
+        caption = 'A fee per item and a fee per order look identical until someone buys a second item.'
+        art = ('<path d="M4 8h20v14H4zm0 24h20v14H4zm24 0h20v14H28z" fill="var(--pigment)"/>'
+               '<path d="M30 15h30m-4-4 4 4-4 4M53 39h7m-4-4 4 4-4 4"/>'
+               '<circle cx="76" cy="15" r="8"/><circle cx="76" cy="39" r="8"/>'
+               '<circle cx="99" cy="39" r="8" stroke-dasharray="3 3" stroke="#9e3b28"/>'
+               '<path d="M95 35l8 8m-8 0 8-8" stroke="#9e3b28"/>')
+    elif w.key == 'nvidia-rag':
+        caption = 'Same sales, smaller total. Drop Cloud and the 2025 share jumps from 75.84% to 83.69%.'
+        art = ''.join(
+            f'<rect x="3" y="{y}" width="114" height="13" rx="2"/>'
+            f'<rect x="3" y="{y}" width="{114 * fraction:.2f}" height="13" rx="2" fill="currentColor"/>'
+            for y, fraction in ((7, 11240 / 14820), (31, 11240 / 13430)))
+        art += '<path d="M89.46 21v29m8.94-23v23" stroke="#9e3b28" stroke-dasharray="2 3"/>'
+    elif w.key == 'agent-review':
+        caption = 'Two replies can meet the minimum even when the judge can read neither one.'
+        art = ('<path d="M5 4h33v18H5zM5 32h33v18H5zM13 13h17M13 41h17" fill="var(--pigment)"/>'
+               '<path d="M39 13h10l15 14-15 14H39M65 27h17" stroke-dasharray="3 3"/>'
+               '<circle cx="99" cy="27" r="15" stroke="#9e3b28"/>'
+               '<path d="M89 37l20-20" stroke="#9e3b28"/>')
+    elif w.key == 'forge-docs':
+        caption = 'Two editions of the manual. One scanner with an unknown software version.'
+        art = ('<path d="M5 9Q19 3 35 11Q50 3 65 9V44Q51 38 35 46Q19 38 5 44Z" fill="var(--pigment)"/>'
+               '<path d="M35 11v35M12 17q7-3 16 0m-16 8q7-3 16 0M42 17q7-3 16 0m-16 8q7-3 16 0m-16 8q7-3 16 0"/>'
+               '<rect x="83" y="5" width="30" height="44" rx="5"/>'
+               '<path d="M93 20a5 5 0 1 1 6 5l-1 4m0 5v1m-4 8h8"/>')
+    else:
+        raise ValueError(f'Missing demo sketch for {w.key}')
+    return (f'<figure class="work-sketch"><svg viewBox="0 0 120 54" aria-hidden="true" '
+            'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round">{art}</svg><figcaption>{escape(caption)}</figcaption></figure>')
 
 
 def panel(i, w):
@@ -650,7 +667,7 @@ def panel(i, w):
       <p class="index-no">0{i+1} / {escape(w.title)} <span class="cluster-pill">{escape(cluster_name)}</span></p>
       <h2 id="title-{i}" tabindex="-1">{escape(w.question)}</h2>
       <p class="built">{escape(w.role)}</p>
-      {cue_strip(w)}
+      {work_sketch(w)}
       <p class="note-thread"><a class="wiki" href="{w.note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}" data-summary="{escape(w.note_preview)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
       <div class="links">
         {work_links}
@@ -709,6 +726,22 @@ def project_sketch(key):
             + art[key] + '</svg>')
 
 
+def directory_sketch(key):
+    art = {
+        'exp-ac': """<rect x="6" y="10" width="38" height="28" rx="4" fill="#ebf0fc"/><path d="M13 20h18M13 27h11" stroke="#002fa7"/><path d="M46 24h14" stroke-dasharray="3 3"/><rect x="62" y="10" width="42" height="28" rx="4" fill="#edf6f3"/><path d="M70 21l6 5-6 5m10 0h10" stroke="#155e4a"/>""",
+        'exp-artisk': """<path d="M16 38H94" stroke="#002fa7"/>""" + ''.join(
+            f'<rect x="{x-10}" y="7" width="20" height="24" rx="3" fill="#ebf0fc"/><path d="M{x-5} 15h10m-10 6h6M{x} 31v7"/><circle cx="{x}" cy="38" r="2.5" fill="#002fa7"/>'
+            for x in (16, 42, 68, 94)),
+        'exp-moe': """<rect x="8" y="8" width="31" height="31" rx="4" fill="#ebf0fc"/><rect x="15" y="15" width="17" height="17" rx="2" stroke="#002fa7"/><path d="M15 4v4m8-4v4m8-4v4M15 39v4m8-4v4m8-4v4M40 24h18"/><rect x="59" y="8" width="44" height="13" rx="2" fill="#f8f3e7"/><rect x="59" y="27" width="44" height="13" rx="2" fill="#f8f3e7"/><path d="M66 12v5m8-5v5m8-5v5m8-5v5M66 31v5m8-5v5m8-5v5m8-5v5" stroke="#7d5612"/>""",
+        'lab-rbac': """<circle cx="24" cy="24" r="14" fill="#edf6f3" stroke="#155e4a"/><circle cx="42" cy="24" r="14" fill="#faf1ef" stroke="#9e3b28" fill-opacity=".75"/><path d="M64 16h34M64 24h26M64 32h18" stroke="#002fa7"/>""",
+        'lab-nb': """<rect x="8" y="9" width="92" height="30" rx="4" fill="#fffefa"/><path d="M8 19h92M40 9v30M72 9v30" stroke="#c7c4c0"/><rect x="41" y="20" width="30" height="18" fill="#ebf0fc" stroke="none"/>""",
+        'lab-pdf': """<rect x="12" y="7" width="46" height="34" rx="3" fill="#fffefa"/><rect x="18" y="18" width="34" height="7" fill="#f7e7b4" stroke="none"/><circle cx="76" cy="23" r="11" fill="#ebf0fc" stroke="#002fa7"/><path d="M84 31l10 9" stroke="#002fa7" stroke-width="2.5"/>""",
+    }
+    return ('<svg class="dir-sketch" viewBox="0 0 110 48" fill="none" stroke="#181715" '
+            'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + art[key] + '</svg>')
+
+
 def home():
     panels = ''.join(panel(i, w) for i, w in enumerate(WORK))
     return page('Tony Ye · AI Agent Engineering', f'''
@@ -716,7 +749,7 @@ def home():
       <div class="profile-copy">
         <p class="status"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 14 28 16M15 2l-.5 26M5 5l19 20M5 24 24 5"/></svg>Northwestern MSCS · Seeking Summer 2027 internship</p>
         <h1>I build <em class="brush-accent">AI agents.{BRUSH_UNDERLINE_SVG}</em></h1>
-        <p class="intro">I’m Tony Ye. I work on the decisions an agent makes along the way. Which messages can it read? Did its last command run? When should a person step in?</p>
+        <p class="intro">I’m Tony Ye. When an agent says “done,” I want to know what it read, which command ran, and what still needs a person’s judgment.</p>
         <div class="actions">
           <a class="cta" href="#sky">Explore the agent map ↓</a>
           <a class="cta-secondary" href="#projects">Try a demo ↓</a>
@@ -733,7 +766,7 @@ def home():
     {observatory()}
     <section id="projects" aria-label="Selected work">
       <header class="selection">
-        <div class="selection-head"><h2>Agent demos</h2><small>Try a different input in each example</small></div>
+        <div class="selection-head"><h2>Agent demos</h2><small>Change one input and see what happens</small></div>
         {index_links()}
       </header>
       <div class="stage" id="demo">{panels}</div>
@@ -741,12 +774,12 @@ def home():
     <section id="background" class="directory" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience<br> &amp; education</h2>
       <div class="timeline">
-        <a href="projects/agent-continue.html" data-node="agent-continue" data-kind="Planet" data-role="planet" data-title="Agent Continue" data-sketch="agent-continue.svg" data-summary="Follow a single tool call from a browser through the Windows bridge."><small>Spartina Technology · Creator and maintainer</small>
-        <b>Agent Continue&nbsp;↗</b><span>I wanted several agent conversations to keep moving on one machine. I built the scheduler with coding agents and added checks to show where a command stopped.</span></a>
-        <a href="projects/artisk-agent-product.html" data-node="artisk-agent-product" data-kind="Satellite" data-role="satellite" data-title="Artisk Inc." data-sketch="artisk-agent-product.svg" data-summary="Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks."><small>Summer 2026 · Software Engineering Intern</small>
-        <b>Artisk Inc.&nbsp;↗</b><span>When a customer case changed hands, the next specialist needed the history. I built four React and TypeScript views that pass the case details along so the next person can pick up the conversation.</span></a>
-        <a href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Local model serving" data-sketch="heterogeneous-systems.svg" data-summary="See what fits in 24 GiB of graphics memory and what stays in host memory."><small>Spartina Technology · Agent infrastructure</small>
-        <b>Running a local model for agents&nbsp;↗</b><span>I worked on fitting a 125B model across graphics and system memory. A separate check identifies which model actually answered a request.</span></a>
+        <a class="exp-row" href="projects/agent-continue.html" data-node="agent-continue" data-kind="Planet" data-role="planet" data-title="Agent Continue" data-sketch="agent-continue.svg" data-summary="Follow a single tool call from a browser through the Windows bridge.">{directory_sketch('exp-ac')}<div><small>Spartina Technology · Creator and maintainer · v6.8.3</small>
+        <b>Agent Continue&nbsp;↗</b><span>The browser can reach Windows while Linux stays silent. I worked on checks that tell those two steps apart.</span></div></a>
+        <a class="exp-row" href="projects/artisk-agent-product.html" data-node="artisk-agent-product" data-kind="Satellite" data-role="satellite" data-title="Artisk Inc." data-sketch="artisk-agent-product.svg" data-summary="Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks.">{directory_sketch('exp-artisk')}<div><small>Summer 2026 · Software Engineering Intern</small>
+        <b>Artisk Inc.&nbsp;↗</b><span>I built four React and TypeScript views around one case history. The next specialist can see what the customer already answered.</span></div></a>
+        <a class="exp-row" href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Local model serving" data-sketch="heterogeneous-systems.svg" data-summary="See what fits in 24 GiB of graphics memory and what stays in host memory.">{directory_sketch('exp-moe')}<div><small>Spartina Technology · Agent infrastructure</small>
+        <b>Running a local model for agents&nbsp;↗</b><span>I worked on fitting a 125B model across GPU and host memory. A separate check tells us which model answered.</span></div></a>
         <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude</span></div>
         {satellite_strip()}
         <div class="satellite-block" id="course-projects">
@@ -762,8 +795,8 @@ def home():
     <section id="labs" class="directory" aria-labelledby="labs-title">
       <h2 id="labs-title">Browser labs</h2>
       <div class="lab-list">
-        <a href="browser-rag/systems-lab.html" class="wiki-lab" data-node="lab-systems" data-kind="Lab" data-role="lab" data-title="Systems Lab · Role-Scoped Permissions" data-summary="Compare two sample searches. Change who can read a chat, then change which result appears first.">Compare search permissions <span><i class="lab-cue">Try It</i> Systems lab →</span></a>
-        <a href="browser-rag/notebook.html" class="wiki-lab" data-node="lab-notebook" data-kind="Lab" data-role="lab" data-title="Interactive RAG Notebook" data-summary="Trace 48 evaluation queries across 64 documents from keyword and dense search through structured table denominator checks.">Trace a search from document to draft <span><i class="lab-cue">Try It</i> Notebook →</span></a>
-        <a href="browser-rag/inspector.html" class="wiki-lab" data-node="lab-inspector" data-kind="Lab" data-role="lab" data-title="WebGPU PDF Evidence Inspector" data-summary="Open a local PDF in your browser, search passages with WebGPU embeddings, and jump straight to the highlighted row.">Find a passage in a PDF <span><i class="lab-cue">Try It</i> PDF inspector →</span></a>
+        <a href="browser-rag/systems-lab.html" class="wiki-lab" data-node="lab-systems" data-kind="Lab" data-role="lab" data-title="Systems Lab · Role-Scoped Permissions" data-summary="Compare two sample searches. Change who can read a chat, then change which result appears first.">Compare search permissions <span>{directory_sketch('lab-rbac')}<i class="lab-cue">Try It</i> Systems lab →</span></a>
+        <a href="browser-rag/notebook.html" class="wiki-lab" data-node="lab-notebook" data-kind="Lab" data-role="lab" data-title="Interactive RAG Notebook" data-summary="Trace 48 evaluation queries across 64 documents from keyword and dense search through structured table denominator checks.">Trace a search from document to draft <span>{directory_sketch('lab-nb')}<i class="lab-cue">Try It</i> Notebook →</span></a>
+        <a href="browser-rag/inspector.html" class="wiki-lab" data-node="lab-inspector" data-kind="Lab" data-role="lab" data-title="WebGPU PDF Evidence Inspector" data-summary="Open a local PDF in your browser, search passages with WebGPU embeddings, and jump straight to the highlighted row.">Find a passage in a PDF <span>{directory_sketch('lab-pdf')}<i class="lab-cue">Try It</i> PDF inspector →</span></a>
       </div>
     </section>''')

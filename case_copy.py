@@ -170,15 +170,16 @@ def _source_link(slug: str) -> str:
         '<table class="notice-check">'
         '<caption>One public notice, two searches</caption>'
         '<thead><tr><th scope="col">Private messages</th><th scope="col">Browser lab</th>'
-        '<th scope="col">Python</th></tr></thead>'
+        '<th scope="col">Hybrid Python</th></tr></thead>'
         '<tbody><tr><th scope="row">39</th><td>Found</td><td>Found</td></tr>'
         '<tr><th scope="row">40</th><td>Found</td><td class="miss">Missing</td></tr></tbody></table>'
         '<p class="passage-lead">The lab searched the messages the customer could read. '
-        'In the second Python run, all 40 places went to private messages. '
+        'In the second hybrid run, all 40 places went to private messages. '
         'The query leaves the order open, so a different batch can include the notice.</p>'
         '<p class="notice-sources">'
         + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Follow the notice through the search')
-        + f'{link}<a class="wiki" href="{browser}">Browser search ↗</a></p>'
+        + f'{link}<a class="wiki" href="{browser}">Browser search ↗</a>'
+        + '<a class="wiki" href="https://github.com/1235357/weflow-harness/blob/c1d4c72d63597a5396a794246f997b3191f7b251/examples/notice_cutoff.py">Replay both Python searches ↗</a></p>'
     )
 
 
@@ -193,26 +194,24 @@ CASE_META = {
         'question': 'Why is the command waiting?',
         'example_label': 'A connected browser and a waiting command',
         'context_html': (
-            'The browser said “connected,” but my command was still waiting. I started the extension and worked with coding agents on the Windows bridge to show '
+            'The browser said “connected.” My command was still waiting. I started the extension and worked with coding agents on the Windows bridge to show '
             + _wiki_note('blog-ac-03-l1-l6-recovery.html', 'where a command stopped')
             + '.'
         ),
         'further_reading': (
-            'The scheduler I built with coding agents handles up to eight chats per profile. It can pick up to three chats at once. After picking one, it waits at least 1.2 seconds before picking another for the same site. Quiet hours can still stop a selected chat before it sends a request. What happens when two browsers on the same computer run out of memory together? In v6.7.0 the bridge coordinates when they can resume work. For a different kind of delay, see '
+            'One browser profile can track eight chats and start up to three dispatches at a time. Starts on the same site are spaced at least 1.2 seconds apart. When browsers share a machine, the bridge can stagger retries under memory pressure. For a different memory problem, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
         'example_lead': (
-            'A green light means the browser can reach Windows. The command '
-            'can still stop there if the key is wrong or the bridge is paused.'
+            'A green light means the browser can reach Windows. A rejected key or an operator pause can still stop the command there.'
         ),
         'idea_lead': (
-            'A 200 response to the self-test means the report arrived. Read the checks inside it. '
-            'A command can still stop at a 423 pause. A skipped SSH probe tells us nothing about Linux.'
+            'HTTP 200 tells me the report arrived. I still have to read it. If the SSH check was skipped, I know nothing yet about Linux.'
         ),
         'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'Guided setup grants read_file for one folder. The full v6.7.0 configuration supports 18 core tools and eight optional desktop tools. A rejected key (403) and a paused bridge (423) both stop a command before it reaches Linux. In v6.6.1 the command line also began checking for a pause during unattended setup.',
+        'verified_lead': 'Guided setup grants read_file for one folder. The full bridge supports 18 core tools and eight optional desktop tools. In v6.8.3, the bridge can reconnect a configured SSH tunnel. A reopened port still leaves one question: did the command run?',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -841,7 +840,7 @@ CASE_META = {
             '</span>'
         ),
         'compare_lead': 'Keep the same scanner and switch guides. Which settings appear in each table?',
-        'verified_lead': 'The team reviewed 54 forum cases, kept three older references for context and verified nine documentation findings by hand. The Dec 26 census counted 682 distinct Zebra threads, including 599 confirmed mobile computing software threads. A separate scan of 104 affected TechDocs pages found 3,887 raw conflict markers. The earlier v0.62.0 replay produced six drafts for review and left four questions open.',
+        'verified_lead': 'The December 27 census lists 2,935 forum threads. An AI-assisted review screened 1,439 individually and classified 905 as relevant to mobile computing software. Those labels help writers choose what to read next. Each proposed edit still needs a passage from the right guide.',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
             ('blog-zebra-techdocs.html', 'From a forum report to a documentation change', 34),
@@ -860,14 +859,14 @@ CASE_META = {
                 # Preserve existing links to the project register at #case-state-2.
                 {
                     'label': 'Case register',
-                    'query': 'Northwestern Forge · v1.0.1 & Dec 2026 baseline',
+                    'query': 'Northwestern Forge · What did we count?',
                     'rows': (
-                        ('Dec 26 documentation scan', '3,887 raw conflict markers across 104 TechDocs pages', 'open'),
-                        ('54 curated Forge cases', 'Initial practicum register + 3 historical references', 'open'),
-                        ('9 verified TechDocs findings', 'Manually confirmed gaps on official pages', 'open'),
+                        ('905 relevant threads', 'AI-assisted topic screening · Dec 27', 'open'),
+                        ('54 curated Forge cases', 'Questions the team reviewed by hand', 'open'),
+                        ('9 verified TechDocs findings', 'Issues checked against specific guide editions', 'open'),
                     ),
-                    'strong': 'How can thousands of markers and nine verified findings both be right?',
-                    'text': 'A page can contain many conflict markers. One marker flags a line for review. Only a reader comparing the device, version and guide can tell whether that line changes the answer.',
+                    'strong': 'Why can’t we divide nine by 54 to get an error rate?',
+                    'text': 'One question can involve several manuals. Several questions can point to the same sentence. The team counted questions and documentation issues separately.',
                 },
             ),
         },
@@ -1251,8 +1250,8 @@ CASE_META = {
         },
     },
     'wku-overseas-lead-qualification': {
-        'short_name': 'Overseas Lead Scorecard',
-        'short_nav': 'Overseas Leads',
+        'short_name': 'Sales Lead Review',
+        'short_nav': 'Sales Lead Review',
         'sky_key': 'wku-overseas-lead-qualification',
         'cluster': 'frontend',
         'color': '#155e4a',
@@ -1260,7 +1259,7 @@ CASE_META = {
         'question': 'Which sales leads merit follow-up?',
         'example_label': 'A good match with a stale address',
         'context_html': (
-            'An outdated address can hide a promising buyer. At Wenzhou-Kean University, I designed a scorecard that separates product fit, buyer identity and contact quality.'
+            'For a university–industry prototype, I designed a scorecard that separates product fit, buyer identity and contact quality.'
         ),
         'further_reading': (
             'The '
@@ -1279,7 +1278,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Records from five providers feed a shortlist. A source link lets reviewers check a contact before approving a draft.',
         'compare_lead': 'Compare a ranking based on counts with a review of each contact.',
-        'verified_lead': 'I built the prototype dashboard, scorecard, CSV templates and field mappings.',
+        'verified_lead': 'I built the review dashboard, CSV templates and field mappings. The example uses sample contacts. It shows how the scorecard works; sales outcomes were outside the project.',
         'notes': (
             ('blog-email-02-sha256-approval.html', 'One word after approval', 26),
             ('blog-universal-email-mcp.html', 'A draft and a missing reply', 25),

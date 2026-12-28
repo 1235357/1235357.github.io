@@ -9,14 +9,16 @@ import sys
 
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("613c592522", "51 note previews, outgoing links and shared diagrams"),
-    "Spartina-Technology/agent-continue": ("16a95d8fb6", "v6.7.0 cross-browser scheduling, bridge checks and earlier scheduler diagrams"),
-    "1235357/weflow-harness": ("bcfd82f5d3", "candidate cutoff, permission order and browser lab"),
+    "1235357/agent-delivery-handbook": ("16d1312b2e", "51 notes, Qwen counterexample, WeFlow replay and updated report links"),
+    "Spartina-Technology/agent-continue": ("273528d3dc", "v6.8.3 optional SSH reconnection, multi-site scheduling and responsive diagrams"),
+    "1235357/weflow-harness": ("c1d4c72d63", "keyword batch experiment, article reading and role permissions"),
     "1235357/nvidia-financial-rag": ("f5b2e34", "annual facts and generated answers"),
-    "1235357/zebra-public-site-archive": ("1312b0021a", "Dec 26 forum census, TechDocs page scan and curated cases"),
+    "1235357/zebra-public-site-archive": ("0036a4407f", "practicum reports, version selection and historical replay"),
+    "1235357/zebra-techdocs-practicum": ("1fbbca5071", "Dec 27 census: 1,439 screened individually, 905 in scope"),
+    "1235357/zebra-techdocs-research-harness": ("b49c4cd46e", "v1.2.0 source; check the Chrome Web Store listing separately"),
     "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),
-    "1235357/debate-engine": ("124c0e661b", "reply counts, readable critiques and verdicts"),
-    "1235357/Interactive-Visual-Scheduler-Simulator": ("620af8bfdd", "first-visit Basic Example and project links"),
+    "1235357/debate-engine": ("b08289d833", "reply counts, readable critiques and verdicts"),
+    "1235357/Interactive-Visual-Scheduler-Simulator": ("4de45e882b", "CPU intervals and team credits"),
 }
 
 

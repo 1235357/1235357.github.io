@@ -127,7 +127,7 @@ class AgentContinueShowcaseTest(unittest.TestCase):
                 self.assertNotIn('data-theme="light"', html)
 
         self.assertIn('id="agent-continue"', home)
-        self.assertIn('v6.7.0', home)
+        self.assertIn('v6.8.3', home)
         self.assertEqual(showcase, redirects.render_agent_continue_showcase())
         self.assertEqual(portal, redirects.render_agent_continue_home())
         self.assertEqual(privacy, redirects.render_agent_continue_privacy())

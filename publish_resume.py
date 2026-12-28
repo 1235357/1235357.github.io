@@ -118,7 +118,7 @@ def case(text, work):
         r'<a href="../figures/\1.excalidraw" download="\1.excalidraw">Edit in Excalidraw ↓</a>',
         text,
     )
-    return text.replace('<span>Engineering notes.</span>', '').replace('v6.7.0 Releases', 'Releases')
+    return text.replace('<span>Engineering notes.</span>', '').replace('v6.8.3 Releases', 'Releases')
 
 
 # A short path through each drawing for screens too narrow for a whole sequence.
