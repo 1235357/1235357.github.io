@@ -436,7 +436,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('2', '54-Case Harness', 'guidance-planner.js', 'Groups forum questions', 'Suggests what to check in the docs'),
             ('3', 'CS 496 Gate', 'version_role_review.py', 'Checks OS, SKU & role pre-rank', 'Filters incompatible instructions'),
             ('4', 'Case Bundle', 'case_workbench.py', 'COMPLETE.json (network=False)', 'Prevents partial or silent calls'),
-            ('5', 'Handoff Bundle', 'forge-2026-exhibition', '4-page PDF, capture & workflow SVG', 'Freezes delivered artifacts'),
+            ('5', 'Handoff Bundle', 'forge-2026-exhibition', '2-page executive PDF, capture & workflow SVG', 'Freezes delivered artifacts'),
             ('6', 'Public Portal', 'zebra-techdocs-practicum.vercel.app', 'Links 9 findings to official docs', 'Lets readers check each passage'),
         ),
         'contract_snippet': (
@@ -455,7 +455,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             (
                 '01 · Reconstruct the setup',
                 'Start with the device and software version in the support question. The same menu can differ between releases.',
-                'Our team delivered the portal and a four-page report in December 2026.',
+                'Our team delivered the portal and a two-page executive brief in December 2026.',
             ),
             (
                 '02 · Save the passage',
