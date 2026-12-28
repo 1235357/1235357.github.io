@@ -272,7 +272,7 @@
         const otherId = currentIds.has(a) ? b : currentIds.has(b) ? a : null;
         if (!otherId || typeof otherId !== 'string') continue;
         const target = resolveBody(otherId);
-        if (!target || !target.slug || target.slug === slug || target.slug === 'wku-ecommerce-agent') continue;
+        if (!target || !target.slug || target.slug === slug) continue;
         if (target.href && !String(target.href).startsWith('projects/')) continue;
         if (existing.has(target.slug)) continue;
         existing.add(target.slug);
@@ -317,7 +317,6 @@
     'debate-engine': 'DebateEngine',
     'newspulse-cs310': 'NewsPulse',
     'wku-overseas-lead-qualification': 'Overseas Leads',
-    'wku-ecommerce-agent': 'E-Commerce AI',
   };
 
   function shortPlanetLabel(targetSlug, fallback) {

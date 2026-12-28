@@ -101,7 +101,6 @@ class ProjectPagesAndDiagramsTest(ReaderFixture, unittest.TestCase):
             'newspulse-cs310': 'walk-forward backtest',
             'qwen-tool-call-controller': '7 / 7',
             'spartina-studio': 'studio.spartina.tech/customize',
-            'wku-ecommerce-agent': 'planned forecast evaluation',
             'wku-overseas-lead-qualification': 'weighted proof-of-concept scorecard',
         }
         self.assertEqual(set(resume_routes), {case['slug'] for case in RESUME_CASE_STUDIES})
@@ -129,7 +128,6 @@ class ProjectPagesAndDiagramsTest(ReaderFixture, unittest.TestCase):
             'agent-continue': 'agent-continue-blog.html',
             'financial-rag': '01-two-lifecycles.html',
             'browser-rag-evidence-inspector': '01-two-lifecycles.html',
-            'wku-ecommerce-agent': 'blog.html',
         }
         for slug, reading_entry in case_paths.items():
             with self.subTest(case_reading=slug):

@@ -366,35 +366,13 @@ The [OSEF Figure S3 walkthrough](https://1235357.github.io/blog-osef-03-referenc
 
 ## Forecasting and evaluation interviews
 
-Two questions turn a list of techniques into a case a reader can discuss.
-
-1. [What does zero sales mean?](https://1235357.github.io/projects/wku-ecommerce-agent.html) Ask what a customer could buy after the last unit sold. The example is hypothetical. The audit found nine repeated IDs. Publish measured coverage only once there are dated forecasts, observable outcomes and a rule for stockouts.
-2. [What changed the ranking?](https://1235357.github.io/blog-osef-03-reference-sensitivity.html) Keep predictions fixed and change the reference intervals. Ask the reader to identify the winner under each reference before interpreting the difference.
+[What changed the ranking?](https://1235357.github.io/blog-osef-03-reference-sensitivity.html) Keep predictions fixed and change the reference intervals. Ask the reader to identify the winner under each reference before interpreting the difference.
 
 Use job descriptions to find questions the project can answer. Keep applications, correspondence and partner data private. Open the exact resume link and check whether a new reader can explain the decision without hearing the interview story.
-
-## When a store sends the same sales file twice
-
-A [data engineering role](https://www.linkedin.com/jobs/view/4428143266/) asks for transformations in Python and SQL. A [related AI role](https://www.linkedin.com/jobs/view/4428137441/) adds automated workflows. Give both teams the same small exercise before adding anything to the [catalog case](https://1235357.github.io/projects/wku-ecommerce-agent.html).
-
-Suppose a store sells two units on receipt R1 and three on R2. Both receipts refer to the same product. The upload finishes, but the store loses its connection before it sees the confirmation. It sends the file again. What should the assistant tell the manager?
-
-| Input in this synthetic exercise | Expected units sold | What to check |
-| --- | ---: | --- |
-| R1 and R2 | 5 | Both purchases survive even though the product ID matches. |
-| Same file again | 5 | Use store, receipt and line number to recognize a replay. |
-| R2 now says four, with no revision number | 5 pending review | Keep the accepted value and surface the conflict to the manager. |
-| A verified correction replaces three with four | 6 | Keep both versions and count only the accepted revision. |
-
-Implement the four cases as a fixture and run them through the actual import code. Before connecting an agent, inspect the accepted rows and the conflict log. Then ask the agent how many units sold and which receipt changed. Check the cited rows as well as the number. A correct total with the wrong receipt is still a failed explanation.
-
-This is a proposed exercise. The nine duplicate catalog IDs in the original project concern product identity. A repeated sales event is a separate problem. Link a runnable example and its output before describing implementation results on the public site.
 
 ## December 21 · From an interview question to a readable project page
 
 A visitor who opens Technical details on Agent Continue used to see a port range before learning why a connected extension could still hang. Start with the stalled task. Trace extension, bridge and host in order. Keep port numbers in the diagnostic guide where someone can use them.
-
-The [shop exercise](https://1235357.github.io/projects/wku-ecommerce-agent.html#decisions-title) now lets a reader commit to a count before revealing the explanation. Ask them to explain why an identical upload and a conflicting quantity require different decisions. This is a worked example. The import fixture above remains open.
 
 For each new recruiting insight, record the recurring task, a concrete failure and one changed condition that would alter the answer. Keep employer correspondence private. Put training exercises in the handbook. Update this site when a project illustrates the decision, with a direct link to the relevant section. Preserve the difference between a team result, a personal contribution and a hypothetical example.
 
@@ -402,7 +380,7 @@ Next review: open the four featured projects from a phone. Can a visitor explain
 
 ## December 21 · Can two reports agree and still be wrong?
 
-A [modeling and visualization internship](https://www.linkedin.com/jobs/view/4428122696/) asks engineers to compare existing Snowflake reports with new Databricks reports and choose between Power BI Import and DirectQuery. Use that task to extend the shop exercise in the training handbook.
+A [modeling and visualization internship](https://www.linkedin.com/jobs/view/4428122696/) asks engineers to compare existing Snowflake reports with new Databricks reports and choose between Power BI Import and DirectQuery. The example below uses synthetic receipts.
 
 Suppose the old report shows 2 mugs at store A and 3 at B. The new report shows 3 at A and 2 at B. Both dashboards say 5. Would you sign off on the migration?
 
@@ -497,7 +475,7 @@ The [SyntheticFi growth engineering posting](https://www.linkedin.com/jobs/view/
 
 Start with a hypothetical buyer and an expired address. Ask which part of the record changes when the reviewer finds a current address. Contact quality changes. Product fit stays fixed. Walk through the source, export and draft approval in that order.
 
-The previous page listed the scorecard three times. Keep one comparison and spend the remaining space showing what the reviewer can decide. Credit the founder for the demonstration. The five providers describe the size of the comparison. A conversion rate would need separate sales records.
+The previous page listed the scorecard three times. Keep one comparison and spend the remaining space showing what the reviewer can decide. The five providers describe the size of the comparison. A conversion rate would need separate sales records.
 
 ### Editing the case studies after a recruiting conversation
 

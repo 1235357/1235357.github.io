@@ -7,7 +7,7 @@ window.knowledgeUniverse = {
   "planets": 6,
   "satellites": 10,
   "activeProjects": 11,
-  "totalProjects": 16,
+  "totalProjects": 15,
   "labs": 3,
   "education": 2,
   "notes": 42,
@@ -991,20 +991,6 @@ window.knowledgeUniverse = {
    "pigment": "#e0e9f8",
    "cluster": "rag",
    "question": "How do you backtest market news sentiment without letting after-close headlines peek into the future?"
-  },
-  "wku-ecommerce-agent": {
-   "prev": "wku-overseas-lead-qualification",
-   "next": "weflow-harness",
-   "slug": "wku-ecommerce-agent",
-   "href": "projects/wku-ecommerce-agent.html",
-   "title": "E-Commerce Agent Platform",
-   "summary": "Defined a shared catalog search interface across support, inventory, and copywriting, audited nine duplicate product codes, and designed a P50 / P80 / P90 walk-forward backtest.",
-   "sketch": "wku-ecommerce-agent.svg",
-   "subject": "Catalog contract & quantile backtest",
-   "color": "#7d5612",
-   "pigment": "#efe3ca",
-   "cluster": "agents",
-   "question": "How do stockout zero-sales days distort a retail reorder forecast?"
   }
  },
  "edges": [

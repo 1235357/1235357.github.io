@@ -16,7 +16,6 @@ ALIASES = {
     'sky-osef-video-evidence': 'projects/osef-video-evidence.html',
     'sky-llava-gi': 'projects/llava-gi.html',
     'sky-newspulse-cs310': 'projects/newspulse-cs310.html',
-    'sky-wku-ecommerce-agent': 'projects/wku-ecommerce-agent.html',
     'sky-43': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-osef-video-evidence.html',
     'sky-44': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-osef-02-benchmark-audit.html',
     'sky-45': 'https://1235357.github.io/agent-delivery-handbook/notes/blog-osef-03-reference-sensitivity.html',
@@ -465,6 +464,10 @@ def compose(root, stage, guard_path):
         s = re.sub(r'href="((?:\.\./)*)([\w-]+\.html)([?#][^"]*)?"', new_link, s)
         path.write_text(s.replace('>Blog</a>', '>Engineering notes ↗</a>'), encoding='utf8')
 
+    # Keep old application bookmarks usable without publishing the retired case or its assets.
+    guard_path(stage / 'projects' / 'wku-ecommerce-agent.html', root).write_text(
+        bridge('../index.html#projects', 'Selected work'), encoding='utf8',
+    )
     # The deployment example now lives inside the one public Harness case.
     guard_path(stage / 'projects' / 'grass.html', root).write_text(
         bridge('weflow-harness.html#deployment-replay', 'WeFlow Harness · Deployment replay'),

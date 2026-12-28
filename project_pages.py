@@ -801,16 +801,6 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
         if brief.get('secondary_figure') else ''
     )
 
-    receipt_example = ""
-    if brief["slug"] == "wku-ecommerce-agent":
-        receipt_example = """
-<details class="receipt-example">
-<summary>Example · A register uploads the same sale twice</summary>
-<p>A shop sells two mugs on receipt R1 and three on R2. The register loses its connection before it gets a reply, so it uploads both receipts again.</p>
-<p>Counting each upload gives ten mugs. Matching the store, receipt and line number preserves the two distinct purchases and gives five.</p>
-<p>If R2 returns with four mugs and no revision number, five remains the last confirmed total. A reviewer needs to check whether R2 was corrected.</p>
-<p>Once the store confirms the change, R1 and the corrected R2 account for six mugs.</p>
-</details>"""
     decisions_html = ''.join(
         '<article class="methodology-card project-decision-card">'
         f'<h3>{escape(head)}</h3>'
@@ -923,7 +913,6 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <div class="section-heading"><p class="eyebrow">DESIGN DECISIONS</p>
 <h2 id="decisions-title">{escape(brief.get('decisions_heading', 'How the design works'))}</h2></div>
 <div class="education-grid showcase-grid-3">{decisions_html}</div>
-{receipt_example}
 </section>
 {extra_html}
 {archived_fig}{archived_subsystems}<section class="portfolio-section" id="project-scope" aria-label="Scope and attribution">

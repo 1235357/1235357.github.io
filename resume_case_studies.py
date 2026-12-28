@@ -6,41 +6,6 @@ ORANGE = '#9e3b28'
 
 RESUME_CASE_STUDIES = (
     {
-        'slug': 'wku-ecommerce-agent',
-        'short_name': 'E-Commerce Agent Platform',
-        'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
-        'title': 'E-Commerce LLM Agent Platform',
-        'subtitle': 'Customer support, inventory planning and product writing share a search service. Each task needs different tools.',
-        'role': 'AI Technical Lead · WKU',
-        'period': 'Aug 2026 – Present',
-        'metrics': (
-            ('Three workflows', 'Support, inventory, copy', GREEN),
-            ('Nine product IDs', 'Checked for duplicates', BLUE),
-            ('P50 / P80 / P90', 'Planned forecast evaluation', ORANGE),
-        ),
-        'actions': (
-            ('Lead-qualification case', 'wku-overseas-lead-qualification.html', True),
-        ),
-        'decisions': (
-            (
-                'One catalog, three jobs',
-                'Support staff can look up an item in the same catalog that planners use to make reorder decisions.',
-                'Each workflow has its own set of tools.',
-            ),
-            (
-                'The same product ID twice',
-                'A repeated ID can point a reorder rule at the wrong row. I flagged nine repeated IDs and tracked unclear rules separately.',
-                'A reviewer can check the product before deciding how much to order.',
-            ),
-            (
-                'When zero sales hide demand',
-                'An empty shelf gives the store no way to count the people who would have bought the item.',
-                'The planned forecast evaluation flags sold-out days and promotions separately.',
-            ),
-        ),
-        'boundary': 'As technical lead, I designed a backtest for the 50th, 80th and 90th percentiles. At each forecast date, use only information available then. For the 90th percentile, check how often observed demand falls at or below the forecast. Over many periods, that share should be close to 90%.',
-    },
-    {
         'slug': 'wku-overseas-lead-qualification',
         'short_name': 'Overseas Lead Qualification',
         'eyebrow': 'UNIVERSITY–INDUSTRY RESEARCH',
@@ -74,7 +39,7 @@ RESUME_CASE_STUDIES = (
                 'A person checks the recipient and decides whether to send it.',
             ),
         ),
-        'boundary': 'I designed the weighted proof-of-concept scorecard and built the review dashboard, CSV templates and field mappings for the sales team’s customer relationship management system. The project founder demonstrated the workflow to stakeholders.',
+        'boundary': 'I designed the weighted proof-of-concept scorecard and built the review dashboard, CSV templates and field mappings for the sales team’s customer relationship management system.',
     },
     {
         'slug': 'artisk-agent-product',

@@ -579,22 +579,7 @@ ARCHIVED = {'spartina-studio': {'prev': 'artisk-agent-product',
                      'pigment': '#e0e9f8',
                      'cluster': 'rag',
                      'question': 'How do you backtest market news sentiment without letting after-close '
-                                 'headlines peek into the future?'},
- 'wku-ecommerce-agent': {'prev': 'wku-overseas-lead-qualification',
-                         'next': 'weflow-harness',
-                         'slug': 'wku-ecommerce-agent',
-                         'href': 'projects/wku-ecommerce-agent.html',
-                         'title': 'E-Commerce Agent Platform',
-                         'summary': 'Defined a shared catalog search interface across support, '
-                                    'inventory, and copywriting, audited nine duplicate product codes, '
-                                    'and designed a P50 / P80 / P90 walk-forward backtest.',
-                         'sketch': 'wku-ecommerce-agent.svg',
-                         'subject': 'Catalog contract & quantile backtest',
-                         'color': '#7d5612',
-                         'pigment': '#efe3ca',
-                         'cluster': 'agents',
-                         'question': 'How do stockout zero-sales days distort a retail reorder '
-                                     'forecast?'}}
+                                 'headlines peek into the future?'}}
 
 EDGES = [{'from': 'star-agents', 'to': 'agent-continue', 'label': 'Tool execution', 'notes': [21, 23]},
  {'from': 'star-agents', 'to': 'qwen-tool-call-controller', 'label': 'Check the calculation', 'notes': [30]},

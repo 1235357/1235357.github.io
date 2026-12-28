@@ -93,8 +93,8 @@ class Delivery(unittest.TestCase):
     def project_cases(self):
         from case_copy import CASES
         projects = {p.stem: p for p in (self.stage / 'projects').glob('*.html')}
-        self.assertEqual(len(CASES), 16)
-        self.assertEqual(set(projects), set(CASES) | {'grass'})
+        self.assertEqual(len(CASES), 15)
+        self.assertEqual(set(projects), set(CASES) | {'grass', 'wku-ecommerce-agent'})
         return [projects[slug] for slug in CASES]
 
     def test_deployment_is_an_example_within_the_public_harness(self):
@@ -203,7 +203,11 @@ class Delivery(unittest.TestCase):
         self.assertNotIn('href="spartina-studio.html"', leads)
         self.assertNotIn('Related project · 3D product customization', leads)
         self.assertNotIn('wku-ecommerce-agent.html', leads)
-        self.assertTrue((self.stage / 'projects' / 'wku-ecommerce-agent.html').is_file())
+        retired = (self.stage / 'projects' / 'wku-ecommerce-agent.html').read_text(encoding='utf8')
+        self.assertIn('location.replace("../index.html#projects")', retired)
+        self.assertIn('name="robots" content="noindex"', retired)
+        self.assertNotIn('inventory', retired.lower())
+        self.assertFalse(list(self.stage.glob('wku-ecommerce-agent*')))
 
     def test_architecture_sources_and_counts(self):
         sources = sorted((build.ROOT / 'figures').glob('*.excalidraw'))
@@ -490,7 +494,7 @@ class Delivery(unittest.TestCase):
         self.assertEqual(len(universe['satellites']), 10)
         self.assertEqual(len(universe['orbitOrder']), 11)
         self.assertGreaterEqual(len(universe['edges']), 20)
-        self.assertIn('wku-ecommerce-agent', universe['archived'])
+        self.assertNotIn('wku-ecommerce-agent', universe['archived'])
         self.assertNotIn('wku-ecommerce-agent', universe['orbitOrder'])
         self.assertIn('Comet shortcut',self.read('sky.js'))
         self.assertIn('Zoom in',page)

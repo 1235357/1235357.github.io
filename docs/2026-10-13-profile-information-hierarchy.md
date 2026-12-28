@@ -19,7 +19,7 @@ Emil Kowalski's installed `emil-design-eng` skill and the installed `frontend-de
 
 ## Preserved facts and interactions
 
-All six project IDs remain: `nvidia-rag`, `osef`, `llava-gi`, `artisk`, `ecommerce-agents` and `lead-qualification`. Original descriptions and every contribution paragraph, role, date, phase and technology remain in the authored data and generated page. The two projects in system/prototype design retain those phases outside their contribution records, so expanding the project list cannot suggest that a designed workflow is deployed.
+The retained IDs include: `nvidia-rag`, `osef`, `llava-gi`, `artisk`, and `lead-qualification`. Original descriptions and every contribution paragraph, role, date, phase and technology remain in the authored data and generated page. The two projects in system/prototype design retain those phases outside their contribution records, so expanding the project list cannot suggest that a designed workflow is deployed.
 
 Northwestern and Wenzhou-Kean education, the expected June 2028 date, coursework and skills remain available. The LinkedIn-hosted portrait keeps its original URL and reciprocal LinkedIn profile link. The page has one lazy iframe, with unchanged `project-demo`, expansion and full-page controls. The detailed journal keeps its existing dark reading theme; profile-scoped styles do not alter its layout.
 

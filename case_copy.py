@@ -20,7 +20,6 @@ CASE_H1_ACCENTS = {
     'qwen-tool-call-controller': 'calls Python',
     'spartina-studio': 'before ordering',
     'weflow-harness': 'in WeFlow?',
-    'wku-ecommerce-agent': 'busy days',
     'wku-overseas-lead-qualification': 'a second look?',
     'zebra-techdocs': 'for a scanner',
 }
@@ -134,11 +133,6 @@ CASES = {
         'How does a team track a job in WeFlow?',
         'Switch roles',
         'If a search keeps just one result and Training takes that spot, removing the private message leaves the reader with nothing.',
-    ),
-    'wku-ecommerce-agent': (
-        'Planning stock for unusually busy days',
-        'Check a forecast',
-        'A calibrated 90th-percentile forecast covers realized demand on roughly nine of ten days.',
     ),
     'wku-overseas-lead-qualification': (
         'Which sales leads deserve a second look?',
@@ -1285,7 +1279,7 @@ CASE_META = {
         ),
         'fig2_caption': 'Records from five providers feed a shortlist. A source link lets reviewers check a contact before approving a draft.',
         'compare_lead': 'Compare a ranking based on counts with a review of each contact.',
-        'verified_lead': 'I built the prototype dashboard, scorecard, CSV templates and field mappings. The project founder demonstrated the workflow to stakeholders.',
+        'verified_lead': 'I built the prototype dashboard, scorecard, CSV templates and field mappings.',
         'notes': (
             ('blog-email-02-sha256-approval.html', 'One word after approval', 26),
             ('blog-universal-email-mcp.html', 'A draft and a missing reply', 25),
@@ -1320,69 +1314,6 @@ CASE_META = {
                     ),
                     'strong': 'Keep the buyer and flag the outdated addresses.',
                     'text': 'A reviewer checks the current address before approving a draft.',
-                },
-            ),
-        },
-    },
-    'wku-ecommerce-agent': {
-        'short_name': 'E-Commerce Agent Platform',
-        'short_nav': 'E-Commerce AI',
-        'sky_key': '',
-        'cluster': 'rag',
-        'color': '#7d5612',
-        'pigment': '#efe3ca',
-        'question': 'Why stockouts fool demand models',
-        'example_label': 'Zero sales on an empty shelf',
-        'context_html': (
-            'An empty shelf can make a busy day look quiet. At Wenzhou-Kean University, I defined a shared catalog search and designed a backtest for reorder forecasts.'
-        ),
-        'further_reading': (
-            'Compare the '
-            + _wiki_planet('wku-overseas-lead-qualification', 'Overseas Lead Scorecard')
-            + ' and how '
-            + _wiki_note('blog-newspulse-cs310.html', 'NewsPulse')
-            + ' checks forecasts against later results.'
-        ),
-        'example_lead': (
-            'A shop sells its last unit on Monday. Tuesday’s sales show '
-            'zero, even if customers came in looking for the item.'
-        ),
-        'idea_lead': (
-            'Flag days when the product sold out. Then compare each forecast with later demand where '
-            'it can be observed. A 90th percentile forecast should cover about nine days in ten.'
-        ),
-        'fig2_caption': 'A shared catalog keeps the same product code attached to support, stock and copywriting records.',
-        'compare_lead': 'Compare an under-covered stockout window against the 90th-percentile coverage target used to calibrate the backtest.',
-        'verified_lead': 'I audited nine duplicate product codes, defined the shared catalog interface, and designed a walk-forward quantile backtest for the 50th, 80th, and 90th percentiles.',
-        'notes': (
-            ('blog-newspulse-cs310.html', 'The last headline before the cutoff', 48),
-            ('06-evaluation-labels-before-scores.html', 'Where a score hides a mistake', 6),
-            ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
-        ),
-        'connections': (
-            ('wku-overseas-lead-qualification', 'WKU applied AI research'),
-            ('spartina-studio', 'Storefront engineering'),
-            ('newspulse-cs310', 'Walk-forward backtest calibration'),
-        ),
-        'sandbox': {
-            'title': 'When the shelf is empty',
-            'kind': 'dots',
-            'modes': (
-                {
-                    'label': 'Stockout distortion',
-                    'passed': 6,
-                    'total': 10,
-                    'tag': 'Uncorrected forecast · Days covered',
-                    'strong': 'Demand exceeds the uncorrected forecast on four of ten days.',
-                    'text': 'Zero-sales stockout days pull naive averages down because empty shelves censor unmet customer demand.',
-                },
-                {
-                    'label': 'Coverage target',
-                    'passed': 9,
-                    'total': 10,
-                    'tag': 'P90 calibration target · Days covered',
-                    'strong': 'A calibrated P90 quantile covers realized demand on nine of ten days.',
-                    'text': 'Flagging sold-out days separately lets the walk-forward backtest measure actual coverage across P50, P80, and P90.',
                 },
             ),
         },
@@ -1776,7 +1707,6 @@ def revise(text, slug, work):
 
     related_label = {
         'artisk-agent-product': 'Related project · Search a financial report',
-        'wku-ecommerce-agent': 'Related project · Checking sales leads',
     }.get(slug)
     if related_label:
         dest = next(iter(links))
@@ -1851,23 +1781,19 @@ def revise(text, slug, work):
             '<li><b>Send</b> Has anyone approved the draft?</li>'
             '</ol>'
         )
-    if slug in {'qwen-tool-call-controller', 'wku-ecommerce-agent'}:
-        tests = slug == 'qwen-tool-call-controller'
-        samples = (
-            [('Direct prompt', 0, 7), ('With controller', 7, 7), ('New tasks', 7, 10)]
-            if tests else [('Demand within forecast', 9, 10)]
-        )
-        label = 'Tests passed' if tests else 'P90 coverage target'
+    if slug == 'qwen-tool-call-controller':
+        samples = [('Direct prompt', 0, 7), ('With controller', 7, 7), ('New tasks', 7, 10)]
+        label = 'Tests passed'
         compact = f'<div class="phone-score"><strong>{label}</strong>'
         for index, (stage, passed, total) in enumerate(samples):
-            outcomes = QWEN_RUNS[index] if tests else [i < passed for i in range(total)]
+            outcomes = QWEN_RUNS[index]
             marks = ''.join('<i class="ok"></i>' if ok else '<i></i>' for ok in outcomes)
             compact += (
                 f'<div><span>{stage}</span><b>{passed} / {total}</b></div>'
                 f'<div class="dots" aria-hidden="true">{marks}</div>'
             )
         compact += '<small>' + (
-            'Crosses mark failed tests. The last row missed tasks 4, 5 and 7.' if tests else 'The cross marks a day when demand exceeds the forecast.'
+            'Crosses mark failed tests. The last row missed tasks 4, 5 and 7.'
         ) + '</small></div>'
 
     fig1_html = (

@@ -103,7 +103,6 @@ The sidebar and preview behavior follow the [page preview](https://obsidian.md/h
 | [projects/osef-video-evidence.html](https://1235357.github.io/projects/osef-video-evidence.html) | Case study |
 | [projects/qwen-tool-call-controller.html](https://1235357.github.io/projects/qwen-tool-call-controller.html) | Case study |
 | [projects/weflow-harness.html](https://1235357.github.io/projects/weflow-harness.html) | Case study |
-| [projects/wku-ecommerce-agent.html](https://1235357.github.io/projects/wku-ecommerce-agent.html) | Case study |
 | [projects/wku-overseas-lead-qualification.html](https://1235357.github.io/projects/wku-overseas-lead-qualification.html) | Case study |
 | [projects/zebra-techdocs.html](https://1235357.github.io/projects/zebra-techdocs.html) | Case study |
 | [qwen-serving-cutover.html](https://1235357.github.io/qwen-serving-cutover.html) | [qwen-serving-cutover](https://1235357.github.io/agent-delivery-handbook/notes/qwen-serving-cutover.html) |
