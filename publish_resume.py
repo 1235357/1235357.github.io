@@ -82,7 +82,7 @@ def case(text, work):
         text = re.sub(r'<p class="case-path-link">.*?</p>', '', text, count=1, flags=re.S)
         extra_cta = ''
         if work.brief == 'zebra-techdocs':
-            extra_cta = '<a href="https://1235357.github.io/zebra-public-site-archive/">Open the case register &amp; report ↗</a>'
+            extra_cta = '<a href="https://zebra-techdocs-practicum.vercel.app/">Open the live Zebra report ↗</a><a href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp">Chrome Web Store ↗</a>'
         elif work.brief == 'weflow-harness':
             assets = ('<link rel="stylesheet" href="../grass.css">'
                       '<script defer src="../grass.js"></script>')
