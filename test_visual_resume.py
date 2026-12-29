@@ -30,6 +30,17 @@ class Delivery(unittest.TestCase):
     def read(self,name):
         return (self.stage/name).read_text(encoding='utf8')
 
+    def test_case_dates_wrap_as_a_unit_separate_from_the_role(self):
+        cases = sorted((self.stage / 'projects').glob('*.html'))
+        periods = 0
+        for case in cases:
+            page = case.read_text(encoding='utf8')
+            if '<p class="availability">' in page:
+                with self.subTest(project=case.stem):
+                    self.assertRegex(page, r'<p class="availability"><strong>[^<]+</strong> <span class="case-period">[^<]+</span></p>')
+                    periods += 1
+        self.assertGreaterEqual(periods, 15)
+
     def test_camera_rim_points_to_the_actual_comparison(self):
         dest = BOOK + '06-evaluation-labels-before-scores.html#camera-rim'
         self.assertIn('href="' + dest + '"', self.read('projects/spartina-studio.html'))

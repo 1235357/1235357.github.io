@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import build
+from project_paths import AGENT_CONTINUE_RELEASE
 import agent_continue_pages as redirects
 
 ROOT = Path(__file__).resolve().parent
@@ -127,7 +128,16 @@ class AgentContinueShowcaseTest(unittest.TestCase):
                 self.assertNotIn('data-theme="light"', html)
 
         self.assertIn('id="agent-continue"', home)
-        self.assertIn('v6.8.3', home)
+        self.assertIn(AGENT_CONTINUE_RELEASE, home)
+        data = json.loads((ROOT / 'portfolio.json').read_text(encoding='utf-8'))
+        agent = next(p for p in data['projects'] if p['id'] == 'agent-continue')
+        self.assertTrue(agent['phase'].startswith(AGENT_CONTINUE_RELEASE + ' · '))
+        self.assertEqual(data['release_highlight']['label'], f'Agent Continue {AGENT_CONTINUE_RELEASE} Releases')
+        for group in ['links', 'featured_links']:
+            release_links = [link['label'] for link in agent[group] if link['href'] == data['release_highlight']['href']]
+            self.assertEqual(release_links, [f'{AGENT_CONTINUE_RELEASE} Releases'])
+        case_html = (dist / 'projects/agent-continue.html').read_text(encoding='utf-8')
+        self.assertIn('blog-ac-03-l1-l6-recovery.html#last-session-reply', case_html)
         self.assertEqual(showcase, redirects.render_agent_continue_showcase())
         self.assertEqual(portal, redirects.render_agent_continue_home())
         self.assertEqual(privacy, redirects.render_agent_continue_privacy())

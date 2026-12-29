@@ -214,12 +214,14 @@ h1 em.brush-accent svg,.profile h1 em svg{
 .project-brief-page .eyebrow,.project-brief-page #project-scope .section-heading{display:none}
 .project-brief-page .project-brief-hero .availability{font:435 .98rem/1.45 var(--ui);margin:0;padding:0;border:0;max-width:none;color:var(--gray)}
 .project-brief-page .availability strong{font-weight:585;color:var(--blue)}
+.project-brief-page .case-period{display:inline-block;max-width:100%;text-wrap:balance}
+.project-brief-page .case-period::before{content:" · "}
 .project-brief-page .hero-actions{display:flex;flex-wrap:wrap;margin-top:.85rem;gap:.55rem 1.25rem;align-items:center;font:540 .97rem/1.4 var(--ui)}
 .project-brief-page .hero-actions a,.project-brief-page .hero-actions summary{color:var(--blue);cursor:pointer;text-decoration:none}
 .project-brief-page .hero-actions a:hover,.project-brief-page .hero-actions summary:hover{text-decoration:underline;text-underline-offset:.2em}
 .project-brief-page .hero-actions>.primary-link{
   display:inline-flex;align-items:center;gap:.35rem;
-  min-height:2.7rem;background:var(--blue);color:var(--elevated);border-radius:.38rem;
+  min-height:max(44px,2.75rem);background:var(--blue);color:var(--elevated);border-radius:.38rem;
   padding:.6rem 1.08rem;font-weight:560;white-space:normal;
   transition:background-color 140ms ease,transform 120ms ease;
 }
@@ -760,7 +762,8 @@ h1 em.brush-accent svg,.profile h1 em svg{
   .passage{padding-left:.78rem;margin:1.45rem 0}
   .project-brief-page .brief-breadcrumb{line-height:1.36}
   .project-brief-page .showcase-boundary{font-size:1.06rem;line-height:1.54}
-  .project-brief-page .project-brief-hero .availability{font-size:.93rem}
+  .project-brief-page .project-brief-hero .availability{font-size:.93rem;display:flex;flex-wrap:wrap;column-gap:.85rem;row-gap:.1rem;text-wrap:balance}
+  .project-brief-page .case-period::before{content:none}
   .project-brief-page .project-brief-hero h1 em.brush-accent{max-width:100%;white-space:normal}
   .sketch-scroll{padding:.75rem .25rem .7rem}
   .sketch figcaption{display:block;font-size:.94rem;margin-top:.65rem}
@@ -782,7 +785,8 @@ h1 em.brush-accent svg,.profile h1 em svg{
   .sb-dots i{width:min(6.5vw,1.6rem);height:min(6.5vw,1.6rem);font-size:.82rem}
   .sb-rooms,.sb-bars,.sb-share-block,.sb-dots-panel{padding:.65rem}
   .sb-room{align-items:flex-start;flex-direction:column}
-  .project-brief-page .hero-actions :is(a,summary){padding-block:.65rem}
+  .project-brief-page .hero-actions :is(a,summary){padding-block:.65rem;min-block-size:44px}
+  .project-brief-page .hero-actions a{display:inline-flex;align-items:center;max-inline-size:100%}
   .project-brief-page .hero-actions details div{gap:0 1.25rem}
   .project-brief-page .hero-actions details div a.primary-link{padding-block:.65rem}
   .sketch-dialog-caption{max-height:24dvh;overflow-y:auto}

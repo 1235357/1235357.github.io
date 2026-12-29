@@ -10,8 +10,8 @@ import sys
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
     "Spartina-Technology/spartina-tech-preview": ("b3ecfba393", "bilingual advisor card and public portfolio return link"),
-    "1235357/agent-delivery-handbook": ("09eae58100", "51 notes, Qwen cost diagram, dispatch timing and KV residency"),
-    "Spartina-Technology/agent-continue": ("a08c7388b4", "v6.8.3 bridge read checks, scheduling and optional SSH reconnection"),
+    "1235357/agent-delivery-handbook": ("9aee283dd5", "51 notes, MCP retry comparison, OSEF timing, Qwen cost and KV residency"),
+    "Spartina-Technology/agent-continue": ("9dde5ceaf8", "v6.8.4 release and the subsequent fix for the last upstream session status"),
     "1235357/weflow-harness": ("3499fd24fb", "scoped memory, sample review, keyword search and access control"),
     "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),
     "1235357/zebra-public-site-archive": ("0374c5efa5", "universal extension v1.2.0 packages, 0-em-dash 2-page PDF and 338 Git-blob checksums"),

@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from html import escape
 
-from project_paths import WEFLOW_CHATS_URL, WEFLOW_SEARCH_URL
+from project_paths import AGENT_CONTINUE_RELEASE, WEFLOW_CHATS_URL, WEFLOW_SEARCH_URL
 
 BOOK = 'https://1235357.github.io/agent-delivery-handbook/notes/'
 
@@ -142,7 +142,7 @@ WORK = (
             ('The operator paused commands.', 'A paused bridge blocks the tool call with 423. The diagnostic report can still arrive with HTTP 200.'),
             ('OpenSSH timed out.', 'The browser paired with the Windows bridge. The next check timed out before Linux could answer.'),
         ),
-        link=('v6.8.3 Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
+        link=(f'{AGENT_CONTINUE_RELEASE} Releases', 'https://github.com/Spartina-Technology/agent-continue/releases'),
         cluster='agents',
         color='#002fa7',
         pigment='#dce6fa',
@@ -774,7 +774,7 @@ def home():
     <section id="background" class="directory" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience<br> &amp; education</h2>
       <div class="timeline">
-        <a class="exp-row" href="projects/agent-continue.html" data-node="agent-continue" data-kind="Planet" data-role="planet" data-title="Agent Continue" data-sketch="agent-continue.svg" data-summary="Follow a single tool call from a browser through the Windows bridge.">{directory_sketch('exp-ac')}<div><small>Spartina Technology · Creator and maintainer · v6.8.3</small>
+        <a class="exp-row" href="projects/agent-continue.html" data-node="agent-continue" data-kind="Planet" data-role="planet" data-title="Agent Continue" data-sketch="agent-continue.svg" data-summary="Follow a single tool call from a browser through the Windows bridge.">{directory_sketch('exp-ac')}<div><small>Spartina Technology · Creator and maintainer · {AGENT_CONTINUE_RELEASE}</small>
         <b>Agent Continue&nbsp;↗</b><span>The browser can reach Windows while Linux stays silent. I worked on checks that tell those two steps apart.</span></div></a>
         <a class="exp-row" href="projects/artisk-agent-product.html" data-node="artisk-agent-product" data-kind="Satellite" data-role="satellite" data-title="Artisk Inc." data-sketch="artisk-agent-product.svg" data-summary="Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks.">{directory_sketch('exp-artisk')}<div><small>Summer 2026 · Software Engineering Intern</small>
         <b>Artisk Inc.&nbsp;↗</b><span>I built four React and TypeScript views around one case history. The next specialist can see what the customer already answered.</span></div></a>

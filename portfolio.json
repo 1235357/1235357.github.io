@@ -51,7 +51,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v6.8.3 Releases",
+    "label": "Agent Continue v6.8.4 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -195,7 +195,7 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "v6.8.3 · Windows bridge · Cross-browser scheduling",
+      "phase": "v6.8.4 · Windows bridge · Cross-browser scheduling",
       "summary": "The browser says “connected.” Why didn’t Linux run the command?",
       "description": "The browser shows a green light, but the command never reaches Linux. Which connection did the browser actually check?",
       "details": [
@@ -223,7 +223,7 @@
           "href": "https://spartina-technology.github.io/agent-continue/#ac-steps-title"
         },
         {
-          "label": "v6.8.3 Releases",
+          "label": "v6.8.4 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -245,7 +245,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v6.8.3 Releases",
+          "label": "v6.8.4 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]

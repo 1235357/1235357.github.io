@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 
-from project_paths import PROJECT_PATHS, WEFLOW_SEARCH_URL
+from project_paths import AGENT_CONTINUE_RELEASE, PROJECT_PATHS, WEFLOW_SEARCH_URL
 from resume_case_studies import RESUME_CASE_STUDIES
 
 
@@ -174,13 +174,14 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            ('v6.8.3', '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
+            (AGENT_CONTINUE_RELEASE, '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
             ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
             ('Guided setup', 'Read a file in the selected folder', '#9e3b28'),
             ('v6.3.0 scheduler', '8 chats, 3 at once, 1.2 s per origin', '#7d5612'),
         ),
         'actions': (
             ('Why a green light can mislead you', '../agent-continue-blog.html', True),
+            ('The 404 that hid a 400', 'https://1235357.github.io/agent-delivery-handbook/notes/blog-ac-03-l1-l6-recovery.html#last-session-reply', False),
             ('Rollback note', '../blog-ac-04-rollback-evidence.html', False),
             ('Agent Continue Site', 'https://spartina-technology.github.io/agent-continue/', False),
             ('Connection guide', 'https://spartina-technology.github.io/agent-continue/#ac-steps-title', False),
@@ -242,7 +243,7 @@ function syncPolicyFromDisk() {
             ),
         ),
         'extra_sections': (),
-        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. When several browsers share a computer, each sees only part of the workload. In v6.8.3 the bridge helps them stagger retries when the host runs low on memory.',
+        'boundary': 'I started Agent Continue and worked with coding agents on the Windows bridge and multi-chat scheduler. When several browsers share a computer, each sees only part of the workload. The bridge helps stagger retries when the computer runs low on memory.',
     },
     {
         'slug': 'weflow-harness',
@@ -902,7 +903,7 @@ def render_project_brief(brief, *, output_dir, public_release=False, stylesheet_
 <p class="eyebrow">{escape(brief["eyebrow"])}</p>
 <h1 id="brief-title">{_format_brief_h1(brief["title"])}</h1>
 <p class="hero-intro">{escape(brief["subtitle"])}</p>
-<p class="availability"><strong>{escape(brief["role"])}</strong> · {escape(brief["period"])}</p>
+<p class="availability"><strong>{escape(brief["role"])}</strong> <span class="case-period">{escape(brief["period"])}</span></p>
 <div class="hero-actions">{"".join(actions_html)}</div>
 {reading_link}
 </div>

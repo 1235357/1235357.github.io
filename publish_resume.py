@@ -6,7 +6,7 @@ from html import escape
 from case_copy import CASES, revise
 from diagram_archive import CASE_DRAWINGS, publish_drawings
 from visual_resume import WORK, BOOK, PAPER_VARIANT_BUTTON, home, related, masthead
-from project_paths import WEFLOW_SEARCH_URL
+from project_paths import AGENT_CONTINUE_RELEASE, WEFLOW_SEARCH_URL
 
 ALIASES = {
     'spartina-studio': 'projects/spartina-studio.html',
@@ -118,7 +118,7 @@ def case(text, work):
         r'<a href="../figures/\1.excalidraw" download="\1.excalidraw">Edit in Excalidraw ↓</a>',
         text,
     )
-    return text.replace('<span>Engineering notes.</span>', '').replace('v6.8.3 Releases', 'Releases')
+    return text.replace('<span>Engineering notes.</span>', '').replace(f'{AGENT_CONTINUE_RELEASE} Releases', 'Releases')
 
 
 # A short path through each drawing for screens too narrow for a whole sequence.

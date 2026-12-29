@@ -1,5 +1,6 @@
 """Canonical topic parts and project reading paths for the engineering notes."""
 
+AGENT_CONTINUE_RELEASE = 'v6.8.4'
 WEFLOW_CHATS_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher'
 WEFLOW_SEARCH_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher'
 
@@ -49,7 +50,7 @@ GITBOOK_PARTS = (
         'summary': 'Follow a browser request to a desktop tool and find out where the connection broke.',
         'project_ids': ('agent-continue', 'email-mcp'),
         'projects': (
-            ('Agent Continue v6.8.3', 'projects/agent-continue.html'),
+            (f'Agent Continue {AGENT_CONTINUE_RELEASE}', 'projects/agent-continue.html'),
             ('Universal Email MCP', 'blog-universal-email-mcp.html'),
         ),
         'labs': (
@@ -256,7 +257,7 @@ PROJECT_PATHS = (
         'id': 'agent-continue',
         'catalog_category': 'agents-mcp',
         'short': 'Agent Continue',
-        'label': 'Agent Continue v6.8.3 Bridge',
+        'label': f'Agent Continue {AGENT_CONTINUE_RELEASE} Bridge',
         'color': '#334268',
         'soft': '#eff2f8',
         'hub_href': 'projects/agent-continue.html',
