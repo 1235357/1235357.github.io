@@ -13,10 +13,15 @@ const CONTEXT_EXAMPLE = Object.freeze([
 export function compareContextSearch(query, projectHint, roomScope, bonus = 2) {
   const tokens = query.toLowerCase().split(/[\s,，、;；]+/u).filter(Boolean);
   const matches = CONTEXT_EXAMPLE.map(record => {
-    const lowerText = record.text.toLowerCase();
-    const matched = tokens.filter(token => lowerText.includes(token));
-    const base = matched.length * (record.text.startsWith('#') ? 3 : 1);
-    return { ...record, matched, base };
+    const [first, ...rest] = record.text.toLowerCase().split('\n');
+    const heading = first.startsWith('# ') ? first.slice(2) : '';
+    const body = heading ? rest.join('\n') : record.text.toLowerCase();
+    // Each query term contributes once, at its strongest matching location.
+    const hits = [...new Set(tokens)].map(term => ({
+      term, points: heading.includes(term) ? 3 : body.includes(term) ? 1 : 0,
+    })).filter(hit => hit.points);
+    const base = hits.reduce((sum, hit) => sum + hit.points, 0);
+    return { ...record, matched: hits.map(hit => hit.term), hits, base };
   }).filter(row => row.base > 0);
 
   return {
@@ -78,8 +83,8 @@ export function computeRbacRrf({ role = 'public_client', mode = 'pre_filter', rr
   scored.sort((a, b) => b.compositeScore - a.compositeScore || b.provenanceRank - a.provenanceRank);
   const existenceLeaks = scored.filter(r => r.leaked).length;
   const sqlPredicate = mode === 'pre_filter'
-    ? `SELECT id, domain, provenance, text FROM chunks WHERE domain IN (${allowed.map(d => `'${d}'`).join(', ')}) ORDER BY rrf_score DESC;`
-    : `SELECT id, domain, provenance, text FROM chunks ORDER BY rrf_score DESC; -- UNSAFE: post-filter leaks private ranks/counts!`;
+    ? `SELECT id, domain, provenance, text FROM chunks WHERE domain IN (${allowed.map(d => `'${d}'`).join(', ')});`
+    : `SELECT id, domain, provenance, text FROM chunks; -- No access check`;
 
   return {
     role,
@@ -296,7 +301,7 @@ export function computeOsefCompatibleMass({
   const intervals = [
     { id: 'V1-A', video: 'V1', start: 10, end: 22, mass: Number(massV1A) || 0.30 },
     { id: 'V1-B', video: 'V1', start: 12, end: 24, mass: Number(massV1B) || 0.29 },
-    { id: 'V2-MAP', video: 'V2', start: 34, end: 46, mass: Number(massV2) || 0.31 },
+    { id: 'V2', video: 'V2', start: 34, end: 46, mass: Number(massV2) || 0.31 },
   ];
 
   const iouV1AB = computeIntervalIoU(intervals[0], intervals[1]);
@@ -318,14 +323,33 @@ export function computeOsefCompatibleMass({
 
   const naiveMapWinner = [...intervals].sort((a, b) => b.mass - a.mass)[0];
   const cmWinner = [...cmScores].sort((a, b) => b.compatibleMass - a.compatibleMass)[0];
-  const winnerFlipped = naiveMapWinner.video !== cmWinner.video;
+  const videoScores = ['V1', 'V2'].map(video => {
+    const clips = cmScores.filter(i => i.video === video);
+    return { video, single: Math.max(...clips.map(i => i.mass)),
+      // A pair that supports both candidates still counts only once.
+      pooled: Math.max(...clips.map(i => i.compatibleMass)) };
+  });
+  const top = key => {
+    const [a, b] = videoScores;
+    return a[key] === b[key] ? null : a[key] > b[key] ? a.video : b.video;
+  };
+  const single = top('single');
+  const pooled = top('pooled');
+  const winnerFlipped = !!(single && pooled && single !== pooled);
+  let verdict;
+  if (!single && !pooled) verdict = 'Both methods tie V1 and V2.';
+  else if (!pooled) verdict = 'Pooling ties V1 and V2.';
+  else if (!single) verdict = `The clips tie. Pooling picks ${pooled}.`;
+  else if (winnerFlipped) verdict = `Pooling changes the pick from ${single} to ${pooled}.`;
+  else verdict = `Both methods pick ${pooled}.`;
 
   return {
     tau: t,
     iouV1AB,
     v1Compatible,
-    naiveMapWinner: { id: naiveMapWinner.id, video: naiveMapWinner.video, mass: naiveMapWinner.mass },
-    cmWinner: { id: cmWinner.id, video: cmWinner.video, compatibleMass: cmWinner.compatibleMass },
+    singleLeader: single, pooledLeader: pooled, videoScores, verdict,
+    naiveMapWinner: single && { id: naiveMapWinner.id, video: naiveMapWinner.video, mass: naiveMapWinner.mass },
+    cmWinner: pooled && { id: cmWinner.id, video: cmWinner.video, compatibleMass: cmWinner.compatibleMass },
     winnerFlipped,
     intervals: cmScores,
   };
@@ -384,6 +408,32 @@ if (typeof document !== 'undefined') {
     if (pre) pre.textContent = JSON.stringify(data, null, 2);
   }
 
+  // Keep one data table. On narrow screens each row carries its own labels.
+  function labelResults(table) {
+    table.setAttribute('role', 'table');
+    const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+    for (const group of [table.tHead, ...table.tBodies]) {
+      group.setAttribute('role', 'rowgroup');
+      for (const row of group.rows) {
+        row.setAttribute('role', 'row');
+        for (const cell of row.cells) {
+          if (group === table.tHead) {
+            cell.scope = 'col';
+            cell.setAttribute('role', 'columnheader');
+          } else if (cell.scope === 'row') {
+            cell.setAttribute('role', 'rowheader');
+          } else {
+            cell.setAttribute('role', 'cell');
+            const key = el('span', 'sl-mobile-label', fields[cell.cellIndex]);
+            key.setAttribute('aria-hidden', 'true');
+            cell.prepend(key);
+          }
+        }
+      }
+    }
+    table.classList.add('sl-labelled');
+  }
+
   function renderContextSearch() {
     const form = document.getElementById('sl-context-form');
     const { preferred, scoped } = compareContextSearch(form.elements.term.value, form.elements.hint.value, form.elements.scope.value, Number(form.elements.bonus.value));
@@ -398,10 +448,11 @@ if (typeof document !== 'undefined') {
       const source = el('th', '', `${row.id} · ${row.project}`);
       source.scope = 'row';
       const scopedResult = scopeRanks.has(row.id) ? `#${scopeRanks.get(row.id)} · score ${row.base}` : 'Outside the allowed room';
-      tr.append(source, el('td', 'sl-context-passage', row.text), el('td', '', row.matched.join(', ')),
+      tr.append(source, el('td', 'sl-context-passage', row.text), el('td', '', row.hits.map(hit => hit.term + ' +' + hit.points).join(', ')),
         el('td', '', `${row.base} × ${row.multiplier} = ${row.score}`), el('td', '', scopedResult));
       return tr;
     }));
+    labelResults(table.closest('table'));
   }
 
   function runCell1() {
@@ -434,18 +485,22 @@ if (typeof document !== 'undefined') {
     const tbl = el('table', 'sl-table');
     const thead = el('thead');
     const hr = el('tr');
-    for (const h of ['Rank', 'Chunk ID', 'Domain', 'Provenance (Rank)', 'RRF 1/(60+r)', 'Composite', 'RBAC Verdict']) hr.append(el('th', '', h));
+    for (const h of ['Message', 'Chunk ID', 'Domain', 'Source (rank)', 'RRF sum', 'Weighted score', 'Access']) hr.append(el('th', '', h));
     thead.append(hr);
     const tbody = el('tbody');
     res.ranked.forEach((row, idx) => {
       const tr = el('tr', row.leaked ? 'sl-row-leak' : '');
+      const source = el('th', '', `#${idx + 1} · ${row.leaked ? 'Private message' : row.title}`);
+      source.scope = 'row';
+      tr.append(source);
       for (const val of [
-        `#${idx + 1}`, row.id, row.domain, `${row.provenance} (${row.provenanceRank})`,
-        row.rrfScore.toFixed(5), row.compositeScore.toFixed(5), row.leaked ? 'LEAKED PRIVATE ROW' : 'AUTHORIZED',
+        row.id, row.domain, `${row.provenance} (${row.provenanceRank})`,
+        row.rrfScore.toFixed(5), row.compositeScore.toFixed(5), row.leaked ? 'Restricted' : 'Allowed',
       ]) tr.append(el('td', '', val));
       tbody.append(tr);
     });
     tbl.append(thead, tbody);
+    labelResults(tbl);
     tblHost.replaceChildren(tbl);
 
     renderContextSearch();
@@ -577,30 +632,50 @@ if (typeof document !== 'undefined') {
       massV2: state.massV2,
     });
 
+    const relation = res.v1Compatible ? '≥' : '<';
     document.getElementById('sl-osef-kpis').replaceChildren(
-      chip(`IoU(V1-A, V1-B) = ${res.iouV1AB.toFixed(2)} vs τ=${res.tau.toFixed(2)}`, res.v1Compatible ? 'sl-chip-ok' : 'sl-chip-warn'),
-      chip(`Naive MAP Winner: ${res.naiveMapWinner.id} (${res.naiveMapWinner.mass.toFixed(2)})`),
-      chip(`Compatible-mass winner: ${res.cmWinner.id} (CM=${res.cmWinner.compatibleMass.toFixed(2)})`, 'sl-chip-ikb'),
-      chip(res.winnerFlipped ? 'Winner Flipped: V1 beats V2 via Mass Pooling!' : 'No Flip (V2 retains lead)', res.winnerFlipped ? 'sl-chip-ok' : 'sl-chip-warn'),
+      el('strong', 'sl-outcome', res.verdict),
+      el('span', 'sl-overlap', `Overlap ${res.iouV1AB.toFixed(2)} ${relation} ${res.tau.toFixed(2)}. ${res.v1Compatible ? 'A and B add up.' : 'A and B stand alone.'}`),
     );
 
+    // Keep the labels as real text. Only the bars shrink on a phone.
     const host = document.getElementById('sl-osef-svg');
-    const W = 540, H = 152;
-    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Illustrative intervals and compatible-mass scores' });
-    svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
-    const px = sec => 118 + (sec / 52) * 250;
-    [0, 10, 20, 30, 40, 50].forEach(s => {
-      svg.append(svgEl('line', { x1: px(s).toFixed(1), y1: 14, x2: px(s).toFixed(1), y2: 122, stroke: '#e2e2de', 'stroke-width': 1 }));
-      svg.append(svgEl('text', { x: px(s).toFixed(1), y: 140, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Cascadia Code, monospace', fill: '#525250' }, `${s}s`));
-    });
-    res.intervals.forEach((iv, i) => {
-      const y = 20 + i * 33;
-      const col = iv.video === 'V1' ? '#002fa7' : '#ff6b35';
-      svg.append(svgEl('text', { x: 8, y: y + 15, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: '#0a0a0a' }, `${iv.id} (${iv.mass.toFixed(2)})`));
-      svg.append(svgEl('rect', { x: px(iv.start).toFixed(1), y, width: (px(iv.end) - px(iv.start)).toFixed(1), height: 22, fill: col, opacity: '0.88' }));
-      svg.append(svgEl('text', { x: 378, y: y + 15, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: col }, `CM=${iv.compatibleMass.toFixed(2)} [${iv.pooledMembers.join('+')}]`));
-    });
-    host.replaceChildren(svg);
+    const timeline = el('div', 'sl-timebars');
+    timeline.append(el('h3', '', 'Clips in each video'));
+    for (const iv of res.intervals) {
+      const row = el('div', 'sl-timebar');
+      const track = svgEl('svg', { viewBox: '0 0 50 7', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+      track.append(svgEl('rect', { x: 0, y: 0, width: 50, height: 7, class: 'sl-track' }));
+      track.append(svgEl('rect', { x: iv.start, y: 0, width: iv.end - iv.start, height: 7,
+        class: iv.video === 'V1' ? 'sl-blue-bar' : 'sl-clay-bar' }));
+      for (const x of [10, 20, 30, 40]) track.append(svgEl('path', { d: `M${x} 0v7`, class: 'sl-tick' }));
+      row.append(el('strong', '', iv.id), track, el('span', '', `${iv.start}–${iv.end} s`));
+      timeline.append(row);
+    }
+
+    const tally = el('div', 'sl-tallies');
+    for (const [key, title, lead] of [['single', 'Best clip', res.singleLeader], ['pooled', 'After pooling', res.pooledLeader]]) {
+      const block = el('div', 'sl-tally');
+      block.append(el('h3', '', title));
+      for (const score of res.videoScores) {
+        const row = el('div', 'sl-valuebar' + (lead === score.video ? ' sl-lead' : ''));
+        const track = svgEl('svg', { viewBox: '0 0 100 6', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+        track.append(svgEl('rect', { x: 0, y: 0, width: 100, height: 6, class: 'sl-track' }));
+        const id = score.video === 'V1' ? 'sl-blue-bar' : 'sl-clay-bar';
+        if (key === 'pooled' && score.video === 'V1' && res.v1Compatible) {
+          const cut = res.intervals[0].mass * 100;
+          track.append(svgEl('rect', { x: 0, y: 0, width: cut, height: 6, class: id }),
+            svgEl('rect', { x: cut, y: 0, width: res.intervals[1].mass * 100, height: 6, class: 'sl-added-bar' }),
+            svgEl('path', { d: `M${cut} 0v6`, class: 'sl-cut' }));
+        } else {
+          track.append(svgEl('rect', { x: 0, y: 0, width: score[key] * 100, height: 6, class: id }));
+        }
+        row.append(el('span', '', score.video), track, el('span', '', score[key].toFixed(2)));
+        block.append(row);
+      }
+      tally.append(block);
+    }
+    host.replaceChildren(timeline, tally);
 
     writeJson(4, res);
     markDone(4, performance.now() - t0);
@@ -636,6 +711,11 @@ if (typeof document !== 'undefined') {
 
     document.getElementById('sl-run-all')?.addEventListener('click', runAll);
     const contextForm = document.getElementById('sl-context-form');
+    contextForm.querySelector('[data-compare-dates]')?.addEventListener('click', () => {
+      contextForm.elements.term.value = 'Tuesday Thursday';
+      renderContextSearch();
+      syncEmbedHeight();
+    });
     contextForm.addEventListener('submit', event => {
       event.preventDefault();
       renderContextSearch();
@@ -670,7 +750,8 @@ if (typeof document !== 'undefined') {
     document.querySelectorAll('[data-pruner-role]').forEach(btn => btn.addEventListener('click', () => { state.prunerRole = btn.dataset.prunerRole; runCell3(); syncEmbedHeight(); }));
 
     const bind = (id, valId, fn) => document.getElementById(id)?.addEventListener('input', e => {
-      document.getElementById(valId).textContent = e.target.value;
+      document.getElementById(valId).textContent = Number(e.target.step) < 1 && e.target.step
+        ? Number(e.target.value).toFixed(2) : e.target.value;
       fn(Number(e.target.value));
       syncEmbedHeight();
     });

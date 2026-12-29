@@ -108,7 +108,7 @@
         <ol id="sl-rbac-preview" class="sl-rbac-preview" aria-label="Sample results"></ol>
         <details class="sl-json-drawer">
           <summary>How the six messages are ranked</summary>
-          <p class="sl-hint">This JavaScript example uses fixed keyword and similarity ranks. The sample SQL below illustrates the access rule.</p>
+          <p class="sl-hint">The SQL selects the messages. For each one, I add 1/(60 + keyword rank) and 1/(60 + semantic rank). That sum is its RRF score. Multiply by 1 + 0.08 × source rank to get the final order.</p>
           <div id="sl-rbac-sql" class="sl-sql-banner" tabindex="0"></div>
           <div role="region" aria-label="Ranked search results" tabindex="0" id="sl-rbac-table" class="sl-table-wrap"></div>
           <details class="sl-json-drawer">
@@ -119,13 +119,14 @@
 
         <section class="sl-subcard sl-context-compare" id="sl-context-scope" aria-labelledby="sl-context-title">
           <h3 id="sl-context-title">Can a better ranking keep a message private?</h3>
-          <p>Training says Tuesday. Packaging says Thursday. With access to Packaging alone, raising its ranking bonus can still leave Tuesday in the results. Compare the two searches to see why.</p>
+          <p>Each search word counts once. A match in the title earns 3 points. A match only in the body earns 1. Raise the Packaging bonus to 4×. Can you still see Tuesday?</p>
           <form id="sl-context-form" class="sl-param-grid">
             <label class="sl-field"><span>Search words</span><input name="term" type="search" value="release window" maxlength="120"></label>
             <label class="sl-field"><span>Project preference</span><select name="hint"><option>Packaging</option><option>Training</option><option value="">None</option></select></label>
             <label class="sl-field"><span>Allowed room</span><select name="scope"><option>Packaging</option><option>Training</option></select></label>
             <label class="sl-field">Ranking bonus<select name="bonus"><option value="2">2×</option><option value="4">4×</option></select></label>
             <button type="submit" class="sl-btn sl-btn-sm">Compare searches</button>
+            <button type="button" class="sl-btn sl-btn-sm" data-compare-dates>Try Tuesday and Thursday</button>
           </form>
           <p id="sl-context-summary" role="status" aria-live="polite"></p>
           <div class="sl-table-wrap" tabindex="0" role="region" aria-label="Search score details">
@@ -307,29 +308,29 @@
           </div>
         </header>
 
-        <p class="sl-hint">The clips are examples. Raise the overlap threshold to see when the two clips from video 1 stop sharing their scores.</p>
+        <p class="sl-hint">Raise the overlap threshold. Watch the second blue segment disappear when clips A and B stop supporting each other.</p>
 
         <div class="sl-param-grid">
           <label class="sl-range-field">
-            <span>IoU Compatibility τ: <strong id="sl-tau-val">0.50</strong></span>
+            <span>Minimum overlap <strong id="sl-tau-val">0.50</strong></span>
             <input id="sl-tau" type="range" min="0.30" max="0.80" step="0.05" value="0.50">
           </label>
           <label class="sl-range-field">
-            <span>V1-A Mass [10s..22s]: <strong id="sl-m1a-val">0.30</strong></span>
+            <span>Clip V1-A <strong id="sl-m1a-val">0.30</strong></span>
             <input id="sl-m1a" type="range" min="0.10" max="0.50" step="0.01" value="0.30">
           </label>
           <label class="sl-range-field">
-            <span>V1-B Mass [12s..24s]: <strong id="sl-m1b-val">0.29</strong></span>
+            <span>Clip V1-B <strong id="sl-m1b-val">0.29</strong></span>
             <input id="sl-m1b" type="range" min="0.10" max="0.50" step="0.01" value="0.29">
           </label>
           <label class="sl-range-field">
-            <span>V2 MAP Mass [34s..46s]: <strong id="sl-m2-val">0.31</strong></span>
+            <span>Clip V2 <strong id="sl-m2-val">0.31</strong></span>
             <input id="sl-m2" type="range" min="0.10" max="0.60" step="0.01" value="0.31">
           </label>
         </div>
 
-        <div id="sl-osef-kpis" class="sl-chip-row"></div>
-        <div id="sl-osef-svg" class="sl-svg-host"></div>
+        <div id="sl-osef-kpis" class="sl-chip-row" role="status" aria-atomic="true"></div>
+        <div id="sl-osef-svg" class="sl-clip-figure"></div>
 
         <details class="sl-json-drawer">
           <summary>Inspect Raw Intermediate JSON · Cell [4]</summary>

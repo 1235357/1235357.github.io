@@ -1000,7 +1000,7 @@ CASE_META = {
             + '.'
         ),
         'example_lead': (
-            'In this example, a 163.3 GB checkpoint takes 152.08 GiB in binary units. After reserving 16 GiB for the OS, a 128 GiB RAM + 24 GiB GPU host leaves 136 GiB usable and falls 16.08 GiB short.'
+            'The 163.3 GB checkpoint takes 152.08 GiB. With 128 GiB of RAM and a 24 GiB GPU, I get 136 GiB for weights if I reserve 16 GiB for the OS, runtime and cache.'
         ),
         'idea_lead': (
             'A mixture-of-experts model needs only some of its weights for each token. Keeping the busiest ones on the card saves transfers, but it leaves less room for the conversation.'
@@ -1044,7 +1044,7 @@ CASE_META = {
                         ('250 GiB RAM', 'Less active experts', 'pass'),
                     ),
                     'strong': 'A larger host makes room for less active experts.',
-                    'text': 'That leaves 105.92 GiB across both devices before the cache and runtime buffers. Transfers can still slow a reply.',
+                    'text': 'That leaves 105.92 GiB to spare. A long chat changes the estimate. At 262K tokens with INT8, the lab puts 16.62 GiB of cache in system memory alone.',
                 },
                 {
                     'label': 'Fallback route',

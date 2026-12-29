@@ -154,3 +154,46 @@ test('The lab withholds modeled throughput for a memory budget it cannot meet', 
     assert.equal(typeof under[key], 'number');
   }
 });
+
+test('A heading on the previous line does not boost a body match', () => {
+  const order = query => compareContextSearch(query, 'Packaging', 'Packaging')
+    .preferred.map(row => [row.id, row.base, row.score]);
+  assert.deepEqual(order('Tuesday Thursday'), [['P1', 1, 2], ['T1', 1, 1]]);
+  assert.deepEqual(order('release Tuesday'), [['T1', 4, 4], ['P1', 1, 2]]);
+  assert.deepEqual(order('release window'), [['T1', 6, 6], ['P1', 2, 4]]);
+  assert.deepEqual(order('onboarding'), [['T1', 1, 1]]);
+  assert.deepEqual(order('release release Tuesday'), order('release Tuesday'));
+});
+
+test('The SQL describes the candidate pool, not an unweighted RRF order', () => {
+  for (const mode of ['pre_filter', 'post_filter']) {
+    const r = computeRbacRrf({ role: 'project_member', mode });
+    const [a,b] = ['Service guarantee', 'Release checklist'].map(t => r.ranked.find(x => x.title === t));
+    assert.ok(a.rrfScore < b.rrfScore && a.compositeScore > b.compositeScore);
+    assert.ok(r.ranked.indexOf(a) < r.ranked.indexOf(b));
+    assert.doesNotMatch(r.sqlPredicate, /ORDER BY/i);
+    const closer = computeRbacRrf({ role: 'project_member', mode, rrfK: 1 });
+    const titles = closer.ranked.map(row => row.title);
+    assert.ok(titles.indexOf('Release checklist') < titles.indexOf('Service guarantee'));
+    assert.equal(r.sqlPredicate.includes('WHERE domain IN'), mode === 'pre_filter');
+  }
+});
+
+test('The live verdict follows the leading videos, including tied scores', () => {
+  const verdict = props => computeOsefCompatibleMass(props).verdict;
+  assert.equal(verdict({massV1A: 0.35}), 'Both methods pick V1.');
+  assert.equal(verdict({massV1B: 0.40}), 'Both methods pick V1.');
+  assert.equal(verdict({tau: 0.80}), 'Both methods pick V2.');
+  assert.equal(verdict({}), 'Pooling changes the pick from V2 to V1.');
+  assert.equal(verdict({massV2: 0.59}), 'Pooling ties V1 and V2.');
+  assert.equal(verdict({massV2: 0.30}), 'The clips tie. Pooling picks V1.');
+  assert.equal(verdict({massV2: 0.30, tau: 0.80}), 'Both methods tie V1 and V2.');
+  assert.doesNotMatch(read('browser-rag/systems-lab.mjs'), /V2 retains lead/);
+});
+
+test('One shared allowance covers OS, runtime and cache in the capacity estimate', () => {
+  const copy = read('case_copy.py');
+  assert.match(copy, /16 GiB for the OS, runtime and cache/);
+  assert.doesNotMatch(copy, /105\.92 GiB across both devices before the cache/);
+  assert.match(copy, /16\.62 GiB/);
+});
