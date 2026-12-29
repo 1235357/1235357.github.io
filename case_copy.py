@@ -197,7 +197,7 @@ CASE_META = {
             + '.'
         ),
         'further_reading': (
-            'Each profile tracks up to 8 chats (3 concurrent, 1.2 s spacing) and staggers retries under host memory pressure; compare '
+            'A profile can track eight chats and dispatch three at a time. Dispatches to the same origin start at least 1.2 seconds apart. For memory limits, see '
             + _wiki_planet('heterogeneous-systems', 'Heterogeneous Systems')
             + '.'
         ),
@@ -209,7 +209,7 @@ CASE_META = {
         ),
         'tradeoff': (
             'The browser can reach Windows while a command is still waiting.',
-            'I check where the request stopped. A 403 means the key failed. A 423 means the operator paused work.',
+            'I check the error with the status code. Here, 403 flags a rejected key and 423 a pause.',
             'Checking the client takes another step. It tells me whether the client could actually read the file.',
         ),
         'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',

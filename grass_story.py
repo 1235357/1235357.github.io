@@ -27,13 +27,12 @@ def deployment_replay():
       <span>WeFlow Harness · Private deployment</span>
       <h2 id="lab-title">Did my reply go through?</h2>
     </div>
-    <p>When a gateway times out, blind retries risk double-messaging the room.
-    In our private deployment, Grass watches the chat and Forge tracks revisions;
-    <a href="https://1235357.github.io/weflow-harness/team.html">trace the reviewed cut</a>
-    in the Linux replay, then test receipt matching below.</p>
+    <p>Imagine sending a reply and seeing the gateway time out. Would sending it again give the group two copies?
+    In our private deployment, Grass follows the conversation and Forge tracks each revision.
+    The <a href="https://1235357.github.io/weflow-harness/team.html">Linux replay</a> shows which version the editor approved.</p>
     <div class="receipt-lab">
       <p class="demo-label">Synthetic replay · No live messages</p>
-      <p>I worked with coding agents to replay reply <strong>r1</strong> after a timeout: switch receipt IDs to see when retry stays blocked.</p>
+      <p>I built this replay with coding agents. The original reply is <strong>r1</strong>. Which receipt would you trust?</p>
     <div class="receipt-controls" role="group" aria-label="Change the gateway response" hidden>{controls}</div>
     <div class="paper-trail">
       <div class="origin"><span>Original request</span><b>r1</b> <code>timeout</code></div>
@@ -54,7 +53,7 @@ def deployment_replay():
       Three messages now need attention, yet the editor still gets one case to review.</p>
       <p class="notice-sources">
         <a href="https://1235357.github.io/weflow-harness/reconnect.html">Move the reply to another room ↗</a>
-        <a href="https://github.com/1235357/weflow-harness/blob/self-host-v1.2.0/docs/RECONNECT.md">See what survives a restart ↗</a>
+        <a href="https://github.com/1235357/weflow-harness/blob/self-host-v1.3.9/docs/RECONNECT.md">See what survives a restart ↗</a>
       </p>
     </details>
     <details class="technical-figures" id="pickup-example">

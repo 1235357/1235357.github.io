@@ -9,7 +9,8 @@ import sys
 
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("08a6545549", "51 notes, Qwen counterexample, WeFlow replay and updated report links"),
+    "Spartina-Technology/spartina-tech-preview": ("b3ecfba393", "bilingual advisor card and public portfolio return link"),
+    "1235357/agent-delivery-handbook": ("09eae58100", "51 notes, Qwen cost diagram, dispatch timing and KV residency"),
     "Spartina-Technology/agent-continue": ("a08c7388b4", "v6.8.3 bridge read checks, scheduling and optional SSH reconnection"),
     "1235357/weflow-harness": ("3499fd24fb", "scoped memory, sample review, keyword search and access control"),
     "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),

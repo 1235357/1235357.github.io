@@ -177,7 +177,7 @@ export function assembleProvenanceContext(input) {
             ('v6.8.3', '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
             ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
             ('Guided setup', 'Read a file in the selected folder', '#9e3b28'),
-            ('v6.3.0 scheduler', '8 chats/profile, 3 concurrent, 1.2 s spacing', '#7d5612'),
+            ('v6.3.0 scheduler', '8 chats, 3 at once, 1.2 s per origin', '#7d5612'),
         ),
         'actions': (
             ('Why a green light can mislead you', '../agent-continue-blog.html', True),

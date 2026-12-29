@@ -179,7 +179,8 @@ window.knowledgeNotes = [
   "intro": "Packaging asks whether Thursday is confirmed. A search finds “Thursday approved.” Only the source of that message reveals that a different team made the decision.",
   "next": [
    19,
-   15
+   15,
+   20
   ]
  },
  {
@@ -307,8 +308,8 @@ window.knowledgeNotes = [
   "intro": "Imagine a server with a single slot. A reply from local-default streams at 55 tokens a second. The next question faces a half-minute queue delay. How long before the first word appears? Check which worker answered and when it started.",
   "next": [
    33,
-   28,
    29,
+   28,
    31
   ]
  },
@@ -330,8 +331,8 @@ window.knowledgeNotes = [
   "intro": "A customer asks about the 2025 warranty. The assistant says “12 months.” Look at the policy it cites. One reply quotes last year’s clause accurately. Another cites the right year but changes the number.",
   "next": [
    5,
-   30,
    31,
+   30,
    33
   ]
  },
