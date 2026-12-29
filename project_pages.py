@@ -495,9 +495,9 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'role': 'Local model serving · Spartina Technology',
         'period': 'May 2026 – Present',
         'metrics': (
-            ('262,144 tokens', 'Standby context window limit', '#155e4a'),
+            ('262,144 tokens', 'Configured context limit', '#155e4a'),
             ('125B-A6B model', '24 GiB GPU, 250 GiB host, 8-bit cache', '#002fa7'),
-            ('Media workers', 'Release GPU memory on exit', '#9e3b28'),
+            ('32,768 tokens', 'GPU cache setting', '#9e3b28'),
             ('Local checks', 'Build, tests, syntax tree and secrets', '#7d5612'),
         ),
         'actions': (
@@ -528,6 +528,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             '''{
   "routing_bus": "openai-compatible-v1",
   "configured_context_limit": 262144,
+  "resident_kv_tokens": 32768,
   "tiers": [
     {"id": "tier1-primary",  "role": "high-throughput cluster endpoint"},
     {"id": "tier2-standby",  "role": "125B-A6B MoE (24 GiB VRAM + 250 GiB DDR5 + INT8 KV)"},
@@ -540,8 +541,8 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'decisions': (
             (
                 '01 · What stays on the card?',
-                'The GPU stores the busiest experts and a compact copy of the conversation cache. The other model weights stay in system memory.',
-                'Using 8-bit integers for the cache leaves more room for the conversation.',
+                'On our standby worker, the conversation could span up to 262,144 tokens. The GPU cache setting covered 32,768 of them.',
+                'At eight bits per value, the raw cache takes half the space of a sixteen-bit copy. The rest of the card has to fit the weights and buffers.',
             ),
             (
                 '02 · Which checks need a model?',
@@ -555,7 +556,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'At Spartina Technology, I worked on the serving stack for local agent requests. I budgeted the 125B-A6B MoE split across 24 GiB GPU VRAM for hot experts and 8-bit KV cache alongside 250 GiB DDR5 host memory for cold experts, trading bus-transfer latency on cold weights for a 262,144-token standby window behind the three-tier failover router.',
+        'boundary': 'At Spartina, I helped plan which weights to keep on a 24 GiB GPU. A long conversation also needs space, so I counted the cache separately. The worker’s GPU cache setting covers one eighth of its maximum context.',
     },
     {
         'slug': 'debate-engine',

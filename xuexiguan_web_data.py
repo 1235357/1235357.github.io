@@ -1632,28 +1632,21 @@ XGR_UNIT_DATA: dict[str, dict] = {
     "blog-strata-02-kv-mtp-262k": {
         "practice": {
             "ask": (
-                "A hybrid DeltaNet-plus-attention model (16 attention layers, 8 KV heads, 128 "
-                "head width) holds 14 GiB of GPU weights on a 24 GiB card and runs 32K prompts in "
-                "FP16 (2 GiB raw KV). If you scale the prompt 8x to 262K tokens in FP16—and then "
-                "quantize the KV cache to INT8—which setup fits inside 24 GiB VRAM?"
+                "A 24 GiB card already holds 14 GiB of weights. A 32,768-token prompt needs "
+                "2 GiB of raw FP16 cache. How much space remains at 262,144 tokens in FP16 or INT8?"
             ),
             "check": (
-                "FP16 at 262K overflows 24 GiB VRAM, while INT8 fits cleanly. Even though weights "
-                "and DeltaNet recurrent state stay fixed, full-attention KV cache scales 8x from "
-                "2 GiB to 16 GiB in FP16 (14 + 16 = 30 GiB). Quantizing KV to INT8 halves the raw "
-                "cache to 8 GiB (14 + 8 = 22 GiB), fitting on the 24 GiB card."
+                "The prompt grows eightfold. The FP16 cache takes 16 GiB, so the total exceeds "
+                "the card by 6 GiB. INT8 brings the total to 22 GiB. That leaves only 2 GiB "
+                "for everything else, including runtime buffers."
             ),
             "retry": (
-                "Switch KV cache to INT8 so 262K fits in VRAM, and turn on 4-token Multi-Token "
-                "Prediction (MTP) speculative decoding. On one step, draft tokens 1 and 2 pass "
-                "verification, token 3 fails, and token 4 looks plausible on its own. How many "
-                "draft tokens commit?"
+                "If the model proposes four tokens and the third one fails verification, "
+                "how many draft tokens can we keep?"
             ),
             "compare": (
-                "Two draft tokens commit (not three). In Case 1, linear attention KV growth "
-                "decided whether a 262K prompt fit in 24 GiB VRAM. In Case 2, speculative "
-                "decoding follows prefix-only commits: because draft token 4 depended on rejected "
-                "token 3, everything from token 3 onward must be discarded."
+                "Keep the first two. The fourth depended on the rejected third token. "
+                "We need to generate that part again from the accepted prefix."
             ),
         },
         "guide": {
@@ -1662,8 +1655,8 @@ XGR_UNIT_DATA: dict[str, dict] = {
                 "single 24 GiB GPU who gets sudden out-of-memory crashes or slower-than-expected decoding."
             ),
             "pm": (
-                "Raw attention KV calculations predict fit before launch (8 GiB at 262K in INT8), "
-                "stable prompt prefixes cut warm time-to-first-token, and speculative decoding "
+                "The example needs 8 GiB for the full INT8 cache. Other allocations still count. "
+                "Stable prompt prefixes cut warm time-to-first-token, and speculative decoding "
                 "reports its actual accepted-prefix length."
             ),
             "engineer": (
@@ -1723,7 +1716,7 @@ XGR_UNIT_DATA: dict[str, dict] = {
             "pm": (
                 "Cutover checks verify the loaded weight digest rather than a shared alias, "
                 "interactive chat fails over cleanly during 160k prefills, and typed @ref tool "
-                "runs score 7/7 on supported tasks while refusing unsupported operations."
+                "runs score 7/7 on the original tasks, including one required refusal."
             ),
             "engineer": (
                 "A shared alias returning HTTP 200 can mask an old quantization still loaded in "

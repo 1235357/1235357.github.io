@@ -155,31 +155,42 @@
           </div>
           <div class="sl-cell-actions">
             <a class="sl-doc-link" href="../projects/heterogeneous-systems.html" target="_top">Memory budgets →</a>
-            <a class="sl-doc-link" href="../qwen-serving-cutover.html" target="_top">Serving notes →</a>
+            <a class="sl-doc-link" href="https://1235357.github.io/agent-delivery-handbook/notes/blog-strata-01-moe-offload.html#3-applied-in-my-project" target="_top">Serving notes →</a>
             <button type="button" class="sl-btn sl-btn-sm" data-run-cell="2" title="Run cell (Shift+Enter)">▶ Run again</button>
           </div>
         </header>
 
         <div class="sl-param-grid">
           <label class="sl-range-field">
-            <span>Context Window: <strong id="sl-ctx-val">262</strong>K tokens</span>
+            <span>Prompt length · <strong id="sl-ctx-val">262</strong>K tokens</span>
             <input id="sl-ctx" type="range" min="8" max="262" step="2" value="262">
           </label>
           <label class="sl-range-field">
-            <span>Hot-Expert VRAM Slots: <strong id="sl-experts-val">192</strong></span>
-            <input id="sl-experts" type="range" min="32" max="256" step="16" value="192">
-          </label>
-          <label class="sl-range-field">
-            <span>Assumed draft acceptance: <strong id="sl-mtp-val">72</strong>%</span>
-            <input id="sl-mtp" type="range" min="30" max="95" step="1" value="72">
+            <span>Weights on GPU · <strong id="sl-experts-val">192</strong> slots</span>
+            <input id="sl-experts" type="range" min="32" max="256" step="1" value="192">
           </label>
           <div class="sl-seg-group" role="group" aria-label="KV cache precision">
             <button type="button" class="sl-seg-btn" data-kv-dtype="INT8" aria-pressed="true">INT8 KV</button>
-            <button type="button" class="sl-seg-btn" data-kv-dtype="FP16" aria-pressed="false">FP16 KV (No Quant)</button>
+            <button type="button" class="sl-seg-btn" data-kv-dtype="FP16" aria-pressed="false">FP16 KV</button>
           </div>
         </div>
 
-        <div id="sl-strata-kpis" class="sl-chip-row"></div>
+        <figure class="sl-cache">
+          <figcaption>Where does the conversation go?</figcaption>
+          <div class="sl-cache-rail" aria-hidden="true">
+            <span id="sl-cache-device"></span><span id="sl-cache-host"></span>
+          </div>
+          <div class="sl-cache-key" aria-live="polite" aria-atomic="true">
+            <span id="sl-cache-one"></span><span id="sl-cache-two"></span>
+          </div>
+          <p class="sl-hint">Drag past 32K. The GPU cache stops growing. System memory takes the extra tokens.</p>
+          <details class="sl-json-drawer">
+            <summary>How close is this to the workstation?</summary>
+            <p>The worker had a 262,144-token limit and a 32,768-token GPU cache setting. This lab rounds those settings to 262K and 32K. It budgets 74 MiB per 1,000 tokens for INT8 and twice that for FP16. The engine decides which tokens stay on the card.</p>
+            <a class="sl-doc-link" href="https://1235357.github.io/agent-delivery-handbook/notes/blog-strata-02-kv-mtp-262k.html#3-applied-in-my-project" target="_top">See the calculation →</a>
+          </details>
+        </figure>
+        <div id="sl-strata-kpis" class="sl-chip-row" role="status"></div>
         <div class="sl-split-2">
           <div class="sl-subcard">
             <div class="sl-subcard-head">
@@ -189,14 +200,20 @@
             <div id="sl-strata-vram-svg" class="sl-svg-host"></div>
           </div>
           <div class="sl-subcard">
-            <div class="sl-subcard-head">
-              <h3>Modeled decode rates</h3>
-              <span class="sl-hint">Illustrative tokens/s using the selected assumptions</span>
-            </div>
-            <div id="sl-strata-tps-svg" class="sl-svg-host"></div>
+            <h3>What takes up the card?</h3>
+            <dl id="sl-memory-parts"></dl>
           </div>
         </div>
 
+        <details class="sl-json-drawer">
+          <summary>Explore a hypothetical decode rate</summary>
+          <label class="sl-range-field">
+            <span>Assumed draft acceptance · <strong id="sl-mtp-val">72</strong>%</span>
+            <input id="sl-mtp" type="range" min="30" max="95" step="1" value="72">
+          </label>
+          <p class="sl-hint">These rates come from example assumptions about cache hits, transfer costs and draft acceptance. You would need a timed run to measure the actual speed.</p>
+          <div id="sl-strata-tps-svg" class="sl-svg-host"></div>
+        </details>
         <details class="sl-json-drawer">
           <summary>Inspect Raw Intermediate JSON · Cell [2]</summary>
           <pre id="sl-json-2" class="sl-json-pre"></pre>

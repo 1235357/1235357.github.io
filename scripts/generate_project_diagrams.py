@@ -1490,28 +1490,28 @@ def build_qwen_kv_speculative_serving() -> DiagramDoc:
 
 def build_qwen_controller_handle_vs_order() -> DiagramDoc:
     stem = "qwen-controller-handle-vs-order-bug"
-    title = "Handle loop vs. order math"
+    title = "One cost or three?"
     description = (
-        "CS 461 Qwen2.5-3B tool-call controller trace. Storing table columns under Python handles "
-        "lifted the 7 original tasks from 0/7 to 7/7 (including 1 refusal). On 10 new tasks (7/10), "
-        "three books at $12 with $5 printing per copy returned $31 instead of $21 with zero tool errors."
+        "Qwen2.5-3B passed 0/7 tasks with a prompt alone and 7/7 with the Python tools and "
+        "controller, including one required refusal. On ten new tasks, three answers were wrong "
+        "even though each tool ran. Illustrative prices show why a per-copy cost matters."
     )
     vertices = (
         _trace_text("title", title, 24, 14, 468, 48, 32),
-        _trace_text("tag", "CS 461 trace", 506, 18, 170, 40, 23, BLUE, "center"),
-        _trace_text("sub", "Qwen2.5-3B weights stay fixed; Python runs the math.", 24, 66, 652, 36, 23),
-        _trace_text("h1", "A · Handle controller (0/7 to 7/7)", 24, 112, 652, 38, 25, BLUE),
-        _trace_box("qwen", "Qwen JSON<br>load_col", 24, 158, 188, 82, BLUE, "#ebf0fc", 23),
-        _trace_box("handle", "Handle h1<br>40 prices", 256, 158, 188, 82, INK, "#ffffff", 23),
+        _trace_text("tag", "CS 461", 506, 18, 170, 40, 23, BLUE, "center"),
+        _trace_text("sub", "I kept Qwen2.5-3B fixed across both runs.", 24, 66, 652, 36, 23),
+        _trace_text("h1", "A · Same seven tasks", 24, 112, 652, 38, 25, BLUE),
+        _trace_box("qwen", "Prompt only<br>0 / 7 pass", 24, 158, 188, 82, BLUE, "#ebf0fc", 23),
+        _trace_box("handle", "Add tools<br>+ controller", 256, 158, 188, 82, INK, "#ffffff", 23),
         _trace_box("pass7", "7 / 7 pass<br>1 refusal", 488, 158, 188, 82, "#155e4a", "#eef6f3", 23),
-        _trace_text("h2", "B · Held-out bug: 3 books at $12, $5 print", 24, 256, 652, 38, 24, BLUE),
+        _trace_text("h2", "B · Example with made-up prices for 3 books", 24, 256, 652, 38, 24, BLUE),
         _trace_text("lbl_bad", "Per order", 24, 306, 140, 74, 23),
         _trace_box("bad_eq", "12 × 3 − 5 = $31", 174, 306, 292, 74, "#9e3b28", "#faf1ef", 25),
-        _trace_box("bad_out", "0 tool errors<br>$10 high", 494, 306, 182, 74, "#9e3b28", "#faf1ef", 21),
+        _trace_box("bad_out", "2 costs missed<br>$10 high", 494, 306, 182, 74, "#9e3b28", "#faf1ef", 21),
         _trace_text("lbl_ok", "Per copy", 24, 398, 140, 74, 23),
         _trace_box("ok_eq", "(12 − 5) × 3 = $21", 174, 398, 292, 74, "#155e4a", "#eef6f3", 25),
-        _trace_box("ok_out", "Expected<br>$21 net", 494, 398, 182, 74, "#155e4a", "#eef6f3", 22),
-        _trace_text("foot", "New tasks: 7 / 10 passed; tasks 4, 5 and 7 missed the formula plan.", 24, 488, 652, 34, 20),
+        _trace_box("ok_out", "All 3 costs<br>$21 net", 494, 398, 182, 74, "#155e4a", "#eef6f3", 22),
+        _trace_text("foot", "New tasks · 7/10 passed. All three misses ran without tool errors.", 24, 488, 652, 34, 20),
     )
     edges = (
         _trace_arrow("qwen", "handle"),
@@ -1527,25 +1527,25 @@ def build_artisk_shared_intake_citation_gate() -> DiagramDoc:
     title = "Shared history & citation gate"
     description = (
         "Artisk internship workflow. Four React and TypeScript specialist views read one shared case "
-        "history backed by a 180-node, 571-edge concept graph. A citation check withholds draft cards "
-        "that lack a source node ID."
+        "history. In the example a separate citation check withholds draft cards "
+        "that lack a citation ID."
     )
     vertices = (
         _trace_text("title", title, 24, 14, 480, 48, 31),
         _trace_text("tag", "Artisk UI", 514, 18, 162, 40, 23, "#155e4a", "center"),
-        _trace_text("sub", "Four React/TS views share one intake state (180 nodes).", 24, 66, 652, 36, 23),
+        _trace_text("sub", "All four views read the same case history.", 24, 66, 652, 36, 23),
         _trace_text("h1", "A · Specialist handoff without re-asking", 24, 112, 652, 38, 25, BLUE),
         _trace_box("v1", "1 · Intake<br>May 12 docs", 24, 158, 188, 82, BLUE, "#ebf0fc", 22),
         _trace_box("v23", "2–3 · Triage<br>State shared", 256, 158, 188, 82, INK, "#ffffff", 22),
         _trace_box("v4", "4 · Follow-up<br>Ask next date", 488, 158, 188, 82, "#155e4a", "#eef6f3", 21),
-        _trace_text("h2", "B · Concept-graph citation guard (571 edges)", 24, 256, 652, 38, 24, BLUE),
+        _trace_text("h2", "B · Does the draft have a citation ID?", 24, 256, 652, 38, 24, BLUE),
         _trace_box("no_id", "Draft card<br>cite: none", 24, 306, 188, 74, "#7d5612", "#f8f4ea", 22),
         _trace_box("guard1", "Citation<br>ID check", 256, 306, 188, 74, INK, "#ffffff", 22),
         _trace_box("block", "Withheld", 488, 306, 188, 74, "#9e3b28", "#faf1ef", 25),
-        _trace_box("has_id", "Draft card<br>node_42", 24, 398, 188, 74, BLUE, "#ebf0fc", 22),
+        _trace_box("has_id", "Draft card<br>cite: 42", 24, 398, 188, 74, BLUE, "#ebf0fc", 22),
         _trace_box("guard2", "Citation<br>ID check", 256, 398, 188, 74, INK, "#ffffff", 22),
         _trace_box("allow", "Reviewable", 488, 398, 188, 74, "#155e4a", "#eef6f3", 24),
-        _trace_text("foot", "41 team checks cover view handoff contracts and citation rules.", 24, 488, 652, 34, 20),
+        _trace_text("foot", "The team wrote 41 checks for the views and their citation rules.", 24, 488, 652, 34, 20),
     )
     edges = (
         _trace_arrow("v1", "v23"),

@@ -202,19 +202,19 @@ CASE_META = {
             + '.'
         ),
         'example_lead': (
-            'A green badge only proves the browser reached Windows; a 403 key mismatch or 423 operator pause still halts execution locally.'
+            'A pause stops the command on Windows. What would a Linux log show for a command that never left the bridge?'
         ),
         'idea_lead': (
-            'HTTP 200 only means the diagnostic JSON arrived. Each layer reports its own verdict, so a skipped SSH probe leaves Linux reachability untested.'
+            'I read each check in order. A skipped SSH check leaves Linux reachability open.'
         ),
         'tradeoff': (
-            'Treat /readyz HTTP 200 or a reopened SSH port as "ready to dispatch."',
-            'Probe L1 to L6 separately (403 key, 423 pause, client file-read marker) before sending Linux work.',
-            'Adds a <5 s pre-flight check and 1.2 s per-site spacing, trading burst speed for zero blind retries across 84 test suites.',
+            'The browser can reach Windows while a command is still waiting.',
+            'I check where the request stopped. A 403 means the key failed. A 423 means the operator paused work.',
+            'Checking the client takes another step. It tells me whether the client could actually read the file.',
         ),
         'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'v6.8.3 exposes 18 core and 8 desktop MCP tools, supervises OpenSSH and HTTPS OAuth 2.1 relays across 84 test suites, and verifies actual client file reads separately from local self-tests.',
+        'verified_lead': 'A local self-test can pass while the client still has no read result. “Verify client read” writes a marker in an approved folder for that client to find.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -308,12 +308,12 @@ CASE_META = {
         'cluster': 'agents',
         'color': '#9e3b28',
         'pigment': '#f3ded9',
-        'question': 'How does a chat agent keep track of a job?',
-        'example_label': 'One slot, two chats',
+        'question': 'Who can see the proposed shipping date?',
+        'example_label': 'One question, three rooms',
         'context_html': (
-            'In team chats, the newest file is often not the reviewed cut. I worked with coding agents on '
+            'In this demo, a customer wants a shipping date. The only proposal is in a private chat. I worked with coding agents on '
             + _wiki_note('blog-weflow-02-rbac-ledger.html', 'pre-ranking permissions')
-            + ' and reply recovery; try the open-source '
+            + ' and reply recovery in the open-source '
             + '<a href="https://1235357.github.io/weflow-harness/team.html">WeFlow console</a>.'
         ),
         'further_reading': (
@@ -324,22 +324,20 @@ CASE_META = {
             + '.'
         ),
         'example_lead': (
-            'A customer asks for a shipping date while Packaging proposes Thursday privately. '
-            'If Tuesday’s training chat fills that one spot first, post-filtering returns nothing.'
+            'The public FAQ says three to five business days. Packaging suggests Thursday in a private chat. Neither message confirms a shipping date.'
         ),
         'idea_lead': (
-            'The browser lab and keyword search restrict room access before scoring; '
-            'the hybrid Python path pulls up to 40 keyword matches first, which can crowd out a public notice.'
+            'I check who can read a room before I sort keyword matches. Try the two roles and watch which message disappears.'
         ),
         'tradeoff': (
-            'Fetch top keyword matches globally across rooms, then strip private chats afterward.',
-            'Filter permitted room scopes before ranking, and require paste-readback plus receipt checks before sending.',
-            'Scoped queries cannot share one global top-K cache, trading cache reuse for zero private DM leaks (1,099 raw notes pruned to 51 scoped rows).',
+            'A private message can take the last spot in a search, even if we hide it later.',
+            'In the keyword path, only rooms the reader can open compete for a spot.',
+            'A change of reader means ranking again. The hybrid path can still miss a notice when its first 40 matches fill up.',
         ),
         'fig2_caption': 'The five tabs use sample data to show what the assistant can read, remember and send.',
         'compare_lead': 'Keep the question, change the reader.',
         'verified_lead': (
-            'Verified across 125+ pytest checks and 7/7 Node lab suites: 34 MCP tools narrow to 11 read-only tools for restricted callers, and every local “Wednesday” sample stayed isolated by role.'
+            'For the same question, the customer sees one source and Packaging sees two. Adding a third source introduces a date for staff training.'
         ),
         'notes': (
             ('blog-weflow-02-rbac-ledger.html', 'What fills the 40 slots?', 12),
@@ -380,7 +378,7 @@ CASE_META = {
             'Shoppers could not judge camera-rim height from a flat top-down render. I tuned Three.js lighting, shadows and rim geometry in Spartina Studio.'
         ),
         'example_lead': (
-            'Tilt the case: specular glare sweeps across the backplate while the raised camera lip holds its position.'
+            'Watch the bright patch on the back move past the camera opening. The rim stays put.'
         ),
         'idea_lead_html': (
             'A softer shadow can make an unchanged rim look taller, so I split viewer lighting checks from mesh bounds; see how to '
@@ -388,13 +386,13 @@ CASE_META = {
             + '.'
         ),
         'tradeoff': (
-            'Validate the 3D phone-case customizer with a single rendered screenshot diff.',
-            'Decouple Three.js PBR lighting and contact-shadow checks from camera-opening mesh geometry tests.',
-            'Maintains two separate test harnesses (within 1,620 Vitest checks alongside 6-market BigInt pricing), while physical snap-fit still requires a molded sample.',
+            'A bright edge can look like a raised camera rim.',
+            'I move the light to check the finish and inspect the mesh to check the opening.',
+            'I can test both on screen. Checking the fit still takes a physical sample.',
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
         'compare_lead': 'Tilt the 3D card to see surface glare move while camera-rim geometry stays fixed.',
-        'verified_lead': 'Shipped metadata in PR #97, empty-card and selection fixes in #98, and PBR lighting, contact shadows and camera-rim geometry in #99 within a 1,620-test Vitest suite.',
+        'verified_lead': 'I adjusted the lighting, contact shadows and camera opening in change #99. Rotate the preview and follow the highlight along the rim.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
@@ -447,20 +445,20 @@ CASE_META = {
         'question': 'One case history across four views',
         'example_label': 'A change of specialist',
         'context_html': (
-            'Customers hated repeating their story across handoffs. During my Artisk internship, I built four React and TypeScript views sharing one intake history.'
+            'A specialist opening a new tab needed the case history from the last conversation. During my Artisk internship, I built four React and TypeScript views sharing one intake history.'
         ),
-        'example_lead': 'When a customer says, “I already sent the documents,” the next specialist sees the upload timestamp immediately.',
+        'example_lead': '“I already sent the documents.” Can the next specialist see when they arrived?',
         'idea_lead': (
-            'All four views read one typed case history linked to a 180-node concept graph, and a citation gate blocks drafts without a source ID.'
+            'I passed the same case data between four React views and checked each draft for a citation ID.'
         ),
         'tradeoff': (
-            'Keep separate local form state per specialist tab and validate citations after draft export.',
-            'Bind all four React/TS views to one intake store and block any draft card missing a concept-graph node ID.',
-            'Requires strict schema typing upfront across 180 nodes and 571 edges, withholding uncited drafts until a source record is attached.',
+            'When each tab owns a separate form, a handoff can lose the last upload.',
+            'All four views read the same case history. A draft needs a citation ID before it can appear.',
+            'A missing citation holds the draft back. Someone still has to check that the source supports it.',
         ),
         'fig2_caption': 'The four views share one case history. The graph connects 180 nodes through 571 links.',
         'compare_lead': 'Change what the second specialist can see. Then remove a citation.',
-        'verified_lead': 'My teammates and I wrote 41 checks covering view structure and citation rules; the production repository stays private at Artisk.',
+        'verified_lead': 'My teammates and I wrote 41 checks for the four views and their citation rules.',
         'notes': (
             ('05-generation-is-not-verification.html', 'When the citation changes the answer', 5),
             ('02-contracts-before-services.html', 'A refusal and a timeout', 2),
@@ -539,13 +537,13 @@ CASE_META = {
             'Each indexed passage keeps its PDF page and UTF-16 character offsets so clicking a hit highlights the exact row and column header.'
         ),
         'tradeoff': (
-            'Chunk PDF tables into flat 512-character passages and let the LLM compute revenue shares.',
-            'Preserve UTF-16 page spans plus table headers, and verify that year, metric and amount share one structured row.',
-            'Indexes both prose spans and 531 structured table cells (204 quarterly, 327 annual) and abstains when a period or denominator row is missing.',
+            'Two figures sit a few characters apart. Their column headings put them a year apart.',
+            'I keep the year and the metric with the value, then look up the total for that same period.',
+            'The index needs the table structure as well as the text. Without the total, the share stays blank.',
         ),
         'fig2_caption': 'Search ranks passages by words and meaning. The viewer uses the saved positions to highlight the match.',
         'compare_lead': 'Switch fiscal years or omit Sovereign Cloud to see how column alignment and dropped rows alter Compute’s share.',
-        'verified_lead': 'Evaluated on 48 queries across 64 documents in the browser notebook and 605 CI tests in the Python EvidenceService, including same-row fiscal-year verification.',
+        'verified_lead': 'In the example, leaving one business out of the total changes Compute’s share from 75.84% to 83.69%. The original table shows which row is missing.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
             ('03-ranking-is-not-confidence.html', 'Two percentages and four missing amounts', 3),
@@ -626,13 +624,13 @@ CASE_META = {
             'Before updating the screen, the viewer checks worker instance, open document ID and active query ID; any mismatch drops the reply.'
         ),
         'tradeoff': (
-            'Key incoming Web Worker search replies by PDF filename alone.',
-            'Stamp every worker request with worker epoch, document ID and query ID; drop any reply missing the active triple.',
-            'Discards in-flight worker computation on tab or query switches rather than caching partial highlights.',
+            'A reply from the last search can arrive after the next one, even on the same PDF.',
+            'I match the worker, the open document and the current question before painting a highlight.',
+            'A late result costs computation. I discard it so it cannot move the reader to an old answer.',
         ),
         'fig2_caption': 'The file can change while the search runs. The search can also change while the file stays open.',
         'compare_lead': 'Compare what happens when the viewer checks the IDs and when it skips the check.',
-        'verified_lead': 'Eight regression tests enforce document and query ID ownership across worker restarts, backed by a Windows Chromium smoke check on a two-page financial PDF.',
+        'verified_lead': 'Eight regression tests check which replies can update the viewer, including replies that arrive after a worker restart.',
         'notes': (
             ('07-operational-receipts.html', 'Cancelling a browser request', 7),
             ('02-contracts-before-services.html', 'A refusal and a timeout', 2),
@@ -698,13 +696,13 @@ CASE_META = {
             'Overlapping clips in one video often split probability across the same sequence; OSEF sums compatible mass before selecting a plan.'
         ),
         'tradeoff': (
-            'Pick the single highest-scoring video window and rank all 11 benchmarks together.',
-            'Pool probability mass across overlapping same-video clips backing the same plan, and audit train-val leakage and endpoint rounding.',
-            'Training-free pooling (+2.40 to +6.79 pp on 16-bin grids) flips to −3.10 pp on unsnapped NIV endpoints, and withholding GUIDE removes 1,291 leaky rows.',
+            'Two overlapping clips can split the vote for one plan.',
+            'I combine votes only when the clips support the same plan in the same video.',
+            'The timing rule matters. On 333 fixed NIV predictions the gain of 2.40 points became a loss of 3.10 with exact timestamps.',
         ),
         'fig2_caption': 'Each compatible window in the same video contributes its probability for this plan, even if it ranks a different plan first.',
         'compare_lead': 'See how two clips can beat one. Then keep the predictions and change how the reference interval is scored.',
-        'verified_lead': 'Across 11 sources (25,750 three-step videos), pooling gained +2.40 to +6.79 pp on 16-bin grids; we excluded GUIDE after finding 933/1,291 validation plans in training.',
+        'verified_lead': 'Across four development sets, pooling improved joint success by 2.40 to 6.79 percentage points at temporal IoU 0.5 with 16 time bins.',
         'notes': (
             ('blog-osef-video-evidence.html', 'Finding the clip behind a plan', 43),
             ('blog-osef-02-benchmark-audit.html', 'Recounting the videos', 44),
@@ -774,19 +772,19 @@ CASE_META = {
             + '.'
         ),
         'example_lead': (
-            'If one question asks polyp size and another asks location on Frame 104, splitting by question shows the model the same image twice.'
+            'Two questions about frame 104 can land in separate sets. Watch where the second question goes when you group by image.'
         ),
         'idea_lead': (
-            'Group every question sharing an image ID into one split before comparing zero-shot LLaVA-13B against our rank-128 LoRA adapter.'
+            'The example groups questions by image ID. The audit counts matching IDs in the original split.'
         ),
         'tradeoff': (
-            'Split medical VQA datasets randomly by question row and treat higher CIDEr as clinical accuracy.',
-            'Audit image-ID intersections across splits and group all questions for an endoscopy frame together.',
-            'Finds 16 of 322 validation rows sharing a training image ID, and bounds ROUGE-1/CIDEr strictly to caption wording overlap.',
+            'Two different questions can show the model the same image.',
+            'I checked the image ID attached to each validation question against the training IDs.',
+            'An ID match is easy to count. It misses copies stored under new IDs.',
         ),
         'fig2_caption': 'One image ID appears in both source lists. It accounts for 16 of 322 validation rows. The example below shows how grouping by ID would change a split.',
         'compare_lead': 'Follow two sample frames, 104 and 209, as the split changes.',
-        'verified_lead': 'Lareina2441 hosts the training code and LoRA weights; ROUGE-1 and CIDEr score wording overlap against reference captions rather than clinical diagnosis.',
+        'verified_lead': '16 of 322 validation rows shared an image ID with training. This counts rows, so several hits can refer to one image.',
         'notes': (
             ('blog-llava-gi.html', 'A training image in the validation set', 46),
             ('blog-llava-gi-02-question-through-inference.html', 'What did the second program receive?', 47),
@@ -836,7 +834,7 @@ CASE_META = {
         'question': 'Does the guide match the scanner?',
         'example_label': 'A setting missing from a manual',
         'context_html': (
-            'A scanner can capture a label photo and still lack text OCR in its installed firmware. With our Northwestern Forge team, I audited '
+            'A developer wanted to read text from a label. The scanner could already take a photo. With our Northwestern Forge team, I audited '
             + _wiki_note('blog-zebra-02-versioned-triage.html', 'versioned Zebra manuals')
             + ' and built a separate '
             + _wiki_planet('cs496-support-evidence-gate', 'CS 496 prototype')
@@ -850,9 +848,9 @@ CASE_META = {
             'Forum threads showed where developers stalled; our team checked each proposed edit against the matching guide edition and archived the verbatim passage.'
         ),
         'tradeoff': (
-            'Divide 9 documentation findings by 54 forum cases as a portal error rate and auto-answer from the cited manual.',
-            'Track developer questions (54) separately from version-pinned manual defects (9), and ask for the exact DataWedge build first.',
-            'Requires manual edition checks across 58 TechDocs portals instead of one headline percentage, preventing wrong-firmware config advice.',
+            'A scanner may take a photo yet lack the text recognition setting in the guide.',
+            'I check the installed DataWedge build against the release notes before recommending a setting.',
+            'It can take another message to get the build number. Until then I leave the setting open.',
         ),
         'fig2_caption': 'The register tracks developer questions and verified documentation issues separately.',
         'further_reading': (
@@ -863,7 +861,7 @@ CASE_META = {
             '</span>'
         ),
         'compare_lead': 'Keep the same scanner and switch guides. Which settings appear in each table?',
-        'verified_lead': 'Across 58 portals (2,274 pages) and 2,935 forum threads (1,439 screened, 905 mobile software), our team curated 54 cases, verified 9 manual findings, and shipped Chrome extension v1.1.0 (v1.2.0 relay in source).',
+        'verified_lead': 'Our team collected 54 forum cases and separately verified nine findings in the manuals. They came from different reviews.',
         'notes': (
             ('blog-zebra-02-versioned-triage.html', 'One scanner, two manuals', 35),
             ('blog-zebra-techdocs.html', 'From a forum report to a documentation change', 34),
@@ -916,19 +914,19 @@ CASE_META = {
             + ' logs why the gate asked, stopped or cited a passage.'
         ),
         'example_lead': (
-            'When a fix requires Android 13+ and the ticket only names a TC52, drafting instructions immediately risks breaking an Android 11 device.'
+            'A support ticket names the device. The proposed fix needs Android 13 or later. Which fact is missing?'
         ),
         'idea_lead': (
-            'Missing facts trigger ASK; failed requirements trigger STOP; only a verified match prepares a source-pinned prompt.'
+            'The rule checks the ticket before the model sees it. The saved record tells the next technician why a draft was held back.'
         ),
         'tradeoff': (
-            'Retrieve top manual passages immediately and tell the LLM prompt to hedge if device versions are missing.',
-            'Evaluate device, OS and memory preconditions in 3-valued logic (ASK, STOP, CITE) before any model call.',
-            'Adds one clarifying turn when OS build is unknown, trading instant prose for zero incompatible instructions and offline JSON receipts (80 unittest modules).',
+            'A TC52 model number alone leaves the installed Android version unknown.',
+            'I ask for missing facts, stop on a mismatch and prepare a cited answer only when the requirements hold.',
+            'One extra question delays the reply. The technician gets a chance to rule out an incompatible fix.',
         ),
         'fig2_caption': 'The prototype saves its decision in a local JSON file, including whether it called the model.',
         'compare_lead': 'Leave the version blank, then try Android 11 and Android 13.',
-        'verified_lead': 'Backed by 80 unittest modules, the Python gate logs every ASK, STOP or CITE decision to a local JSON receipt with zero network calls.',
+        'verified_lead': 'The local example records which fact led to ASK, STOP or CITE. The Android version changes that decision before a model is called.',
         'notes': (
             ('blog-cs496-evidence-agent.html', 'The right fix for a different device', 37),
             ('blog-cs496-02-audit-the-receipt.html', 'Following a sentence back to its source', 38),
@@ -986,7 +984,7 @@ CASE_META = {
         'question': 'Where do the remaining weights go?',
         'example_label': 'A model larger than the graphics card',
         'context_html': (
-            'Our 125B MoE model exceeded a single 24 GiB graphics card. At Spartina Technology, I '
+            'Our 125B model was too large for a 24 GiB graphics card. I helped plan how to '
             + _wiki_note('blog-strata-01-moe-offload.html', 'split the weights')
             + ' across GPU VRAM and system memory.'
         ),
@@ -1000,19 +998,19 @@ CASE_META = {
             + '.'
         ),
         'example_lead': (
-            'A 163.3 GB checkpoint takes 152.08 GiB in binary units. After reserving 16 GiB for the OS, a 128 GiB RAM + 24 GiB GPU host leaves 136 GiB usable and falls 16.08 GiB short.'
+            'In this example, a 163.3 GB checkpoint takes 152.08 GiB in binary units. After reserving 16 GiB for the OS, a 128 GiB RAM + 24 GiB GPU host leaves 136 GiB usable and falls 16.08 GiB short.'
         ),
         'idea_lead': (
-            'Each token activates only a subset of MoE experts: hot experts and the 8-bit KV cache stay in 24 GiB VRAM while cold experts stream from 250 GiB system memory.'
+            'A mixture-of-experts model needs only some of its weights for each token. Keeping the busiest ones on the card saves transfers, but it leaves less room for the conversation.'
         ),
         'tradeoff': (
-            'Quantize the entire 125B model aggressively until it squeezes onto one 24 GiB graphics card.',
-            'Pin hot router/attention layers and an 8-bit KV cache in 24 GiB GPU VRAM while streaming cold MoE experts from 250 GiB DDR5 system memory.',
-            'Accepts PCIe bus latency on cold experts in exchange for weight fidelity and a 262,144-token standby window behind a 3-tier failover router.',
+            'The checkpoint alone takes more memory than the graphics card has.',
+            'I budget for the operating system and the active context before deciding which weights can stay on the GPU.',
+            'Keeping less active weights in system memory frees up the GPU. Moving them back across the bus takes time.',
         ),
         'fig2_caption': 'One endpoint routes requests across three tiers. The standby machine has 250 GiB of system memory alongside the 24 GiB graphics card.',
         'compare_lead': 'Compare two memory budgets, then follow the fallback route.',
-        'verified_lead': 'The standby tier serves up to 262,144 context tokens using 24 GiB GPU VRAM plus 250 GiB DDR5 system memory behind one 3-tier failover endpoint, while burst media workers free VRAM on exit.',
+        'verified_lead': 'The example compares a 152.08 GiB checkpoint with a 136 GiB budget after reservations. It falls 16.08 GiB short.',
         'notes': (
             ('blog-strata-01-moe-offload.html', 'Where the model weights live', 28),
             ('blog-strata-02-kv-mtp-262k.html', 'The cost of a longer conversation', 29),
@@ -1044,7 +1042,7 @@ CASE_META = {
                         ('250 GiB RAM', 'Less active experts', 'pass'),
                     ),
                     'strong': 'A larger host makes room for less active experts.',
-                    'text': 'The same estimate leaves 105.92 GiB free overall. Fetching weights from the host can still slow a reply.',
+                    'text': 'That leaves 105.92 GiB across both devices before the cache and runtime buffers. Transfers can still slow a reply.',
                 },
                 {
                     'label': 'Fallback route',
@@ -1066,9 +1064,9 @@ CASE_META = {
         'color': '#9e3b28',
         'pigment': '#f3ded9',
         'question': 'What did Qwen count only once?',
-        'example_label': 'The cost of three books',
+        'example_label': 'Illustration · printing a book',
         'context_html': (
-            'In Northwestern CS 461, I kept Qwen2.5-3B weights frozen and built a stateful Python controller that '
+            'For CS 461, I kept Qwen2.5-3B fixed and built a Python controller that '
             + _wiki_note('qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7', 'passes columns by handle')
             + '.'
         ),
@@ -1078,19 +1076,19 @@ CASE_META = {
             + ' for local serving limits.'
         ),
         'example_lead': (
-            'Three books sell for $12 each with $5 printing per copy: subtracting $5 once per order gives $31 instead of $21, with zero tool errors.'
+            'In this example a book sells for $12 and costs $5 to print. Change the order size to see when the two calculations part ways.'
         ),
         'idea_lead': (
-            'Qwen emits JSON tool calls referencing named column handles; Python validates types and runs the math, while formula choice stays with the model.'
+            'Qwen names a column and chooses a calculation. My controller checks the arguments and asks Python to run it.'
         ),
         'tradeoff': (
-            'Fine-tune the 3B model or paste 40-row tables directly into chain-of-thought arithmetic.',
-            'Freeze Qwen2.5-3B, store intermediate columns under short Python handles, and validate JSON tool args before execution.',
-            'Eliminated syntax and arithmetic crashes (0/7 to 7/7), while 10 new tasks (7/10) proved valid tool calls cannot catch wrong per-order vs. per-item formulas.',
+            'One book gives the right profit either way. The mistake appears when a customer buys more.',
+            'I check the units. Each copy carries its own printing cost.',
+            'Python catches bad arguments. I still need a second quantity to test the formula.',
         ),
         'fig2_caption': 'The controller checks the format and available tools. The task itself tells us whether the choice made sense.',
-        'compare_lead': 'Qwen passed 0/7 with a direct prompt and 7/7 with the controller and Python tools. On ten new tasks it passed 7/10.',
-        'verified_lead': 'Scored within 1% numeric tolerance (counting one required refusal as a pass) with Qwen2.5-3B weights held fixed across both benchmarks.',
+        'compare_lead': 'The direct prompt scored 0/7. Adding the controller and Python tools gave 7/7 on those tasks and 7/10 on new ones.',
+        'verified_lead': 'The original tasks included one required refusal. The three misses involved a cost per item, the values used for a standard deviation and a discount formula. Each tool finished normally.',
         'notes': (
             ('qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7', 'One cost per item or per order?', 30),
             ('blog-weflow-03-mcp-pruner-ast.html', 'The tools an assistant can see', 13),
@@ -1119,7 +1117,7 @@ CASE_META = {
                     'total': 7,
                     'tag': 'Python tools and controller',
                     'strong': 'The same model passed the seven original cases.',
-                    'text': 'Python stored the intermediate results and did the arithmetic. One task required recognizing a missing capability.',
+                    'text': 'Python stored the intermediate results and did the arithmetic. One task called for a refusal.',
                 },
                 {
                     'label': 'New tasks',
@@ -1127,8 +1125,8 @@ CASE_META = {
                     'total': 10,
                     'tag': 'Ten additional tasks',
                     'run': QWEN_RUNS[2],
-                    'strong': 'Tasks 4, 5 and 7 failed with zero tool errors.',
-                    'text': 'The agent deducted a per-item cost only once per row, used the wrong values for a statistic and misapplied a discount.',
+                    'strong': 'Three answers were wrong. Every tool ran.',
+                    'text': 'On task 4, the agent charged a cost once per row even when the row covered several items. Try the book example below.',
                 },
             ),
         },
@@ -1158,16 +1156,16 @@ CASE_META = {
             'In ReviewReceipt, Rater 1 picks A and Rater 2 picks B: because Rater 2 saw the candidates swapped, both actually voted for Answer X.'
         ),
         'idea_lead': (
-            'ReviewReceipt canonicalizes swapped blind ballots after two votes lock; DebateEngine anonymizes Pydantic v2 critiques and preserves minority dissent.'
+            'ReviewReceipt tracks which draft each reviewer saw on the left. In DebateEngine I also wanted to know which objections made it to the judge.'
         ),
         'tradeoff': (
-            'Let majority voting summarize multi-agent code reviews and show side-by-side A/B drafts in fixed column order.',
-            'Retain typed minority critiques for SARIF export in DebateEngine, and swap masked A/B order across voters in ReviewReceipt.',
-            'Separates counted replies from readable proposals (halting the judge when 0 proposals parse) and waits for two locked ballots before unmasking.',
+            'Two reviewers can both reply and leave the judge with nothing it can read.',
+            'I count replies and readable proposals separately. Without a readable proposal, the judge stops.',
+            'A review can stop after both replies arrive. The record keeps the parse failures for the next attempt.',
         ),
         'fig2_caption': 'The two tools preserve different details. One keeps minority objections. The other records what each reviewer actually saw.',
         'compare_lead': 'Switch to the two reviewers and follow answer X through both ballots.',
-        'verified_lead': 'JerryshuaiwuDong and I shipped DebateEngine v0.2.0 on PyPI with 3 MCP tools, CIS sycophancy scoring and a GitHub SARIF gate; I built ReviewReceipt independently.',
+        'verified_lead': 'In the replay, the judge stops when both proposals fail to parse. ReviewReceipt shows how two reviewers can pick the same draft in opposite columns.',
         'notes': (
             ('blog-debate-engine.html', 'The objection that disappeared', 39),
             ('blog-reviewreceipt-blind.html', 'The same answers in reverse order', 41),
@@ -1245,13 +1243,13 @@ CASE_META = {
             'Each fold fits only on dates prior to Day t, validates intermediate sentiment-to-signal files, and compares against an always-up baseline.'
         ),
         'tradeoff': (
-            'Normalize headline sentiment across the full sample window before scoring daily return signals.',
-            'Fit rolling statistics strictly on prior dates (< t), validate JSON schemas between CLI stages, and benchmark against an always-up baseline.',
-            'Early folds train on smaller windows, and daily UTC buckets still require intraday timestamps to exclude post-4 p.m. ET headlines.',
+            'A weekly average can give Monday’s forecast a glimpse of Friday.',
+            'I fit each window using only dates before the forecast day.',
+            'The first windows have less history. Checking a market close also requires the time of day.',
         ),
         'fig2_caption': 'Each stage checks its input before passing the result along. The training cutoff moves with the forecast date.',
         'compare_lead': 'Move the cutoff and watch which dates enter training.',
-        'verified_lead': 'The CLI enforces schema checks between sentiment, correlation and signal stages, and the static browser demo replays bundled fixtures without AWS credentials.',
+        'verified_lead': 'The browser replays a saved example. In the command-line pipeline, each step checks the previous file before reading it.',
         'notes': (
             ('blog-newspulse-cs310.html', 'The last headline before the cutoff', 48),
             ('blog-newspulse-02-keep-the-run-together.html', 'Keeping a backtest together', 49),
@@ -1315,13 +1313,13 @@ CASE_META = {
             'Keeping product fit separate from contact quality preserves strong buyers on the shortlist while flagging stale emails for human verification.'
         ),
         'tradeoff': (
-            'Rank prospective buyers with one blended score combining product keywords and email count.',
-            'Score product fit, buyer identity and contact freshness on three separate axes with source URLs and mandatory human sign-off.',
-            'Reviewers verify flagged contacts manually before outreach rather than running automated bulk email sends.',
+            'Ten stale addresses can push a weak lead ahead of a better match.',
+            'I score the product fit, buyer identity and contact freshness separately.',
+            'A promising buyer with an old address stays on the list. A person still needs to check the contact.',
         ),
         'fig2_caption': 'Records from five providers feed a shortlist. A source link lets reviewers check a contact before approving a draft.',
         'compare_lead': 'Compare a ranking based on counts with a review of each contact.',
-        'verified_lead': 'I built the weighted proof-of-concept scorecard, review dashboard, CSV templates and CRM field mappings on sample records; live sales outcomes stayed outside scope.',
+        'verified_lead': 'I used sample records to test the scorecard, review screen and CRM field mapping. The demo ends at human review.',
         'notes': (
             ('blog-email-02-sha256-approval.html', 'One word after approval', 26),
             ('blog-universal-email-mcp.html', 'A draft and a missing reply', 25),
@@ -1705,6 +1703,48 @@ def _pop_section(html, pattern):
     return match.group(0), html[:match.start()] + html[match.end():]
 
 
+def _book_order_example():
+    """A small counterexample, separate from the scored runs above it."""
+    controls, results = [], []
+    for copies in (1, 2, 3):
+        word = 'copy' if copies == 1 else 'copies'
+        checked = ' checked' if copies == 1 else ''
+        controls.append(
+            f'<label><input type="radio" name="copies" value="{copies}"{checked}>'
+            f'{copies} {word}</label>'
+        )
+        rows = []
+        for label, charges in (('Once per order', 1), ('Once per copy', copies)):
+            tiles = ''.join(
+                f'<span class="print-copy{"" if i < charges else " gap"}">'
+                f'{"−$5" if i < charges else "?"}</span>' for i in range(copies)
+            )
+            profit = copies * 12 - charges * 5
+            rows.append(
+                f'<div class="print-row"><span>{label}</span>'
+                f'<span class="print-copies" aria-hidden="true">{tiles}</span>'
+                f'<strong>${profit}</strong></div>'
+            )
+        explanation = (
+            'Both give $7. A one-copy test would pass either formula.'
+            if copies == 1 else
+            f'The first formula misses {copies - 1} printing {"charge" if copies == 2 else "charges"}. '
+            f'Profit looks ${(copies - 1) * 5} too high.'
+        )
+        results.append(
+            f'<div class="print-result" data-copies="{copies}">{"".join(rows)}'
+            f'<p>{explanation}</p></div>'
+        )
+    return (
+        '<fieldset class="print-order" id="printing-cost">'
+        '<legend>How many copies?</legend>'
+        f'<div class="print-choices">{"".join(controls)}</div>'
+        '<div class="print-head"><span>Printing cost</span><span>Profit</span></div>'
+        f'<div aria-live="polite" aria-atomic="true">{"".join(results)}</div>'
+        '</fieldset>'
+    )
+
+
 def _render_tradeoff_strip(meta):
     tradeoff = meta.get('tradeoff')
     if not tradeoff:
@@ -1945,6 +1985,7 @@ def revise(text, slug, work):
         '<header class="tagline"><span class="tag">Example</span>'
         f'<span class="tagline-hint">{escape(meta["example_label"])}</span></header>'
         f'<p class="passage-lead">{escape(meta["example_lead"])}</p>'
+        f'{_book_order_example() if slug == "qwen-tool-call-controller" else ""}'
         f'{fig1_html}'
         '</section>'
 

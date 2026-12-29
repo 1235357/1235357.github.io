@@ -225,7 +225,7 @@ RESUME_CASE_STUDIES = (
         'period': 'Fall 2026',
         'metrics': (
             ('0 / 7', 'Direct prompts', GREEN),
-            ('7 / 7', 'Controller, including correct refusals', BLUE),
+            ('7 / 7', 'Controller, including one refusal', BLUE),
             ('7 / 10', 'New tasks', ORANGE),
         ),
         'actions': (
@@ -233,8 +233,8 @@ RESUME_CASE_STUDIES = (
         ),
         'figure': {
             'stem': 'qwen-controller-handle-vs-order-bug',
-            'heading': 'Python handle execution vs. per-order formula bugs',
-            'caption': 'Column handles lifted the first seven tasks from 0/7 to 7/7, while held-out multi-item pricing exposed planning errors with zero tool crashes.',
+            'heading': 'Where the controller stops checking',
+            'caption': 'The first seven tasks compare two complete setups. The book example isolates one mistake from the new tasks using made-up prices.',
             'requires_file': True,
         },
         'decisions': (

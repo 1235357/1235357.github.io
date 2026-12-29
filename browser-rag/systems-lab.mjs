@@ -140,13 +140,16 @@ export function computeStrataMoe({
       totalVramMiB,
     },
     fitsVram,
+    cacheTokensK: { gpu: residentKvK, host: ctxK - residentKvK },
+    hostCacheMiB: (ctxK - residentKvK) * kvPerKMiB,
     ddr5KvGiB,
+    rateSource: fitsVram ? 'illustrative assumptions' : 'unavailable: budget exceeded',
     hotHitRatePct: Number((hotHitRate * 100).toFixed(1)),
     coldMissPenaltyMs,
-    strataTps,
-    llamaCppTps,
-    speedupRatio: Number((strataTps / Math.max(1, llamaCppTps)).toFixed(2)),
-    ttftSavedPct,
+    strataTps: fitsVram ? strataTps : null,
+    llamaCppTps: fitsVram ? llamaCppTps : null,
+    speedupRatio: fitsVram ? Number((strataTps / Math.max(1, llamaCppTps)).toFixed(2)) : null,
+    ttftSavedPct: fitsVram ? ttftSavedPct : null,
   };
 }
 
@@ -460,22 +463,29 @@ if (typeof document !== 'undefined') {
       mtpAcceptPct: state.mtpAcceptPct,
     });
 
+    const { gpu, host } = res.cacheTokensK;
+    const bar = (key, count) => {
+      document.getElementById(key).style.width = (count / 262 * 100) + '%';
+    };
+    bar('sl-cache-device', gpu);
+    bar('sl-cache-host', host);
+    const amount = value => value.toLocaleString('en-US');
+    document.getElementById('sl-cache-one').textContent = 'GPU · ' + gpu + 'K tokens';
+    document.getElementById('sl-cache-two').textContent = 'System memory · ' + (host ? host + 'K' : '0') + ' tokens';
+    const left = res.vramBudgetMiB - res.breakdownMiB.totalVramMiB;
     document.getElementById('sl-strata-kpis').replaceChildren(
-      chip(`VRAM: ${res.breakdownMiB.totalVramMiB.toLocaleString()} / ${res.vramBudgetMiB.toLocaleString()} MiB`, res.fitsVram ? 'sl-chip-ok' : 'sl-chip-danger'),
-      chip(`DDR5 Spill KV: ${res.ddr5KvGiB} GiB`, 'sl-chip-ikb'),
-      chip(`Hot-Expert Hit: ${res.hotHitRatePct}%`),
-      chip(`Modeled Strata: ${res.strataTps} tok/s (${res.speedupRatio}x against scenario baseline)`, 'sl-chip-ok'),
-      chip(`Modeled TTFT savings: ${res.ttftSavedPct}%`, 'sl-chip-warn'),
+      chip(amount(Math.abs(left)) + (left < 0 ? ' MiB over budget' : ' MiB left on GPU'), res.fitsVram ? 'sl-chip-ok' : 'sl-chip-danger'),
+      chip('Cache in system memory · ' + (res.hostCacheMiB < 1024 ? res.hostCacheMiB + ' MiB' : res.ddr5KvGiB + ' GiB'), 'sl-chip-ikb'),
     );
 
     const vHost = document.getElementById('sl-strata-vram-svg');
-    const W = 520, H = 96;
+    const W = 520, H = 66;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Strata VRAM budget breakdown' });
     svg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
     const segs = [
-      { label: 'Active Wts', val: res.breakdownMiB.baseActiveWeightsMiB, fill: '#002fa7' },
-      { label: 'Hot Experts', val: res.breakdownMiB.hotExpertsMiB, fill: '#ff6b35' },
-      { label: 'Resident KV', val: res.breakdownMiB.residentKvMiB, fill: '#4a6400' },
+      { label: 'Base weights', val: res.breakdownMiB.baseActiveWeightsMiB, fill: '#002fa7' },
+      { label: 'Active experts', val: res.breakdownMiB.hotExpertsMiB, fill: '#ff6b35' },
+      { label: 'GPU cache', val: res.breakdownMiB.residentKvMiB, fill: '#4a6400' },
       { label: 'Overhead', val: res.breakdownMiB.overheadMiB, fill: '#737370' },
     ];
     const scale = (W - 24) / Math.max(res.vramBudgetMiB, res.breakdownMiB.totalVramMiB);
@@ -487,26 +497,37 @@ if (typeof document !== 'undefined') {
     });
     const limX = 12 + res.vramBudgetMiB * scale;
     svg.append(svgEl('line', { x1: limX.toFixed(1), y1: 12, x2: limX.toFixed(1), y2: 56, stroke: '#b91c1c', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
-    svg.append(svgEl('text', { x: 12, y: 78, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', fill: '#0a0a0a' },
-      `Wts ${res.breakdownMiB.baseActiveWeightsMiB} + Exp ${res.breakdownMiB.hotExpertsMiB} + KV ${res.breakdownMiB.residentKvMiB} + Misc ${res.breakdownMiB.overheadMiB} = ${res.breakdownMiB.totalVramMiB} MiB`));
+    document.getElementById('sl-vram-caption').textContent =
+      amount(res.breakdownMiB.totalVramMiB) + ' MiB needed. The dashed line marks the limit.';
     vHost.replaceChildren(svg);
-
-    const tHost = document.getElementById('sl-strata-tps-svg');
-    const tSvg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Strata vs llama.cpp throughput' });
-    tSvg.append(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
-    const maxTps = Math.max(250, res.strataTps, res.llamaCppTps);
-    const bars = [
-      { label: 'Strata (MoE+MTP-4)', val: res.strataTps, fill: '#002fa7', y: 18 },
-      { label: 'Naive llama.cpp', val: res.llamaCppTps, fill: '#737370', y: 54 },
-    ];
-    bars.forEach(b => {
-      const bw = (b.val / maxTps) * 235;
-      tSvg.append(svgEl('text', { x: 10, y: b.y + 15, 'font-size': 11.5, 'font-family': 'Manrope, sans-serif', 'font-weight': 700, fill: '#0a0a0a' }, b.label));
-      tSvg.append(svgEl('rect', { x: 162, y: b.y, width: bw.toFixed(1), height: 22, fill: b.fill }));
-      tSvg.append(svgEl('text', { x: (168 + bw).toFixed(1), y: b.y + 15, 'font-size': 11.5, 'font-family': 'Cascadia Code, monospace', 'font-weight': 700, fill: '#0a0a0a' }, `${b.val} tok/s`));
+    const pairs = segs.flatMap(({ label, val, fill }) => {
+      const key = document.createElement('dt');
+      key.textContent = label;
+      key.style.borderInlineStart = '.7em solid ' + fill;
+      const value = document.createElement('dd');
+      value.textContent = amount(val) + ' MiB';
+      return [key, value];
     });
-    tHost.replaceChildren(tSvg);
-
+    document.getElementById('sl-memory-parts').replaceChildren(...pairs);
+    const tHost = document.getElementById('sl-strata-tps-svg');
+    const rates = [
+      ['With draft tokens', res.strataTps],
+      ['Example baseline', res.llamaCppTps],
+    ];
+    if (res.fitsVram) {
+      tHost.replaceChildren(...rates.map(([name, value]) => {
+        const row = document.createElement('div');
+        row.textContent = name + ' · ' + value + ' tokens/s';
+        const gauge = document.createElement('progress');
+        gauge.setAttribute('aria-hidden', 'true');
+        gauge.max = Math.max(250, res.strataTps, res.llamaCppTps);
+        gauge.value = value;
+        row.append(gauge);
+        return row;
+      }));
+    } else {
+      tHost.textContent = 'Reduce the number of expert slots. These settings exceed the GPU budget.';
+    }
     writeJson(2, res);
     markDone(2, performance.now() - t0);
   }

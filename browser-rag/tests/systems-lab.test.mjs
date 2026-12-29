@@ -130,3 +130,27 @@ test('systems-lab.html obeys strict CSP, zero inline code, and swiss-ikb Qingzhi
     assert.ok(html.includes(`id="${id}"`), `Missing ${id}`);
   }
 });
+
+test('A longer prompt fills the host budget only after the GPU cache is full', () => {
+  const at = contextK => computeStrataMoe({ contextK, kvDtype: 'INT8', hotExpertSlots: 192 });
+  assert.deepEqual(at(8).cacheTokensK, { gpu: 8, host: 0 });
+  assert.deepEqual(at(32).cacheTokensK, { gpu: 32, host: 0 });
+  assert.deepEqual(at(34).cacheTokensK, { gpu: 32, host: 2 });
+  assert.equal(at(32).ddr5KvGiB, 0);
+  assert.equal(at(34).hostCacheMiB, 148);
+  assert.equal(at(262).ddr5KvGiB, 16.62);
+  assert.equal(at(32).breakdownMiB.residentKvMiB, 2368);
+  assert.equal(at(262).breakdownMiB.totalVramMiB, at(32).breakdownMiB.totalVramMiB);
+});
+
+test('The lab withholds modeled throughput for a memory budget it cannot meet', () => {
+  const under = computeStrataMoe({ hotExpertSlots: 240 });
+  const over = computeStrataMoe({ hotExpertSlots: 241 });
+  assert.equal(under.vramBudgetMiB - under.breakdownMiB.totalVramMiB, 16);
+  assert.equal(over.vramBudgetMiB - over.breakdownMiB.totalVramMiB, -46);
+  assert.equal(over.fitsVram, false);
+  for (const key of ['strataTps', 'llamaCppTps', 'speedupRatio', 'ttftSavedPct']) {
+    assert.equal(over[key], null);
+    assert.equal(typeof under[key], 'number');
+  }
+});

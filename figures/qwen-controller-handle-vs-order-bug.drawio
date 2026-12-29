@@ -1,31 +1,31 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="qwen-controller-handle-vs-order-bug" name="Handle loop vs. order math">
-    <mxGraphModel dx="700" dy="538" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="538" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="Handle loop vs. order math" diagramDescription="CS 461 Qwen2.5-3B tool-call controller trace. Storing table columns under Python handles lifted the 7 original tasks from 0/7 to 7/7 (including 1 refusal). On 10 new tasks (7/10), three books at $12 with $5 printing per copy returned $31 instead of $21 with zero tool errors.">
+  <diagram id="qwen-controller-handle-vs-order-bug" name="One cost or three?">
+    <mxGraphModel dx="700" dy="538" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="538" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="One cost or three?" diagramDescription="Qwen2.5-3B passed 0/7 tasks with a prompt alone and 7/7 with the Python tools and controller, including one required refusal. On ten new tasks, three answers were wrong even though each tool ran. Illustrative prices show why a per-copy cost matters.">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="Handle loop vs. order math" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=32;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="title" value="One cost or three?" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=32;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="14" width="468" height="48" as="geometry" />
         </mxCell>
-        <mxCell id="tag" value="CS 461 trace" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=23;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="tag" value="CS 461" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=23;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="506" y="18" width="170" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="sub" value="Qwen2.5-3B weights stay fixed; Python runs the math." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="sub" value="I kept Qwen2.5-3B fixed across both runs." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="66" width="652" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="h1" value="A · Handle controller (0/7 to 7/7)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="h1" value="A · Same seven tasks" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="112" width="652" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="qwen" value="Qwen JSON&lt;br&gt;load_col" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=23;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="qwen" value="Prompt only&lt;br&gt;0 / 7 pass" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=23;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="158" width="188" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="handle" value="Handle h1&lt;br&gt;40 prices" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="handle" value="Add tools&lt;br&gt;+ controller" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="256" y="158" width="188" height="82" as="geometry" />
         </mxCell>
         <mxCell id="pass7" value="7 / 7 pass&lt;br&gt;1 refusal" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=23;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="488" y="158" width="188" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="h2" value="B · Held-out bug: 3 books at $12, $5 print" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=24;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="h2" value="B · Example with made-up prices for 3 books" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=24;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="256" width="652" height="38" as="geometry" />
         </mxCell>
         <mxCell id="lbl_bad" value="Per order" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
@@ -34,7 +34,7 @@
         <mxCell id="bad_eq" value="12 × 3 − 5 = $31" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=25;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="174" y="306" width="292" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="bad_out" value="0 tool errors&lt;br&gt;$10 high" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=21;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="bad_out" value="2 costs missed&lt;br&gt;$10 high" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=21;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="494" y="306" width="182" height="74" as="geometry" />
         </mxCell>
         <mxCell id="lbl_ok" value="Per copy" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
@@ -43,10 +43,10 @@
         <mxCell id="ok_eq" value="(12 − 5) × 3 = $21" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=25;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="174" y="398" width="292" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="ok_out" value="Expected&lt;br&gt;$21 net" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=22;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="ok_out" value="All 3 costs&lt;br&gt;$21 net" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=22;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="494" y="398" width="182" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="foot" value="New tasks: 7 / 10 passed; tasks 4, 5 and 7 missed the formula plan." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="foot" value="New tasks · 7/10 passed. All three misses ran without tool errors." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="488" width="652" height="34" as="geometry" />
         </mxCell>
         <mxCell id="qwen_to_handle" source="qwen" target="handle" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">

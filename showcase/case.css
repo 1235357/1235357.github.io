@@ -893,3 +893,46 @@ html:has(.sketch-dialog[open]){overflow:hidden}
 .technical-figures>summary{color:var(--blue);font-weight:600;cursor:pointer;padding-block:.75em}
 .technical-figures>summary:hover{text-decoration:underline;text-underline-offset:.24em}
 .technical-figures>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Native radios let the reader change the input even without a script. */
+.project-brief-page .print-order{
+  min-inline-size:0;margin:1rem 0 1.25rem;padding:.6rem clamp(.55rem,2vw,1.25rem) 1rem;
+  border:1px solid var(--line);border-radius:1rem;background:var(--paper);color:var(--ink);
+  font:480 1rem/1.45 var(--ui);font-variant-numeric:tabular-nums;
+}
+.print-order legend{padding-inline:.36rem;font-weight:620}
+.print-choices,.print-copies{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.print-choices label{
+  display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:44px;
+  flex:1 1 auto;border:1px solid var(--line);border-radius:.75rem;cursor:pointer;
+}
+.print-choices input{accent-color:var(--blue);margin:0}
+.print-choices label:has(:checked){background:var(--blue-wash);border-color:var(--blue);color:var(--blue)}
+.print-choices input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.print-head{display:flex;justify-content:space-between;margin-top:1rem;color:var(--gray);font-size:.86rem}
+.print-result{display:none}
+.print-order:has([value="1"]:checked) [data-copies="1"],
+.print-order:has([value="2"]:checked) [data-copies="2"],
+.print-order:has([value="3"]:checked) [data-copies="3"]{display:block}
+.print-row{
+  display:grid;align-items:center;grid-template-columns:minmax(7.5em,1fr) 1.4fr auto;
+  gap:.35rem;border-top:1px solid var(--line);padding-block:.57rem;
+}
+.print-row strong{font-size:1.24em;color:var(--blue)}
+.print-copy{
+  display:grid;place-items:center;width:2.55em;aspect-ratio:1/1.16;border-radius:.2rem .5rem .5rem .2rem;
+  font-weight:590;border:1px solid var(--role-e-rule);border-left-width:3px;background:var(--role-e-bg);
+}
+.print-copy.gap{background:transparent;border:1.5px dashed currentColor;color:var(--gray)}
+.project-brief-page .print-result p{margin:.45rem 0 0;line-height:1.42;font-size:1em}
+@media(max-width:32rem){
+  .project-brief-page .print-order{font-size:.93rem}
+  .print-row{grid-template-columns:1fr auto}
+  .print-copies{grid-row:2}
+  .print-row strong{grid-column:2;grid-row:1/3}
+}
+@supports not selector(:has(*)){
+  .print-choices{display:none}
+  .print-result{display:block}
+  .print-result::before{content:attr(data-copies) " × $12"}
+}

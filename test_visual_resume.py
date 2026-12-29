@@ -475,6 +475,27 @@ class Delivery(unittest.TestCase):
         self.assertIn('Tuesday to Friday', window['steps'][0][1])
         self.assertIn('four days', window['text'])
 
+    def test_printing_example_is_distinct_from_the_graded_runs(self):
+        html = self.read('projects/qwen-tool-call-controller.html')
+        self.assertIn('Illustration · printing a book', html)
+        self.assertIn('one required refusal', html)
+        self.assertEqual(html.count('id="printing-cost"'), 1)
+        self.assertEqual(html.count('name="copies"'), 3)
+        self.assertIn('name="copies" value="1" checked', html)
+        for count, expected in ((1, [7, 7]), (2, [19, 14]), (3, [31, 21])):
+            panel = html.split(f'data-copies="{count}">', 1)[1].split('<p>', 1)[0]
+            self.assertEqual([int(v) for v in re.findall(r'<strong>\$(\d+)</strong>', panel)], expected)
+            self.assertEqual(panel.count('class="print-copy gap"'), count - 1)
+        self.assertNotIn('Eliminated syntax', html)
+        self.assertNotIn('Column handles lifted', html)
+
+    def test_room_search_keeps_both_path_limits(self):
+        html = self.read('projects/weflow-harness.html')
+        self.assertIn('keyword path', html)
+        self.assertIn('first 40', html)
+        self.assertNotIn('zero private DM leaks', html)
+        self.assertNotIn('id="printing-cost"', html)
+
     def test_drawing_sources(self):
         from case_copy import CASES
         stems = ['orbit'] + [slug for slug in CASES] + [f'{slug}-flow' for slug in CASES]

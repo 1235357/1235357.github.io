@@ -448,3 +448,22 @@ main .lab-return a:last-child { margin-inline-start: auto; color: var(--muted); 
   main .lab-return a { font-size: .9rem; }
   main .lab-return a:last-child { margin-inline-start: 0; }
 }
+
+.sl-cache{margin:0 0 1rem}
+.sl-cache figcaption,#sl-cell-strata .sl-subcard h3{font:700 1rem/1.35 var(--ui);margin:0}
+.sl-cache-rail{display:flex;background:var(--line-subtle);height:1.1rem;margin:.65rem 0}
+#sl-cache-device,#sl-cache-one::before{background:var(--accent)}
+#sl-cache-host,#sl-cache-two::before{background:repeating-linear-gradient(120deg,#29685b 0 5px,#6da893 5px 8px)}
+.sl-cache-key{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;font:650 .93rem/1.45 var(--ui);font-variant-numeric:tabular-nums}
+.sl-cache-key span::before{content:"";display:inline-block;width:.78rem;height:.78rem;margin-right:.38rem}
+.sl-cache .sl-hint{font-size:.92rem;margin:.45rem 0}
+.sl-cache details{padding-block:.1rem}
+.sl-cache details[open]{padding-bottom:1rem}
+#sl-memory-parts{margin:.6rem 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.42rem;font-size:.94rem}
+#sl-memory-parts dt{padding-inline-start:.45rem}
+#sl-memory-parts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#sl-cell-strata .sl-seg-btn,#sl-cell-strata summary{min-height:44px}
+#sl-cell-strata input[type=range]{min-height:30px}
+#sl-strata-vram-svg svg{min-width:0}
+#sl-strata-tps-svg progress{display:block;width:100%;accent-color:var(--accent);margin-block:.25rem .85rem}
+@media(forced-colors:active){.sl-cache-rail span{border:1px solid CanvasText}}
