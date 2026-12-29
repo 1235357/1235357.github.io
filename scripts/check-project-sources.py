@@ -9,16 +9,16 @@ import sys
 
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
-    "1235357/agent-delivery-handbook": ("16d1312b2e", "51 notes, Qwen counterexample, WeFlow replay and updated report links"),
-    "Spartina-Technology/agent-continue": ("273528d3dc", "v6.8.3 optional SSH reconnection, multi-site scheduling and responsive diagrams"),
-    "1235357/weflow-harness": ("c1d4c72d63", "keyword batch experiment, article reading and role permissions"),
-    "1235357/nvidia-financial-rag": ("f5b2e34", "annual facts and generated answers"),
-    "1235357/zebra-public-site-archive": ("0036a4407f", "practicum reports, version selection and historical replay"),
-    "1235357/zebra-techdocs-practicum": ("1fbbca5071", "Dec 27 census: 1,439 screened individually, 905 in scope"),
-    "1235357/zebra-techdocs-research-harness": ("b49c4cd46e", "v1.2.0 source; check the Chrome Web Store listing separately"),
-    "1235357/cs496-evidence-agent": ("55c6c1b", "Python checks and side panel snapshot"),
-    "1235357/debate-engine": ("b08289d833", "reply counts, readable critiques and verdicts"),
-    "1235357/Interactive-Visual-Scheduler-Simulator": ("4de45e882b", "CPU intervals and team credits"),
+    "1235357/agent-delivery-handbook": ("08a6545549", "51 notes, Qwen counterexample, WeFlow replay and updated report links"),
+    "Spartina-Technology/agent-continue": ("8a987e4005", "v6.8.3 optional SSH reconnection, multi-site scheduling and responsive diagrams"),
+    "1235357/weflow-harness": ("fd01fb90f5", "operator guards, keyword batch experiment, article reading and role permissions"),
+    "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),
+    "1235357/zebra-public-site-archive": ("66081396b4", "practicum reports, visual decision strips, version selection and historical replay"),
+    "1235357/zebra-techdocs-practicum": ("b56e47974a", "Dec 27 census: 1,439 screened individually, 905 in scope"),
+    "1235357/zebra-techdocs-research-harness": ("ac245fdf74", "v1.2.0 source; check the Chrome Web Store listing separately"),
+    "1235357/cs496-evidence-agent": ("bb5d08cfc4", "Kleene precondition gate diagram, Python checks and side panel snapshot"),
+    "1235357/debate-engine": ("cb19f76c91", "quorum-vs-readable gate diagram, reply counts, readable critiques and verdicts"),
+    "1235357/Interactive-Visual-Scheduler-Simulator": ("82ad2dce06", "dispatch contrast diagram, CPU intervals and team credits"),
 }
 
 

@@ -276,8 +276,8 @@ XGR_UNIT_DATA: dict[str, dict] = {
             ),
             "pm": (
                 "Drafts are labeled unverified until an independent check confirms the claimed "
-                "number matches the exact row, duration, and unit in the cited source—not just "
-                "valid JSON syntax."
+                "number matches the exact row, duration, and unit in the cited source rather than "
+                "valid JSON syntax alone."
             ),
             "engineer": (
                 "Flattened PDF columns with repeated dates, or subtle arithmetic done inside model "

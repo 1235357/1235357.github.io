@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
+  <diagram id="sales-lead-scorecard-decoupling" name="Product fit vs. contact quality">
+    <mxGraphModel dx="700" dy="538" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="538" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="Product fit vs. contact quality" diagramDescription="Sales Lead Review university-industry prototype. Comparing five lead providers side by side: blending contact count into product fit ranks 10 outdated emails above 1 current address, whereas separating product fit, buyer identity, and contact quality keeps strong buyers visible.">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Product fit vs. contact quality" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=31;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="476" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="tag" value="5 providers" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=23;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="510" y="18" width="166" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Keep strong buyers visible when an email list goes stale." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="66" width="652" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="A · Blended contact-count score (what breaks)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#9e3b28;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="112" width="652" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="prov_a" value="Provider A&lt;br&gt;10 old emails" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#7d5612;fillColor=#f8f4ea;fontFamily=Arial;fontSize=21;fontColor=#7d5612;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="158" width="188" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="blend" value="Add email&lt;br&gt;count" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=22;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="158" width="188" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="bad_rk" value="Ranked #1&lt;br&gt;unreachable" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=22;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="158" width="188" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="B · Separate 3-check prototype scorecard" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=25;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="254" width="652" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="fit" value="Product fit&lt;br&gt;+ source URL" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=21;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="304" width="188" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="contact" value="Contact check&lt;br&gt;1 current" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=21;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="304" width="188" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="short" value="Shortlisted" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=23;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="304" width="188" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="stale" value="10 stale&lt;br&gt;flagged" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#7d5612;fillColor=#f8f4ea;fontFamily=Arial;fontSize=22;fontColor=#7d5612;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="396" width="188" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="crm" value="Export CSV&lt;br&gt;field map" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=22;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="396" width="188" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="human" value="Human review" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=22;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="396" width="188" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Prototype review dashboard; no automated outreach is sent." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="488" width="652" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="prov_a_to_blend" source="prov_a" target="blend" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="blend_to_bad_rk" source="blend" target="bad_rk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fit_to_contact" source="fit" target="contact" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="contact_to_short" source="contact" target="short" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stale_to_crm" source="stale" target="crm" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="crm_to_human" source="crm" target="human" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

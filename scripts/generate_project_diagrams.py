@@ -1488,6 +1488,148 @@ def build_qwen_kv_speculative_serving() -> DiagramDoc:
                       (_trace_arrow("arrive", "start"),), description)
 
 
+def build_qwen_controller_handle_vs_order() -> DiagramDoc:
+    stem = "qwen-controller-handle-vs-order-bug"
+    title = "Handle loop vs. order math"
+    description = (
+        "CS 461 Qwen2.5-3B tool-call controller trace. Storing table columns under Python handles "
+        "lifted the 7 original tasks from 0/7 to 7/7 (including 1 refusal). On 10 new tasks (7/10), "
+        "three books at $12 with $5 printing per copy returned $31 instead of $21 with zero tool errors."
+    )
+    vertices = (
+        _trace_text("title", title, 24, 14, 468, 48, 32),
+        _trace_text("tag", "CS 461 trace", 506, 18, 170, 40, 23, BLUE, "center"),
+        _trace_text("sub", "Qwen2.5-3B weights stay fixed; Python runs the math.", 24, 66, 652, 36, 23),
+        _trace_text("h1", "A · Handle controller (0/7 to 7/7)", 24, 112, 652, 38, 25, BLUE),
+        _trace_box("qwen", "Qwen JSON<br>load_col", 24, 158, 188, 82, BLUE, "#ebf0fc", 23),
+        _trace_box("handle", "Handle h1<br>40 prices", 256, 158, 188, 82, INK, "#ffffff", 23),
+        _trace_box("pass7", "7 / 7 pass<br>1 refusal", 488, 158, 188, 82, "#155e4a", "#eef6f3", 23),
+        _trace_text("h2", "B · Held-out bug: 3 books at $12, $5 print", 24, 256, 652, 38, 24, BLUE),
+        _trace_text("lbl_bad", "Per order", 24, 306, 140, 74, 23),
+        _trace_box("bad_eq", "12 × 3 − 5 = $31", 174, 306, 292, 74, "#9e3b28", "#faf1ef", 25),
+        _trace_box("bad_out", "0 tool errors<br>$10 high", 494, 306, 182, 74, "#9e3b28", "#faf1ef", 21),
+        _trace_text("lbl_ok", "Per copy", 24, 398, 140, 74, 23),
+        _trace_box("ok_eq", "(12 − 5) × 3 = $21", 174, 398, 292, 74, "#155e4a", "#eef6f3", 25),
+        _trace_box("ok_out", "Expected<br>$21 net", 494, 398, 182, 74, "#155e4a", "#eef6f3", 22),
+        _trace_text("foot", "New tasks: 7 / 10 passed; tasks 4, 5 and 7 missed the formula plan.", 24, 488, 652, 34, 20),
+    )
+    edges = (
+        _trace_arrow("qwen", "handle"),
+        _trace_arrow("handle", "pass7"),
+        _trace_arrow("bad_eq", "bad_out"),
+        _trace_arrow("ok_eq", "ok_out"),
+    )
+    return DiagramDoc(stem, stem, title, 700, 538, vertices, edges, description)
+
+
+def build_artisk_shared_intake_citation_gate() -> DiagramDoc:
+    stem = "artisk-shared-intake-citation-gate"
+    title = "Shared history & citation gate"
+    description = (
+        "Artisk internship workflow. Four React and TypeScript specialist views read one shared case "
+        "history backed by a 180-node, 571-edge concept graph. A citation check withholds draft cards "
+        "that lack a source node ID."
+    )
+    vertices = (
+        _trace_text("title", title, 24, 14, 480, 48, 31),
+        _trace_text("tag", "Artisk UI", 514, 18, 162, 40, 23, "#155e4a", "center"),
+        _trace_text("sub", "Four React/TS views share one intake state (180 nodes).", 24, 66, 652, 36, 23),
+        _trace_text("h1", "A · Specialist handoff without re-asking", 24, 112, 652, 38, 25, BLUE),
+        _trace_box("v1", "1 · Intake<br>May 12 docs", 24, 158, 188, 82, BLUE, "#ebf0fc", 22),
+        _trace_box("v23", "2–3 · Triage<br>State shared", 256, 158, 188, 82, INK, "#ffffff", 22),
+        _trace_box("v4", "4 · Follow-up<br>Ask next date", 488, 158, 188, 82, "#155e4a", "#eef6f3", 21),
+        _trace_text("h2", "B · Concept-graph citation guard (571 edges)", 24, 256, 652, 38, 24, BLUE),
+        _trace_box("no_id", "Draft card<br>cite: none", 24, 306, 188, 74, "#7d5612", "#f8f4ea", 22),
+        _trace_box("guard1", "Citation<br>ID check", 256, 306, 188, 74, INK, "#ffffff", 22),
+        _trace_box("block", "Withheld", 488, 306, 188, 74, "#9e3b28", "#faf1ef", 25),
+        _trace_box("has_id", "Draft card<br>node_42", 24, 398, 188, 74, BLUE, "#ebf0fc", 22),
+        _trace_box("guard2", "Citation<br>ID check", 256, 398, 188, 74, INK, "#ffffff", 22),
+        _trace_box("allow", "Reviewable", 488, 398, 188, 74, "#155e4a", "#eef6f3", 24),
+        _trace_text("foot", "41 team checks cover view handoff contracts and citation rules.", 24, 488, 652, 34, 20),
+    )
+    edges = (
+        _trace_arrow("v1", "v23"),
+        _trace_arrow("v23", "v4"),
+        _trace_arrow("no_id", "guard1"),
+        _trace_arrow("guard1", "block"),
+        _trace_arrow("has_id", "guard2"),
+        _trace_arrow("guard2", "allow"),
+    )
+    return DiagramDoc(stem, stem, title, 700, 538, vertices, edges, description)
+
+
+def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
+    stem = "spartina-studio-3d-pbr-verification"
+    title = "Lighting cues vs. mold height"
+    description = (
+        "Spartina Studio PRs #97–#99 verification design. Because a lighting or contact-shadow edit "
+        "can make the raised camera rim look taller when mesh geometry is unchanged, viewer lighting "
+        "checks and camera-opening geometry checks run independently."
+    )
+    vertices = (
+        _trace_text("title", title, 24, 14, 476, 48, 31),
+        _trace_text("tag", "PRs #97–#99", 510, 18, 166, 40, 23, "#155e4a", "center"),
+        _trace_text("sub", "A shadow change can make an unchanged rim look taller.", 24, 66, 652, 36, 23),
+        _trace_text("h1", "A · Coupled screenshot check (fragile)", 24, 112, 652, 38, 25, "#9e3b28"),
+        _trace_box("lit_chg", "Soft shadow<br>tuned", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 22),
+        _trace_box("px_diff", "Single pixel<br>diff gate", 256, 158, 188, 80, INK, "#ffffff", 22),
+        _trace_box("false_f", "False mold<br>failure", 488, 158, 188, 80, "#9e3b28", "#faf1ef", 22),
+        _trace_text("h2", "B · Separate viewer and geometry checks", 24, 254, 652, 38, 25, "#155e4a"),
+        _trace_box("tilt", "Tilt −22°<br>PBR glare", 24, 304, 188, 74, BLUE, "#ebf0fc", 22),
+        _trace_box("v_test", "Viewer<br>controls", 256, 304, 188, 74, INK, "#ffffff", 22),
+        _trace_box("v_ok", "Glare moves", 488, 304, 188, 74, "#155e4a", "#eef6f3", 23),
+        _trace_box("mesh", "Camera lip<br>mesh bounds", 24, 396, 188, 74, BLUE, "#ebf0fc", 21),
+        _trace_box("g_test", "Geometry<br>check", 256, 396, 188, 74, INK, "#ffffff", 22),
+        _trace_box("g_ok", "Rim fixed", 488, 396, 188, 74, "#155e4a", "#eef6f3", 23),
+        _trace_text("foot", "Shoppers tilt the 3D preview; physical fit still uses a real sample.", 24, 488, 652, 34, 20),
+    )
+    edges = (
+        _trace_arrow("lit_chg", "px_diff"),
+        _trace_arrow("px_diff", "false_f"),
+        _trace_arrow("tilt", "v_test"),
+        _trace_arrow("v_test", "v_ok"),
+        _trace_arrow("mesh", "g_test"),
+        _trace_arrow("g_test", "g_ok"),
+    )
+    return DiagramDoc(stem, stem, title, 700, 538, vertices, edges, description)
+
+
+def build_sales_lead_scorecard_decoupling() -> DiagramDoc:
+    stem = "sales-lead-scorecard-decoupling"
+    title = "Product fit vs. contact quality"
+    description = (
+        "Sales Lead Review university-industry prototype. Comparing five lead providers side by side: "
+        "blending contact count into product fit ranks 10 outdated emails above 1 current address, "
+        "whereas separating product fit, buyer identity, and contact quality keeps strong buyers visible."
+    )
+    vertices = (
+        _trace_text("title", title, 24, 14, 476, 48, 31),
+        _trace_text("tag", "5 providers", 510, 18, 166, 40, 23, "#155e4a", "center"),
+        _trace_text("sub", "Keep strong buyers visible when an email list goes stale.", 24, 66, 652, 36, 23),
+        _trace_text("h1", "A · Blended contact-count score (what breaks)", 24, 112, 652, 38, 25, "#9e3b28"),
+        _trace_box("prov_a", "Provider A<br>10 old emails", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 21),
+        _trace_box("blend", "Add email<br>count", 256, 158, 188, 80, INK, "#ffffff", 22),
+        _trace_box("bad_rk", "Ranked #1<br>unreachable", 488, 158, 188, 80, "#9e3b28", "#faf1ef", 22),
+        _trace_text("h2", "B · Separate 3-check prototype scorecard", 24, 254, 652, 38, 25, "#155e4a"),
+        _trace_box("fit", "Product fit<br>+ source URL", 24, 304, 188, 74, BLUE, "#ebf0fc", 21),
+        _trace_box("contact", "Contact check<br>1 current", 256, 304, 188, 74, INK, "#ffffff", 21),
+        _trace_box("short", "Shortlisted", 488, 304, 188, 74, "#155e4a", "#eef6f3", 23),
+        _trace_box("stale", "10 stale<br>flagged", 24, 396, 188, 74, "#7d5612", "#f8f4ea", 22),
+        _trace_box("crm", "Export CSV<br>field map", 256, 396, 188, 74, INK, "#ffffff", 22),
+        _trace_box("human", "Human review", 488, 396, 188, 74, "#155e4a", "#eef6f3", 22),
+        _trace_text("foot", "Prototype review dashboard; no automated outreach is sent.", 24, 488, 652, 34, 20),
+    )
+    edges = (
+        _trace_arrow("prov_a", "blend"),
+        _trace_arrow("blend", "bad_rk"),
+        _trace_arrow("fit", "contact"),
+        _trace_arrow("contact", "short"),
+        _trace_arrow("stale", "crm"),
+        _trace_arrow("crm", "human"),
+    )
+    return DiagramDoc(stem, stem, title, 700, 538, vertices, edges, description)
+
+
 # 16. Micro 2: Agent Continue v5.9.1 Bounded <5s L1–L6 Self-Test Sequence
 def build_agent_continue_l1_l6_selftest() -> DiagramDoc:
     h1, h2 = _hdr(

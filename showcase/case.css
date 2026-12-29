@@ -578,15 +578,66 @@ h1 em.brush-accent svg,.profile h1 em svg{
   margin:1.25rem 0 .2rem;
   border:1px solid var(--line);border-radius:.5rem;background:var(--sheet);
 }
-.tech-drawer>summary{
-  cursor:pointer;padding:.85rem 1.05rem;
-  font:560 1rem/1.35 var(--ui);color:var(--blue);
+.tech-drawer>summary,.technical-figures>summary{
+  cursor:pointer;padding:.82rem 1.05rem;
+  font:560 .97rem/1.35 var(--ui);color:var(--blue);
   list-style:disclosure-closed inside;
+  transition:background-color 140ms ease;
 }
-.tech-drawer[open]>summary{list-style:disclosure-open inside;border-bottom:1px solid var(--line)}
-.tech-drawer>summary:hover{background:var(--blue-wash)}
+.tech-drawer[open]>summary,.technical-figures[open]>summary{list-style:disclosure-open inside;border-bottom:1px solid var(--line)}
+.tech-drawer>summary:hover,.technical-figures>summary:hover{background:var(--blue-wash)}
 .tech-drawer-body{padding:.6rem 1.05rem 1.15rem}
 .tech-drawer-body .project-decomposition-section{padding:.35rem 0 0}
+.technical-figures{
+  margin:1rem 0 .35rem;
+  border:1px solid var(--line);border-radius:.5rem;background:var(--sheet);
+}
+.technical-figures .project-figure-section{padding:.75rem 1rem 1rem}
+
+/* Scannable 3-Column Visual Engineering Trade-Off Strip inside #sec-idea */
+.tradeoff-strip{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);
+  align-items:stretch;
+  gap:.5rem;
+  margin:.9rem 0 1.25rem;
+}
+.to-card{
+  display:grid;
+  align-content:start;
+  gap:.32rem;
+  min-width:0;
+  padding:.72rem .82rem;
+  border-radius:.46rem;
+  border:1px solid var(--line);
+  border-top-width:2.5px;
+  background:var(--elevated);
+}
+.to-card.is-trap{border-top-color:var(--role-e);background:color-mix(in srgb,var(--role-e-bg) 42%,var(--elevated))}
+.to-card.is-fix{border-top-color:var(--role-v);background:color-mix(in srgb,var(--role-v-bg) 42%,var(--elevated))}
+.to-card.is-cost{border-top-color:var(--role-t);background:color-mix(in srgb,var(--role-t-bg) 42%,var(--elevated))}
+.to-kicker{
+  font:600 .73rem/1.3 var(--mono);
+  letter-spacing:.01em;
+}
+.to-card.is-trap .to-kicker{color:var(--role-e)}
+.to-card.is-fix .to-kicker{color:var(--role-v)}
+.to-card.is-cost .to-kicker{color:var(--role-t)}
+.to-card p{
+  margin:0;
+  font:440 .885rem/1.44 var(--ui);
+  color:var(--body);
+  text-wrap:pretty;
+}
+.to-arrow{
+  align-self:center;
+  color:var(--gray);
+  flex:none;
+}
+@media(max-width:48rem){
+  .tradeoff-strip{grid-template-columns:minmax(0,1fr);gap:.38rem}
+  .to-arrow{justify-self:center;transform:rotate(90deg);margin-block:-.05rem}
+}
 .project-brief-page .subsystem-table{font-size:.9rem}
 .project-brief-page .subsystem-table th{font:600 .84rem/1.4 var(--ui);text-transform:none;letter-spacing:0}
 

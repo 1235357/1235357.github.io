@@ -133,12 +133,16 @@
         });
       });
 
-      // A link to a particular comparison should also reveal its hidden panel.
+      // A link to a particular comparison should also reveal its hidden panel;
+      // links to folded drawers open their enclosing <details>.
       function revealCondition() {
         const index = states.findIndex(state => state.id && location.hash === '#' + state.id);
-        if (index < 0) return;
-        activate(index);
-        box.scrollIntoView({block: 'center'});
+        if (index >= 0) {
+          activate(index);
+          box.scrollIntoView({block: 'center'});
+          return;
+        }
+        revealHashTarget();
       }
       revealCondition();
       window.addEventListener('hashchange', revealCondition);
@@ -690,6 +694,28 @@
     }, {passive: true});
     for (const evt of ['resize', 'popstate', 'pagehide', 'sunlit:paperchange']) {
       addEventListener(evt, hide, {passive: true});
+    }
+  }
+
+  function revealHashTarget() {
+    if (!location.hash || location.hash.length < 2) return;
+    if (typeof document.getElementById !== 'function') return;
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = location.hash.slice(1); }
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    let opened = false;
+    let node = target.tagName === 'DETAILS' ? target : target.parentElement;
+    while (node) {
+      if (node.tagName === 'DETAILS' && !node.open) {
+        node.open = true;
+        opened = true;
+      }
+      node = node.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     }
   }
 

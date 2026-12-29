@@ -1302,7 +1302,7 @@ export const DOCUMENTS = Object.freeze([
           '### Immutable Snapshot Alias Cutovers\n' +
           'Blue-green index alias swaps let ingestion pipelines validate recall regressions before exposing updated embeddings to user traffic. Instant atomic rollback switches serve live endpoints safely whenever automated smoke verification detects unexpected precision drops.\n\n' +
           '### Continuous Background Re-Indexing Pipelines\n' +
-          'Streaming delta upserts compute content-addressed SHA-256 paragraph digests so unmodified filing sections bypass expensive encoder inference completely while updated clauses re-embed seamlessly within minutes.\n\n' +
+          'Streaming delta upserts compute content-addressed SHA-256 paragraph digests so unmodified filing sections bypass expensive encoder inference completely while updated clauses re-embed cleanly within minutes.\n\n' +
           '### Query Traffic Shadow Replay Telemetry\n' +
           'Mirroring sanitized production queries against candidate index builds exposes tail-latency outliers and ranking reversals across representative user phrasings ahead of production cutover.',
         tables: Object.freeze([]),
@@ -1471,7 +1471,7 @@ export const DOCUMENTS = Object.freeze([
           '## Calibrated Evaluation Frameworks & Batch Ray Data Evaluation\n' +
           'Automated suites (RAGAS, TruLens, DeepEval, ARES) scale LLM-as-a-judge regression gates directly into pytest and CI/CD pull-request workflows.\n\n' +
           'Because LLM judges systematically exhibit length preference, positional bias, and self-preference, calibrate judge scoring weights against human-verified golden datasets.\n\n' +
-          'Security & Robustness Tests verify resistance against PII leakage, indirect prompt injection embedded inside documents, and unanswerable numeric extrapolation.\n\n' +
+          'Security & Adversarial Checks verify resistance against PII leakage, indirect prompt injection embedded inside documents, and unanswerable numeric extrapolation.\n\n' +
           'Batch Offline vs Online Contention: Never hammer live production Ray Serve endpoints with 1,000-query test sweeps; execute offline batch evals on elastic Ray Data LLM workers.\n\n' +
           'Nightly CI golden sweeps track Recall@5, MRR@5, and refusal accuracy trends across historical releases before tagging deployable model endpoints.',
         tables: Object.freeze([]),
@@ -1568,7 +1568,7 @@ export const DOCUMENTS = Object.freeze([
           '### Deterministic Arithmetic Formatting Standards\n' +
           'Separating fixed two-decimal percentage share calculation from raw summed dollar totals keeps table summary outputs consistent across Markdown reports and web inspector dashboards.\n\n' +
           '### Automated Dialect Neutrality Across Analytical Backends\n' +
-          'Restricting generated SQL statements strictly to ANSI standard aggregates and explicit equality filters lets validation harnesses swap SQLite and DuckDB execution seamlessly in regression tests.',
+          'Restricting generated SQL statements strictly to ANSI standard aggregates and explicit equality filters lets validation harnesses swap SQLite and DuckDB execution cleanly in regression tests.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -2665,7 +2665,7 @@ export const DOCUMENTS = Object.freeze([
         label: 'ANY-CTX-P1',
         text:
           '# Contextual Retrieval Headers & Parent-Child Document Windows\n' +
-          'Isolating a 300-character child chunk often strips crucial entity names, fiscal periods, or table column headers needed for accurate retrieval.\n\n' +
+          'Isolating a 300-character child chunk often strips required entity names, fiscal periods, or table column headers needed for accurate retrieval.\n\n' +
           'Contextual Retrieval prepends a concise metadata header ([Document · Section · Period · Table Header]) to every indexed passage before embedding and BM25 tokenization while preserving exact raw character offsets for span highlighting.',
         tables: Object.freeze([]),
       }),
@@ -2686,7 +2686,7 @@ export const DOCUMENTS = Object.freeze([
           '### Contextual Prefix Envelope Format Specification\n' +
           'Every prepared child vector receives a deterministic structured envelope tag carrying collection, canonical document ID, fiscal period, section heading, and parent table schema name. Prepending immutable document headers ensures isolated short clauses never confuse fiscal dates or product families.\n\n' +
           '### Dual View Preservation During Highlight Inspection\n' +
-          'Span highlighters render exact unmodified PDF characters inside UI drawers while passing contextualized chunks seamlessly into downstream dense encoders and Okapi BM25 term analyzers. Tracking clean original UTF-16 indices keeps document viewer underlines millimeter-exact.\n\n' +
+          'Span highlighters render exact unmodified PDF characters inside UI drawers while passing contextualized chunks directly into downstream dense encoders and Okapi BM25 term analyzers. Tracking clean original UTF-16 indices keeps document viewer underlines millimeter-exact.\n\n' +
           '### Sibling Span Coalescing Before Token Assembly\n' +
           'Merging contiguous retrieved child chunks under a shared parent section prevents overlapping boundary text from inflating assembled prompt token counts unnecessarily.\n\n' +
           '### Incremental Section Hash Caching\n' +
@@ -2792,7 +2792,7 @@ export const DOCUMENTS = Object.freeze([
           '### Late Interaction Quantized Vector Footprint\n' +
           'Pairing 2-bit residual compression with PLAID centroid pruning trims dense token matrix overhead cleanly for large archival regulatory collections. Compact per-token vector codecs unlock laptop RAM feasibility while retaining crisp exact-phrase MaxSim scores.\n\n' +
           '### Batch Normalization of Heterogeneous Scores\n' +
-          'Projecting lexical BM25 scores and dense similarities onto parameter-free reciprocal ranks eliminates domain-specific scalar tuning drift seamlessly across heterogeneous domains.',
+          'Projecting lexical BM25 scores and dense similarities onto parameter-free reciprocal ranks eliminates domain-specific scalar tuning drift cleanly across heterogeneous domains.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3427,7 +3427,7 @@ export const DOCUMENTS = Object.freeze([
           '### Diagnosing Boundary Variance Versus Sequence Errors\n' +
           'Tracking quantized-bin versus human-endpoint deltas distinguishes slight boundary offsets from genuinely misordered step predictions. Separating annotator start-stop subjectivity from procedural sequence mistakes avoids tuning hyperparameters on dataset noise.\n\n' +
           '### Replayable Frame Offset Citation Receipts\n' +
-          'Persisting decoded millisecond frame pairs beside retrieved keyframe embeddings empowers downstream human auditors to inspect cited action boundaries cleanly.',
+          'Persisting decoded millisecond frame pairs beside retrieved keyframe embeddings lets downstream human auditors inspect cited action boundaries cleanly.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -3465,7 +3465,7 @@ export const DOCUMENTS = Object.freeze([
           '### Preserving Unsplit Executive Question-and-Answer Dyads\n' +
           'Storing analyst prompt questions linked logically beside management guidance responses eliminates detached context misreadings during transcript search. Explicit speaker turn headers prevent subsequent analyst framing probes from impersonating executive forward guidance statements cleanly.\n\n' +
           '### Synchronizing Audio Seek Offsets With Retrieved Evidence\n' +
-          'Binding verified start and end audio timestamps into rendered citation chips empowers financial compliance reviewers to listen to verbatim earnings qualifications immediately.',
+          'Binding verified start and end audio timestamps into rendered citation chips lets financial compliance reviewers listen to verbatim earnings qualifications immediately.',
         tables: Object.freeze([]),
       }),
       Object.freeze({
@@ -3506,7 +3506,7 @@ export const DOCUMENTS = Object.freeze([
           '### Timestamp-Synced Cross-Modal Retrieval\n' +
           'Mapping spoken utterances directly onto synchronized presentation deck slide bounds supports unified audio-visual audit trails. Glossary hotword biasing defends specialized domain acronyms cleanly against homophone speech recognition substitution errors.\n\n' +
           '### Pre-Embedding Transcript Redaction Scrubbers\n' +
-          'Detecting spoken personal identifiers and account digits ahead of dense encoder inference preserves audio search privacy compliance seamlessly across archived investor conferences.',
+          'Detecting spoken personal identifiers and account digits ahead of dense encoder inference preserves audio search privacy compliance reliably across archived investor conferences.',
         tables: Object.freeze([]),
       }),
     ]),
@@ -3539,7 +3539,7 @@ export const DOCUMENTS = Object.freeze([
           '## Modality-Aware Normalization Before RRF\n' +
           'Image cosine distributions cluster tighter around 0.25–0.38 than text embeddings; rank-based RRF bypasses raw scale mismatches without brittle manual bias weights.\n\n' +
           '### Scale-Invariant Cross-Modal Rank Merging\n' +
-          'Replacing tuned linear scalar fusion weights with rank reciprocals keeps recall robust across shifting image-text encoder releases. Reciprocal Rank Fusion merges narrow visual similarity clusters cleanly alongside broader BM25 and text cosine distributions.\n\n' +
+          'Replacing tuned linear scalar fusion weights with rank reciprocals keeps recall stable across shifting image-text encoder releases. Reciprocal Rank Fusion merges narrow visual similarity clusters cleanly alongside broader BM25 and text cosine distributions.\n\n' +
           '### Preserving Modality Source Tags Through Reranking\n' +
           'Carrying distinct image crop versus textual caption origin labels into context assembly guarantees human inspectors verify whether evidence matched pixels or surrounding text.\n\n' +
           '### Asymmetric Latency Guards On Late VLM Reranking\n' +
@@ -3568,7 +3568,7 @@ export const DOCUMENTS = Object.freeze([
         text:
           '## Latency Budgeting for Interactive Multimodal Search\n' +
           'Running candidate text retrieval in 8 ms and limiting VLM cross-encoding strictly to Top-8 diagram thumbnails keeps overall latency under 220 ms.\n\n' +
-          'Rank-based RRF merges disjoint text cosine and visual region similarity scores seamlessly without tuning brittle scalar balance coefficients.\n\n' +
+          'Rank-based RRF merges disjoint text cosine and visual region similarity scores cleanly without tuning brittle scalar balance coefficients.\n\n' +
           'Multimodal grounding metadata preserves exact bounding rectangles alongside surrounding paragraph captions for inspectable evidence trails.\n\n' +
           'Late fusion prevents noisy decorative background textures from drowning rare symbolic product identifiers inside lexical retrieval.\n\n' +
           '### Rank-Based Modality Balancing via Reciprocal Rank Fusion\n' +

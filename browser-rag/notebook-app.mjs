@@ -131,11 +131,18 @@ function fmtNum(v, digits = 3) {
   return Number.isFinite(num) ? num.toFixed(digits) : '0';
 }
 
+function updateRailMeta(num, text) {
+  const meta = document.getElementById(`rail-meta-${num}`);
+  if (meta && text) meta.textContent = text;
+}
+
 function markCellDone(num, msText) {
   state.execCounter += 1;
   const seq = state.execCounter;
   const promptEl = document.getElementById(`prompt-${num}`);
   if (promptEl) promptEl.textContent = `In [${seq}]:`;
+  const railLinks = document.querySelectorAll('.nb-jump-rail a[data-cell-link]');
+  if (railLinks[num - 1]) railLinks[num - 1].classList.add('is-done');
   const badge = document.getElementById(`exec-${num}`);
   if (!badge) return;
   badge.textContent = `Out [${seq}] · ${msText}`;
@@ -1423,6 +1430,7 @@ function runCell3() {
     makeChip(`avgdl: ${fmtNum(state.indexResult.avgdl, 1)} tokens`),
     makeChip(`${state.indexResult.chunks.length} indexed chunks`, 'nb-chip-ikb'),
   );
+  updateRailMeta(3, `${state.indexResult.dim}-d · ${state.indexResult.chunks.length} ch`);
   markCellDone(3, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 
@@ -2099,10 +2107,21 @@ function showFirstProjectSource() {
   const options = document.getElementById('nb-search-options');
   const projects = isPublicProjectCollection();
   const mode = projects ? 'projects' : 'samples';
-  // Keep the reader's controls open while they compare settings on this collection.
-  if (mode !== options.dataset.collection) {
-    options.open = !projects;
+  if (options && mode !== options.dataset.collection) {
+    if (projects) options.open = false;
     options.dataset.collection = mode;
+  }
+  const summaryPill = document.getElementById('nb-search-summary');
+  if (summaryPill) {
+    const modeLabel = {
+      dense: 'Dense',
+      bm25: 'BM25',
+      hybrid: 'Hybrid RRF',
+      'hybrid-rerank': 'Hybrid + Rerank',
+    }[state.mode] || state.mode;
+    const periodTag = !projects && state.periodFilter !== 'all' ? ` · ${state.periodFilter}` : '';
+    const rwTag = state.queryRewrite ? ' · Rewrite on' : ' · Exact';
+    summaryPill.textContent = `${modeLabel} · Top-${state.topK}${periodTag}${rwTag}`;
   }
   first.hidden = !projects;
   first.replaceChildren();
@@ -2222,6 +2241,7 @@ function runCell4() {
       matchedTerms: c.matchedTerms,
     })),
   });
+  updateRailMeta(4, `Top-${state.topK} · ${state.retrievalResult.filteredCount} elig`);
   markCellDone(4, `${(performance.now() - t0).toFixed(1)} ms`);
 }
 

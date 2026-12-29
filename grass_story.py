@@ -27,14 +27,13 @@ def deployment_replay():
       <span>WeFlow Harness · Private deployment</span>
       <h2 id="lab-title">Did my reply go through?</h2>
     </div>
-    <p>A worker can finish a task while the answer is still waiting in a queue.
-    In our private deployment, Grass checks the original chat and Forge tracks the work.
-    <a href="https://1235357.github.io/weflow-harness/team.html">Trace the reviewed cut</a>
-    in the public Linux example. Then try the last step here. Would sending the answer again create a duplicate?</p>
+    <p>When a gateway times out, blind retries risk double-messaging the room.
+    In our private deployment, Grass watches the chat and Forge tracks revisions;
+    <a href="https://1235357.github.io/weflow-harness/team.html">trace the reviewed cut</a>
+    in the Linux replay, then test receipt matching below.</p>
     <div class="receipt-lab">
       <p class="demo-label">Synthetic replay · No live messages</p>
-      <p>I worked with coding agents to replay this timeout. Grass asks the gateway about
-      reply <strong>r1</strong>. Try changing just the ID on a receipt marked “sent.”</p>
+      <p>I worked with coding agents to replay reply <strong>r1</strong> after a timeout: switch receipt IDs to see when retry stays blocked.</p>
     <div class="receipt-controls" role="group" aria-label="Change the gateway response" hidden>{controls}</div>
     <div class="paper-trail">
       <div class="origin"><span>Original request</span><b>r1</b> <code>timeout</code></div>

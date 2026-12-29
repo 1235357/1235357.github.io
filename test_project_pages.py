@@ -162,6 +162,10 @@ class ProjectPagesAndDiagramsTest(ReaderFixture, unittest.TestCase):
             'agent-continue-system-architecture',
             'agent-continue-transport-recovery',
             'forge-docs-workflow',
+            'qwen-controller-handle-vs-order-bug',
+            'artisk-shared-intake-citation-gate',
+            'spartina-studio-3d-pbr-verification',
+            'sales-lead-scorecard-decoupling',
         )
         for stem in stems:
             with self.subTest(figure=stem):

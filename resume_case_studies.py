@@ -21,6 +21,12 @@ RESUME_CASE_STUDIES = (
         'actions': (
             ('Follow an agent handoff', 'artisk-agent-product.html', True),
         ),
+        'figure': {
+            'stem': 'sales-lead-scorecard-decoupling',
+            'heading': 'Blended email counts vs. a three-check scorecard',
+            'caption': 'Provider A lists ten outdated emails; separating product fit from contact checks keeps the buyer on the shortlist for human review.',
+            'requires_file': True,
+        },
         'decisions_heading': 'What happens to a promising lead with an old email address?',
         'decisions': (
             (
@@ -57,6 +63,12 @@ RESUME_CASE_STUDIES = (
         'actions': (
             ('Public retrieval prototype', 'financial-rag.html', True),
         ),
+        'figure': {
+            'stem': 'artisk-shared-intake-citation-gate',
+            'heading': 'Shared intake history and concept-graph citation check',
+            'caption': 'Four React and TypeScript views share one intake state across 180 graph nodes while blocking uncited draft cards.',
+            'requires_file': True,
+        },
         'decisions': (
             (
                 'One answer across four views',
@@ -93,6 +105,12 @@ RESUME_CASE_STUDIES = (
             ('Open live 3D studio', 'https://studio.spartina.tech/customize', True),
             ('Artisk React/TS handoffs', 'artisk-agent-product.html', False),
         ),
+        'figure': {
+            'stem': 'spartina-studio-3d-pbr-verification',
+            'heading': 'Separating lighting reflections from camera-rim height',
+            'caption': 'Viewer lighting tests and camera-opening geometry bounds run separately so a shadow adjustment never triggers a false mold failure.',
+            'requires_file': True,
+        },
         'decisions_heading': 'What changes when you tilt the case?',
         'decisions': (
             (
@@ -130,6 +148,12 @@ RESUME_CASE_STUDIES = (
             ('Read Part VI', '../blog-newspulse-cs310.html', True),
             ('Demo source', 'https://github.com/1235357/newspulse-cs310-demo', False),
         ),
+        'figure': {
+            'stem': 'newspulse-walkforward-window',
+            'heading': 'Expanding walk-forward cutoff vs. lookahead leakage',
+            'caption': 'Each fold fits on prior dates (< t) and compares Day t against an always-up baseline while blocking after-close leakage.',
+            'requires_file': True,
+        },
         'decisions': (
             (
                 'Which headlines count?',
@@ -166,6 +190,12 @@ RESUME_CASE_STUDIES = (
             ('Browser RAG Inspector', '../browser-rag/inspector.html', True),
             ('Financial RAG Brief', 'financial-rag.html', False),
         ),
+        'figure': {
+            'stem': '07-browser-execution-lifecycle',
+            'heading': 'Document and query ID checks across async workers',
+            'caption': 'Late worker replies carry their originating document and query IDs so switching PDFs never paints stale highlights.',
+            'requires_file': True,
+        },
         'decisions': (
             (
                 'Who can update the screen?',
@@ -201,6 +231,12 @@ RESUME_CASE_STUDIES = (
         'actions': (
             ('Heterogeneous Systems Brief', 'heterogeneous-systems.html', True),
         ),
+        'figure': {
+            'stem': 'qwen-controller-handle-vs-order-bug',
+            'heading': 'Python handle execution vs. per-order formula bugs',
+            'caption': 'Column handles lifted the first seven tasks from 0/7 to 7/7, while held-out multi-item pricing exposed planning errors with zero tool crashes.',
+            'requires_file': True,
+        },
         'decisions': (
             (
                 'Who runs the tool?',
@@ -239,6 +275,12 @@ RESUME_CASE_STUDIES = (
             ('GitHub', 'https://github.com/1235357/cs496-evidence-agent', False),
             ('Forge × Zebra', 'zebra-techdocs.html', False),
         ),
+        'figure': {
+            'stem': 'cs496-version-precondition-gate',
+            'heading': 'Pre-synthesis device, OS and memory gate',
+            'caption': 'Missing prerequisites trigger a clarifying question and incompatible builds stop before any model prompt runs.',
+            'requires_file': True,
+        },
         'decisions': (
             (
                 'Does this fix apply?',
@@ -276,6 +318,12 @@ RESUME_CASE_STUDIES = (
             ('Training code', 'https://github.com/Lareina2441/LLaVA-GI', False),
             ('Checkpoint', 'https://huggingface.co/Lareina2441/LLaVA-GI', False),
         ),
+        'figure': {
+            'stem': 'llava-gi-lora-pipeline',
+            'heading': 'Image-grouped splits and LoRA VQA evaluation',
+            'caption': 'Grouping questions by endoscopy frame ID keeps duplicate images out of validation during LoRA rank-128 evaluation.',
+            'requires_file': True,
+        },
         'decisions': (
             (
                 'Which frames repeat?',
