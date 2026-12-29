@@ -411,15 +411,15 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'metrics': (
             ('54 forum questions', 'Our team checked the questions against the manuals', '#002fa7'),
             ('9 findings', 'We verified each against a specific guide edition', '#9e3b28'),
-            ('Chrome extension', 'Store listing: v1.1.0 on Dec 28. The v1.2.0 source adds a built-in AI relay.', '#155e4a'),
+            ('Chrome extension', 'Store listing: v1.2.0 live. The v1.2.1 source adds universal docs & 1-click MDN sample.', '#155e4a'),
             ('Separate CS 496 project', 'Device, software and memory checks', '#7d5612'),
         ),
         'actions': (
             ('Live Zebra Report Portal', 'https://zebra-techdocs-practicum.vercel.app/', True),
             ('Chrome Web Store Extension', 'https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp', False),
             ('Read the Forge report hub', 'https://1235357.github.io/zebra-public-site-archive/', False),
-            ('Extension source · v1.2.0', 'https://github.com/1235357/zebra-techdocs-research-harness/tree/9e2a6587b669845609088da045f1d704b27eabc3', False),
-            ('Forum census · Dec 27', 'https://github.com/1235357/zebra-techdocs-practicum/blob/912cd25698dc0ed05046b88da7b4df63808bc680/research-platform/frontend/document-reader/corpus-census-summary.json', False),
+            ('Extension source · v1.2.1', 'https://github.com/1235357/zebra-techdocs-research-harness/tree/e4ca5e8bf221b90211ad5ba3f2ec4726f30dfd96', False),
+            ('Forum census · Dec 27', 'https://github.com/1235357/zebra-techdocs-practicum/blob/f3f1f2d8c8afbde84a444e7d1e0e0216e8e08fc3/research-platform/frontend/document-reader/corpus-census-summary.json', False),
             ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),
