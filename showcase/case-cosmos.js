@@ -697,6 +697,42 @@
     }
   }
 
+  // A link inside a closed drawer has no place to receive focus on Back.
+  // Keep one hint on this history entry, never in the shareable URL.
+  function initLinkReturn() {
+    const drawer = document.querySelector('.hero-actions details');
+    if (!drawer) return;
+    const links = [...drawer.querySelectorAll('a[href]')];
+    function restore() {
+      let hint;
+      try {
+        const {caseReturn, ...rest} = window.history.state || {};
+        if (!caseReturn) return;
+        window.history.replaceState(rest, '');
+        hint = caseReturn;
+      } catch { return; }
+      if (hint.slug !== slug || hint.hash !== location.hash) return;
+      const link = links.find(a => a.getAttribute('href') === hint.href);
+      if (!link) return;
+      drawer.open = true;
+      link.focus({preventScroll: true});
+    }
+    for (const link of links) {
+      link.addEventListener('click', event => {
+        if (!drawer.open || event.defaultPrevented || event.button || event.ctrlKey ||
+            event.metaKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || link.getAttribute('download') !== null) return;
+        const caseReturn = {slug, hash: location.hash, href};
+        try {
+          window.history.replaceState({...window.history.state, caseReturn}, '');
+        } catch { /* A link also works in a preview without history access. */ }
+      });
+    }
+    restore();
+    window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+  }
+
   function revealHashTarget() {
     if (!location.hash || location.hash.length < 2) return;
     if (typeof document.getElementById !== 'function') return;
@@ -721,6 +757,7 @@
 
   initPaperVariantToggle();
   initSandboxes();
+  initLinkReturn();
   initSpotlightAndOutline();
   enrichGraphPanels();
   renderLocalConstellation();
