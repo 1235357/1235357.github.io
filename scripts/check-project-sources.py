@@ -15,7 +15,7 @@ REVIEWED = {
     "1235357/weflow-harness": ("3499fd24fb", "scoped memory, sample review, keyword search and access control"),
     "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),
     "1235357/zebra-public-site-archive": ("0374c5efa5", "universal extension v1.2.0 packages, 0-em-dash 2-page PDF and 338 Git-blob checksums"),
-    "1235357/zebra-techdocs-practicum": ("74cea98ba7", "visual-first client report, universal docs extension & Step-5 BYOK UX"),
+    "1235357/zebra-techdocs-practicum": ("912cd25698", "visual-first client report, universal docs extension & Step-5 BYOK UX"),
     "1235357/zebra-techdocs-research-harness": ("9e2a6587b6", "v1.2.0 universal docs source (220/220 tests); check Chrome Web Store listing separately"),
     "1235357/cs496-evidence-agent": ("bb5d08cfc4", "Kleene precondition gate diagram, Python checks and side panel snapshot"),
     "1235357/debate-engine": ("6cebffb61c", "quorum-vs-readable gate diagram, reply counts, readable critiques and verdicts"),

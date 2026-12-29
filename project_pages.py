@@ -418,7 +418,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('Chrome Web Store Extension', 'https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp', False),
             ('Read the Forge report hub', 'https://1235357.github.io/zebra-public-site-archive/', False),
             ('Extension source · v1.2.0', 'https://github.com/1235357/zebra-techdocs-research-harness/tree/9e2a6587b669845609088da045f1d704b27eabc3', False),
-            ('Forum census · Dec 27', 'https://github.com/1235357/zebra-techdocs-practicum/blob/74cea98ba75b93a597e537fbcac3656ee2d7b05d/research-platform/frontend/document-reader/corpus-census-summary.json', False),
+            ('Forum census · Dec 27', 'https://github.com/1235357/zebra-techdocs-practicum/blob/912cd25698dc0ed05046b88da7b4df63808bc680/research-platform/frontend/document-reader/corpus-census-summary.json', False),
             ('Read Part V', '../blog-zebra-techdocs.html', False),
             ('Versioned triage', '../blog-zebra-02-versioned-triage.html', False),
             ('Workflow', '../figures/forge-docs-workflow.html', False),
