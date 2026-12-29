@@ -1,5 +1,7 @@
 """Planetary Horizon case-study copy, 5-tag structure, and 16 interactive sandboxes."""
+from fractions import Fraction
 from html import escape
+from math import ceil, floor
 import re
 
 from grass_story import deployment_replay
@@ -698,7 +700,7 @@ CASE_META = {
         'tradeoff': (
             'Two overlapping clips can split the vote for one plan.',
             'I combine votes only when the clips support the same plan in the same video.',
-            'The timing rule matters. On 333 fixed NIV predictions the gain of 2.40 points became a loss of 3.10 with exact timestamps.',
+            'I rescored three runs on the same 333 NIV cases. Pooling gained 2.40 points on the 16-bin grid and lost 3.10 with unrounded boundaries.',
         ),
         'fig2_caption': 'Each compatible window in the same video contributes its probability for this plan, even if it ranks a different plan first.',
         'compare_lead': 'See how two clips can beat one. Then keep the predictions and change how the reference interval is scored.',
@@ -745,7 +747,7 @@ CASE_META = {
                         ('Original endpoints · Single clip', '19.42%', '19.42%', 'idle'),
                     ),
                     'strong': 'On NIV, the gap shifts from +2.40 to −3.10 percentage points.',
-                    'text': 'The predictions stay fixed. We first score against reference intervals mapped to 16 bins, then against their original normalized endpoints.',
+                    'text': 'I kept every prediction and changed how the scorer marked the start and end of each action.',
                 },
             ),
         },
@@ -1703,6 +1705,61 @@ def _pop_section(html, pattern):
     return match.group(0), html[:match.start()] + html[match.end():]
 
 
+def _clip_timing_example():
+    """Illustrate the three reference intervals from the OSEF note on one scale."""
+    start, end = Fraction(9, 2), Fraction(13, 2)
+    # A includes the last bin. D uses the end of the smallest covering set.
+    rules = (
+        ('A', 'Paper grid', floor(15 * start / 16), ceil(15 * end / 16) + 1,
+         'The grid rounds the end out to 8 s. The long clip now covers half the reference.'),
+        ('B', 'Original times', start, end,
+         'The short clip covers half the action. The longer clip shares just half a second with it.'),
+        ('D', 'Tight cover', floor(start), ceil(end),
+         'Both clips share one second with the reference. Neither covers enough time to pass.'),
+    )
+    controls, panels = [], []
+    def bar(left, right):
+        return f'left:{float(left - 4) * 25:g}%;width:{float(right - left) * 25:g}%'
+    for key, label, lo, hi, result in rules:
+        checked = ' checked' if key == 'A' else ''
+        controls.append(
+            f'<label><input type="radio" name="boundary" value="{key}"{checked}>{label}</label>'
+        )
+        rows = [
+            f'<div class="clip-label"><strong>Reference</strong><span>{float(lo):g} to {float(hi):g} s</span></div>'
+            f'<div class="clip-track" aria-hidden="true"><i style="{bar(lo, hi)}"></i></div>'
+        ]
+        for name, a, b in (('Short', 5, 6), ('Long', 6, 8)):
+            left, right = max(a, lo), min(b, hi)
+            overlap = max(0, right - left)
+            score = Fraction(overlap, (hi - lo) + (b - a) - overlap)
+            verdict = 'Pass' if score >= Fraction(1, 2) else 'Miss'
+            rows.append(
+                f'<div class="clip-label"><strong>{name}</strong><span>{a} to {b} s</span>'
+                f'<span class="clip-score"><b>{score}</b> {verdict}</span></div>'
+                f'<div class="clip-track" aria-hidden="true"><i class="clip-union" style="{bar(min(a,lo), max(b,hi))}"></i>'
+                f'<i class="clip-cut" style="{bar(a, b)}"></i>'
+                f'<i class="clip-common" style="{bar(left, right)}"></i></div>'
+            )
+        panels.append(
+            f'<section data-boundary="{key}" aria-label="{label}">'
+            '<div class="clip-ticks" aria-hidden="true"><span>4</span><span>5</span><span>6</span><span>7</span><span>8 s</span></div>'
+            f'{"".join(rows)}<p>{result}</p></section>'
+        )
+    return (
+        '<details class="technical-figures clip-timing" id="clip-timing">'
+        '<summary>Which clip passes when I move the boundaries?</summary>'
+        '<div class="clip-body"><p><strong>Illustration.</strong> The action runs from 4.5 to 6.5 seconds in a 16-second video. '
+        'Keep both cuts fixed. Change how the scorer marks the action.</p>'
+        '<fieldset class="print-order"><legend>Scoring rule</legend>'
+        f'<div class="print-choices">{"".join(controls)}</div>'
+        '<p class="clip-key">The outline spans both intervals. Blue marks the overlap. Half or more passes.</p>'
+        f'<div aria-live="polite" aria-atomic="true">{"".join(panels)}</div></fieldset>'
+        f'<a href="{BOOK}blog-osef-03-reference-sensitivity.html#recompute-the-reversal-by-hand">'
+        'See how I calculated the overlap</a></div></details>'
+    )
+
+
 def _book_order_example():
     """A small counterexample, separate from the scored runs above it."""
     controls, results = [], []
@@ -1977,6 +2034,7 @@ def revise(text, slug, work):
         '<header class="tagline"><span class="tag">Try it</span>'
         f'<span class="tagline-hint">{escape(meta["compare_lead"])}</span></header>'
         f'{_render_sandbox(slug, meta)}'
+        f'{_clip_timing_example() if slug == "osef-video-evidence" else ""}'
         '<nav class="demo-exit" aria-label="Project sections">'
         '<a href="#brief-title">↑ Project overview</a><a href="#sec-example">View diagram ↓</a></nav>'
         '</section>'

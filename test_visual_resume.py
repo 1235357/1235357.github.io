@@ -489,6 +489,27 @@ class Delivery(unittest.TestCase):
         self.assertNotIn('Eliminated syntax', html)
         self.assertNotIn('Column handles lifted', html)
 
+    def test_clip_timing_changes_only_the_scoring_reference(self):
+        html = self.read('projects/osef-video-evidence.html')
+        self.assertEqual(html.count('id="clip-timing"'), 1)
+        figure = html.split('id="clip-timing"', 1)[1].split('</details>', 1)[0]
+        self.assertIn('Illustration', figure)
+        self.assertIn('4.5 to 6.5', figure)
+        self.assertIn('blog-osef-03-reference-sensitivity.html#recompute-the-reversal-by-hand', figure)
+        self.assertEqual(figure.count('name="boundary"'), 3)
+        self.assertIn('name="boundary" value="A" checked', figure)
+        for rule, ref, scores in (
+            ('A', '4 to 8', [('1/4', 'Miss'), ('1/2', 'Pass')]),
+            ('B', '4.5 to 6.5', [('1/2', 'Pass'), ('1/7', 'Miss')]),
+            ('D', '4 to 7', [('1/3', 'Miss'), ('1/4', 'Miss')]),
+        ):
+            panel = figure.split(f'data-boundary="{rule}"', 1)[1].split('</section>', 1)[0]
+            self.assertIn(ref + ' s', panel)
+            self.assertIn('5 to 6 s', panel)
+            self.assertIn('6 to 8 s', panel)
+            self.assertEqual(re.findall(r'<b>(\d+/\d+)</b> (Pass|Miss)', panel), scores)
+        self.assertNotIn('id="clip-timing"', self.read('projects/qwen-tool-call-controller.html'))
+
     def test_room_search_keeps_both_path_limits(self):
         html = self.read('projects/weflow-harness.html')
         self.assertIn('keyword path', html)

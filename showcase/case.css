@@ -936,3 +936,49 @@ html:has(.sketch-dialog[open]){overflow:hidden}
   .print-result{display:block}
   .print-result::before{content:attr(data-copies) " × $12"}
 }
+
+/* Keep both candidate clips on the same four-second scale for every rule. */
+.clip-timing{scroll-margin-top:6rem}
+.clip-body{padding:clamp(.65rem,2vw,1.2rem)}
+.clip-body>p{margin:0}
+.clip-timing .print-choices{display:grid;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr))}
+.clip-timing .print-choices label{text-align:center;line-height:1.2;padding:.32rem}
+@media(max-width:36rem){
+  .clip-timing .print-choices{gap:.28rem}
+  .clip-timing .print-choices label{flex-direction:column;text-wrap:balance;font-size:.95em;gap:.26rem}
+}
+.clip-timing .clip-key,.clip-timing [data-boundary] p{
+  margin:.75rem 0 0;font:inherit;line-height:1.42;
+}
+.clip-timing .clip-key{color:var(--gray);font-size:.92em}
+.clip-ticks,.clip-label{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.clip-ticks{position:relative;color:var(--gray);font-size:.87em;margin:.85rem 0 .1rem}
+.clip-ticks span+span{position:absolute;left:25%;transform:translateX(-50%)}
+.clip-ticks span:nth-child(3){left:50%}
+.clip-ticks span:nth-child(4){left:75%}
+.clip-ticks span:last-child{left:auto;right:0;transform:none}
+.clip-label{margin-top:.35rem}
+.clip-score{margin-inline-start:auto}
+.clip-score b{color:var(--blue)}
+.clip-track{
+  position:relative;height:1rem;border-inline-end:1px solid var(--line);
+  background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 25%);
+}
+.clip-track i{position:absolute;inset-block:1px;border-radius:.2rem;background:var(--gray)}
+.clip-track .clip-union{inset-block:0;border:1px solid var(--gray);background:transparent}
+.clip-track .clip-cut{inset-block:2px;background:var(--blue-wash);border-bottom:2px solid var(--blue)}
+.clip-track .clip-common{inset-block:2px;background:var(--blue)}
+.clip-timing [data-boundary]{margin:0;padding:0;border:0}
+@supports selector(:has(*)){
+  .clip-timing [data-boundary]{display:none}
+  .clip-timing:has([value="A"]:checked) [data-boundary="A"],
+  .clip-timing:has([value="B"]:checked) [data-boundary="B"],
+  .clip-timing:has([value="D"]:checked) [data-boundary="D"]{display:block}
+}
+@supports not selector(:has(*)){
+  .clip-timing [data-boundary]::before{display:block;margin-top:1rem;content:attr(aria-label);font-weight:bold}
+}
+@media(forced-colors:active){
+  .clip-track i{border:1px solid CanvasText}
+  .clip-track .clip-common{background:Highlight;forced-color-adjust:none}
+}
