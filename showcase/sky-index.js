@@ -257,7 +257,7 @@ window.knowledgeNotes = [
   "url": "blog-universal-email-mcp.html",
   "title": "A draft and a missing reply",
   "part": "Browser and email agents",
-  "intro": "The network drops while a reply to a supplier is on its way. The draft remains visible. Sent looks empty. As with a missing chat confirmation, sending again could deliver a second copy.",
+  "intro": "The network drops while a reply to a supplier is on its way. The draft remains visible, while Sent looks empty. Outbound mail also carries RFC 8058 one-click unsubscribe headers, and IMAP sync recovery clears resolved errors.",
   "next": [
    15,
    26,

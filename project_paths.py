@@ -1,6 +1,6 @@
 """Canonical topic parts and project reading paths for the engineering notes."""
 
-AGENT_CONTINUE_RELEASE = 'v6.8.4'
+AGENT_CONTINUE_RELEASE = 'v6.8.5'
 WEFLOW_CHATS_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher'
 WEFLOW_SEARCH_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher'
 
@@ -277,7 +277,7 @@ PROJECT_PATHS = (
         'color': '#1d4996',
         'soft': '#ebf0fc',
         'hub_href': 'blog-universal-email-mcp.html',
-        'summary': 'Three notes on dual-transport email tools, SHA-256 draft locks, and OAuth deployment checks.',
+        'summary': 'Three notes on dual-transport email tools, SHA-256 draft locks, RFC 8058 one-click unsubscribe, and IMAP sync recovery.',
         'chapters': (
             ('blog-universal-email-mcp', 'Ch 01 · Dual-transport email tools', 'blog-universal-email-mcp.html', 'Open an email thread and prepare a reply. Compare the tools available on your computer with those on the hosted service.'),
             ('blog-email-02-sha256-approval', 'Ch 02 · Approval follows the draft', 'blog-email-02-sha256-approval.html', 'Change one word in an approved email and see why you need permission to send it again.'),

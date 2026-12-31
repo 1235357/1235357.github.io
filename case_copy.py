@@ -216,7 +216,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'A local self-test can pass while the client still has no read result. “Verify client read” writes a marker in an approved folder for that client to find.',
+        'verified_lead': 'v6.8.5 adds pre-write unknown guards, Gemini approval deadlock fixes and final MCP rejection reporting after one session retry. “Verify client read” writes a marker in an approved folder so a local self-test never masks a missing client read.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -339,7 +339,7 @@ CASE_META = {
         'fig2_caption': 'The five tabs use sample data to show what the assistant can read, remember and send.',
         'compare_lead': 'Keep the question, change the reader.',
         'verified_lead': (
-            'For the same question, the customer sees one source and Packaging sees two. Adding a third source introduces a date for staff training.'
+            'For the same question, the customer sees one source and Packaging sees two. Adding a third source adds a training date; our team’s Grass deployment pairs this scope filter with an append-only DAG + FTS5 canonical memory ledger, PreparedContext compaction, pre-send paste-readback and healthy != ready guards.'
         ),
         'notes': (
             ('blog-weflow-02-rbac-ledger.html', 'What fills the 40 slots?', 12),
@@ -377,7 +377,7 @@ CASE_META = {
         'question': 'Inspect a 3D case before ordering',
         'example_label': 'The edge of the camera opening',
         'context_html': (
-            'Shoppers could not judge camera-rim height from a flat top-down render. I tuned Three.js lighting, shadows and rim geometry in Spartina Studio.'
+            'Shoppers could not judge camera-rim height from a flat render. Working with Yingda Yu and the Spartina Technology team on Spartina Studio V26, I contributed Three.js lighting, shadow and rim-geometry fixes (PRs #97–#99) alongside quality checks across the 3D viewer and 48 fps animation pipeline.'
         ),
         'example_lead': (
             'Watch the bright patch on the back move past the camera opening. The rim stays put.'
@@ -394,7 +394,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
         'compare_lead': 'Tilt the 3D card to see surface glare move while camera-rim geometry stays fixed.',
-        'verified_lead': 'I adjusted the lighting, contact shadows and camera opening in change #99. Rotate the preview and follow the highlight along the rim.',
+        'verified_lead': 'My PRs #97–#99 tuned lighting, contact shadows and camera-rim bounds; the team’s V26 studio ships Bare-Phone | With Case PBR and Still | Live toggles (2,414/2,414 tests in /aigc), 48 fps Real-CUGAN + RIFE v4.26 post (17.1×–31.5× faster VSR, −70.8% jerk, 0 teleports on 62.75 s Ep03) and CPU CLIP+DINOv2 face and 5-voice pitch QA.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
@@ -412,9 +412,9 @@ CASE_META = {
                     'mode_id': 'pbr',
                     'yaw': -22,
                     'pitch': 9,
-                    'badges': (('PR #99', 'Lighting and shadow', 'pass'), ('Studio', 'Concept preview', 'idle')),
+                    'badges': (('PR #99', 'Bare-Phone | With Case PBR', 'pass'), ('V26 /aigc', 'Still | Live · 2,414 tests', 'idle')),
                     'strong': 'Tilting the case shifts surface glare across the back while the raised camera lip holds its geometry.',
-                    'text': 'Inspect the full Three.js PBR model and contact shadows directly in the live studio.',
+                    'text': 'Inspect the Three.js Bare-Phone | With Case PBR viewer and Still | Live toggle directly in the live V26 studio.',
                 },
                 {
                     'label': 'Flat view',
@@ -1011,8 +1011,8 @@ CASE_META = {
             'Keeping less active weights in system memory frees up the GPU. Moving them back across the bus takes time.',
         ),
         'fig2_caption': 'One endpoint routes requests across three tiers. The standby machine has 250 GiB of system memory alongside the 24 GiB graphics card.',
-        'compare_lead': 'Compare two memory budgets, then follow the fallback route.',
-        'verified_lead': 'The example compares a 152.08 GiB checkpoint with a 136 GiB budget after reservations. It falls 16.08 GiB short.',
+        'compare_lead': 'Compare two standby memory budgets, follow the fallback route or inspect the 8-GPU batch mode switch.',
+        'verified_lead': 'The standby example compares a 152.08 GiB checkpoint against a 136 GiB budget (16.08 GiB short). On our team’s 208 GB Multi-GPU Batch Host, toggling duo_interactive to cinema_batch_8gpu frees 82 GiB in 8.5–17.2 s and pipelines 12-shot 64 s 48 fps films from ~105 min to ~13.2 min (~8×), while isolated GPU leases peak at 1,054.5 MiB and leave protected GPUs at 15 MiB / 0 PID.',
         'notes': (
             ('blog-strata-01-moe-offload.html', 'Where the model weights live', 28),
             ('blog-strata-02-kv-mtp-262k.html', 'The cost of a longer conversation', 29),
@@ -1054,6 +1054,17 @@ CASE_META = {
                     ),
                     'strong': 'The client keeps one endpoint.',
                     'text': 'The router can move a request to another tier without changing the address in the client.',
+                },
+                {
+                    'label': '8-GPU switch',
+                    'steps': (
+                        ('Control-Plane Host', 'duo_interactive ↔ cinema_batch_8gpu', 'pass'),
+                        ('Batch Host (208 GB)', 'Frees 82 GiB in 8.5–17.2 s', 'pass'),
+                        ('64 s 12-shot 48 fps', '~105 min → ~13.2 min (~8×)', 'pass'),
+                        ('Isolated GPU lease', '1,054.5 MiB · protected 15 MiB / 0 PID', 'pass'),
+                    ),
+                    'strong': 'Reversible 8-GPU switching speeds 48 fps mastering ~8× without disturbing protected GPUs.',
+                    'text': 'With Yingda Yu and the Spartina team, reclaiming 82 GiB pipelines 12 shots across 6× RTX 3090 + 2× Tesla V100S while lease locks hold protected GPUs at 15 MiB / 0 PID.',
                 },
             ),
         },
@@ -1993,8 +2004,9 @@ def revise(text, slug, work):
     else:
         deep_figures_html = ''.join(b for b in (primary_fig_block, secondary_fig_block) if b)
         if deep_figures_html:
+            open_attr = ' open' if slug in ('spartina-studio', 'heterogeneous-systems') else ''
             deep_figures_html = (
-                '<details class="technical-figures"><summary>Explore the detailed diagrams</summary>'
+                f'<details class="technical-figures"{open_attr}><summary>Explore the detailed diagrams</summary>'
                 f'{deep_figures_html}</details>'
             )
 

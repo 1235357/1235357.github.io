@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
+  <diagram id="heterogeneous-dynamic-gpu-switch" name="Dynamic 8-GPU mode switch">
+    <mxGraphModel dx="700" dy="456" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="456" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="Dynamic 8-GPU mode switch" diagramDescription="Sanitized multi-GPU cluster orchestration across Control-Plane Host and Multi-GPU Batch Host (6x24 + 2x32 = 208 GB total memory). Toggling duo_interactive to cinema_batch_8gpu frees 82 GiB in 8.5-17.2 s and pipelines a 12-shot 64 s 48 fps film from ~105 min serial to ~13.2 min (~8x), while isolated GPU-lease mastering peaks at 1,054.5 MiB and keeps protected production GPUs at 15 MiB / 0 PID.">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Dynamic 8-GPU mode switch" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=30;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="468" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="tag" value="208 GB pool" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=22;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="500" y="18" width="176" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Control-Plane Host → Multi-GPU Batch Host (6×24 + 2×32 = 208 GB)." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=19;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="66" width="652" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="A · Reversible mode switch (duo_interactive ↔ cinema_batch_8gpu)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=21;fontColor=#002fa7;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="112" width="652" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cp_sw" value="Control-Plane&lt;br&gt;Host toggle" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=21;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="158" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="reclaim" value="Reclaim 82 GiB&lt;br&gt;in 8.5–17.2 s" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="158" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="pipe8x" value="6×3090 + 2×V100S&lt;br&gt;105 → 13.2 min" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=19;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="158" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="B · Isolated GPU-lease mastering (protected pool stays idle)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=21;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="254" width="652" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="lease" value="Multi-GPU Batch&lt;br&gt;Host lease lock" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#7d5612;fillColor=#f8f4ea;fontFamily=Arial;fontSize=20;fontColor=#7d5612;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="302" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="master" value="48 fps master&lt;br&gt;1,054.5 MiB peak" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=19;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="302" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="prot" value="Protected GPUs&lt;br&gt;15 MiB / 0 PID" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=20;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="302" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="12-shot 64 s film: ~8× faster across 8 GPUs; reversible on demand." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=19;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="404" width="652" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="cp_sw_to_reclaim" source="cp_sw" target="reclaim" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reclaim_to_pipe8x" source="reclaim" target="pipe8x" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lease_to_master" source="lease" target="master" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="master_to_prot" source="master" target="prot" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

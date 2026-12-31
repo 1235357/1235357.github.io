@@ -174,9 +174,9 @@ export function assembleProvenanceContext(input) {
         'role': 'Creator & maintainer · Spartina Technology',
         'period': '2026 – Present',
         'metrics': (
-            (AGENT_CONTINUE_RELEASE, '18 core + 8 desktop tools · Shared memory pressure signals', '#002fa7'),
-            ('Six checks', 'Check the bridge, pairing and command access', '#155e4a'),
-            ('Guided setup', 'Read a file in the selected folder', '#9e3b28'),
+            (AGENT_CONTINUE_RELEASE, 'Pre-write unknown guard · Gemini deadlock fix · 18 core + 8 desktop tools', '#002fa7'),
+            ('Six checks', 'Final MCP rejection code after retry · Bridge, pairing & command checks', '#155e4a'),
+            ('Guided setup', 'Read a file in the selected folder · Auto-update & log hygiene', '#9e3b28'),
             ('v6.3.0 scheduler', '8 chats, 3 at once, 1.2 s per origin', '#7d5612'),
         ),
         'actions': (
@@ -238,8 +238,8 @@ function syncPolicyFromDisk() {
             ),
             (
                 '03 · Which Allow button?',
-                'Imagine a toolbar and a permission prompt both showing Allow. The extension looks for a visible Deny button beside Allow in the same prompt.',
-                'The toolbar button alone fails that check.',
+                'Imagine a toolbar and a permission prompt both showing Allow. The extension looks for a visible Deny button beside Allow in the same prompt, and v6.8.4–v6.8.5 fixed Gemini approval deadlocks, pre-write unknown guards and final MCP rejection reporting after one session retry.',
+                'The toolbar button alone fails that check, and retries preserve the real upstream rejection code.',
             ),
         ),
         'extra_sections': (),
@@ -256,9 +256,9 @@ function syncPolicyFromDisk() {
         'role': 'Agent retrieval, permissions and testing · Apache-2.0',
         'period': '2026 – Present',
         'metrics': (
-            ('34 tools', 'The lab can narrow the list to 11 read-only tools', '#9e3b28'),
-            ('Four access levels', 'Only permitted results enter the combined ranking', '#002fa7'),
-            ('Five stages', 'Try the same search with different permissions', '#155e4a'),
+            ('34 → 11 tools', 'Role-scoped pruning with pre-send paste-readback & healthy != ready guards', '#9e3b28'),
+            ('DAG + FTS5', 'Append-only canonical memory ledger & PreparedContext compaction', '#002fa7'),
+            ('Four access levels', 'Only permitted results enter the combined ranking across five stages', '#155e4a'),
             ('10 notes', 'Part II with diagrams', '#7d5612'),
         ),
         'actions': (
@@ -276,8 +276,8 @@ function syncPolicyFromDisk() {
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Typed envelopes + PEP 562 lazy load', 'Isolates OS UI drift (<85 modules)'),
-            ('2', 'Scope Ledger', 'weflow/power_context/', 'Symmetric inbound/outbound allowlist', 'Stops private/enterprise leakage'),
+            ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Pre-send paste-readback & healthy != ready', 'Stops misrouted sends & OS UI drift'),
+            ('2', 'DAG + FTS5 Ledger', 'weflow/power_context/', 'Append-only DAG + FTS5 & PreparedContext', 'Auditable compaction without private leaks'),
             ('3', 'Keyword search', 'weflow/rag/rbac_hybrid_rag.py', 'The SQL query restricts access before it limits results', 'Private matches cannot fill the available slots'),
             ('4', 'Hybrid search', 'weflow/rag/engine.py', 'Check up to 40 keyword matches against permitted IDs, then combine with vector results', 'Private matches stay out of the final ranking'),
             ('5', 'Pruner & AST Gate', 'context_cache.py · git_pool/', 'Role tool filter + static AST scan', 'Cuts tool errors & bad merges'),
@@ -499,7 +499,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ('262,144 tokens', 'Configured context limit', '#155e4a'),
             ('125B-A6B model', '24 GiB GPU, 250 GiB host, 8-bit cache', '#002fa7'),
             ('32,768 tokens', 'GPU cache setting', '#9e3b28'),
-            ('Local checks', 'Build, tests, syntax tree and secrets', '#7d5612'),
+            ('208 GB 8-GPU switch', 'Frees 82 GiB in 8.5–17.2 s · 105 → 13.2 min (~8×) · protected 15 MiB / 0 PID', '#7d5612'),
         ),
         'actions': (
             ('WeFlow Brief', 'weflow-harness.html', True),
@@ -515,13 +515,19 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             'caption': 'In this example the worker name stays the same. Use the load number to tell the old weights from the new release.',
             'requires_file': True,
         },
+        'secondary_figure': {
+            'stem': 'heterogeneous-dynamic-gpu-switch',
+            'heading': 'Dynamic 8-GPU mode switch and isolated GPU-lease mastering',
+            'caption': 'Control-Plane Host toggles Multi-GPU Batch Host (208 GB VRAM across 6× RTX 3090 + 2× Tesla V100S) between duo_interactive and cinema_batch_8gpu, freeing 82 GiB in 8.5–17.2 s to pipeline a 12-shot 64 s 48 fps film from ~105 min to ~13.2 min (~8×), while isolated GPU-lease mastering peaks at 1,054.5 MiB and keeps protected GPUs at 15 MiB / 0 PID.',
+            'requires_file': True,
+        },
         'subsystems': (
             ('1', 'Routing Bus', '/v1/chat/completions gateway', 'Health-probed 3-tier failover', 'Hides cluster switches from clients'),
             ('2', '24 GiB MoE Tier', 'Tier 2 125B-A6B standby', 'VRAM hot cache + DDR5 + INT8 KV', 'Host holds the less active experts'),
             ('3', 'Continuity Tier', 'Tier 3 compact standby', 'Handles probes & short tool turns', 'Prevents stalls during reloads'),
             ('4', 'Worktree SOP', '5-layer isolated workflow', 'Disjoint files in git worktrees', 'Stops multi-agent merge clashes'),
             ('5', '0-Token Gates', 'Build, test, AST, secret scans', 'Requires exit-code 0 pre-review', 'Blocks broken diffs at zero token cost'),
-            ('6', 'Burst Media', 'Diffusion/vision subprocess', 'Starts on demand; frees on exit', 'Avoids idle GPU waste'),
+            ('6', '8-GPU Mode Switch', 'Control-Plane ↔ Multi-GPU Batch Host', 'Frees 82 GiB (8.5–17.2 s); 1,054.5 MiB lease', 'Pipelines 64 s 48 fps film ~8×; protected GPUs stay 15 MiB / 0 PID'),
         ),
         'contract_snippet': (
             '3-tier failover & 0-token gate contract',
@@ -551,9 +557,9 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
                 'A failing check stops the change before review.',
             ),
             (
-                '03 · When does a media job need the GPU?',
-                'A worker starts when an image or video request arrives. It releases its allocation when it exits.',
-                'I worked on this setup at Spartina.',
+                '03 · When does a media job need the 8-GPU batch pool?',
+                'On our team’s 208 GB Multi-GPU Batch Host (6× RTX 3090 + 2× Tesla V100S), toggling duo_interactive to cinema_batch_8gpu frees 82 GiB in 8.5–17.2 s and pipelines a 12-shot 64 s 48 fps film from ~105 min serial to ~13.2 min (~8×).',
+                'Isolated GPU-lease locking caps mastering VRAM at 1,054.5 MiB and keeps protected production GPUs at 15 MiB / 0 PID.',
             ),
         ),
         'extra_sections': (),

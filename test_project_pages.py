@@ -165,6 +165,8 @@ class ProjectPagesAndDiagramsTest(ReaderFixture, unittest.TestCase):
             'qwen-controller-handle-vs-order-bug',
             'artisk-shared-intake-citation-gate',
             'spartina-studio-3d-pbr-verification',
+            'spartina-v26-cinema-curator-gate',
+            'heterogeneous-dynamic-gpu-switch',
             'sales-lead-scorecard-decoupling',
         )
         for stem in stems:

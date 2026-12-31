@@ -28,7 +28,7 @@ def deployment_replay():
       <h2 id="lab-title">Did my reply go through?</h2>
     </div>
     <p>Imagine sending a reply and seeing the gateway time out. Would sending it again give the group two copies?
-    In our private deployment, Grass follows the conversation and Forge tracks each revision.
+    In our Spartina Technology team deployment with Yingda Yu, Grass pairs an append-only DAG + FTS5 canonical memory ledger and PreparedContext compaction with pre-send paste-readback and <code>healthy != ready</code> guards, while Forge tracks each revision.
     The <a href="https://1235357.github.io/weflow-harness/team.html">Linux replay</a> shows which version the editor approved.</p>
     <div class="receipt-lab">
       <p class="demo-label">Synthetic replay · No live messages</p>

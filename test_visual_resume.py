@@ -231,9 +231,10 @@ class Delivery(unittest.TestCase):
         self.assertIn('page description in #97', spartina)
         self.assertIn('empty product cards in #98', spartina)
         self.assertNotIn('lighting and shadow in PR #97', spartina)
-        for case in (self.stage / 'projects').glob('*.html'):
-            self.assertNotIn('yingda', case.read_text(encoding='utf8').lower(), case.name)
+        self.assertIn('Yingda Yu', spartina)
         self.assertIn('Spartina Technology', spartina)
+        self.assertIn('2,414/2,414', spartina)
+        self.assertIn('spartina-v26-cinema-curator-gate.svg', spartina)
         self.assertIn('PRs #97', spartina)
         leads = self.read('projects/wku-overseas-lead-qualification.html')
         self.assertIn('href="artisk-agent-product.html"', leads)

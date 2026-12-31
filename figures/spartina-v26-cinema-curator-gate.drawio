@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
+  <diagram id="spartina-v26-cinema-curator-gate" name="V26 48 fps cinema &amp; curator QA">
+    <mxGraphModel dx="700" dy="542" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="542" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="V26 48 fps cinema &amp; curator QA" diagramDescription="Spartina Studio V26 cinema post engine and CPU curator QA built with Yingda Yu and the Spartina Technology team. Replacing slow RelayVSR and mean-luma checks with Real-CUGAN (17.1x-31.5x faster, 38-48 s vs 647-1,502 s), occlusion-aware optical-flow deflicker, CIE Lab shot continuity, Practical-RIFE v4.26 cut guard (-70.8% jerk, 0 teleports on 62.75 s 12-shot Ep03, max_fb_occ 0.0449), plus CPU CLIP and DINOv2 face and 5-voice pitch separation QA (catching 0.451 st overlap and restoring 200-219 Hz to 117.8-125.6 Hz).">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="V26 48 fps cinema &amp; curator QA" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=29;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="470" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="tag" value="Ep03 · 12 shots" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=center;fontFamily=Arial;fontSize=21;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="500" y="18" width="176" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Pixel averages miss morphs; flow, identity and voice gates catch them." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="66" width="652" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="A · Old V24 baseline (slow and false pass)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#9e3b28;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="112" width="652" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="old_vsr" value="RelayVSR 24 fps&lt;br&gt;647–1,502 s" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#7d5612;fillColor=#f8f4ea;fontFamily=Arial;fontSize=20;fontColor=#7d5612;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="158" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="old_gate" value="Mean-luma&lt;br&gt;CPU check" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=21;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="158" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="old_miss" value="33–63 morphs&lt;br&gt;missed" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#9e3b28;fillColor=#faf1ef;fontFamily=Arial;fontSize=21;fontColor=#9e3b28;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="158" width="188" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="B · V26 post engine + CPU curator QA" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=23;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="252" width="652" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cugan" value="Real-CUGAN&lt;br&gt;38–48 s (17–31×)" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=19;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="300" width="188" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="deflick" value="Flow deflicker&lt;br&gt;+ CIE Lab" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="300" width="188" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="rife" value="RIFE v4.26 48 fps&lt;br&gt;−70.8% jerk" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=19;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="300" width="188" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="face_qa" value="CLIP face +&lt;br&gt;DINOv2 gate" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=20;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="396" width="188" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="voice_qa" value="5-voice pitch&lt;br&gt;0.451 st catch" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="256" y="396" width="188" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="qa_pass" value="117.8–125.6 Hz&lt;br&gt;0 cut ghosts" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=20;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="488" y="396" width="188" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="62.75 s Ep03: +96.6–128.3% sharper ink, max_fb_occ 0.0449, 0 teleports." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=18;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="492" width="652" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="old_vsr_to_old_gate" source="old_vsr" target="old_gate" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="old_gate_to_old_miss" source="old_gate" target="old_miss" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cugan_to_deflick" source="cugan" target="deflick" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="deflick_to_rife" source="deflick" target="rife" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="face_qa_to_voice_qa" source="face_qa" target="voice_qa" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="voice_qa_to_qa_pass" source="voice_qa" target="qa_pass" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

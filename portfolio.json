@@ -51,7 +51,7 @@
     "osef"
   ],
   "release_highlight": {
-    "label": "Agent Continue v6.8.4 Releases",
+    "label": "Agent Continue v6.8.5 Releases",
     "href": "https://github.com/Spartina-Technology/agent-continue/releases"
   },
   "methodology": {
@@ -195,7 +195,7 @@
       "title": "Agent Continue",
       "role": "Creator & maintainer · Spartina Technology",
       "period": "2026–present",
-      "phase": "v6.8.4 · Windows bridge · Cross-browser scheduling",
+      "phase": "v6.8.5 · Windows bridge · Pre-write unknown guard & cross-browser scheduling",
       "summary": "The browser says “connected.” Why didn’t Linux run the command?",
       "description": "The browser shows a green light, but the command never reaches Linux. Which connection did the browser actually check?",
       "details": [
@@ -223,7 +223,7 @@
           "href": "https://spartina-technology.github.io/agent-continue/#ac-steps-title"
         },
         {
-          "label": "v6.8.4 Releases",
+          "label": "v6.8.5 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         },
         {
@@ -245,7 +245,7 @@
           "href": "projects/agent-continue.html"
         },
         {
-          "label": "v6.8.4 Releases",
+          "label": "v6.8.5 Releases",
           "href": "https://github.com/Spartina-Technology/agent-continue/releases"
         }
       ]
@@ -538,8 +538,8 @@
       "title": "Universal Email MCP",
       "role": "Agent tool integration · Spartina Technology",
       "period": "2026",
-      "phase": "9+27 email tools · Stdio & HTTP",
-      "summary": "What happens if an email draft changes after approval? I reviewed how the tools check the draft before sending.",
+      "phase": "9+27 email tools · SHA-256 gate · RFC 8058 unsubscribe · IMAP recovery",
+      "summary": "Drafts carry SHA-256 approval locks, RFC 8058 one-click unsubscribe headers on outreach mail, and IMAP sync error clearing on recovery.",
       "description": "Provider-agnostic email MCP.",
       "details": [],
       "stack": [

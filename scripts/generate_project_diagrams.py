@@ -1560,28 +1560,28 @@ def build_artisk_shared_intake_citation_gate() -> DiagramDoc:
 
 def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
     stem = "spartina-studio-3d-pbr-verification"
-    title = "Lighting cues vs. mold height"
+    title = "3D PBR viewer vs. rim height"
     description = (
-        "Spartina Studio PRs #97–#99 verification design. Because a lighting or contact-shadow edit "
-        "can make the raised camera rim look taller when mesh geometry is unchanged, viewer lighting "
-        "checks and camera-opening geometry checks run independently."
+        "Spartina Studio V26 verification design (PRs #97–#99 through 2,414/2,414 automated tests). "
+        "Because a shadow or Bare-Phone / With Case / Still / Live toggle shifts glare while mesh "
+        "geometry is unchanged, viewer lighting checks and camera-opening bounds run independently."
     )
     vertices = (
-        _trace_text("title", title, 24, 14, 476, 48, 31),
-        _trace_text("tag", "PRs #97–#99", 510, 18, 166, 40, 23, "#155e4a", "center"),
-        _trace_text("sub", "A shadow change can make an unchanged rim look taller.", 24, 66, 652, 36, 23),
-        _trace_text("h1", "A · Coupled screenshot check (fragile)", 24, 112, 652, 38, 25, "#9e3b28"),
-        _trace_box("lit_chg", "Soft shadow<br>tuned", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 22),
+        _trace_text("title", title, 24, 14, 462, 48, 30),
+        _trace_text("tag", "V26 · 2,414 tests", 494, 18, 182, 40, 21, "#155e4a", "center"),
+        _trace_text("sub", "A shadow or mode edit shifts glare while the rim stays fixed.", 24, 66, 652, 36, 22),
+        _trace_text("h1", "A · Coupled screenshot check (fragile)", 24, 112, 652, 38, 24, "#9e3b28"),
+        _trace_box("lit_chg", "Bare / Case PBR<br>or Still / Live", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 20),
         _trace_box("px_diff", "Single pixel<br>diff gate", 256, 158, 188, 80, INK, "#ffffff", 22),
         _trace_box("false_f", "False mold<br>failure", 488, 158, 188, 80, "#9e3b28", "#faf1ef", 22),
-        _trace_text("h2", "B · Separate viewer and geometry checks", 24, 254, 652, 38, 25, "#155e4a"),
-        _trace_box("tilt", "Tilt −22°<br>PBR glare", 24, 304, 188, 74, BLUE, "#ebf0fc", 22),
-        _trace_box("v_test", "Viewer<br>controls", 256, 304, 188, 74, INK, "#ffffff", 22),
+        _trace_text("h2", "B · Separate viewer and geometry checks", 24, 254, 652, 38, 24, "#155e4a"),
+        _trace_box("tilt", "Tilt −22°<br>Still / Live PBR", 24, 304, 188, 74, BLUE, "#ebf0fc", 20),
+        _trace_box("v_test", "Viewer suite<br>/aigc checks", 256, 304, 188, 74, INK, "#ffffff", 21),
         _trace_box("v_ok", "Glare moves", 488, 304, 188, 74, "#155e4a", "#eef6f3", 23),
         _trace_box("mesh", "Camera lip<br>mesh bounds", 24, 396, 188, 74, BLUE, "#ebf0fc", 21),
         _trace_box("g_test", "Geometry<br>check", 256, 396, 188, 74, INK, "#ffffff", 22),
         _trace_box("g_ok", "Rim fixed", 488, 396, 188, 74, "#155e4a", "#eef6f3", 23),
-        _trace_text("foot", "Shoppers tilt the 3D preview; physical fit still uses a real sample.", 24, 488, 652, 34, 20),
+        _trace_text("foot", "Team V26 workspace: 2,414/2,414 tests; fit still uses a physical sample.", 24, 488, 652, 34, 19),
     )
     edges = (
         _trace_arrow("lit_chg", "px_diff"),
@@ -1592,6 +1592,78 @@ def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
         _trace_arrow("g_test", "g_ok"),
     )
     return DiagramDoc(stem, stem, title, 700, 538, vertices, edges, description)
+
+
+def build_spartina_v26_cinema_curator_gate() -> DiagramDoc:
+    stem = "spartina-v26-cinema-curator-gate"
+    title = "V26 48 fps cinema & curator QA"
+    description = (
+        "Spartina Studio V26 cinema post engine and CPU curator QA built with Yingda Yu and the "
+        "Spartina Technology team. Replacing slow RelayVSR and mean-luma checks with Real-CUGAN "
+        "(17.1x-31.5x faster, 38-48 s vs 647-1,502 s), occlusion-aware optical-flow deflicker, "
+        "CIE Lab shot continuity, Practical-RIFE v4.26 cut guard (-70.8% jerk, 0 teleports on "
+        "62.75 s 12-shot Ep03, max_fb_occ 0.0449), plus CPU CLIP and DINOv2 face and 5-voice "
+        "pitch separation QA (catching 0.451 st overlap and restoring 200-219 Hz to 117.8-125.6 Hz)."
+    )
+    vertices = (
+        _trace_text("title", title, 24, 14, 470, 48, 29),
+        _trace_text("tag", "Ep03 · 12 shots", 500, 18, 176, 40, 21, "#155e4a", "center"),
+        _trace_text("sub", "Pixel averages miss morphs; flow, identity and voice gates catch them.", 24, 66, 652, 36, 20),
+        _trace_text("h1", "A · Old V24 baseline (slow and false pass)", 24, 112, 652, 38, 23, "#9e3b28"),
+        _trace_box("old_vsr", "RelayVSR 24 fps<br>647–1,502 s", 24, 158, 188, 78, "#7d5612", "#f8f4ea", 20),
+        _trace_box("old_gate", "Mean-luma<br>CPU check", 256, 158, 188, 78, INK, "#ffffff", 21),
+        _trace_box("old_miss", "33–63 morphs<br>missed", 488, 158, 188, 78, "#9e3b28", "#faf1ef", 21),
+        _trace_text("h2", "B · V26 post engine + CPU curator QA", 24, 252, 652, 38, 23, "#155e4a"),
+        _trace_box("cugan", "Real-CUGAN<br>38–48 s (17–31×)", 24, 300, 188, 76, BLUE, "#ebf0fc", 19),
+        _trace_box("deflick", "Flow deflicker<br>+ CIE Lab", 256, 300, 188, 76, INK, "#ffffff", 20),
+        _trace_box("rife", "RIFE v4.26 48 fps<br>−70.8% jerk", 488, 300, 188, 76, "#155e4a", "#eef6f3", 19),
+        _trace_box("face_qa", "CLIP face +<br>DINOv2 gate", 24, 396, 188, 76, BLUE, "#ebf0fc", 20),
+        _trace_box("voice_qa", "5-voice pitch<br>0.451 st catch", 256, 396, 188, 76, INK, "#ffffff", 20),
+        _trace_box("qa_pass", "117.8–125.6 Hz<br>0 cut ghosts", 488, 396, 188, 76, "#155e4a", "#eef6f3", 20),
+        _trace_text("foot", "62.75 s Ep03: +96.6–128.3% sharper ink, max_fb_occ 0.0449, 0 teleports.", 24, 492, 652, 34, 18),
+    )
+    edges = (
+        _trace_arrow("old_vsr", "old_gate"),
+        _trace_arrow("old_gate", "old_miss"),
+        _trace_arrow("cugan", "deflick"),
+        _trace_arrow("deflick", "rife"),
+        _trace_arrow("face_qa", "voice_qa"),
+        _trace_arrow("voice_qa", "qa_pass"),
+    )
+    return DiagramDoc(stem, stem, title, 700, 542, vertices, edges, description)
+
+
+def build_heterogeneous_dynamic_gpu_switch() -> DiagramDoc:
+    stem = "heterogeneous-dynamic-gpu-switch"
+    title = "Dynamic 8-GPU mode switch"
+    description = (
+        "Sanitized multi-GPU cluster orchestration across Control-Plane Host and Multi-GPU Batch Host "
+        "(6x24 + 2x32 = 208 GB total memory). Toggling duo_interactive to cinema_batch_8gpu frees "
+        "82 GiB in 8.5-17.2 s and pipelines a 12-shot 64 s 48 fps film from ~105 min serial to "
+        "~13.2 min (~8x), while isolated GPU-lease mastering peaks at 1,054.5 MiB and keeps "
+        "protected production GPUs at 15 MiB / 0 PID."
+    )
+    vertices = (
+        _trace_text("title", title, 24, 14, 468, 48, 30),
+        _trace_text("tag", "208 GB pool", 500, 18, 176, 40, 22, BLUE, "center"),
+        _trace_text("sub", "Control-Plane Host → Multi-GPU Batch Host (6×24 + 2×32 = 208 GB).", 24, 66, 652, 36, 19),
+        _trace_text("h1", "A · Reversible mode switch (duo_interactive ↔ cinema_batch_8gpu)", 24, 112, 652, 38, 21, BLUE),
+        _trace_box("cp_sw", "Control-Plane<br>Host toggle", 24, 158, 188, 78, BLUE, "#ebf0fc", 21),
+        _trace_box("reclaim", "Reclaim 82 GiB<br>in 8.5–17.2 s", 256, 158, 188, 78, INK, "#ffffff", 20),
+        _trace_box("pipe8x", "6×3090 + 2×V100S<br>105 → 13.2 min", 488, 158, 188, 78, "#155e4a", "#eef6f3", 19),
+        _trace_text("h2", "B · Isolated GPU-lease mastering (protected pool stays idle)", 24, 254, 652, 38, 21, "#155e4a"),
+        _trace_box("lease", "Multi-GPU Batch<br>Host lease lock", 24, 302, 188, 78, "#7d5612", "#f8f4ea", 20),
+        _trace_box("master", "48 fps master<br>1,054.5 MiB peak", 256, 302, 188, 78, INK, "#ffffff", 19),
+        _trace_box("prot", "Protected GPUs<br>15 MiB / 0 PID", 488, 302, 188, 78, "#155e4a", "#eef6f3", 20),
+        _trace_text("foot", "12-shot 64 s film: ~8× faster across 8 GPUs; reversible on demand.", 24, 404, 652, 34, 19),
+    )
+    edges = (
+        _trace_arrow("cp_sw", "reclaim"),
+        _trace_arrow("reclaim", "pipe8x"),
+        _trace_arrow("lease", "master"),
+        _trace_arrow("master", "prot"),
+    )
+    return DiagramDoc(stem, stem, title, 700, 456, vertices, edges, description)
 
 
 def build_sales_lead_scorecard_decoupling() -> DiagramDoc:
