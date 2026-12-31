@@ -12,7 +12,7 @@ REVIEWED = {
     "Spartina-Technology/spartina-tech-preview": ("b3ecfba393", "bilingual advisor card and public portfolio return link"),
     "1235357/agent-delivery-handbook": ("858815d73c", "51 notes synced to Grass R42 circuit-breaker/MCP-404 diagram in Ch. 17 plus Studio V27 and Forge R42 milestones in Ch. 06"),
     "Spartina-Technology/agent-continue": ("17d6cfaec3", "v6.8.6 no-composer TDZ fix, zero-PII pre-write telemetry, live /ui locale sync, pre-write unknown guard, Gemini deadlock fix and final MCP rejection code after retry"),
-    "1235357/weflow-harness": ("b2d0b5c181", "Grass R42 asset_router_cb (unified 0600 asset router, 3-state local vision CB, MCP 404 retry, poller backoff), DAG+FTS5 ledger, PreparedContext sanitizer and RBAC"),
+    "1235357/weflow-harness": ("a69aff76b4", "Grass R42 asset_router_cb (unified 0600 asset router, 3-state local vision CB, MCP 404 retry, poller backoff), DAG+FTS5 ledger, PreparedContext sanitizer and RBAC"),
     "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),
     "1235357/zebra-public-site-archive": ("03f746a93d", "v1.2.2 extension packages, 0-dash 2-page PDF and 338 Git-blob checksums"),
     "1235357/zebra-techdocs-practicum": ("8b37e164f1", "v1.2.2 portal UX, 6 root patterns and 4 writer checklists, mobile PDF modal fix and unslop polish"),
