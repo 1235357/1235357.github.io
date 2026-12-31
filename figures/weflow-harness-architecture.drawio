@@ -7,7 +7,7 @@
         <mxCell id="hdr_title" value="WeFlow-Harness | Message, evidence, and code checks" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="hdr_sub" value="WeFlow-Harness v6.3.0 · Room access, tool selection and code review" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_sub" value="WeFlow-Harness · Room access, tool selection and code review" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="44" width="1089.1" height="24" as="geometry" />
         </mxCell>
         <mxCell id="zone_runtime" value="Runtime components at the public snapshot" style="shape=swimlane;startSize=28;rounded=0;container=1;fillColor=#e6edfa;swimlaneFillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;verticalAlign=middle;align=left;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;fontFamily=Arial;" vertex="1" parent="1">

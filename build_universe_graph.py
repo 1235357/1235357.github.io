@@ -529,16 +529,22 @@ ARCHIVED = {'spartina-studio': {'prev': 'artisk-agent-product',
                      'next': 'weflow-harness',
                      'slug': 'spartina-studio',
                      'href': 'projects/spartina-studio.html',
+                     'liveUrl': 'https://studio.spartina.tech/',
+                     'liveLabel': 'Open live Studio V28',
                      'title': 'Spartina Studio',
-                     'summary': 'With Yingda Yu and the Spartina team: Studio V27 unified hover-live gallery, '
-                                '16:9 Desktop Series (2,417 tests), 20/20 Gold Museum Rooms, Post #18 EN/ZH and 48 fps cinema/curator QA.',
+                     'summary': 'With Yingda Yu and the Spartina team on live Studio V28: 21-model '
+                                '3D PBR customizer and 2D print guide, 20/20 38–46 s 3-Act Virtual '
+                                'Museum, 3× 65 s+ 48 fps Silent Cinema, and 210+ verified 4K '
+                                'originals. My PRs cover Three.js lighting and rim geometry '
+                                '(#97–#99), 2-shard Playwright CI (#109–#110), and R26 cinema '
+                                'playback guards (#170).',
                      'sketch': 'spartina-studio.svg',
-                     'subject': 'Preview a phone case in 3D',
+                     'subject': 'V28 3D PBR customizer & Silent Cinema',
                      'color': '#155e4a',
                      'pigment': '#d7ebe4',
                      'cluster': 'frontend',
-                     'question': 'How can shoppers inspect raised camera rims, edge curves, and surface '
-                                 'glare before ordering?'},
+                     'question': 'How can shoppers inspect raised camera rims, 2D print bounds, '
+                                 'and playback fallbacks before ordering?'},
  'osef-video-evidence': {'prev': 'financial-rag',
                          'next': 'debate-engine',
                          'slug': 'osef-video-evidence',

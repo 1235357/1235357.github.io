@@ -3080,6 +3080,13 @@
       const entries = satNodes.filter(s => s.kind === kind).map(s => [s.uid, s.title]);
       addGroup(group + ' (' + entries.length + ')', entries);
     }
+    const archivedEntries = Object.values(universe.archived || {}).map(item => [
+      'case:' + item.slug,
+      item.liveUrl ? item.title + ' · Live V28' : item.title,
+    ]);
+    if (archivedEntries.length) {
+      addGroup('More case studies (' + archivedEntries.length + ')', archivedEntries);
+    }
     for (const part of partNames) {
       addGroup(
         part,
@@ -3896,10 +3903,42 @@
     }
   });
 
+  function renderArchivedInspector(item) {
+    if (!detail || !item) return;
+    detail.replaceChildren();
+    const kicker = el(detail, 'p', 'Case study · ' + (item.subject || ''), 'sky-kicker');
+    kicker.style.color = item.color || ACCENT;
+    const h3 = el(detail, 'h3', item.title);
+    h3.tabIndex = -1;
+    if (item.question) el(detail, 'p', item.question, 'sky-question');
+    if (item.summary) el(detail, 'p', item.summary, 'sky-summary');
+    const actions = el(detail, 'div', '', 'sky-actions');
+    if (item.href) {
+      const openCase = el(actions, 'a', 'Open case study →', 'go');
+      openCase.href = item.href;
+    }
+    if (item.liveUrl) {
+      const live = el(actions, 'a', (item.liveLabel || 'Open live site') + ' ↗', 'sky-secondary-link');
+      live.href = item.liveUrl;
+      live.target = '_blank';
+      live.rel = 'noopener';
+    }
+    detail.scrollTop = 0;
+    syncInspectorScrollFade();
+  }
+
   // Wire UI toolbar & lens buttons.
   if (menu) {
     menu.addEventListener('change', () => {
       pauseStoryTour();
+      if (menu.value.startsWith('case:')) {
+        const item = universe.archived?.[menu.value.slice(5)];
+        if (item) {
+          renderArchivedInspector(item);
+          showSelection();
+          return;
+        }
+      }
       selectNode(menu.value, { updateHash: true, fly: true });
     });
   }

@@ -86,7 +86,7 @@ class Delivery(unittest.TestCase):
         self.assertIn('correct refusal', home)
         self.assertIn('two replies', home.lower())
         self.assertIn('coding agents', home)
-        self.assertEqual(home.count('class="dir-sketch"'), 6)
+        self.assertEqual(home.count('class="dir-sketch"'), 7)
 
     def test_lead_scorecard_is_a_prototype_across_all_entry_points(self):
         case = self.read('projects/wku-overseas-lead-qualification.html')
@@ -122,7 +122,8 @@ class Delivery(unittest.TestCase):
         for stem in ("architecture", "system-architecture", "transport-recovery", "l1-l6-selftest"):
             for ext in ("svg", "excalidraw"):
                 artifact = self.read(f"figures/agent-continue-{stem}.{ext}")
-                self.assertIn("v6.3.0", artifact)
+                self.assertIn("v6.8.6", artifact)
+                self.assertNotIn("v6.3.0", artifact)
                 self.assertNotIn("v5.9.1", artifact)
         for route in ("agent-continue.html", "figures/agent-continue-architecture.html"):
             self.assertNotIn("SSH hop, and remote Linux host", self.read(route))
@@ -285,7 +286,7 @@ class Delivery(unittest.TestCase):
         self.assertEqual(tuple(len(w.states) for w in WORK), (3, 3, 3, 3, 4, 3))
         self.assertEqual(page.count('data-state='), 19)
         self.assertEqual(page.count('data-mode='), 19)
-        self.assertEqual(page.count('data-sketch='), 18)
+        self.assertEqual(page.count('data-sketch='), 19)
         self.assertIn('resume.js?v=',page)
         ids = re.findall(r'\bid="([^"]+)"', page)
         self.assertEqual(len(ids), len(set(ids)), f'Duplicate IDs in index.html: {[x for x in ids if ids.count(x) > 1]}')
@@ -320,7 +321,8 @@ class Delivery(unittest.TestCase):
         self.assertIn('AI agents.', home)
         self.assertIn('AI agent universe', home)
         self.assertIn('sky-dynamics.js?v=', home)
-        self.assertNotIn('Spartina Studio', home)
+        self.assertIn('Spartina Studio', home)
+        self.assertIn('https://studio.spartina.tech/', home)
         self.assertIn('Artisk', home)
         self.assertNotIn('OSEF', home)
         self.assertNotIn('\u2014', home)

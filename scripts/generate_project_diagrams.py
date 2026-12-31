@@ -1562,26 +1562,28 @@ def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
     stem = "spartina-studio-3d-pbr-verification"
     title = "3D PBR viewer vs. rim height"
     description = (
-        "Spartina Studio V27 verification design (PRs #97–#99 through 2,417 automated tests). "
-        "Because a shadow or Bare-Phone / With Case / Still / Live toggle shifts glare while mesh "
-        "geometry is unchanged, viewer lighting checks and camera-opening bounds run independently."
+        "Spartina Studio V28 verification design (PRs #97–#99, #109–#110, open #170 across 2,417+ "
+        "automated tests on Yingda Yu and the Spartina team's V28 21-model customizer, 2D print "
+        "preflight, 20/20 Virtual Museum, and 48 fps Silent Cinema). Because a shadow or Split / "
+        "Still / Live toggle shifts glare while mesh geometry is unchanged, viewer lighting checks "
+        "and camera-opening bounds run independently."
     )
     vertices = (
         _trace_text("title", title, 24, 14, 462, 48, 30),
-        _trace_text("tag", "V27 · 2,417 tests", 494, 18, 182, 40, 21, "#155e4a", "center"),
+        _trace_text("tag", "V28 · 21 models", 494, 18, 182, 40, 21, "#155e4a", "center"),
         _trace_text("sub", "A shadow or mode edit shifts glare while the rim stays fixed.", 24, 66, 652, 36, 22),
         _trace_text("h1", "A · Coupled screenshot check (fragile)", 24, 112, 652, 38, 24, "#9e3b28"),
-        _trace_box("lit_chg", "Bare / Case PBR<br>or Still / Live", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 20),
+        _trace_box("lit_chg", "21-model PBR<br>Split / Still / Live", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 20),
         _trace_box("px_diff", "Single pixel<br>diff gate", 256, 158, 188, 80, INK, "#ffffff", 22),
         _trace_box("false_f", "False mold<br>failure", 488, 158, 188, 80, "#9e3b28", "#faf1ef", 22),
-        _trace_text("h2", "B · Separate viewer and geometry checks", 24, 254, 652, 38, 24, "#155e4a"),
-        _trace_box("tilt", "Tilt −22°<br>Still / Live PBR", 24, 304, 188, 74, BLUE, "#ebf0fc", 20),
-        _trace_box("v_test", "Viewer suite<br>/aigc checks", 256, 304, 188, 74, INK, "#ffffff", 21),
-        _trace_box("v_ok", "Glare moves", 488, 304, 188, 74, "#155e4a", "#eef6f3", 23),
+        _trace_text("h2", "B · Separate viewer, print and rim checks", 24, 254, 652, 38, 24, "#155e4a"),
+        _trace_box("tilt", "Tilt −22° + Split<br>469 DPI guide", 24, 304, 188, 74, BLUE, "#ebf0fc", 19),
+        _trace_box("v_test", "2-shard CI<br>PR #109–#110", 256, 304, 188, 74, INK, "#ffffff", 20),
+        _trace_box("v_ok", "Glare & R26<br>checks pass", 488, 304, 188, 74, "#155e4a", "#eef6f3", 20),
         _trace_box("mesh", "Camera lip<br>mesh bounds", 24, 396, 188, 74, BLUE, "#ebf0fc", 21),
-        _trace_box("g_test", "Geometry<br>check", 256, 396, 188, 74, INK, "#ffffff", 22),
-        _trace_box("g_ok", "Rim fixed", 488, 396, 188, 74, "#155e4a", "#eef6f3", 23),
-        _trace_text("foot", "Team V27 workspace: 2,417 tests; fit still uses a physical sample.", 24, 488, 652, 34, 19),
+        _trace_box("g_test", "Geometry<br>check (PR #99)", 256, 396, 188, 74, INK, "#ffffff", 20),
+        _trace_box("g_ok", "Rim fixed<br>1.40 mm Z", 488, 396, 188, 74, "#155e4a", "#eef6f3", 21),
+        _trace_text("foot", "Team V28 studio (2,417+ tests); PRs #97–#99, #109–#110, #170.", 24, 488, 652, 34, 18),
     )
     edges = (
         _trace_arrow("lit_chg", "px_diff"),

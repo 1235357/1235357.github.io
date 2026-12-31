@@ -1,10 +1,10 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
-  <diagram id="agent-continue-system-architecture" name="Agent Continue v6.3.0 Architecture">
+  <diagram id="agent-continue-system-architecture" name="Agent Continue v6.8.6 Architecture">
     <mxGraphModel dx="1160" dy="760" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1160" pageHeight="760" background="#fafaf8" canvasBorder="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="hdr_title" value="Agent Continue v6.3.0 · Browser tasks and Windows tool policy" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="hdr_title" value="Agent Continue v6.8.6 · Browser tasks and Windows tool policy" style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=20;fontStyle=0;align=left;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="35.4" y="14" width="1089.1" height="30" as="geometry" />
         </mxCell>
         <mxCell id="hdr_sub" value="The browser schedules chats. A tool request to Windows goes through separate access checks." style="text;html=1;fontFamily=Arial;fontColor=#0a0a0a;fontSize=12;align=left;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">

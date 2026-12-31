@@ -138,17 +138,17 @@ h1 em.brush-accent svg,.profile h1 em svg{position:absolute;left:-0.02em;bottom:
 .picture{margin:1.1rem 0;display:grid;align-content:center;min-height:8.5rem}
 
 /* 1. Agent Continue 5-hop route diagram */
-.route{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.05rem;padding:0}
+.route{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;padding:0}
 .route li{
   position:relative;display:grid;gap:.24rem;align-content:center;text-align:center;
-  min-height:4.9rem;padding:.45rem .3rem;font-size:.86rem;background:var(--elevated);
+  min-height:4.9rem;padding:.45rem .24rem;font-size:.84rem;background:var(--elevated);
   border:1px solid var(--line);border-radius:.38rem;min-width:0;
 }
-.route small,.rooms small,table caption{color:var(--gray);font-size:.8rem}
-.route b{font-size:.84rem;line-height:1.25;overflow-wrap:anywhere}
-.route b span{display:block;font:600 .76rem/1.2 var(--mono)}
+.route small,.rooms small,table caption{color:var(--gray);font-size:.78rem}
+.route b{font-size:clamp(.75rem,.88vw,.82rem);line-height:1.25;white-space:nowrap;overflow-wrap:normal}
+.route b span{display:block;font:600 .74rem/1.2 var(--mono)}
 .route b i{display:none}
-.route li+li:before{content:"→";position:absolute;left:-.9rem;top:50%;transform:translateY(-50%);color:var(--gray);font-size:.88rem}
+.route li+li:before{content:"→";position:absolute;left:-.68rem;top:50%;transform:translateY(-50%);color:var(--gray);font-size:.8rem}
 .route .stop{background:var(--role-e-bg);border-color:var(--role-e-rule);color:var(--role-e)}
 .route .pass{background:var(--role-v-bg);border-color:var(--role-v-rule);color:var(--role-v)}
 .route .idle{color:var(--gray);background:var(--sheet);border-color:var(--line-subtle)}
@@ -218,6 +218,8 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
 @media(max-width:34rem){.timeline .exp-row{grid-template-columns:1fr}.dir-sketch{width:4.8rem}}
 .timeline>*+*,.lab-list a+a{border-top:1px solid var(--line);padding-top:1.3rem;margin-top:1.3rem}
 .timeline b,.lab-list a{font:500 clamp(1.36rem,2.15vw,1.7rem)/1.22 var(--book);letter-spacing:-.025em}
+.timeline b a{color:var(--blue)}
+.timeline .exp-live-link{display:inline-block;margin-left:.22rem;font-weight:560;white-space:nowrap}
 .timeline small{color:var(--gray);font-size:.9rem;margin-bottom:.3rem}
 .timeline span{color:var(--body);font-size:1.03rem;line-height:1.52}
 .satellite-block{display:grid;gap:.62rem}
@@ -249,8 +251,8 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
   .orbit{grid-template-columns:repeat(3,minmax(0,1fr))}
   .profile h1{font-size:clamp(2.7rem,5.8vw,4.1rem)}
   .workbench{padding:1.1rem}
-  .route{gap:.75rem}
-  .route li+li:before{left:-.65rem;font-size:.76rem}
+  .route{gap:.62rem}
+  .route li+li:before{left:-.54rem;font-size:.72rem}
   .example:not([hidden]){column-gap:4%}
 }
 @media(max-width:54rem){
@@ -276,10 +278,11 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
   .studio-3d{grid-template-columns:1fr}
   .endpoint-grid{grid-template-columns:1fr}
   .route{grid-template-columns:1fr;gap:.48rem}
-  .route li{min-height:auto;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:.52rem .72rem}
+  .route li{min-height:auto;display:flex;justify-content:space-between;align-items:center;gap:.5rem;text-align:left;padding:.52rem .72rem}
+  .route b{font-size:.84rem;white-space:nowrap}
   .route b span{display:inline}
   .route b i{display:inline}
-  .route li+li:before{content:none}
+  .route li+li:before,.run .route .idle:before{content:none}
   .actions{gap:.65rem;font-size:.9rem}
   .folio .cta,.folio .cta-secondary{padding:.68rem .9rem}
   .workbench{padding:.95rem}

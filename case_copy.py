@@ -374,27 +374,33 @@ CASE_META = {
         'cluster': 'frontend',
         'color': '#155e4a',
         'pigment': '#d7ebe4',
-        'question': 'Inspect a 3D case before ordering',
+        'question': 'Inspect a 3D case, print guide, and playback guard',
         'example_label': 'The edge of the camera opening',
         'context_html': (
-            'Shoppers could not judge camera-rim height from a flat render. Working with Yingda Yu and the Spartina Technology team on Spartina Studio V27, I contributed Three.js lighting, shadow and rim-geometry fixes (PRs #97–#99) alongside quality checks across the 3D viewer, hover-live gallery and 48 fps animation pipeline.'
+            'Shoppers could not judge camera-rim height from a flat render, and autoplay rejections in the cinema showcase could loop or flash blank frames. '
+            'With Yingda Yu and the Spartina Technology team on live Spartina Studio V28 (21-model 3D PBR customizer and 2D print guide, 20/20 38–46 s 3-Act Virtual Museum, 3× 65 s+ 48 fps Silent Cinema, and 210+ verified 4K originals), '
+            'my verified PRs cover GEO/SEO E2E and /llms.txt (#97), CI governance and empty-card fallbacks (#98), Three.js PBR lighting, contact shadows and parametric camera-rim mold details (#99), Studio V6 guide and 2-shard serial Playwright CI (#109–#110), and open PR #170 for the R26 silent-cinema playback state machine in SilentIpShowcaseSlot.tsx.'
         ),
         'example_lead': (
-            'Watch the bright patch on the back move past the camera opening. The rim stays put.'
+            'Watch the specular highlight sweep past the camera opening while the raised rim holds its exact Z-height.'
         ),
         'idea_lead_html': (
-            'A softer shadow can make an unchanged rim look taller, so I split viewer lighting checks from mesh bounds; see how to '
+            'A moving key light stretches the shadow without changing mesh height, so I split viewer lighting checks from camera-rim bounds; see how to '
             + _wiki_note('06-evaluation-labels-before-scores.html#camera-rim', 'check what the picture can tell you')
             + '.'
         ),
         'tradeoff': (
-            'A bright edge can look like a raised camera rim.',
-            'I move the light to check the finish and inspect the mesh to check the opening.',
-            'I can test both on screen. Checking the fit still takes a physical sample.',
+            'A single pixel diff treats valid lighting tweaks as mold bugs, and unguarded autoplay loops flash black on episode switches.',
+            'PR #99 tests lighting and mesh bounds separately; PRs #109–#110 run 2-shard serial Playwright CI; PR #170 bounds muted fallback to one attempt and drops stale completions.',
+            'Automated suites verify lighting, print bounds, and playback states on screen. Physical grip and fit still require a real molded sample.',
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
-        'compare_lead': 'Tilt the 3D card to see surface glare move while camera-rim geometry stays fixed.',
-        'verified_lead': 'My PRs #97–#99 tuned lighting, contact shadows and camera-rim bounds; the team’s V27 studio ships a unified hover-live gallery, 16:9 Desktop Series, Bare-Phone | With Case PBR and Still | Live toggles (2,417 tests), 20/20 Gold 1080p Museum Rooms, bilingual Post #18 (EN/ZH), 48 fps Real-CUGAN + RIFE v4.26 post (17.1×–31.5× faster VSR, −70.8% jerk, 0 teleports on 62.75 s Ep03) and CPU CLIP+DINOv2 face and 5-voice pitch QA.',
+        'compare_lead': 'Explore four live Studio V28 surfaces: PBR tilt, 21-model split view and print preflight, rim-vs-shadow separation, and the R26 cinema playback state machine.',
+        'verified_lead': (
+            'Yingda Yu and the Spartina Technology team ship Studio V28 across 21 phone models with a 2D DPI print guide (81.6 × 167.0 mm, 3 mm wrap, 469 DPI), '
+            '20/20 38–46 s 3-Act Virtual Museum documentaries, 3× 65 s+ 48 fps Original IP Silent Comedy cinema, 210+ verified 4K originals, 13/13 16:9 desktop loops with VAE same-decode seam anchoring (seam_ssim 0.9345–0.9865), '
+            'a typed ArtworkAsset union (native_video | still_only), and 2,417+ automated tests. My verified PRs ship #97–#99 (GEO/SEO, empty-card fallback, Three.js PBR lighting/shadow & camera-rim mold details), #109–#110 (Studio V6 guide & 2-shard serial Playwright CI), and open #170 (SilentIpShowcaseSlot.tsx R26 playback guard).'
+        ),
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
@@ -404,35 +410,52 @@ CASE_META = {
             ('wku-overseas-lead-qualification', 'Commerce & storefront workflows'),
         ),
         'sandbox': {
-            'title': 'Inspect the camera opening',
+            'title': 'Studio V28 interactive showcase',
             'kind': 'case3d',
             'modes': (
                 {
-                    'label': 'Lighting and shadow',
+                    'label': 'PBR & Camera Rim',
                     'mode_id': 'pbr',
                     'yaw': -22,
-                    'pitch': 9,
-                    'badges': (('PR #99', 'Bare-Phone | With Case PBR', 'pass'), ('V27 Studio', 'Hover-live · 2,417 tests', 'idle')),
-                    'strong': 'Tilting the case shifts surface glare across the back while the raised camera lip holds its geometry.',
-                    'text': 'Inspect the Three.js Bare-Phone | With Case PBR viewer, unified hover-live gallery and 16:9 Desktop Series directly in the live V27 studio.',
+                    'pitch': 8,
+                    'badges': (
+                        ('PR #99', 'Three.js PBR + contact shadow', 'pass'),
+                        ('V28 Studio', '21 models · 210+ 4K originals', 'idle'),
+                    ),
+                    'strong': 'Tilting the case sweeps specular glare across the coastal-kintsugi back and shifts the contact shadow while the raised camera rim holds its exact Z-height.',
+                    'text': 'In PR #99, I tuned Three.js PBR lighting, soft contact shadows, and parametric camera-rim details so shoppers can inspect edge depth before ordering.',
                 },
                 {
-                    'label': 'Flat view',
-                    'mode_id': 'flat',
-                    'yaw': 0,
-                    'pitch': 0,
-                    'badges': (('View', 'Flat artwork', 'idle'), ('Rim depth', 'Hidden', 'warn')),
-                    'strong': 'The opening is visible from above.',
-                    'text': 'Without directional lighting or tilt, rim height disappears into the back print.',
+                    'label': 'Split View & 2D Print Guide',
+                    'mode_id': 'split',
+                    'split': 16,
+                    'badges': (
+                        ('V28 Team', '21 phone models · 60 fps OLED', 'pass'),
+                        ('Print preflight', '81.6 × 167.0 mm · 3 mm wrap · 469 DPI', 'idle'),
+                    ),
+                    'strong': 'Split view separates the molded case shell from the bare phone alongside the 2D print preflight bar and paired 60 fps OLED lockscreen.',
+                    'text': 'Yingda Yu and the Spartina team ship V28 across Apple 15–18 Pro Max, Galaxy S24/S25 Ultra, and Pixel 9/9 Pro with ArtworkAsset (native_video | still_only) loops (13/13 desktop seam_ssim 0.9345–0.9865).',
                 },
                 {
-                    'label': 'Camera rim',
-                    'mode_id': 'mold',
-                    'yaw': 20,
-                    'pitch': 12,
-                    'badges': (('PR #99', 'Camera opening', 'pass'), ('Tests', 'Viewer and geometry', 'idle')),
-                    'strong': 'A bright edge can make a low rim look tall.',
-                    'text': 'Separate regression suites verify viewer lighting and camera-opening mold geometry independently.',
+                    'label': 'Camera Rim vs Shadow',
+                    'mode_id': 'rim_shadow',
+                    'light': 20,
+                    'badges': (
+                        ('Viewer check', 'Shadow moves with light (1.1–3.6 mm)', 'pass'),
+                        ('Mold check', 'Mesh Z-height locked at 1.40 mm', 'pass'),
+                    ),
+                    'strong': 'Moving the key light stretches the cast shadow without changing the 1.40 mm camera-rim mesh.',
+                    'text': 'Coupled screenshot diffs flag intentional lighting updates as mold bugs, so PR #99 keeps viewer lighting assertions separate from camera-opening geometry checks.',
+                },
+                {
+                    'label': 'R26 Cinema Playback',
+                    'mode_id': 'cinema',
+                    'badges': (
+                        ('Open PR #170', 'SilentIpShowcaseSlot.tsx state guard', 'pass'),
+                        ('PR #109–#110', '2-shard serial Playwright CI', 'idle'),
+                    ),
+                    'strong': 'When unmuted autoplay is rejected, SilentIpShowcaseSlot.tsx holds key art and status, performs one bounded muted fallback, exposes explicit retry, and discards stale completions on episode switch.',
+                    'text': 'Built for the team’s 3× 65 s+ 48 fps Original IP Silent Comedy showcase so browser autoplay blocks and rapid episode clicks never leave blank frames or looping retries.',
                 },
             ),
         },
@@ -1520,25 +1543,164 @@ def _render_sandbox_state(kind, mode):
             for k, v, st in mode['badges']
         )
         mid = mode['mode_id']
-        yaw = mode['yaw']
-        pitch = mode['pitch']
-        return (
-            f'<div class="sb-case3d is-{mid}" style="--yaw:{yaw}deg;--pitch:{pitch}deg;--glint:{50-yaw}%">'
-            '<div class="sb-stage3d">'
-            '<div class="sb-phone-card">'
-            '<div class="sb-camera-island"><span class="sb-lens"></span><span class="sb-lens"></span><span class="sb-lens"></span><span class="sb-rim-tag">Raised rim</span></div>'
-            '<div class="sb-glare" aria-hidden="true"></div>'
-            '<div class="sb-phone-art"><span>Spartina Studio</span><small>Case preview</small></div>'
-            '</div>'
-            '<div class="sb-contact-shadow" aria-hidden="true"></div>'
-            '</div>'
-            '<div class="sb-case3d-meta">'
-            f'<div class="sb-badges">{badges}</div>'
-            f'<label class="sb-angle-control"><span>Viewing angle <output data-angle-out>{yaw}°</output></span>'
-            f'<input type="range" min="-32" max="32" value="{yaw}" data-angle-slider aria-label="Rotate 3D phone case preview"></label>'
-            '</div></div>'
-            f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
-        )
+        if mid == 'pbr':
+            yaw = mode['yaw']
+            pitch = mode['pitch']
+            glint = 50 - yaw
+            shadow_dx = round(-yaw * 0.45)
+            coastal_svg = (
+                '<svg class="sb-case-artwork" viewBox="0 0 140 220" aria-hidden="true">'
+                '<defs>'
+                '<linearGradient id="st-sky" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0%" stop-color="#193b47"/>'
+                '<stop offset="52%" stop-color="#1d5451"/>'
+                '<stop offset="100%" stop-color="#112832"/>'
+                '</linearGradient>'
+                '<linearGradient id="st-gold" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0%" stop-color="#e3c47b"/>'
+                '<stop offset="100%" stop-color="#b6893a"/>'
+                '</linearGradient>'
+                '</defs>'
+                '<rect width="140" height="220" fill="url(#st-sky)"/>'
+                '<circle cx="102" cy="54" r="17" fill="#f3e6c8" fill-opacity=".86"/>'
+                '<path d="M0 118Q34 94 74 114T140 104V220H0Z" fill="#13333d" fill-opacity=".82"/>'
+                '<path d="M0 144Q42 124 84 146T140 136V220H0Z" fill="#0d252e"/>'
+                '<path d="M10 156Q48 136 86 154T134 144" fill="none" stroke="#84bfa9" stroke-opacity=".58" stroke-width="1.4"/>'
+                '<path d="M14 96L48 124L72 114L108 148L130 136" fill="none" stroke="url(#st-gold)" stroke-width="1.6" stroke-linecap="round"/>'
+                '<path d="M48 124L36 168L68 184" fill="none" stroke="url(#st-gold)" stroke-opacity=".82" stroke-width="1.15" stroke-linecap="round"/>'
+                '<circle cx="70" cy="118" r="24" fill="none" stroke="#fdfdfb" stroke-opacity=".26" stroke-width="2.6"/>'
+                '<line x1="70" y1="147" x2="70" y2="157" stroke="#fdfdfb" stroke-opacity=".26" stroke-width="2.6" stroke-linecap="round"/>'
+                '</svg>'
+            )
+            return (
+                f'<div class="sb-case3d is-pbr" style="--yaw:{yaw}deg;--pitch:{pitch}deg;--glint:{glint}%;--shadow-dx:{shadow_dx}px">'
+                '<div class="sb-stage3d">'
+                '<div class="sb-phone-card">'
+                f'{coastal_svg}'
+                '<div class="sb-camera-island" aria-hidden="true">'
+                '<span class="sb-lens"></span><span class="sb-lens"></span><span class="sb-lens"></span>'
+                '<span class="sb-sensor-stack"><i class="sb-flash"></i><i class="sb-lidar"></i></span>'
+                '</div>'
+                '<div class="sb-glare" aria-hidden="true"></div>'
+                '<div class="sb-monogram"><span>SPARTINA · V28</span><small>BRASS MONOGRAM</small></div>'
+                '</div>'
+                '<div class="sb-contact-shadow" aria-hidden="true"></div>'
+                '</div>'
+                '<div class="sb-case3d-meta">'
+                f'<div class="sb-badges">{badges}</div>'
+                f'<label class="sb-angle-control"><span>Viewing tilt <output data-angle-out>{yaw}°</output></span>'
+                f'<input type="range" min="-32" max="32" value="{yaw}" data-angle-slider aria-label="Rotate 3D phone case preview"></label>'
+                '<dl class="sb-readout-grid">'
+                f'<div><dt>Specular glare</dt><dd data-glare-out>{glint}% across back</dd></div>'
+                f'<div><dt>Shadow shift</dt><dd data-shadow-out>{shadow_dx:+d} px</dd></div>'
+                '<div class="is-locked"><dt>Camera rim Z</dt><dd>1.40 mm (fixed)</dd></div>'
+                '</dl>'
+                '</div></div>'
+                f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
+            )
+
+        if mid == 'split':
+            split_mm = mode['split']
+            split_px = round(split_mm * 1.15, 1)
+            return (
+                f'<div class="sb-case3d is-split" style="--split:{split_px}px">'
+                '<div class="sb-split-stage">'
+                '<div class="sb-split-stack" aria-hidden="true">'
+                '<div class="sb-bare-phone">'
+                '<span class="sb-layer-tag">Bare phone</span>'
+                '<div class="sb-bare-bump"><i></i><i></i><i></i></div>'
+                '<div class="sb-oled-badge">60 fps OLED</div>'
+                '</div>'
+                '<div class="sb-case-shell">'
+                '<span class="sb-layer-tag">Molded shell</span>'
+                '<div class="sb-shell-cutout"></div>'
+                '<div class="sb-shell-ring"></div>'
+                '<div class="sb-shell-foot">3 mm · 469 DPI</div>'
+                '</div>'
+                '</div>'
+                '<div class="sb-preflight-bar" role="group" aria-label="2D print preflight specifications">'
+                '<span><small>Canvas</small><b>81.6 × 167.0 mm</b></span>'
+                '<span><small>Bleed</small><b>3 mm wrap</b></span>'
+                '<span class="is-ok"><small>Preflight</small><b>469 DPI · Pass</b></span>'
+                '</div>'
+                '</div>'
+                '<div class="sb-case3d-meta">'
+                f'<div class="sb-badges">{badges}</div>'
+                f'<label class="sb-angle-control"><span>Exploded separation <output data-split-out>{split_mm} mm</output></span>'
+                f'<input type="range" min="0" max="24" value="{split_mm}" data-split-slider aria-label="Adjust phone and case separation"></label>'
+                '<div class="sb-model-chips" aria-label="Supported device families">'
+                '<span>Apple 15–18 Pro Max</span><span>Galaxy S24 / S25 Ultra</span><span>Pixel 9 / 9 Pro</span><span>Paired 60 fps OLED lockscreen</span>'
+                '</div>'
+                '</div></div>'
+                f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
+            )
+
+        if mid == 'rim_shadow':
+            light_deg = mode['light']
+            shadow_mm = round(1.40 * (1.1 + abs(light_deg) * 0.05), 2)
+            sun_x = round(160 + light_deg * 3.0, 1)
+            sh_end = round(166 + (26 + abs(light_deg) * 1.65) * (-1 if light_deg > 0 else 1), 1)
+            sh_left = min(132.0, sh_end) if light_deg > 0 else 166.0
+            sh_right = 132.0 if light_deg > 0 else max(166.0, sh_end)
+            return (
+                '<div class="sb-case3d is-rim-shadow">'
+                '<div class="sb-rim-stage">'
+                '<svg class="sb-rim-svg" viewBox="0 0 320 132" role="img" aria-label="Side cross-section showing light angle moving the shadow while the 1.40 mm camera rim stays fixed">'
+                '<rect x="0" y="0" width="320" height="132" rx="6" fill="var(--elevated)"/>'
+                f'<line data-rim-ray x1="{sun_x}" y1="22" x2="149" y2="62" stroke="#7d5612" stroke-width="1.6" stroke-dasharray="4 3"/>'
+                f'<circle data-rim-sun cx="{sun_x}" cy="20" r="8" fill="#f5e7c6" stroke="#7d5612" stroke-width="1.7"/>'
+                f'<rect data-rim-shadow-rect x="{sh_left}" y="86" width="{abs(sh_right - sh_left):.1f}" height="8" rx="2" fill="#9e3b28" fill-opacity=".35"/>'
+                '<rect x="28" y="92" width="264" height="18" rx="4" fill="#d7ebe4" stroke="#155e4a" stroke-width="1.6"/>'
+                '<rect x="132" y="64" width="34" height="28" rx="3" fill="#002fa7" fill-opacity=".14" stroke="#002fa7" stroke-width="2"/>'
+                '<line x1="176" y1="64" x2="176" y2="92" stroke="#155e4a" stroke-width="1.4"/>'
+                '<line x1="172" y1="64" x2="180" y2="64" stroke="#155e4a" stroke-width="1.4"/>'
+                '<line x1="172" y1="92" x2="180" y2="92" stroke="#155e4a" stroke-width="1.4"/>'
+                '<text x="184" y="77" font-size="11" font-weight="650" fill="#155e4a" paint-order="stroke" stroke="var(--elevated)" stroke-width="3">Z = 1.40 mm</text>'
+                '<text x="36" y="105" font-size="10.5" fill="#155e4a">Case backplane</text>'
+                '<text x="136" y="57" font-size="10.5" font-weight="650" fill="#002fa7">Rim</text>'
+                '</svg>'
+                '</div>'
+                '<div class="sb-case3d-meta">'
+                f'<div class="sb-badges">{badges}</div>'
+                f'<label class="sb-angle-control"><span>Key light angle <output data-light-out>{light_deg:+d}°</output></span>'
+                f'<input type="range" min="-30" max="30" value="{light_deg}" data-light-slider aria-label="Move directional light angle across the camera rim"></label>'
+                '<dl class="sb-readout-grid">'
+                f'<div><dt>Cast shadow</dt><dd data-shadow-len-out>{shadow_mm:.2f} mm (varies)</dd></div>'
+                '<div class="is-locked"><dt>Mesh Z-height</dt><dd data-rim-z-out>1.40 mm (fixed)</dd></div>'
+                '</dl>'
+                '</div></div>'
+                f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
+            )
+
+        if mid == 'cinema':
+            return (
+                '<div class="sb-cinema-panel">'
+                f'<div class="sb-badges">{badges}</div>'
+                '<div class="sb-cinema-default" data-cinema-default>'
+                '<ol class="sb-route sb-cinema-route">'
+                '<li class="sb-node is-pass"><small>1 · Mount</small><b>Key art + status held</b></li>'
+                '<li class="sb-node is-warn"><small>2 · Autoplay</small><b>Sound play rejected</b></li>'
+                '<li class="sb-node is-pass"><small>3 · Guard</small><b>Single muted fallback</b></li>'
+                '<li class="sb-node is-idle"><small>4 · User click</small><b>Explicit retry</b></li>'
+                '</ol>'
+                '</div>'
+                '<div class="sb-cinema-race" data-cinema-race hidden>'
+                '<ol class="sb-route sb-cinema-route">'
+                '<li class="sb-node is-pass"><small>Ep01 in flight</small><b>Generation token #1</b></li>'
+                '<li class="sb-node is-warn"><small>User switches</small><b>Ep02 becomes token #2</b></li>'
+                '<li class="sb-node is-stop"><small>Late Ep01 settle</small><b>Stale completion discarded</b></li>'
+                '<li class="sb-node is-pass"><small>Active slot</small><b>Ep02 plays cleanly</b></li>'
+                '</ol>'
+                '</div>'
+                '<button type="button" class="sb-replay-btn" data-cinema-switch '
+                'data-default-label="Simulate episode switch (Ep01 → Ep02) →" '
+                'data-active-label="↺ Show autoplay fallback trace">'
+                'Simulate episode switch (Ep01 → Ep02) →</button>'
+                '</div>'
+                f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
+            )
+
+        raise ValueError('Unknown case3d mode_id: ' + mid)
 
     if kind == 'bars':
         bars_html = ''.join(

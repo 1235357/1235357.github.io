@@ -104,6 +104,14 @@
             replayPanel.hidden = true;
             replayBtn.textContent = replayBtn.dataset.replayLabel || 'Try again →';
           }
+          const cDef = panel.querySelector('[data-cinema-default]');
+          const cRace = panel.querySelector('[data-cinema-race]');
+          const cBtn = panel.querySelector('[data-cinema-switch]');
+          if (cDef && cRace && cBtn) {
+            cDef.hidden = false;
+            cRace.hidden = true;
+            cBtn.textContent = cBtn.dataset.defaultLabel || 'Simulate episode switch →';
+          }
         });
       }
 
@@ -163,16 +171,75 @@
         });
       }
 
-      // Interactive viewing angle slider for Spartina Studio 3D phone-case preview.
+      // Interactive controls for Spartina Studio V28 4-mode sandbox.
       for (const slider of box.querySelectorAll('[data-angle-slider]')) {
         const card = slider.closest('.sb-case3d');
         const out = slider.closest('.sb-angle-control')?.querySelector('[data-angle-out]');
+        const glareOut = card?.querySelector('[data-glare-out]');
+        const shadowOut = card?.querySelector('[data-shadow-out]');
         if (!card) continue;
         slider.addEventListener('input', () => {
           const deg = Number(slider.value) || 0;
+          const glint = 50 - deg;
+          const shadowDx = Math.round(-deg * 0.45);
           card.style.setProperty('--yaw', deg + 'deg');
-          card.style.setProperty('--glint', (50 - deg) + '%');
+          card.style.setProperty('--glint', glint + '%');
+          card.style.setProperty('--shadow-dx', shadowDx + 'px');
           if (out) out.textContent = deg + '°';
+          if (glareOut) glareOut.textContent = glint + '% across back';
+          if (shadowOut) shadowOut.textContent = (shadowDx >= 0 ? '+' : '') + shadowDx + ' px';
+        });
+      }
+
+      for (const slider of box.querySelectorAll('[data-split-slider]')) {
+        const card = slider.closest('.sb-case3d');
+        const out = slider.closest('.sb-angle-control')?.querySelector('[data-split-out]');
+        if (!card) continue;
+        slider.addEventListener('input', () => {
+          const mm = Number(slider.value) || 0;
+          card.style.setProperty('--split', (mm * 1.15).toFixed(1) + 'px');
+          if (out) out.textContent = mm + ' mm';
+        });
+      }
+
+      for (const slider of box.querySelectorAll('[data-light-slider]')) {
+        const card = slider.closest('.sb-case3d');
+        const out = slider.closest('.sb-angle-control')?.querySelector('[data-light-out]');
+        const lenOut = card?.querySelector('[data-shadow-len-out]');
+        const sunEl = card?.querySelector('[data-rim-sun]');
+        const rayEl = card?.querySelector('[data-rim-ray]');
+        const rectEl = card?.querySelector('[data-rim-shadow-rect]');
+        if (!card) continue;
+        slider.addEventListener('input', () => {
+          const deg = Number(slider.value) || 0;
+          const shadowMm = 1.40 * (1.1 + Math.abs(deg) * 0.05);
+          const sunX = 160 + deg * 3.0;
+          const span = 26 + Math.abs(deg) * 1.65;
+          const shLeft = deg >= 0 ? Math.max(28, 132 - span) : 166;
+          const shWidth = deg >= 0 ? 132 - shLeft : Math.min(292, 166 + span) - 166;
+          if (out) out.textContent = (deg >= 0 ? '+' : '') + deg + '°';
+          if (lenOut) lenOut.textContent = shadowMm.toFixed(2) + ' mm (varies)';
+          if (sunEl) sunEl.setAttribute('cx', sunX.toFixed(1));
+          if (rayEl) rayEl.setAttribute('x1', sunX.toFixed(1));
+          if (rectEl) {
+            rectEl.setAttribute('x', shLeft.toFixed(1));
+            rectEl.setAttribute('width', Math.max(12, shWidth).toFixed(1));
+          }
+        });
+      }
+
+      for (const swBtn of box.querySelectorAll('[data-cinema-switch]')) {
+        const panel = swBtn.closest('.sb-cinema-panel');
+        const cDef = panel?.querySelector('[data-cinema-default]');
+        const cRace = panel?.querySelector('[data-cinema-race]');
+        if (!cDef || !cRace) continue;
+        swBtn.addEventListener('click', () => {
+          const showingRace = !cRace.hidden;
+          cRace.hidden = showingRace;
+          cDef.hidden = !showingRace;
+          swBtn.textContent = showingRace
+            ? (swBtn.dataset.defaultLabel || 'Simulate episode switch →')
+            : (swBtn.dataset.activeLabel || '↺ Show autoplay fallback trace');
         });
       }
     }

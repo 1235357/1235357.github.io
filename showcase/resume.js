@@ -301,12 +301,13 @@ function attachSketches() {
       const planet = universe.planets?.find(p => p.key === nodeKey || p.slug === nodeKey);
       const sat = !planet && universe.satellites?.find(s => s.slug === nodeKey || s.id === nodeKey);
       const sun = !planet && !sat && nodeKey === 'sun' ? universe.sun : null;
-      const item = planet || sat || sun;
+      const archived = !planet && !sat && !sun ? universe.archived?.[nodeKey] : null;
+      const item = planet || sat || sun || archived;
       if (item) {
         const isLab = sat?.kind === 'lab';
         const isEdu = sat?.kind === 'education';
-        role = role || (planet ? 'planet' : isLab ? 'lab' : isEdu ? 'c' : sun ? 'planet' : (item.roleTag || 'satellite'));
-        kind = kind || (planet ? 'Planet' : isLab ? 'Lab' : isEdu ? 'Education' : sun ? 'Overview' : 'Satellite');
+        role = role || (planet ? 'planet' : isLab ? 'lab' : isEdu ? 'c' : sun ? 'planet' : archived ? 'd' : (item.roleTag || 'satellite'));
+        kind = kind || (planet ? 'Planet' : isLab ? 'Lab' : isEdu ? 'Education' : sun ? 'Overview' : archived ? 'Case study' : 'Satellite');
         locText = locText || item.subject || '';
         title = title || item.title || '';
         summary = summary || item.summary || item.role || '';

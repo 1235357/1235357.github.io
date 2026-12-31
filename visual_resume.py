@@ -428,7 +428,7 @@ def observatory():
             <span class="map-comet-key">Comet · Linked note</span>
             <span class="map-inset-key">Zoom in to see your position in the blue frame. Select the percentage to fit all orbits.</span>
           </div></details>
-          <nav class="static-choices" aria-label="Direct project links"><a href="#agent-continue">Trace a stalled command →</a><a href="#weflow-harness">Check message access →</a><a href="#qwen-tool-call-controller">Follow a calculation →</a><a href="#nvidia-rag">Check a financial figure →</a><a href="#agent-review">Trace a review →</a><a href="#forge-docs">Compare manuals →</a><a href="https://1235357.github.io/agent-delivery-handbook/notes/">Read the engineering notes ↗</a></nav>
+          <nav class="static-choices" aria-label="Direct project links"><a href="#agent-continue">Trace a stalled command →</a><a href="#weflow-harness">Check message access →</a><a href="#qwen-tool-call-controller">Follow a calculation →</a><a href="#nvidia-rag">Check a financial figure →</a><a href="#agent-review">Trace a review →</a><a href="#forge-docs">Compare manuals →</a><a href="projects/spartina-studio.html">Inspect a 3D phone case →</a><a href="https://1235357.github.io/agent-delivery-handbook/notes/">Read the engineering notes ↗</a></nav>
           <select class="sky-jump" aria-label="Jump to any project, lab, or chapter"></select>
           <div class="sky-details" aria-live="polite"></div>
         </aside>
@@ -733,6 +733,7 @@ def directory_sketch(key):
             f'<rect x="{x-10}" y="7" width="20" height="24" rx="3" fill="#ebf0fc"/><path d="M{x-5} 15h10m-10 6h6M{x} 31v7"/><circle cx="{x}" cy="38" r="2.5" fill="#002fa7"/>'
             for x in (16, 42, 68, 94)),
         'exp-moe': """<rect x="8" y="8" width="31" height="31" rx="4" fill="#ebf0fc"/><rect x="15" y="15" width="17" height="17" rx="2" stroke="#002fa7"/><path d="M15 4v4m8-4v4m8-4v4M15 39v4m8-4v4m8-4v4M40 24h18"/><rect x="59" y="8" width="44" height="13" rx="2" fill="#f8f3e7"/><rect x="59" y="27" width="44" height="13" rx="2" fill="#f8f3e7"/><path d="M66 12v5m8-5v5m8-5v5m8-5v5M66 31v5m8-5v5m8-5v5m8-5v5" stroke="#7d5612"/>""",
+        'exp-studio': """<ellipse cx="44" cy="42" rx="18" ry="3.2" fill="#ebf0fc" stroke="none"/><rect x="24" y="6" width="28" height="35" rx="5" fill="#edf6f3" stroke="#155e4a"/><rect x="28" y="10" width="11" height="11" rx="2.5" fill="#fffefa" stroke="#155e4a"/><circle cx="31.5" cy="13.5" r="1.4" fill="#002fa7" stroke="none"/><circle cx="35.5" cy="17.5" r="1.4" fill="#002fa7" stroke="none"/><path d="M40 25l8-11" stroke="#7d5612"/><circle cx="38" cy="27" r="4.5" stroke="#7d5612" stroke-dasharray="2 2"/><path d="M62 12h36M62 21h28M62 30h32" stroke="#002fa7"/><path d="M62 37h20" stroke="#155e4a"/>""",
         'lab-rbac': """<circle cx="24" cy="24" r="14" fill="#edf6f3" stroke="#155e4a"/><circle cx="42" cy="24" r="14" fill="#faf1ef" stroke="#9e3b28" fill-opacity=".75"/><path d="M64 16h34M64 24h26M64 32h18" stroke="#002fa7"/>""",
         'lab-nb': """<rect x="8" y="9" width="92" height="30" rx="4" fill="#fffefa"/><path d="M8 19h92M40 9v30M72 9v30" stroke="#c7c4c0"/><rect x="41" y="20" width="30" height="18" fill="#ebf0fc" stroke="none"/>""",
         'lab-pdf': """<rect x="12" y="7" width="46" height="34" rx="3" fill="#fffefa"/><rect x="18" y="18" width="34" height="7" fill="#f7e7b4" stroke="none"/><circle cx="76" cy="23" r="11" fill="#ebf0fc" stroke="#002fa7"/><path d="M84 31l10 9" stroke="#002fa7" stroke-width="2.5"/>""",
@@ -780,11 +781,15 @@ def home():
         <b>Artisk Inc.&nbsp;↗</b><span>I built four React and TypeScript views around one case history. The next specialist can see what the customer already answered.</span></div></a>
         <a class="exp-row" href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Local model serving" data-sketch="heterogeneous-systems.svg" data-summary="See what fits in 24 GiB of graphics memory and what stays in host memory.">{directory_sketch('exp-moe')}<div><small>Spartina Technology · Agent infrastructure</small>
         <b>Running a local model for agents&nbsp;↗</b><span>I worked on fitting a 125B model across GPU and host memory. A separate check tells us which model answered.</span></div></a>
+        <div class="exp-row">{directory_sketch('exp-studio')}<div><small>Spartina Technology · Contributor (PRs #97–#99, #109–#110, open #170) · Studio V28</small>
+        <b><a href="projects/spartina-studio.html" data-node="spartina-studio" data-kind="Case study" data-role="d" data-title="Spartina Studio" data-sketch="spartina-studio.svg" data-summary="With Yingda Yu and the Spartina team on live Studio V28: 21-model 3D PBR customizer, 20-room Virtual Museum, and 48 fps Silent Cinema. My PRs cover Three.js lighting and rim geometry, 2-shard Playwright CI, and R26 playback state guards.">Spartina Studio&nbsp;↗</a></b>
+        <span>With Yingda Yu and the Spartina team on the V28 21-model 3D PBR customizer, 20-room Virtual Museum, and 48 fps Silent Cinema. My PRs cover Three.js lighting and camera-rim geometry (#97–#99), 2-shard Playwright CI (#109–#110), and R26 playback state guards (#170). <a class="exp-live-link" href="https://studio.spartina.tech/">Live Studio V28&nbsp;↗</a></span></div></div>
         <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude</span></div>
         {satellite_strip()}
         <div class="satellite-block" id="course-projects">
           <small class="satellite-heading">Agent demos</small>
           <div class="satellite-strip">
+            <a class="sat-chip" href="https://studio.spartina.tech/">Spartina Studio · Live V28 ↗</a>
             <a class="sat-chip" href="https://1235357.github.io/debate-engine/">DebateEngine · Compare critiques ↗</a>
             <a class="sat-chip" href="{WEFLOW_SEARCH_URL}">WeFlow · Search the cost sheet ↗</a>
             <a class="sat-chip" href="projects/qwen-tool-call-controller.html#case-state-2">Qwen · Compare new tasks ↗</a>
