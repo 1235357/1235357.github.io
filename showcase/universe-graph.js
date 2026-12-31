@@ -457,7 +457,7 @@ window.knowledgeUniverse = {
    "liveLabel": "Switch chats in WeFlow",
    "repoUrl": "https://github.com/1235357/weflow-harness",
    "question": "Who can see the shipping date?",
-   "summary": "Role-scoped search permissions paired with an append-only DAG + FTS5 memory ledger, PreparedContext compaction, pre-send paste-readback and healthy != ready guards.",
+   "summary": "Role-scoped search, append-only DAG + FTS5 ledger, R42 unified 0600 asset router, 3-state vision circuit breaker, MCP 404 retry, poller backoff and Forge R42 /api/wb/ proxy de-noising.",
    "cues": {
     "c": "A customer asks when an order will ship.",
     "e": "Packaging suggests Thursday. Training mentions Tuesday in a private chat.",
@@ -942,7 +942,7 @@ window.knowledgeUniverse = {
    "slug": "spartina-studio",
    "href": "projects/spartina-studio.html",
    "title": "Spartina Studio",
-   "summary": "With Yingda Yu and the Spartina team: Bare-Phone | With Case PBR and Still | Live (/aigc, 2,414 tests), 48 fps Real-CUGAN + RIFE v4.26 post and CPU face/voice QA.",
+   "summary": "With Yingda Yu and the Spartina team: Studio V27 unified hover-live gallery, 16:9 Desktop Series (2,417 tests), 20/20 Gold Museum Rooms, Post #18 EN/ZH and 48 fps cinema/curator QA.",
    "sketch": "spartina-studio.svg",
    "subject": "Preview a phone case in 3D",
    "color": "#155e4a",

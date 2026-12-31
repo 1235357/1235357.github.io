@@ -91,14 +91,14 @@ RESUME_CASE_STUDIES = (
     {
         'slug': 'spartina-studio',
         'short_name': 'Spartina Studio',
-        'eyebrow': 'INTERACTIVE 3D WEBGL & V26 AIGC QA · SPARTINA TECHNOLOGY',
+        'eyebrow': 'INTERACTIVE 3D WEBGL & V27 AIGC QA · SPARTINA TECHNOLOGY',
         'title': 'Spartina Studio 3D Phone-Case Customizer',
         'subtitle': 'A shopper can see the camera opening from above. Tilting the case reveals how far the rim rises above the back.',
         'role': 'Frontend, 3D WebGL & AIGC quality engineering contributor · Spartina Technology',
         'period': '2026',
         'metrics': (
-            ('2,414 / 2,414', 'Automated tests · Bare-Phone | With Case PBR & Still | Live in /aigc', GREEN),
-            ('17.1×–31.5× VSR', 'Real-CUGAN (38–48 s vs 647–1,502 s RelayVSR) · +96.6%–128.3% sharper ink', BLUE),
+            ('2,417 tests', 'Unified hover-live gallery · 16:9 Desktop Series · Bare-Phone | With Case PBR', GREEN),
+            ('20/20 Museum', 'Gold 1080p Museum Rooms · Bilingual Post #18 (EN/ZH) · 17.1×–31.5× faster VSR', BLUE),
             ('−70.8% jerk', 'Practical-RIFE v4.26 48 fps · 0 teleports on 62.75 s Ep03 (max_fb_occ 0.0449)', ORANGE),
             ('Face & 5-voice QA', 'CPU CLIP+DINOv2 · caught 0.451 st overlap, pitch 200–219 Hz → 117.8–125.6 Hz', '#7d5612'),
         ),
@@ -109,21 +109,21 @@ RESUME_CASE_STUDIES = (
         'figure': {
             'stem': 'spartina-studio-3d-pbr-verification',
             'heading': 'Separating lighting reflections from camera-rim height',
-            'caption': 'Viewer lighting checks across Bare-Phone | With Case PBR and Still | Live modes run separately from camera-opening geometry bounds inside the 2,414-test /aigc workspace.',
+            'caption': 'Viewer lighting checks across the unified hover-live gallery, 16:9 Desktop Series, Bare-Phone | With Case PBR and Still | Live modes run separately from camera-opening geometry bounds across 2,417 automated tests.',
             'requires_file': True,
         },
         'secondary_figure': {
             'stem': 'spartina-v26-cinema-curator-gate',
-            'heading': 'V26 48 fps cinema post engine and CPU curator QA',
-            'caption': 'Built with Yingda Yu and the Spartina Technology team: Real-CUGAN + optical-flow deflicker + CIE-LAB continuity + Practical-RIFE v4.26 cut guard runs 17.1×–31.5× faster than RelayVSR (+96.6%–128.3% sharper lineart, −70.8% flow jerk, 0 teleports across 62.75 s 12-shot Ep03, max_fb_occ 0.0449), paired with CPU CLIP+DINOv2 face and 5-voice anti-robotic separation QA (catching 0.451 st overlap and restoring male curator pitch from 200–219 Hz to 117.8–125.6 Hz).',
+            'heading': 'V27 48 fps cinema post engine, 20/20 Gold Museum and CPU curator QA',
+            'caption': 'Built with Yingda Yu and the Spartina Technology team (documented in bilingual Post #18 EN/ZH): 20/20 Gold 1080p Museum Rooms, Real-CUGAN + optical-flow deflicker + CIE-LAB continuity + Practical-RIFE v4.26 cut guard running 17.1×–31.5× faster than RelayVSR (+96.6%–128.3% sharper lineart, −70.8% flow jerk, 0 teleports across 62.75 s 12-shot Ep03, max_fb_occ 0.0449), paired with CPU CLIP+DINOv2 face and 5-voice separation QA (catching 0.451 st overlap and restoring male curator pitch from 200–219 Hz to 117.8–125.6 Hz).',
             'requires_file': True,
         },
         'decisions_heading': 'What changes when you tilt the case or master 48 fps?',
         'decisions': (
             (
                 'Seeing the finish',
-                'Light moves across the back as the shopper rotates the Bare-Phone | With Case PBR viewer or switches Still | Live in /aigc. A soft shadow helps show the curve along the edge.',
-                'I added lighting and a soft contact shadow in PR #99, with 2,414/2,414 automated tests covering the V26 workspace.',
+                'Light moves across the back as the shopper rotates the Bare-Phone | With Case PBR viewer, browses the unified hover-live gallery or opens the 16:9 Desktop Series. A soft shadow helps show the curve along the edge.',
+                'I added lighting and a soft contact shadow in PR #99; the team’s V27 workspace runs 2,417 automated tests.',
             ),
             (
                 'Seeing the opening',
@@ -131,12 +131,12 @@ RESUME_CASE_STUDIES = (
                 'I also changed the page description in #97 and the selection controls and empty product cards in #98.',
             ),
             (
-                'V26 cinema post & curator QA',
-                'With Yingda Yu and the Spartina Technology team, V26 replaced slow RelayVSR (647–1,502 s) with Real-CUGAN (38–48 s, 17.1×–31.5× faster, +96.6%–128.3% sharper lineart), occlusion-aware optical-flow deflicker, CIE-LAB continuity and Practical-RIFE v4.26 with a scene-cut guard (−70.8% jerk, 0 teleports on 62.75 s 12-shot Ep03, max_fb_occ 0.0449).',
-                'CPU CLIP+DINOv2 face and 5-voice anti-robotic separation QA caught a 0.451 st voice overlap and restored male curator pitch from 200–219 Hz to 117.8–125.6 Hz.',
+                'V27 cinema post, 20/20 Museum & Post #18',
+                'With Yingda Yu and the Spartina Technology team, V27 ships 20/20 Gold 1080p Museum Rooms, bilingual Post #18 (EN/ZH), Real-CUGAN (38–48 s vs 647–1,502 s RelayVSR, 17.1×–31.5× faster, +96.6%–128.3% sharper lineart), occlusion-aware optical-flow deflicker, CIE-LAB continuity and Practical-RIFE v4.26 with a scene-cut guard (−70.8% jerk, 0 teleports on 62.75 s 12-shot Ep03, max_fb_occ 0.0449).',
+                'CPU CLIP+DINOv2 face and 5-voice separation QA caught a 0.451 st voice overlap and restored male curator pitch from 200–219 Hz to 117.8–125.6 Hz.',
             ),
         ),
-        'boundary': 'Working with Yingda Yu and the Spartina Technology team, I contributed Three.js lighting, shadow and camera-rim changes (PRs #97–#99) and quality checks across the V26 3D viewer and 48 fps animation pipeline.',
+        'boundary': 'Working with Yingda Yu and the Spartina Technology team, I contributed Three.js lighting, shadow and camera-rim changes (PRs #97–#99) and quality checks across the V27 3D viewer, hover-live gallery and 48 fps animation pipeline.',
     },
     {
         'slug': 'newspulse-cs310',

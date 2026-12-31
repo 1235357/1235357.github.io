@@ -233,7 +233,7 @@ class Delivery(unittest.TestCase):
         self.assertNotIn('lighting and shadow in PR #97', spartina)
         self.assertIn('Yingda Yu', spartina)
         self.assertIn('Spartina Technology', spartina)
-        self.assertIn('2,414/2,414', spartina)
+        self.assertIn('2,417', spartina)
         self.assertIn('spartina-v26-cinema-curator-gate.svg', spartina)
         self.assertIn('PRs #97', spartina)
         leads = self.read('projects/wku-overseas-lead-qualification.html')

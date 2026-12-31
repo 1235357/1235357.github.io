@@ -339,7 +339,7 @@ CASE_META = {
         'fig2_caption': 'The five tabs use sample data to show what the assistant can read, remember and send.',
         'compare_lead': 'Keep the question, change the reader.',
         'verified_lead': (
-            'For the same question, the customer sees one source and Packaging sees two. Adding a third source adds a training date; our team’s Grass deployment pairs this scope filter with an append-only DAG + FTS5 canonical memory ledger, PreparedContext compaction, pre-send paste-readback and healthy != ready guards.'
+            'For the same question, the customer sees one source and Packaging sees two. Adding a third source adds a training date; our team’s Grass R42 deployment pairs this scope filter with an append-only DAG + FTS5 memory ledger, PreparedContext compaction, unified six-bucket 0600 asset router, 3-state local vision circuit breaker (2 failures open a 300 s cooldown), single-retry MCP 404 recovery and stepped poller backoff (3, 15, 60 s), while Forge R42 cuts console text noise by 80% with 0 raw ports via the same-origin /api/wb/ proxy (493 FE + 1,521 BE tests).'
         ),
         'notes': (
             ('blog-weflow-02-rbac-ledger.html', 'What fills the 40 slots?', 12),
@@ -377,7 +377,7 @@ CASE_META = {
         'question': 'Inspect a 3D case before ordering',
         'example_label': 'The edge of the camera opening',
         'context_html': (
-            'Shoppers could not judge camera-rim height from a flat render. Working with Yingda Yu and the Spartina Technology team on Spartina Studio V26, I contributed Three.js lighting, shadow and rim-geometry fixes (PRs #97–#99) alongside quality checks across the 3D viewer and 48 fps animation pipeline.'
+            'Shoppers could not judge camera-rim height from a flat render. Working with Yingda Yu and the Spartina Technology team on Spartina Studio V27, I contributed Three.js lighting, shadow and rim-geometry fixes (PRs #97–#99) alongside quality checks across the 3D viewer, hover-live gallery and 48 fps animation pipeline.'
         ),
         'example_lead': (
             'Watch the bright patch on the back move past the camera opening. The rim stays put.'
@@ -394,7 +394,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
         'compare_lead': 'Tilt the 3D card to see surface glare move while camera-rim geometry stays fixed.',
-        'verified_lead': 'My PRs #97–#99 tuned lighting, contact shadows and camera-rim bounds; the team’s V26 studio ships Bare-Phone | With Case PBR and Still | Live toggles (2,414/2,414 tests in /aigc), 48 fps Real-CUGAN + RIFE v4.26 post (17.1×–31.5× faster VSR, −70.8% jerk, 0 teleports on 62.75 s Ep03) and CPU CLIP+DINOv2 face and 5-voice pitch QA.',
+        'verified_lead': 'My PRs #97–#99 tuned lighting, contact shadows and camera-rim bounds; the team’s V27 studio ships a unified hover-live gallery, 16:9 Desktop Series, Bare-Phone | With Case PBR and Still | Live toggles (2,417 tests), 20/20 Gold 1080p Museum Rooms, bilingual Post #18 (EN/ZH), 48 fps Real-CUGAN + RIFE v4.26 post (17.1×–31.5× faster VSR, −70.8% jerk, 0 teleports on 62.75 s Ep03) and CPU CLIP+DINOv2 face and 5-voice pitch QA.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
@@ -412,9 +412,9 @@ CASE_META = {
                     'mode_id': 'pbr',
                     'yaw': -22,
                     'pitch': 9,
-                    'badges': (('PR #99', 'Bare-Phone | With Case PBR', 'pass'), ('V26 /aigc', 'Still | Live · 2,414 tests', 'idle')),
+                    'badges': (('PR #99', 'Bare-Phone | With Case PBR', 'pass'), ('V27 Studio', 'Hover-live · 2,417 tests', 'idle')),
                     'strong': 'Tilting the case shifts surface glare across the back while the raised camera lip holds its geometry.',
-                    'text': 'Inspect the Three.js Bare-Phone | With Case PBR viewer and Still | Live toggle directly in the live V26 studio.',
+                    'text': 'Inspect the Three.js Bare-Phone | With Case PBR viewer, unified hover-live gallery and 16:9 Desktop Series directly in the live V27 studio.',
                 },
                 {
                     'label': 'Flat view',

@@ -1562,13 +1562,13 @@ def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
     stem = "spartina-studio-3d-pbr-verification"
     title = "3D PBR viewer vs. rim height"
     description = (
-        "Spartina Studio V26 verification design (PRs #97–#99 through 2,414/2,414 automated tests). "
+        "Spartina Studio V27 verification design (PRs #97–#99 through 2,417 automated tests). "
         "Because a shadow or Bare-Phone / With Case / Still / Live toggle shifts glare while mesh "
         "geometry is unchanged, viewer lighting checks and camera-opening bounds run independently."
     )
     vertices = (
         _trace_text("title", title, 24, 14, 462, 48, 30),
-        _trace_text("tag", "V26 · 2,414 tests", 494, 18, 182, 40, 21, "#155e4a", "center"),
+        _trace_text("tag", "V27 · 2,417 tests", 494, 18, 182, 40, 21, "#155e4a", "center"),
         _trace_text("sub", "A shadow or mode edit shifts glare while the rim stays fixed.", 24, 66, 652, 36, 22),
         _trace_text("h1", "A · Coupled screenshot check (fragile)", 24, 112, 652, 38, 24, "#9e3b28"),
         _trace_box("lit_chg", "Bare / Case PBR<br>or Still / Live", 24, 158, 188, 80, "#7d5612", "#f8f4ea", 20),
@@ -1581,7 +1581,7 @@ def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
         _trace_box("mesh", "Camera lip<br>mesh bounds", 24, 396, 188, 74, BLUE, "#ebf0fc", 21),
         _trace_box("g_test", "Geometry<br>check", 256, 396, 188, 74, INK, "#ffffff", 22),
         _trace_box("g_ok", "Rim fixed", 488, 396, 188, 74, "#155e4a", "#eef6f3", 23),
-        _trace_text("foot", "Team V26 workspace: 2,414/2,414 tests; fit still uses a physical sample.", 24, 488, 652, 34, 19),
+        _trace_text("foot", "Team V27 workspace: 2,417 tests; fit still uses a physical sample.", 24, 488, 652, 34, 19),
     )
     edges = (
         _trace_arrow("lit_chg", "px_diff"),

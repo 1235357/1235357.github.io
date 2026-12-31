@@ -256,9 +256,9 @@ function syncPolicyFromDisk() {
         'role': 'Agent retrieval, permissions and testing · Apache-2.0',
         'period': '2026 – Present',
         'metrics': (
-            ('34 → 11 tools', 'Role-scoped pruning with pre-send paste-readback & healthy != ready guards', '#9e3b28'),
-            ('DAG + FTS5', 'Append-only canonical memory ledger & PreparedContext compaction', '#002fa7'),
-            ('Four access levels', 'Only permitted results enter the combined ranking across five stages', '#155e4a'),
+            ('34 → 11 tools', 'Role-scoped pruning, 3-state vision circuit breaker & MCP 404 retry', '#9e3b28'),
+            ('DAG + FTS5 + R42', 'Append-only ledger, unified 0600 asset router & 3/15/60 s poller backoff', '#002fa7'),
+            ('Forge R42 proxy', 'Visual-first console (−80% text noise), 0 raw ports via /api/wb/ (493 FE + 1,521 BE)', '#155e4a'),
             ('10 notes', 'Part II with diagrams', '#7d5612'),
         ),
         'actions': (
@@ -276,8 +276,8 @@ function syncPolicyFromDisk() {
             'requires_file': True,
         },
         'subsystems': (
-            ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Pre-send paste-readback & healthy != ready', 'Stops misrouted sends & OS UI drift'),
-            ('2', 'DAG + FTS5 Ledger', 'weflow/power_context/', 'Append-only DAG + FTS5 & PreparedContext', 'Auditable compaction without private leaks'),
+            ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Pre-send paste-readback, 3/15/60 s poller backoff & healthy != ready', 'Stops misrouted sends & OS UI drift'),
+            ('2', 'DAG + FTS5 + R42', 'weflow/power_context/ · asset_router_cb.py', 'Append-only ledger, unified 0600 asset router, 3-state vision CB & MCP 404 retry', 'Isolates dead vision/MCP endpoints without leaks'),
             ('3', 'Keyword search', 'weflow/rag/rbac_hybrid_rag.py', 'The SQL query restricts access before it limits results', 'Private matches cannot fill the available slots'),
             ('4', 'Hybrid search', 'weflow/rag/engine.py', 'Check up to 40 keyword matches against permitted IDs, then combine with vector results', 'Private matches stay out of the final ranking'),
             ('5', 'Pruner & AST Gate', 'context_cache.py · git_pool/', 'Role tool filter + static AST scan', 'Cuts tool errors & bad merges'),
