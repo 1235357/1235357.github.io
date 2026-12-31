@@ -238,7 +238,7 @@ function syncPolicyFromDisk() {
             ),
             (
                 '03 · Which Allow button?',
-                'Imagine a toolbar and a permission prompt both showing Allow. The extension looks for a visible Deny button beside Allow in the same prompt, and v6.8.4–v6.8.5 fixed Gemini approval deadlocks, pre-write unknown guards and final MCP rejection reporting after one session retry.',
+                'Imagine a toolbar and a permission prompt both showing Allow. The extension looks for a visible Deny button beside Allow in the same prompt, and v6.8.4–v6.8.6 fixed Gemini approval deadlocks, no-composer TDZ crashes, pre-write unknown guards and final MCP rejection reporting after one session retry.',
                 'The toolbar button alone fails that check, and retries preserve the real upstream rejection code.',
             ),
         ),

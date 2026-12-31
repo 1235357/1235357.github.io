@@ -138,8 +138,8 @@ PLANETS = [{'key': 'agent-continue',
   'sketch': 'agent-continue.svg',
   'repoUrl': 'https://github.com/Spartina-Technology/agent-continue/releases',
   'question': 'Why did the command stop?',
-  'summary': 'I built a browser extension, Windows bridge and scheduler with coding agents (v6.8.5 adds '
-             'pre-write unknown guards, Gemini deadlock fixes and final MCP rejection codes after retry).',
+  'summary': 'I built a browser extension, Windows bridge and scheduler with coding agents (v6.8.6 adds '
+             'no-composer TDZ fixes, zero-PII pre-write telemetry, pre-write unknown guards, Gemini deadlock fixes and final MCP rejection codes after retry).',
   'cues': {'c': 'The browser says connected, but Linux never sees the command.',
            'e': 'Windows can return a report with HTTP 200 even when a paused tool request receives 423.',
            'd': 'Read the result of the operation itself before retrying.',

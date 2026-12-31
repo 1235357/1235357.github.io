@@ -10,9 +10,9 @@ import sys
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
     "Spartina-Technology/spartina-tech-preview": ("b3ecfba393", "bilingual advisor card and public portfolio return link"),
-    "1235357/agent-delivery-handbook": ("a5943b3130", "51 notes synced to V26 cinema/curator QA, 8-GPU mode switch, append-only DAG+FTS5 ledger, Agent Continue v6.8.5 and Email MCP"),
-    "Spartina-Technology/agent-continue": ("adc27568c8", "v6.8.5–v6.8.6 pre-write unknown guard, Gemini deadlock fix, final MCP rejection code after retry and live /ui locale sync"),
-    "1235357/weflow-harness": ("3499fd24fb", "scoped memory, sample review, keyword search and access control"),
+    "1235357/agent-delivery-handbook": ("2920d56993", "51 notes synced to V26 cinema/curator QA, 8-GPU mode switch, append-only DAG+FTS5 ledger, Agent Continue v6.8.6 and Email MCP"),
+    "Spartina-Technology/agent-continue": ("17d6cfaec3", "v6.8.6 no-composer TDZ fix, zero-PII pre-write telemetry, live /ui locale sync, pre-write unknown guard, Gemini deadlock fix and final MCP rejection code after retry"),
+    "1235357/weflow-harness": ("cc72b38016", "append-only DAG+FTS5 memory ledger, PreparedContext sanitizer, scoped memory, sample review, keyword search and access control"),
     "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),
     "1235357/zebra-public-site-archive": ("03f746a93d", "v1.2.2 extension packages, 0-dash 2-page PDF and 338 Git-blob checksums"),
     "1235357/zebra-techdocs-practicum": ("8b37e164f1", "v1.2.2 portal UX, 6 root patterns and 4 writer checklists, mobile PDF modal fix and unslop polish"),

@@ -216,7 +216,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'v6.8.5 adds pre-write unknown guards, Gemini approval deadlock fixes and final MCP rejection reporting after one session retry. “Verify client read” writes a marker in an approved folder so a local self-test never masks a missing client read.',
+        'verified_lead': 'v6.8.6 adds a no-composer TDZ fix, zero-PII pre-write telemetry and live /ui locale sync on top of v6.8.5 pre-write unknown guards, Gemini approval deadlock fixes and final MCP rejection reporting after one session retry. “Verify client read” writes a marker in an approved folder so a local self-test never masks a missing client read.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),

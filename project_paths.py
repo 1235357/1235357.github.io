@@ -1,6 +1,6 @@
 """Canonical topic parts and project reading paths for the engineering notes."""
 
-AGENT_CONTINUE_RELEASE = 'v6.8.5'
+AGENT_CONTINUE_RELEASE = 'v6.8.6'
 WEFLOW_CHATS_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=chats#stage-switcher'
 WEFLOW_SEARCH_URL = 'https://1235357.github.io/weflow-harness/lab/index.html?stage=search#stage-switcher'
 
