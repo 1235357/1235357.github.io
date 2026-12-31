@@ -209,8 +209,13 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
 .share-eq{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .7rem;font-size:.84rem;color:var(--gray);font-variant-numeric:tabular-nums}
 .share-eq strong{color:var(--ink);font:620 .86rem/1.3 var(--mono)}
 
-/* Experience & constellation + Browser labs */
+/* Internship, education, open-source org projects & Browser labs */
+.directory-stack{display:grid}
 .directory{display:grid;grid-template-columns:34% minmax(0,1fr);padding-block:clamp(2.4rem,4.6vw,3.8rem);border-top:1px solid var(--line);gap:1.4rem}
+.directory-head{display:grid;align-content:start;gap:.72rem;min-width:0}
+.directory.background-band{padding-block:clamp(2.2rem,4vw,3.3rem)}
+.directory.background-band-org h2{font-size:clamp(1.72rem,2.45vw,2.3rem);line-height:1.12;overflow-wrap:break-word}
+.directory-subtitle{font:400 .95rem/1.55 var(--serif-prose);color:var(--gray);max-width:34ch;text-wrap:pretty}
 .timeline>*{display:grid;gap:.14rem}
 .timeline .exp-row{grid-template-columns:5.6rem minmax(0,1fr);gap:.95rem;align-items:start}
 .timeline .exp-row>div{display:grid;gap:.14rem}
@@ -265,6 +270,7 @@ tr.omitted{color:var(--gray);opacity:.6;text-decoration:line-through}
   .actions{margin-top:.95rem}
   .example:not([hidden]),.directory{grid-template-columns:minmax(0,1fr);gap:1.5rem}
   .directory h2 br{display:none}
+  .directory-subtitle{max-width:58ch}
   .built{max-width:58ch}
   .pair{gap:.6rem 1.4rem}
   .workbench{max-width:100%}

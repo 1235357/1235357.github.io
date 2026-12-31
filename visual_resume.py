@@ -1,6 +1,7 @@
 """Compose the curated résumé and the separate, linked book in a guarded staging tree."""
 from dataclasses import dataclass
 from html import escape
+from typing import Literal
 
 from project_paths import AGENT_CONTINUE_RELEASE, WEFLOW_CHATS_URL, WEFLOW_SEARCH_URL
 
@@ -325,7 +326,7 @@ def masthead(prefix=''):
     <nav aria-label="Main navigation">
       <a href="{prefix}index.html#universe">Agent map</a>
       <a href="{prefix}index.html#projects">Work</a>
-      <a href="{prefix}index.html#background">Experience</a>
+      <a href="{prefix}index.html#background">Background</a>
       <a href="{prefix}index.html#labs">Labs</a>
       <a href="{BOOK}">Engineering notes ↗</a>
       {PAPER_VARIANT_BUTTON}</nav>
@@ -691,8 +692,8 @@ def satellite_strip():
         for slug, label, href, svg, summary in SATELLITES
     )
     return f'''<div class="satellite-block">
-      <small class="satellite-heading">More agent projects</small>
-      <div class="satellite-strip" aria-label="Additional projects in orbit">{chips}</div>
+      <small class="satellite-heading">More open-source projects</small>
+      <div class="satellite-strip" aria-label="Additional open-source projects in orbit">{chips}</div>
     </div>'''
 
 
@@ -743,8 +744,198 @@ def directory_sketch(key):
             + art[key] + '</svg>')
 
 
+BackgroundKind = Literal['internship', 'education', 'org_project']
+
+ORG_PROJECTS_SUBTITLE = (
+    'Open-source and collaborative projects under the Spartina-Technology '
+    'GitHub organization, separate from employment.'
+)
+
+
+@dataclass(frozen=True)
+class BackgroundEntry:
+    id: str
+    kind: BackgroundKind
+    kicker: str
+    title: str
+    summary: str
+    href: str | None = None
+    sketch_key: str | None = None
+    peek_node: str | None = None
+    peek_kind: str | None = None
+    peek_role: str | None = None
+    peek_title: str | None = None
+    peek_sketch: str | None = None
+    peek_summary: str | None = None
+    extra_line: str | None = None
+    live_link: tuple[str, str] | None = None
+
+
+BACKGROUND_ENTRIES: tuple[BackgroundEntry, ...] = (
+    BackgroundEntry(
+        id='artisk-agent-product',
+        kind='internship',
+        kicker='Summer 2026 · Software Engineering Intern',
+        title='Artisk Inc.',
+        summary='I built four React and TypeScript views around one case history. The next specialist can see what the customer already answered.',
+        href='projects/artisk-agent-product.html',
+        sketch_key='exp-artisk',
+        peek_node='artisk-agent-product',
+        peek_kind='Satellite',
+        peek_role='satellite',
+        peek_title='Artisk Inc.',
+        peek_sketch='artisk-agent-product.svg',
+        peek_summary='Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks.',
+    ),
+    BackgroundEntry(
+        id='education',
+        kind='education',
+        kicker='Education',
+        title='Northwestern University',
+        summary='MS in Computer Science · Expected June 2028',
+        extra_line='BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude',
+    ),
+    BackgroundEntry(
+        id='agent-continue',
+        kind='org_project',
+        kicker=f'Spartina-Technology GitHub org project · Creator & maintainer · {AGENT_CONTINUE_RELEASE}',
+        title='Agent Continue',
+        summary='The browser can reach Windows while Linux stays silent. I worked on checks that tell those two steps apart.',
+        href='projects/agent-continue.html',
+        sketch_key='exp-ac',
+        peek_node='agent-continue',
+        peek_kind='Planet',
+        peek_role='planet',
+        peek_title='Agent Continue',
+        peek_sketch='agent-continue.svg',
+        peek_summary='Follow a single tool call from a browser through the Windows bridge.',
+    ),
+    BackgroundEntry(
+        id='spartina-studio',
+        kind='org_project',
+        kicker='Spartina-Technology GitHub org project · Open-source contributor · PRs #97, #109–#110, commits in #98–#99, open PR #170',
+        title='Spartina Studio',
+        summary=(
+            'With Yingda Yu and the Spartina-Technology team on live Studio V28: 21-model 3D PBR customizer '
+            'with live Avoid Camera Cutout (100% → 115%, Y 0 → 14%), Art-to-Product poetry depth lockscreens, '
+            '20-room Virtual Museum, and 48 fps Silent Cinema. My contributions: PRs #97, #109–#110, commits in '
+            '#98–#99, and open PR #170 (not yet merged).'
+        ),
+        href='projects/spartina-studio.html',
+        sketch_key='exp-studio',
+        peek_node='spartina-studio',
+        peek_kind='Case study',
+        peek_role='d',
+        peek_title='Spartina Studio',
+        peek_sketch='spartina-studio.svg',
+        peek_summary=(
+            'Spartina-Technology GitHub org project with Yingda Yu and the Spartina team on live Studio V28: '
+            '21-model 3D PBR customizer, 20-room Virtual Museum, and 48 fps Silent Cinema. '
+            'My contributions: PRs #97, #109–#110, commits in #98–#99, and open PR #170 (not yet merged).'
+        ),
+        live_link=('Live Studio V28', 'https://studio.spartina.tech/'),
+    ),
+    BackgroundEntry(
+        id='heterogeneous-systems',
+        kind='org_project',
+        kicker='Spartina-Technology GitHub org project · Heterogeneous Systems · Open-source infrastructure contributor',
+        title='Running a local model for agents',
+        summary='I worked on fitting a 125B model across GPU and host memory. A separate check tells us which model answered.',
+        href='projects/heterogeneous-systems.html',
+        sketch_key='exp-moe',
+        peek_node='heterogeneous-systems',
+        peek_kind='Satellite',
+        peek_role='satellite',
+        peek_title='Local model serving',
+        peek_sketch='heterogeneous-systems.svg',
+        peek_summary='See what fits in 24 GiB of graphics memory and what stays in host memory.',
+    ),
+)
+
+_FORBIDDEN_EMPLOYMENT_TOKENS = (
+    'spartina',
+    'agent continue',
+    'heterogeneous systems',
+    'weflow-harness',
+    'universal email mcp',
+)
+
+
+def partition_background_entries(
+    entries: tuple[BackgroundEntry, ...] = BACKGROUND_ENTRIES,
+) -> tuple[tuple[BackgroundEntry, ...], tuple[BackgroundEntry, ...]]:
+    """Enforce strict separation between Internship & Education and GitHub Org Projects."""
+    internship_education: list[BackgroundEntry] = []
+    org_projects: list[BackgroundEntry] = []
+    for entry in entries:
+        if entry.kind in ('internship', 'education'):
+            blob = ' '.join(
+                part for part in (entry.id, entry.kicker, entry.title, entry.summary, entry.href, entry.extra_line)
+                if part
+            ).casefold()
+            for token in _FORBIDDEN_EMPLOYMENT_TOKENS:
+                if token in blob:
+                    raise ValueError(
+                        f'GitHub org project token {token!r} cannot appear in {entry.kind!r} entry {entry.id!r}'
+                    )
+            internship_education.append(entry)
+        elif entry.kind == 'org_project':
+            kicker_low = entry.kicker.casefold()
+            if 'spartina' in kicker_low and 'github org' not in kicker_low and 'github organization' not in kicker_low:
+                raise ValueError(
+                    f'Spartina-Technology org_project entry {entry.id!r} must state GitHub org project in kicker'
+                )
+            org_projects.append(entry)
+        else:
+            raise ValueError(f'Unknown BackgroundEntry kind: {entry.kind!r}')
+    return tuple(internship_education), tuple(org_projects)
+
+
+def _render_background_entry(entry: BackgroundEntry) -> str:
+    if entry.kind == 'education':
+        body = escape(entry.summary)
+        if entry.extra_line:
+            body += '<br>' + escape(entry.extra_line)
+        return (
+            f'<div data-entry-kind="{entry.kind}">'
+            f'<small>{escape(entry.kicker)}</small>'
+            f'<b>{escape(entry.title)}</b>'
+            f'<span>{body}</span></div>'
+        )
+    sketch = directory_sketch(entry.sketch_key) if entry.sketch_key else ''
+    peek_attrs = ''
+    if entry.peek_node:
+        peek_attrs = (
+            f' data-node="{escape(entry.peek_node, quote=True)}"'
+            f' data-kind="{escape(entry.peek_kind or "", quote=True)}"'
+            f' data-role="{escape(entry.peek_role or "", quote=True)}"'
+            f' data-title="{escape(entry.peek_title or entry.title, quote=True)}"'
+            f' data-sketch="{escape(entry.peek_sketch or "", quote=True)}"'
+            f' data-summary="{escape(entry.peek_summary or entry.summary, quote=True)}"'
+        )
+    if entry.live_link:
+        live_label, live_href = entry.live_link
+        return (
+            f'<div class="exp-row" data-entry-kind="{entry.kind}">{sketch}<div>'
+            f'<small>{escape(entry.kicker)}</small>'
+            f'<b><a href="{escape(entry.href or "#", quote=True)}"{peek_attrs}>{escape(entry.title)}&nbsp;↗</a></b>'
+            f'<span>{escape(entry.summary)} '
+            f'<a class="exp-live-link" href="{escape(live_href, quote=True)}">{escape(live_label)}&nbsp;↗</a></span>'
+            f'</div></div>'
+        )
+    return (
+        f'<a class="exp-row" data-entry-kind="{entry.kind}" href="{escape(entry.href or "#", quote=True)}"{peek_attrs}>'
+        f'{sketch}<div><small>{escape(entry.kicker)}</small>'
+        f'<b>{escape(entry.title)}&nbsp;↗</b>'
+        f'<span>{escape(entry.summary)}</span></div></a>'
+    )
+
+
 def home():
     panels = ''.join(panel(i, w) for i, w in enumerate(WORK))
+    internship_education, org_projects = partition_background_entries()
+    internship_education_html = '\n        '.join(_render_background_entry(e) for e in internship_education)
+    org_projects_html = '\n        '.join(_render_background_entry(e) for e in org_projects)
     return page('Tony Ye · AI Agent Engineering', f'''
     <section class="profile" aria-label="About me and my work">
       <div class="profile-copy">
@@ -772,28 +963,32 @@ def home():
       </header>
       <div class="stage" id="demo">{panels}</div>
     </section>
-    <section id="background" class="directory" aria-labelledby="experience-title">
-      <h2 id="experience-title">Experience<br> &amp; education</h2>
-      <div class="timeline">
-        <a class="exp-row" href="projects/agent-continue.html" data-node="agent-continue" data-kind="Planet" data-role="planet" data-title="Agent Continue" data-sketch="agent-continue.svg" data-summary="Follow a single tool call from a browser through the Windows bridge.">{directory_sketch('exp-ac')}<div><small>Spartina Technology · Creator and maintainer · {AGENT_CONTINUE_RELEASE}</small>
-        <b>Agent Continue&nbsp;↗</b><span>The browser can reach Windows while Linux stays silent. I worked on checks that tell those two steps apart.</span></div></a>
-        <a class="exp-row" href="projects/artisk-agent-product.html" data-node="artisk-agent-product" data-kind="Satellite" data-role="satellite" data-title="Artisk Inc." data-sketch="artisk-agent-product.svg" data-summary="Summer 2026 SWE Intern: four React and TypeScript specialist views passing structured case history across handoffs, plus 41 team architecture and citation checks.">{directory_sketch('exp-artisk')}<div><small>Summer 2026 · Software Engineering Intern</small>
-        <b>Artisk Inc.&nbsp;↗</b><span>I built four React and TypeScript views around one case history. The next specialist can see what the customer already answered.</span></div></a>
-        <a class="exp-row" href="projects/heterogeneous-systems.html" data-node="heterogeneous-systems" data-kind="Satellite" data-role="satellite" data-title="Local model serving" data-sketch="heterogeneous-systems.svg" data-summary="See what fits in 24 GiB of graphics memory and what stays in host memory.">{directory_sketch('exp-moe')}<div><small>Spartina Technology · Agent infrastructure</small>
-        <b>Running a local model for agents&nbsp;↗</b><span>I worked on fitting a 125B model across GPU and host memory. A separate check tells us which model answered.</span></div></a>
-        <div class="exp-row">{directory_sketch('exp-studio')}<div><small>Spartina Technology · Contributor (PRs #97–#99, #109–#110, open #170) · Studio V28</small>
-        <b><a href="projects/spartina-studio.html" data-node="spartina-studio" data-kind="Case study" data-role="d" data-title="Spartina Studio" data-sketch="spartina-studio.svg" data-summary="With Yingda Yu and the Spartina team on live Studio V28: 21-model 3D PBR customizer, 20-room Virtual Museum, and 48 fps Silent Cinema. My PRs cover Three.js lighting and rim geometry, 2-shard Playwright CI, and R26 playback state guards.">Spartina Studio&nbsp;↗</a></b>
-        <span>With Yingda Yu and the Spartina team on the V28 21-model 3D PBR customizer, 20-room Virtual Museum, and 48 fps Silent Cinema. My PRs cover Three.js lighting and camera-rim geometry (#97–#99), 2-shard Playwright CI (#109–#110), and R26 playback state guards (#170). <a class="exp-live-link" href="https://studio.spartina.tech/">Live Studio V28&nbsp;↗</a></span></div></div>
-        <div><small>Education</small><b>Northwestern University</b><span>MS in Computer Science · Expected June 2028<br>BA in Mathematical Sciences · Wenzhou-Kean University, 2026 · Magna Cum Laude</span></div>
+    <section id="background" class="directory-stack" aria-labelledby="experience-title">
+      <div class="directory background-band" data-background-group="internship-education">
+        <div class="directory-head">
+          <h2 id="experience-title">Internship &amp; education</h2>
+        </div>
+        <div class="timeline">
+        {internship_education_html}
+        </div>
+      </div>
+      <div class="directory background-band background-band-org" data-background-group="org-projects">
+        <div class="directory-head">
+          <h2 id="org-projects-title">Open-source &amp; GitHub organization projects</h2>
+          <p class="directory-subtitle">{escape(ORG_PROJECTS_SUBTITLE)}</p>
+        </div>
+        <div class="timeline">
+        {org_projects_html}
         {satellite_strip()}
         <div class="satellite-block" id="course-projects">
-          <small class="satellite-heading">Agent demos</small>
+          <small class="satellite-heading">Live demos</small>
           <div class="satellite-strip">
             <a class="sat-chip" href="https://studio.spartina.tech/">Spartina Studio · Live V28 ↗</a>
             <a class="sat-chip" href="https://1235357.github.io/debate-engine/">DebateEngine · Compare critiques ↗</a>
             <a class="sat-chip" href="{WEFLOW_SEARCH_URL}">WeFlow · Search the cost sheet ↗</a>
             <a class="sat-chip" href="projects/qwen-tool-call-controller.html#case-state-2">Qwen · Compare new tasks ↗</a>
           </div>
+        </div>
         </div>
       </div>
     </section>

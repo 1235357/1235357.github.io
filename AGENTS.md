@@ -2,7 +2,21 @@
 
 This repository builds Tony Ye's public portfolio (`https://1235357.github.io/`), project case studies, interactive browser labs, and the Knowledge Universe linking into the 51 Engineering Notes (`1235357/agent-delivery-handbook`).
 
-## 1. Synced Standalone Engineering Notes Contract
+## 1. Identity & Employment Boundary Contract (P0)
+
+Paid internships and employment MUST NEVER be conflated with open-source or GitHub organization projects. This is a strict honesty contract for recruiters, US OPT compliance, and background checks:
+
+- **Paid Internship / Employment (ONLY):** `Artisk Inc.` (`Summer 2026 · Software Engineering Intern`).
+- **Open-Source & GitHub Organization Projects (NOT Employment):** `Spartina Studio`, `Agent Continue`, `WeFlow-Harness`, `Universal Email MCP`, and `Heterogeneous Systems` are open-source and collaborative projects under the `Spartina-Technology` GitHub organization. NEVER list them under an employment heading or beside paid internships without an unmistakable structural boundary.
+- **Typed Domain Enforcement (`visual_resume.py`):** Every entry in `<section id="background">` is modeled by `BackgroundEntry(kind: Literal["internship", "education", "org_project"])` and partitioned by `partition_background_entries()`:
+  - `[data-background-group="internship-education"]` (`Internship & education`) holds ONLY `Artisk Inc.` and university education (`Northwestern University`, `Wenzhou-Kean University`).
+  - `[data-background-group="org-projects"]` (`Open-source & GitHub organization projects`) explicitly states that `Spartina-Technology` projects are GitHub organization projects separate from employment.
+- **Role Metadata & Forensic PR Attribution:**
+  - Every `Spartina-Technology` project role label across `resume_case_studies.py`, `project_pages.py`, `portfolio.json`, and `visual_resume.py` MUST state **`GitHub organization project`** (or `GitHub org project`) and never imply paid employment.
+  - Never claim open/unmerged PRs as live shipped code. On `Spartina-Technology/wallmock-storefront`, always distinguish self-authored merged PRs (`#97`, `#109–#110`), commits contributed into merged PRs opened by Yingda Yu (`#98–#99`), and **open PR `#170` (not yet merged)**.
+- **Automated Gate:** `test_identity_boundaries.py` verifies all domain, HTML, and `portfolio.json` boundary invariants on every test run and CI build.
+
+## 2. Synced Standalone Engineering Notes Contract
 
 Every chapter linked from the Knowledge Universe or project case studies follows the standalone chapter contract enforced in [`1235357/agent-delivery-handbook/AGENTS.md`](https://github.com/1235357/agent-delivery-handbook/blob/main/AGENTS.md) and [`docs/STANDALONE-CHAPTER-CONTRACT.md`](https://github.com/1235357/agent-delivery-handbook/blob/main/docs/STANDALONE-CHAPTER-CONTRACT.md):
 
@@ -10,13 +24,13 @@ Every chapter linked from the Knowledge Universe or project case studies follows
 - Never write cryptic "riddle-bot" chapter leads, bare 3-word sequence pills, undefined insider error codes, em-dashes in briefs or chapter leads, AI filler clichés, or stale SVG release tags.
 - Whenever a new `main` commit lands in `1235357/agent-delivery-handbook`, review the diff and pin the deployed commit SHA in `scripts/check-project-sources.py` (and refresh `showcase/sky-index.js` via `python refresh_sky.py <HANDBOOK_PATH>` whenever titles, leads, or shared diagrams change).
 
-## 2. Sunlit-Paper Consistency Rules
+## 3. Sunlit-Paper Consistency Rules
 
 - **Light-only palette:** Both the portfolio and Engineering Notes share the Sunlit Paper Klein default (`#fbfaf8` paper, `#002fa7` Klein blue, `#202734` ink, `#dfe2e4` hairline) and optional Forest Ink paper variant (`html[data-paper="forest"]`, synced via `localStorage['sunlit-paper-variant']`).
 - **Forbidden tokens:** Never reintroduce dark mode (`prefers-color-scheme: dark`, `.night` classes, dark page backgrounds) or the retired warm beige `#f6f5f0` surface.
 - **Honest attribution & sanitization:** Keep solo builds, team practicum projects, course prototypes, and synthetic benchmark demos clearly labeled. Never commit private client names, internal paths, or LAN addresses.
 
-## 3. Verification Before Push
+## 4. Verification Before Push
 
 Run from the repository root:
 

@@ -171,7 +171,7 @@ export function assembleProvenanceContext(input) {
         'eyebrow': 'Browser automation · Windows and Linux',
         'title': 'Agent Continue',
         'subtitle': 'The extension says “connected,” but your command never reaches Linux. Which connection should you check first?',
-        'role': 'Creator & maintainer · Spartina Technology',
+        'role': 'Creator & maintainer · Spartina-Technology GitHub organization project',
         'period': '2026 – Present',
         'metrics': (
             (AGENT_CONTINUE_RELEASE, 'Pre-write unknown guard · Gemini deadlock fix · 18 core + 8 desktop tools', '#002fa7'),
@@ -493,7 +493,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
         'eyebrow': 'PART IV · LOCAL MOE SERVING & OPS',
         'title': 'Heterogeneous Local LLM Serving & Multi-Agent Control Plane',
         'subtitle': 'How much of a large language model can fit on a 24 GiB GPU, and what has to stay in system memory?',
-        'role': 'Local model serving · Spartina Technology',
+        'role': 'Open-source infrastructure contributor · Spartina-Technology GitHub organization project',
         'period': 'May 2026 – Present',
         'metrics': (
             ('262,144 tokens', 'Configured context limit', '#155e4a'),
@@ -563,7 +563,7 @@ joint_success = (pred_video == ref_video) and (pred_plan == ref_plan) and (IoU(p
             ),
         ),
         'extra_sections': (),
-        'boundary': 'At Spartina, I helped plan which weights to keep on a 24 GiB GPU. A long conversation also needs space, so I counted the cache separately. The worker’s GPU cache setting covers one eighth of its maximum context.',
+        'boundary': 'In the Spartina-Technology GitHub organization infrastructure project, I helped plan which weights to keep on a 24 GiB GPU. A long conversation also needs space, so I counted the cache separately. The worker’s GPU cache setting covers one eighth of its maximum context.',
     },
     {
         'slug': 'debate-engine',

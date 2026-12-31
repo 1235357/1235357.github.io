@@ -3255,7 +3255,7 @@
       const ch = el(actions, 'a', 'Read chapter ' + String(node.noteNum).padStart(2, '0') + ' ↗', 'go');
       ch.href = new URL(node.url, bookBase).href;
     } else {
-      const bg = el(actions, 'a', 'Experience & education ↓', 'go');
+      const bg = el(actions, 'a', 'Internship & education ↓', 'go');
       bg.href = '#background';
       bg.addEventListener('click', e => {
         e.preventDefault();

@@ -350,7 +350,7 @@ CASE_META = {
         'connections': (
             ('agent-continue', 'Fail-closed policy boundary'),
             ('financial-rag', 'Reciprocal Rank Fusion (RRF) search ranking'),
-            ('heterogeneous-systems', 'Spartina local agent stack'),
+            ('heterogeneous-systems', 'Spartina-Technology GitHub org stack'),
         ),
         'sandbox': {
             'title': WEFLOW_SEARCH,
@@ -378,8 +378,13 @@ CASE_META = {
         'example_label': 'The edge of the camera opening',
         'context_html': (
             'Shoppers could not judge camera-rim height from a flat render, and autoplay rejections in the cinema showcase could loop or flash blank frames. '
-            'With Yingda Yu and the Spartina Technology team on live Spartina Studio V28 (21-model 3D PBR customizer and 2D print guide, 20/20 38–46 s 3-Act Virtual Museum, 3× 65 s+ 48 fps Silent Cinema, and 210+ verified 4K originals), '
-            'my verified PRs cover GEO/SEO E2E and /llms.txt (#97), CI governance and empty-card fallbacks (#98), Three.js PBR lighting, contact shadows and parametric camera-rim mold details (#99), Studio V6 guide and 2-shard serial Playwright CI (#109–#110), and open PR #170 for the R26 silent-cinema playback state machine in SilentIpShowcaseSlot.tsx.'
+            'In this open-source collaborative GitHub organization project with Yingda Yu and the Spartina Technology team on live Spartina Studio V28 '
+            '(21-model 3D PBR customizer with live Avoid Camera Cutout shifting scale 100% → 115% and Y 0 → 14% across the 2D print guide DPI and 3D render together, '
+            'Art-to-Product poetry editions such as Dream Among Lotuses and Solitude in Snow flowing from 4K artwork → BiRefNet depth lockscreen → 3D case → 20-room 38–46 s Virtual Museum, '
+            'trilingual EN/ES/ZH shared matching-set links, 3× 65 s+ 48 fps Silent Cinema, and 210+ verified 4K originals), '
+            'my verified contributions are PRs #97, #109–#110 (GEO/SEO E2E and /llms.txt, Studio V6 guide and 2-shard serial Playwright CI), '
+            'commits in #98–#99 (opened by Yingda Yu: CI governance, empty-card fallbacks, Three.js PBR lighting, contact shadows and parametric camera-rim mold details), '
+            'and open PR #170 (not yet merged) for the R26 silent-cinema playback state machine in SilentIpShowcaseSlot.tsx.'
         ),
         'example_lead': (
             'Watch the specular highlight sweep past the camera opening while the raised rim holds its exact Z-height.'
@@ -391,22 +396,25 @@ CASE_META = {
         ),
         'tradeoff': (
             'A single pixel diff treats valid lighting tweaks as mold bugs, and unguarded autoplay loops flash black on episode switches.',
-            'PR #99 tests lighting and mesh bounds separately; PRs #109–#110 run 2-shard serial Playwright CI; PR #170 bounds muted fallback to one attempt and drops stale completions.',
+            'Commits in PR #99 test lighting and mesh bounds separately; PRs #109–#110 run 2-shard serial Playwright CI; open PR #170 (not yet merged) bounds muted fallback to one attempt and drops stale completions.',
             'Automated suites verify lighting, print bounds, and playback states on screen. Physical grip and fit still require a real molded sample.',
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
         'compare_lead': 'Explore four live Studio V28 surfaces: PBR tilt, 21-model split view and print preflight, rim-vs-shadow separation, and the R26 cinema playback state machine.',
         'verified_lead': (
-            'Yingda Yu and the Spartina Technology team ship Studio V28 across 21 phone models with a 2D DPI print guide (81.6 × 167.0 mm, 3 mm wrap, 469 DPI), '
-            '20/20 38–46 s 3-Act Virtual Museum documentaries, 3× 65 s+ 48 fps Original IP Silent Comedy cinema, 210+ verified 4K originals, 13/13 16:9 desktop loops with VAE same-decode seam anchoring (seam_ssim 0.9345–0.9865), '
-            'a typed ArtworkAsset union (native_video | still_only), and 2,417+ automated tests. My verified PRs ship #97–#99 (GEO/SEO, empty-card fallback, Three.js PBR lighting/shadow & camera-rim mold details), #109–#110 (Studio V6 guide & 2-shard serial Playwright CI), and open #170 (SilentIpShowcaseSlot.tsx R26 playback guard).'
+            'Yingda Yu and the Spartina Technology team ship Studio V28 across 21 phone models with a 2D DPI print guide (81.6 × 167.0 mm, 3 mm wrap, 469 DPI) '
+            'synced with Avoid Camera Cutout framing (scale 100% → 115%, Y 0 → 14%), Art-to-Product poetry editions (such as Dream Among Lotuses and Solitude in Snow) '
+            'flowing from 4K artwork to BiRefNet depth lockscreen, 3D case, and 20/20 38–46 s 3-Act Virtual Museum documentaries, trilingual (EN/ES/ZH) shared matching-set links, '
+            '3× 65 s+ 48 fps Original IP Silent Comedy cinema, 210+ verified 4K originals, 13/13 16:9 desktop loops with VAE same-decode seam anchoring (seam_ssim 0.9345–0.9865), '
+            'a typed ArtworkAsset union (native_video | still_only), and 2,417+ automated tests (documented in bilingual Post #19 EN/ZH). '
+            'My verified contributions in this GitHub organization project are PRs #97, #109–#110, commits in #98–#99, and open PR #170 (not yet merged).'
         ),
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
         'connections': (
             ('artisk-agent-product', 'React & TypeScript UI craft'),
-            ('weflow-harness', 'Spartina Technology platform'),
+            ('weflow-harness', 'Spartina-Technology GitHub org stack'),
             ('wku-overseas-lead-qualification', 'Commerce & storefront workflows'),
         ),
         'sandbox': {
@@ -419,22 +427,22 @@ CASE_META = {
                     'yaw': -22,
                     'pitch': 8,
                     'badges': (
-                        ('PR #99', 'Three.js PBR + contact shadow', 'pass'),
+                        ('Commits in PR #99', 'Three.js PBR + contact shadow', 'pass'),
                         ('V28 Studio', '21 models · 210+ 4K originals', 'idle'),
                     ),
                     'strong': 'Tilting the case sweeps specular glare across the coastal-kintsugi back and shifts the contact shadow while the raised camera rim holds its exact Z-height.',
-                    'text': 'In PR #99, I tuned Three.js PBR lighting, soft contact shadows, and parametric camera-rim details so shoppers can inspect edge depth before ordering.',
+                    'text': 'My commits in PR #99 (opened by Yingda Yu) tuned Three.js PBR lighting, soft contact shadows, and parametric camera-rim details so shoppers can inspect edge depth before ordering.',
                 },
                 {
                     'label': 'Split View & 2D Print Guide',
                     'mode_id': 'split',
                     'split': 16,
                     'badges': (
-                        ('V28 Team', '21 phone models · 60 fps OLED', 'pass'),
+                        ('V28 Team', '21 models · Avoid Camera Cutout (100% → 115%, Y 0 → 14%)', 'pass'),
                         ('Print preflight', '81.6 × 167.0 mm · 3 mm wrap · 469 DPI', 'idle'),
                     ),
-                    'strong': 'Split view separates the molded case shell from the bare phone alongside the 2D print preflight bar and paired 60 fps OLED lockscreen.',
-                    'text': 'Yingda Yu and the Spartina team ship V28 across Apple 15–18 Pro Max, Galaxy S24/S25 Ultra, and Pixel 9/9 Pro with ArtworkAsset (native_video | still_only) loops (13/13 desktop seam_ssim 0.9345–0.9865).',
+                    'strong': 'Split view separates the molded case shell from the bare phone alongside the 2D print preflight bar, Avoid Camera Cutout (scale 100% → 115%, Y 0 → 14%) syncing 2D DPI and 3D render together, and paired BiRefNet depth lockscreens.',
+                    'text': 'Yingda Yu and the Spartina Technology team ship V28 across Apple 15–18 Pro Max, Galaxy S24/S25 Ultra, and Pixel 9/9 Pro, with Art-to-Product poetry editions (Dream Among Lotuses, Solitude in Snow) and trilingual (EN/ES/ZH) shared matching-set links.',
                 },
                 {
                     'label': 'Camera Rim vs Shadow',
@@ -445,17 +453,17 @@ CASE_META = {
                         ('Mold check', 'Mesh Z-height locked at 1.40 mm', 'pass'),
                     ),
                     'strong': 'Moving the key light stretches the cast shadow without changing the 1.40 mm camera-rim mesh.',
-                    'text': 'Coupled screenshot diffs flag intentional lighting updates as mold bugs, so PR #99 keeps viewer lighting assertions separate from camera-opening geometry checks.',
+                    'text': 'Coupled screenshot diffs flag intentional lighting updates as mold bugs, so the checks contributed in PR #99 keep viewer lighting assertions separate from camera-opening geometry checks.',
                 },
                 {
                     'label': 'R26 Cinema Playback',
                     'mode_id': 'cinema',
                     'badges': (
-                        ('Open PR #170', 'SilentIpShowcaseSlot.tsx state guard', 'pass'),
-                        ('PR #109–#110', '2-shard serial Playwright CI', 'idle'),
+                        ('Open PR #170 (not yet merged)', 'SilentIpShowcaseSlot.tsx state guard', 'pass'),
+                        ('Merged PRs #109–#110', '2-shard serial Playwright CI', 'idle'),
                     ),
-                    'strong': 'When unmuted autoplay is rejected, SilentIpShowcaseSlot.tsx holds key art and status, performs one bounded muted fallback, exposes explicit retry, and discards stale completions on episode switch.',
-                    'text': 'Built for the team’s 3× 65 s+ 48 fps Original IP Silent Comedy showcase so browser autoplay blocks and rapid episode clicks never leave blank frames or looping retries.',
+                    'strong': 'Proposed in open PR #170 (not yet merged): when unmuted autoplay is rejected, SilentIpShowcaseSlot.tsx holds key art and status, performs one bounded muted fallback, exposes explicit retry, and discards stale completions on episode switch.',
+                    'text': 'Proposed for the team’s 3× 65 s+ 48 fps Original IP Silent Comedy showcase so browser autoplay blocks and rapid episode clicks never leave blank frames or looping retries.',
                 },
             ),
         },
@@ -1009,7 +1017,7 @@ CASE_META = {
         'question': 'Where do the remaining weights go?',
         'example_label': 'A model larger than the graphics card',
         'context_html': (
-            'Our 125B model was too large for a 24 GiB graphics card. I helped plan how to '
+            'In the Spartina-Technology GitHub organization infrastructure project, our 125B model was too large for a 24 GiB graphics card. I helped plan how to '
             + _wiki_note('blog-strata-01-moe-offload.html', 'split the weights')
             + ' across GPU VRAM and system memory.'
         ),

@@ -532,12 +532,13 @@ ARCHIVED = {'spartina-studio': {'prev': 'artisk-agent-product',
                      'liveUrl': 'https://studio.spartina.tech/',
                      'liveLabel': 'Open live Studio V28',
                      'title': 'Spartina Studio',
-                     'summary': 'With Yingda Yu and the Spartina team on live Studio V28: 21-model '
-                                '3D PBR customizer and 2D print guide, 20/20 38–46 s 3-Act Virtual '
-                                'Museum, 3× 65 s+ 48 fps Silent Cinema, and 210+ verified 4K '
-                                'originals. My PRs cover Three.js lighting and rim geometry '
-                                '(#97–#99), 2-shard Playwright CI (#109–#110), and R26 cinema '
-                                'playback guards (#170).',
+                     'summary': 'Spartina-Technology GitHub organization project with Yingda Yu and the '
+                                'Spartina team on live Studio V28: 21-model 3D PBR customizer with '
+                                'live Avoid Camera Cutout (100% → 115%, Y 0 → 14%) and 2D print '
+                                'guide, Art-to-Product poetry editions (4K → BiRefNet depth '
+                                'lockscreen → 3D case → 20-room Virtual Museum), trilingual EN/ES/ZH '
+                                'links, and 48 fps Silent Cinema. My contributions: PRs #97, '
+                                '#109–#110, commits in #98–#99, and open PR #170 (not yet merged).',
                      'sketch': 'spartina-studio.svg',
                      'subject': 'V28 3D PBR customizer & Silent Cinema',
                      'color': '#155e4a',
