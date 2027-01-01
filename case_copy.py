@@ -20,7 +20,7 @@ CASE_H1_ACCENTS = {
     'newspulse-cs310': 'yesterday’s news',
     'osef-video-evidence': 'an action plan',
     'qwen-tool-call-controller': 'calls Python',
-    'spartina-studio': 'before ordering',
+    'spartina-studio': 'a phone case',
     'weflow-harness': 'in WeFlow?',
     'wku-overseas-lead-qualification': 'a second look?',
     'zebra-techdocs': 'for a scanner',
@@ -127,8 +127,8 @@ CASES = {
         'The first two runs used the same seven tasks. The last used ten new ones. Tasks 4, 5 and 7 gave wrong answers without a single tool error.',
     ),
     'spartina-studio': (
-        'Inspecting a custom 3D phone case before ordering',
-        'Tilt the case',
+        'From a winter poem to a phone case',
+        'Try the artwork',
         'The raised lip is easier to see at an angle.',
     ),
     'weflow-harness': (
@@ -350,7 +350,7 @@ CASE_META = {
         'connections': (
             ('agent-continue', 'Fail-closed policy boundary'),
             ('financial-rag', 'Reciprocal Rank Fusion (RRF) search ranking'),
-            ('heterogeneous-systems', 'Spartina-Technology GitHub org stack'),
+            ('heterogeneous-systems', 'Self-hosted team workflows'),
         ),
         'sandbox': {
             'title': WEFLOW_SEARCH,
@@ -374,51 +374,35 @@ CASE_META = {
         'cluster': 'frontend',
         'color': '#155e4a',
         'pigment': '#d7ebe4',
-        'question': 'Inspect a 3D case, print guide, and playback guard',
-        'example_label': 'The edge of the camera opening',
-        'context_html': (
-            'Shoppers could not judge camera-rim height from a flat render, and autoplay rejections in the cinema showcase could loop or flash blank frames. '
-            'In this open-source collaborative GitHub organization project with Yingda Yu and the Spartina Technology team on live Spartina Studio V28 '
-            '(21-model 3D PBR customizer with live Avoid Camera Cutout shifting scale 100% → 115% and Y 0 → 14% across the 2D print guide DPI and 3D render together, '
-            'Art-to-Product poetry editions such as Dream Among Lotuses and Solitude in Snow flowing from 4K artwork → BiRefNet depth lockscreen → 3D case → 20-room 38–46 s Virtual Museum, '
-            'trilingual EN/ES/ZH shared matching-set links, 3× 65 s+ 48 fps Silent Cinema, and 210+ verified 4K originals), '
-            'my verified contributions are PRs #97, #109–#110 (GEO/SEO E2E and /llms.txt, Studio V6 guide and 2-shard serial Playwright CI), '
-            'commits in #98–#99 (opened by Yingda Yu: CI governance, empty-card fallbacks, Three.js PBR lighting, contact shadows and parametric camera-rim mold details), '
-            'and open PR #170 (not yet merged) for the R26 silent-cinema playback state machine in SilentIpShowcaseSlot.tsx.'
-        ),
+        'question': 'Does the raised rim protect the camera?',
+        'example_label': 'One rim, two shadows',
+        'context_html': 'Studio turns poems into artwork for screens and printed cases. A clock and a camera can hide different parts of the same painting. I worked on the 3D lighting, shadows and raised camera rim.',
         'example_lead': (
-            'Watch the specular highlight sweep past the camera opening while the raised rim holds its exact Z-height.'
+            'Turn the light. The bright spot moves around the camera opening while the rim stays the same height.'
         ),
         'idea_lead_html': (
-            'A moving key light stretches the shadow without changing mesh height, so I split viewer lighting checks from camera-rim bounds; see how to '
+            'Moving the light changes the shadow. To judge clearance, I compare the height of the rim with the lens. Here is how I '
             + _wiki_note('06-evaluation-labels-before-scores.html#camera-rim', 'check what the picture can tell you')
             + '.'
         ),
         'tradeoff': (
-            'A single pixel diff treats valid lighting tweaks as mold bugs, and unguarded autoplay loops flash black on episode switches.',
-            'Commits in PR #99 test lighting and mesh bounds separately; PRs #109–#110 run 2-shard serial Playwright CI; open PR #170 (not yet merged) bounds muted fallback to one attempt and drops stale completions.',
-            'Automated suites verify lighting, print bounds, and playback states on screen. Physical grip and fit still require a real molded sample.',
+            'A screenshot changes when the light moves.',
+            'Measure the gap between the rim and the lens in the model.',
+            'A molded sample is still needed to check fit.',
         ),
         'fig2_caption': 'The model sets the height of the rim. The lighting changes how high it looks.',
-        'compare_lead': 'Explore four live Studio V28 surfaces: PBR tilt, 21-model split view and print preflight, rim-vs-shadow separation, and the R26 cinema playback state machine.',
-        'verified_lead': (
-            'Yingda Yu and the Spartina Technology team ship Studio V28 across 21 phone models with a 2D DPI print guide (81.6 × 167.0 mm, 3 mm wrap, 469 DPI) '
-            'synced with Avoid Camera Cutout framing (scale 100% → 115%, Y 0 → 14%), Art-to-Product poetry editions (such as Dream Among Lotuses and Solitude in Snow) '
-            'flowing from 4K artwork to BiRefNet depth lockscreen, 3D case, and 20/20 38–46 s 3-Act Virtual Museum documentaries, trilingual (EN/ES/ZH) shared matching-set links, '
-            '3× 65 s+ 48 fps Original IP Silent Comedy cinema, 210+ verified 4K originals, 13/13 16:9 desktop loops with VAE same-decode seam anchoring (seam_ssim 0.9345–0.9865), '
-            'a typed ArtworkAsset union (native_video | still_only), and 2,417+ automated tests (documented in bilingual Post #19 EN/ZH). '
-            'My verified contributions in this GitHub organization project are PRs #97, #109–#110, commits in #98–#99, and open PR #170 (not yet merged).'
-        ),
+        'compare_lead': 'Follow a winter landscape from the gallery to a phone.',
+        'verified_lead': 'Studio is a public product with a private repository. In the team’s Art-to-Product collection, Dream Among Lotuses and Solitude in Snow connect a poem to 4K art. BiRefNet separates the foreground so part of the picture can sit in front of the clock. The same artwork can appear on a 3D case or lead into the museum. Shared links support EN/ES/ZH.',
         'notes': (
             ('06-evaluation-labels-before-scores.html#camera-rim', 'Can a shadow tell you how high the rim is?', 6),
         ),
         'connections': (
             ('artisk-agent-product', 'React & TypeScript UI craft'),
-            ('weflow-harness', 'Spartina-Technology GitHub org stack'),
+            ('weflow-harness', 'Self-hosted team workflows'),
             ('wku-overseas-lead-qualification', 'Commerce & storefront workflows'),
         ),
         'sandbox': {
-            'title': 'Studio V28 interactive showcase',
+            'title': 'Studio V28 · 3D, print and playback',
             'kind': 'case3d',
             'modes': (
                 {
@@ -430,19 +414,18 @@ CASE_META = {
                         ('Commits in PR #99', 'Three.js PBR + contact shadow', 'pass'),
                         ('V28 Studio', '21 models · 210+ 4K originals', 'idle'),
                     ),
-                    'strong': 'Tilting the case sweeps specular glare across the coastal-kintsugi back and shifts the contact shadow while the raised camera rim holds its exact Z-height.',
-                    'text': 'My commits in PR #99 (opened by Yingda Yu) tuned Three.js PBR lighting, soft contact shadows, and parametric camera-rim details so shoppers can inspect edge depth before ordering.',
+                    'strong': 'Turn the case. The highlight moves.',
+                    'text': 'The rim stays the same height. Switch to the shadow view to move just the light.',
                 },
                 {
-                    'label': 'Split View & 2D Print Guide',
+                    'label': 'Split view & print',
                     'mode_id': 'split',
                     'split': 16,
                     'badges': (
-                        ('V28 Team', '21 models · Avoid Camera Cutout (100% → 115%, Y 0 → 14%)', 'pass'),
-                        ('Print preflight', '81.6 × 167.0 mm · 3 mm wrap · 469 DPI', 'idle'),
+                        ('Recorded example', '1440 × 3120 px · matte impact case', 'idle'),
                     ),
-                    'strong': 'Split view separates the molded case shell from the bare phone alongside the 2D print preflight bar, Avoid Camera Cutout (scale 100% → 115%, Y 0 → 14%) syncing 2D DPI and 3D render together, and paired BiRefNet depth lockscreens.',
-                    'text': 'Yingda Yu and the Spartina Technology team ship V28 across Apple 15–18 Pro Max, Galaxy S24/S25 Ultra, and Pixel 9/9 Pro, with Art-to-Product poetry editions (Dream Among Lotuses, Solitude in Snow) and trilingual (EN/ES/ZH) shared matching-set links.',
+                    'strong': 'Avoid Camera Cutout moves the same artwork by different amounts.',
+                    'text': 'These two recorded examples start at 100% zoom. Another V28 preview showed 469 DPI on an 81.6 × 167.0 mm canvas with 3 mm wrap. Print density changes with the crop. Check physical fit on a sample.',
                 },
                 {
                     'label': 'Camera Rim vs Shadow',
@@ -456,14 +439,14 @@ CASE_META = {
                     'text': 'Coupled screenshot diffs flag intentional lighting updates as mold bugs, so the checks contributed in PR #99 keep viewer lighting assertions separate from camera-opening geometry checks.',
                 },
                 {
-                    'label': 'R26 Cinema Playback',
+                    'label': 'Playback proposal',
                     'mode_id': 'cinema',
                     'badges': (
-                        ('Open PR #170 (not yet merged)', 'SilentIpShowcaseSlot.tsx state guard', 'pass'),
+                        ('open PR #170 (not yet merged)', 'Playback proposal', 'idle'),
                         ('Merged PRs #109–#110', '2-shard serial Playwright CI', 'idle'),
                     ),
-                    'strong': 'Proposed in open PR #170 (not yet merged): when unmuted autoplay is rejected, SilentIpShowcaseSlot.tsx holds key art and status, performs one bounded muted fallback, exposes explicit retry, and discards stale completions on episode switch.',
-                    'text': 'Proposed for the team’s 3× 65 s+ 48 fps Original IP Silent Comedy showcase so browser autoplay blocks and rapid episode clicks never leave blank frames or looping retries.',
+                    'strong': 'Switch episodes while the first video loads.',
+                    'text': 'My R26 proposal keeps the poster visible, tries muted playback once and then offers retry. A late reply from the first film cannot take over the second in this illustration.',
                 },
             ),
         },
@@ -1617,28 +1600,29 @@ def _render_sandbox_state(kind, mode):
                 '<div class="sb-bare-phone">'
                 '<span class="sb-layer-tag">Bare phone</span>'
                 '<div class="sb-bare-bump"><i></i><i></i><i></i></div>'
-                '<div class="sb-oled-badge">60 fps OLED</div>'
+                '<div class="sb-oled-badge">Screen</div>'
                 '</div>'
                 '<div class="sb-case-shell">'
-                '<span class="sb-layer-tag">Molded shell</span>'
+                '<span class="sb-layer-tag">Case</span>'
                 '<div class="sb-shell-cutout"></div>'
                 '<div class="sb-shell-ring"></div>'
-                '<div class="sb-shell-foot">3 mm · 469 DPI</div>'
+                '<div class="sb-shell-foot">Artwork</div>'
                 '</div>'
                 '</div>'
-                '<div class="sb-preflight-bar" role="group" aria-label="2D print preflight specifications">'
-                '<span><small>Canvas</small><b>81.6 × 167.0 mm</b></span>'
-                '<span><small>Bleed</small><b>3 mm wrap</b></span>'
-                '<span class="is-ok"><small>Preflight</small><b>469 DPI · Pass</b></span>'
-                '</div>'
-                '</div>'
+                '<div class="sb-preflight-bar" role="status" aria-atomic="true">'
+                '<span><small>Zoom</small><b data-fit-zoom>100%</b></span>'
+                '<span><small>Down</small><b data-fit-y>0%</b></span>'
+                '<span><small>Print DPI</small><b data-fit-dpi>519</b></span>'
+                '</div></div>'
                 '<div class="sb-case3d-meta">'
                 f'<div class="sb-badges">{badges}</div>'
+                '<label class="sb-fit">Phone model<select data-fit-model>'
+                '<option data-start="519" data-end="451" data-down="19">Galaxy S25</option>'
+                '<option data-start="512" data-end="445" data-down="16">iPhone 16 Pro</option>'
+                '</select></label>'
+                '<label class="sb-fit-toggle"><input type="checkbox" data-fit-enabled> Avoid Camera Cutout</label>'
                 f'<label class="sb-angle-control"><span>Exploded separation <output data-split-out>{split_mm} mm</output></span>'
                 f'<input type="range" min="0" max="24" value="{split_mm}" data-split-slider aria-label="Adjust phone and case separation"></label>'
-                '<div class="sb-model-chips" aria-label="Supported device families">'
-                '<span>Apple 15–18 Pro Max</span><span>Galaxy S24 / S25 Ultra</span><span>Pixel 9 / 9 Pro</span><span>Paired 60 fps OLED lockscreen</span>'
-                '</div>'
                 '</div></div>'
                 f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
             )
@@ -1742,6 +1726,139 @@ def _render_sandbox_state(kind, mode):
         )
 
     raise ValueError('Unknown sandbox kind: ' + kind)
+
+
+# A left-to-right component map. The last two nodes share the same upstream state.
+# Each node has an icon, a component, its output and the inspection question.
+SYSTEM_MAPS = {
+    'agent-continue': (
+        'Which check can actually open a file?', 'agent-continue-blog.html#system-design',
+        ('browser', 'Browser', 'Profile key', 'Each browser profile keeps its own pairing key. A restart can leave this profile with an old key.'),
+        ('server', 'Windows bridge', 'Two checks', 'The bridge answers a health check without a key. Before running a file tool, it checks the browser key and whether someone paused the tools.'),
+        ('pulse', 'Health check', '200 · online', 'A green badge means that a process answered on this computer. It can stay green while the bridge refuses the file request.'),
+        ('file', 'File tool', 'Allowed reads', 'A refused request stops at the bridge. A successful read must return the expected text to the calling browser.')),
+    'weflow-harness': (
+        'Which messages can the bot use?', 'blog-weflow-harness.html#system-design',
+        ('chat', 'Question', 'Reader + text', 'A customer asks for a shipping date. Keep the words fixed and try the same search as a sales rep.'),
+        ('lock', 'Room policy', 'Allowed rooms', 'The keyword search checks room access before ranking. Otherwise a private message can use up a result slot even if the bot hides it later.'),
+        ('search', 'Rank matches', 'Visible rooms', 'A customer can find the public delivery guide. A rep with access to the packaging chat can also see the proposed date.'),
+        ('lock', 'Exclude', 'Private rooms', 'The bot leaves unreadable rooms out of this search. The note repeats the same decision with a pricing FAQ and three private memos.')),
+    'spartina-studio': (
+        'What changes when the same painting goes to print?', '06-evaluation-labels-before-scores.html#camera-rim',
+        ('art', 'Gallery', 'Poem + art', 'A visitor picks a painting inspired by a poem. On a lock screen, a cutout of the foreground can sit in front of the clock.'),
+        ('phone', 'Customizer', 'Phone + crop', 'The chosen phone sets the camera opening. Moving the picture changes what fits. Zooming in leaves fewer source pixels per inch of print.'),
+        ('cube', '3D preview', 'Shape + light', 'I worked on the camera rim and contact shadows. Change the light to see the shadow move. Check the mesh to see whether the rim moved.'),
+        ('file', 'Print guide', 'Edges + density', 'The flat guide lets a designer inspect the camera opening and print density. A physical sample still needs a fit check.')),
+    'heterogeneous-systems': (
+        'Which part of a reply was slow?', 'qwen-serving-cutover.html#system-design',
+        ('chat', 'Client', 'Model alias', 'Two machines can answer to the same model name. Keep the request ID to find the worker that actually answered.'),
+        ('server', 'Serving path', 'Request ID', 'Follow the same request through routing and the worker queue. Match the worker and model build before comparing speed.'),
+        ('time', 'Queue time', 'Arrival to start', 'A single busy slot keeps the next question waiting. Subtract the arrival time from the worker start time.'),
+        ('pulse', 'Generation', 'Tokens per second', 'Count generated tokens over the time spent generating them. This rate leaves out the queue and the time spent reading the prompt.')),
+    'browser-rag-evidence-inspector': (
+        'Can a correct citation still leave a question unanswered?', '06-evaluation-labels-before-scores.html#system-design',
+        ('file', 'Policy files', 'Three facts', 'In the notebook benchmark, one question asks for two numbers and a rule about using figures from a different year.'),
+        ('search', 'Retrieval', 'Pages 4 and 2', 'The search finds the two files. The draft receives only selected pages. Page 1 contains the missing rule.'),
+        ('pulse', 'Benchmark', 'Two values found', 'The evidence check sees the expected files and both numbers. It can pass without checking every part of the reply.'),
+        ('chat', 'Draft review', 'One rule missing', 'Read the draft against each part of the question. The two numbers alone cannot settle whether last year’s answer is safe to reuse.')),
+    'qwen-tool-call-controller': (
+        'Who checks the arithmetic?', 'qwen-serving-cutover.html#cost-breakdown',
+        ('chat', 'Book order', '3 copies', 'Each book sells for $12 and costs $5 to print. Three copies make $36 in sales.'),
+        ('server', 'Controller', 'Python call', 'The model writes a calculation. The controller runs it with Python. Valid code can still charge for printing only one book.'),
+        ('pulse', 'Run result', '$31 · one fee', 'Subtracting $5 once from $36 returns $31. Python has no way to tell that the fee applies to each copy.'),
+        ('file', 'Order check', '$21 · three fees', 'Check the unit against the order. Three fees cost $15. A one-book test would let the wrong formula pass.')),
+}
+
+_MAP_PATHS = {
+    'browser': 'M3 5h26v22H3zM3 11h26M7 8h1m3 0h1M9 17l4 3-4 3m8 0h5',
+    'server': 'M4 4h24v10H4zM4 18h24v10H4zM8 9h1m4 0h1m-6 14h1m4 0h1',
+    'file': 'M7 3h12l6 6v20H7zM19 3v7h6M11 16h10m-10 5h7',
+    'time': 'M29 16a13 13 0 1 1-26 0 13 13 0 1 1 26 0M16 8v8l6 4',
+    'pulse': 'M2 16h7l4-10 6 20 4-10h7',
+    'lock': 'M6 14h20v15H6zM10 14V9a6 6 0 1 1 12 0v5M16 20v4',
+    'search': 'M22 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M20 20l9 9',
+    'chat': 'M4 5h24v17H14l-7 6v-6H4zM9 11h14m-14 5h9',
+    'phone': 'M8 2h16v28H8zM13 5h6m-6 21h6M11 9h4v4h-4z',
+    'cube': 'M16 2l13 7v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14M10 6l12 7',
+    'art': 'M3 5h26v22H3zM4 24l9-10 6 7 4-4 6 7M24 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+}
+
+
+def _component_map(slug):
+    if slug not in SYSTEM_MAPS:
+        return ''
+    question, target, *nodes = SYSTEM_MAPS[slug]
+    cards = []
+    for i, (icon, title, output, detail) in enumerate(nodes):
+        cards.append(
+            f'<button type="button" class="part-{i}" data-component="{escape(detail)}" '
+            f'aria-pressed="{str(i == 1).lower()}" aria-controls="component-detail">'
+            f'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="{_MAP_PATHS[icon]}"/></svg>'
+            f'<b>{escape(title)}</b><span>{escape(output)}</span></button>'
+        )
+    return (
+        '<section class="component-map" id="system-design" aria-label="System design">'
+        '<small>System design · Select a component</small>'
+        f'<h3>{escape(question)}</h3><div class="parts">'
+        + ''.join(cards) +
+        '<svg class="branches" viewBox="0 0 32 200" preserveAspectRatio="none" aria-hidden="true">'
+        '<path d="M0 100H15V50H31M15 100V150H31M24 44l7 6-7 6M24 144l7 6-7 6"/></svg></div>'
+        f'<p id="component-detail" role="status">{escape(nodes[1][3])}</p>'
+        f'<a href="{BOOK}{target}">Follow this decision in Engineering Notes ↗</a></section>'
+    )
+
+
+def _studio_art_path():
+    """An original landscape sketch, separate from the measured print replay."""
+    return """
+<div class="ink-path" data-ink-path>
+  <svg viewBox="0 0 320 206" class="ink-art" role="img" aria-labelledby="ink-art-title ink-art-desc">
+    <title id="ink-art-title">Snow on a river, adapted for a phone</title>
+    <desc id="ink-art-desc">The source landscape is on the left. On the right the phone adds a clock or a camera opening. Move the sun clear of the opening.</desc>
+    <defs>
+      <linearGradient id="ink-sky" x2="0" y2="1"><stop stop-color="#dae8e7"/><stop offset=".55" stop-color="#fff9e9"/><stop offset="1" stop-color="#9ec5ca"/></linearGradient>
+      <linearGradient id="ink-hill" x2=".2" y2="1"><stop stop-color="#163c53"/><stop offset="1" stop-color="#95b5b9"/></linearGradient>
+      <clipPath id="ink-sheet"><rect width="112" height="164" rx="3"/></clipPath>
+      <clipPath id="ink-device"><rect width="100" height="179" rx="14"/></clipPath>
+      <g id="ink-scene">
+        <rect x="-10" y="-50" width="135" height="255" fill="url(#ink-sky)"/>
+        <circle cx="23" cy="25" r="11" fill="#d65839"/>
+        <path d="M-8 88 16 63 27 70 49 46 58 50 79 20 94 39 120 48V100H-8Z" fill="#aec7c7"/>
+        <path d="m46 51 6-9 6 4 20-29 13 13 11 9-21-8-7 10-2-7-12 21Z" fill="#fffef7"/>
+        <path d="M-8 100 24 82 33 85 72 49 91 56 121 37V99Q51 87-8 104Z" fill="url(#ink-hill)"/>
+        <path d="m42 78 30-30 10 3 23-6-17 6-5 7-11-4-12 8-2 6Z" fill="#fbfcf5"/>
+        <path d="M-8 57 22 81 29 93 54 106H-8ZM120 59 92 85 76 94 60 101 120 99Z" fill="#1e4c58"/>
+        <path d="M-4 102Q61 114 94 106T124 110M4 114H55M76 117H108M54 134H97M18 141H63M27 150H83M37 170H97" stroke="#fcfcf6" stroke-width="1.4" fill="none"/>
+        <path d="M26 124Q45 128 65 123L61 128Q44 132 31 128Z" fill="#1c3940"/>
+        <path d="M44 125q0-11 5-9l5 9M41 117l7-5 6 5Z" fill="#263e44"/>
+        <path d="m52 120 19 11" stroke="#674938" stroke-width=".9"/>
+        <path d="M-7 161 23 157 47 160 64 154 117 158V205H-7Z" fill="#f8faf6"/>
+        <path d="M-5 160 23 156 46 159 65 153 113 157" stroke="#b29460" stroke-width=".8" fill="none"/>
+        <g fill="#fff"><circle cx="9" cy="38" r="1.3"/><circle cx="44" cy="19" r="1"/><circle cx="31" cy="71" r="1.4"/><circle cx="79" cy="65" r="1.3"/><circle cx="98" cy="36" r="1.2"/><circle cx="87" cy="91" r="1.6"/><circle cx="20" cy="86" r="1"/></g>
+      </g>
+    </defs>
+    <g transform="translate(12 18)" clip-path="url(#ink-sheet)"><use href="#ink-scene"/><rect x="5" y="5" width="102" height="154" fill="none" stroke="#a68754" stroke-width=".6"/></g>
+    <path d="M133 102h54m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <g transform="translate(199 11)">
+      <rect x="-3" y="-3" width="106" height="185" rx="17" fill="#1e3440"/>
+      <g clip-path="url(#ink-device)">
+        <use href="#ink-scene" class="ink-copy"/>
+        <g class="ink-time" fill="#163843"><rect x="35" y="4" width="30" height="6" rx="3"/><text x="50" y="43" text-anchor="middle" font-size="22" font-weight="600">9:41</text></g>
+        <g class="ink-camera" fill="#132d3b" stroke="#c7b17a"><rect x="5" y="5" width="38" height="36" rx="10"/><circle cx="16" cy="16" r="7"/><circle cx="32" cy="24" r="7"/><circle cx="16" cy="31" r="7"/></g>
+      </g>
+    </g>
+  </svg>
+  <div class="ink-copy-panel">
+    <strong>One painting, two different crops</strong>
+    <div role="group" aria-label="Choose the framing" class="ink-options">
+      <button type="button" aria-pressed="true" data-ink="screen">Lock screen</button>
+      <button type="button" aria-pressed="false" data-ink="case">Case</button>
+      <button type="button" aria-pressed="false" data-ink="shift">Move art down</button>
+    </div>
+    <p role="status">The sun sits beside the clock. Switch to the case and watch the top left corner.</p>
+    <small>Original sketch · illustrative crop</small>
+  </div>
+</div>"""
 
 
 def _render_sandbox(slug, meta):
@@ -2067,6 +2184,8 @@ def revise(text, slug, work):
         links = {labs: links[labs], **links}
     first = links.pop(next(iter(links))) if links else ''
     extra = '<details><summary>More links</summary><div>' + ''.join(links.values()) + '</div></details>' if links else ''
+    if slug in SYSTEM_MAPS:
+        local_demo += '<a href="#system-design">System design ↓</a>'
     text = text.replace(hero[0], f'<div class="hero-actions">{local_demo}{first}{extra}</div>', 1)
 
     scope_block, text = _pop_section(text, r'<section [^>]*id="project-scope"[^>]*>.*?</section>')
@@ -2215,13 +2334,15 @@ def revise(text, slug, work):
         '<section class="passage" data-role="t" id="sec-compare" tabindex="-1" aria-labelledby="case-demo-title">'
         '<header class="tagline"><span class="tag">Try it</span>'
         f'<span class="tagline-hint">{escape(meta["compare_lead"])}</span></header>'
-        f'{_render_sandbox(slug, meta)}'
+        + (_studio_art_path() if slug == 'spartina-studio' else '')
+        + f'{_render_sandbox(slug, meta)}'
         f'{_clip_timing_example() if slug == "osef-video-evidence" else ""}'
         '<nav class="demo-exit" aria-label="Project sections">'
         '<a href="#brief-title">↑ Project overview</a><a href="#sec-example">View diagram ↓</a></nav>'
         '</section>'
 
         '<section class="passage" data-role="e" id="sec-example">'
+        f'{_component_map(slug)}'
         '<header class="tagline"><span class="tag">Example</span>'
         f'<span class="tagline-hint">{escape(meta["example_label"])}</span></header>'
         f'<p class="passage-lead">{escape(meta["example_lead"])}</p>'

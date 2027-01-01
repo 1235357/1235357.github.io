@@ -7,7 +7,7 @@ This repository builds Tony Ye's public portfolio (`https://1235357.github.io/`)
 Paid internships and employment MUST NEVER be conflated with open-source or GitHub organization projects. This is a strict honesty contract for recruiters, US OPT compliance, and background checks:
 
 - **Paid Internship / Employment (ONLY):** `Artisk Inc.` (`Summer 2026 · Software Engineering Intern`).
-- **Open-Source & GitHub Organization Projects (NOT Employment):** `Spartina Studio`, `Agent Continue`, `WeFlow-Harness`, `Universal Email MCP`, and `Heterogeneous Systems` are open-source and collaborative projects under the `Spartina-Technology` GitHub organization. NEVER list them under an employment heading or beside paid internships without an unmistakable structural boundary.
+- **Open-Source & GitHub Organization Projects (NOT Employment):** `Spartina Studio`, `Agent Continue`, `WeFlow-Harness`, `Universal Email MCP`, and `Heterogeneous Systems` are project contributions. Check repository owner, license and visibility separately. Studio has a public product and private source. WeFlow-Harness is a personal public repository with selected examples from a private deployment. NEVER list them under an employment heading or beside paid internships without an unmistakable structural boundary.
 - **Typed Domain Enforcement (`visual_resume.py`):** Every entry in `<section id="background">` is modeled by `BackgroundEntry(kind: Literal["internship", "education", "org_project"])` and partitioned by `partition_background_entries()`:
   - `[data-background-group="internship-education"]` (`Internship & education`) holds ONLY `Artisk Inc.` and university education (`Northwestern University`, `Wenzhou-Kean University`).
   - `[data-background-group="org-projects"]` (`Open-source & GitHub organization projects`) explicitly states that `Spartina-Technology` projects are GitHub organization projects separate from employment.
@@ -41,3 +41,9 @@ python build.py
 ```
 
 Check `gh run list` or GitHub Pages build status after pushing to `origin/main` to confirm the live deployment is green.
+
+## Product stories and interactive diagrams
+
+The portfolio gives a hiring reader 30 to 90 seconds to see a product, change one condition and locate my contribution. Keep the product journey visible. Label a sketch, a recorded example and a proposal separately. Link to the Engineering Note for the full reasoning. Check both paper themes and keyboard access at desktop and phone widths. Compare the starting and changed states, then return to the start.
+
+Keep a component map close to the product example. Label the data each part handles. A reader should be able to inspect a decision, then follow it into the corresponding sequence in Engineering Notes. Preserve links in both directions and the contribution boundary.

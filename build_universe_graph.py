@@ -532,13 +532,7 @@ ARCHIVED = {'spartina-studio': {'prev': 'artisk-agent-product',
                      'liveUrl': 'https://studio.spartina.tech/',
                      'liveLabel': 'Open live Studio V28',
                      'title': 'Spartina Studio',
-                     'summary': 'Spartina-Technology GitHub organization project with Yingda Yu and the '
-                                'Spartina team on live Studio V28: 21-model 3D PBR customizer with '
-                                'live Avoid Camera Cutout (100% → 115%, Y 0 → 14%) and 2D print '
-                                'guide, Art-to-Product poetry editions (4K → BiRefNet depth '
-                                'lockscreen → 3D case → 20-room Virtual Museum), trilingual EN/ES/ZH '
-                                'links, and 48 fps Silent Cinema. My contributions: PRs #97, '
-                                '#109–#110, commits in #98–#99, and open PR #170 (not yet merged).',
+                     'summary': 'Studio is a public 3D customizer with a private repository. I worked on lighting and rim geometry. Compare two phone crops or test the playback proposal in open PR #170 (not yet merged).',
                      'sketch': 'spartina-studio.svg',
                      'subject': 'V28 3D PBR customizer & Silent Cinema',
                      'color': '#155e4a',

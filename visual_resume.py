@@ -672,6 +672,7 @@ def panel(i, w):
       <p class="note-thread"><a class="wiki" href="{w.note_url}" data-node="note-{w.note_n}" data-kind="Chapter" data-role="chapter" data-loc="Ch. {w.note_n:02d}" data-title="{escape(w.note_title)}" data-summary="{escape(w.note_preview)}">Ch. {w.note_n:02d} · {escape(w.note_title)}</a></p>
       <div class="links">
         {work_links}
+        {f'<a href="projects/{w.brief}.html#system-design">System design →</a>' if w.key in ('agent-continue', 'weflow-harness', 'qwen-tool-call-controller') else ''}
         <a class="orbit-focus" href="#sky-{w.key}" data-sky-focus="{w.key}">Focus in 3D orbit ↑</a>
       </div>
     </div>
@@ -813,14 +814,9 @@ BACKGROUND_ENTRIES: tuple[BackgroundEntry, ...] = (
     BackgroundEntry(
         id='spartina-studio',
         kind='org_project',
-        kicker='Spartina-Technology GitHub org project · Open-source contributor · PRs #97, #109–#110, commits in #98–#99, open PR #170',
+        kicker='Spartina-Technology GitHub org project · PRs #97, #109–#110, commits in #98–#99, open PR #170 (not yet merged)',
         title='Spartina Studio',
-        summary=(
-            'With Yingda Yu and the Spartina-Technology team on live Studio V28: 21-model 3D PBR customizer '
-            'with live Avoid Camera Cutout (100% → 115%, Y 0 → 14%), Art-to-Product poetry depth lockscreens, '
-            '20-room Virtual Museum, and 48 fps Silent Cinema. My contributions: PRs #97, #109–#110, commits in '
-            '#98–#99, and open PR #170 (not yet merged).'
-        ),
+        summary='Studio turns poetry into lock screens, 3D cases and short films. I worked on the light, shadow and shape of the camera rim. Try fitting one painting around the lens.',
         href='projects/spartina-studio.html',
         sketch_key='exp-studio',
         peek_node='spartina-studio',
@@ -828,11 +824,7 @@ BACKGROUND_ENTRIES: tuple[BackgroundEntry, ...] = (
         peek_role='d',
         peek_title='Spartina Studio',
         peek_sketch='spartina-studio.svg',
-        peek_summary=(
-            'Spartina-Technology GitHub org project with Yingda Yu and the Spartina team on live Studio V28: '
-            '21-model 3D PBR customizer, 20-room Virtual Museum, and 48 fps Silent Cinema. '
-            'My contributions: PRs #97, #109–#110, commits in #98–#99, and open PR #170 (not yet merged).'
-        ),
+        peek_summary='Move the light, then change the phone. Which measurement actually tells you whether the lens clears a desk?',
         live_link=('Live Studio V28', 'https://studio.spartina.tech/'),
     ),
     BackgroundEntry(

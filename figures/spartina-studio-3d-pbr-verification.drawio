@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="generate_project_diagrams.py" version="24.7.17">
   <diagram id="spartina-studio-3d-pbr-verification" name="3D PBR viewer vs. rim height">
-    <mxGraphModel dx="700" dy="538" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="538" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="3D PBR viewer vs. rim height" diagramDescription="Spartina Studio V28 verification design (Spartina-Technology GitHub organization project: PRs #97, #109–#110, commits in #98–#99, and open PR #170 not yet merged across 2,417+ automated tests on Yingda Yu and the Spartina team's V28 21-model customizer, Avoid Camera Cutout 100%-&gt;115% / Y 0-&gt;14%, 2D print preflight, 20/20 Virtual Museum, and 48 fps Silent Cinema). Because a shadow or Split / Still / Live toggle shifts glare while mesh geometry is unchanged, viewer lighting checks and camera-opening bounds run independently.">
+    <mxGraphModel dx="700" dy="538" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="700" pageHeight="538" shadow="0" background="#fafaf8" canvasBorder="0" diagramTitle="3D PBR viewer vs. rim height" diagramDescription="Light changes the preview. Measure lens clearance separately. The same artwork shifted down 19% on Galaxy S25 and 16% on iPhone 16 Pro.">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -28,13 +28,13 @@
         <mxCell id="h2" value="B · Separate viewer, print and rim checks" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=24;fontColor=#155e4a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="254" width="652" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="tilt" value="Tilt −22° + Split&lt;br&gt;469 DPI guide" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=19;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="tilt" value="Tilt −22° + Split&lt;br&gt;Check crop" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=19;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="304" width="188" height="74" as="geometry" />
         </mxCell>
         <mxCell id="v_test" value="2-shard CI&lt;br&gt;PR #109–#110" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="256" y="304" width="188" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="v_ok" value="Glare &amp; R26&lt;br&gt;checks pass" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=20;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="v_ok" value="Review glare&lt;br&gt;and crop" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=20;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="488" y="304" width="188" height="74" as="geometry" />
         </mxCell>
         <mxCell id="mesh" value="Camera lip&lt;br&gt;mesh bounds" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#002fa7;fillColor=#ebf0fc;fontFamily=Arial;fontSize=21;fontColor=#002fa7;fontStyle=0;shadow=0;" vertex="1" parent="1">
@@ -43,10 +43,10 @@
         <mxCell id="g_test" value="Geometry&lt;br&gt;check (in #99)" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#0a0a0a;fillColor=#ffffff;fontFamily=Arial;fontSize=20;fontColor=#0a0a0a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="256" y="396" width="188" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="g_ok" value="Rim fixed&lt;br&gt;1.40 mm Z" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=21;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="g_ok" value="Compare rim&lt;br&gt;with lens" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;sketch=1;fillStyle=solid;hachureGap=0;strokeWidth=1.8;spacing=6;strokeColor=#155e4a;fillColor=#eef6f3;fontFamily=Arial;fontSize=21;fontColor=#155e4a;fontStyle=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="488" y="396" width="188" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="foot" value="Team V28 (2,417+ tests); PRs #97, #109–#110, in #98–#99, open #170." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=17;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
+        <mxCell id="foot" value="A physical sample is the final check for fit." style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;spacing=0;align=left;fontFamily=Arial;fontSize=17;fontColor=#0a0a0a;fontStyle=0;shadow=0;rounded=0;" vertex="1" parent="1">
           <mxGeometry x="24" y="488" width="652" height="34" as="geometry" />
         </mxCell>
         <mxCell id="lit_chg_to_px_diff" source="lit_chg" target="px_diff" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;strokeColor=#0a0a0a;strokeWidth=1.8;startArrow=none;endArrow=classic;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#0a0a0a;shadow=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1">

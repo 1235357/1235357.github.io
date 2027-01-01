@@ -6,6 +6,13 @@
   if (!desk) return;
 
   const slug = desk.dataset.slug || '';
+  const parts = [...desk.querySelectorAll('[data-component]')];
+  for (const part of parts) {
+    part.addEventListener('click', () => {
+      for (const peer of parts) peer.setAttribute('aria-pressed', String(peer === part));
+      document.getElementById('component-detail').textContent = part.dataset.component;
+    });
+  }
   const universe = window.knowledgeUniverse || null;
   const notes = Array.isArray(window.knowledgeNotes) ? window.knowledgeNotes : [];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -189,6 +196,40 @@
           if (glareOut) glareOut.textContent = glint + '% across back';
           if (shadowOut) shadowOut.textContent = (shadowDx >= 0 ? '+' : '') + shadowDx + ' px';
         });
+      }
+
+      const painting = box.parentElement.querySelector('[data-ink-path]');
+      if (painting) {
+        const captions = {
+          screen: 'The sun sits beside the clock. Switch to the case and watch the top left corner.',
+          case: 'The camera opening covers the sun. The picture has not moved.',
+          shift: 'The sun clears the camera, but the boat is closer to the bottom. Check both edges before printing.'
+        };
+        const choices = painting.querySelectorAll('[data-ink]');
+        for (const button of choices) {
+          button.addEventListener('click', () => {
+            painting.dataset.mode = button.dataset.ink;
+            for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));
+            painting.querySelector('[role=status]').textContent = captions[button.dataset.ink];
+          });
+        }
+      }
+
+      for (const model of box.querySelectorAll('[data-fit-model]')) {
+        const card = model.closest('.sb-case3d');
+        const toggle = card.querySelector('[data-fit-enabled]');
+        function renderCrop() {
+          const {start, end, down} = model.selectedOptions[0].dataset;
+          const active = toggle.checked;
+          card.querySelector('[data-fit-zoom]').textContent = active ? '115%' : '100%';
+          card.querySelector('[data-fit-y]').textContent = active ? down + '%' : '0%';
+          card.querySelector('[data-fit-dpi]').textContent = active ? end : start;
+          card.style.setProperty('--crop-y', active ? down + '%' : '0%');
+          card.style.setProperty('--crop-scale', active ? '1.15' : '1');
+        }
+        model.addEventListener('change', renderCrop);
+        toggle.addEventListener('change', renderCrop);
+        renderCrop();
       }
 
       for (const slider of box.querySelectorAll('[data-split-slider]')) {

@@ -206,6 +206,10 @@ class IdentityBoundaryTests(unittest.TestCase):
                 studio_role = _extract_availability_role(studio)
                 self.assertIn('GitHub organization project', studio_role)
                 self.assertNotIn('Intern', studio_role)
+                self.assertNotIn('Open-source contributor', studio_role)
+                self.assertIn('private repository', studio)
+                for obsolete in ('469 DPI · Pass', 'Y 0 → 14%', 'four live Studio'):
+                    self.assertNotIn(obsolete, studio)
                 self.assertIn('open PR #170', studio)
                 self.assertIn('not yet merged', studio)
                 self.assertIn('PRs #97, #109–#110', studio)
@@ -213,10 +217,14 @@ class IdentityBoundaryTests(unittest.TestCase):
                 self.assertIn('Post #19 EN/ZH', studio)
                 self.assertNotIn('Post #18 EN/ZH', studio)
                 for craft_token in (
+                    'data-ink="screen"', 'data-ink="case"', 'data-ink="shift"',
+                    '469 DPI', '48 fps', 'BiRefNet', 'museum films',
                     'Avoid Camera Cutout',
                     '100%',
                     '115%',
-                    '14%',
+                    'Galaxy S25', 'iPhone 16 Pro', '19%', '16%',
+                    'data-start="519" data-end="451" data-down="19">Galaxy S25',
+                    'data-start="512" data-end="445" data-down="16">iPhone 16 Pro',
                     'Art-to-Product',
                     'Dream Among Lotuses',
                     'Solitude in Snow',

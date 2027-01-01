@@ -1562,13 +1562,8 @@ def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
     stem = "spartina-studio-3d-pbr-verification"
     title = "3D PBR viewer vs. rim height"
     description = (
-        "Spartina Studio V28 verification design (Spartina-Technology GitHub organization project: "
-        "PRs #97, #109–#110, commits in #98–#99, and open PR #170 not yet merged across 2,417+ "
-        "automated tests on Yingda Yu and the Spartina team's V28 21-model customizer, Avoid "
-        "Camera Cutout 100%->115% / Y 0->14%, 2D print preflight, 20/20 Virtual Museum, and "
-        "48 fps Silent Cinema). Because a shadow or Split / Still / Live toggle shifts glare "
-        "while mesh geometry is unchanged, viewer lighting checks and camera-opening bounds run "
-        "independently."
+        "Light changes the preview. Measure lens clearance separately. "
+        "The same artwork shifted down 19% on Galaxy S25 and 16% on iPhone 16 Pro."
     )
     vertices = (
         _trace_text("title", title, 24, 14, 462, 48, 30),
@@ -1579,13 +1574,13 @@ def build_spartina_studio_3d_pbr_verification() -> DiagramDoc:
         _trace_box("px_diff", "Single pixel<br>diff gate", 256, 158, 188, 80, INK, "#ffffff", 22),
         _trace_box("false_f", "False mold<br>failure", 488, 158, 188, 80, "#9e3b28", "#faf1ef", 22),
         _trace_text("h2", "B · Separate viewer, print and rim checks", 24, 254, 652, 38, 24, "#155e4a"),
-        _trace_box("tilt", "Tilt −22° + Split<br>469 DPI guide", 24, 304, 188, 74, BLUE, "#ebf0fc", 19),
+        _trace_box("tilt", "Tilt −22° + Split<br>Check crop", 24, 304, 188, 74, BLUE, "#ebf0fc", 19),
         _trace_box("v_test", "2-shard CI<br>PR #109–#110", 256, 304, 188, 74, INK, "#ffffff", 20),
-        _trace_box("v_ok", "Glare & R26<br>checks pass", 488, 304, 188, 74, "#155e4a", "#eef6f3", 20),
+        _trace_box("v_ok", "Review glare<br>and crop", 488, 304, 188, 74, "#155e4a", "#eef6f3", 20),
         _trace_box("mesh", "Camera lip<br>mesh bounds", 24, 396, 188, 74, BLUE, "#ebf0fc", 21),
         _trace_box("g_test", "Geometry<br>check (in #99)", 256, 396, 188, 74, INK, "#ffffff", 20),
-        _trace_box("g_ok", "Rim fixed<br>1.40 mm Z", 488, 396, 188, 74, "#155e4a", "#eef6f3", 21),
-        _trace_text("foot", "Team V28 (2,417+ tests); PRs #97, #109–#110, in #98–#99, open #170.", 24, 488, 652, 34, 17),
+        _trace_box("g_ok", "Compare rim<br>with lens", 488, 396, 188, 74, "#155e4a", "#eef6f3", 21),
+        _trace_text("foot", "A physical sample is the final check for fit.", 24, 488, 652, 34, 17),
     )
     edges = (
         _trace_arrow("lit_chg", "px_diff"),

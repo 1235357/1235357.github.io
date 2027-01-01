@@ -10,7 +10,7 @@ import sys
 # Only public sources. Preserve prior case links when an example leaves the map.
 REVIEWED = {
     "Spartina-Technology/spartina-tech-preview": ("b3ecfba393", "bilingual advisor card and public portfolio return link"),
-    "1235357/agent-delivery-handbook": ("f7d57b86b8", "51 standalone notes with Wave 26 project-vs-employment attribution boundary (Ch. 06 open PR #170, Ch. 17/20/21-33 org roles, AGENTS.md Section 7)"),
+    "1235357/agent-delivery-handbook": ("20494b2ba5", "51 standalone notes with step maps and five interactive sequences in chapters 06, 11, 21 and 30"),
     "Spartina-Technology/agent-continue": ("17d6cfaec3", "v6.8.6 no-composer TDZ fix, zero-PII pre-write telemetry, live /ui locale sync, pre-write unknown guard, Gemini deadlock fix and final MCP rejection code after retry"),
     "1235357/weflow-harness": ("a69aff76b4", "Grass R42 asset_router_cb (unified 0600 asset router, 3-state local vision CB, MCP 404 retry, poller backoff), DAG+FTS5 ledger, PreparedContext sanitizer and RBAC"),
     "1235357/nvidia-financial-rag": ("d7f7333859", "same-row fiscal verification, annual facts and generated answers"),

@@ -11,6 +11,23 @@ from visual_resume import WORK, BOOK, neighbours
 
 
 class Delivery(unittest.TestCase):
+    def test_case_design_routes(self):
+        for project, chapter in {
+            'agent-continue': 'agent-continue-blog.html#system-design',
+            'weflow-harness': 'blog-weflow-harness.html#system-design',
+            'spartina-studio': '06-evaluation-labels-before-scores.html#camera-rim',
+            'browser-rag-evidence-inspector': '06-evaluation-labels-before-scores.html#system-design',
+            'heterogeneous-systems': 'qwen-serving-cutover.html#system-design',
+            'qwen-tool-call-controller': 'qwen-serving-cutover.html#cost-breakdown',
+        }.items():
+            with self.subTest(project=project):
+                page = self.read(f'projects/{project}.html')
+                self.assertEqual(page.count('id="system-design"'), 1)
+                self.assertIn('href="#system-design"', page)
+                self.assertIn(f'href="{BOOK}{chapter}"', page)
+                self.assertEqual(page.count('aria-controls="component-detail"'), 4)
+                self.assertIn('id="component-detail" role="status"', page)
+
     @classmethod
     def setUpClass(cls):
         temp = TemporaryDirectory(prefix='.dist-stage-folio-',dir=build.ROOT)
@@ -234,7 +251,11 @@ class Delivery(unittest.TestCase):
         self.assertNotIn('lighting and shadow in PR #97', spartina)
         self.assertIn('Yingda Yu', spartina)
         self.assertIn('Spartina Technology', spartina)
-        self.assertIn('2,417', spartina)
+        self.assertIn('two serial Playwright groups', spartina)
+        self.assertIn('The team reported 2,417 automated tests for V27', spartina)
+        self.assertIn('519 → 451 DPI', spartina)
+        self.assertIn('512 → 445 DPI', spartina)
+        self.assertIn('open PR #170 (not yet merged)', spartina)
         self.assertIn('spartina-v26-cinema-curator-gate.svg', spartina)
         self.assertIn('PRs #97', spartina)
         leads = self.read('projects/wku-overseas-lead-qualification.html')
