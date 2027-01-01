@@ -131,6 +131,26 @@ test('removing a denominator row or its value prevents a share even when nearby 
   assert.deepEqual(reversed.computedMetrics.map(m => m.value), ['$14,820M', '75.84%']);
 });
 
+test('a changed division name can hide a missing division without changing row count or sales', () => {
+  const table = find('segment-fy2025');
+  const query = preset('segment-fy2025');
+  const [label, sales] = table.columns;
+  const [compute, network, cloud] = table.rows;
+  const renamed = [compute, network, { ...cloud, [label]: compute[label] }];
+  assert.deepEqual(renamed.map(row => row[sales]), table.rows.map(row => row[sales]));
+
+  const missing = lookup([{ ...table, rows: renamed }], query);
+  assert.ok(missing.evidenceIncomplete);
+  assert.match(missing.refusalReason, /Missing row/);
+  assert.ok(missing.refusalReason.includes(cloud[label]));
+  assert.deepEqual(missing.computedMetrics, []);
+  const prose = ev('FY2025 Compute revenue of 11,240 appears in a different passage.');
+  assert.equal(synthesizeAndVerifyDraft([prose], missing, query).status, 'REFUSE');
+
+  const extra = lookup([{ ...table, rows: [...table.rows, compute] }], query);
+  assert.match(extra.refusalReason, /repeated rows/);
+});
+
 test('same-page prose cannot stand in for a table outside the prompt', () => {
   const q = preset('segment-fy2025');
   const result = lookup(STRUCTURED_TABLES, q);
