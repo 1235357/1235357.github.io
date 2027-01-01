@@ -93,6 +93,24 @@
 
   // 1. Hydrate all inline interactive Condition-Shift Sandboxes.
   function initSandboxes() {
+    const painting = desk.querySelector('[data-ink-path]');
+    if (painting) {
+      const captions = {
+        screen: 'The sun sits beside the clock. Switch to the case and watch the top left corner.',
+        case: 'The camera opening covers the sun. The picture has not moved.',
+        shift: 'The sun clears the camera, but the boat is closer to the bottom. Check both edges before printing.'
+      };
+      const choices = painting.querySelectorAll('[data-ink]');
+      for (const button of choices) {
+        button.addEventListener('click', () => {
+          painting.dataset.mode = button.dataset.ink;
+          for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));
+          painting.querySelector('[role=status]').textContent = captions[button.dataset.ink];
+        });
+      }
+    }
+
+
     const sandboxes = [...document.querySelectorAll('.case-sandbox[data-sandbox]')];
     for (const box of sandboxes) {
       const buttons = [...box.querySelectorAll('[data-sb-btn]')];
@@ -196,23 +214,6 @@
           if (glareOut) glareOut.textContent = glint + '% across back';
           if (shadowOut) shadowOut.textContent = (shadowDx >= 0 ? '+' : '') + shadowDx + ' px';
         });
-      }
-
-      const painting = box.parentElement.querySelector('[data-ink-path]');
-      if (painting) {
-        const captions = {
-          screen: 'The sun sits beside the clock. Switch to the case and watch the top left corner.',
-          case: 'The camera opening covers the sun. The picture has not moved.',
-          shift: 'The sun clears the camera, but the boat is closer to the bottom. Check both edges before printing.'
-        };
-        const choices = painting.querySelectorAll('[data-ink]');
-        for (const button of choices) {
-          button.addEventListener('click', () => {
-            painting.dataset.mode = button.dataset.ink;
-            for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));
-            painting.querySelector('[role=status]').textContent = captions[button.dataset.ink];
-          });
-        }
       }
 
       for (const model of box.querySelectorAll('[data-fit-model]')) {
