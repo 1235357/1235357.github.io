@@ -125,7 +125,7 @@ window.knowledgeNotes = [
   "url": "blog-weflow-02-rbac-ledger.html",
   "title": "Permissions before ranking",
   "part": "Memory and permissions",
-  "intro": "In WeFlow-Harness’s SQLite hybrid search engine, a customer opens a public delivery notice from a direct link and copies the word “Wednesday” into the search box. Even though “Wednesday” sits right inside that public notice, adding a fortieth private team memo ahead of it suddenly makes the results empty because a shared 40-row database scan filled up before permissions ran.",
+  "intro": "A customer opens a public delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access.",
   "next": [
    11
   ]

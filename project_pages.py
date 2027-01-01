@@ -279,7 +279,7 @@ function syncPolicyFromDisk() {
             ('1', 'Edge Adapters', 'weflow/edge_heartbeat.py', 'Pre-send paste-readback, 3/15/60 s poller backoff & healthy != ready', 'Stops misrouted sends & OS UI drift'),
             ('2', 'DAG + FTS5 + R42', 'weflow/power_context/ · asset_router_cb.py', 'Append-only ledger, unified 0600 asset router, 3-state vision CB & MCP 404 retry', 'Isolates dead vision/MCP endpoints without leaks'),
             ('3', 'Keyword search', 'weflow/rag/rbac_hybrid_rag.py', 'The SQL query restricts access before it limits results', 'Private matches cannot fill the available slots'),
-            ('4', 'Hybrid search', 'weflow/rag/engine.py', 'Check up to 40 keyword matches against permitted IDs, then combine with vector results', 'Private matches stay out of the final ranking'),
+            ('4', 'Hybrid search', 'weflow/rag/engine.py', 'Select up to 40 eligible keyword matches, then combine the rankings', 'Private matches stay out of the final ranking'),
             ('5', 'Pruner & AST Gate', 'context_cache.py · git_pool/', 'Role tool filter + static AST scan', 'Cuts tool errors & bad merges'),
             ('6', 'Browser lab', 'weflow_site/lab/', 'JavaScript compares words in permitted messages', 'Readers can check permissions with sample chats'),
         ),
@@ -301,8 +301,8 @@ ALLOWED_DOMAINS_BY_ROLE: dict[str, tuple[str, ...]] = {
         'decisions': (
             (
                 '01 · Where does access get checked?',
-                'WeFlow has two Python search paths. The keyword-only module restricts the query to permitted rooms. The hybrid module first gathers up to 40 keyword matches across all rooms.',
-                'Both paths keep private results out. Only the second can lose an allowed result to that 40-match limit.',
+                'Both Python search paths now check access before the result limit. Hybrid search also combines keyword matches with matches by meaning.',
+                'Private memos cannot take a customer’s keyword slots. More than 40 eligible records can still compete for those slots.',
             ),
             (
                 '02 · What can cross the boundary?',

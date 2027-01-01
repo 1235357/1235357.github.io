@@ -14,7 +14,7 @@ class Delivery(unittest.TestCase):
     def test_case_design_routes(self):
         for project, chapter in {
             'agent-continue': 'agent-continue-blog.html#system-design',
-            'weflow-harness': 'blog-weflow-harness.html#system-design',
+            'weflow-harness': 'blog-weflow-02-rbac-ledger.html#system-design',
             'spartina-studio': '06-evaluation-labels-before-scores.html#camera-rim',
             'browser-rag-evidence-inspector': '06-evaluation-labels-before-scores.html#system-design',
             'heterogeneous-systems': 'qwen-serving-cutover.html#system-design',
@@ -432,10 +432,15 @@ class Delivery(unittest.TestCase):
                     self.assertEqual(block.count('>Private<'), 3 - count)
         self.assertIn('id="sec-verified"', case)
         self.assertIn('projects/weflow-harness.html#sec-verified', self.read('browser-rag/systems-lab.html'))
-        self.assertIn('weflow/rag/engine.py#L443-L465', case)
+        self.assertIn('weflow/rag/engine.py#L443-L476', case)
         self.assertIn('engines/retrieval-engine.mjs#L120-L150', case)
         self.assertIn('>39</th><td>Found</td><td>Found</td>', case)
-        self.assertIn('>40</th><td>Found</td><td class="miss">Missing</td>', case)
+        self.assertIn('>40</th><td class="miss">Missing</td><td>Found</td>', case)
+        self.assertIn('>Old query</th>', case)
+        self.assertIn('>Revised query</th>', case)
+        self.assertIn('blog-weflow-02-rbac-ledger.html#system-design', case)
+        self.assertIn('a69aff76b4e908637cd0858f2dc75d386489ffd5/examples/notice_cutoff.py', case)
+        self.assertIn('b8645e08465a25ccce28d2b2bd1dad20eefd24dc/examples/notice_cutoff.py', case)
         for claim in ('RRF parity', 'top 40 keyword hits', 'SQL role predicate', 'ES parity modules'):
             self.assertNotIn(claim, home + case + self.read('universe-graph.js'))
         self.assertEqual(case.count('class="chat-paths"'), 2)

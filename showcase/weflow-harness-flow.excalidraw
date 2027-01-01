@@ -1902,13 +1902,13 @@
    "updated": 1798089435277,
    "link": null,
    "locked": false,
-   "text": "Hybrid search takes up to 40 keyword matches before checking access. The lab checks access first.",
+   "text": "Both searches check access first. Hybrid search keeps up to 40 eligible keyword matches.",
    "fontSize": 15.0,
    "fontFamily": 2,
    "textAlign": "center",
    "verticalAlign": "top",
    "containerId": null,
-   "originalText": "Hybrid search takes up to 40 keyword matches before checking access. The lab checks access first.",
+   "originalText": "Both searches check access first. Hybrid search keeps up to 40 eligible keyword matches.",
    "autoResize": true,
    "lineHeight": 1.2
   }

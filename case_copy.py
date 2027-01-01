@@ -149,13 +149,13 @@ CASES = {
 }
 
 
-WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/bcfd82f5d3bc3f9ac56795f203ea0fdb7eb97845/'
+WEFLOW_CODE = 'https://github.com/1235357/weflow-harness/blob/b8645e08465a25ccce28d2b2bd1dad20eefd24dc/'
 
 SOURCE_LINKS = {
     'financial-rag': ('See why the right page can give the wrong year', 'https://github.com/1235357/nvidia-financial-rag/blob/f5b2e34d726cdb8d7b5c1bbdfc20c8e714156d49/docs/fiscal-year-check.md'),
     'cs496-support-evidence-gate': ('Read the v0.17.0 side panel notes', 'https://github.com/1235357/cs496-evidence-agent/blob/55c6c1b/README.md'),
     'agent-continue': ('See the v6.3.0 scheduler tests', 'https://github.com/Spartina-Technology/agent-continue/blob/v6.3.0/tests/task-pool-tests.mjs'),
-    'weflow-harness': ('Hybrid search · Python keyword step', WEFLOW_CODE + 'weflow/rag/engine.py#L443-L465'),
+    'weflow-harness': ('Hybrid search · Python keyword step', WEFLOW_CODE + 'weflow/rag/engine.py#L443-L476'),
     'zebra-techdocs': ('See the ten-question replay', 'https://1235357.github.io/zebra-public-site-archive/extension.html'),
 }
 
@@ -170,16 +170,17 @@ def _source_link(slug: str) -> str:
     browser = WEFLOW_CODE + 'weflow_site/lab/engines/retrieval-engine.mjs#L120-L150'
     return (
         '<table class="notice-check">'
-        '<caption>One public notice, two searches</caption>'
-        '<thead><tr><th scope="col">Private messages</th><th scope="col">Browser lab</th>'
-        '<th scope="col">Hybrid Python</th></tr></thead>'
+        '<caption>One public notice, two versions of the search</caption>'
+        '<thead><tr><th scope="col">Private messages</th><th scope="col">Old query</th>'
+        '<th scope="col">Revised query</th></tr></thead>'
         '<tbody><tr><th scope="row">39</th><td>Found</td><td>Found</td></tr>'
-        '<tr><th scope="row">40</th><td>Found</td><td class="miss">Missing</td></tr></tbody></table>'
-        '<p class="passage-lead">When 40 private hits fill the global cutoff first, the second hybrid run drops the public notice.</p>'
+        '<tr><th scope="row">40</th><td class="miss">Missing</td><td>Found</td></tr></tbody></table>'
+        '<p class="passage-lead">In a local replay, the first 40 matches were private. The old query missed the public notice even when asked for 50 results. The revised query checks access before it fills the 40 slots.</p>'
         '<p class="notice-sources">'
-        + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Follow the notice through the search')
+        + _wiki_note('blog-weflow-02-rbac-ledger.html', 'Trace the old and revised queries')
         + f'{link}<a class="wiki" href="{browser}">Browser search ↗</a>'
-        + '<a class="wiki" href="https://github.com/1235357/weflow-harness/blob/c1d4c72d63597a5396a794246f997b3191f7b251/examples/notice_cutoff.py">Replay both Python searches ↗</a></p>'
+        + '<a class="wiki" href="https://github.com/1235357/weflow-harness/blob/a69aff76b4e908637cd0858f2dc75d386489ffd5/examples/notice_cutoff.py">Old replay ↗</a>'
+        + f'<a class="wiki" href="{WEFLOW_CODE}examples/notice_cutoff.py">Revised replay ↗</a></p>'
     )
 
 
@@ -334,12 +335,12 @@ CASE_META = {
         'tradeoff': (
             'A private message can take the last spot in a search, even if we hide it later.',
             'In the keyword path, only rooms the reader can open compete for a spot.',
-            'A change of reader means ranking again. The hybrid path can still miss a notice when its first 40 matches fill up.',
+            'Ranking only the allowed matches can take more work. The search still uses word frequencies across the shared index.',
         ),
         'fig2_caption': 'The five tabs use sample data to show what the assistant can read, remember and send.',
         'compare_lead': 'Keep the question, change the reader.',
         'verified_lead': (
-            'For the same question, the customer sees one source and Packaging sees two. Adding a third source adds a training date; our team’s Grass R42 deployment pairs this scope filter with an append-only DAG + FTS5 memory ledger, PreparedContext compaction, unified six-bucket 0600 asset router, 3-state local vision circuit breaker (2 failures open a 300 s cooldown), single-retry MCP 404 recovery and stepped poller backoff (3, 15, 60 s), while Forge R42 cuts console text noise by 80% with 0 raw ports via the same-origin /api/wb/ proxy (493 FE + 1,521 BE tests).'
+            'The customer sees one public guide. Packaging can also see the proposed date. A separate Python replay checks whether private messages can crowd a public notice out of the results.'
         ),
         'notes': (
             ('blog-weflow-02-rbac-ledger.html', 'What fills the 40 slots?', 12),
@@ -1738,11 +1739,11 @@ SYSTEM_MAPS = {
         ('pulse', 'Health check', '200 · online', 'A green badge means that a process answered on this computer. It can stay green while the bridge refuses the file request.'),
         ('file', 'File tool', 'Allowed reads', 'A refused request stops at the bridge. A successful read must return the expected text to the calling browser.')),
     'weflow-harness': (
-        'Which messages can the bot use?', 'blog-weflow-harness.html#system-design',
+        'Which messages can the bot use?', 'blog-weflow-02-rbac-ledger.html#system-design',
         ('chat', 'Question', 'Reader + text', 'A customer asks for a shipping date. Keep the words fixed and try the same search as a sales rep.'),
         ('lock', 'Room policy', 'Allowed rooms', 'The keyword search checks room access before ranking. Otherwise a private message can use up a result slot even if the bot hides it later.'),
         ('search', 'Rank matches', 'Visible rooms', 'A customer can find the public delivery guide. A rep with access to the packaging chat can also see the proposed date.'),
-        ('lock', 'Exclude', 'Private rooms', 'The bot leaves unreadable rooms out of this search. The note repeats the same decision with a pricing FAQ and three private memos.')),
+        ('lock', 'Exclude', 'Private rooms', 'The revised query keeps private memos out of the customer’s 40 keyword slots. Follow one public notice through the old and revised searches.')),
     'spartina-studio': (
         'What changes when the same painting goes to print?', '06-evaluation-labels-before-scores.html#camera-rim',
         ('art', 'Gallery', 'Poem + art', 'A visitor picks a painting inspired by a poem. On a lock screen, a cutout of the foreground can sit in front of the clock.'),
