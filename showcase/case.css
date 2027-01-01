@@ -596,6 +596,8 @@ h1 em.brush-accent svg,.profile h1 em svg{
 
 /* Mode 4: R26 Cinema Playback state machine */
 .sb-cinema-panel{display:grid;gap:.75rem}
+.sb-cinema-panel > p{margin:0}
+.sb-cinema-panel > p > a{display:block;min-block-size:44px;padding-block:.58rem;line-height:1.45;text-wrap:balance}
 .sb-cinema-route{grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
 .sb-cinema-default[hidden],.sb-cinema-race[hidden]{display:none}
 .sb-case3d-meta{display:grid;gap:.75rem}
