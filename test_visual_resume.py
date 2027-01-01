@@ -11,8 +11,15 @@ from visual_resume import WORK, BOOK, neighbours
 
 
 class Delivery(unittest.TestCase):
+    def test_share_replays_do_not_report_the_subtotal_as_an_answer(self):
+        page = self.read('projects/financial-rag.html')
+        self.assertEqual(re.findall(r'Browser lookup · replay</span><strong>([^<]+)', page),
+                         ['75.84%', '69.39%', 'No share · missing Cloud'])
+        self.assertIn('Two divisions · $11,240 ÷ $13,430', page)
+
     def test_case_design_routes(self):
         for project, chapter in {
+            'financial-rag': '09-structured-data-rag.html#system-design',
             'agent-continue': 'agent-continue-blog.html#system-design',
             'weflow-harness': 'blog-weflow-02-rbac-ledger.html#system-design',
             'spartina-studio': '06-evaluation-labels-before-scores.html#camera-rim',

@@ -536,7 +536,7 @@ CASE_META = {
         'question': 'Which year sits above that figure?',
         'example_label': 'One row, several fiscal years',
         'context_html': (
-            'One filing row often lists two fiscal years side by side. I built a Python retrieval API and browser lab that pin each figure to its '
+            'An analyst wants to check a percentage in an annual report. I built a Python search API and a browser lab. In the lab, follow a figure to its '
             + _wiki_note('01-two-lifecycles.html', 'original page')
             + ' and '
             + _wiki_note('09-structured-data-rag.html', 'column heading')
@@ -548,7 +548,7 @@ CASE_META = {
             + ' keeps the highlight attached to the open document.'
         ),
         'example_lead': (
-            'Compute’s share requires dividing by the full-year total in the same column; dropping Sovereign Cloud inflates 75.84% to 83.69%.'
+            'The old screen listed two divisions. Compute looked like 83.69% of their combined sales. The notebook counted three and reported 75.84%.'
         ),
         'idea_lead': (
             'Each indexed passage keeps its PDF page and UTF-16 character offsets so clicking a hit highlights the exact row and column header.'
@@ -559,8 +559,8 @@ CASE_META = {
             'The index needs the table structure as well as the text. Without the total, the share stays blank.',
         ),
         'fig2_caption': 'Search ranks passages by words and meaning. The viewer uses the saved positions to highlight the match.',
-        'compare_lead': 'Switch fiscal years or omit Sovereign Cloud to see how column alignment and dropped rows alter Compute’s share.',
-        'verified_lead': 'In the example, leaving one business out of the total changes Compute’s share from 75.84% to 83.69%. The original table shows which row is missing.',
+        'compare_lead': 'Switch years or leave out Cloud to compare a hand calculation with the browser lookup.',
+        'verified_lead': 'In the browser sample, reversing the three rows preserves 75.84%. Removing Cloud from the input stops the calculation. The sample has a known list of divisions. A new filing needs its own check.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
             ('03-ranking-is-not-confidence.html', 'Two percentages and four missing amounts', 3),
@@ -609,8 +609,8 @@ CASE_META = {
                     'other_w': '16.31%',
                     'eq': '$11,240 ÷ $13,430',
                     'vals': ('$11,240M', '$2,190M', '$1,390M'),
-                    'strong': '83.69% covers just two divisions.',
-                    'text': 'The Compute figure stayed the same. The missing Cloud row shrank the total by $1,390 million.',
+                    'strong': 'This is a subtotal.',
+                    'text': 'Add Cloud’s $1,390 million back to get the company total.',
                 },
             ),
         },
@@ -1506,6 +1506,8 @@ def _render_sandbox_state(kind, mode):
         c1 = ' class="is-chosen"' if mode['col'] == 1 else ''
         row3_cls = ' class="is-dropped"' if mode['dropped'] else ''
         v0, v1, v2 = mode['vals']
+        lookup = 'No share · missing Cloud' if mode['dropped'] else mode['share_pct']
+        basis = 'Two divisions' if mode['dropped'] else 'Three divisions'
         return (
             '<div class="sb-table-wrap">'
             '<table class="sb-table"><caption>Horizon Photonics · sample figures in $ millions</caption>'
@@ -1516,7 +1518,7 @@ def _render_sandbox_state(kind, mode):
             f'<tr{row3_cls}><th scope="row">Sovereign Cloud</th><td{c0}>$1,390</td><td{c1}>$1,070</td></tr>'
             '</tbody></table>'
             '<div class="sb-share-block">'
-            f'<div class="sb-share-head"><span>{escape(mode["eq"])}</span><strong>= {escape(mode["share_pct"])}</strong></div>'
+            f'<div class="sb-share-head"><span>{basis} · {escape(mode["eq"])}</span><strong>≈ {escape(mode["share_pct"])}</strong></div>'
             '<div class="sb-share-bar" aria-hidden="true">'
             f'<span class="sb-seg-a" style="width:{mode["share_w"]}"></span>'
             f'<span class="sb-seg-b" style="width:{mode["other_w"]}"></span>'
@@ -1525,7 +1527,8 @@ def _render_sandbox_state(kind, mode):
             f'<span>Data Center Compute ({escape(v0)})</span>'
             f'<span>Networking ({escape(v1)})</span>'
             f'<span{row3_cls}>Sovereign Cloud ({escape(v2)})</span>'
-            '</div></div></div>'
+            '</div></div>'
+            f'<div class="sb-lookup"><span>Browser lookup · replay</span><strong>{lookup}</strong></div></div>'
             f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
         )
 
@@ -1732,6 +1735,12 @@ def _render_sandbox_state(kind, mode):
 # A left-to-right component map. The last two nodes share the same upstream state.
 # Each node has an icon, a component, its output and the inspection question.
 SYSTEM_MAPS = {
+    'financial-rag': (
+        'Which rows count toward company sales?', '09-structured-data-rag.html#system-design',
+        ('chat', 'Analyst', 'FY2025 share', 'The analyst wants to know how much of each sales dollar came from Compute. The browser notebook uses a fictional company with three divisions.'),
+        ('file', 'Table check', 'Division names', 'The notebook knows which divisions belong in this sample. It checks their names before selecting the requested year. Try removing Cloud or reversing the rows in the note.'),
+        ('pulse', 'Calculate', 'All three rows', 'Compute brought in $11,240 million. Divide by $14,820 million across the three divisions. That gives 75.84%, even if the rows come in reverse order.'),
+        ('search', 'Stop', 'Cloud missing', 'With only two divisions in the input, the lookup returns no share. Open page 2 and check the missing row before reporting a percentage.')),
     'agent-continue': (
         'Which check can actually open a file?', 'agent-continue-blog.html#system-design',
         ('browser', 'Browser', 'Profile key', 'Each browser profile keeps its own pairing key. A restart can leave this profile with an old key.'),

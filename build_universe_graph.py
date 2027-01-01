@@ -232,8 +232,7 @@ PLANETS = [{'key': 'agent-continue',
   'summary': 'A search can find the right table and return the wrong year. I built a retrieval service '
              'and a PDF viewer to trace a figure back to its column.',
   'cues': {'c': 'Two years of sales share the same row.',
-           'e': 'Missing one division row shifts a computed revenue share from 75.84% to a misleading '
-                '83.69%.',
+           'e': 'Two visible rows give 83.69% by hand. The old notebook counted all three and returned 75.84%.',
            'd': 'Keep the year with the amount. Check that every division is in the total.',
            'v': 'Switch to FY2024. Compute earned $6,530 million out of $9,410 million, or 69.39%.'}},
  {'orbitR': 1.01,

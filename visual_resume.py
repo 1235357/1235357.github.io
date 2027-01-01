@@ -205,7 +205,7 @@ WORK = (
         states=(
             ('Compute brought in about 76 cents of every dollar.', 'In 2025, Compute earned $11,240 million. Add all three divisions in the same column to get $14,820 million.'),
             ('A year earlier, Compute brought in 69 cents per dollar.', 'Move one column to the right. Both figures change. Compute earned $6,530 million out of $9,410 million.'),
-            ('Leave out Cloud and Compute suddenly looks bigger.', 'Compute earned the same amount. This example leaves $1,390 million out of the total. The older notebook showed two rows but actually added all three.'),
+            ('Only two divisions? Check the source.', 'The old screen hid Cloud but still counted it. Remove Cloud from the sample data itself and the current lookup returns no share.'),
         ),
         link=('Open PDF lab', 'browser-rag/inspector.html'),
         cluster='rag',
@@ -532,7 +532,7 @@ def diagram(i, state):
             col25_cls, col24_cls = '', 'chosen'
         else:
             share_pct, other_pct, cloud_pct = 83.69, 16.31, 0.0
-            eq = '$11,240 ÷ $13,430 = 83.69% (missing Cloud)'
+            eq = '$11,240 ÷ $13,430 = 83.69% (subtotal)'
             cloud_cls = 'omitted'
             col25_cls, col24_cls = 'chosen', ''
         return f'''<div class="fin-demo">
@@ -604,7 +604,7 @@ def work_sketch(w):
                '<circle cx="99" cy="39" r="8" stroke-dasharray="3 3" stroke="#9e3b28"/>'
                '<path d="M95 35l8 8m-8 0 8-8" stroke="#9e3b28"/>')
     elif w.key == 'nvidia-rag':
-        caption = 'Same sales, smaller total. Drop Cloud and the 2025 share jumps from 75.84% to 83.69%.'
+        caption = 'Compute earned 75.84% of company sales. Counting only two divisions gives 83.69% of their subtotal.'
         art = ''.join(
             f'<rect x="3" y="{y}" width="114" height="13" rx="2"/>'
             f'<rect x="3" y="{y}" width="{114 * fraction:.2f}" height="13" rx="2" fill="currentColor"/>'

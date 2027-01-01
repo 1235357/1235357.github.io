@@ -449,6 +449,8 @@ h1 em.brush-accent svg,.profile h1 em svg{
 .project-brief-page .sb-table td.is-chosen{background:var(--planet-pigment,#dde7f7);color:var(--ink);font-weight:660}
 .project-brief-page .sb-table tr.is-dropped th,
 .project-brief-page .sb-table tr.is-dropped td{text-decoration:line-through;color:var(--role-e);opacity:.76}
+.sb-lookup{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1em;border-left:3px solid var(--blue);padding:.35rem .8rem;font:520 .93rem/1.4 var(--ui)}
+.sb-lookup strong{color:var(--blue)}
 .sb-share-block{background:var(--elevated);border:1px solid var(--line);border-radius:.45rem;padding:.72rem .85rem}
 .sb-share-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;font:500 .88rem/1.35 var(--ui);margin-bottom:.45rem}
 .sb-share-head strong{font:650 1.04rem/1.2 var(--mono);color:var(--blue)}
