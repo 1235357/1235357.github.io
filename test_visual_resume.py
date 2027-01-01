@@ -21,8 +21,12 @@ class Delivery(unittest.TestCase):
     def test_share_replays_do_not_report_the_subtotal_as_an_answer(self):
         page = self.read('projects/financial-rag.html')
         self.assertEqual(re.findall(r'Browser lookup · replay</span><strong>([^<]+)', page),
-                         ['75.84%', '69.39%', 'No share · missing Cloud'])
+                         ['75.84%', '69.39%', 'No share · missing Cloud', '14.78%'])
         self.assertIn('Two divisions · $11,240 ÷ $13,430', page)
+        swapped = page.split('data-sb-state="3"', 1)[1].split('</figure>', 1)[0]
+        self.assertEqual(re.findall(r'<ins>(.*?)</ins>', swapped), ['$2,190', '$11,240'])
+        self.assertIn('$2,190 ÷ $14,820', swapped)
+        self.assertIn('09-structured-data-rag.html#cell-trace', swapped)
 
     def test_case_design_routes(self):
         for project, chapter in {

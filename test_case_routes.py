@@ -80,7 +80,10 @@ class ProjectReaderTest(unittest.TestCase):
 
     def test_graphs_preserve_units_and_denominators(self):
         examples = CASE_META['financial-rag']['sandbox']['modes']
-        self.assertEqual([(x['col'], x['dropped']) for x in examples], [(0, False), (1, False), (0, True)])
+        self.assertEqual([(x['col'], x['dropped'], x.get('swapped', False)) for x in examples],
+                         [(0, False, False), (1, False, False), (0, True, False), (0, False, True)])
+        compute, network, cloud = examples[0]['vals']
+        self.assertEqual(examples[3]['vals'], (network, compute, cloud))
         for mode in examples:
             compute, network, cloud = [int(v.strip('$M').replace(',', '')) for v in mode['vals']]
             total = compute + network + (0 if mode['dropped'] else cloud)

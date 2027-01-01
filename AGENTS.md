@@ -47,3 +47,5 @@ Check `gh run list` or GitHub Pages build status after pushing to `origin/main` 
 The portfolio gives a hiring reader 30 to 90 seconds to see a product, change one condition and locate my contribution. Keep the product journey visible. Label a sketch, a recorded example and a proposal separately. Link to the Engineering Note for the full reasoning. Check both paper themes and keyboard access at desktop and phone widths. Compare the starting and changed states, then return to the start.
 
 Keep a component map close to the product example. Label the data each part handles. A reader should be able to inspect a decision, then follow it into the corresponding sequence in Engineering Notes. Preserve links in both directions and the contribution boundary.
+
+When a result looks plausible, show the original next to the changed input. Keep the value and the object it belongs to visible together. Link the specific outcome to the matching decision in the note. Check the initial state, one change and the return path on a phone as well as on desktop.

@@ -559,7 +559,7 @@ CASE_META = {
             'The index needs the table structure as well as the text. Without the total, the share stays blank.',
         ),
         'fig2_caption': 'Search ranks passages by words and meaning. The viewer uses the saved positions to highlight the match.',
-        'compare_lead': 'Switch years or leave out Cloud to compare a hand calculation with the browser lookup.',
+        'compare_lead': 'What share of sales came from Compute? Swap two amounts and watch the total and the percentage.',
         'verified_lead': 'In the browser sample, reversing the three rows preserves 75.84%. Removing Cloud from the input stops the calculation. The sample has a known list of divisions. A new filing needs its own check.',
         'notes': (
             ('09-structured-data-rag.html', 'Arithmetic on the wrong rows', 9),
@@ -611,6 +611,19 @@ CASE_META = {
                     'vals': ('$11,240M', '$2,190M', '$1,390M'),
                     'strong': 'This is a subtotal.',
                     'text': 'Add Cloud’s $1,390 million back to get the company total.',
+                },
+                {
+                    'label': 'Swap two amounts',
+                    'col': 0,
+                    'dropped': False,
+                    'swapped': True,
+                    'share_pct': '14.78%',
+                    'share_w': '14.78%',
+                    'other_w': '75.84%',
+                    'eq': '$2,190 ÷ $14,820',
+                    'vals': ('$2,190M', '$11,240M', '$1,390M'),
+                    'strong': 'Same total, wrong division.',
+                    'text': 'The copy gives Compute the $2,190 million that belongs to Networking. Page 2 lists $11,240 million for Compute. Its share is 75.84%.',
                 },
             ),
         },
@@ -1508,13 +1521,23 @@ def _render_sandbox_state(kind, mode):
         v0, v1, v2 = mode['vals']
         lookup = 'No share · missing Cloud' if mode['dropped'] else mode['share_pct']
         basis = 'Two divisions' if mode['dropped'] else 'Three divisions'
+        swapped = mode.get('swapped', False)
+        caption = 'Horizon Photonics · altered FY2025 sample' if swapped else 'Horizon Photonics · sample figures'
+        def amount(original, current):
+            if not swapped:
+                return original
+            return f'<del>{original}</del> <ins>{escape(current.removesuffix("M"))}</ins>'
+        trace = (
+            '<a href="https://1235357.github.io/agent-delivery-handbook/notes/09-structured-data-rag.html#cell-trace">'
+            'Why did the check pass? Follow both amounts →</a>' if swapped else ''
+        )
         return (
             '<div class="sb-table-wrap">'
-            '<table class="sb-table"><caption>Horizon Photonics · sample figures in $ millions</caption>'
+            f'<table class="sb-table"><caption>{caption} in $ millions</caption>'
             f'<thead><tr><th scope="col">Division</th><th scope="col"{c0}>FY2025</th><th scope="col"{c1}>FY2024</th></tr></thead>'
             '<tbody>'
-            f'<tr><th scope="row">Data Center Compute</th><td{c0}>$11,240</td><td{c1}>$6,530</td></tr>'
-            f'<tr><th scope="row">Networking</th><td{c0}>$2,190</td><td{c1}>$1,810</td></tr>'
+            f'<tr><th scope="row">Data Center Compute</th><td{c0}>{amount("$11,240", v0)}</td><td{c1}>$6,530</td></tr>'
+            f'<tr><th scope="row">Networking</th><td{c0}>{amount("$2,190", v1)}</td><td{c1}>$1,810</td></tr>'
             f'<tr{row3_cls}><th scope="row">Sovereign Cloud</th><td{c0}>$1,390</td><td{c1}>$1,070</td></tr>'
             '</tbody></table>'
             '<div class="sb-share-block">'
@@ -1529,7 +1552,7 @@ def _render_sandbox_state(kind, mode):
             f'<span{row3_cls}>Sovereign Cloud ({escape(v2)})</span>'
             '</div></div>'
             f'<div class="sb-lookup"><span>Browser lookup · replay</span><strong>{lookup}</strong></div></div>'
-            f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
+            f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])} {trace}</p>'
         )
 
     if kind == 'case3d':
