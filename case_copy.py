@@ -447,7 +447,7 @@ CASE_META = {
                         ('Merged PRs #109–#110', '2-shard serial Playwright CI', 'idle'),
                     ),
                     'strong': 'Switch episodes while the first video loads.',
-                    'text': 'My R26 proposal keeps the poster visible, tries muted playback once and then offers retry. A late reply from the first film cannot take over the second in this illustration.',
+                    'text': 'I proposed checking which playback attempt a reply belongs to. If you choose B while A loads, B keeps its poster until B starts.',
                 },
             ),
         },
@@ -1674,24 +1674,25 @@ def _render_sandbox_state(kind, mode):
                 f'<div class="sb-badges">{badges}</div>'
                 '<div class="sb-cinema-default" data-cinema-default>'
                 '<ol class="sb-route sb-cinema-route">'
-                '<li class="sb-node is-pass"><small>1 · Mount</small><b>Key art + status held</b></li>'
-                '<li class="sb-node is-warn"><small>2 · Autoplay</small><b>Sound play rejected</b></li>'
-                '<li class="sb-node is-pass"><small>3 · Guard</small><b>Single muted fallback</b></li>'
-                '<li class="sb-node is-idle"><small>4 · User click</small><b>Explicit retry</b></li>'
+                '<li class="sb-node is-pass"><small>1 · Press play</small><b>Keep the poster</b></li>'
+                '<li class="sb-node is-warn"><small>2 · Browser</small><b>Sound blocked</b></li>'
+                '<li class="sb-node is-pass"><small>3 · Try once</small><b>Play muted</b></li>'
+                '<li class="sb-node is-idle"><small>4 · If that fails</small><b>Offer retry</b></li>'
                 '</ol>'
                 '</div>'
                 '<div class="sb-cinema-race" data-cinema-race hidden>'
                 '<ol class="sb-route sb-cinema-route">'
-                '<li class="sb-node is-pass"><small>Ep01 in flight</small><b>Generation token #1</b></li>'
-                '<li class="sb-node is-warn"><small>User switches</small><b>Ep02 becomes token #2</b></li>'
-                '<li class="sb-node is-stop"><small>Late Ep01 settle</small><b>Stale completion discarded</b></li>'
-                '<li class="sb-node is-pass"><small>Active slot</small><b>Ep02 plays cleanly</b></li>'
+                '<li class="sb-node is-pass"><small>Start A</small><b>Waiting for A</b></li>'
+                '<li class="sb-node is-warn"><small>Choose B</small><b>Show B’s poster</b></li>'
+                '<li class="sb-node is-stop"><small>A starts late</small><b>Ignore A’s reply</b></li>'
+                '<li class="sb-node is-idle"><small>Still waiting</small><b>B needs its own reply</b></li>'
                 '</ol>'
                 '</div>'
-                '<button type="button" class="sb-replay-btn" data-cinema-switch '
-                'data-default-label="Simulate episode switch (Ep01 → Ep02) →" '
-                'data-active-label="↺ Show autoplay fallback trace">'
-                'Simulate episode switch (Ep01 → Ep02) →</button>'
+                '<button type="button" class="sb-replay-btn" data-cinema-switch aria-pressed="false" '
+                'data-default-label="Simulate episode switch (A → B) →" '
+                'data-active-label="↺ Show the sound check">'
+                'Simulate episode switch (A → B) →</button>'
+                '<p><a href="https://1235357.github.io/agent-delivery-handbook/notes/06-evaluation-labels-before-scores.html#episode-switch">Follow the browser’s reply in Engineering Notes ↗</a></p>'
                 '</div>'
                 f'<p class="sb-explain"><strong>{escape(mode["strong"])}</strong> {escape(mode["text"])}</p>'
             )

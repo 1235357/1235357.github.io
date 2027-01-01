@@ -11,6 +11,13 @@ from visual_resume import WORK, BOOK, neighbours
 
 
 class Delivery(unittest.TestCase):
+    def test_switching_episodes_does_not_establish_playback(self):
+        page = self.read('projects/spartina-studio.html')
+        self.assertIn('06-evaluation-labels-before-scores.html#episode-switch', page)
+        self.assertIn('B needs its own reply', page)
+        self.assertIn('open PR #170 (not yet merged)', page)
+        self.assertNotIn('Ep02 plays cleanly', page)
+
     def test_share_replays_do_not_report_the_subtotal_as_an_answer(self):
         page = self.read('projects/financial-rag.html')
         self.assertEqual(re.findall(r'Browser lookup · replay</span><strong>([^<]+)', page),

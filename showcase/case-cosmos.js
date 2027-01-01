@@ -135,6 +135,7 @@
           if (cDef && cRace && cBtn) {
             cDef.hidden = false;
             cRace.hidden = true;
+            cBtn.setAttribute('aria-pressed','false');
             cBtn.textContent = cBtn.dataset.defaultLabel || 'Simulate episode switch →';
           }
         });
@@ -278,6 +279,7 @@
         swBtn.addEventListener('click', () => {
           const showingRace = !cRace.hidden;
           cRace.hidden = showingRace;
+          swBtn.setAttribute('aria-pressed',String(!showingRace));
           cDef.hidden = !showingRace;
           swBtn.textContent = showingRace
             ? (swBtn.dataset.defaultLabel || 'Simulate episode switch →')
