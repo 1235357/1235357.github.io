@@ -11,6 +11,15 @@ from visual_resume import WORK, BOOK, neighbours
 
 
 class Delivery(unittest.TestCase):
+    def test_file_text_needs_one_matching_record(self):
+        page = self.read('projects/agent-continue.html')
+        self.assertEqual(page.count('id="read-receipt"'), 1)
+        self.assertIn('agent-continue-blog.html#read-receipt', page)
+        self.assertEqual(page.count('name="read-log"'), 2)
+        self.assertNotIn('{_MAP_PATHS', page)
+        self.assertIn('Neither result identifies the chat', page)
+        self.assertIn('leaves the result unconfirmed', page)
+
     def test_switching_episodes_does_not_establish_playback(self):
         page = self.read('projects/spartina-studio.html')
         self.assertIn('06-evaluation-labels-before-scores.html#episode-switch', page)

@@ -49,3 +49,5 @@ The portfolio gives a hiring reader 30 to 90 seconds to see a product, change on
 Keep a component map close to the product example. Label the data each part handles. A reader should be able to inspect a decision, then follow it into the corresponding sequence in Engineering Notes. Preserve links in both directions and the contribution boundary.
 
 When a result looks plausible, show the original next to the changed input. Keep the value and the object it belongs to visible together. Link the specific outcome to the matching decision in the note. Check the initial state, one change and the return path on a phone as well as on desktop.
+
+For file access, put the test file, reply and Windows log next to each other. Keep the answer fixed while the log changes. Link directly to Note 21 at #read-receipt. Check the rendered paths and the keyboard return on a phone-sized screen.

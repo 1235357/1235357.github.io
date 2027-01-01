@@ -217,7 +217,7 @@ CASE_META = {
         ),
         'fig2_caption': 'The local check follows six steps. When /ext/status returns 403 with invalid_extension_token, the bridge rejected the browser key.',
         'compare_lead': 'Compare a rejected key, a pause and a successful local check.',
-        'verified_lead': 'v6.8.6 adds a no-composer TDZ fix, zero-PII pre-write telemetry and live /ui locale sync on top of v6.8.5 pre-write unknown guards, Gemini approval deadlock fixes and final MCP rejection reporting after one session retry. “Verify client read” writes a marker in an approved folder so a local self-test never masks a missing client read.',
+        'verified_lead': 'In v6.8.6, the Windows bridge checks a fresh test file against the chat reply and one new log entry. A green connection badge alone tells me only that a service answered.',
         'notes': (
             ('blog-ac-03-l1-l6-recovery.html', 'A running bridge and a rejected key', 23),
             ('agent-continue-blog.html', 'Behind a connected badge', 21),
@@ -1818,10 +1818,31 @@ _MAP_PATHS = {
 }
 
 
+def _read_receipt():
+    return f"""<fieldset class="receipt-demo" id="read-receipt">
+<legend>Did the chat read my file?</legend>
+<p>Imagine asking a chat to open a test file before you share a report. The chat gives the right answer both times.</p>
+<input type="radio" name="read-log" id="single-read" checked><label for="single-read">One log entry</label>
+<input type="radio" name="read-log" id="double-read"><label for="double-read">Repeat the entry</label>
+<div class="receipt-result" aria-live="polite">
+<div class="receipt-route">
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="{_MAP_PATHS['file']}"/></svg>Test file<b>K7</b></div>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="{_MAP_PATHS['chat']}"/></svg>Chat reply<b>K7</b></div>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="{_MAP_PATHS['server']}"/></svg>Windows log<b>Read 1</b><b class="extra">Read 1</b></div>
+</div>
+<p class="single"><strong>One matching read.</strong> The bridge can link this reply to one file read.</p>
+<p class="extra"><strong>Which read?</strong> The bridge leaves the result unconfirmed. Both entries match.</p>
+</div>
+<small>Illustration with a shortened test code. Neither result identifies the chat.</small>
+<a href="{BOOK}agent-continue-blog.html#read-receipt">See where Windows stops the check ↗</a>
+</fieldset>"""
+
+
 def _component_map(slug):
     if slug not in SYSTEM_MAPS:
         return ''
     question, target, *nodes = SYSTEM_MAPS[slug]
+    proof = _read_receipt() if slug == 'agent-continue' else ''
     cards = []
     for i, (icon, title, output, detail) in enumerate(nodes):
         cards.append(
@@ -1838,7 +1859,7 @@ def _component_map(slug):
         '<svg class="branches" viewBox="0 0 32 200" preserveAspectRatio="none" aria-hidden="true">'
         '<path d="M0 100H15V50H31M15 100V150H31M24 44l7 6-7 6M24 144l7 6-7 6"/></svg></div>'
         f'<p id="component-detail" role="status">{escape(nodes[1][3])}</p>'
-        f'<a href="{BOOK}{target}">Follow this decision in Engineering Notes ↗</a></section>'
+        f'{proof}<a href="{BOOK}{target}">Follow this decision in Engineering Notes ↗</a></section>'
     )
 
 

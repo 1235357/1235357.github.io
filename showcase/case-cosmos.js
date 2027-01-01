@@ -866,6 +866,12 @@
     }
   }
 
+  // Reflow can move a bookmarked diagram far beyond the saved pixel offset.
+  if (location.hash === '#read-receipt' && window.performance?.getEntriesByType?.('navigation')[0]?.type === 'reload') {
+    window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+      if (location.hash === '#read-receipt') document.getElementById('read-receipt')?.scrollIntoView({block:'start'});
+    }), {once:true});
+  }
   initPaperVariantToggle();
   initSandboxes();
   initLinkReturn();
